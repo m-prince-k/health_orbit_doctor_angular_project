@@ -1,0 +1,41 @@
+<div class="loginFormWrapper">
+    <div class="loginForm">
+        <h1 class="title">Welcome to
+            <img src="../../../assets/HealtOrbitlogo.svg" class="formLogo" />
+        </h1>
+        <p class="subText">Sign in</p>
+        <form [formGroup]="loginForm">
+            <div class="form-group my-3">
+                <mat-label class="control-label">Enter Email ID</mat-label>
+                <mat-form-field appearance="outline" class="form-field">
+                    <input matInput placeholder="Enter email" class="input-control" formControlName="email">
+                </mat-form-field>
+                @if(loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched){
+                <mat-error class="error-msg mt-2">Email is required</mat-error>
+                }
+                @if(loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched){
+                <mat-error class="error-msg mt-2">Invalid Email</mat-error>
+                }
+
+                @if(loginForm.get('email')?.hasError('space') && loginForm.get('email')?.touched){
+                <mat-error class="error-msg mt-2">Space not allowed</mat-error>
+                }
+
+            </div>
+
+            <div class="form-group my-3">
+                <mat-label class="control-label">Enter Password</mat-label>
+                <mat-form-field appearance="outline" class="form-field">
+                    <input matInput placeholder="Enter password" [type]="!isPasswordVisible ? 'password' : 'text'"
+                        class="input-control" formControlName="password">
+                    <mat-icon matSuffix (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
+                        'visibility':'visibility_off'}} </mat-icon>
+                </mat-form-field>
+                @if(loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched){
+                <mat-error class="error-msg mt-2">Password is required</mat-error>
+                }
+            </div>
+            <button mat-flat-button color="primary" type="submit" class="loginBtn my-2" (click)="login()">Sign in</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+<div class="createPromptWrapper">
+        <h2 class="d-flex align-items-center justify-content-between">{{promptData.isEdit?'Update':'Create'}} Prompt {{promptData.isEdit?'Details':''}}
+            <button class="btn" [mat-dialog-close]="true" (click)="closeModel(false)">
+                <mat-icon>close</mat-icon>
+            </button>
+        </h2>
+    <div class="container-fluid">
+        <form [formGroup]="createPromptForm" class="promptForm">
+            <div class="row">
+                <div class="col-12 my-3">
+                    <div class="form-group">
+                        <mat-label class="control-label">Prompt Name</mat-label>
+                        <mat-form-field appearance="outline" class="form-field">
+                            <input matInput placeholder="Prompt name" formControlName="key" autocomplete="off" />
+                        </mat-form-field>
+                    </div>
+                    @if(createPromptForm.get('key')?.hasError('required') &&
+                    createPromptForm.get('key')?.touched){
+                    <mat-error class="error-msg mt-2">Prompt Name is required</mat-error>
+                    }
+                </div>
+                <div class="col-12 my-3">
+                    <div class="form-group">
+                        <mat-label class="control-label">Prompt Text</mat-label>
+                        <mat-form-field appearance="outline" class="form-field">
+                            <textarea matInput placeholder="Prompt Text" formControlName="value" autocomplete="off" rows="10"></textarea>
+                        </mat-form-field>
+                    </div>
+                    @if(createPromptForm.get('value')?.hasError('required') &&
+                    createPromptForm.get('value')?.touched){
+                    <mat-error class="error-msg mt-2">Prompt Text is required</mat-error>
+                    }
+                </div>
+                <div class="col-12 my-3">
+                    <mat-label class="control-label">Template</mat-label>
+                    <mat-form-field appearance="outline" class="form-field">
+                        <mat-select formControlName="type" placeholder="Select your template">
+                            @if(promptTemplate && promptTemplate.length){
+                            @for (item of promptTemplate; track $index) {
+                            <mat-option [value]="item.id">{{item.title}}</mat-option>
+                            }
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    @if(createPromptForm.get('type')?.hasError('required') &&
+                    createPromptForm.get('type')?.touched){
+                    <mat-error class="error-msg mt-2">Prompt Type is required</mat-error>
+                    }
+
+                </div>
+            </div>
+            @if(promptData && promptData.isEdit){
+                <button class="btn submit-btn" (click)="updatePrompt(promptData.promptdata.id)">Update</button>
+            }@else {
+                <button class="btn submit-btn" (click)="createPrompt()">Save</button>
+            }
+        </form>
+    </div>
+</div>
