@@ -7,7 +7,6 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
   const authService = inject(AuthService);
   const role: Role = authService?.loginRole;
   const path = route?.routeConfig?.path;
-  
   const roleRoutes: any = {
     [Role.admin]: [
       'create-organisation',
@@ -18,32 +17,22 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
       'create-specialization',
       'specialization-list',
       'prompt-list',
-      'dashboard'
-
-
-
+      'dashboard',
+      'admin',
     ],
     [Role.organisation]: [
       'create-doctor',
       'doctor-list',
-      'patient-history'
+      'patient-history',
+      'prompt-list',
+      'Organization',
     ],
     [Role.doctor]: [
       'patient-create',
-      'patient-history'
+      'patient-history',
+      'doctor',
     ]
   };
-
-  // if ((route.routeConfig?.path === 'create-organisation' || route.routeConfig?.path === 'organisation-list' ||  route.routeConfig?.path === 'doctor-list' || route.routeConfig?.path === 'create-doctor'  ) && role === Role.admin) {
-  //   return true; 
-  // } else if ((route.routeConfig?.path === 'create-doctor' || route.routeConfig?.path === 'doctor-list' || route.routeConfig?.path === 'patient-history') && role === Role.organisation) {
-  //   return true;
-  // } else if ((route.routeConfig?.path === 'patient-create' || route.routeConfig?.path === 'patient-history') && role === Role.doctor) {
-  //   return true;
-  // } else {
-  //   return false;
-  // }
-
   if (role && path && roleRoutes[role]?.includes(path)) {
     return true;
   } else {

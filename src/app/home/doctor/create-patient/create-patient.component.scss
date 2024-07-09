@@ -122,26 +122,25 @@
     .optimizedtranscriptWrapper {
         .optimizedtranscriptControl {
             position: relative;
-
-            .loader {
-                width: 48px;
-                height: 48px;
-                border: 5px solid #8a89c9;
-                border-bottom-color: #ffffff;
-                border-radius: 50%;
-                display: inline-block;
-                box-sizing: border-box;
-                animation: rotation 1s linear infinite;
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-            }
         }
+
+        
+    }
+    .suggestionBox,
+    .original-transcript {
+        // height: calc(100% - 30px);
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        overflow-y: auto;
+        height: 400px;
+        padding: 20px;
+        position: relative;
+       
     }
 
-
 }
+
+
 
 @keyframes rotation {
     0% {
@@ -201,4 +200,32 @@
     overflow: auto;
     border-radius: 4px;
     padding: 20px;
+}
+
+
+
+.original-transcript {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow-y: auto;
+    height: 272px;
+    padding: 20px;
+}
+
+.loaderWrapper{
+    position: relative;
+    .loader {
+        width: 48px;
+        height: 48px;
+        border: 8px solid #8a89c9;
+        border-bottom-color: #ffffff;
+        border-radius: 50%;
+        display: inline-block;
+        box-sizing: border-box;
+        animation: rotation 1s linear infinite;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
 }

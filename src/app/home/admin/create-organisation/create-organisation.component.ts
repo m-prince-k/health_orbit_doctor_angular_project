@@ -58,18 +58,7 @@ export class CreateOrganisationComponent {
   }
 
   fetchDetailsForEdit() {
-    this.commonService.retrieveDoctorHistory({}, this.orgId).pipe(catchError(error => {
-      console.error('An error occurred:', error);
-      if (error.status === 404) {
-        console.error('Doctor not found.');
-      } else if (error.status === 500) {
-        console.error('Internal server error.');
-      } else {
-        console.error('An unexpected error occurred.');
-      }
-      return of(null);
-    })
-    ).subscribe({
+    this.commonService.retrieveDoctorHistory({}, this.orgId).subscribe({
       next: (response: any) => {
         if (response) {
           this.patchValueOnEdit = {
@@ -77,14 +66,16 @@ export class CreateOrganisationComponent {
             email: response?.data?.email,
             password: '',
             contact_no: response?.data?.contact_no,
-            country: response?.data?.country,
+            country: response?.data?.country_name,
             address: response?.data?.address,
             country_code: response?.data?.country_code,
           };
           this.createOrgainsationForm.patchValue(this.patchValueOnEdit);
         }
       },
-      complete: () => { }
+      error: (err) => { 
+        this.toasterService.success(err?.error?.message);
+      }
     });
 
 
@@ -115,36 +106,7 @@ export class CreateOrganisationComponent {
       const country = this.createOrgainsationForm.get('country')?.value;
       const country_code = this.countryList.find((el: any) => el?.name === country)?.code;
       const payload = { ...this.createOrgainsationForm.value, country_code: country_code, role_id: RoleCode.Organisation };
-      this.commonService.createUser(payload).pipe(catchError((error: HttpErrorResponse) => {
-        console.error('Error occurred:', error);
-        let errorMessage = 'An unknown error occurred';
-        if (error.error && error.error.message) {
-          errorMessage = error.error.message;
-        }
-        switch (error.status) {
-          case 400:
-            errorMessage = 'Bad Request: ' + errorMessage;
-            break;
-          case 401:
-            errorMessage = 'Unauthorized: ' + errorMessage;
-            break;
-          case 403:
-            errorMessage = 'Forbidden: ' + errorMessage;
-            break;
-          case 404:
-            errorMessage = 'Not Found: ' + errorMessage;
-            break;
-          case 500:
-            errorMessage = 'Server Error: ' + errorMessage;
-            break;
-          default:
-            errorMessage = 'Error: ' + errorMessage;
-            break;
-        }
-        this.toasterService.error(errorMessage);
-        return of(null);
-      })
-      ).subscribe({
+      this.commonService.createUser(payload).subscribe({
         next: (response: any) => {
           if (response) {
             const data = response as GenericResponse;
@@ -152,17 +114,14 @@ export class CreateOrganisationComponent {
               this.toasterService.success("Organisation created Successfully");
               this.createOrgainsationForm.reset();
               this.dialogRef?.close(true);
-              // this.router.navigateByUrl('/home/organisation/organisation-list')
             } else {
               this.toasterService.error('Error: ' + (data.message || 'Unknown error occurred'));
             }
           }
         },
-        error: (error) => {
-          console.error('Unexpected error:', error);
-          this.toasterService.error('Unexpected Error: ' + (error.message || 'An unexpected error occurred'));
-        },
-        complete: () => { }
+        error: (err) => { 
+          this.toasterService.success(err?.error?.message);
+        }
       });
     } else {
       this.createOrgainsationForm.markAllAsTouched();
@@ -176,36 +135,7 @@ export class CreateOrganisationComponent {
       const country = this.createOrgainsationForm.get('country')?.value;
       const country_code = this.countryList.find((el: any) => el?.name === country)?.code;
       const payload = { ...this.createOrgainsationForm.value, country_code: country_code, role_id: RoleCode.Organisation };
-      this.commonService.updateUser(payload, this.orgId).pipe(catchError((error: HttpErrorResponse) => {
-        console.error('Error occurred:', error);
-        let errorMessage = 'An unknown error occurred';
-        if (error.error && error.error.message) {
-          errorMessage = error.error.message;
-        }
-        switch (error.status) {
-          case 400:
-            errorMessage = 'Bad Request: ' + errorMessage;
-            break;
-          case 401:
-            errorMessage = 'Unauthorized: ' + errorMessage;
-            break;
-          case 403:
-            errorMessage = 'Forbidden: ' + errorMessage;
-            break;
-          case 404:
-            errorMessage = 'Not Found: ' + errorMessage;
-            break;
-          case 500:
-            errorMessage = 'Server Error: ' + errorMessage;
-            break;
-          default:
-            errorMessage = 'Error: ' + errorMessage;
-            break;
-        }
-        this.toasterService.error(errorMessage);
-        return of(null);
-      })
-      ).subscribe({
+      this.commonService.updateUser(payload, this.orgId).subscribe({
         next: (response: any) => {
           if (response) {
             const data = response as GenericResponse;
@@ -218,11 +148,9 @@ export class CreateOrganisationComponent {
             }
           }
         },
-        error: (error) => {
-          console.error('Unexpected error:', error);
-          this.toasterService.error('Unexpected Error: ' + (error.message || 'An unexpected error occurred'));
-        },
-        complete: () => { }
+        error: (err) => { 
+          this.toasterService.success(err?.error?.message);
+        }
       });
     } else {
       this.createOrgainsationForm.markAllAsTouched();

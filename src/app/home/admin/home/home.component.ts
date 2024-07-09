@@ -10,19 +10,18 @@ import { DoctorService } from '../../../shared/services/doctor.service';
 import { PatientService } from '../../../shared/services/patient.service';
 import { CreateOrganisationComponent } from '../create-organisation/create-organisation.component';
 import { ChartviewComponent } from '../../../shared/components/chartview/chartview.component';
-import { DatePipe } from '@angular/common';
+import { RoleCode } from '../../../shared/enum/role';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [SharedModule,ChartviewComponent,DatePipe],
+  imports: [SharedModule, ChartviewComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
 export class HomeComponent {
   displayedColumns: string[] = ['Sr no', 'Full Name', 'Email', 'Country', 'Role', 'Created Date',];
   dataSource = <any>([]);
-
   pagination: HistoryPayload = {
     search_key: '',
     search_column: '',
@@ -35,7 +34,7 @@ export class HomeComponent {
   totalCount: number = 0;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-
+  filter_search_key: string | number = '';
   modalService = inject(MatDialog)
   doctorService = inject(DoctorService)
   commonService = inject(PatientService)
@@ -70,6 +69,7 @@ export class HomeComponent {
       }
     })
   }
+
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
     this.loadPatientHIstory(this.pagination);
@@ -81,11 +81,11 @@ export class HomeComponent {
         if (response) {
           const list = response as DoctorListResponse;
           this.dataSource = list.data.map((doctorList) => {
-            return { 
-              id: doctorList.id, 
-              fullName: doctorList.full_name, 
-              email: doctorList.email, 
-              country: doctorList.country, 
+            return {
+              id: doctorList.id,
+              fullName: doctorList.full_name,
+              email: doctorList.email,
+              country: doctorList.country_name,
               role: doctorList.role,
               createdDate: doctorList.created_at,
             }
@@ -117,7 +117,7 @@ export class HomeComponent {
       page: event.pageIndex + 1,
       per_page: event.pageSize
     }
-    this.loadPatientHIstory(paginationPayload)
+    this.loadPatientHIstory({ ...paginationPayload, search_key: this.filter_search_key, search_column: this.filter_search_key !== '' ? 'role_id' : '' })
   }
 
   sortFunction(sortColumn: Sort) {
@@ -129,4 +129,15 @@ export class HomeComponent {
     const payload = { ...this.pagination, search_key: searchText }
     this.loadPatientHIstory(payload)
   }
+
+  getFiltered(key: string) {
+    this.filter_search_key = key === 'doctor' ? RoleCode.Doctor : key === 'organization' ? RoleCode.Organisation : '';
+    const payload = { ...this.pagination, search_key: this.filter_search_key, search_column: this.filter_search_key !== '' ? 'role_id' : '' }
+    this.loadPatientHIstory(payload);
+  }
+
+  getIndex(index: number): number {
+    return index + 1 + this.paginator.pageIndex * this.paginator.pageSize;
+  }
+
 }

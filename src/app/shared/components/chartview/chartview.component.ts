@@ -4,6 +4,7 @@ import { PatientService } from '../../services/patient.service';
 import Chart from 'chart.js/auto';
 import { DoctorService } from '../../services/doctor.service';
 import { NgIf } from '@angular/common';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-chartview',
@@ -17,7 +18,8 @@ export class ChartviewComponent implements OnInit {
   statsCount: any[] = [];
   commonService = inject(PatientService);
   doctorService = inject(DoctorService);
-  renderer2 = inject(Renderer2)
+  renderer2 = inject(Renderer2);
+  toasterService = inject(ToastrService);
   cardBackgroundColor = ['rgb(244 232 255)', 'rgb(255 244 222)', 'rgb(220 252 231)', 'rgb(255 226 230)'];
   chartData: any;
   @ViewChild('OrganisationChart', { static: true }) OrganisationChart!: ElementRef;
@@ -106,7 +108,7 @@ export class ChartviewComponent implements OnInit {
         const data = value === 'last_month' ? this.chartData?.Patient?.monthly : this.chartData?.Patient?.weekly;
         updateChart(this.ptChart, data);
       } else {
-        console.error('Invalid chart type or value:', type, value);
+        
       }
     }
   }
@@ -141,11 +143,11 @@ export class ChartviewComponent implements OnInit {
           };
           this.updateViewofChart('all', 'all');
         } else {
-          console.error('No data found in response.');
+          this.toasterService.success('No data found in response.');
         }
       },
-      error: (err: any) => {
-        console.error('Error fetching chart data:', err);
+      error: (err) => { 
+        this.toasterService.success(err?.error?.message);
       }
     });
   }

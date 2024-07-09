@@ -15,18 +15,25 @@ export class PatientService {
   private GENERATE_TRANSCRIPT_URL = '/api/patient/generate-transcript';
   private PATIENT_LIST = '/api/patients';
   private PROMPTS_LIST = '/api/prompts';
+  private PROMPTS_DATA = '/api/get-prompt-data';
   private GENERATE_SUMMARY_URL = '/api/user/generateSummary';
   private GET_TOTAL = '/api/get-total';
   private OPTIMISE_TRANSCRIPT = '/api/optimize-transcript';
   private GENERATE_CODES  = '/api/generate-codes';
   private REVIEW_CODE = '/api/review-save';
   private DOWNLOAD_REPORT = '/api/get-report';
-  private ADD_CODES = '/api/save-new-codes'
+  private ADD_CODES = '/api/save-new-codes';
+  private GET_FEATURES_LIST = '/api/user-feature'
 
   http = inject(HttpClient);
   loaderService = inject(CommonService)
 
   constructor() { }
+
+
+  getFeaturesList(doctorId:string){
+    return this.http.get(`${environment.url}${this.GET_FEATURES_LIST}${doctorId ?  `/${doctorId}`: ''}`)
+  }
 
 
   getTotalCount() {
@@ -87,5 +94,9 @@ export class PatientService {
 
   addNewCodes(payload:AddCodesPayload){
     return this.http.post(`${environment.url}${this.ADD_CODES}`,payload);
+  }
+
+  getPromptData(payload:HistoryPayload) {
+    return this.http.post<GenericResponse>(`${environment.url}${this.PROMPTS_DATA}`,payload);
   }
 }
