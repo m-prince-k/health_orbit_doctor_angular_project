@@ -40,9 +40,9 @@
 
                             </div>
                         </div>
-                        <div class="col-12 col-sm-12 col-md- 12 col-lg-12 my-2">
+                        <div class="col-6 col-sm-6 col-md-6 col-lg-6 my-2">
                             <div class="form-group">
-                                <mat-label class="control-label">Password</mat-label>
+                                <mat-label class="control-label">Create Password</mat-label>
                                 <mat-form-field appearance="outline" class="form-field">
                                     <input matInput type="password" placeholder="Password" formControlName="password"
                                         autocomplete="off" [type]="!isPasswordVisible ? 'password' : 'text'"/>
@@ -72,7 +72,7 @@
                                 }
                             </div>
                         </div>
-                        <div class="col-12 col-sm-12 col-md- 12 col-lg-12 my-2">
+                        <div class="col-6 col-sm-6 col-md-6 col-lg-6 my-2">
                             <div class="form-group">
                                 <mat-label class="control-label">Confirm Password</mat-label>
                                 <mat-form-field appearance="outline" class="form-field">
@@ -100,22 +100,6 @@
                         </div>
                     </div>
                     <div class="row my-2">
-                        <!-- <div class="col-12 col-sm-12 col-md-3 col-lg-3">
-                            <div class="form-group">
-                                <mat-label class="control-label">Country Code</mat-label>
-                                <mat-form-field appearance="outline" class="form-field">
-                                    <mat-select formControlName="country_code" placeholder="Country code">
-                                      <mat-option value="+1">+1</mat-option>
-                                      <mat-option value="+971">+971</mat-option>
-                                      <mat-option value="+44">+44</mat-option>
-                                    </mat-select>
-                                  </mat-form-field>
-                                @if(createOrgainsationForm.get('country_code')?.hasError('required') &&
-                                createOrgainsationForm.get('country_code')?.touched){
-                                <mat-error class="error-msg mt-2">Country Code is required</mat-error>
-                                }
-                            </div>
-                        </div> -->
                         <div class="col-12 col-sm-12 col-md-6 col-lg-6">
                             <div class="form-group">
                                 <mat-label class="control-label">Country</mat-label>
@@ -163,7 +147,7 @@
                         <div class="col-12 col-sm-12 col-md-12 col-lg-12">
                             <mat-label class="control-label">Address</mat-label>
                             <mat-form-field appearance="outline" class="form-field">
-                                <textarea matInput placeholder=" Address" formControlName="address" rows="5"></textarea>
+                                <textarea matInput placeholder=" Address" formControlName="address" rows="4"></textarea>
                             </mat-form-field>
                             @if(createOrgainsationForm.get('address')?.hasError('required') &&
                             createOrgainsationForm.get('address')?.touched){

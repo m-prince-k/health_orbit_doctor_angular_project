@@ -12,19 +12,19 @@ import { Sort } from '@angular/material/sort';
 import { debounceTime, switchMap } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { FormControl, FormGroup } from '@angular/forms';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgStyle } from '@angular/common';
 
 @Component({
   selector: 'app-patient-history',
   standalone: true,
-  imports: [SharedModule, DatePipe],
+  imports: [SharedModule],
   templateUrl: './patient-history.component.html',
   styleUrl: './patient-history.component.scss'
 })
 
 export class PatientHistoryComponent implements AfterViewInit {
 
-  displayedColumns: string[] = ['Sr no', 'Patient Name', 'Patient Id', 'Audio', 'Patient Type', 'Created Date', 'Transcript', 'Summary', 'Report', 'View Details'];
+  displayedColumns: string[] = ['Sr no', 'Patient Name', 'Patient Id', 'Audio', 'Patient Type', 'Prompt Name', 'Status', 'Created Date', 'Report', 'View Details'];
   dataSource = <any>([]);
 
   pagination: HistoryPayload = {
@@ -43,6 +43,13 @@ export class PatientHistoryComponent implements AfterViewInit {
   patientService = inject(PatientService)
   activatedRoute = inject(ActivatedRoute);
   searchForm!: FormGroup;
+  completedStatus:any = {
+    "0":"Patient Added",
+    "1":'Transcript Completed',
+    "2":"Optimize Transcript Completed",
+    "3":"Summary Completed",
+    "4":"Completed"
+  }
 
 
   @ViewChildren('audioControl') audioControl!: QueryList<ElementRef>
@@ -52,7 +59,7 @@ export class PatientHistoryComponent implements AfterViewInit {
     const patientId = this.activatedRoute.snapshot.paramMap.get('id');
     if (patientId) {
       this.patientId = patientId;
-      localStorage.setItem('doctorId', this.patientId)
+      sessionStorage.setItem('doctorId', this.patientId)
     }
 
     this.searchForm = new FormGroup({
@@ -76,7 +83,7 @@ export class PatientHistoryComponent implements AfterViewInit {
         if (response) {
           const list = response as PatientListResponse;
           this.dataSource = list.data.map((patientList) => {
-            return { id: patientList.id, PatientName: patientList.patient_name, PatientId: patientList.patient_id, audio: patientList.audio_file, typeId: patientList.type_id, audioFileURL: patientList.file_url, createdDate: patientList.created_at, transcript: patientList.transcript, optimizedSummary: patientList.optimize_transcript, citation: patientList.citation, summary: patientList.summary }
+            return { id: patientList.id, PatientName: patientList.patient_name, PatientId: patientList.patient_id, audio: patientList.audio_file, typeId: patientList.type_id, audioFileURL: patientList.file_url, prompt:patientList.prompt, progressStatus:patientList.progress_status, createdDate: patientList.created_at, transcript: patientList.transcript, optimizedSummary: patientList.optimize_transcript, citation: patientList.citation, summary: patientList.summary, reportUrl:patientList.report_url ? patientList.report_url.trim(): '' }
           });
           this.pagination.page = list.meta.current_page;
           this.pagination.per_page = list.meta.per_page;

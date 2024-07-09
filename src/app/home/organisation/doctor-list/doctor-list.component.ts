@@ -11,18 +11,19 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { debounceTime } from 'rxjs';
 import { Sort } from '@angular/material/sort';
 import { DatePipe } from '@angular/common';
+import { FeaturesFlagComponent } from '../../../shared/components/features-flag/features-flag.component';
 
 @Component({
   selector: 'app-doctor-list',
   standalone: true,
-  imports: [SharedModule, DatePipe],
+  imports: [SharedModule],
   templateUrl: './doctor-list.component.html',
   styleUrl: './doctor-list.component.scss'
 })
 export class DoctorListComponent {
 
   @Input() isDashboard:boolean = false;
-  displayedColumns: string[] = ['Sr no', 'Full Name', 'Email', 'Role', 'Specialities', 'Organization Name', 'Created Date', 'Actions'];
+  displayedColumns: string[] = ['Sr no', 'Doctor Name', 'Email', 'Role', 'Specialities', 'Country', 'Organization Name', 'Created Date', 'Actions'];
   dataSource = <any>([]);
   pagination: HistoryPayload = {
     search_key: '',
@@ -35,7 +36,7 @@ export class DoctorListComponent {
   }
   totalCount: number = 0;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
-  doctorId!: string
+  organisationId!: string
   searchForm!: FormGroup;
   modalService = inject(MatDialog)
   doctorService = inject(DoctorService)
@@ -46,14 +47,13 @@ export class DoctorListComponent {
     this.searchForm = new FormGroup({
       search: new FormControl('')
     })
-    const doctorId = this.activatedRoute.snapshot.paramMap.get('id');
-    if (doctorId) {
-      this.doctorId = doctorId;
+    const organisationId = this.activatedRoute.snapshot.paramMap.get('id');
+    if (organisationId) {
+      this.organisationId = organisationId;
     }
     this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
       next: (response: string) => {
         if (response) {
-          console.log(response)
           this.searchFunction(response)
         } else {
           this.searchFunction('')
@@ -69,8 +69,8 @@ export class DoctorListComponent {
   }
 
   loadPatientHIstory(payload: HistoryPayload) {
-    if (this.doctorId) {
-      payload = { ...payload , created_by_id:this.doctorId }
+    if (this.organisationId) {
+      payload = { ...payload , created_by_id:this.organisationId }
     }
     this.doctorService.retrieveDoctorHistory(payload).subscribe({
       next: (response: any) => {
@@ -84,8 +84,9 @@ export class DoctorListComponent {
                 email: doctorList.email, 
                 role: doctorList.role, 
                 specialities: doctorList.specialities, 
+                country:doctorList.country_name,
                 createdDate: doctorList.created_at,
-                orgName: doctorList.created_by,
+                orgName: doctorList.created_by ? doctorList.created_by : 'Individual' ,
                 actions: '' }
             });
           } else {
@@ -120,7 +121,8 @@ export class DoctorListComponent {
       maxHeight:'90vh',
       data: {
         isEdit: true,
-        doctorId: doctorId
+        doctorId: doctorId,
+        organisationId:this.organisationId
       }
     });
     dialogRef.afterClosed().subscribe((result:boolean) => {
@@ -132,7 +134,6 @@ export class DoctorListComponent {
 
   searchFunction(searchText: string) {
     const payload = { ...this.pagination, search_key: searchText };
-    console.log(payload)
     this.loadPatientHIstory(payload)
   }
 
@@ -142,6 +143,7 @@ export class DoctorListComponent {
       maxHeight:'90vh',
       data: {
         isEdit: false,
+        organisationId:this.organisationId
       }
     });
     dialogRef.afterClosed().subscribe((result:boolean) => {
@@ -156,4 +158,18 @@ export class DoctorListComponent {
     return index + 1 + this.paginator.pageIndex * this.paginator.pageSize;
   }
 
+  giveFeatures(){
+    const dialogRef = this.modalService.open(FeaturesFlagComponent, {
+      width: '600px',
+      maxHeight:'90vh',
+      data: {},
+      disableClose: true
+    });
+    dialogRef.afterClosed().subscribe((result:boolean) => {
+      if (result) {
+        // this.loadPatientHIstory(this.pagination);
+      }
+    });
+  }
+  
 }

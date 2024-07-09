@@ -1,4 +1,4 @@
-import { Component, ViewChild, inject } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -9,16 +9,17 @@ import { MatSort, Sort } from '@angular/material/sort';
 import { debounceTime } from 'rxjs';
 import { FormGroup, FormControl } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-organisation-list',
   standalone: true,
-  imports: [SharedModule, DatePipe],
+  imports: [SharedModule],
   templateUrl: './organisation-list.component.html',
   styleUrl: './organisation-list.component.scss'
 })
-export class OrganisationListComponent {
-  displayedColumns: string[] = ['Sr no', 'Full Name', 'Email', 'Country', 'Role', 'Created Date', 'Edit', 'View'];
+export class OrganisationListComponent implements AfterViewChecked {
+  displayedColumns: string[] = ['Sr no', 'Organization Name', 'Email', 'Country', 'Created Date', 'Edit', 'View'];
   dataSource = <any>([]);
   pagination: HistoryPayload = {
     search_key: '',
@@ -32,7 +33,10 @@ export class OrganisationListComponent {
   @ViewChild(MatSort) sort!: MatSort;
   modalService = inject(MatDialog);
   doctorService = inject(DoctorService);
+  toasterService = inject(ToastrService);
   searchForm!: FormGroup;
+  constructor(private cdr: ChangeDetectorRef) { }
+
   ngOnInit() {
     this.searchForm = new FormGroup({
       search: new FormControl('')
@@ -41,10 +45,9 @@ export class OrganisationListComponent {
     this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
       next: (response: string) => {
         if (response) {
-          this.searchFunction(response)
+          this.searchFunction(response);
         } else {
-          this.searchFunction('')
-
+          this.searchFunction('');
         }
       }
     });
@@ -52,10 +55,10 @@ export class OrganisationListComponent {
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
-    this.loadPatientHIstory(this.pagination);
+    this.loadDoctorList(this.pagination);
   }
 
-  loadPatientHIstory(payload: HistoryPayload) {
+  loadDoctorList(payload: HistoryPayload) {
     this.doctorService.retrieveDoctorHistory(payload).subscribe({
       next: (response: any) => {
         if (response) {
@@ -65,11 +68,12 @@ export class OrganisationListComponent {
               id: doctorList.id,
               fullName: doctorList.full_name,
               email: doctorList.email,
-              country: doctorList.country,
+              country: doctorList.country_name,
               role: doctorList.role,
               createdDate: doctorList.created_at,
               edit: '',
-              view: ''
+              view: '',
+              state_id: doctorList.state_id,
             }
           });
           this.pagination.page = list.meta.current_page;
@@ -91,7 +95,7 @@ export class OrganisationListComponent {
     });
     dialogRef.afterClosed().subscribe((result: boolean) => {
       if (result) {
-        this.loadPatientHIstory(this.pagination);
+        this.loadDoctorList(this.pagination);
       }
     });
   }
@@ -106,7 +110,7 @@ export class OrganisationListComponent {
     });
     dialogRef.afterClosed().subscribe((result: boolean) => {
       if (result) {
-        this.loadPatientHIstory(this.pagination);
+        this.loadDoctorList(this.pagination);
       }
     });
   }
@@ -117,34 +121,36 @@ export class OrganisationListComponent {
       page: event.pageIndex + 1,
       per_page: event.pageSize
     }
-    this.loadPatientHIstory(paginationPayload)
+    this.loadDoctorList(paginationPayload)
   }
 
   sortFunction(sortColumn: Sort) {
     const payload = { ...this.pagination, order: sortColumn.direction, order_by: sortColumn.active }
-    this.loadPatientHIstory(payload)
+    this.loadDoctorList(payload)
   }
 
   searchFunction(searchText: string) {
     const payload = { ...this.pagination, search_key: searchText }
-    this.doctorService.retrieveDoctorHistory(payload).subscribe({
-      next: (response: any) => {
-        if (response) {
-          const list = response as DoctorListResponse;
-          this.dataSource = list.data.map((doctorList) => {
-            return { id: doctorList.id, fullName: doctorList.full_name, email: doctorList.email, country: doctorList.country, role: doctorList.role, actions: '' }
-          });
-          this.pagination.page = list.meta.current_page;
-          this.pagination.per_page = list.meta.per_page;
-          this.totalCount = list.meta.total;
-
-        }
-      }
-    })
+    this.loadDoctorList(payload)
   }
 
   getIndex(index: number): number {
     return index + 1 + this.paginator.pageIndex * this.paginator.pageSize;
   }
+
+  getSlideValue(event: any, element: any) {
+    this.doctorService.organizationEnableDisable(element?.id, {}).subscribe({
+      next: (res) => {
+        if (res?.status === 200) {
+          this.toasterService.success(res?.message);
+        }
+      }
+    });
+  }
+  
+  ngAfterViewChecked() {
+    this.cdr.detectChanges();
+  }
+
 }
 

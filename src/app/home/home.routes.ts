@@ -1,8 +1,4 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '../shared/guards/role.guard';
-import { inject } from '@angular/core';
-import { AuthService } from '../shared/services/auth.service';
-
 export const routes: Routes = [
 
     {
@@ -15,12 +11,12 @@ export const routes: Routes = [
                 pathMatch: 'full',
             },
             {
-                path:'patient',
-                loadChildren:()=>import('./doctor/patient.routes').then(m=>m.routes)
+                path: 'patient',
+                loadChildren: () => import('./doctor/patient.routes').then(m => m.routes)
             },
             {
-                path:'doctor',
-                loadChildren:()=>import('./organisation/doctor.routes').then(m=>m.routes)
+                path: 'doctor',
+                loadChildren: () => import('./organisation/doctor.routes').then(m => m.routes)
             },
             {
                 path: 'organisation',
@@ -28,9 +24,4 @@ export const routes: Routes = [
             }
         ]
     },
-    // {
-    //     path:'home',
-    //     loadComponent:()=>import('./patient-details/patient-details.component').then(m=>m.PatientDetailsComponent),
-    //     title:'patient details'
-    // }
 ]

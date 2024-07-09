@@ -3,7 +3,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { CommonService } from '../../../shared/services/common.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { PatientService } from '../../../shared/services/patient.service';
-import { catchError, of } from 'rxjs';
+import { catchError, elementAt, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GenerateCodes, GenericResponse, GenrateSummaryPayload, HistoryPayload, TrnascriptPayload } from '../../../shared/modal/payload.modal';
 import { DecimalPipe, NgClass } from '@angular/common';
@@ -16,7 +16,7 @@ import { AddCodesComponent } from '../../../shared/components/add-codes/add-code
 @Component({
   selector: 'app-patient-details',
   standalone: true,
-  imports: [SharedModule, NgClass, DecimalPipe],
+  imports: [SharedModule],
   templateUrl: './create-patient.component.html',
   styleUrl: './create-patient.component.scss',
 })
@@ -47,8 +47,16 @@ export class PatientDetailsComponent {
   stream!: MediaStream;
   promptTemplate!: Array<any>;
   patientId!: number;
-  citation!: Array<{ start: string, text: string }>
-
+  citation!: Array<{ start: string, text: string }>;
+  factualError!: Array<{ error: string, correction: string }>;
+  grammaticalError!: Array<{ error: string, correction: string }>;
+  medTermError!: Array<{ error: string, correction: string }>;
+  transcriptValue: string = "";
+  factualErrorStates!: boolean[];
+  grammaticalErrorStates!: boolean[];
+  medTermErrorStates!: boolean[];
+  isContentEditable: boolean = false;
+  optimizedTranscriptValue: string = ''
   typingSpeed: number = 10;
   loop: boolean = true;
   uploadedFileUrl: any;
@@ -88,6 +96,8 @@ export class PatientDetailsComponent {
     }
   ]
 
+  accessibleFeature:any = {}
+
 
   @ViewChild('citationsModal', { static: true }) citationsModal!: TemplateRef<any>;
   @ViewChild('uploadControl') uploadControl!: ElementRef<any>;
@@ -97,27 +107,45 @@ export class PatientDetailsComponent {
     this.initForm();
     this.retrievePromptList();
     this.generateCodes();
+    this.getFeatureList();
   }
 
   initForm() {
     this.patientDetailsForm = new FormGroup({
       patientName: new FormControl('', [Validators.required, numNotAllowed, speCharNotAllowed]),
-      patientId: new FormControl('', [Validators.required, speCharNotAllowed, spaceNotAllowed]),
+      patientId: new FormControl('', [Validators.required, speCharNotAllowed, spaceNotAllowed, Validators.maxLength(10)]),
       audioFile: new FormControl(),
       audioOption: new FormControl('1'),
       patientType: new FormControl('1', [Validators.required]),
       promptId: new FormControl(1, [Validators.required]),
-      transcript: new FormControl(''),
       optimizedtranscript: new FormControl(''),
       summary: new FormControl(''),
-      chooseTranscript: new FormControl(''),
-      validChoice: new FormControl('')
+      validChoice: new FormControl(''),
+      chooseTranscript:new FormControl('')
     })
   }
 
 
+  getFeatureList(){
+    const doctorId = sessionStorage.getItem('doctorId')!;
+    if(doctorId){
+      this.patientService.getFeaturesList(doctorId).pipe().subscribe({
+        next:(response:any)=>{
+          if(response){
+            this.accessibleFeature = response?.data;
+          }
+        }
+      })
+    }
+  }
+
+
+
+
+
   retrievePromptList() {
-    this.patientService.retrievePrompts({ ...this.pagination, type: 1 }).pipe().subscribe({
+    const payload = { ...this.pagination, type: 1 }
+    this.patientService.getPromptData(payload).pipe().subscribe({
       next: (response: any) => {
         if (response.data.length) {
           this.promptTemplate = response.data;
@@ -167,7 +195,6 @@ export class PatientDetailsComponent {
 
       this.mediaRecorder.ondataavailable = event => {
         if (event.data.size > 0) {
-          console.log(event)
           this.audioChunks.push(event.data);
         }
       };
@@ -267,34 +294,7 @@ export class PatientDetailsComponent {
         };
         this.commonService.loaderMessage.set('Loading...');
         this.isGenerateTranscript = true;
-        this.patientService.createPatient(payload).pipe(
-          catchError((error: HttpErrorResponse) => {
-            console.error(error);
-
-            switch (error.status) {
-              case 400:
-                this.toasterService.error('Bad Request: ' + (error.error.message || 'Invalid data'));
-                break;
-              case 401:
-                this.toasterService.error('Unauthorized: ' + (error.error.message || 'You are not authorized'));
-                break;
-              case 403:
-                this.toasterService.error('Forbidden: ' + (error.error.message || 'Access denied'));
-                break;
-              case 404:
-                this.toasterService.error('Not Found: ' + (error.error.message || 'Resource not found'));
-                break;
-              case 500:
-                this.toasterService.error('Server Error: ' + (error.error.message || 'An error occurred on the server'));
-                break;
-              default:
-                this.toasterService.error('Error: ' + (error.error.message || 'An unexpected error occurred'));
-                break;
-            }
-
-            return of(null);
-          })
-        ).subscribe({
+        this.patientService.createPatient(payload).subscribe({
           next: (response: any) => {
             if (response) {
               const data = response;
@@ -311,9 +311,8 @@ export class PatientDetailsComponent {
               }
             }
           },
-          error: (error) => {
-            console.error('Unexpected error:', error);
-            this.toasterService.error('Unexpected Error: ' + (error.message || 'An unexpected error occurred'));
+          error: (err) => { 
+            this.toasterService.success(err?.error?.message);
           },
           complete: () => {
             this.commonService.loaderMessage.set('');
@@ -332,48 +331,16 @@ export class PatientDetailsComponent {
 
   generateSummary() {
     this.commonService.loaderMessage.set('Generating Summary')
-    if (this.patientDetailsForm.get('transcript')?.value) {
+    const transcriptValue = document.querySelector('.original-transcript')!.textContent!;
+    if (this.patientDetailsForm.valid && transcriptValue) {
       const payload: GenrateSummaryPayload = {
         patient_id: this.patientId ? this.patientId : 0,
-        transcript: this.patientDetailsForm.get(this.transcriptChoice)?.value,
+        transcript: transcriptValue,
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
         selected_transcript_type: this.patientDetailsForm.get('chooseTranscript')?.value
       };
-      this.patientService.generateSummary(payload).pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error occurred:', error);
-
-          let errorMessage = 'An unknown error occurred';
-          if (error.error && error.error.message) {
-            errorMessage = error.error.message;
-          }
-
-          switch (error.status) {
-            case 400:
-              errorMessage = 'Bad Request: ' + errorMessage;
-              break;
-            case 401:
-              errorMessage = 'Unauthorized: ' + errorMessage;
-              break;
-            case 403:
-              errorMessage = 'Forbidden: ' + errorMessage;
-              break;
-            case 404:
-              errorMessage = 'Not Found: ' + errorMessage;
-              break;
-            case 500:
-              errorMessage = 'Server Error: ' + errorMessage;
-              break;
-            default:
-              errorMessage = 'Error: ' + errorMessage;
-              break;
-          }
-
-          console.error(errorMessage);
-          return of(null);
-        })
-      ).subscribe({
+      this.patientService.generateSummary(payload).subscribe({
         next: (response: any) => {
           if (response) {
             this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary)
@@ -381,10 +348,9 @@ export class PatientDetailsComponent {
             // this.render2.addClass(this.summaryControl.nativeElement, 'summaryControl')
           }
         },
-        error: (error) => {
-          console.error('Unexpected error:', error);
+        error: (err) => { 
+          this.toasterService.success(err?.error?.message);
           this.commonService.loaderMessage.set('');
-          // Handle unexpected error here, if necessary
         },
         complete: () => {
           this.isGenerateSummary = true;
@@ -413,7 +379,9 @@ export class PatientDetailsComponent {
       }
       this.currentIndex++;
       this.currentText += fullText + ' ';
-      this.patientDetailsForm.get('transcript')?.setValue(this.currentText);
+      this.transcriptValue = this.currentText
+      this.isContentEditable = true;
+      // this.patientDetailsForm.get('transcript')?.setValue(this.currentText);
       setTimeout(() => {
         this.typingAnimation();
       }, this.typingSpeed);
@@ -438,54 +406,29 @@ export class PatientDetailsComponent {
     const payload = {
       patient_id: patientId
     }
-    this.patientService.optimiseTranscript(payload).pipe(
-      catchError((error: HttpErrorResponse) => {
-        console.error('Error occurred:', error);
-
-        let errorMessage = 'An unknown error occurred';
-        if (error.error && error.error.message) {
-          errorMessage = error.error.message;
-        }
-
-        switch (error.status) {
-          case 400:
-            errorMessage = 'Bad Request: ' + errorMessage;
-            break;
-          case 401:
-            errorMessage = 'Unauthorized: ' + errorMessage;
-            break;
-          case 403:
-            errorMessage = 'Forbidden: ' + errorMessage;
-            break;
-          case 404:
-            errorMessage = 'Not Found: ' + errorMessage;
-            break;
-          case 500:
-            errorMessage = 'Server Error: ' + errorMessage;
-            break;
-          default:
-            errorMessage = 'Error: ' + errorMessage;
-            break;
-        }
-
-        console.error(errorMessage);
-        return of(null);
-      })
-    ).subscribe({
+    this.patientService.optimiseTranscript(payload).subscribe({
       next: (response: any) => {
         if (response) {
           this.isLoading = false;
-          console.log(response?.data?.optimize_response_json,)
-          // this.patientDetailsForm.get('optimizedtranscript')?.setValue((response?.data?.optimize_transcript as string).split('{')[0]);
+          const paresedJson = JSON.parse(response?.data?.optimize_response_json);
+          if (paresedJson) {
+            const content = paresedJson?.choices[0]?.message?.content;
+            if (content && content.includes('JSON Text:')) {
+              const errorCodes = JSON.parse(content.split('JSON Text:')[1]);
+              this.factualError = errorCodes?.factual;
+              this.factualErrorStates = new Array(this.factualError.length).fill(false)
+              this.grammaticalError = errorCodes?.grammatical;
+              this.grammaticalErrorStates = new Array(this.grammaticalError.length).fill(false)
+              this.medTermError = errorCodes?.medTerm;
+              this.medTermErrorStates = new Array(this.medTermError.length).fill(false);
+              this.optimizedTranscriptValue = this.highlightErrors();
+            }
+          }
         }
-      },
-      error: (error) => {
-        console.error('Unexpected error:', error);
+      },error: (err) => { 
+        this.toasterService.success(err?.error?.message);
         this.commonService.loaderMessage.set('');
-        // Handle unexpected error here, if necessary
       },
-      complete: () => {
-      }
     });
   }
 
@@ -496,7 +439,12 @@ export class PatientDetailsComponent {
 
 
   copyToClipBoard(controlValue: string) {
-    const value = this.patientDetailsForm.get(controlValue)?.value;
+    let value;
+    if (controlValue === 'transcript') {
+      value = document.querySelector('.original-transcript')!.textContent!;
+    } else {
+      value = this.patientDetailsForm.get(controlValue)?.value
+    }
     if (value) {
       navigator.clipboard.writeText(value).then(() => {
         this.toasterService.success("Copied")
@@ -509,10 +457,18 @@ export class PatientDetailsComponent {
   }
 
   selectTranscript(radioControl: MatRadioChange) {
-    if (radioControl.value) {
-      this.userSelectedTranscript = this.patientDetailsForm.get(radioControl.value)?.value;
-      this.isGenerateSummary = false;
+    if (radioControl.value === '1') {
+      const value  = document.querySelector('.original-transcript')?.textContent!;
+      if(value){
+        this.userSelectedTranscript = value;
+      }
+    }else{
+      const value  = document.querySelector('.optimized-transcript')?.textContent!;
+      if(value){
+        this.userSelectedTranscript = value;
+      }
     }
+    this.isGenerateSummary = false;
   }
 
   copySummary() {
@@ -532,7 +488,6 @@ export class PatientDetailsComponent {
     this.modalService.open(this.citationsModal, {
       width: '600px'
     });
-    console.log(this.citation)
   }
 
 
@@ -541,43 +496,9 @@ export class PatientDetailsComponent {
       const payload = {
         patient_id: this.patientId
       }
-      this.patientService.generateCode(payload).pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error occurred:', error);
-
-          let errorMessage = 'An unknown error occurred';
-          if (error.error && error.error.message) {
-            errorMessage = error.error.message;
-          }
-
-          switch (error.status) {
-            case 400:
-              errorMessage = 'Bad Request: ' + errorMessage;
-              break;
-            case 401:
-              errorMessage = 'Unauthorized: ' + errorMessage;
-              break;
-            case 403:
-              errorMessage = 'Forbidden: ' + errorMessage;
-              break;
-            case 404:
-              errorMessage = 'Not Found: ' + errorMessage;
-              break;
-            case 500:
-              errorMessage = 'Server Error: ' + errorMessage;
-              break;
-            default:
-              errorMessage = 'Error: ' + errorMessage;
-              break;
-          }
-
-          console.error(errorMessage);
-          return of(null);
-        })
-      ).subscribe({
+      this.patientService.generateCode(payload).subscribe({
         next: (response: any) => {
           if (response) {
-            console.log(response)
             const data = response as GenerateCodes;
             if (data.status === 200) {
               this.ICDCodes = data.data.mcd_code.filter((code: any) => code.type === 'icd')
@@ -585,20 +506,15 @@ export class PatientDetailsComponent {
             }
           }
         },
-        error: (error) => {
-          console.error('Unexpected error:', error);
+        error: (err) => { 
+          this.toasterService.success(err?.error?.message);
           this.commonService.loaderMessage.set('');
-          // Handle unexpected error here, if necessary
         },
-        complete: () => {
-          console.log(this.ICDCodes, this.CPTCodes)
-        }
       });
     }
   }
 
   sendCodeReview(patientId: string, event: MatRadioChange) {
-    console.log(event)
     const selectedValue = event.value;
     if (selectedValue && patientId) {
       const payload = {
@@ -633,14 +549,94 @@ export class PatientDetailsComponent {
     }
   }
 
-  addNewCodes(){
-    this.modalService.open(AddCodesComponent, {
-      maxWidth:'700px',
-      data:{
-        patientId:this.patientId
+  addNewCodes(codeType: string) {
+    const modalRef = this.modalService.open(AddCodesComponent, {
+      maxWidth: '700px',
+      data: {
+        patientId: this.patientId,
+        codeType: codeType
       }
-    })
+    });
   }
+
+
+  toggleCorrection(index: number, type: string) {
+    switch (type) {
+      case 'factualError':
+        this.factualErrorStates[index] = !this.factualErrorStates[index];
+        if (this.factualErrorStates[index]) {
+          this.applyCorrection(this.factualError[index].error, this.factualError[index].correction);
+        } else {
+          this.undoChange(this.factualError[index].correction, this.factualError[index].error);
+        }
+        break;
+      case 'grammaticalError':
+        this.grammaticalErrorStates[index] = !this.grammaticalErrorStates[index];
+        if (this.grammaticalErrorStates[index]) {
+          this.applyCorrection(this.grammaticalError[index].error, this.grammaticalError[index].correction);
+        } else {
+          this.undoChange(this.grammaticalError[index].correction, this.grammaticalError[index].error);
+        }
+        break;
+      case 'medTermError':
+        this.medTermErrorStates[index] = !this.medTermErrorStates[index];
+        if (this.medTermErrorStates[index]) {
+          this.applyCorrection(this.medTermError[index].error, this.medTermError[index].correction);
+        } else {
+          this.undoChange(this.medTermError[index].correction, this.medTermError[index].error);
+        }
+        break;
+    }
+  }
+  applyCorrection(error: string, correction: string) {
+    4
+    this.transcriptValue = this.transcriptValue.replace(`<span class="error-highlight">${error}</span>`, `<span class="fix-highlight">${correction}</span>`);
+  }
+
+  undoChange(correction: string, error: string) {
+    this.transcriptValue = this.transcriptValue.replace(`<span class="fix-highlight">${correction}</span>`, `<span class="error-highlight">${error}</span>`)
+  }
+
+
+  highlightErrors() {
+    let highlightedTranscription = this.transcriptValue;
+
+    // Highlight factual errors
+    [...this.factualError, ...this.grammaticalError, ...this.medTermError].forEach((item, index) => {
+      highlightedTranscription = highlightedTranscription.replace(item.error, `<span class="error-highlight error-at-${index}">${item.correction} </span>`);
+    });
+
+    setTimeout(() => {
+      [...this.factualError, ...this.grammaticalError, ...this.medTermError].forEach((item, index) => {
+          const targetDiv = document.querySelector(`.error-highlight.error-at-${index}`);
+          if (targetDiv) {
+              targetDiv.addEventListener('mouseover', (event) => this.showTooltip(event, item));
+              targetDiv.addEventListener('mouseout', this.hideTooltip);
+          }
+      });
+  },2000);
+    return highlightedTranscription;
+  }
+
+  showTooltip(event:any, item:any) {
+    const tooltip = document.createElement('div');
+    tooltip.classList.add('hover-box');
+    tooltip.innerHTML = `<span class="error">${item.error}</span> <span class="correction">${item.correction}</span>`;
+    document.body.appendChild(tooltip);
+
+    const { clientX: mouseX, clientY: mouseY } = event;
+    tooltip.style.top = `${mouseY + 5}px`;
+    tooltip.style.left = `${mouseX + 5}px`;
+
+    event.target.tooltip = tooltip;
+}
+
+hideTooltip(event:any) {
+    if (event.target.tooltip) {
+        document.body.removeChild(event.target.tooltip);
+        event.target.tooltip = null;
+    }
+}
 
 
 }

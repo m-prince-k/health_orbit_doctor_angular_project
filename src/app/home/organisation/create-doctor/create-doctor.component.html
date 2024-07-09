@@ -9,8 +9,8 @@
                 </button>
             </h2>
             <form [formGroup]="createDoctorForm">
-                <div class="patientCard">
-                    <div class="form-group my-3">
+                <div class="patientCard row">
+                    <div class="form-group my-3 col-6">
                         <mat-label class="control-label">Doctor Name</mat-label>
                         <mat-form-field appearance="outline" class="form-field">
                             <input matInput placeholder="Doctor name" formControlName="fullName" />
@@ -20,7 +20,7 @@
                         <mat-error class="error-msg">Doctor Name is required</mat-error>
                         }
                     </div>
-                    <div class="form-group my-3">
+                    <div class="form-group my-3 col-6">
                         <mat-label class="control-label">Email</mat-label>
                         <mat-form-field appearance="outline" class="form-field">
                             <input matInput type="email" placeholder="Email" formControlName="email" />
@@ -35,8 +35,8 @@
                         }
 
                     </div>
-                    <div class="form-group my-3">
-                        <mat-label class="control-label">Password</mat-label>
+                    <div class="form-group my-3 col-6">
+                        <mat-label class="control-label">Create Password</mat-label>
                         <mat-form-field appearance="outline" class="form-field">
                             <input matInput placeholder="Password" formControlName="password"  [type]="!isPasswordVisible ? 'password' : 'text'"/>
                             <mat-icon matSuffix (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
@@ -64,7 +64,7 @@
                                 <mat-error class="error-msg">Space not allowed</mat-error>
                                 }
                     </div>
-                    <div class="form-group my-3">
+                    <div class="form-group my-3 col-6">
                         <mat-label class="control-label">Confirm Password</mat-label>
                         <mat-form-field appearance="outline" class="form-field">
                             <input matInput placeholder="Confirm password" formControlName="cPassword"  [type]="!isConfirmPasswordVisible ? 'password' : 'text'" />
@@ -80,13 +80,30 @@
                         <mat-error class="error-msg">Password & Confirm Password must be same!</mat-error>
                         }
                     </div>
-                    <div class="form-group my-3">
+                    <div class="form-group my-3 col-12">
+                        <div class="form-group">
+                            <mat-label class="control-label">Country</mat-label>
+                            <mat-form-field appearance="outline" class="form-field">
+                                <mat-select formControlName="country" placeholder="Select country">
+                                    @for (country of countryList; track $index) {
+                                    <mat-option [value]="country?.name">{{country?.name}}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                            @if(createDoctorForm.get('country')?.hasError('required') &&
+                            createDoctorForm.get('country')?.touched){
+                            <mat-error class="error-msg mt-2">Country is required</mat-error>
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group my-3 col-12">
                         <mat-label class="control-label">Specialization</mat-label>
                         <mat-form-field appearance="outline" class="form-field">
                             <mat-select formControlName="specialization" placeholder="Select specialization"
-                                multiple="true">
+                            multiple="true">
+                            <input matInput placeholder="Search">
                                 @for (item of specializationData; track $index) {
-                                <mat-option [value]="item.id">{{item.name}}</mat-option>
+                                <mat-option [value]="item.id">{{item.name | titlecase}}</mat-option>
                                 }
                             </mat-select>
                         </mat-form-field>
@@ -95,6 +112,35 @@
                         <mat-error class="error-msg">Specialization is required</mat-error>
                         }
                     </div>
+                    @if(!this.isOrganisation){
+                        <div class="form-group my-3 col-12">
+                            <mat-label class="control-label">Organization</mat-label>
+                            <mat-form-field appearance="outline" class="form-field">
+                                <mat-select formControlName="organization" placeholder="Select organization">
+                                    <mat-option [value]="" class="bg-light border rounded border-info">None</mat-option>
+                                    @for (item of organizationData; track $index) {
+                                    <mat-option [value]="item.id">{{item.name | titlecase}}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    }
+                    <!-- <div class="form-group my-3 col-12">
+                        <mat-label class="control-label">Features</mat-label>
+
+                        
+                        @if(featuresListing && featuresListing.length){
+                            <div class="row">
+                                
+                                @for (checkbox of featuresListing; track $index) {
+                                    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                                            <mat-checkbox class="example-margin"  color="primary" [value]="checkbox.id" (change)="selectFeatures($event, $index)" [checked]="checkbox.checked === 1 ? true : false">{{checkbox.name}}{{checkbox.checked}}</mat-checkbox>
+                                        </div>
+            
+                                        }
+                                    </div>
+                                }
+                    </div> -->
                 </div>
             </form>
             @if(this.idEditForm){

@@ -1,19 +1,17 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
 import { AuthService } from '../../shared/services/auth.service';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [SharedModule, CommonModule],
+  imports: [SharedModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
-
-  authService = inject(AuthService)
+  authService = inject(AuthService);
   routerService = inject(Router);
   isShowMobileMenu: boolean = false;
 
@@ -32,14 +30,6 @@ export class HeaderComponent {
     }
   ];
   superAdminLink = [
-    // {
-    //   label: 'Create Organisation',
-    //   link: '/home/organisation/create-organisation',
-    // },
-    // {
-    //   label:'Create Doctor',
-    //   link:'/home/doctor/create-doctor'
-    // },
     {
       label: 'Home',
       link: '/home/organisation/dashboard'
@@ -61,25 +51,24 @@ export class HeaderComponent {
       link: '/home/organisation/specialization-list'
     }
   ]
-
   organisationLink = [
-    // {
-    //   label: 'Create Doctor',
-    //   link: '/home/doctor/create-doctor'
-    // },
     {
       label: 'Home',
       link: '/home/doctor/dashboard'
     },
     {
+      label: 'Prompt List',
+      link: '/home/doctor/prompt-list'
+    },
+    {
       label: 'Doctor list',
       link: '/home/doctor/doctor-list'
     }
-  ]
-
+  ];
 
   ngOnInit() {
-  }
+    
+   }
 
   hideMobileMenu() {
     this.isShowMobileMenu = false;
@@ -93,16 +82,17 @@ export class HeaderComponent {
     this.authService.logoutUser().subscribe({
       next: (response: any) => {
         if (response) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('role');
-          localStorage.removeItem('roleId');
+          sessionStorage.removeItem('token');
+          sessionStorage.removeItem('role');
+          sessionStorage.removeItem('roleId');
+          sessionStorage.removeItem('userData');
           this.routerService.navigateByUrl('/')
         }
       }
     });
   }
 
-   gotoRoute(link: any) {
+  gotoRoute(link: any) {
     const specificRoute = '/home/patient/patient-create';
     if (this.routerService.url === specificRoute && link?.link === specificRoute) {
       window.location.reload();
@@ -111,5 +101,9 @@ export class HeaderComponent {
     }
   }
 
+  UserSetting() {
+    const url = this.authService.loginRole.toLowerCase();
+    this.routerService.navigate([`/profile/${url}`]);
+  }
 
 }
