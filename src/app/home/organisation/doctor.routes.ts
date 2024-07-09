@@ -28,5 +28,11 @@ export const routes: Routes = [
         path: 'doctor-list/:id',
         loadComponent: () => import('./doctor-list/doctor-list.component').then(m => m.DoctorListComponent),
         title: 'Doctor List',
-    }
+    },
+    {
+        path:'prompt-list',
+        loadComponent:() => import('../admin/prompt-list/prompt-list.component').then(m=>m.PromptListComponent),
+        title:'Prompt List',
+        canActivate:[roleGuard]
+    },
 ];

@@ -1,32 +1,32 @@
-import { Component, ViewChild, inject } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { FormGroup, FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort, Sort } from '@angular/material/sort';
 import { debounceTime } from 'rxjs';
-import { HistoryPayload, DoctorListResponse } from '../../../shared/modal/payload.modal';
+import { HistoryPayload } from '../../../shared/modal/payload.modal';
 import { DoctorService } from '../../../shared/services/doctor.service';
 import { PatientService } from '../../../shared/services/patient.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { DatePipe } from '@angular/common';
 import { CreatePromptComponent } from '../create-prompt/create-prompt.component';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-prompt-list',
   standalone: true,
-  imports: [SharedModule, DatePipe],
+  imports: [SharedModule],
   templateUrl: './prompt-list.component.html',
   styleUrl: './prompt-list.component.scss'
 })
-export class PromptListComponent {
-  displayedColumns: string[] = ['Sr no', 'Prompt Name', 'Prompt Text', 'Created Date','Edit', 'Status'];
+export class PromptListComponent implements AfterViewChecked{
+  displayedColumns: string[] = ['Sr no', 'Template', 'Prompt Text', 'Template Type', 'Created Date','Edit', 'Status'];
   dataSource =<any>([]);
 
   pagination:HistoryPayload = {
     search_key:'',
     search_column:'',
     order:'desc',
-    // order_by:'',
     page:1,
     per_page:10,
     role_id:1
@@ -40,8 +40,10 @@ export class PromptListComponent {
   commonService = inject(PatientService)
   searchForm!:FormGroup;
   checked = false;
+  toasterService = inject(ToastrService);
 
-
+  constructor(private cdr: ChangeDetectorRef) { }
+  
   ngOnInit(){
     this.searchForm = new FormGroup({
       search:new FormControl('')
@@ -50,9 +52,9 @@ export class PromptListComponent {
     this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
       next:(response:string)=>{
         if(response){
-          this.searchFunction(response)
+          this.searchFunction(response);
         }else{
-          this.searchFunction('')
+          this.searchFunction('');
 
         }
       }
@@ -69,12 +71,11 @@ export class PromptListComponent {
         if(response){
           const list  = response as any;
           this.dataSource = list.data.map((promptList:any)=>{
-            return {id:promptList.id, promptName:promptList.key,text:promptList.value, createdAt:promptList.created_at, type:promptList.type_id,edit:'',status:''}
+            return {id:promptList.id, state_id:promptList.state_id, promptName:promptList.key,text:promptList.value, createdAt:promptList.created_at, type:promptList.type, typeId:promptList.type_id,edit:'',status:''}
           });
           this.pagination.page = list.meta.current_page;
           this.pagination.per_page = list.meta.per_page;
           this.totalCount = list.meta.total;
-
         }
       }
     })
@@ -86,14 +87,14 @@ export class PromptListComponent {
       maxHeight:'90vh',
       data: {
         isEdit: true,
-        promptdata: promptdata
+        promptdata: promptdata,
       }
     });
 
     dialogRef.afterClosed().subscribe({
       next:(response)=>{
         if(response){
-          this.loadPromptHIstory(this.pagination)
+          this.loadPromptHIstory(this.pagination);
         }
       }
     });
@@ -104,22 +105,28 @@ export class PromptListComponent {
       page:event.pageIndex + 1,
       per_page:event.pageSize
     }
-    this.loadPromptHIstory(paginationPayload)
+    this.loadPromptHIstory(paginationPayload);
   }
 
 
   sortFunction(sortColumn:Sort){
     const payload = {...this.pagination , order:sortColumn.direction , order_by:sortColumn.active}
-    this.loadPromptHIstory(payload)
+    this.loadPromptHIstory(payload);
   }
 
   searchFunction(searchText:string){
       const payload = {...this.pagination , search_key:searchText}
-      this.loadPromptHIstory(payload)
+      this.loadPromptHIstory(payload);
   }
 
-  getSlideValue(event:any){
-    // debugger
+  getSlideValue(event:any, element:any){
+    this.doctorService.enableDisable(element?.id, {}).subscribe({
+      next:(res)=>{
+        if(res?.status===200){
+          this.toasterService.success(res?.message);
+        }
+      }
+    });
   }
 
   createPrompt(){
@@ -134,7 +141,7 @@ export class PromptListComponent {
     dialogRef.afterClosed().subscribe({
       next:(response)=>{
         if(response){
-          this.loadPromptHIstory(this.pagination)
+          this.loadPromptHIstory(this.pagination);
         }
       }
     });
@@ -142,6 +149,10 @@ export class PromptListComponent {
 
   getIndex(index: number): number {
     return index + 1 + this.paginator.pageIndex * this.paginator.pageSize;
+  }
+
+  ngAfterViewChecked() {
+    this.cdr.detectChanges();
   }
 
 }

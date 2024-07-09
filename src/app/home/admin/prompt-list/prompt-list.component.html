@@ -1,41 +1,41 @@
 <div class="promptListWrapper mt-4">
-    <div class="container-fluid">
-        <div class="filterToolbar d-flex align-items-center justify-content-between my-3 mx-3 flex-wrap">
-            <form [formGroup]="searchForm">
-                <input class="input-grey-rounded" type="search" placeholder="Search" formControlName="search">
-            </form>
-            <!-- <a class="btn my-2 btn-primary-blue d-flex align-items-center justify-content-center"
-                routerLink="/home/organisation/create-prompt">
-                <mat-icon class="me-2">add</mat-icon>
-                Create Prompt</a> -->
-        <button class="submit-btn btn d-flex align-items-center justify-content-center" style="width: auto;" (click)="createPrompt()"><mat-icon class="me-2">add</mat-icon> Create Prompt</button>
-        </div> 
-        <div class="tableWrapper mx-3">
+    <div class="tableWrapper1">
+        <div class="header d-flex align-items-center justify-content-between mx-3">
+            <div class="title">
+                <h4>Prompt's Listing</h4>
+            </div>
+            <div class="action d-flex align-items-center justify-content-between my-3">
+                <div class="filterToolbar">
+                    <form [formGroup]="searchForm">
+                        <input class="input-grey-rounded" type="search" placeholder="Search" formControlName="search">
+                    </form>
+                </div>
+                <button class="submit-btn1 btn d-flex align-items-center justify-content-center" style="width: auto;"
+                    (click)="createPrompt()"><mat-icon class="me-2">add</mat-icon> Create Prompt</button>
+            </div>
+        </div>
+        <div class="tableWrapper mx-3 mb-3">
             <table mat-table [dataSource]="dataSource" matSort (matSortChange)="sortFunction($event)">
-
-                <!-- Position Column -->
                 <ng-container matColumnDef="Sr no">
                     <th mat-header-cell *matHeaderCellDef> Sr no </th>
                     <td mat-cell *matCellDef="let element; let i = index;"> {{getIndex(i)}} </td>
                 </ng-container>
-
-                <!-- Name Column -->
-                <ng-container matColumnDef="Prompt Name">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header="key">Prompt Name</th>
+                <ng-container matColumnDef="Template">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header="key">Template Name</th>
                     <td mat-cell *matCellDef="let element"> {{element.promptName}} </td>
                 </ng-container>
-
                 <ng-container matColumnDef="Prompt Text">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header="value">Prompt Text</th>
                     <td mat-cell *matCellDef="let element"> {{element.text}} </td>
                 </ng-container>
-
-                <!-- Weight Column -->
+                <ng-container matColumnDef="Template Type">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header="type">Template Type</th>
+                    <td mat-cell *matCellDef="let element"> {{element.type}} </td>
+                </ng-container>
                 <ng-container matColumnDef="Created Date">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header="created_at"> Created Date</th>
                     <td mat-cell *matCellDef="let element"> {{element.createdAt | date : 'd-MMMM-y'}} </td>
                 </ng-container>
-
                 <ng-container matColumnDef="Edit">
                     <th mat-header-cell *matHeaderCellDef>Edit</th>
                     <td mat-cell *matCellDef="let element">
@@ -45,33 +45,26 @@
                         </button>
                     </td>
                 </ng-container>
-
                 <ng-container matColumnDef="Status">
-                    <th mat-header-cell *matHeaderCellDef>Status</th>
+                    <th mat-header-cell *matHeaderCellDef>Status </th>
                     <td mat-cell *matCellDef="let element">
-                        <!-- <a [routerLink]="'/home/doctor/doctor-list/'+ element.id" class="btn"
-                            matTooltip="view doctor list">
-                            <mat-icon>visibility</mat-icon>
-                        </a> -->
-                         <mat-slide-toggle class="example-margin" (change)="getSlideValue($event)" [color]="'primary'" [checked]="checked">
-                        </mat-slide-toggle> 
-                    </td> 
+                        <mat-slide-toggle class="example-margin" #togChecked (change)="getSlideValue($event, element)"
+                            [color]="'primary'" [matTooltip]="togChecked?.checked?'Disable':'Enable'"  [checked]="element?.state_id===1?true:false">
+                        </mat-slide-toggle>
+                    </td>
                 </ng-container>
-
                 <ng-container>
                     <tr class="mat-row text-center" *matNoDataRow style="height: 60px;">
-                      <td class="mat-cell" [attr.colspan]="displayedColumns.length"> No Data Available.</td>
+                        <td class="mat-cell" [attr.colspan]="displayedColumns.length"> No Data Available.</td>
                     </tr>
                 </ng-container>
-
                 <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
                 <tr mat-row *matRowDef="let row; columns: displayedColumns;" [id]="row.id"></tr>
             </table>
-
-            <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true" [pageSize]="pagination.per_page"
-                [length]="totalCount" showFirstLastButtons="true" (page)="handlePagination($event)"
-                aria-label="Select page of periodic elements">
-            </mat-paginator>
         </div>
+        <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true" [pageSize]="pagination.per_page"
+            [length]="totalCount" showFirstLastButtons="true" (page)="handlePagination($event)"
+            aria-label="Select page of periodic elements">
+        </mat-paginator>
     </div>
 </div>

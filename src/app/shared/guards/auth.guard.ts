@@ -1,10 +1,12 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { EncryptionService } from '../services/encryption-service';
 
 export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
-  const loggedInUser = localStorage.getItem('token');
-
+  const encryptionService = inject(EncryptionService);
+  const loggedInUser = encryptionService.getDecryptedData('token')
+  console.log(loggedInUser,"loggedInUser")
   if (loggedInUser) {
     // Optional: Add logic to validate the token
     // Example: if (isTokenValid(loggedInUser)) {
