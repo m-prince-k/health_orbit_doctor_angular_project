@@ -404,14 +404,16 @@ export class PatientDetailsComponent {
               if (data.status === 200) {
                 this.patientDetailsForm.get('transcript')?.setValue('');
                 this.patientId = data.data.id;
-                this.uploaded_data = data?.data?.uploaded_data?.map((el: any) => {
+                this.uploaded_data = data?.data?.uploaded_data?.map((el: any, index:number) => {
                   return {
                     ...el,
                     citation: JSON.parse(el?.citation),
                     loader: false,
                     optimized_transcript: this.highlightTrancErr(`${el?.transcript}`, `${el?.optimized_transcript}`),
+                    index:index+1
                   }
                 });
+                console.log('this.uploaded_data:',this.uploaded_data);
                 this.isGenerate = true;
                 this.optimizeTranscript(this.patientId, data?.data?.last_processed_transcript?.last_processed_transcript_id);
                 if (this.uploaded_data?.length > 0) {

@@ -25,9 +25,7 @@ export class TranscriptThredComponent implements OnInit {
 
   }
 
-  ngOnInit(): void {
-    console.log("transcriptData",this.transcriptData);
-  }
+  ngOnInit(): void {}
 
   panelOpenState() { }
 
