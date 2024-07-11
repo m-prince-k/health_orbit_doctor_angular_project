@@ -48,6 +48,8 @@ export class PatientService {
     formData.append('type_id', payload.type_id)
     formData.append('prompt_id', payload.promptId)
     formData.append('code',payload.language)
+    formData.append('session_type',payload.session_type)
+    formData.append('conversation_type',payload.conversation_type)
     this.loaderService.loaderMessage.set('Generating Transcript')
     return this.http.post(`${environment.url}${this.CREATE_PATIENT_URL}`, formData);
   }
