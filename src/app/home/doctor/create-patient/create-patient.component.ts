@@ -10,7 +10,7 @@ import { DecimalPipe, NgClass } from '@angular/common';
 import { numNotAllowed, spaceNotAllowed, speCharNotAllowed } from '../../../shared/Validators/Validators';
 import { MatRadioChange } from '@angular/material/radio';
 import { ToastrService } from 'ngx-toastr';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AddCodesComponent } from '../../../shared/components/add-codes/add-codes.component';
 import { TranslationService } from '../../../shared/services/translation.service';
 import { TranscriptThredComponent } from '../../../shared/components/transcript-thred/transcript-thred.component';
@@ -98,6 +98,7 @@ export class PatientDetailsComponent {
   ]
 
   accessibleFeature: any = {}
+  accessibleFeature: any = {}
 
   translateLangugae: any;
   translatedTranscript!: string;
@@ -130,7 +131,10 @@ export class PatientDetailsComponent {
   translatedAPIContent!: any;
 
   @ViewChild('citationsModal', { static: true }) citationsModal!: TemplateRef<any>;
+  @ViewChild('addNotesModal', { static: true }) addNotesModal!: TemplateRef<any>;
   @ViewChild('summaryControl') summaryControl!: ElementRef<any>;
+  private addNoteDialogRef!: MatDialogRef<any>;
+  lastaddedNotes: string = '';
 
   ngOnInit() {
     this.initForm();
@@ -448,6 +452,7 @@ export class PatientDetailsComponent {
                 console.log('this.uploaded_data:',this.uploaded_data);
                 this.isGenerate = true;
                 this.optimizeTranscript(this.patientId, data?.data?.last_processed_transcript?.last_processed_transcript_id);
+                this.optimizeTranscript(this.patientId, data?.data?.last_processed_transcript?.last_processed_transcript_id);
                 if (this.uploaded_data?.length > 0) {
                   this.patientDetailsForm.get('audioFile')?.enable();
                   this.patientDetailsForm.get('patientName')?.disable();
@@ -479,16 +484,85 @@ export class PatientDetailsComponent {
 
   }
 
+  reGenerateSummary() {
+    this.commonService.loaderMessage.set('Generating Summary');
+    const summary = `${this.patientDetailsForm.get('summary')?.value} ${this.lastaddedNotes}`;
+    const transcriptValue = this.uploaded_data.map((el) => el.transcript).join(' ');
+    const optimizedTranscriptValue = this.uploaded_data.map((el) => el.optimized_transcript).join(' ');
+    const chooseTranscript = this.patientDetailsForm.get('chooseTranscript')?.value;
+    if (this.patientDetailsForm.valid && transcriptValue) {
+      const payload: any = {
+        patient_id: this.patientId ? this.patientId : 0,
+        transcript: chooseTranscript === '1' ? transcriptValue : chooseTranscript === '2' ? optimizedTranscriptValue : '',
+        is_edited: this.isEditable,
+        prompt_id: this.patientDetailsForm.get('promptId')?.value,
+        selected_transcript_type: chooseTranscript,
+        summary: summary
+      };
+      this.patientService.generateSummary(payload).subscribe({
+        next: (response: any) => {
+          if (response) {
+            this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary)
+          }
+        },
+        error: (err) => {
+          this.toasterService.success(err?.error?.message);
+          this.commonService.loaderMessage.set('');
+        },
+        complete: () => {
+          this.isGenerateSummary = true;
+          this.commonService.loaderMessage.set('');
+          this.generateCodes();
+        }
+      });
+    } else {
+      this.toasterService.error('Transcript is empty ')
+    }
+  }
+
+  addNewNotes(text: any) {
+    if (this.patientId && text) {
+      const payload = {
+        id: this.patientId ? this.patientId : 0,
+        text: text
+      }
+      this.patientService.addNotes(payload).subscribe({
+        next: (response: any) => {
+          if (response?.status === 200) {
+            this.lastaddedNotes = text;
+            this.toasterService.success(response?.message);
+            this.addNoteDialogRef.close();
+          }
+        },
+        error: (err) => {
+          this.toasterService.error(err?.error?.message);
+        }
+      });
+    }
+  }
+
+  openAddnotes() {
+    this.addNoteDialogRef = this.modalService.open(this.addNotesModal, {
+      width: '600px',
+      disableClose: true
+    });
+    this.addNoteDialogRef.afterClosed().subscribe((res: any) => {
+    });
+  }
+
   generateSummary() {
-    this.commonService.loaderMessage.set('Generating Summary')
-    const transcriptValue = document.querySelector('.original-transcript')!.textContent!;
+    this.commonService.loaderMessage.set('Generating Summary');
+    // const transcriptValue = document.querySelector('.original-transcript')!.textContent!;
+    const transcriptValue = this.uploaded_data.map((el) => el.transcript).join(' ');
+    const optimizedTranscriptValue = this.uploaded_data.map((el) => el.optimized_transcript).join(' ');
+    const chooseTranscript = this.patientDetailsForm.get('chooseTranscript')?.value;
     if (this.patientDetailsForm.valid && transcriptValue) {
       const payload: GenrateSummaryPayload = {
         patient_id: this.patientId ? this.patientId : 0,
-        transcript: transcriptValue,
+        transcript: chooseTranscript === '1' ? transcriptValue : chooseTranscript === '2' ? optimizedTranscriptValue : '',
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
-        selected_transcript_type: this.patientDetailsForm.get('chooseTranscript')?.value
+        selected_transcript_type: chooseTranscript
       };
       this.patientService.generateSummary(payload).subscribe({
         next: (response: any) => {

@@ -23,7 +23,10 @@ export class PatientService {
   private REVIEW_CODE = '/api/review-save';
   private DOWNLOAD_REPORT = '/api/get-report';
   private ADD_CODES = '/api/save-new-codes';
-  private GET_FEATURES_LIST = '/api/user-feature'
+  private GET_FEATURES_LIST = '/api/user-feature';
+  private PATIENT_ADD_NOTES = '/api/patient/add-notes';
+  private PATIENT_FETCH = '/api/patient/fetch';
+
 
   http = inject(HttpClient);
   loaderService = inject(CommonService)
@@ -102,4 +105,13 @@ export class PatientService {
   getPromptData(payload:HistoryPayload) {
     return this.http.post<GenericResponse>(`${environment.url}${this.PROMPTS_DATA}`,payload);
   }
+
+  addNotes(payload: any) {
+    return this.http.post(`${environment.url}${this.PATIENT_ADD_NOTES}`, payload);
+  }
+
+  fetchPatientData(payload: any) {
+    return this.http.post(`${environment.url}${this.PATIENT_FETCH}`, payload);
+  }
+  
 }
