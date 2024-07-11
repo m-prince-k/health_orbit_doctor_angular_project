@@ -1,0 +1,49 @@
+.loaderWrapper {
+    position: relative;
+
+    .loader {
+        width: 48px;
+        height: 48px;
+        border: 8px solid #8a89c9;
+        border-bottom-color: #ffffff;
+        border-radius: 50%;
+        display: inline-block;
+        box-sizing: border-box;
+        animation: rotation 1s linear infinite;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+}
+
+
+.original-transcript {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow-y: auto;
+    min-height: 272px;
+    max-height: 400px;
+    padding: 20px;
+}
+
+
+.optimizedtranscriptWrapper {
+    .optimizedtranscriptControl {
+        position: relative;
+    }
+}
+
+.suggestionBox {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow-y: auto;
+    min-height: 272px;
+    max-height: 400px;
+    position: relative;
+    padding: 20px;
+}
+
+.highlight{
+    color:red !important;
+}

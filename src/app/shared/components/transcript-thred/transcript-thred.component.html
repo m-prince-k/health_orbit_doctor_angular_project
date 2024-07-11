@@ -1,0 +1,36 @@
+<div class="row mt-3">
+    <div class="transcriptWrapper h-100 col-12 col-sm-12 col-md-6 col-lg-6">
+        <div class="row">
+            <div class="col-6">
+                <mat-label class="control-label">Transcript</mat-label>
+            </div>
+            <div class="col-6 d-flex align-items-center justify-content-end">
+                @if(citation && citation.length){
+                <a class="btn" type="button" (click)="showCitationsfn()">View
+                    Citations</a>
+                }
+                <button class="btn copy-btn p-0 mb-1" (click)="copyToClipBoardfn('transcript')" matTooltip="copy">
+                    <img src="../../../../assets/copy.svg" alt="copy">
+                </button>
+            </div>
+        </div>
+        <div [innerHTML]="transcriptValue" class="original-transcript" [contentEditable]="isContentEditable"></div>
+    </div>
+    <div class="optimizedtranscriptWrapper h-100 col-12 col-sm-12 col-md-6 col-lg-6">
+        <div class="row">
+            <div class="col-6">
+                <mat-label class="control-label d-flex align-items-center">Optimized Transcript
+                    <mat-icon class="ms-1" style="font-size: 16px;">info_outline</mat-icon>
+                </mat-label>
+            </div>
+        </div>
+        <div class="loaderWrapper">
+            <div class="optimized-transcript suggestionBox" [innerHTML]="optimizedTranscriptValue"
+                [contentEditable]="isContentEditable">
+            </div>
+            @if(isLoading){
+            <div class="loader"></div>
+            }
+        </div>
+    </div>
+</div>
