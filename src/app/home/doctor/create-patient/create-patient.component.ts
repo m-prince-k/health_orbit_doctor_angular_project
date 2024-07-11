@@ -98,7 +98,6 @@ export class PatientDetailsComponent {
   ]
 
   accessibleFeature: any = {}
-  accessibleFeature: any = {}
 
   translateLangugae: any;
   translatedTranscript!: string;
@@ -451,7 +450,6 @@ export class PatientDetailsComponent {
                 });
                 console.log('this.uploaded_data:',this.uploaded_data);
                 this.isGenerate = true;
-                this.optimizeTranscript(this.patientId, data?.data?.last_processed_transcript?.last_processed_transcript_id);
                 this.optimizeTranscript(this.patientId, data?.data?.last_processed_transcript?.last_processed_transcript_id);
                 if (this.uploaded_data?.length > 0) {
                   this.patientDetailsForm.get('audioFile')?.enable();
