@@ -107,9 +107,7 @@
                                 <mat-label class="control-label">Upload Audio File</mat-label>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <input type="file" formControlName="audioFile" class="uploadFileControl"
-                                        (change)="onFileSelected($event)" #uploadControl
-                                        [attr.disabled]="isGenerateTranscript" />
-
+                                        (change)="onFileSelected($event)" accept="audio/*" />
                                     @if(uploadedFileUrl){
                                     <audio controls>
                                         <source [src]="uploadedFileUrl" />
@@ -165,7 +163,8 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="d-flex align-items-center justify-content-between">
+                     <div class="row">
+                        <div class="col-12 my-3">
                             <button class="rounded-btn btn d-flex align-items-center" type="button"
                                 (click)="submitPatientDetails()" [disabled]="isGenerate"><mat-icon
                                     class="me-3">settings</mat-icon>Generate
@@ -185,107 +184,18 @@
                                 </div>
 
                     </div>
-                    <div class="col-12 col-sm-12 col-md-6 col-lg-6">
-                        <div class="transcriptWrapper">
-                            <div class="row">
-                                <div class="col-6">
-                                    <mat-label class="control-label">Transcript</mat-label>
-                                </div>
-                                <div class="col-6 d-flex align-items-center justify-content-end">
-                                    @if(citation && citation.length){
-                                    <a class="btn" type="button" (click)="showCitations()">View
-                                        Citations</a>
-                                    }
-                                    <button class="btn copy-btn p-0 mb-1" (click)="copyToClipBoard('transcript')"
-                                        matTooltip="copy">
-                                        <img src="../../../../assets/copy.svg" alt="copy">
-                                    </button>
-                                </div>
-                            </div>
-                            <div [innerHTML]="translatedTranscript || transcriptValue" class="original-transcript"></div>
-
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-12 col-md-6 col-lg-6">
-                        <div class="optimizedtranscriptWrapper h-100">
-                            <div class="row">
-                                <div class="col-6">
-                                    <mat-label class="control-label d-flex align-items-center">Optimized Transcript
-                                        <mat-icon class="ms-1" style="font-size: 16px;">info_outline</mat-icon>
-                                    </mat-label>
-                                </div>
-                            </div>
-                            <!-- <div class="suggestionBox">
-                                <ul>
-                                    @for (item of factualError; track $index) {
-                                    <li>
-                                        <div class="row align-items-center">
-                                            <div class="col-9">
-                                                <p class="mb-0">Error: {{ item.error }}</p>
-                                                <p class="mb-0">Correction: {{ item.correction }}</p>
-                                            </div>
-                                            <div class="col-3">
-                                                <button class="btn"
-                                                (click)="toggleCorrection($index, 'factualError')" [matTooltip]="factualErrorStates[$index] ? 'undo':'apply changes'">
-                                                    <mat-icon>{{factualErrorStates[$index] ? 'undo':'check'}}</mat-icon>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    }
-                                    @for (item of grammaticalError; track $index) {
-                                    <li class="mt-2">
-                                        <div class="row align-items-center">
-                                            <div class="col-9">
-                                                <p class="mb-0">Error: {{ item.error }}</p>
-                                                <p class="mb-0">Correction: {{ item.correction }}</p>
-                                            </div>
-                                            <div class="col-3">
-                                                <button class="btn"
-                                                (click)="toggleCorrection($index, 'grammaticalError')"  [matTooltip]="grammaticalErrorStates[$index] ? 'undo':'apply changes'">
-                                                    <mat-icon>{{grammaticalErrorStates[$index] ? 'undo':'check'}}</mat-icon>
-                                                </button>
-                                            </div>
-                                        </div>
-
-
-                                    </li>
-                                    }
-                                    @for (item of medTermError; track $index) {
-                                    <li class="mt-2">
-                                        <div class="row align-items-center">
-                                            <div class="col-9">
-                                                <p class="mb-0">Error: {{ item.error }}</p>
-                                                <p class="mb-0">Correction: {{ item.correction }}</p>
-                                            </div>
-                                            <div class="col-3">
-                                                <button class="btn"
-                                                (click)="toggleCorrection($index, 'medTermError')"   [matTooltip]="medTermErrorStates[$index] ? 'undo':'apply changes'">
-                                                <mat-icon>{{medTermErrorStates[$index] ? 'undo':'check'}}</mat-icon>
-                                            </button>
-                                            </div>
-                                        </div>
-
-
-                                    </li>
-                                    }
-                                </ul>
-                            </div> -->
-                            <div class="loaderWrapper">
-                                <div class="optimized-transcript suggestionBox" [innerHTML]="translatesOptimizeTranscript || optimizedTranscriptValue"
-                                    [contentEditable]="isContentEditable">
-                                </div>
-                                @if(isLoading){
-                                    <div class="loader"></div>
-                                }
-                            </div>
-                            <!-- <mat-form-field appearance="outline" class="form-field optimizedtranscriptControl">
-                                <textarea matInput placeholder="" rows="10" formControlName="optimizedtranscript"
-                                    (keydown)="isEditable = true;" [readonly]="isTranscriptDisable"></textarea>
-                                <div class="loader" [ngClass]="isLoading ? 'd-block':'d-none'"></div>
-                            </mat-form-field> -->
-                        </div>
-                    </div>
+                    @for(uploades of uploaded_data; track $index){
+                        <transcript-thred
+                        [optimizedTranscriptValue]="uploades?.optimized_transcript" 
+                        [transcriptValue]="uploades?.transcript"
+                        [isContentEditable]="isContentEditable" 
+                        [isLoading]="isLoading"
+                        (copyToClipBoard)="copyToClipBoard($event)"
+                        (showCitations)="showCitations(uploades?.citation)"
+                        [citation]="uploades?.citation"
+                        ></transcript-thred>
+                    }
+                    
                 </div>
                 <div class="row my-3">
                     <div
@@ -339,13 +249,7 @@
                     <mat-form-field appearance="outline" class="form-field">
                         <textarea matInput placeholder="" rows="10" formControlName="summary" readonly></textarea>
                     </mat-form-field>
-                    <!-- <div class="summaryControl" #summaryControl></div> -->
-
-
-                    
                 </div>
-                <!-- @if(accessibleFeature && accessibleFeature['Summary'] === 1){
-                } -->
                 <div>
                     @if(CPTCodes && CPTCodes.length){
                     <div class="tableWrapper my-3 p-3">
@@ -458,10 +362,7 @@
                     </div>
                     }
                 </div>
-                <!-- @if(accessibleFeature && accessibleFeature['Codes'] === 1){
-
-                } -->
-
+                </div>
             </form>
         </div>
     </div>
