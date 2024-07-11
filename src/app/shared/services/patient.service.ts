@@ -47,6 +47,7 @@ export class PatientService {
     formData.append('audio_file', payload.audioFile)
     formData.append('type_id', payload.type_id)
     formData.append('prompt_id', payload.promptId)
+    formData.append('code',payload.language)
     this.loaderService.loaderMessage.set('Generating Transcript')
     return this.http.post(`${environment.url}${this.CREATE_PATIENT_URL}`, formData);
   }

@@ -71,6 +71,36 @@
                         </div>
                     </div>
                     <div class="row">
+                        <div class="col-12 col-sm-12 col md-6 col-lg-6">
+                            <div class="outputLanguageSelector">
+                                <mat-label class="control-label">Output Language</mat-label>
+                                <mat-form-field appearance="outline" class="form-field">
+                                    <mat-select formControlName="language" placeholder="Select your Language">
+                                        @if(translateLangugae && translateLangugae.length){
+                                        @for (item of translateLangugae; track $index) {
+                                        <mat-option [value]="item.code">{{item.name}}</mat-option>
+                                        }
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col md-6 col-lg-6">
+                            <div class="outputLanguageSelector">
+                                <mat-label class="control-label">Session Type</mat-label>
+                                <mat-form-field appearance="outline" class="form-field">
+                                    <mat-select formControlName="sessionType" placeholder="Select your Language">
+                                        @if(sessionType && sessionType.length){
+                                        @for (item of sessionType; track $index) {
+                                        <mat-option [value]="item.id">{{item.label}}</mat-option>
+                                        }
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-12">
                             @if(isUploadFile){
                             <div class="uploadFileControl my-3">
@@ -135,13 +165,25 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="row">
-                        <div class="col-12 my-3">
+                    <div class="d-flex align-items-center justify-content-between">
                             <button class="rounded-btn btn d-flex align-items-center" type="button"
                                 (click)="submitPatientDetails()" [disabled]="isGenerate"><mat-icon
                                     class="me-3">settings</mat-icon>Generate
                                 Transcript</button>
-                        </div>
+
+                                <div>
+                                    <mat-form-field appearance="outline" class="form-field">
+                                        <mat-label class="control-label">Translate</mat-label>
+                                        <mat-select formControlName="sessionType" placeholder="Select your Language" (valueChange)="translate($event)">
+                                            @if(translateLangugae && translateLangugae.length){
+                                                @for (item of translateLangugae; track $index) {
+                                                <mat-option [value]="item.code">{{item.name}}</mat-option>
+                                                }
+                                                }
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+
                     </div>
                     <div class="col-12 col-sm-12 col-md-6 col-lg-6">
                         <div class="transcriptWrapper">
@@ -160,8 +202,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div [innerHTML]="transcriptValue" class="original-transcript"
-                                [contentEditable]="isContentEditable"></div>
+                            <div [innerHTML]="translatedTranscript || transcriptValue" class="original-transcript"></div>
 
                         </div>
                     </div>
@@ -231,7 +272,7 @@
                                 </ul>
                             </div> -->
                             <div class="loaderWrapper">
-                                <div class="optimized-transcript suggestionBox" [innerHTML]="optimizedTranscriptValue"
+                                <div class="optimized-transcript suggestionBox" [innerHTML]="translatesOptimizeTranscript || optimizedTranscriptValue"
                                     [contentEditable]="isContentEditable">
                                 </div>
                                 @if(isLoading){
@@ -248,7 +289,7 @@
                 </div>
                 <div class="row my-3">
                     <div
-                        class="col-12 col-sm-12 col-md-4 col-lg-4 d-flex align-items-start flex-column justify-content-center">
+                        class="col-12 col-sm-12 col-md-3 col-lg-3 d-flex align-items-start flex-column justify-content-center">
                         <p class="record-label ps-3">Select Transcript</p>
                         <mat-radio-group aria-label="Select an option" color="primary"
                             formControlName="chooseTranscript" (change)="selectTranscript($event)">
@@ -274,10 +315,12 @@
                             }
                         </div>
                     </div>
-                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 d-flex justify-content-end align-items-end">
-                        <button class="rounded-btn btn m-0 d-flex align-items-center" (click)="generateSummary()"
+                    <div class="col-12 col-sm-12 col-md-4 col-lg-5 d-flex justify-content-end align-items-end">
+                        <button class="rounded-btn btn m-0 d-flex align-items-center " (click)="generateSummary()"
                             [disabled]="isGenerateSummary"><mat-icon class="me-3">settings</mat-icon>Generate
                             Summary</button>
+                            <!-- <button class="rounded-btn btn m-0 d-flex align-items-center" (click)="generateSummary()"
+                            [disabled]="isGenerateSummary"><mat-icon class="me-3">settings</mat-icon>Regenerate Summary</button> -->
                     </div>
 
 

@@ -12,6 +12,7 @@ import { MatRadioChange } from '@angular/material/radio';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { AddCodesComponent } from '../../../shared/components/add-codes/add-codes.component';
+import { TranslationService } from '../../../shared/services/translation.service';
 
 @Component({
   selector: 'app-patient-details',
@@ -26,7 +27,8 @@ export class PatientDetailsComponent {
   patientService = inject(PatientService);
   toasterService = inject(ToastrService)
   modalService = inject(MatDialog);
-  render2 = inject(Renderer2)
+  render2 = inject(Renderer2);
+  translateService = inject(TranslationService);
   isRecording: boolean = false;
   isPaused: boolean = false;
   isStop: boolean = false;
@@ -96,7 +98,30 @@ export class PatientDetailsComponent {
     }
   ]
 
-  accessibleFeature:any = {}
+  accessibleFeature: any = {}
+
+  translateLangugae: any;
+  translatedTranscript!:string;
+  translatesOptimizeTranscript!:string;
+  transaltedSummary!:string;
+  targetLanguage!:string;
+
+  sessionType = [{
+    id: 1,
+    label: "New"
+  },
+  {
+    id: 2,
+    label: "Follow up"
+  }]
+
+  payload = {
+    target: '',
+    q: ['']
+  }
+
+  optimizeAPiContent!:string | any;
+  translatedAPIContent!:any;
 
 
   @ViewChild('citationsModal', { static: true }) citationsModal!: TemplateRef<any>;
@@ -108,6 +133,7 @@ export class PatientDetailsComponent {
     this.retrievePromptList();
     this.generateCodes();
     this.getFeatureList();
+    this.fetchSupportedLangugae();
   }
 
   initForm() {
@@ -121,17 +147,107 @@ export class PatientDetailsComponent {
       optimizedtranscript: new FormControl(''),
       summary: new FormControl(''),
       validChoice: new FormControl(''),
-      chooseTranscript:new FormControl('')
+      chooseTranscript: new FormControl(''),
+      language: new FormControl('en'),
+      sessionType: new FormControl(1)
     })
   }
 
+  fetchSupportedLangugae() {
+    this.translateService.getSupportedLangugae().subscribe({
+      next: (response: any) => {
+        if (response) {
+          this.translateLangugae = response?.data;
+        }
+      }
+    })
+  }
 
-  getFeatureList(){
+  translate(event: any) {
+
+    if (!event) return;
+    this.targetLanguage = event;
+    this.payload.target = this.targetLanguage;
+    this.payload.q = [];
+
+    // Create an array of potential values to add to payload.q
+    const valuesToPush = [
+        this.transcriptValue,
+        this.optimizedTranscriptValue,
+        this.patientDetailsForm.get('summary')?.value,
+    ];
+
+    // Push non-empty values into the payload.q array
+    this.payload.q.push(...valuesToPush.filter(value => value));
+
+    if (this.payload.q.length) {
+        this.translateService.translate(this.payload).subscribe({
+            next: (response: any) => {
+                if (response) {
+                    console.log(response);
+                    const translations = response?.data?.translations;
+                    if (translations) {
+                        this.translatedTranscript = translations[0]?.translatedText;
+                        this.translatesOptimizeTranscript = translations[1]?.translatedText;
+                        this.transaltedSummary = translations[2]?.translatedText;
+                        this.patientDetailsForm.get('summary')?.setValue(this.transaltedSummary);
+                        this.translateErrorMessages(this.targetLanguage)
+                    }
+                    console.log(this.translatedTranscript, this.translatesOptimizeTranscript, this.transaltedSummary, this.translatedAPIContent)
+                }
+            }
+        });
+    }else{
+      this.toasterService.error("Provide any one Value from transcript, Optimized Transcript, summary")
+    }
+}
+
+translateErrorMessages(targetLanguage:string) {
+  const errorsToTranslate = [
+    ...this.factualError.map(error => error.error),
+    ...this.grammaticalError.map(error => error.error),
+    ...this.medTermError.map(error => error.error)
+  ];
+
+  if (errorsToTranslate.length > 0) {
+    this.translateService.translate({
+      target: targetLanguage, // Your target language code
+      q: errorsToTranslate
+    }).subscribe({
+      next: (response: any) => {
+        if (response && response.data && response.data.translations) {
+          const translations = response.data.translations;
+          
+          // Map translated texts back to error objects
+          this.factualError.forEach((error:any, index) => {
+            error.errorTranslated = translations[index]?.translatedText || error.error;
+          });
+
+          this.grammaticalError.forEach((error:any, index) => {
+            error.errorTranslated = translations[this.factualError.length + index]?.translatedText || error.error;
+          });
+
+          this.medTermError.forEach((error:any, index) => {
+            error.errorTranslated = translations[this.factualError.length + this.grammaticalError.length + index]?.translatedText || error.error;
+          });
+
+          // Update optimized transcript with translated errors
+          this.optimizedTranscriptValue = this.highlightErrors();
+        }
+      },
+      error: (err) => {
+        console.error('Error translating errors:', err);
+      }
+    });
+  }
+}
+
+  getFeatureList() {
     const doctorId = sessionStorage.getItem('doctorId')!;
-    if(doctorId){
+    if (doctorId) {
       this.patientService.getFeaturesList(doctorId).pipe().subscribe({
-        next:(response:any)=>{
-          if(response){
+        next: (response: any) => {
+          if (response) {
             this.accessibleFeature = response?.data;
           }
         }
@@ -290,7 +406,8 @@ export class PatientDetailsComponent {
           patientId: this.patientDetailsForm.get('patientId')?.value,
           audioFile: this.patientDetailsForm.get('audioFile')?.value || this.uplodedFile,
           type_id: this.patientDetailsForm.get('patientType')?.value,
-          promptId: this.patientDetailsForm.get('promptId')?.value
+          promptId: this.patientDetailsForm.get('promptId')?.value,
+          language: this.patientDetailsForm.get('langugae')?.value || 'en'
         };
         this.commonService.loaderMessage.set('Loading...');
         this.isGenerateTranscript = true;
@@ -311,7 +428,7 @@ export class PatientDetailsComponent {
               }
             }
           },
-          error: (err) => { 
+          error: (err) => {
             this.toasterService.success(err?.error?.message);
           },
           complete: () => {
@@ -348,7 +465,7 @@ export class PatientDetailsComponent {
             // this.render2.addClass(this.summaryControl.nativeElement, 'summaryControl')
           }
         },
-        error: (err) => { 
+        error: (err) => {
           this.toasterService.success(err?.error?.message);
           this.commonService.loaderMessage.set('');
         },
@@ -410,22 +527,33 @@ export class PatientDetailsComponent {
       next: (response: any) => {
         if (response) {
           this.isLoading = false;
-          const paresedJson = JSON.parse(response?.data?.optimize_response_json);
+          const paresedJson = JSON.parse(response?.data?.optimize_transcript);
           if (paresedJson) {
-            const content = paresedJson?.choices[0]?.message?.content;
-            if (content && content.includes('JSON Text:')) {
-              const errorCodes = JSON.parse(content.split('JSON Text:')[1]);
+            this.optimizeAPiContent = paresedJson;
+            if (this.optimizeAPiContent) {
+              console.log(this.optimizeAPiContent,"this.op")
+              try {
+              const errorCodes = this.optimizeAPiContent?.JSONText;
               this.factualError = errorCodes?.factual;
               this.factualErrorStates = new Array(this.factualError.length).fill(false)
               this.grammaticalError = errorCodes?.grammatical;
               this.grammaticalErrorStates = new Array(this.grammaticalError.length).fill(false)
               this.medTermError = errorCodes?.medTerm;
               this.medTermErrorStates = new Array(this.medTermError.length).fill(false);
-              this.optimizedTranscriptValue = this.highlightErrors();
+              console.log(this.highlightErrors())
+              this.optimizedTranscriptValue = this.highlightErrors();                
+              } catch (error) {
+                this.optimizedTranscriptValue = this.transcriptValue;
+              }
+              console.log(this.factualError, this.grammaticalError, this.medTermError)
+            }else{
+              this.optimizedTranscriptValue = this.transcriptValue  ;
             }
+          }else{
+            this.optimizedTranscriptValue = this.transcriptValue;6
           }
         }
-      },error: (err) => { 
+      }, error: (err) => {
         this.toasterService.success(err?.error?.message);
         this.commonService.loaderMessage.set('');
       },
@@ -458,13 +586,13 @@ export class PatientDetailsComponent {
 
   selectTranscript(radioControl: MatRadioChange) {
     if (radioControl.value === '1') {
-      const value  = document.querySelector('.original-transcript')?.textContent!;
-      if(value){
+      const value = document.querySelector('.original-transcript')?.textContent!;
+      if (value) {
         this.userSelectedTranscript = value;
       }
-    }else{
-      const value  = document.querySelector('.optimized-transcript')?.textContent!;
-      if(value){
+    } else {
+      const value = document.querySelector('.optimized-transcript')?.textContent!;
+      if (value) {
         this.userSelectedTranscript = value;
       }
     }
@@ -506,7 +634,7 @@ export class PatientDetailsComponent {
             }
           }
         },
-        error: (err) => { 
+        error: (err) => {
           this.toasterService.success(err?.error?.message);
           this.commonService.loaderMessage.set('');
         },
@@ -589,7 +717,6 @@ export class PatientDetailsComponent {
     }
   }
   applyCorrection(error: string, correction: string) {
-    4
     this.transcriptValue = this.transcriptValue.replace(`<span class="error-highlight">${error}</span>`, `<span class="fix-highlight">${correction}</span>`);
   }
 
@@ -598,43 +725,78 @@ export class PatientDetailsComponent {
   }
 
 
-  highlightErrors() {
-    let highlightedTranscription = this.transcriptValue;
+  highlightErrors(): string {
+    let modifiedTranscript = this.transcriptValue;
 
+    // Function to create a tooltip span with both error and correction
+    const createTooltipSpan = (errorText: string, translatedErrorText: string, translatedCorrectionText: string, index: number) => {
+      console.log(errorText, translatedErrorText,  translatedCorrectionText,index )
+        return `<span class="error-highlight error-at-${index}" data-error="${translatedErrorText}" data-correction="${translatedCorrectionText}">${errorText}</span>`;
+    };
+
+    console.log(this.factualError, this.grammaticalError, this.medTermError)
     // Highlight factual errors
-    [...this.factualError, ...this.grammaticalError, ...this.medTermError].forEach((item, index) => {
-      highlightedTranscription = highlightedTranscription.replace(item.error, `<span class="error-highlight error-at-${index}">${item.correction} </span>`);
+    this.factualError.forEach((error: any, index: number) => {
+        const translatedErrorText = error.errorTranslated || error.error;
+        const translatedCorrectionText = error.correctionTranslated || error.correction;
+        modifiedTranscript = modifiedTranscript.replace(
+            new RegExp(`\\b${error.error}\\b`, 'g'),
+            createTooltipSpan(error.error, translatedErrorText, translatedCorrectionText, index)
+        );
+    });
+
+    // Highlight grammatical errors
+    this.grammaticalError.forEach((error: any, index: number) => {
+        const translatedErrorText = error.errorTranslated || error.error;
+        const translatedCorrectionText = error.correctionTranslated || error.correction;
+        modifiedTranscript = modifiedTranscript.replace(
+            new RegExp(`\\b${error.error}\\b`, 'g'),
+            createTooltipSpan(error.error, translatedErrorText, translatedCorrectionText, index)
+        );
+    });
+
+    // Highlight medical term errors
+    this.medTermError.forEach((error: any, index: number) => {
+        const translatedErrorText = error.errorTranslated || error.error;
+        const translatedCorrectionText = error.correctionTranslated || error.correction;
+        modifiedTranscript = modifiedTranscript.replace(
+            new RegExp(`\\b${error.error}\\b`, 'g'),
+            createTooltipSpan(error.error, translatedErrorText, translatedCorrectionText, index)
+        );
     });
 
     setTimeout(() => {
-      [...this.factualError, ...this.grammaticalError, ...this.medTermError].forEach((item, index) => {
-          const targetDiv = document.querySelector(`.error-highlight.error-at-${index}`);
-          if (targetDiv) {
-              targetDiv.addEventListener('mouseover', (event) => this.showTooltip(event, item));
-              targetDiv.addEventListener('mouseout', this.hideTooltip);
-          }
-      });
-  },2000);
-    return highlightedTranscription;
-  }
+        const elements:any = document.querySelectorAll('.error-highlight')!;
+        elements.forEach((element:any) => {
+            element.addEventListener('mouseover', (event:any) => this.showTooltip(event));
+            element.addEventListener('mouseleave', this.hideTooltip);
+        });
+    }, 2000);
 
-  showTooltip(event:any, item:any) {
+    return modifiedTranscript;
+}
+
+showTooltip(event: MouseEvent) {
+  console.log(event,"event")
+    const target:any = event.target as HTMLElement;
     const tooltip = document.createElement('div');
     tooltip.classList.add('hover-box');
-    tooltip.innerHTML = `<span class="error">${item.error}</span> <span class="correction">${item.correction}</span>`;
+    tooltip.innerHTML = `<span class="error">${target.getAttribute('data-error')}</span> <span class="correction">${target.getAttribute('data-correction')}</span>`;
     document.body.appendChild(tooltip);
 
     const { clientX: mouseX, clientY: mouseY } = event;
+    tooltip.style.position = 'fixed';
     tooltip.style.top = `${mouseY + 5}px`;
     tooltip.style.left = `${mouseX + 5}px`;
 
-    event.target.tooltip = tooltip;
+    target.tooltip = tooltip;
 }
 
-hideTooltip(event:any) {
-    if (event.target.tooltip) {
-        document.body.removeChild(event.target.tooltip);
-        event.target.tooltip = null;
+hideTooltip(event: MouseEvent) {
+    const target:any = (event.target as HTMLElement);
+    if (target.tooltip) {
+        document.body.removeChild(target.tooltip);
+        target.tooltip = null;
     }
 }
 

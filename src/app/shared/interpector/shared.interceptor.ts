@@ -18,10 +18,14 @@ export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
 export const AuthTokenInterceptor:HttpInterceptorFn = (req,next)=>{
   const authToken = inject(AuthService).getAuthToken;
   if(authToken){
-    const cloneReq = req.clone({
-      headers:req.headers.append('Authorization',`Bearer ${authToken}`)
-    })
-    return next(cloneReq);
+    let cloneReq;
+    if(req.url !== "https://translation.googleapis.com/language/translate/v2"){
+      cloneReq = req.clone({
+        headers:req.headers.append('Authorization',`Bearer ${authToken}`)
+      })
+      return next(cloneReq);
+    }
+    return next(req)
   }else{
     return next(req)
   }
