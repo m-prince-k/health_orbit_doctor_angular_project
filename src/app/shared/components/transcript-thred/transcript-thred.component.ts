@@ -1,12 +1,14 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared.module';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'transcript-thred',
   standalone: true,
   imports: [SharedModule],
   templateUrl: './transcript-thred.component.html',
-  styleUrl: './transcript-thred.component.scss'
+  styleUrl: './transcript-thred.component.scss',
+  providers:[DatePipe]
 })
 export class TranscriptThredComponent implements OnInit {
 
@@ -14,6 +16,7 @@ export class TranscriptThredComponent implements OnInit {
   @Input() isContentEditable: boolean = false;
   @Input() transcriptValue: string = "";
   @Input() isLoading: boolean = false;
+  @Input() transcriptData: any;
   @Output() showCitations = new EventEmitter<any>();
   @Output() copyToClipBoard = new EventEmitter<any>();
   @Input() citation!: Array<{ start: string, text: string }>;
@@ -23,7 +26,7 @@ export class TranscriptThredComponent implements OnInit {
   }
 
   ngOnInit(): void {
-
+    console.log("transcriptData",this.transcriptData);
   }
 
   panelOpenState() { }

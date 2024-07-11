@@ -170,7 +170,7 @@
                                     class="me-3">settings</mat-icon>Generate
                                 Transcript</button>
 
-                                <div>
+                                <div class="mb-3">
                                     <mat-form-field appearance="outline" class="form-field">
                                         <mat-label class="control-label">Translate</mat-label>
                                         <mat-select formControlName="sessionType" placeholder="Select your Language" (valueChange)="translate($event)">
@@ -189,10 +189,11 @@
                         [optimizedTranscriptValue]="uploades?.optimized_transcript" 
                         [transcriptValue]="uploades?.transcript"
                         [isContentEditable]="isContentEditable" 
-                        [isLoading]="isLoading"
+                        [isLoading]="uploades?.loader"
                         (copyToClipBoard)="copyToClipBoard($event)"
                         (showCitations)="showCitations(uploades?.citation)"
                         [citation]="uploades?.citation"
+                        [transcriptData]="uploades"
                         ></transcript-thred>
                     }
                     

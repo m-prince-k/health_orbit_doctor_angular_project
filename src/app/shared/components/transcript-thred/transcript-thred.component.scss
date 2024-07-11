@@ -1,49 +1,60 @@
-.loaderWrapper {
-    position: relative;
-
-    .loader {
-        width: 48px;
-        height: 48px;
-        border: 8px solid #8a89c9;
-        border-bottom-color: #ffffff;
-        border-radius: 50%;
-        display: inline-block;
-        box-sizing: border-box;
-        animation: rotation 1s linear infinite;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-    }
-}
-
-
-.original-transcript {
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    overflow-y: auto;
-    min-height: 272px;
-    max-height: 400px;
+.transcript_box {
+    background-color: rgb(196 154 255 / 10%);
     padding: 20px;
-}
+    border-radius: 4px;
+    border: 1px solid #ddd;
 
+    .title_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
 
-.optimizedtranscriptWrapper {
-    .optimizedtranscriptControl {
+    .loaderWrapper {
         position: relative;
+
+        .loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+        }
     }
-}
 
-.suggestionBox {
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    overflow-y: auto;
-    min-height: 272px;
-    max-height: 400px;
-    position: relative;
-    padding: 20px;
-}
 
-.highlight{
-    color:red !important;
+    .original-transcript {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        overflow-y: auto;
+        min-height: 272px;
+        max-height: 400px;
+        padding: 20px;
+        background-color: #fff;
+    }
+
+
+    .optimizedtranscriptWrapper {
+        .optimizedtranscriptControl {
+            position: relative;
+        }
+
+      
+    }
+
+    .suggestionBox {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        overflow-y: auto;
+        min-height: 272px;
+        max-height: 400px;
+        position: relative;
+        padding: 20px;
+        background-color: #fff;
+    }
+
+    .highlight {
+        color: red !important;
+    }
 }
