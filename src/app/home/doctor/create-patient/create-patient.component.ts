@@ -416,6 +416,7 @@ translateErrorMessages(targetLanguage:string) {
                     optimized_transcript: this.highlightTrancErr(`${el?.transcript}`, `${el?.optimized_transcript}`),
                   }
                 });
+                console.log(this.uploaded_data)
                 this.isGenerate = true;
                 if (this.uploaded_data?.length > 0) {
                   this.patientDetailsForm.get('audioFile')?.enable();
