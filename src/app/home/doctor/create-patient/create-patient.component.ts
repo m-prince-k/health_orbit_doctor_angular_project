@@ -189,7 +189,7 @@ export class PatientDetailsComponent {
         const valuesToPush = [
             obj.transcript,
             obj.optimized_transcript,
-            obj.patientDetailsForm?.summary,
+            this.patientDetailsForm.get('summary')?.value,
         ];
         console.log(obj.transcript,"jjjjjjjjjjjjjj")
 
@@ -206,8 +206,8 @@ export class PatientDetailsComponent {
                     obj.transaltedSummary = translations[2]?.translatedText || null;
 
                     // Update the original object
-                    if (obj.patientDetailsForm) {
-                        obj.patientDetailsForm.summary = obj.transaltedSummary;
+                    if (this.patientDetailsForm.get('summary')?.value) {
+                      this.patientDetailsForm.get('summary')?.setValue(obj.transaltedSummary);
                     }
                 }
             }
@@ -426,10 +426,11 @@ export class PatientDetailsComponent {
           audioFile: this.patientDetailsForm.get('audioFile')?.value || this.uplodedFile,
           type_id: this.patientDetailsForm.get('patientType')?.value,
           promptId: this.patientDetailsForm.get('promptId')?.value,
-          language: this.patientDetailsForm.get('langugae')?.value || 'en',
+          language: this.patientDetailsForm.get('language')?.value || 'en',
           session_type:this.patientDetailsForm.get('sessionType')?.value || 1,
           conversation_type:this.patientDetailsForm.get('conversationType')?.value || 1
         };
+        console.log(payload,"payload")
         this.commonService.loaderMessage.set('Loading...');
         this.patientDetailsForm.get('audioFile')?.disable();
         this.patientService.createPatient(payload).subscribe({
@@ -645,7 +646,7 @@ export class PatientDetailsComponent {
         this.commonService.loaderMessage.set('');
       },
       complete:()=>{
-        // this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
+        this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
       }
     });
   }
@@ -661,7 +662,7 @@ export class PatientDetailsComponent {
         return transcript;
       }
     }
-    const jsonTextIndex = optimizedTranscript?.optimizedTranscription;
+    const jsonTextIndex = optimizedTranscript?.optimizedTranscription || optimizedTranscript?.OptimizedTranscription;
     if (!jsonTextIndex) {
       return transcript;
     }
@@ -951,7 +952,7 @@ export class PatientDetailsComponent {
         }
       });
       this.ngZone.run(()=>console.log("Back inside to zone"))
-    },5000);
+    },2000);
   }
 
 
