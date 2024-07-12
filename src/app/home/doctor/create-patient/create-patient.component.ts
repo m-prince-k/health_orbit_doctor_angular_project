@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, Renderer2, TemplateRef, ViewChild, inject, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, NgZone, Renderer2, TemplateRef, ViewChild, inject, viewChild } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { CommonService } from '../../../shared/services/common.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -28,6 +28,7 @@ export class PatientDetailsComponent {
   patientService = inject(PatientService);
   toasterService = inject(ToastrService)
   modalService = inject(MatDialog);
+  ngZone = inject(NgZone)
   render2 = inject(Renderer2);
   translateService = inject(TranslationService);
   isRecording: boolean = false;
@@ -220,7 +221,7 @@ export class PatientDetailsComponent {
     // Handle all translation promises
     Promise.all(translationPromises).then(updatedObjects => {
         console.log("Translated objects:", updatedObjects);
-        this.suggesTionBox()
+        // this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
     }).catch(error => {
         console.error("Error in processing translations:", error);
     });
@@ -444,7 +445,7 @@ export class PatientDetailsComponent {
                     ...el,
                     citation: JSON.parse(el?.citation),
                     loader: false,
-                    optimized_transcript: this.highlightTrancErr(el?.transcript, el?.optimized_transcript ? JSON.parse(el?.optimized_transcript) : el?.optimized_transcript),
+                    optimized_transcript: this.highlightTrancErr(el?.transcript, el?.optimized_transcript),
                     index:index+1
                   }
                 });
@@ -628,23 +629,23 @@ export class PatientDetailsComponent {
     this.patientService.optimiseTranscript(payload).subscribe({
       next: (response: any) => {
         if (response) {
-          try {
-            const optimizedtrncp = JSON.parse(response?.data?.last_processed_transcript?.optimized_transcript);
-            const transcript = response?.data?.uploaded_data?.find((el: any) => el?.key === optiId)?.transcript;
-            if (optimizedtrncp && transcript) {
-              this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = this.highlightTrancErr(transcript, optimizedtrncp); el.loader = false; } });
+          const optimizedtrncp = response?.data?.last_processed_transcript?.optimized_transcript;
+          const transcript = response?.data?.uploaded_data?.find((el: any) => el?.key === optiId)?.transcript;
+          if (optimizedtrncp && transcript) {
+              try {
+              this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = this.highlightTrancErr(transcript, optimizedtrncp) ; el.loader = false; } });
+            } catch (error) {
+              this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = el?.transcript; el.loader = false; } });
+  
             }
-          } catch (error) {
-            this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = el?.transcript; el.loader = false; } });
-          }
+            }
         }
       }, error: (err) => {
         this.toasterService.success(err?.error?.message);
         this.commonService.loaderMessage.set('');
       },
       complete:()=>{
-        this.suggesTionBox()
-
+        // this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
       }
     });
   }
@@ -653,15 +654,20 @@ export class PatientDetailsComponent {
     console.log(optimizedTranscript,"optimizedTranscript")
     if (optimizedTranscript === null || optimizedTranscript === 'null') {
       return null;
+    }else{
+      try{
+        optimizedTranscript = JSON.parse(optimizedTranscript) || null;
+      }catch (e){
+        return transcript;
+      }
     }
-    const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
+    const jsonTextIndex = optimizedTranscript?.optimizedTranscription;
     if (!jsonTextIndex) {
       return transcript;
     }
     let errorData;
     try {
-        errorData = optimizedTranscript?.JSONText;
-        this.changeDet.detectChanges();
+        errorData = optimizedTranscript['JSONText:'] || optimizedTranscript?.JSONText;
     } catch (e) {
       return transcript;
     }
@@ -943,8 +949,14 @@ export class PatientDetailsComponent {
 
           })
         }
-      })
-    },5000)
+      });
+      this.ngZone.run(()=>console.log("Back inside to zone"))
+    },5000);
+  }
+
+
+  trackByFn(index:number , upload:any){
+    return index && upload?.optimized_transcript;
   }
 
 

@@ -70,20 +70,24 @@ export class LoginComponent implements AfterViewChecked {
       }
       this.authService.loginUser(payload).subscribe({
         next: (res: any) => {
-          if (res && res.status === 200) {
-            console.log(res)
-            if (res.message === 'Login successfully' && res.token) {
-              const encryptedToken = this.encryptionService.encrypt(res.data.token);
-              sessionStorage.setItem('token', encryptedToken);
-              sessionStorage.setItem('role', res.data.role);
-              sessionStorage.setItem('roleId', res.data.role_id.toString());
-              const encryptedData = this.encryptionService.encrypt(res.data);
-              sessionStorage.setItem('userData', encryptedData);
-              this.routerService.navigateByUrl('/home/organisation/dashboard');
-            } else {
-              this.loginOTP = true;
+          if (res) {
+            if(res.status === 200){
+              console.log(res)
+              if (res.message === 'Login successfully' && res.token) {
+                const encryptedToken = this.encryptionService.encrypt(res.data.token);
+                sessionStorage.setItem('token', encryptedToken);
+                sessionStorage.setItem('role', res.data.role);
+                sessionStorage.setItem('roleId', res.data.role_id.toString());
+                const encryptedData = this.encryptionService.encrypt(res.data);
+                sessionStorage.setItem('userData', encryptedData);
+                this.routerService.navigateByUrl('/home/organisation/dashboard');
+              } else {
+                this.loginOTP = true;
+                this.toasterService.success(res.message);
+              }
+            }else{
+            this.toasterService.error(res.message);
             }
-            this.toasterService.success(res.message);
           }else{
             this.toasterService.error(res.message);
           }
@@ -126,6 +130,8 @@ export class LoginComponent implements AfterViewChecked {
               this.routerService.navigateByUrl('/home/patient/dashboard');
             }
             this.toasterService.success("Logged in successfully");
+          }else{
+            this.toasterService.error(res?.message);
           }
         },
         error: (err) => {
