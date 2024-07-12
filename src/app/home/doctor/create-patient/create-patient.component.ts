@@ -142,13 +142,13 @@ export class PatientDetailsComponent {
     this.generateCodes();
     this.getFeatureList();
     this.fetchSupportedLangugae();
-    this.patientDetailsForm.get('patientId')?.valueChanges.pipe(debounceTime(1000)).subscribe({
-      next: (response: string) => {
-        if (response) {
-          this.fetchPatient(response);
-        }
-      }
-    })
+    // this.patientDetailsForm.get('patientId')?.valueChanges.pipe(debounceTime(1000)).subscribe({
+    //   next: (response: string) => {
+    //     if (response) {
+    //       this.fetchPatient(response);
+    //     }
+    //   }
+    // })
   }
 
   initForm() {
@@ -197,6 +197,7 @@ export class PatientDetailsComponent {
             obj.transcript,
             obj.optimized_transcript,
             this.patientDetailsForm.get('summary')?.value,
+            ...obj.citation.map((citation:any)=>citation.text)
         ];
         console.log(obj.transcript,"jjjjjjjjjjjjjj")
 
@@ -211,6 +212,11 @@ export class PatientDetailsComponent {
                     obj.transcript = translations[0]?.translatedText || null;
                     obj.optimized_transcript = translations[1]?.translatedText || null;
                     obj.transaltedSummary = translations[2]?.translatedText || null;
+
+                    // Update the citations with their translations
+                    obj.citation.forEach((citation: any, index: number) => {
+                      citation.text = translations[3 + index]?.translatedText || null;
+                  });
 
                     // Update the original object
                     if (this.patientDetailsForm.get('summary')?.value) {
@@ -228,7 +234,7 @@ export class PatientDetailsComponent {
     // Handle all translation promises
     Promise.all(translationPromises).then(updatedObjects => {
         console.log("Translated objects:", updatedObjects);
-        // this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
+        this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
     }).catch(error => {
         console.error("Error in processing translations:", error);
     });
@@ -477,7 +483,7 @@ export class PatientDetailsComponent {
           },
           complete: () => {
             this.commonService.loaderMessage.set('');
-            this.suggesTionBox();
+            this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
           }
         });
       } else {
@@ -520,6 +526,7 @@ export class PatientDetailsComponent {
           this.isGenerateSummary = true;
           this.commonService.loaderMessage.set('');
           this.generateCodes();
+        this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
         }
       });
     } else {
@@ -585,6 +592,8 @@ export class PatientDetailsComponent {
           this.isGenerateSummary = true;
           this.commonService.loaderMessage.set('');
           this.generateCodes();
+          this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
+
         }
       });
     } else {
@@ -653,7 +662,8 @@ export class PatientDetailsComponent {
         this.commonService.loaderMessage.set('');
       },
       complete:()=>{
-        this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
+        this.ngZone.runOutsideAngular(()=>this.suggesTionBox());
+        this.isContentEditable = true;
       }
     });
   }
@@ -958,13 +968,13 @@ export class PatientDetailsComponent {
           })
         }
       });
-      this.ngZone.run(()=>console.log("Back inside to zone"))
     },2000);
+    this.ngZone.run(()=>console.log("Back inside to zone"))
   }
 
 
   trackByFn(index: number, upload: any) {
-    return index && upload?.optimized_transcript;
+    return upload.key;
   }
 
   fetchPatient(patientId: string) {
@@ -974,6 +984,7 @@ export class PatientDetailsComponent {
     this.patientService.fetchPatientData(payload).subscribe({
       next: (res: any) => {
         if (res.status === 200) {
+          this.patientId = res?.data?.id;
           this.uploaded_data = res?.data?.uploaded_data?.map((el: any, index: number) => {
             return {
               ...el,

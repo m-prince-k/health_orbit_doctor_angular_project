@@ -176,7 +176,7 @@ export class PatientDetailsComponent {
   }
 
   trackByFn(index: number, upload: any) {
-    return index && upload?.optimized_transcript;
+    return upload.key;
   }
 
   copyToClipBoard(controlValue: any) {
