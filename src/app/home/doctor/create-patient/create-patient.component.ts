@@ -3,7 +3,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { CommonService } from '../../../shared/services/common.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { PatientService } from '../../../shared/services/patient.service';
-import { catchError, elementAt, of } from 'rxjs';
+import { catchError, debounceTime, elementAt, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GenerateCodes, GenericResponse, GenrateSummaryPayload, HistoryPayload, TrnascriptPayload } from '../../../shared/modal/payload.modal';
 import { DecimalPipe, NgClass } from '@angular/common';
@@ -142,6 +142,13 @@ export class PatientDetailsComponent {
     this.generateCodes();
     this.getFeatureList();
     this.fetchSupportedLangugae();
+    this.patientDetailsForm.get('patientId')?.valueChanges.pipe(debounceTime(1000)).subscribe({
+      next: (response: string) => {
+        if (response) {
+          this.fetchPatient(response);
+        }
+      }
+    })
   }
 
   initForm() {
@@ -529,7 +536,7 @@ export class PatientDetailsComponent {
       this.patientService.addNotes(payload).subscribe({
         next: (response: any) => {
           if (response?.status === 200) {
-            this.lastaddedNotes = text;
+            this.lastaddedNotes = response?.note;
             this.toasterService.success(response?.message);
             this.addNoteDialogRef.close();
           }
@@ -956,10 +963,46 @@ export class PatientDetailsComponent {
   }
 
 
-  trackByFn(index:number , upload:any){
+  trackByFn(index: number, upload: any) {
     return index && upload?.optimized_transcript;
   }
 
+  fetchPatient(patientId: string) {
+    const payload = {
+      patient_id: patientId
+    };
+    this.patientService.fetchPatientData(payload).subscribe({
+      next: (res: any) => {
+        if (res.status === 200) {
+          this.uploaded_data = res?.data?.uploaded_data?.map((el: any, index: number) => {
+            return {
+              ...el,
+              citation: JSON.parse(el?.citation),
+              loader: false,
+              optimized_transcript: this.highlightTrancErr(el?.transcript, el?.optimized_transcript),
+              index: index + 1
+            }
+          });
+          this.toasterService.success(res?.message);
+          this.patientDetailsForm.patchValue({
+            patientName: res?.data?.patient_name,
+            patientType: `${res?.data?.type_id}`,
+            language: res?.data?.selected_language||'en',
+            sessionType: res?.data?.session_type,
+            conversationType: res?.data?.conversation_type,
+          });
+          this.patientDetailsForm.get('patientName')?.disable();
+          this.patientDetailsForm.get('patientType')?.disable();
+          this.patientDetailsForm.get('language')?.disable();
+          this.patientDetailsForm.get('sessionType')?.disable();
+          this.patientDetailsForm.get('conversationType')?.disable();
+        }
+      },
+      error: (err) => {
+        this.toasterService.error(err?.error?.message);
+      }
+    });
+  }
 
 }
 
