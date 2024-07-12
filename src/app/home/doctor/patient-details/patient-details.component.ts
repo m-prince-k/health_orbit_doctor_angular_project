@@ -25,7 +25,7 @@ export class PatientDetailsComponent {
   modalService = inject(MatDialog);
   changeDetector = inject(ChangeDetectorRef)
   patientId!: any;
-  tableColumn: string[] = ['Patient Name', 'Patient Id', 'Patient Type', 'Prompt Type', 'Audio', 'Created Date'];
+  tableColumn: string[] = ['Patient Name', 'Patient Id', 'Patient Type', 'Prompt Type', 'Created Date'];
   codeTableColumn: string[] = ['Sr no', 'Code', 'Description', 'Action', 'Review']
   dataSource = <any>([]);
   patientDetailsForm!: FormGroup;

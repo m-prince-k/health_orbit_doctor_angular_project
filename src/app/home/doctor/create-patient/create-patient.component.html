@@ -28,7 +28,7 @@
                             <div class="form-group">
                                 <mat-label class="control-label">Patient Id</mat-label>
                                 <mat-form-field appearance="outline" class="form-field">
-                                    <input matInput placeholder="Enter Patient Id" formControlName="patientId" />
+                                    <input matInput placeholder="Enter Patient Id" formControlName="patientId" (input)="onPatientIdInput($event)"/>
                                 </mat-form-field>
                                 @if(patientDetailsForm.get('patientId')?.hasError('required') &&
                                 patientDetailsForm.get('patientId')?.touched){
@@ -212,8 +212,8 @@
 
                     </div>
                 </div>
-                <div class="row my-3">
-                    <div
+                <div class="row my-3 row my-3 justify-content-between">
+                    <!-- <div
                         class="col-12 col-sm-12 col-md-3 col-lg-3 d-flex align-items-start flex-column justify-content-center">
                         <p class="record-label ps-3">Select Transcript</p>
                         <mat-radio-group aria-label="Select an option" color="primary"
@@ -221,7 +221,7 @@
                             <mat-radio-button value="1">Transcript</mat-radio-button>
                             <mat-radio-button value="2">Optimized Transcript</mat-radio-button>
                         </mat-radio-group>
-                    </div>
+                    </div> -->
                     <div class="col-12 col-sm-12 col-md-4 col-lg-4">
                         <div class="audioControl">
                             <mat-label class="control-label">Template</mat-label>
@@ -241,9 +241,20 @@
                         </div>
                     </div>
                     <div class="col-12 col-sm-12 col-md-4 col-lg-5 d-flex justify-content-end align-items-end">
-                        <button class="rounded-btn btn m-0 d-flex align-items-center " (click)="generateSummary()"
+                        @if(!patientDetailsForm.get('summary')?.value){
+                            <button class="rounded-btn btn m-0 d-flex align-items-center " (click)="generateSummary()"
                             [disabled]="isGenerateSummary"><mat-icon class="me-3">settings</mat-icon>Generate
                             Summary</button>
+                        }
+                        @if(patientDetailsForm.get('summary')?.value){
+                                <div class="d-flex">
+                                    <button class="btn rounded-btn d-flex align-items-center"
+                                        (click)="openAddnotes()"><mat-icon class="me-2">add</mat-icon>Add Notes</button>
+                                    <button class="btn rounded-btn d-flex align-items-center"
+                                        (click)="reGenerateSummary()"><mat-icon class="me-2">settings</mat-icon>Re-Generate Summary</button>
+                                </div>
+                        }
+                            
                         <!-- <button class="rounded-btn btn m-0 d-flex align-items-center" (click)="generateSummary()"
                             [disabled]="isGenerateSummary"><mat-icon class="me-3">settings</mat-icon>Regenerate Summary</button> -->
                         </div>
@@ -376,14 +387,17 @@
                             </table>
                         </div>
                         }
-                        @if(CPTCodes && CPTCodes.length){
+                        @if(codesGeneratig){
+                            <div class="codes-are-generating"><div>Your codes are generating please wait</div><div class="dotsloader"></div></div>
+                        }
+                        <!-- @if(CPTCodes && CPTCodes.length){
                         <div class="d-flex">
                             <button class="btn rounded-btn d-flex align-items-center"
                                 (click)="openAddnotes()"><mat-icon class="me-2">add</mat-icon>Add Notes</button>
                             <button class="btn rounded-btn d-flex align-items-center"
                                 (click)="reGenerateSummary()"><mat-icon class="me-2">settings</mat-icon>Generate Summary</button>
                         </div>
-                        }
+                        } -->
                     </div>
             </form>
         </div>
