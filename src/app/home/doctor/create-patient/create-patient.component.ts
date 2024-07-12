@@ -1,9 +1,9 @@
-import { ChangeDetectorRef, Component, ElementRef, NgZone, Renderer2, TemplateRef, ViewChild, inject, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, NgZone, Renderer2, TemplateRef, ViewChild, inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { CommonService } from '../../../shared/services/common.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { PatientService } from '../../../shared/services/patient.service';
-import { catchError, debounceTime, elementAt, of } from 'rxjs';
+import { debounceTime, Subject } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GenerateCodes, GenericResponse, GenrateSummaryPayload, HistoryPayload, TrnascriptPayload } from '../../../shared/modal/payload.modal';
 import { DecimalPipe, NgClass } from '@angular/common';
@@ -69,7 +69,7 @@ export class PatientDetailsComponent {
   private currentText: string = '';
   CPTCodes: [] = [];
   ICDCodes: [] = [];
-
+  codesGeneratig:boolean = false;
   tableColumn = ['Sr no', 'Code', 'Description', 'Action', 'Review']
   transcriptArray: string[] = [];
 
@@ -135,6 +135,13 @@ export class PatientDetailsComponent {
   @ViewChild('summaryControl') summaryControl!: ElementRef<any>;
   private addNoteDialogRef!: MatDialogRef<any>;
   lastaddedNotes: string = '';
+  private patientIdSubject = new Subject<string>();
+
+  constructor() {
+    this.patientIdSubject.pipe(debounceTime(1000)).subscribe(patientId => {
+      this.fetchPatient(patientId);
+    });
+  }
 
   ngOnInit() {
     this.initForm();
@@ -501,7 +508,7 @@ export class PatientDetailsComponent {
     this.commonService.loaderMessage.set('Generating Summary');
     const summary = `${this.patientDetailsForm.get('summary')?.value} ${this.lastaddedNotes}`;
     const transcriptValue = this.uploaded_data.map((el) => el.transcript).join(' ');
-    const optimizedTranscriptValue = this.uploaded_data.map((el) => el.optimized_transcript).join(' ');
+    const optimizedTranscriptValue = this.getOptimizedTranscripts();
     const chooseTranscript = this.patientDetailsForm.get('chooseTranscript')?.value;
     if (this.patientDetailsForm.valid && transcriptValue) {
       const payload: any = {
@@ -568,7 +575,7 @@ export class PatientDetailsComponent {
     this.commonService.loaderMessage.set('Generating Summary');
     // const transcriptValue = document.querySelector('.original-transcript')!.textContent!;
     const transcriptValue = this.uploaded_data.map((el) => el.transcript).join(' ');
-    const optimizedTranscriptValue = this.uploaded_data.map((el) => el.optimized_transcript).join(' ');
+    const optimizedTranscriptValue = this.getOptimizedTranscripts();
     const chooseTranscript = this.patientDetailsForm.get('chooseTranscript')?.value;
     if (this.patientDetailsForm.valid && transcriptValue) {
       const payload: GenrateSummaryPayload = {
@@ -773,6 +780,7 @@ export class PatientDetailsComponent {
       const payload = {
         patient_id: this.patientId
       }
+      this.codesGeneratig = true;
       this.patientService.generateCode(payload).subscribe({
         next: (response: any) => {
           if (response) {
@@ -780,13 +788,18 @@ export class PatientDetailsComponent {
             if (data.status === 200) {
               this.ICDCodes = data.data.mcd_code.filter((code: any) => code.type === 'icd')
               this.CPTCodes = data.data.mcd_code.filter((code: any) => code.type === 'cpt')
+              this.codesGeneratig = false;
             }
           }
         },
         error: (err) => {
           this.toasterService.success(err?.error?.message);
           this.commonService.loaderMessage.set('');
+          this.codesGeneratig = false;
         },
+        complete:()=>{
+          this.codesGeneratig = false;
+        }
       });
     }
   }
@@ -984,7 +997,7 @@ export class PatientDetailsComponent {
     this.patientService.fetchPatientData(payload).subscribe({
       next: (res: any) => {
         if (res.status === 200) {
-          this.patientId = res?.data?.id;
+          this.patientId = res.data.id;
           this.uploaded_data = res?.data?.uploaded_data?.map((el: any, index: number) => {
             return {
               ...el,
@@ -994,6 +1007,9 @@ export class PatientDetailsComponent {
               index: index + 1
             }
           });
+          this.patientDetailsForm.get('summary')?.setValue(res?.data?.summary);
+          this.ICDCodes = res?.data.mcd_code.filter((code: any) => code.type === 'icd');
+          this.CPTCodes = res?.data.mcd_code.filter((code: any) => code.type === 'cpt');
           this.toasterService.success(res?.message);
           this.patientDetailsForm.patchValue({
             patientName: res?.data?.patient_name,
@@ -1007,13 +1023,48 @@ export class PatientDetailsComponent {
           this.patientDetailsForm.get('language')?.disable();
           this.patientDetailsForm.get('sessionType')?.disable();
           this.patientDetailsForm.get('conversationType')?.disable();
+        } else {
+          this.patientDetailsForm.get('patientName')?.enable();
+          this.patientDetailsForm.get('patientType')?.enable();
+          this.patientDetailsForm.get('language')?.enable();
+          this.patientDetailsForm.get('sessionType')?.enable();
+          this.patientDetailsForm.get('conversationType')?.enable();
+          this.uploaded_data = [];
+          this.patientDetailsForm.get('summary')?.setValue('');
+          this.ICDCodes = [];
+          this.CPTCodes = [];
         }
       },
       error: (err) => {
         this.toasterService.error(err?.error?.message);
+        this.patientDetailsForm.get('patientName')?.enable();
+        this.patientDetailsForm.get('patientType')?.enable();
+        this.patientDetailsForm.get('language')?.enable();
+        this.patientDetailsForm.get('sessionType')?.enable();
+        this.patientDetailsForm.get('conversationType')?.enable();
+        this.uploaded_data = [];
+        this.patientDetailsForm.get('summary')?.setValue('');
+        this.ICDCodes = [];
+        this.CPTCodes = [];
       }
     });
   }
+
+  onPatientIdInput(event: Event) {
+    const patientId = (event.target as HTMLInputElement)?.value;
+    this.patientIdSubject.next(patientId);
+  }
+
+  getOptimizedTranscripts(): string {
+    let optimizedtranscriptValue = "";
+    const optimizedtranscript = document?.querySelectorAll('.optimized-transcript.suggestionBox');
+    if (optimizedtranscript?.length) {
+      optimizedtranscript?.forEach((el: any) => {
+        optimizedtranscriptValue = optimizedtranscriptValue + el?.innerText;
+      });
+    }
+    return optimizedtranscriptValue;
+  };
 
 }
 
