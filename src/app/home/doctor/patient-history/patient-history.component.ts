@@ -59,7 +59,7 @@ export class PatientHistoryComponent implements AfterViewInit {
     const patientId = this.activatedRoute.snapshot.paramMap.get('id');
     if (patientId) {
       this.patientId = patientId;
-      sessionStorage.setItem('doctorId', this.patientId)
+      localStorage.setItem('doctorId', this.patientId)
     }
 
     this.searchForm = new FormGroup({

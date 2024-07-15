@@ -75,11 +75,11 @@ export class LoginComponent implements AfterViewChecked {
               console.log(res)
               if (res.message === 'Login successfully' && res.token) {
                 const encryptedToken = this.encryptionService.encrypt(res.data.token);
-                sessionStorage.setItem('token', encryptedToken);
-                sessionStorage.setItem('role', res.data.role);
-                sessionStorage.setItem('roleId', res.data.role_id.toString());
+                localStorage.setItem('token', encryptedToken);
+                localStorage.setItem('role', res.data.role);
+                localStorage.setItem('roleId', res.data.role_id.toString());
                 const encryptedData = this.encryptionService.encrypt(res.data);
-                sessionStorage.setItem('userData', encryptedData);
+                localStorage.setItem('userData', encryptedData);
                 this.routerService.navigateByUrl('/home/organisation/dashboard');
               } else {
                 this.loginOTP = true;
@@ -118,15 +118,15 @@ export class LoginComponent implements AfterViewChecked {
           }
           if (res?.status === 200) {
             const encryptedToken = this.encryptionService.encrypt(res.data.token);
-            sessionStorage.setItem('token', encryptedToken);
-            sessionStorage.setItem('role', res.data.role);
-            sessionStorage.setItem('roleId', res.data.role_id.toString());
+            localStorage.setItem('token', encryptedToken);
+            localStorage.setItem('role', res.data.role);
+            localStorage.setItem('roleId', res.data.role_id.toString());
             const encryptedData = this.encryptionService.encrypt(res.data);
-            sessionStorage.setItem('userData', encryptedData);
+            localStorage.setItem('userData', encryptedData);
             if (res.data.role_id === RoleCode.Organisation) {
               this.routerService.navigateByUrl('/home/doctor/dashboard');
             } else {
-              sessionStorage.setItem('doctorId',res.data.id);
+              localStorage.setItem('doctorId',res.data.id);
               this.routerService.navigateByUrl('/home/patient/dashboard');
             }
             this.toasterService.success("Logged in successfully");

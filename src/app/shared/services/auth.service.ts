@@ -37,7 +37,7 @@ export class AuthService {
   }
 
   get loginRole(): any {
-    return sessionStorage.getItem('role');
+    return localStorage.getItem('role');
   }
 
   createOrgnDoc(payload: any): Observable<any> {
