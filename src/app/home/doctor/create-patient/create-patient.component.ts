@@ -519,6 +519,8 @@ export class PatientDetailsComponent {
         selected_transcript_type: chooseTranscript,
         summary: summary
       };
+      this.CPTCodes = [];
+      this.ICDCodes = [];
       this.patientService.generateSummary(payload).subscribe({
         next: (response: any) => {
           if (response) {
@@ -533,7 +535,9 @@ export class PatientDetailsComponent {
           this.isGenerateSummary = true;
           this.commonService.loaderMessage.set('');
           this.generateCodes();
-        this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
+          this.ngZone.runOutsideAngular(()=>this.suggesTionBox());
+           this.codesGeneratig = true;
+         
         }
       });
     } else {
@@ -671,6 +675,7 @@ export class PatientDetailsComponent {
       complete:()=>{
         this.ngZone.runOutsideAngular(()=>this.suggesTionBox());
         this.isContentEditable = true;
+        this.isGenerateSummary = false;
       }
     });
   }
@@ -781,6 +786,8 @@ export class PatientDetailsComponent {
         patient_id: this.patientId
       }
       this.codesGeneratig = true;
+      this.CPTCodes = [];
+      this.ICDCodes = [];
       this.patientService.generateCode(payload).subscribe({
         next: (response: any) => {
           if (response) {
@@ -847,6 +854,7 @@ export class PatientDetailsComponent {
         codeType: codeType
       }
     });
+    modalRef.afterClosed().subscribe(()=>this.generateCodes())
   }
 
   toggleCorrection(index: number, type: string) {
@@ -1022,7 +1030,7 @@ export class PatientDetailsComponent {
           this.patientDetailsForm.get('patientType')?.disable();
           this.patientDetailsForm.get('language')?.disable();
           this.patientDetailsForm.get('sessionType')?.disable();
-          this.patientDetailsForm.get('conversationType')?.disable();
+          this.patientDetailsForm.get('sessionType')?.setValue(2)
         } else {
           this.patientDetailsForm.get('patientName')?.enable();
           this.patientDetailsForm.get('patientType')?.enable();

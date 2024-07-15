@@ -24,7 +24,7 @@
                 </button>
             </div>
         </div>
-        <div [innerHTML]="transcriptValue" class="original-transcript"></div>
+        <div [innerHTML]="transcriptValue" class="original-transcript" [attr.id]="'trnascriptBox' + transcriptData?.index"></div>
     </div>
     <div class="optimizedtranscriptWrapper h-100 col-12 col-sm-12 col-md-6 col-lg-6">
         <div class="row">

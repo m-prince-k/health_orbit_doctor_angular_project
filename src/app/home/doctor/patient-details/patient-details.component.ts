@@ -80,7 +80,7 @@ export class PatientDetailsComponent {
                 ...el,
                 citation: JSON.parse(el?.citation),
                 loader: false,
-                optimized_transcript: this.highlightTrancErr(el?.transcript, el?.optimized_transcript),
+                optimized_transcript: JSON.parse(el?.optimized_transcript)?.optimizedTranscription ||  JSON.parse(el?.optimized_transcript)?.OptimizedTranscription,
                 index: index + 1
               }
             });
