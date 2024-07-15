@@ -38,7 +38,7 @@
                                 patientDetailsForm.get('patientId')?.touched){
                                 <mat-error class="error-msg">Maximum 10 characters allowed!</mat-error>
                                 }
-                                @if(patientDetailsForm.get('patientId')?.hasError('speChar') &&
+                                @if(patientDetailsForm.get('patientId')?.hasError('speCharwithoutDash') &&
                                 patientDetailsForm.get('patientId')?.touched){
                                 <mat-error class="error-msg">Special characters not allowed</mat-error>
                                 }
@@ -170,7 +170,7 @@
                             <div class="row">
                                 <div class="col-6">
                                     <mat-label class="control-label d-flex align-items-center">Optimized Transcript
-                                        <mat-icon class="ms-1" style="font-size: 16px;">info_outline</mat-icon>
+                                        <!-- <mat-icon class="ms-1" style="font-size: 16px;" matTooltip="">info_outline</mat-icon> -->
                                     </mat-label>
                                 </div>
                             </div>

@@ -64,6 +64,7 @@ export class PatientDetailsComponent {
             this.dataSource =[patientData.data];
             this.progressStatus = response?.data?.progress_status;
             this.patientDetailsForm.get('transcript')?.setValue(response?.data?.transcript || 'No Data Available');
+            this.patientDetailsForm.get('optimizedTranscript')?.setValue(response?.data?.optimize_transcript || 'No Data Available');
             this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary || 'No Data Available');
             this.ICDCodes = response?.data?.mcd_code.filter((code:any) => code?.type === 'icd');
             this.CPTCodes = response?.data?.mcd_code.filter((code:any) => code?.type === 'cpt');

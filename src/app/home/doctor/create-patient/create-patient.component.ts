@@ -410,11 +410,11 @@ export class PatientDetailsComponent {
       next: (response: any) => {
         if (response) {
           this.isLoading = false;
-          const paresedJson = JSON.parse(response?.data?.optimize_response_json);
+          const paresedJson = JSON.parse(response?.data?.optimize_transcript);
           if (paresedJson) {
-            const content = paresedJson?.choices[0]?.message?.content;
-            if (content && content.includes('JSON Text:')) {
-              const errorCodes = JSON.parse(content.split('JSON Text:')[1]);
+            console.log(paresedJson)
+            try {
+              const errorCodes = paresedJson['JSONText:'] || paresedJson?.JSONText;
               this.factualError = errorCodes?.factual;
               this.factualErrorStates = new Array(this.factualError.length).fill(false)
               this.grammaticalError = errorCodes?.grammatical;
@@ -422,7 +422,12 @@ export class PatientDetailsComponent {
               this.medTermError = errorCodes?.medTerm;
               this.medTermErrorStates = new Array(this.medTermError.length).fill(false);
               this.optimizedTranscriptValue = this.highlightErrors();
-            }
+                
+              } catch (error) {
+                this.optimizedTranscriptValue = response?.data?.optimize_transcript;
+              }
+          }else{
+            this.optimizedTranscriptValue = response?.data?.optimize_transcript;
           }
         }
       },error: (err) => { 
@@ -589,7 +594,6 @@ export class PatientDetailsComponent {
     }
   }
   applyCorrection(error: string, correction: string) {
-    4
     this.transcriptValue = this.transcriptValue.replace(`<span class="error-highlight">${error}</span>`, `<span class="fix-highlight">${correction}</span>`);
   }
 
