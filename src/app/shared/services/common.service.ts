@@ -40,6 +40,12 @@ export class CommonService {
     return this.audioURL;
   }
 
+
+
+  translate(){
+    
+  }
+
   openAlert(data: cnfModelData) {
     const dialogRef = this.modalService.open(ConfirmComponent, {
       width: '400px',

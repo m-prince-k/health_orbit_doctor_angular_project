@@ -513,7 +513,7 @@ export class PatientDetailsComponent {
     if (this.patientDetailsForm.valid && transcriptValue) {
       const payload: any = {
         patient_id: this.patientId ? this.patientId : 0,
-        transcript: chooseTranscript === '1' ? transcriptValue : chooseTranscript === '2' ? optimizedTranscriptValue : '',
+        transcript: optimizedTranscriptValue,
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
         selected_transcript_type: chooseTranscript,
@@ -969,6 +969,9 @@ export class PatientDetailsComponent {
               index: index + 1
             }
           });
+          if(this.uploaded_data.length){
+            this.isGenerateSummary = false;
+          }
           this.summaryBackup = res?.data?.summary;
           this.patientDetailsForm.get('summary')?.setValue(res?.data?.summary);
           this.ICDCodes = res?.data.mcd_code.filter((code: any) => code.type === 'icd');
@@ -987,13 +990,8 @@ export class PatientDetailsComponent {
           this.patientDetailsForm.get('sessionType')?.disable();
           this.patientDetailsForm.get('sessionType')?.setValue(2)
         } else {
-          this.patientDetailsForm.get('patientName')?.enable();
-          this.patientDetailsForm.get('patientType')?.enable();
-          this.patientDetailsForm.get('language')?.enable();
-          this.patientDetailsForm.get('sessionType')?.enable();
-          this.patientDetailsForm.get('conversationType')?.enable();
           this.uploaded_data = [];
-          this.patientDetailsForm.get('summary')?.setValue('');
+          this.patientDetailsForm.reset();
           this.ICDCodes = [];
           this.CPTCodes = [];
         }

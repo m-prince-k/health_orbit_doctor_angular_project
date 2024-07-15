@@ -196,6 +196,12 @@
                             <mat-error class="error-msg">Audio file is required</mat-error>
                             }
                         </div>
+                        <div class="col-12 my-3">
+                            <button class="rounded-btn btn d-flex align-items-center me-4" type="button"
+                            (click)="submitPatientDetails()" [disabled]="isGenerate"><mat-icon
+                                class="me-3">settings</mat-icon>Generate
+                            Transcript</button>
+                        </div>
                     </div>
                 </div>
 
@@ -217,22 +223,10 @@
                         }
                     </div>
                     <div class="col-12 col-sm-12 col-md-9 col-lg-9 d-flex justify-content-end align-items-end">
-                        <button class="rounded-btn btn d-flex align-items-center me-4" type="button"
-                            (click)="submitPatientDetails()" [disabled]="isGenerate"><mat-icon
-                                class="me-3">settings</mat-icon>Generate
-                            Transcript</button>
                             @if(!patientDetailsForm.get('summary')?.value){
                             <button class="rounded-btn btn m-0 d-flex align-items-center " (click)="generateSummary()"
                                 [disabled]="isGenerateSummary"><mat-icon class="me-3">settings</mat-icon>Generate
                                 Summary</button>
-                            }@else {
-                            <div class="d-flex">
-                                <button class="btn rounded-btn d-flex align-items-center" (click)="openAddnotes()"><mat-icon
-                                        class="me-2">add</mat-icon>Add Notes</button>
-                                <button class="btn rounded-btn d-flex align-items-center"
-                                    (click)="reGenerateSummary()"><mat-icon class="me-2">settings</mat-icon>Re-Generate
-                                    Summary</button>
-                            </div>
                             }
                     </div>
                 </div>
@@ -250,6 +244,21 @@
                     <mat-form-field appearance="outline" class="form-field">
                         <textarea matInput placeholder="" rows="10" formControlName="summary" readonly></textarea>
                     </mat-form-field>
+                </div>
+                <div>
+                    <div class="row">
+                        <div class="col-12">
+                            @if(patientDetailsForm.get('summary')?.value){
+                                    <div class="d-flex">
+                                        <button class="btn rounded-btn d-flex align-items-center" (click)="openAddnotes()"><mat-icon
+                                                class="me-2">add</mat-icon>Add Notes</button>
+                                        <button class="btn rounded-btn d-flex align-items-center"
+                                            (click)="reGenerateSummary()"><mat-icon class="me-2">settings</mat-icon>Re-Generate
+                                            Summary</button>
+                                    </div>
+                            }
+                        </div>
+                    </div>
                 </div>
                 <div>
                     @if(CPTCodes && CPTCodes.length){
