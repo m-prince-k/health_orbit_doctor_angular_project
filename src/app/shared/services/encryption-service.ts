@@ -20,7 +20,7 @@ export class EncryptionService {
   }
 
   getDecryptedData(key: string): any {
-    const encryptedData = sessionStorage.getItem(key);
+    const encryptedData = localStorage.getItem(key);
     if (encryptedData) {
       return this.decrypt(encryptedData);
     }

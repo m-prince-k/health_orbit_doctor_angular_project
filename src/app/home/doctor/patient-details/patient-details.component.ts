@@ -54,13 +54,13 @@ export class PatientDetailsComponent {
   }
 
   getPatientData(patientId: string, created_by_id?: string) {
-    const role = sessionStorage.getItem('role');
+    const role = localStorage.getItem('role');
     let payload;
     if (role === Role.doctor) {
       payload = {}
     } else {
       payload = {
-        created_by_id: sessionStorage.getItem('doctorId') ? sessionStorage.getItem('doctorId') : ''
+        created_by_id: localStorage.getItem('doctorId') ? localStorage.getItem('doctorId') : ''
       }
     }
     this.patientService.retrievePatientHistory(payload, patientId).pipe().subscribe({

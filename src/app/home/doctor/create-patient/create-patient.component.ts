@@ -288,7 +288,7 @@ export class PatientDetailsComponent {
   }
 
   getFeatureList() {
-    const doctorId = sessionStorage.getItem('doctorId')!;
+    const doctorId = localStorage.getItem('doctorId')!;
     if (doctorId) {
       this.patientService.getFeaturesList(doctorId).pipe().subscribe({
         next: (response: any) => {
