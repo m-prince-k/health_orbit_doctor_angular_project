@@ -1,5 +1,5 @@
 import {AbstractControl, FormControl, FormGroup, ValidationErrors,  ValidatorFn } from "@angular/forms";
-import { EMAIL_REGEX, UPLOW, UP, LOW, NUM, SPECHAR } from "../regex-pattern";
+import { EMAIL_REGEX, UPLOW, UP, LOW, NUM, SPECHAR, SPECHARWITHOUTDASH } from "../regex-pattern";
 
 
 
@@ -89,6 +89,15 @@ export const emailValidator: ValidatorFn = (control: AbstractControl): Validatio
     const value: string = control.value || '', speChar: RegExp = SPECHAR;
     if (value && speChar.test(value)) {
       return { speChar: true };
+    }
+    return null;
+  }
+
+  export const speCharNotAllowedWithoutDash: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+    const value: string = control.value || '', speChar: RegExp = SPECHARWITHOUTDASH;
+    if (value && speChar.test(value)) {
+      console.log(speChar.test(value))
+      return { speCharwithoutDash: true };
     }
     return null;
   }

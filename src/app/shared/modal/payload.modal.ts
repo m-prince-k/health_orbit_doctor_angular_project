@@ -24,7 +24,10 @@ export interface CreatePatient {
   patientId: string,
   audioFile: File,
   type_id: string,
-  promptId: string
+  promptId: string,
+  language:string,
+  session_type:string,
+  conversation_type:string,
 }
 
 
