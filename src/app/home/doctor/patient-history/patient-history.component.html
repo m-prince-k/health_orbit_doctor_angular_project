@@ -26,14 +26,14 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"> Patient Id </th>
           <td mat-cell *matCellDef="let element"> {{element.PatientId}} </td>
         </ng-container>
-        <ng-container matColumnDef="Audio">
+        <!-- <ng-container matColumnDef="Audio">
           <th mat-header-cell *matHeaderCellDef> Audio </th>
           <td mat-cell *matCellDef="let element; let i =index">
             <audio controls #audioControl (play)="onPlay(i)">
               <source [src]="element.audioFileURL" type="audio/mp3">
             </audio>
           </td>
-        </ng-container>
+        </ng-container> -->
         <ng-container matColumnDef="Prompt Name">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="prompt">Prompt Name</th>
           <td mat-cell *matCellDef="let element">

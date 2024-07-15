@@ -123,8 +123,6 @@
         .optimizedtranscriptControl {
             position: relative;
         }
-
-        
     }
     .suggestionBox,
     .original-transcript {
@@ -229,3 +227,31 @@
         transform: translate(-50%, -50%);
     }
 }
+
+.codes-are-generating{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 16px;
+    font-size: 20px;
+    font-weight: 600;
+    gap: 14px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.dotsloader {
+    width: 5px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    animation: l5 1s infinite linear alternate;
+    margin-top: 4px;
+  }
+  @keyframes l5 {
+      0%  {box-shadow: 10px 0 #000, -10px 0 #0002;background: #000 }
+      33% {box-shadow: 10px 0 #000, -10px 0 #0002;background: #0002}
+      66% {box-shadow: 10px 0 #0002,-10px 0 #000; background: #0002}
+      100%{box-shadow: 10px 0 #0002,-10px 0 #000; background: #000 }
+  }
+
+  

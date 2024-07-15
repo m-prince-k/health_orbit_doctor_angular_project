@@ -24,7 +24,7 @@ import { DatePipe, NgStyle } from '@angular/common';
 
 export class PatientHistoryComponent implements AfterViewInit {
 
-  displayedColumns: string[] = ['Sr no', 'Patient Name', 'Patient Id', 'Audio', 'Patient Type', 'Prompt Name', 'Status', 'Created Date', 'Report', 'View Details'];
+  displayedColumns: string[] = ['Sr no', 'Patient Name', 'Patient Id', 'Patient Type', 'Prompt Name', 'Status', 'Created Date', 'Report', 'View Details'];
   dataSource = <any>([]);
 
   pagination: HistoryPayload = {
