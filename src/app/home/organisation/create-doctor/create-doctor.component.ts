@@ -179,7 +179,7 @@ export class CreateDoctorComponent {
           password: this.createDoctorForm.get('password')?.value,
           role_id: 2,
           specialization: (this.createDoctorForm.get('specialization')?.value).join(),
-          organization_id: (this.createDoctorForm.get('organization')?.value),
+          organization_id: this.createDoctorForm.get('organization')?.value?this.createDoctorForm.get('organization')?.value:this.data.organisationId,
           country:this.createDoctorForm.get('country')?.value,
           feature_access: JSON.stringify(this.featuresAcces)
         };
@@ -215,7 +215,7 @@ export class CreateDoctorComponent {
           password: this.createDoctorForm.get('password')?.value,
           role_id: 2,
           specialization: (this.createDoctorForm.get('specialization')?.value).join(),
-          organization_id: (this.createDoctorForm.get('organization')?.value),
+          organization_id: this.createDoctorForm.get('organization')?.value?this.createDoctorForm.get('organization')?.value:this.data.organisationId,
           country:this.createDoctorForm.get('country')?.value,
           feature_access: JSON.stringify(this.featuresAcces)
         };

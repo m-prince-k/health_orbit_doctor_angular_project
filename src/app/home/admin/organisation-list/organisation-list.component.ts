@@ -1,6 +1,6 @@
 import { AfterViewChecked, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { HistoryPayload, DoctorListResponse } from '../../../shared/modal/payload.modal';
 import { DoctorService } from '../../../shared/services/doctor.service';
@@ -35,6 +35,7 @@ export class OrganisationListComponent implements AfterViewChecked {
   doctorService = inject(DoctorService);
   toasterService = inject(ToastrService);
   searchForm!: FormGroup;
+  private dialogRef = inject(MatDialogRef<CreateOrganisationComponent>, { optional: true });
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
@@ -79,6 +80,7 @@ export class OrganisationListComponent implements AfterViewChecked {
           this.pagination.page = list.meta.current_page;
           this.pagination.per_page = list.meta.per_page;
           this.totalCount = list.meta.total;
+          this.dialogRef?.close(true);
         }
       }
     })

@@ -682,7 +682,6 @@ export class PatientDetailsComponent {
   }
 
   highlightTrancErr(transcript: any, optimizedTranscript: any): any {
-    console.log(optimizedTranscript,"optimizedTranscript")
     if (optimizedTranscript === null || optimizedTranscript === 'null') {
       return null;
     }else{
@@ -728,10 +727,10 @@ export class PatientDetailsComponent {
     return this.patientDetailsForm.get('chooseTranscript')?.value
   }
 
-  copyToClipBoard(controlValue: any) {
+  copyToClipBoard(controlValue: any, index:number) {
     let value;
     if (controlValue === 'transcript') {
-      value = document.querySelector('.original-transcript')!.textContent!;
+      value = document.querySelector(`#trnascriptBox-${index}`)!.textContent!;
     } else {
       value = this.patientDetailsForm.get(controlValue)?.value
     }
@@ -1000,7 +999,6 @@ export class PatientDetailsComponent {
         }
       },
       error: (err) => {
-        this.toasterService.error(err?.error?.message);
         this.patientDetailsForm.get('patientName')?.enable();
         this.patientDetailsForm.get('patientType')?.enable();
         this.patientDetailsForm.get('language')?.enable();

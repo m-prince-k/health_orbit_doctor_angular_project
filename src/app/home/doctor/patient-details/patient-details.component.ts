@@ -179,10 +179,10 @@ export class PatientDetailsComponent {
     return upload.key;
   }
 
-  copyToClipBoard(controlValue: any) {
+  copyToClipBoard(controlValue: any, index:number) {
     let value;
     if (controlValue === 'transcript') {
-      value = document.querySelector('.original-transcript')!.textContent!;
+      value = document.querySelector(`#trnascriptBox-${index}`)!.textContent!;
     } else {
       value = this.patientDetailsForm.get(controlValue)?.value
     }

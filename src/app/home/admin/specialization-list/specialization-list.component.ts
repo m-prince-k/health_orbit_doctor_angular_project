@@ -42,6 +42,7 @@ export class SpecializationListComponent implements AfterViewChecked{
   constructor(private cdr: ChangeDetectorRef) { }
   
   ngOnInit() {
+    this.forminitialize();
     this.callOninit();
   }
 
@@ -183,7 +184,6 @@ export class SpecializationListComponent implements AfterViewChecked{
   }
 
   callOninit() {
-    this.forminitialize();
     this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
       next: (response: string) => {
         if (response) {
@@ -210,7 +210,6 @@ export class SpecializationListComponent implements AfterViewChecked{
     this.dialogRef = this.modalService.open(this.addEditForm, {
       width: '500px'
     });
-    this.forminitialize();
   }
 
   getIndex(index: number): number {

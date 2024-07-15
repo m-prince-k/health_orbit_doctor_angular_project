@@ -91,7 +91,7 @@
             </mat-form-field> -->
             <ng-container *ngFor="let uploades of uploaded_data.reverse(); trackBy: trackByFn">
               <transcript-thred [optimizedTranscriptValue]="uploades?.optimized_transcript" [transcriptValue]="uploades?.transcript"
-                [isContentEditable]="isContentEditable" [isLoading]="uploades?.loader" (copyToClipBoard)="copyToClipBoard($event)"
+                [isContentEditable]="isContentEditable" [isLoading]="uploades?.loader" (copyToClipBoard)="copyToClipBoard($event, uploades?.index)"
                 (showCitations)="showCitations(uploades?.citation)" [citation]="uploades?.citation"
                 [transcriptData]="uploades"></transcript-thred>
             </ng-container>

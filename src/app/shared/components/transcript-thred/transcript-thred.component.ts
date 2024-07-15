@@ -22,15 +22,10 @@ export class TranscriptThredComponent implements OnInit {
   @Input() citation!: Array<{ start: string, text: string }>;
 
   constructor() {
-
   }
-
-  ngOnChanges(){
-    console.log(this.transcriptData,"this.transcriptData");
-  }
-
+  
   ngOnInit(): void {
-    console.log(this.transcriptData,"this.transcriptData");
+
   }
 
   panelOpenState() { }
