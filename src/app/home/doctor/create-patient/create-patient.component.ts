@@ -136,6 +136,7 @@ export class PatientDetailsComponent {
   private addNoteDialogRef!: MatDialogRef<any>;
   lastaddedNotes: string = '';
   private patientIdSubject = new Subject<string>();
+  protected summaryBackup!:string;
 
   constructor() {
     this.patientIdSubject.pipe(debounceTime(1000)).subscribe(patientId => {
@@ -203,11 +204,9 @@ export class PatientDetailsComponent {
         const valuesToPush = [
             obj.transcript,
             obj.optimized_transcript,
-            this.patientDetailsForm.get('summary')?.value,
+            this.summaryBackup,
             ...obj.citation.map((citation:any)=>citation.text)
         ];
-        console.log(obj.transcript,"jjjjjjjjjjjjjj")
-
         // Push non-empty values into the payload.q array
         payload.q = valuesToPush;
 
@@ -216,15 +215,15 @@ export class PatientDetailsComponent {
             if (response) {
                 const translations = response?.data?.translations;
                 if (translations) {
-                    obj.transcript = translations[0]?.translatedText || null;
-                    obj.optimized_transcript = translations[1]?.translatedText || null;
+                    obj.translatedTranscript = translations[0]?.translatedText || null;
+                    obj.translatedOptimizedTranscript = translations[1]?.translatedText || null;
                     obj.transaltedSummary = translations[2]?.translatedText || null;
 
                     // Update the citations with their translations
-                    obj.citation.forEach((citation: any, index: number) => {
-                      citation.text = translations[3 + index]?.translatedText || null;
-                  });
-
+                    obj.translatedCitation = obj.citation.map((citation: any, index: number) =>
+                    {
+                      return { start:citation.start, text: translations[3 + index]?.translatedText || null}
+                    });
                     // Update the original object
                     if (this.patientDetailsForm.get('summary')?.value) {
                       this.patientDetailsForm.get('summary')?.setValue(obj.transaltedSummary);
@@ -241,6 +240,7 @@ export class PatientDetailsComponent {
     // Handle all translation promises
     Promise.all(translationPromises).then(updatedObjects => {
         console.log("Translated objects:", updatedObjects);
+        this.uploaded_data = updatedObjects;
         this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
     }).catch(error => {
         console.error("Error in processing translations:", error);
@@ -584,7 +584,7 @@ export class PatientDetailsComponent {
     if (this.patientDetailsForm.valid && transcriptValue) {
       const payload: GenrateSummaryPayload = {
         patient_id: this.patientId ? this.patientId : 0,
-        transcript: chooseTranscript === '1' ? transcriptValue : chooseTranscript === '2' ? optimizedTranscriptValue : '',
+        transcript:  optimizedTranscriptValue,
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
         selected_transcript_type: chooseTranscript
@@ -592,6 +592,7 @@ export class PatientDetailsComponent {
       this.patientService.generateSummary(payload).subscribe({
         next: (response: any) => {
           if (response) {
+            this.summaryBackup = response?.data?.summary;
             this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary)
           }
         },
@@ -854,7 +855,6 @@ export class PatientDetailsComponent {
         codeType: codeType
       }
     });
-    modalRef.afterClosed().subscribe(()=>this.generateCodes())
   }
 
   toggleCorrection(index: number, type: string) {
@@ -894,51 +894,6 @@ export class PatientDetailsComponent {
     this.transcriptValue = this.transcriptValue.replace(`<span class="fix-highlight">${correction}</span>`, `<span class="error-highlight">${error}</span>`)
   }
 
-
-  // highlightErrors(): string {
-  //   let modifiedTranscript = this.transcriptValue;
-  //   const createTooltipSpan = (errorText: string, translatedErrorText: string, translatedCorrectionText: string, index: number) => {
-  //     return `<span class="error-highlight error-at-${index}" data-error="${translatedErrorText}" data-correction="${translatedCorrectionText}">${errorText}</span>`;
-  //   };
-  //   this.factualError.forEach((error: any, index: number) => {
-  //     const translatedErrorText = error.errorTranslated || error.error;
-  //     const translatedCorrectionText = error.correctionTranslated || error.correction;
-  //     modifiedTranscript = modifiedTranscript.replace(
-  //       new RegExp(`\\b${error.error}\\b`, 'g'),
-  //       createTooltipSpan(error.error, translatedErrorText, translatedCorrectionText, index)
-  //     );
-  //   });
-
-  //   // Highlight grammatical errors
-  //   this.grammaticalError.forEach((error: any, index: number) => {
-  //     const translatedErrorText = error.errorTranslated || error.error;
-  //     const translatedCorrectionText = error.correctionTranslated || error.correction;
-  //     modifiedTranscript = modifiedTranscript.replace(
-  //       new RegExp(`\\b${error.error}\\b`, 'g'),
-  //       createTooltipSpan(error.error, translatedErrorText, translatedCorrectionText, index)
-  //     );
-  //   });
-
-  //   // Highlight medical term errors
-  //   this.medTermError.forEach((error: any, index: number) => {
-  //     const translatedErrorText = error.errorTranslated || error.error;
-  //     const translatedCorrectionText = error.correctionTranslated || error.correction;
-  //     modifiedTranscript = modifiedTranscript.replace(
-  //       new RegExp(`\\b${error.error}\\b`, 'g'),
-  //       createTooltipSpan(error.error, translatedErrorText, translatedCorrectionText, index)
-  //     );
-  //   });
-
-  //   setTimeout(() => {
-  //     const elements: any = document.querySelectorAll('.error-highlight')!;
-  //     elements.forEach((element: any) => {
-  //       element.addEventListener('mouseover', (event: any) => this.showTooltip(event));
-  //       element.addEventListener('mouseleave', this.hideTooltip);
-  //     });
-  //   }, 2000);
-
-  //   return modifiedTranscript;
-  // }
 
   showTooltip(event: MouseEvent) {
     const target: any = event.target as HTMLElement;
@@ -1015,6 +970,7 @@ export class PatientDetailsComponent {
               index: index + 1
             }
           });
+          this.summaryBackup = res?.data?.summary;
           this.patientDetailsForm.get('summary')?.setValue(res?.data?.summary);
           this.ICDCodes = res?.data.mcd_code.filter((code: any) => code.type === 'icd');
           this.CPTCodes = res?.data.mcd_code.filter((code: any) => code.type === 'cpt');
@@ -1068,7 +1024,7 @@ export class PatientDetailsComponent {
     const optimizedtranscript = document?.querySelectorAll('.optimized-transcript.suggestionBox');
     if (optimizedtranscript?.length) {
       optimizedtranscript?.forEach((el: any) => {
-        optimizedtranscriptValue = optimizedtranscriptValue + el?.innerText;
+        optimizedtranscriptValue += el?.textContent;
       });
     }
     return optimizedtranscriptValue;
