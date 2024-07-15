@@ -83,6 +83,23 @@
           Generate Transcript</button>
       }
       <form [formGroup]="patientDetailsForm">
+        <div class="row my-2">
+          <div class="col-8"></div>
+          <div class="col-4">
+            <mat-label class="control-label">Translate</mat-label>
+            <mat-form-field appearance="outline" class="form-field">
+                <mat-select placeholder="Select your Language"
+                    (valueChange)="translate(uploaded_data,$event)">
+                    @if(translateLangugae && translateLangugae.length){
+                    @for (item of translateLangugae; track $index) {
+                    <mat-option [value]="item.code">{{item.name}}</mat-option>
+                    }
+                    }
+                </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+          
         <div class="row">
           <div class="col-12">
             <mat-label class="control-label">Transcript</mat-label>
@@ -90,9 +107,9 @@
               <textarea matInput formControlName="transcript" [readonly]="true" rows="10"></textarea>
             </mat-form-field> -->
             <ng-container *ngFor="let uploades of uploaded_data.reverse(); trackBy: trackByFn">
-              <transcript-thred [optimizedTranscriptValue]="uploades?.optimized_transcript" [transcriptValue]="uploades?.transcript"
+              <transcript-thred [optimizedTranscriptValue]="uploades?.translatedOptimizedTranscript || uploades?.optimized_transcript" [transcriptValue]="uploades?.translatedTranscript || uploades?.transcript"
                 [isContentEditable]="isContentEditable" [isLoading]="uploades?.loader" (copyToClipBoard)="copyToClipBoard($event, uploades?.index)"
-                (showCitations)="showCitations(uploades?.citation)" [citation]="uploades?.citation"
+                (showCitations)="showCitations(uploades?.translatedCitation || uploades?.citation)" [citation]="uploades?.citation"
                 [transcriptData]="uploades"></transcript-thred>
             </ng-container>
           </div>

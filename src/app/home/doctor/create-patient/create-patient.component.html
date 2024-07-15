@@ -130,7 +130,7 @@
                         </div>
                     </div>
                     <ng-container *ngFor="let uploades of uploaded_data.reverse(); trackBy: trackByFn">
-                        <transcript-thred [optimizedTranscriptValue]=" uploades?.translatedOptimizedTranscript || uploades?.optimized_transcript"
+                        <transcript-thred [optimizedTranscriptValue]="uploades?.translatedOptimizedTranscript || uploades?.optimized_transcript"
                             [transcriptValue]="uploades?.translatedTranscript || uploades?.transcript" [isContentEditable]="isContentEditable"
                             [isLoading]="uploades?.loader" (copyToClipBoard)="copyToClipBoard($event, uploades?.index)"
                             (showCitations)="showCitations(uploades?.translatedCitation || uploades?.citation)" [citation]="uploades?.citation"

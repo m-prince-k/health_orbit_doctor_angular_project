@@ -194,53 +194,55 @@ export class PatientDetailsComponent {
     this.payload.target = this.targetLanguage;
 
     // Create an array to hold the translation promises
-    const translationPromises = objectsArray.map(obj => {
-        const payload = {
-            target: this.targetLanguage,
-            q: ['']
-        };
+    const translationPromises = this.commonService.translateLanguage(objectsArray, targetLanguage, this.summaryBackup);
+    // const translationPromises = objectsArray.map(obj => {
+    //     const payload = {
+    //         target: this.targetLanguage,
+    //         q: ['']
+    //     };
 
-        // Extract values to translate
-        const valuesToPush = [
-            obj.transcript,
-            obj.optimized_transcript,
-            this.summaryBackup,
-            ...obj.citation.map((citation:any)=>citation.text)
-        ];
-        // Push non-empty values into the payload.q array
-        payload.q = valuesToPush;
+    //     // Extract values to translate
+    //     const valuesToPush = [
+    //         obj.transcript,
+    //         obj.optimized_transcript,
+    //         this.summaryBackup,
+    //         ...obj.citation.map((citation:any)=>citation.text)
+    //     ];
+    //     // Push non-empty values into the payload.q array
+    //     payload.q = valuesToPush;
 
-        // Return a promise for the translation service
-        return this.translateService.translate(payload).toPromise().then((response: any) => {
-            if (response) {
-                const translations = response?.data?.translations;
-                if (translations) {
-                    obj.translatedTranscript = translations[0]?.translatedText || null;
-                    obj.translatedOptimizedTranscript = translations[1]?.translatedText || null;
-                    obj.transaltedSummary = translations[2]?.translatedText || null;
+    //     // Return a promise for the translation service
+    //     return this.translateService.translate(payload).toPromise().then((response: any) => {
+    //         if (response) {
+    //             const translations = response?.data?.translations;
+    //             if (translations) {
+    //                 obj.translatedTranscript = translations[0]?.translatedText || null;
+    //                 obj.translatedOptimizedTranscript = translations[1]?.translatedText || null;
+    //                 obj.transaltedSummary = translations[2]?.translatedText || null;
 
-                    // Update the citations with their translations
-                    obj.translatedCitation = obj.citation.map((citation: any, index: number) =>
-                    {
-                      return { start:citation.start, text: translations[3 + index]?.translatedText || null}
-                    });
-                    // Update the original object
-                    if (this.patientDetailsForm.get('summary')?.value) {
-                      this.patientDetailsForm.get('summary')?.setValue(obj.transaltedSummary);
-                    }
-                }
-            }
-            return obj;
-        }).catch(error => {
-            console.error("Translation error:", error);
-            return obj;
-        });
-    });
+    //                 // Update the citations with their translations
+    //                 obj.translatedCitation = obj.citation.map((citation: any, index: number) =>
+    //                 {
+    //                   return { start:citation.start, text: translations[3 + index]?.translatedText || null}
+    //                 });
+    //                 // Update the original object
+    //                 if (this.patientDetailsForm.get('summary')?.value) {
+    //                   this.patientDetailsForm.get('summary')?.setValue(obj.transaltedSummary);
+    //                 }
+    //             }
+    //         }
+    //         return obj;
+    //     }).catch(error => {
+    //         console.error("Translation error:", error);
+    //         return obj;
+    //     });
+    // });
 
     // Handle all translation promises
     Promise.all(translationPromises).then(updatedObjects => {
-        console.log("Translated objects:", updatedObjects);
-        this.uploaded_data = updatedObjects;
+      this.uploaded_data = updatedObjects;
+      this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el:any)=>el?.transaltedSummary)[0])
+      console.log("Translated objects:", updatedObjects);
         this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
     }).catch(error => {
         console.error("Error in processing translations:", error);

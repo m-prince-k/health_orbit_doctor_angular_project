@@ -11,6 +11,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { AddCodesComponent } from '../../../shared/components/add-codes/add-codes.component';
 import { TranscriptThredComponent } from '../../../shared/components/transcript-thred/transcript-thred.component';
 import { ToastrService } from 'ngx-toastr';
+import { TranslationService } from '../../../shared/services/translation.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'app-patient-details',
@@ -22,6 +24,8 @@ import { ToastrService } from 'ngx-toastr';
 export class PatientDetailsComponent {
   patientService = inject(PatientService);
   activatedRoute = inject(ActivatedRoute);
+  translationService = inject(TranslationService);
+  commonService = inject(CommonService)
   modalService = inject(MatDialog);
   changeDetector = inject(ChangeDetectorRef)
   patientId!: any;
@@ -37,9 +41,18 @@ export class PatientDetailsComponent {
   isContentEditable: boolean = false;
   toasterService = inject(ToastrService);
   citation!: Array<{ start: string, text: string }>;
+  translateLangugae: any;
+  payload = {
+    target: '',
+    q: ['']
+  }
+  targetLanguage!:string;
+  summaryBackup!:string;
+
   @ViewChild('citationsModal', { static: true }) citationsModal!: TemplateRef<any>;
 
   ngOnInit() {
+    this.fetchSupportedLangugae();
     this.patientId = this.activatedRoute.snapshot.paramMap.get('id');
     if (this.patientId) {
       this.getPatientData(this.patientId);
@@ -52,6 +65,79 @@ export class PatientDetailsComponent {
     }
 
   }
+
+
+  fetchSupportedLangugae() {
+    this.translationService.getSupportedLangugae().subscribe({
+      next: (response: any) => {
+        if (response) {
+          this.translateLangugae = response?.data;
+        }
+      }
+    })
+  }
+
+
+  translate(objectsArray: any[], targetLanguage: string) {
+    if (!objectsArray || objectsArray.length === 0) return;
+
+    this.targetLanguage = targetLanguage;
+    this.payload.target = this.targetLanguage;
+
+    // Create an array to hold the translation promises
+    const translationPromises = this.commonService.translateLanguage(objectsArray, targetLanguage,this.summaryBackup);
+    // const translationPromises = objectsArray.map(obj => {
+    //     const payload = {
+    //         target: this.targetLanguage,
+    //         q: ['']
+    //     };
+
+    //     // Extract values to translate
+    //     const valuesToPush = [
+    //         obj.transcript,
+    //         obj.optimized_transcript,
+    //         this.summaryBackup,
+    //         ...obj.citation.map((citation:any)=>citation.text)
+    //     ];
+    //     // Push non-empty values into the payload.q array
+    //     payload.q = valuesToPush;
+
+    //     // Return a promise for the translation service
+    //     return this.translateService.translate(payload).toPromise().then((response: any) => {
+    //         if (response) {
+    //             const translations = response?.data?.translations;
+    //             if (translations) {
+    //                 obj.translatedTranscript = translations[0]?.translatedText || null;
+    //                 obj.translatedOptimizedTranscript = translations[1]?.translatedText || null;
+    //                 obj.transaltedSummary = translations[2]?.translatedText || null;
+
+    //                 // Update the citations with their translations
+    //                 obj.translatedCitation = obj.citation.map((citation: any, index: number) =>
+    //                 {
+    //                   return { start:citation.start, text: translations[3 + index]?.translatedText || null}
+    //                 });
+    //                 // Update the original object
+    //                 if (this.patientDetailsForm.get('summary')?.value) {
+    //                   this.patientDetailsForm.get('summary')?.setValue(obj.transaltedSummary);
+    //                 }
+    //             }
+    //         }
+    //         return obj;
+    //     }).catch(error => {
+    //         console.error("Translation error:", error);
+    //         return obj;
+    //     });
+    // });
+
+    // Handle all translation promises
+    Promise.all(translationPromises).then(updatedObjects => {
+      this.uploaded_data = updatedObjects;
+      this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el:any)=>el?.transaltedSummary)[0])
+      console.log("Translated objects:", updatedObjects);
+    }).catch(error => {
+        console.error("Error in processing translations:", error);
+    });
+}
 
   getPatientData(patientId: string, created_by_id?: string) {
     const role = sessionStorage.getItem('role');
@@ -71,6 +157,7 @@ export class PatientDetailsComponent {
             this.dataSource =[patientData.data];
             this.progressStatus = response?.data?.progress_status;
             this.patientDetailsForm.get('transcript')?.setValue(response?.data?.transcript || 'No Data Available');
+            this.summaryBackup = response?.data?.summary;
             this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary || 'No Data Available');
             this.ICDCodes = response?.data?.mcd_code.filter((code:any) => code?.type === 'icd');
             this.CPTCodes = response?.data?.mcd_code.filter((code:any) => code?.type === 'cpt');

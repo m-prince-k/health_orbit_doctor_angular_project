@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ConfirmComponent } from '../components/confirm/confirm.component';
+import { TranslationService } from './translation.service';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -27,6 +28,7 @@ export class CommonService {
   mediaRecorder!: MediaRecorder;
   audioURL: any;
   modalService = inject(MatDialog);
+  translationService = inject(TranslationService)
 
   showLoader() {
     return this.isLoading.next(true);
@@ -42,8 +44,46 @@ export class CommonService {
 
 
 
-  translate(){
-    
+  translateLanguage(objectsArray: any[], targetLanguage: string, summaryBackup:string):Promise<any>[]{
+    let collectionOfPromises =  objectsArray.map(obj => {
+      const payload = {
+          target: targetLanguage,
+          q: ['']
+      };
+
+      // Extract values to translate
+      const valuesToPush = [
+          obj.transcript,
+          obj.optimized_transcript,
+          summaryBackup,
+          ...obj.citation.map((citation:any)=>citation.text)
+      ];
+      // Push non-empty values into the payload.q array
+      payload.q = valuesToPush;
+
+      // Return a promise for the translation service
+      return this.translationService.translate(payload).toPromise().then((response: any) => {
+          if (response) {
+              const translations = response?.data?.translations;
+              if (translations) {
+                  obj.translatedTranscript = translations[0]?.translatedText || null;
+                  obj.translatedOptimizedTranscript = translations[1]?.translatedText || null;
+                  obj.transaltedSummary = translations[2]?.translatedText || "No Data Available";
+
+                  // Update the citations with their translations
+                  obj.translatedCitation = obj.citation.map((citation: any, index: number) =>
+                  {
+                    return { start:citation.start, text: translations[3 + index]?.translatedText || null}
+                  });
+              }
+          }
+          return obj;
+      }).catch(error => {
+          console.error("Translation error:", error);
+          return obj;
+      });
+  });
+  return collectionOfPromises;
   }
 
   openAlert(data: cnfModelData) {
