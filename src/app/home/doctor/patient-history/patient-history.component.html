@@ -84,7 +84,7 @@
           <th mat-header-cell *matHeaderCellDef>Report</th>
           <td mat-cell *matCellDef="let element">
             <a class="btn" matTooltip="download pdf"
-              [href]="element.reportUrl">
+              [href]="element.reportUrl" [download]="element?.PatientId">
               <mat-icon>download</mat-icon>
             </a>
           </td>
