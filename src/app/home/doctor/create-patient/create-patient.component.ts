@@ -167,7 +167,7 @@ export class PatientDetailsComponent {
       audioFile: new FormControl(),
       audioOption: new FormControl('1'),
       patientType: new FormControl('1', [Validators.required]),
-      promptId: new FormControl(1, [Validators.required]),
+      promptId: new FormControl(13, [Validators.required]),
       optimizedtranscript: new FormControl(''),
       summary: new FormControl(''),
       validChoice: new FormControl(''),
@@ -687,7 +687,7 @@ export class PatientDetailsComponent {
 
   highlightTrancErr(transcript: any, optimizedTranscript: any): any {
     if (optimizedTranscript === null || optimizedTranscript === 'null') {
-      return transcript;
+      return null;
     }else{
       try{
         optimizedTranscript = JSON.parse(optimizedTranscript) || null;
@@ -804,7 +804,7 @@ export class PatientDetailsComponent {
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          this.toasterService.error(err?.error?.message);
           this.commonService.loaderMessage.set('');
           this.codesGeneratig = false;
         },
@@ -1010,8 +1010,14 @@ export class PatientDetailsComponent {
         this.patientDetailsForm.get('summary')?.setValue('');
         this.ICDCodes = [];
         this.CPTCodes = [];
+      },
+      complete:()=>{
+        this.ngZone.runOutsideAngular(()=>this.suggesTionBox());
+        this.isContentEditable = true;
+        this.isGenerateSummary = false;
       }
     });
+
   }
 
   onPatientIdInput(event: Event) {
