@@ -519,7 +519,7 @@ export class PatientDetailsComponent {
         transcript: optimizedTranscriptValue,
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
-        selected_transcript_type: chooseTranscript,
+        selected_transcript_type: "2",
         summary: summary
       };
       this.CPTCodes = [];
@@ -590,7 +590,7 @@ export class PatientDetailsComponent {
         transcript:  optimizedTranscriptValue,
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
-        selected_transcript_type: chooseTranscript
+        selected_transcript_type: "2"
       };
       this.patientService.generateSummary(payload).subscribe({
         next: (response: any) => {
@@ -673,7 +673,8 @@ export class PatientDetailsComponent {
             }
         }
       }, error: (err) => {
-        this.toasterService.success(err?.error?.message);
+        this.toasterService.error(err?.error?.message);
+        this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = el?.transcript; el.loader = false; } });
         this.commonService.loaderMessage.set('');
       },
       complete:()=>{
@@ -686,7 +687,7 @@ export class PatientDetailsComponent {
 
   highlightTrancErr(transcript: any, optimizedTranscript: any): any {
     if (optimizedTranscript === null || optimizedTranscript === 'null') {
-      return null;
+      return transcript;
     }else{
       try{
         optimizedTranscript = JSON.parse(optimizedTranscript) || null;
