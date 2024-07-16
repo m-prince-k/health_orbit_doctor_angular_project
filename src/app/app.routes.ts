@@ -42,6 +42,11 @@ export const routes: Routes = [
         canActivate: [authGuard]
     },
     {
+        path:'appointment',
+        loadComponent:()=> import('./create-appointment/create-appointment.component').then(m=>m.CreateAppointmentComponent),
+        title:'Appointment'
+    },
+    {
         path: 'profile',
         loadChildren: () => import('./home/home.routes').then(m => [
             {
