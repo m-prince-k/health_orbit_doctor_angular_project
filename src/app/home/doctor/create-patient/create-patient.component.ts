@@ -139,6 +139,7 @@ export class PatientDetailsComponent {
   protected summaryBackup!:string;
 
   constructor() {
+
     this.patientIdSubject.pipe(debounceTime(1000)).subscribe(patientId => {
       this.fetchPatient(patientId);
     });
@@ -162,7 +163,7 @@ export class PatientDetailsComponent {
   initForm() {
     this.patientDetailsForm = new FormGroup({
       patientName: new FormControl('', [Validators.required, numNotAllowed, speCharNotAllowed]),
-      patientId: new FormControl('', [Validators.required, speCharNotAllowed, spaceNotAllowed, Validators.maxLength(10)]),
+      patientId: new FormControl('', [Validators.required,Validators.maxLength(100)]),
       audioFile: new FormControl(),
       audioOption: new FormControl('1'),
       patientType: new FormControl('1', [Validators.required]),
@@ -1013,8 +1014,10 @@ export class PatientDetailsComponent {
   }
 
   onPatientIdInput(event: Event) {
-    const patientId = (event.target as HTMLInputElement)?.value;
-    this.patientIdSubject.next(patientId);
+    if(this.patientDetailsForm.get('patientId')?.valid){
+      const patientId = (event.target as HTMLInputElement)?.value;
+      this.patientIdSubject.next(patientId);
+    }
   }
 
   getOptimizedTranscripts(): string {
