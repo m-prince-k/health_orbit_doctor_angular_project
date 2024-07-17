@@ -761,15 +761,17 @@ export class PatientDetailsComponent {
     }
     function highlightErrors(transcript: string, errors: any[]): string {
       let highlightedTranscript = transcript;
-      errors.forEach(error => {
-        const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-        highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight">
-          ${error.error}
-          <div class='hover-box'>
-            <span class="error">${error.error}</span><span class="correction">${error.correction}</span></span></span>
-          </div>
-          </span>`);
-      });
+      if(highlightedTranscript){
+        errors.forEach(error => {
+          const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+          highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight">
+            ${error.error}
+            <div class='hover-box'>
+              <span class="error">${error.error}</span><span class="correction">${error.correction}</span></span></span>
+            </div>
+            </span>`);
+        });
+      }
       return highlightedTranscript;
     }
     const highlightedTranscript = highlightErrors(transcript, [
