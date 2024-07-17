@@ -431,81 +431,89 @@ export class PatientDetailsComponent {
   }
 
   submitPatientDetails() {
-    if (this.audioURL || this.uplodedFile) {
-      if (this.patientDetailsForm.valid) {
-        this.isDelete = true;
-        if (this.fileOptions.length >= 2) {
-          if (this.audioURL) {
-            this.fileOptions.splice(1, 1)
-          } else if (this.uplodedFile) {
-            this.fileOptions.splice(0, 1)
+    if (!this.audioURL && !this.uplodedFile) {
+      this.toasterService.error("Audio File is Required");
+      return;
+    }
+  
+    if (!this.patientDetailsForm.valid) {
+      this.patientDetailsForm.markAllAsTouched();
+      this.patientDetailsForm.markAsDirty();
+      this.toasterService.error('Please fill out the form correctly before submitting.');
+      return;
+    }
+  
+    this.isDelete = true;
+  
+    if (this.fileOptions.length >= 2) {
+      if (this.audioURL) {
+        this.fileOptions.splice(1, 1);
+      } else if (this.uplodedFile) {
+        this.fileOptions.splice(0, 1);
+      }
+    }
+  
+    this.transcriptArray = [];
+    this.patientDetailsForm.get("transcript")?.reset();
+  
+    const payload = {
+      patientName: this.patientDetailsForm.get('patientName')?.value,
+      patientId: this.patientDetailsForm.get('patientId')?.value,
+      audioFile: this.patientDetailsForm.get('audioFile')?.value || this.uplodedFile,
+      type_id: this.patientDetailsForm.get('patientType')?.value,
+      promptId: this.patientDetailsForm.get('promptId')?.value,
+      language: this.patientDetailsForm.get('language')?.value || 'en',
+      session_type: this.patientDetailsForm.get('sessionType')?.value || 1,
+      conversation_type: this.patientDetailsForm.get('conversationType')?.value || 1
+    };
+  
+    console.log(payload, "payload");
+  
+    this.commonService.loaderMessage.set('Loading...');
+    this.patientDetailsForm.get('audioFile')?.disable();
+  
+    this.patientService.createPatient(payload).subscribe({
+      next: (response: any) => {
+        if (response) {
+          const data = response;
+          if (data.status === 200) {
+            this.patientDetailsForm.get('transcript')?.setValue('');
+            this.patientId = data.data.id;
+            this.uploaded_data = data.data.uploaded_data?.map((el: any, index: number) => {
+              console.log(el?.optimized_transcript);
+              return {
+                ...el,
+                citation: JSON.parse(el.citation),
+                loader: false,
+                optimized_transcript: this.highlightTrancErr(el.transcript, el.optimized_transcript),
+                index: index + 1
+              };
+            });
+            console.log('this.uploaded_data:', this.uploaded_data);
+            this.isGenerate = true;
+            this.optimizeTranscript(this.patientId, data.data.last_processed_transcript?.last_processed_transcript_id);
+  
+            if (this.uploaded_data?.length > 0) {
+              this.patientDetailsForm.get('audioFile')?.enable();
+              this.patientDetailsForm.get('patientName')?.disable();
+              this.patientDetailsForm.get('patientId')?.disable();
+              this.patientDetailsForm.get('audioFile')?.reset();
+              this.uploadedFileUrl = null;
+            }
+          } else {
+            this.toasterService.error('Error: ' + (data.message || 'An unexpected error occurred'));
           }
         }
-        this.transcriptArray = [];
-        this.patientDetailsForm.get("transcript")?.reset()
-        const payload = {
-          patientName: this.patientDetailsForm.get('patientName')?.value,
-          patientId: this.patientDetailsForm.get('patientId')?.value,
-          audioFile: this.patientDetailsForm.get('audioFile')?.value || this.uplodedFile,
-          type_id: this.patientDetailsForm.get('patientType')?.value,
-          promptId: this.patientDetailsForm.get('promptId')?.value,
-          language: this.patientDetailsForm.get('language')?.value || 'en',
-          session_type: this.patientDetailsForm.get('sessionType')?.value || 1,
-          conversation_type: this.patientDetailsForm.get('conversationType')?.value || 1
-        };
-        console.log(payload, "payload")
-        this.commonService.loaderMessage.set('Loading...');
-        this.patientDetailsForm.get('audioFile')?.disable();
-        this.patientService.createPatient(payload).subscribe({
-          next: (response: any) => {
-            if (response) {
-              const data = response;
-              if (data.status === 200) {
-                this.patientDetailsForm.get('transcript')?.setValue('');
-                this.patientId = data.data.id;
-                this.uploaded_data = data?.data?.uploaded_data?.map((el: any, index: number) => {
-                  console.log(el?.optimized_transcript)
-                  return {
-                    ...el,
-                    citation: JSON.parse(el?.citation),
-                    loader: false,
-                    optimized_transcript: this.highlightTrancErr(el?.transcript, el?.optimized_transcript),
-                    index: index + 1
-                  }
-                });
-                console.log('this.uploaded_data:', this.uploaded_data);
-                this.isGenerate = true;
-                this.optimizeTranscript(this.patientId, data?.data?.last_processed_transcript?.last_processed_transcript_id);
-                if (this.uploaded_data?.length > 0) {
-                  this.patientDetailsForm.get('audioFile')?.enable();
-                  this.patientDetailsForm.get('patientName')?.disable();
-                  this.patientDetailsForm.get('patientId')?.disable();
-                  this.patientDetailsForm.get('audioFile')?.reset();
-                  this.uploadedFileUrl = null;
-                }
-              } else {
-                this.toasterService.error('Error: ' + (data.message || 'An unexpected error occurred'));
-              }
-            }
-          },
-          error: (err) => {
-            this.toasterService.success(err?.error?.message);
-          },
-          complete: () => {
-            this.commonService.loaderMessage.set('');
-            this.ngZone.runOutsideAngular(() => this.suggesTionBox())
-          }
-        });
-      } else {
-        this.patientDetailsForm.markAllAsTouched();
-        this.patientDetailsForm.markAsDirty();
-        this.toasterService.error('Please fill out the form correctly before submitting.');
+      },
+      error: (err) => {
+        this.toasterService.error(err?.error?.message || 'An unexpected error occurred');
+      },
+      complete: () => {
+        this.commonService.loaderMessage.set('');
       }
-    } else {
-      this.toasterService.error("Audio File is Required")
-    }
-
+    });
   }
+  
 
   reGenerateSummary() {
     this.commonService.loaderMessage.set('Generating Summary');
