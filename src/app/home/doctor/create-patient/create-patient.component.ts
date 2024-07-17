@@ -139,6 +139,7 @@ export class PatientDetailsComponent {
   protected summaryBackup!:string;
 
   constructor() {
+
     this.patientIdSubject.pipe(debounceTime(1000)).subscribe(patientId => {
       this.fetchPatient(patientId);
     });
@@ -162,11 +163,11 @@ export class PatientDetailsComponent {
   initForm() {
     this.patientDetailsForm = new FormGroup({
       patientName: new FormControl('', [Validators.required, numNotAllowed, speCharNotAllowed]),
-      patientId: new FormControl('', [Validators.required, speCharNotAllowed, spaceNotAllowed, Validators.maxLength(10)]),
+      patientId: new FormControl('', [Validators.required,Validators.maxLength(100)]),
       audioFile: new FormControl(),
       audioOption: new FormControl('1'),
       patientType: new FormControl('1', [Validators.required]),
-      promptId: new FormControl(1, [Validators.required]),
+      promptId: new FormControl(13, [Validators.required]),
       optimizedtranscript: new FormControl(''),
       summary: new FormControl(''),
       validChoice: new FormControl(''),
@@ -518,7 +519,7 @@ export class PatientDetailsComponent {
         transcript: optimizedTranscriptValue,
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
-        selected_transcript_type: chooseTranscript,
+        selected_transcript_type: "2",
         summary: summary
       };
       this.CPTCodes = [];
@@ -589,7 +590,7 @@ export class PatientDetailsComponent {
         transcript:  optimizedTranscriptValue,
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
-        selected_transcript_type: chooseTranscript
+        selected_transcript_type: "2"
       };
       this.patientService.generateSummary(payload).subscribe({
         next: (response: any) => {
@@ -672,7 +673,8 @@ export class PatientDetailsComponent {
             }
         }
       }, error: (err) => {
-        this.toasterService.success(err?.error?.message);
+        this.toasterService.error(err?.error?.message);
+        this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = el?.transcript; el.loader = false; } });
         this.commonService.loaderMessage.set('');
       },
       complete:()=>{
@@ -802,7 +804,7 @@ export class PatientDetailsComponent {
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          this.toasterService.error(err?.error?.message);
           this.commonService.loaderMessage.set('');
           this.codesGeneratig = false;
         },
@@ -1008,13 +1010,21 @@ export class PatientDetailsComponent {
         this.patientDetailsForm.get('summary')?.setValue('');
         this.ICDCodes = [];
         this.CPTCodes = [];
+      },
+      complete:()=>{
+        this.ngZone.runOutsideAngular(()=>this.suggesTionBox());
+        this.isContentEditable = true;
+        this.isGenerateSummary = false;
       }
     });
+
   }
 
   onPatientIdInput(event: Event) {
-    const patientId = (event.target as HTMLInputElement)?.value;
-    this.patientIdSubject.next(patientId);
+    if(this.patientDetailsForm.get('patientId')?.valid){
+      const patientId = (event.target as HTMLInputElement)?.value;
+      this.patientIdSubject.next(patientId);
+    }
   }
 
   getOptimizedTranscripts(): string {
