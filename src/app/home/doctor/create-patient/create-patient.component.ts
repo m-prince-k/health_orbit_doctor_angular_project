@@ -527,6 +527,7 @@ export class PatientDetailsComponent {
       this.patientService.generateSummary(payload).subscribe({
         next: (response: any) => {
           if (response) {
+            this.summaryBackup  = response?.data?.summary;
             this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary)
           }
         },
