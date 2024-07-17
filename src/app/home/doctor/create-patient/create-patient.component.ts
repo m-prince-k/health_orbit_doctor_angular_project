@@ -428,7 +428,6 @@ export class PatientDetailsComponent {
   convertAudioToMp3(blobData: Blob) {
     const audioFile = new File([blobData], 'recording.mp3', { type: 'audio/webm' });
     this.patientDetailsForm.get('audioFile')?.setValue(blobData);
-    this.changeDet.detectChanges();
   }
 
   submitPatientDetails() {

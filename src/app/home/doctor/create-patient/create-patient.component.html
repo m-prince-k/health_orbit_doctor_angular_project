@@ -28,8 +28,7 @@
                             <div class="form-group">
                                 <mat-label class="control-label">Patient Id</mat-label>
                                 <mat-form-field appearance="outline" class="form-field">
-                                    <input matInput placeholder="Enter Patient Id" formControlName="patientId"
-                                        (input)="onPatientIdInput($event)" />
+                                    <input matInput placeholder="Enter Patient Id" formControlName="patientId"/>
                                 </mat-form-field>
                                 @if(patientDetailsForm.get('patientId')?.hasError('required') &&
                                 patientDetailsForm.get('patientId')?.touched){
