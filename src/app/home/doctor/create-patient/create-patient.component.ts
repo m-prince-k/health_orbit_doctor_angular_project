@@ -3,7 +3,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { CommonService } from '../../../shared/services/common.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { PatientService } from '../../../shared/services/patient.service';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, Subject, take, takeUntil } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GenerateCodes, GenericResponse, GenrateSummaryPayload, HistoryPayload, TrnascriptPayload } from '../../../shared/modal/payload.modal';
 import { DecimalPipe, NgClass } from '@angular/common';
@@ -137,6 +137,7 @@ export class PatientDetailsComponent {
   lastaddedNotes: string = '';
   private patientIdSubject = new Subject<string>();
   protected summaryBackup!: string;
+  private $destroy = new Subject<void>();
 
   constructor() {
 
@@ -293,7 +294,7 @@ export class PatientDetailsComponent {
   getFeatureList() {
     const doctorId = localStorage.getItem('doctorId')!;
     if (doctorId) {
-      this.patientService.getFeaturesList(doctorId).pipe().subscribe({
+      this.patientService.getFeaturesList(doctorId).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response) {
             this.accessibleFeature = response?.data;
@@ -305,7 +306,7 @@ export class PatientDetailsComponent {
 
   retrievePromptList() {
     const payload = { ...this.pagination, type: 1 }
-    this.patientService.getPromptData(payload).pipe().subscribe({
+    this.patientService.getPromptData(payload).pipe(takeUntil(this.$destroy)).subscribe({
       next: (response: any) => {
         if (response.data.length) {
           this.promptTemplate = response.data;
@@ -532,7 +533,7 @@ export class PatientDetailsComponent {
       };
       this.CPTCodes = [];
       this.ICDCodes = [];
-      this.patientService.generateSummary(payload).subscribe({
+      this.patientService.generateSummary(payload).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response) {
             this.summaryBackup = response?.data?.summary;
@@ -563,7 +564,7 @@ export class PatientDetailsComponent {
         id: this.patientId ? this.patientId : 0,
         text: text
       }
-      this.patientService.addNotes(payload).subscribe({
+      this.patientService.addNotes(payload).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response?.status === 200) {
             this.lastaddedNotes = response?.note;
@@ -845,7 +846,7 @@ export class PatientDetailsComponent {
       this.codesGeneratig = true;
       this.CPTCodes = [];
       this.ICDCodes = [];
-      this.patientService.generateCode(payload).subscribe({
+      this.patientService.generateCode(payload).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response) {
             const data = response as GenerateCodes;
@@ -876,7 +877,7 @@ export class PatientDetailsComponent {
         data: selectedValue,
         type: ''
       }
-      this.patientService.reviewPatient(payload).pipe().subscribe({
+      this.patientService.reviewPatient(payload).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
           }
@@ -894,7 +895,7 @@ export class PatientDetailsComponent {
         data: review,
         type: 'review'
       }
-      this.patientService.reviewPatient(payload).pipe().subscribe({
+      this.patientService.reviewPatient(payload).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
           }
@@ -1013,7 +1014,7 @@ export class PatientDetailsComponent {
     const payload = {
       patient_id: patientId
     };
-    this.patientService.fetchPatientData(payload).subscribe({
+    this.patientService.fetchPatientData(payload).pipe(takeUntil(this.$destroy)).subscribe({
       next: (res: any) => {
         if (res.status === 200) {
           this.patientId = res.data.id;
@@ -1091,6 +1092,15 @@ export class PatientDetailsComponent {
     return optimizedtranscriptValue;
   };
 
+  ngOnCheck(){
+    console.log("change detection")
+  }
+
+
+  ngOnDestroy(){
+    this.$destroy.next();
+    this.$destroy.complete();
+  }
 }
 
 
