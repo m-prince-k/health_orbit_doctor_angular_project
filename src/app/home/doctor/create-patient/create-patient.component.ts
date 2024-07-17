@@ -1092,7 +1092,7 @@ export class PatientDetailsComponent {
     return optimizedtranscriptValue;
   };
 
-  ngOnCheck(){
+  ngDoCheck(){
     console.log("change detection")
   }
 
