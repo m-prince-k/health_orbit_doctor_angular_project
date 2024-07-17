@@ -42,9 +42,9 @@ export const routes: Routes = [
         canActivate: [authGuard]
     },
     {
-        path:'appointment',
-        loadComponent:()=> import('./create-appointment/create-appointment.component').then(m=>m.CreateAppointmentComponent),
-        title:'Appointment'
+        path:'doctor',
+        loadChildren:()=> import('./doctor-conversation/doctor.module.route').then(m=>m.DoctorRoutes),
+        title:'doctor'
     },
     {
         path: 'profile',

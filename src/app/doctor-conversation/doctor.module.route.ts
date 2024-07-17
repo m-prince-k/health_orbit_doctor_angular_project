@@ -1,0 +1,32 @@
+import { Routes } from '@angular/router';
+
+export const DoctorRoutes: Routes = [
+    {
+        path: '',
+        loadComponent: () => import('./doctor.conversation.component').then(m => m.DoctorConversationComponent),
+        title: 'Doctor',
+        children: [
+            {
+                path: '',
+                redirectTo: 'new-conversation',
+                pathMatch: 'full',
+            },
+            {
+                path: 'new-conversation',
+                loadComponent: () => import('./create-conversation/create-conversation.component').then(m => m.CreateConversationComponent),
+                title: 'New-conversation',
+            },
+            {
+                path: 'home',
+                loadComponent: () => import('./dr-home/dr.home.component').then(m => m.DrHomeComponent),
+                title: 'Home',
+            },
+            {
+                path: 'settings',
+                loadComponent: () => import('./dr-settings/dr.settings.component').then(m => m.DrSettingsComponent),
+                title: 'Settings',
+            },
+        ]
+    },
+
+];
