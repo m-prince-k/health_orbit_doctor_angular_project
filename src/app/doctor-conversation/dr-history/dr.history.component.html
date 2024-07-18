@@ -1,0 +1,13 @@
+<div class="dr-history">
+    <div class="header">
+        <div class="name"><span>History</span></div>
+    </div>
+    <div class="content">
+        @for (history of historyList; track $index) {
+        <div class="info-text">
+            <div class="text"><span>{{history?.name}}</span></div>
+            <div class="info"><img src="assets/icons/sidebar/more.svg" alt="more"></div>
+        </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,36 @@
+<div class="startWrapper-history">
+    <div class="startWrapper">
+        <ng-container>
+            <div class="welcomeScreen">
+                <h1 class="welcomeMsg font72-700 m-0">Hi  <span class="doctorName">{{doctorName}}</span></h1>
+                <p class="welcomeDescription font35-500 m-0">How can I help you, today?</p>
+    
+                <div class="optionsWrapper">
+                    @for (option of userOption; track $index) {
+                        <button class="optionBtn">
+                            <p class="body-medium m-0 optionTitle">{{option.label}}</p>
+                            <p class="subtitle m-0">{{option.description}}</p>
+                        </button>
+                    }
+                </div>
+    
+                <app-suggestion-box></app-suggestion-box>
+    
+                <div class="promptBox">
+                    <textarea name="promptinput" id="promptinput" class="promptinput" rows="1" placeholder="What would you like to know?"></textarea>
+                    <button class="generateButton">
+                        <img src="../../assets/icons/generatebtnstar.svg" alt="generatebtn" class="btnimg">
+                        <p class="body-medium m-0">Generate</p>
+                    </button>
+                </div>
+            </div>
+        </ng-container>
+    </div>
+    <div class="actions">
+        <img src="assets/icons/sidebar/toggale.svg" alt="toggale" (click)="isHistory=!isHistory">
+        <img src="assets/icons/sidebar/add-square.svg" alt="add">
+    </div>
+    @if(isHistory){
+        <div class="history"><app-dr-history></app-dr-history></div>
+    }
+</div>
