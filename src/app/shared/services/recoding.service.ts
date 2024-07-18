@@ -2,6 +2,7 @@
 
 
 import { Injectable, ChangeDetectorRef } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -19,6 +20,7 @@ export class RecodingService {
   isPaused: boolean = false;
   isStop: boolean = false;
   audioURL: string = '';
+  audioBlob$:BehaviorSubject<Blob | null> = new BehaviorSubject<Blob | null>(null);
 
   constructor() { }
 
@@ -43,6 +45,7 @@ export class RecodingService {
         const audioBlob = new Blob(this.audioChunks, { type: 'audio/mpeg' });
         this.audioURL = URL.createObjectURL(audioBlob);
         this.isAudioRecorded = true;
+        this.convertAudioToMp3(audioBlob);
         clearInterval(this.timer);
       };
 
@@ -112,5 +115,6 @@ export class RecodingService {
 
   convertAudioToMp3(audioBlob: Blob) {
     // Implementation for converting audio to MP3
+   this.audioBlob$.next(new File([audioBlob], 'recording.mp3', { type: 'audio/webm' }));
   }
 }

@@ -297,9 +297,25 @@ export class PatientDetailsComponent {
   }
 
 
+  stopRecording(){
+    this.recordingService.stopRecording();
+    this.recordingService.audioBlob$.subscribe({
+      next:(response)=>{
+        if(response){
+          console.log(response,"response")
+          this.patientDetailsForm.get('audioFile')?.setValue(response);
+          this.isGenerate = false;
+          this.isDelete = false;
+        }
+      }
+    })
+  }
+
+
   submitPatientDetails() {
     this.ngZone.runOutsideAngular(() => {
-      if (!this.audioURL && !this.uplodedFile) {
+      console.log(this.patientDetailsForm.get('audioFile')?.value)
+      if (!this.patientDetailsForm.get('audioFile')?.value) {
         this.toasterService.error("Audio File is Required");
         return;
       }
@@ -327,7 +343,7 @@ export class PatientDetailsComponent {
       const payload = {
         patientName: this.patientDetailsForm.get('patientName')?.value,
         patientId: this.patientDetailsForm.get('patientId')?.value,
-        audioFile: this.patientDetailsForm.get('audioFile')?.value || this.uplodedFile,
+        audioFile: this.patientDetailsForm.get('audioFile')?.value,
         type_id: this.patientDetailsForm.get('patientType')?.value,
         promptId: this.patientDetailsForm.get('promptId')?.value,
         language: this.patientDetailsForm.get('language')?.value || 'en',
@@ -384,6 +400,8 @@ export class PatientDetailsComponent {
           this.ngZone.run(() => {
             this.commonService.loaderMessage.set('');
             this.recordingService.reset();
+            this.recordingService.audioBlob$.next(null);
+            this.isGenerate = true;
           });
         }
       });
@@ -442,6 +460,7 @@ export class PatientDetailsComponent {
           this.ngZone.run(() => {
             this.isContentEditable = true;
             this.isGenerateSummary = false;
+            this.isDelete = false;
           });
           this.ngZone.runOutsideAngular(() => this.suggesTionBox());
         }
@@ -636,7 +655,7 @@ export class PatientDetailsComponent {
     this.recordingService.isStop = false;
     this.recordingService.isPaused = false;
     this.patientDetailsForm.get('audioFile')?.setValue('');
-    this.changeDet.detectChanges();
+    this.isGenerate = true;
   }
 
   deleteUploadedFile() {
@@ -888,8 +907,7 @@ export class PatientDetailsComponent {
           this.patientDetailsForm.get('patientName')?.disable();
           this.patientDetailsForm.get('patientType')?.disable();
           this.patientDetailsForm.get('language')?.disable();
-          this.patientDetailsForm.get('sessionType')?.disable();
-          this.patientDetailsForm.get('sessionType')?.setValue(2)
+          this.patientDetailsForm.get('sessionType')?.setValue(1)
         } else {
           this.uploaded_data = [];
           this.patientDetailsForm.reset();
@@ -907,6 +925,7 @@ export class PatientDetailsComponent {
         this.patientDetailsForm.get('summary')?.setValue('');
         this.ICDCodes = [];
         this.CPTCodes = [];
+        this.isGenerateSummary = true;
       },
       complete: () => {
         this.ngZone.runOutsideAngular(() => this.suggesTionBox());
@@ -932,7 +951,7 @@ export class PatientDetailsComponent {
         optimizedtranscriptValue += el?.textContent;
       });
     }
-    return optimizedtranscriptValue;
+    return optimizedtranscriptValue.replaceAll(new RegExp(`\s`,'g'),'');
   };
 
   ngDoCheck(){

@@ -28,7 +28,7 @@
                             <div class="form-group">
                                 <mat-label class="control-label">Patient Id</mat-label>
                                 <mat-form-field appearance="outline" class="form-field">
-                                    <input matInput placeholder="Enter Patient Id" formControlName="patientId"/>
+                                    <input matInput placeholder="Enter Patient Id" formControlName="patientId" (input)="onPatientIdInput($event)"/>
                                 </mat-form-field>
                                 @if(patientDetailsForm.get('patientId')?.hasError('required') &&
                                 patientDetailsForm.get('patientId')?.touched){
@@ -89,7 +89,7 @@
                             <div class="outputLanguageSelector">
                                 <mat-label class="control-label">Session Type</mat-label>
                                 <mat-form-field appearance="outline" class="form-field">
-                                    <mat-select formControlName="sessionType" placeholder="Select your Language">
+                                    <mat-select formControlName="sessionType" placeholder="Select your session">
                                         @if(sessionType && sessionType.length){
                                         @for (item of sessionType; track $index) {
                                         <mat-option [value]="item.id">{{item.label}}</mat-option>
@@ -168,7 +168,7 @@
                                 </div>
                                 }
                                 <div class="record-control">
-                                    <button (click)="recordingService.isRecording ? recordingService.stopRecording() : recordingService.startRecording()"
+                                    <button (click)="recordingService.isRecording ? stopRecording() : recordingService.startRecording()"
                                         class="microphone-btn btn" [ngClass]="recordingService.isRecording && !recordingService.isPaused ? 'animate':''"
                                         [disabled]="recordingService.isStop" [matTooltip]="recordingService.isRecording ? 'Stop':'Record'">
                                         <img class="img-fluid"
