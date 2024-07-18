@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared.module';
 import { DatePipe } from '@angular/common';
 
@@ -8,7 +8,8 @@ import { DatePipe } from '@angular/common';
   imports: [SharedModule],
   templateUrl: './transcript-thred.component.html',
   styleUrl: './transcript-thred.component.scss',
-  providers:[DatePipe]
+  providers:[DatePipe],
+  changeDetection:ChangeDetectionStrategy.OnPush
 })
 export class TranscriptThredComponent implements OnInit {
 

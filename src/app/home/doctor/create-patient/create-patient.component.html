@@ -128,7 +128,7 @@
                             </mat-form-field>
                         </div>
                     </div>
-                    <ng-container *ngFor="let uploades of uploaded_data.reverse(); trackBy: trackByFn">
+                    <ng-container *ngFor="let uploades of uploaded_data.slice().reverse(); trackBy: trackByFn">
                         <transcript-thred [optimizedTranscriptValue]="uploades?.translatedOptimizedTranscript || uploades?.optimized_transcript"
                             [transcriptValue]="uploades?.translatedTranscript || uploades?.transcript" [isContentEditable]="isContentEditable"
                             [isLoading]="uploades?.loader" (copyToClipBoard)="copyToClipBoard($event, uploades?.index)"
@@ -156,33 +156,33 @@
                             </div>
                             }@else {
                             <div class="recordAudioWrapper my-3">
-                                @if(isRecording || isPaused){
-                                <p>{{formatTime(elapsedTime)}}</p>
+                                @if(recordingService.isRecording || recordingService.isPaused){
+                                <p>{{recordingService.formatTime(recordingService.elapsedTime)}}</p>
 
                                 }
-                                @if(audioURL){
+                                @if(recordingService.audioURL){
                                 <div class="audioPlay">
                                     <audio controls>
-                                        <source [src]="audioURL">
+                                        <source [src]="recordingService.audioURL">
                                     </audio>
                                 </div>
                                 }
                                 <div class="record-control">
-                                    <button (click)="isRecording ? stopRecording() : startRecording()"
-                                        class="microphone-btn btn" [ngClass]="isRecording && !isPaused ? 'animate':''"
-                                        [disabled]="isStop" [matTooltip]="isRecording ? 'Stop':'Record'">
+                                    <button (click)="recordingService.isRecording ? recordingService.stopRecording() : recordingService.startRecording()"
+                                        class="microphone-btn btn" [ngClass]="recordingService.isRecording && !recordingService.isPaused ? 'animate':''"
+                                        [disabled]="recordingService.isStop" [matTooltip]="recordingService.isRecording ? 'Stop':'Record'">
                                         <img class="img-fluid"
-                                            [src]="isRecording ? '../../../assets/stopRecording.svg':'../../../assets/microphone.svg'"
+                                            [src]="recordingService.isRecording ? '../../../assets/stopRecording.svg':'../../../assets/microphone.svg'"
                                             alt="play" />
                                     </button>
                                     <button class="microphone-btn btn"
-                                        (click)="isPaused ? resumeRecording() : pauseRecording()"
-                                        [disabled]="!isRecording" [matTooltip]="isPaused ? 'Resume':'Pause'">
+                                        (click)="recordingService.isPaused ? recordingService.resumeRecording() : recordingService.pauseRecording()"
+                                        [disabled]="!recordingService.isRecording" [matTooltip]="recordingService.isPaused ? 'Resume':'Pause'">
                                         <img class="img-fluid"
-                                            [src]="isPaused ? '../../../assets/playRecording.svg':'../../../assets/pauseRecording.svg'"
+                                            [src]="recordingService.isPaused ? '../../../assets/playRecording.svg':'../../../assets/pauseRecording.svg'"
                                             alt="pause" />
                                     </button>
-                                    <button (click)="deleteRecording()" [disabled]="!audioURL ? true : null"
+                                    <button (click)="deleteRecording()" [disabled]="!recordingService.audioURL ? true : null"
                                         class="delete-btn btn" [ngClass]="isDelete ?  'd-none':'d-block'"
                                         matTooltip="Delete">
                                         <img class="img-fluid" src="../../../assets/delete.svg" alt="delete" />
