@@ -3,7 +3,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { CommonService } from '../../../shared/services/common.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { PatientService } from '../../../shared/services/patient.service';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, Subject, take, takeUntil } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GenerateCodes, GenericResponse, GenrateSummaryPayload, HistoryPayload, TrnascriptPayload } from '../../../shared/modal/payload.modal';
 import { DecimalPipe, NgClass } from '@angular/common';
@@ -14,6 +14,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AddCodesComponent } from '../../../shared/components/add-codes/add-codes.component';
 import { TranslationService } from '../../../shared/services/translation.service';
 import { TranscriptThredComponent } from '../../../shared/components/transcript-thred/transcript-thred.component';
+import { RecodingService } from '../../../shared/services/recoding.service';
 
 @Component({
   selector: 'app-patient-details',
@@ -28,6 +29,7 @@ export class PatientDetailsComponent {
   patientService = inject(PatientService);
   toasterService = inject(ToastrService)
   modalService = inject(MatDialog);
+  recordingService = inject(RecodingService)
   ngZone = inject(NgZone)
   render2 = inject(Renderer2);
   translateService = inject(TranslationService);
@@ -69,7 +71,7 @@ export class PatientDetailsComponent {
   private currentText: string = '';
   CPTCodes: [] = [];
   ICDCodes: [] = [];
-  codesGeneratig:boolean = false;
+  codesGeneratig: boolean = false;
   tableColumn = ['Sr no', 'Code', 'Description', 'Action', 'Review']
   transcriptArray: string[] = [];
 
@@ -136,7 +138,8 @@ export class PatientDetailsComponent {
   private addNoteDialogRef!: MatDialogRef<any>;
   lastaddedNotes: string = '';
   private patientIdSubject = new Subject<string>();
-  protected summaryBackup!:string;
+  protected summaryBackup!: string;
+  private $destroy = new Subject<void>();
 
   constructor() {
 
@@ -151,19 +154,12 @@ export class PatientDetailsComponent {
     this.generateCodes();
     this.getFeatureList();
     this.fetchSupportedLangugae();
-    // this.patientDetailsForm.get('patientId')?.valueChanges.pipe(debounceTime(1000)).subscribe({
-    //   next: (response: string) => {
-    //     if (response) {
-    //       this.fetchPatient(response);
-    //     }
-    //   }
-    // })
   }
 
   initForm() {
     this.patientDetailsForm = new FormGroup({
       patientName: new FormControl('', [Validators.required, numNotAllowed, speCharNotAllowed]),
-      patientId: new FormControl('', [Validators.required,Validators.maxLength(100)]),
+      patientId: new FormControl('', [Validators.required, Validators.maxLength(100)]),
       audioFile: new FormControl(),
       audioOption: new FormControl('1'),
       patientType: new FormControl('1', [Validators.required]),
@@ -174,7 +170,7 @@ export class PatientDetailsComponent {
       chooseTranscript: new FormControl(''),
       language: new FormControl('en'),
       sessionType: new FormControl(1),
-      conversationType:new FormControl(1),
+      conversationType: new FormControl(1),
     })
   }
 
@@ -188,6 +184,30 @@ export class PatientDetailsComponent {
     })
   }
 
+  getFeatureList() {
+    const doctorId = localStorage.getItem('doctorId')!;
+    if (doctorId) {
+      this.patientService.getFeaturesList(doctorId).pipe(takeUntil(this.$destroy)).subscribe({
+        next: (response: any) => {
+          if (response) {
+            this.accessibleFeature = response?.data;
+          }
+        }
+      })
+    }
+  }
+
+  retrievePromptList() {
+    const payload = { ...this.pagination, type: 1 }
+    this.patientService.getPromptData(payload).pipe(takeUntil(this.$destroy)).subscribe({
+      next: (response: any) => {
+        if (response.data.length) {
+          this.promptTemplate = response.data;
+        }
+      }
+    })
+  }
+
   translate(objectsArray: any[], targetLanguage: string) {
     if (!objectsArray || objectsArray.length === 0) return;
 
@@ -196,59 +216,16 @@ export class PatientDetailsComponent {
 
     // Create an array to hold the translation promises
     const translationPromises = this.commonService.translateLanguage(objectsArray, targetLanguage, this.summaryBackup);
-    // const translationPromises = objectsArray.map(obj => {
-    //     const payload = {
-    //         target: this.targetLanguage,
-    //         q: ['']
-    //     };
-
-    //     // Extract values to translate
-    //     const valuesToPush = [
-    //         obj.transcript,
-    //         obj.optimized_transcript,
-    //         this.summaryBackup,
-    //         ...obj.citation.map((citation:any)=>citation.text)
-    //     ];
-    //     // Push non-empty values into the payload.q array
-    //     payload.q = valuesToPush;
-
-    //     // Return a promise for the translation service
-    //     return this.translateService.translate(payload).toPromise().then((response: any) => {
-    //         if (response) {
-    //             const translations = response?.data?.translations;
-    //             if (translations) {
-    //                 obj.translatedTranscript = translations[0]?.translatedText || null;
-    //                 obj.translatedOptimizedTranscript = translations[1]?.translatedText || null;
-    //                 obj.transaltedSummary = translations[2]?.translatedText || null;
-
-    //                 // Update the citations with their translations
-    //                 obj.translatedCitation = obj.citation.map((citation: any, index: number) =>
-    //                 {
-    //                   return { start:citation.start, text: translations[3 + index]?.translatedText || null}
-    //                 });
-    //                 // Update the original object
-    //                 if (this.patientDetailsForm.get('summary')?.value) {
-    //                   this.patientDetailsForm.get('summary')?.setValue(obj.transaltedSummary);
-    //                 }
-    //             }
-    //         }
-    //         return obj;
-    //     }).catch(error => {
-    //         console.error("Translation error:", error);
-    //         return obj;
-    //     });
-    // });
-
     // Handle all translation promises
     Promise.all(translationPromises).then(updatedObjects => {
       this.uploaded_data = updatedObjects;
-      this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el:any)=>el?.transaltedSummary)[0])
+      this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el: any) => el?.transaltedSummary)[0])
       console.log("Translated objects:", updatedObjects);
-        this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
+      this.ngZone.runOutsideAngular(() => this.suggesTionBox())
     }).catch(error => {
-        console.error("Error in processing translations:", error);
+      console.error("Error in processing translations:", error);
     });
-}
+  }
 
   translateErrorMessages(targetLanguage: string) {
     const errorsToTranslate = [
@@ -290,30 +267,6 @@ export class PatientDetailsComponent {
     }
   }
 
-  getFeatureList() {
-    const doctorId = localStorage.getItem('doctorId')!;
-    if (doctorId) {
-      this.patientService.getFeaturesList(doctorId).pipe().subscribe({
-        next: (response: any) => {
-          if (response) {
-            this.accessibleFeature = response?.data;
-          }
-        }
-      })
-    }
-  }
-
-  retrievePromptList() {
-    const payload = { ...this.pagination, type: 1 }
-    this.patientService.getPromptData(payload).pipe().subscribe({
-      next: (response: any) => {
-        if (response.data.length) {
-          this.promptTemplate = response.data;
-        }
-      }
-    })
-  }
-
   enableOptions(event: MatRadioChange) {
     this.uplodedFile = null;
     this.audioURL = '';
@@ -342,140 +295,89 @@ export class PatientDetailsComponent {
       this.patientDetailsForm.get('audioFile')?.setValue(this.uplodedFile);
     }
   }
-  async startRecording() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      this.stream = stream;
-      this.mediaRecorder = new MediaRecorder(stream);
-      this.isRecording = true;
-      this.isAudioRecorded = false;
-      this.audioChunks = [];
-      this.elapsedTime = 0;
-      this.mediaRecorder.ondataavailable = event => {
-        if (event.data.size > 0) {
-          this.audioChunks.push(event.data);
+
+
+  stopRecording(){
+    this.recordingService.stopRecording();
+    this.recordingService.audioBlob$.subscribe({
+      next:(response)=>{
+        if(response){
+          console.log(response,"response")
+          this.patientDetailsForm.get('audioFile')?.setValue(response);
+          this.isGenerate = false;
+          this.isDelete = false;
         }
-      };
-
-      this.mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(this.audioChunks, { type: 'audio/mpeg' });
-        this.audioURL = URL.createObjectURL(audioBlob);
-        this.isAudioRecorded = true;
-        this.isGenerate = false;
-        this.changeDet.detectChanges();
-        this.convertAudioToMp3(audioBlob);
-        clearInterval(this.timer);
-      };
-
-      this.mediaRecorder.start();
-      this.startTimer();
-    } catch (error) {
-      console.error("Error starting recording:", error);
-    }
+      }
+    })
   }
 
-  stopRecording() {
-    if (this.isRecording) {
-      this.isRecording = false;
-      this.mediaRecorder.stop();
-      this.stream.getTracks().forEach(track => track.stop()); // Stop all audio tracks
-      this.isStop = true;
-      this.isPaused = false;
-      this.changeDet.detectChanges();
-      clearInterval(this.timer);
-    }
-  }
-
-  pauseRecording() {
-    if (this.isRecording && this.mediaRecorder.state === 'recording') {
-      this.mediaRecorder.pause();
-      this.stream.getTracks().forEach(track => track.enabled = false); // Disable all audio tracks
-      this.isPaused = true;
-      this.changeDet.detectChanges();
-      clearInterval(this.timer);
-    }
-  }
-
-  resumeRecording() {
-    if (this.isRecording && this.mediaRecorder.state === 'paused') {
-      this.stream.getTracks().forEach(track => track.enabled = true); // Enable all audio tracks
-      this.mediaRecorder.resume();
-      this.isPaused = false;
-      this.changeDet.detectChanges();
-      this.startTimer();
-    }
-  }
-
-  startTimer() {
-    this.timer = setInterval(() => {
-      this.elapsedTime++;
-      this.changeDet.detectChanges();
-    }, 1000);
-  }
-
-  formatTime(seconds: number): string {
-    const minutes = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${this.pad(minutes)}:${this.pad(secs)}`;
-  }
-
-  pad(value: number): string {
-    return value < 10 ? '0' + value : value.toString();
-  }
-
-
-  convertAudioToMp3(blobData: Blob) {
-    const audioFile = new File([blobData], 'recording.mp3', { type: 'audio/webm' });
-    this.patientDetailsForm.get('audioFile')?.setValue(blobData);
-    this.changeDet.detectChanges();
-  }
 
   submitPatientDetails() {
-    if (this.audioURL || this.uplodedFile) {
-      if (this.patientDetailsForm.valid) {
-        this.isDelete = true;
-        if(this.fileOptions.length >= 2){
-          if (this.audioURL) {
-            this.fileOptions.splice(1, 1)
-          } else if (this.uplodedFile) {
-            this.fileOptions.splice(0, 1)
-          }
+    this.ngZone.runOutsideAngular(() => {
+      console.log(this.patientDetailsForm.get('audioFile')?.value)
+      if (!this.patientDetailsForm.get('audioFile')?.value) {
+        this.toasterService.error("Audio File is Required");
+        return;
+      }
+    
+      if (!this.patientDetailsForm.valid) {
+        this.patientDetailsForm.markAllAsTouched();
+        this.patientDetailsForm.markAsDirty();
+        this.toasterService.error('Please fill out the form correctly before submitting.');
+        return;
+      }
+    
+      this.isDelete = true;
+    
+      if (this.fileOptions.length >= 2) {
+        if (this.audioURL) {
+          this.fileOptions.splice(1, 1);
+        } else if (this.uplodedFile) {
+          this.fileOptions.splice(0, 1);
         }
-        this.transcriptArray = [];
-        this.patientDetailsForm.get("transcript")?.reset()
-        const payload = {
-          patientName: this.patientDetailsForm.get('patientName')?.value,
-          patientId: this.patientDetailsForm.get('patientId')?.value,
-          audioFile: this.patientDetailsForm.get('audioFile')?.value || this.uplodedFile,
-          type_id: this.patientDetailsForm.get('patientType')?.value,
-          promptId: this.patientDetailsForm.get('promptId')?.value,
-          language: this.patientDetailsForm.get('language')?.value || 'en',
-          session_type:this.patientDetailsForm.get('sessionType')?.value || 1,
-          conversation_type:this.patientDetailsForm.get('conversationType')?.value || 1
-        };
-        console.log(payload,"payload")
-        this.commonService.loaderMessage.set('Loading...');
-        this.patientDetailsForm.get('audioFile')?.disable();
-        this.patientService.createPatient(payload).subscribe({
-          next: (response: any) => {
+      }
+    
+      this.transcriptArray = [];
+      this.patientDetailsForm.get("transcript")?.reset();
+    
+      const payload = {
+        patientName: this.patientDetailsForm.get('patientName')?.value,
+        patientId: this.patientDetailsForm.get('patientId')?.value,
+        audioFile: this.patientDetailsForm.get('audioFile')?.value,
+        type_id: this.patientDetailsForm.get('patientType')?.value,
+        promptId: this.patientDetailsForm.get('promptId')?.value,
+        language: this.patientDetailsForm.get('language')?.value || 'en',
+        session_type: this.patientDetailsForm.get('sessionType')?.value || 1,
+        conversation_type: this.patientDetailsForm.get('conversationType')?.value || 1
+      };
+    
+      console.log(payload, "payload");
+    
+      this.commonService.loaderMessage.set('Loading...');
+      this.patientDetailsForm.get('audioFile')?.disable();
+    
+      this.patientService.createPatient(payload).subscribe({
+        next: (response: any) => {
+          this.ngZone.run(() => {
             if (response) {
               const data = response;
               if (data.status === 200) {
                 this.patientDetailsForm.get('transcript')?.setValue('');
                 this.patientId = data.data.id;
-                this.uploaded_data = data?.data?.uploaded_data?.map((el: any, index:number) => {
-                  console.log(el?.optimized_transcript)
+                this.uploaded_data = data.data.uploaded_data?.map((el: any, index: number) => {
+                  console.log(el?.optimized_transcript);
                   return {
                     ...el,
-                    citation: JSON.parse(el?.citation),
+                    citation: JSON.parse(el.citation),
                     loader: false,
-                    optimized_transcript: this.highlightTrancErr(el?.transcript, el?.optimized_transcript),
-                    index:index+1
-                  }
+                    optimized_transcript: this.highlightTrancErr(el.transcript, el.optimized_transcript),
+                    index: index + 1
+                  };
                 });
-                console.log('this.uploaded_data:',this.uploaded_data);
+                console.log('this.uploaded_data:', this.uploaded_data);
                 this.isGenerate = true;
-                this.optimizeTranscript(this.patientId, data?.data?.last_processed_transcript?.last_processed_transcript_id);
+                this.optimizeTranscript(this.patientId, data.data.last_processed_transcript?.last_processed_transcript_id);
+      
                 if (this.uploaded_data?.length > 0) {
                   this.patientDetailsForm.get('audioFile')?.enable();
                   this.patientDetailsForm.get('patientName')?.disable();
@@ -487,95 +389,127 @@ export class PatientDetailsComponent {
                 this.toasterService.error('Error: ' + (data.message || 'An unexpected error occurred'));
               }
             }
-          },
-          error: (err) => {
-            this.toasterService.success(err?.error?.message);
-          },
-          complete: () => {
-            this.commonService.loaderMessage.set('');
-            this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
-          }
-        });
-      } else {
-        this.patientDetailsForm.markAllAsTouched();
-        this.patientDetailsForm.markAsDirty();
-        this.toasterService.error('Please fill out the form correctly before submitting.');
-      }
-    } else {
-      this.toasterService.error("Audio File is Required")
-    }
-
-  }
-
-  reGenerateSummary() {
-    this.commonService.loaderMessage.set('Generating Summary');
-    const summary = `${this.patientDetailsForm.get('summary')?.value} ${this.lastaddedNotes}`;
-    const transcriptValue = this.uploaded_data.map((el) => el.transcript).join(' ');
-    const optimizedTranscriptValue = this.getOptimizedTranscripts();
-    const chooseTranscript = this.patientDetailsForm.get('chooseTranscript')?.value;
-    if (this.patientDetailsForm.valid && transcriptValue) {
-      const payload: any = {
-        patient_id: this.patientId ? this.patientId : 0,
-        transcript: optimizedTranscriptValue,
-        is_edited: this.isEditable,
-        prompt_id: this.patientDetailsForm.get('promptId')?.value,
-        selected_transcript_type: "2",
-        summary: summary
-      };
-      this.CPTCodes = [];
-      this.ICDCodes = [];
-      this.patientService.generateSummary(payload).subscribe({
-        next: (response: any) => {
-          if (response) {
-            this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary)
-          }
+          });
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
-          this.commonService.loaderMessage.set('');
+          this.ngZone.run(() => {
+            this.toasterService.error(err?.error?.message || 'An unexpected error occurred');
+          });
         },
         complete: () => {
-          this.isGenerateSummary = true;
-          this.commonService.loaderMessage.set('');
-          this.generateCodes();
-          this.ngZone.runOutsideAngular(()=>this.suggesTionBox());
-           this.codesGeneratig = true;
-         
+          this.ngZone.run(() => {
+            this.commonService.loaderMessage.set('');
+            this.recordingService.reset();
+            this.recordingService.audioBlob$.next(null);
+            this.isGenerate = true;
+          });
         }
       });
-    } else {
-      this.toasterService.error('Transcript is empty ')
-    }
+    });
   }
 
-  addNewNotes(text: any) {
-    if (this.patientId && text) {
-      const payload = {
-        id: this.patientId ? this.patientId : 0,
-        text: text
-      }
-      this.patientService.addNotes(payload).subscribe({
+  optimizeTranscript(patientId: number, optiId: string | number) {
+    const payload = {
+      patient_id: patientId,
+      transcription_id: optiId
+    };
+    
+    const uploadedDataMap = new Map(this.uploaded_data.map((el: any) => [el.key, el]));
+    const targetElement = uploadedDataMap.get(optiId);
+    
+    if (targetElement) {
+      targetElement.loader = true;
+    }
+  
+    this.ngZone.runOutsideAngular(() => {
+      this.patientService.optimiseTranscript(payload).subscribe({
         next: (response: any) => {
-          if (response?.status === 200) {
-            this.lastaddedNotes = response?.note;
-            this.toasterService.success(response?.message);
-            this.addNoteDialogRef.close();
+          if (response) {
+            const optimizedtrncp = response?.data?.last_processed_transcript?.optimized_transcript;
+            const transcript = response?.data?.uploaded_data?.find((el: any) => el?.key === optiId)?.transcript;
+  
+            if (optimizedtrncp && transcript) {
+              try {
+                if (targetElement) {
+                  targetElement.optimized_transcript = this.highlightTrancErr(transcript, optimizedtrncp);
+                }
+              } catch (error) {
+                if (targetElement) {
+                  targetElement.optimized_transcript = targetElement.transcript;
+                }
+              }
+            }
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+          this.ngZone.run(() => {
+            this.toasterService.error(err?.error?.message);
+          });
+          if (targetElement) {
+            targetElement.optimized_transcript = targetElement.transcript;
+            targetElement.loader = false;
+          }
+          this.ngZone.run(() => {
+            this.commonService.loaderMessage.set('');
+          });
+        },
+        complete: () => {
+          if (targetElement) {
+            targetElement.loader = false;
+          }
+          this.ngZone.run(() => {
+            this.isContentEditable = true;
+            this.isGenerateSummary = false;
+            this.isDelete = false;
+          });
+          this.ngZone.runOutsideAngular(() => this.suggesTionBox());
         }
       });
-    }
+    });
   }
+  
 
-  openAddnotes() {
-    this.addNoteDialogRef = this.modalService.open(this.addNotesModal, {
-      width: '600px',
-      disableClose: true
-    });
-    this.addNoteDialogRef.afterClosed().subscribe((res: any) => {
-    });
+  highlightTrancErr(transcript: any, optimizedTranscript: any): any {
+    if (optimizedTranscript === null || optimizedTranscript === 'null') {
+      return null;
+    } else {
+      try {
+        optimizedTranscript = JSON.parse(optimizedTranscript) || null;
+      } catch (e) {
+        return transcript;
+      }
+    }
+    const jsonTextIndex = optimizedTranscript?.optimizedTranscription || optimizedTranscript?.OptimizedTranscription;
+    if (!jsonTextIndex) {
+      return transcript;
+    }
+    let errorData;
+    try {
+      errorData = optimizedTranscript['JSONText:'] || optimizedTranscript?.JSONText;
+    } catch (e) {
+      return transcript;
+    }
+    function highlightErrors(transcript: string, errors: any[]): string {
+      let highlightedTranscript = transcript;
+      if(highlightedTranscript){
+        errors.forEach(error => {
+          const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+          highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight">
+            ${error.error}
+            <div class='hover-box'>
+              <span class="error">${error.error}</span><span class="correction">${error.correction}</span></span></span>
+            </div>
+            </span>`);
+        });
+      }
+      return highlightedTranscript;
+    }
+    const highlightedTranscript = highlightErrors(transcript, [
+      ...errorData.factual,
+      ...errorData.grammatical,
+      ...errorData.medTerm
+    ]);
+    return highlightedTranscript;
   }
 
   generateSummary() {
@@ -587,7 +521,7 @@ export class PatientDetailsComponent {
     if (this.patientDetailsForm.valid && transcriptValue) {
       const payload: GenrateSummaryPayload = {
         patient_id: this.patientId ? this.patientId : 0,
-        transcript:  optimizedTranscriptValue,
+        transcript: optimizedTranscriptValue,
         is_edited: this.isEditable,
         prompt_id: this.patientDetailsForm.get('promptId')?.value,
         selected_transcript_type: "2"
@@ -607,7 +541,7 @@ export class PatientDetailsComponent {
           this.isGenerateSummary = true;
           this.commonService.loaderMessage.set('');
           this.generateCodes();
-          this.ngZone.runOutsideAngular(()=>this.suggesTionBox())
+          this.ngZone.runOutsideAngular(() => this.suggesTionBox())
 
         }
       });
@@ -616,6 +550,82 @@ export class PatientDetailsComponent {
     }
 
   }
+
+  openAddnotes() {
+    this.addNoteDialogRef = this.modalService.open(this.addNotesModal, {
+      width: '600px',
+      disableClose: true
+    });
+    this.addNoteDialogRef.afterClosed().subscribe((res: any) => {
+    });
+  }
+
+  addNewNotes(text: any) {
+    if (this.patientId && text) {
+      const payload = {
+        id: this.patientId ? this.patientId : 0,
+        text: text
+      }
+      this.patientService.addNotes(payload).pipe(takeUntil(this.$destroy)).subscribe({
+        next: (response: any) => {
+          if (response?.status === 200) {
+            this.lastaddedNotes = response?.note;
+            this.toasterService.success(response?.message);
+            this.addNoteDialogRef.close(); 
+          }
+        },
+        error: (err) => {
+          this.toasterService.error(err?.error?.message);
+        }
+      });
+    }
+  }
+
+  reGenerateSummary() {
+    this.commonService.loaderMessage.set('Generating Summary');
+    const summary = `${this.patientDetailsForm.get('summary')?.value} ${this.lastaddedNotes}`;
+    const transcriptValue = this.uploaded_data.map((el) => el.transcript).join(' ');
+    const optimizedTranscriptValue = this.getOptimizedTranscripts();
+    const chooseTranscript = this.patientDetailsForm.get('chooseTranscript')?.value;
+    if (this.patientDetailsForm.valid && transcriptValue) {
+      const payload: any = {
+        patient_id: this.patientId ? this.patientId : 0,
+        transcript: optimizedTranscriptValue,
+        is_edited: this.isEditable,
+        prompt_id: this.patientDetailsForm.get('promptId')?.value,
+        selected_transcript_type: "2",
+        summary: summary
+      };
+      this.CPTCodes = [];
+      this.ICDCodes = [];
+      this.patientService.generateSummary(payload).pipe(takeUntil(this.$destroy)).subscribe({
+        next: (response: any) => {
+          if (response) {
+            this.summaryBackup = response?.data?.summary;
+            this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary)
+          }
+        },
+        error: (err) => {
+          this.toasterService.success(err?.error?.message);
+          this.commonService.loaderMessage.set('');
+        },
+        complete: () => {
+          this.isGenerateSummary = true;
+          this.commonService.loaderMessage.set('');
+          this.generateCodes();
+          this.ngZone.runOutsideAngular(() => this.suggesTionBox());
+          this.codesGeneratig = true;
+
+        }
+      });
+    } else {
+      this.toasterService.error('Transcript is empty ')
+    }
+  }
+
+
+
+
 
   typingAnimation() {
     this.isGenerate = true;
@@ -640,98 +650,19 @@ export class PatientDetailsComponent {
   }
 
   deleteRecording() {
-    this.audioURL = null;
+    this.recordingService.audioURL = '';
     this.audioChunks = [];
-    this.isStop = false;
-    this.isPaused = false;
+    this.recordingService.isStop = false;
+    this.recordingService.isPaused = false;
     this.patientDetailsForm.get('audioFile')?.setValue('');
-    this.changeDet.detectChanges();
+    this.isGenerate = true;
   }
 
   deleteUploadedFile() {
     this.uploadedFileUrl = null;
   }
 
-  optimizeTranscript(patientId: number, optiId: string | number) {
-    const payload = {
-      patient_id: patientId,
-      transcription_id: optiId
-    }
-    this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.loader = true; } });
-    this.patientService.optimiseTranscript(payload).subscribe({
-      next: (response: any) => {
-        if (response) {
-          const optimizedtrncp = response?.data?.last_processed_transcript?.optimized_transcript;
-          const transcript = response?.data?.uploaded_data?.find((el: any) => el?.key === optiId)?.transcript;
-          if (optimizedtrncp && transcript) {
-              try {
-              this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = this.highlightTrancErr(transcript, optimizedtrncp) ; el.loader = false; } });
-            } catch (error) {
-              this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = el?.transcript; el.loader = false; } });
-  
-            }
-            }
-        }
-      }, error: (err) => {
-        this.toasterService.error(err?.error?.message);
-        this.uploaded_data.forEach((el: any) => { if (el?.key == optiId) { el.optimized_transcript = el?.transcript; el.loader = false; } });
-        this.commonService.loaderMessage.set('');
-      },
-      complete:()=>{
-        this.ngZone.runOutsideAngular(()=>this.suggesTionBox());
-        this.isContentEditable = true;
-        this.isGenerateSummary = false;
-      }
-    });
-  }
-
-  highlightTrancErr(transcript: any, optimizedTranscript: any): any {
-    if (optimizedTranscript === null || optimizedTranscript === 'null') {
-      return null;
-    }else{
-      try{
-        optimizedTranscript = JSON.parse(optimizedTranscript) || null;
-      }catch (e){
-        return transcript;
-      }
-    }
-    const jsonTextIndex = optimizedTranscript?.optimizedTranscription || optimizedTranscript?.OptimizedTranscription;
-    if (!jsonTextIndex) {
-      return transcript;
-    }
-    let errorData;
-    try {
-        errorData = optimizedTranscript['JSONText:'] || optimizedTranscript?.JSONText;
-    } catch (e) {
-      return transcript;
-    }
-    function highlightErrors(transcript: string, errors: any[]): string {
-      let highlightedTranscript = transcript;
-      errors.forEach(error => {
-        const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-        highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight">
-          ${error.error}
-          <div class='hover-box'>
-            <span class="error">${error.error}</span><span class="correction">${error.correction}</span></span></span>
-          </div>
-          </span>`);
-      });
-      return highlightedTranscript;
-    }
-    const highlightedTranscript = highlightErrors(transcript, [
-      ...errorData.factual,
-      ...errorData.grammatical,
-      ...errorData.medTerm
-    ]);
-    return highlightedTranscript;
-  }
-
-
-  get transcriptChoice() {
-    return this.patientDetailsForm.get('chooseTranscript')?.value
-  }
-
-  copyToClipBoard(controlValue: any, index:number) {
+  copyToClipBoard(controlValue: any, index: number) {
     let value;
     if (controlValue === 'transcript') {
       value = document.querySelector(`#trnascriptBox-${index}`)!.textContent!;
@@ -747,21 +678,6 @@ export class PatientDetailsComponent {
     } else {
       this.toasterService.error("No Value to copy")
     }
-  }
-
-  selectTranscript(radioControl: MatRadioChange) {
-    if (radioControl.value === '1') {
-      const value = document.querySelector('.original-transcript')?.textContent!;
-      if (value) {
-        this.userSelectedTranscript = value;
-      }
-    } else {
-      const value = document.querySelector('.optimized-transcript')?.textContent!;
-      if (value) {
-        this.userSelectedTranscript = value;
-      }
-    }
-    this.isGenerateSummary = false;
   }
 
   copySummary() {
@@ -792,7 +708,7 @@ export class PatientDetailsComponent {
       this.codesGeneratig = true;
       this.CPTCodes = [];
       this.ICDCodes = [];
-      this.patientService.generateCode(payload).subscribe({
+      this.patientService.generateCode(payload).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response) {
             const data = response as GenerateCodes;
@@ -808,7 +724,7 @@ export class PatientDetailsComponent {
           this.commonService.loaderMessage.set('');
           this.codesGeneratig = false;
         },
-        complete:()=>{
+        complete: () => {
           this.codesGeneratig = false;
         }
       });
@@ -823,7 +739,7 @@ export class PatientDetailsComponent {
         data: selectedValue,
         type: ''
       }
-      this.patientService.reviewPatient(payload).pipe().subscribe({
+      this.patientService.reviewPatient(payload).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
           }
@@ -841,7 +757,7 @@ export class PatientDetailsComponent {
         data: review,
         type: 'review'
       }
-      this.patientService.reviewPatient(payload).pipe().subscribe({
+      this.patientService.reviewPatient(payload).pipe(takeUntil(this.$destroy)).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
           }
@@ -921,34 +837,34 @@ export class PatientDetailsComponent {
   }
 
 
-  suggesTionBox(){
-    setTimeout(()=>{
-      document.querySelectorAll('.error-highlight').forEach((elem:any)=>{
-        if(elem){
-          elem.addEventListener('mouseover',(target:MouseEvent)=>{
+  suggesTionBox() {
+    setTimeout(() => {
+      document.querySelectorAll('.error-highlight').forEach((elem: any) => {
+        if (elem) {
+          elem.addEventListener('mouseover', (target: MouseEvent) => {
             const spanElement = (target?.target as HTMLDivElement)
-            const hoverBox:HTMLDivElement = spanElement.querySelector('.hover-box')!;
-            if(hoverBox){
+            const hoverBox: HTMLDivElement = spanElement.querySelector('.hover-box')!;
+            if (hoverBox) {
               const { clientX: mouseX, clientY: mouseY } = target;
-                hoverBox.style.display = 'block';
-                hoverBox.style.top = `${mouseY + 5}px`;
-                hoverBox.style.left = `${mouseX + 5}px`;
+              hoverBox.style.display = 'block';
+              hoverBox.style.top = `${mouseY + 5}px`;
+              hoverBox.style.left = `${mouseX + 5}px`;
             }
 
           })
 
-          elem.addEventListener('mouseleave',(target:MouseEvent)=>{
+          elem.addEventListener('mouseleave', (target: MouseEvent) => {
             const spanElement = (target?.target as HTMLDivElement)
-            const hoverBox:HTMLDivElement = spanElement.querySelector('.hover-box')!;
-            if(hoverBox){
+            const hoverBox: HTMLDivElement = spanElement.querySelector('.hover-box')!;
+            if (hoverBox) {
               hoverBox.style.display = 'none';
             }
 
           })
         }
       });
-    },2000);
-    this.ngZone.run(()=>console.log("Back inside to zone"))
+    }, 2000);
+    this.ngZone.run(() => console.log("Back inside to zone"))
   }
 
 
@@ -960,7 +876,7 @@ export class PatientDetailsComponent {
     const payload = {
       patient_id: patientId
     };
-    this.patientService.fetchPatientData(payload).subscribe({
+    this.patientService.fetchPatientData(payload).pipe(takeUntil(this.$destroy)).subscribe({
       next: (res: any) => {
         if (res.status === 200) {
           this.patientId = res.data.id;
@@ -973,7 +889,7 @@ export class PatientDetailsComponent {
               index: index + 1
             }
           });
-          if(this.uploaded_data.length){
+          if (this.uploaded_data.length) {
             this.isGenerateSummary = false;
           }
           this.summaryBackup = res?.data?.summary;
@@ -984,15 +900,14 @@ export class PatientDetailsComponent {
           this.patientDetailsForm.patchValue({
             patientName: res?.data?.patient_name,
             patientType: `${res?.data?.type_id}`,
-            language: res?.data?.selected_language||'en',
+            language: res?.data?.selected_language || 'en',
             sessionType: res?.data?.session_type,
             conversationType: res?.data?.conversation_type,
           });
           this.patientDetailsForm.get('patientName')?.disable();
           this.patientDetailsForm.get('patientType')?.disable();
           this.patientDetailsForm.get('language')?.disable();
-          this.patientDetailsForm.get('sessionType')?.disable();
-          this.patientDetailsForm.get('sessionType')?.setValue(2)
+          this.patientDetailsForm.get('sessionType')?.setValue(1)
         } else {
           this.uploaded_data = [];
           this.patientDetailsForm.reset();
@@ -1010,9 +925,10 @@ export class PatientDetailsComponent {
         this.patientDetailsForm.get('summary')?.setValue('');
         this.ICDCodes = [];
         this.CPTCodes = [];
+        this.isGenerateSummary = true;
       },
-      complete:()=>{
-        this.ngZone.runOutsideAngular(()=>this.suggesTionBox());
+      complete: () => {
+        this.ngZone.runOutsideAngular(() => this.suggesTionBox());
         this.isContentEditable = true;
         this.isGenerateSummary = false;
       }
@@ -1021,7 +937,7 @@ export class PatientDetailsComponent {
   }
 
   onPatientIdInput(event: Event) {
-    if(this.patientDetailsForm.get('patientId')?.valid){
+    if (this.patientDetailsForm.get('patientId')?.valid) {
       const patientId = (event.target as HTMLInputElement)?.value;
       this.patientIdSubject.next(patientId);
     }
@@ -1035,9 +951,18 @@ export class PatientDetailsComponent {
         optimizedtranscriptValue += el?.textContent;
       });
     }
-    return optimizedtranscriptValue;
+    return optimizedtranscriptValue.replaceAll(new RegExp(`\s`,'g'),'');
   };
 
+  ngDoCheck(){
+    console.log("change detection")
+  }
+
+
+  ngOnDestroy(){
+    this.$destroy.next();
+    this.$destroy.complete();
+  }
 }
 
 
