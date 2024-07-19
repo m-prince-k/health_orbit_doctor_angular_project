@@ -1,15 +1,54 @@
-import { NgClass } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { NgClass, NgFor, NgIf } from '@angular/common';
+import { ChangeDetectorRef, Component, Input, TemplateRef, ViewChild } from '@angular/core';
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-conversation-message',
   standalone: true,
-  imports: [NgClass],
+  imports: [NgClass, NgIf,NgFor, SharedModule],
   templateUrl: './conversation-message.component.html',
   styleUrl: './conversation-message.component.scss'
 })
 export class ConversationMessageComponent {
+  @Input() messages:any[] = [];
+
+  getTemplate(type: string) {
+    console.log(type,"aaaaaaaaaaa")
+    switch (type) {
+      case 'patientDetailsPrompt':
+        return this.patientDetailsPrompt;
+      case 'patientProfile':
+        return this.patientProfile;
+      default:
+        return this.defaultTemplate;
+    }
+  }
+
+  // Reference to templates
+  patientDetailsPrompt!: TemplateRef<any>;
+  patientProfile!: TemplateRef<any>;
+  defaultTemplate!: TemplateRef<any>;
+
+  constructor(private cdr: ChangeDetectorRef) {}
+  
+  ngOnChanges(){
+    console.log(this.messages, "dddddddddd")
+  }
+  ngOnInit() {
+    this.cdr.detectChanges();
+  }
 
 
-  @Input() isBot = false;
+
+  @ViewChild('patientDetailsPrompt', { static: true }) set detailsPrompt(template: TemplateRef<any>) {
+    this.patientDetailsPrompt = template;
+  }
+
+  @ViewChild('patientProfile', { static: true }) set profile(template: TemplateRef<any>) {
+    this.patientProfile = template;
+  }
+
+  @ViewChild('defaultTemplate', { static: true }) set default(template: TemplateRef<any>) {
+    this.defaultTemplate = template;
+  }
 }
