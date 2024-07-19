@@ -2,13 +2,14 @@
 @import "../../../../theme/typography.scss";
 
 
-.bot-message{
+.aiChatWrapper{
     text-align: left;
     width: 75%;
     background: #fff;
     padding: 24px;
     border-radius: 12px;
     position: relative;
+    margin: 24px 0;
 
     &::before{
         content: '';
@@ -21,7 +22,54 @@
         left: -52px;
         bottom: 0;
     }
+    
+    &.profile{
+        width: 50%;
+        .patientProfile{
+            padding: 20px 24px;
+            background: $Neutral_200;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            border: 1px solid $Neutral_300;
+            .patientProfileImg{
+                margin-right: 8px;
+               width: 50px;
+               height: 50px;
+               border-radius: 50%;
+               background: #40AADF33;
+               border: 2px solid $Neutral_50;
+            }
+            .symptomsWrapper{
 
+                padding-top: 18px;
+                border-top: 1px solid $Neutral_400;
+                .symptomsPillWrapper{
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    .symptomspil{
+                        background: $Error_100;
+                        border: 1px solid $Error_200;
+                        flex: 0 0 70px;
+                        padding: 8px 18px;
+                        border-radius: 64px;
+                    }
+                }
+            }
+
+    
+        }
+        .appoitnmentOption{
+            border-top: 1px solid $Neutral_400;
+            padding: 12px;
+            background: $Neutral_200;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            text-align: right;
+    
+        }
+    }
+    
 }
 
 .user-message{
@@ -33,4 +81,17 @@
     margin-left: auto;
     margin-top: 24px;
     margin-bottom: 24px;
+}
+
+
+.optionList{
+    padding: 0;
+    list-style: none;
+    .optionlistItem{
+        margin: 9px 0;
+    }
+}
+.optioncta{
+    all: unset;
+    color: $primary_blue_600;
 }

@@ -49,14 +49,8 @@ export class CreateConversationComponent implements OnInit {
     if (option) {
       this.isSessionStart = false;
       this.isThreadStart = true;
-      setTimeout(() => {
-        this.dummyMessages.push({ sender: 'user', message: 'Schedule an Appointment' });
-        this.startStep++;
-      }, 2000)
-      setTimeout(() => {
-        this.dummyMessages.push({ sender: 'bot', message: 'Sure! It seems like there is no patient registered with this ID GP-0103-HPRSC.To “Add New Patient”, please enter the patient details.' });
-        this.startStep++;
-      }, 3000)
+      this.dummyMessages.push({ sender: 'user', message: 'Schedule an Appointment' });
+      this.startStep++;
     }
   }
 
@@ -75,6 +69,14 @@ export class CreateConversationComponent implements OnInit {
         })
     }
     this.startStep++;
+  }
+
+  // adjust scroll area height 
+
+  adjustTextareaSize(event: Event): void {
+    const textarea = event.target as HTMLTextAreaElement;
+    textarea.style.height = 'auto'; // Reset the height to auto to calculate the scroll height
+    textarea.style.height = `${textarea.scrollHeight}px`; // Set the height to the scroll height
   }
 
 }

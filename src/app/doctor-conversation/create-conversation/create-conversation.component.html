@@ -17,13 +17,7 @@
                 </div>
                 }@else {
                 <app-conversation-thread style="width: 100%;">
-                    @if(dummyMessages && dummyMessages.length){
-                    @for (message of dummyMessages; track $index) {
-                    <app-conversation-message [isBot]="message.sender === 'bot'">
-                        {{message.message}}
-                    </app-conversation-message>
-                    }
-                    }
+                    <app-conversation-message [messages]="dummyMessages"></app-conversation-message>
                 </app-conversation-thread>
                 }
                 @if(isSessionStart){
@@ -32,8 +26,8 @@
                 </div>
                 }@else {
                 <div class="promptBox">
-                    <textarea name="promptinput" id="promptinput" class="promptinput" rows="1"
-                        placeholder="What would you like to know?"></textarea>
+                    <textarea name="promptinput" id="promptinput" class="promptinput" 
+                        placeholder="What would you like to know?" (input)="adjustTextareaSize($event)"></textarea>
                     <button class="generateButton" (click)="startConversation()">
                         <img src="../../assets/icons/generatebtnstar.svg" alt="generatebtn" class="btnimg">
                         <p class="body-medium m-0">Generate</p>

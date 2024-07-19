@@ -1,3 +1,56 @@
-<div [ngClass]="{'bot-message': isBot, 'user-message': !isBot}">
-    <ng-content></ng-content>
-</div>
+<div *ngFor="let message of messages">
+    <ng-container [ngTemplateOutlet]="getTemplate(message.type)" [ngTemplateOutletContext]="{ $implicit: message }"></ng-container>
+  </div>
+  
+  <!-- Template for message with patient details prompt -->
+  <ng-template #patientDetailsPrompt let-message>
+    <div class="aiChatWrapper" id="step2">
+      <p>Sure! It seems like there is no patient registered with this ID <span class="body-bold">{{message.patientId}}</span>.
+        To “<span class="body-bold"> Add New Patient</span>”, please enter the patient details. </p>
+  
+      <ul class="optionList">
+        <li class="optionlistItem" *ngFor="let option of message.optionList">
+          <button class="optioncta body-medium">{{option}}</button>
+        </li>
+      </ul>
+    </div>
+  </ng-template>
+  
+  <!-- Template for patient profile message -->
+  <ng-template #patientProfile let-message>
+    <div class="aiChatWrapper profile">
+      <div class="patientProfile">
+        <div class="d-flex">
+          <div class="patientProfileImg">
+            <img [src]="message.profileImg" alt="" class="img-fluid">
+          </div>
+          <div class="patientDetails">
+            <p class="patientName headline-medium m-0">{{message.patientName}}</p>
+            <p class="subtitle m-0">{{message.gender}}, {{message.age}} Yrs, {{message.location}}</p>
+            <p class="subtitle m-0">ID : {{message.patientId}}</p>
+          </div>
+        </div>
+        @if(message.symptoms && message.symptoms.length){
+            <div class="symptomsWrapper">
+              <p class="subtitle-medium">Symptoms</p>
+              <div class="symptomsPillWrapper">
+                @for (item of message.symptoms; track $index) {
+                    <span class="symptomspil subtitle-medium">{{item}}</span>
+                }
+              </div>
+            </div>
+        }
+      </div>
+      <div class="appoitnmentOption">
+        <!-- <button class="optioncta">Set an Appointment</button> -->
+      </div>
+      <ul class="optionList">
+        @if(!message.symptoms){
+            <li class="optionlistItem mb-0" *ngFor="let option of message.profileOption">
+              <button class="optioncta body-medium">{{option}}</button>
+            </li>
+        }
+      </ul>
+    </div>
+  </ng-template>
+  
