@@ -1,6 +1,53 @@
-<p>suggestion-box works!</p>
 <ng-container>
-    <div class="suggestionBoxWrapper">
-        
+    <div class="suggestionBoxBorderWrapper">
+        <div class="suggestionBoxWrapper">
+            <div class="searchWrapper">
+                <img src="../../../../assets/icons/search.svg" alt="search">
+                <input type="text" name="search" id="search" class="search" placeholder="Search patient by ID or Name" (input)="searchPatient($event)">
+                <img src="../../../../assets/icons/close.svg" alt="search">
+            </div>
+
+
+            @if(isShowResult){
+                <div class="resultWrapper">
+                    <ul class="resultList">
+                        @if (filteredResult && filteredResult.length) {
+                            @for (patient of filteredResult; track $index) {
+                                <li class="resultListItem">
+                                    <div class="userAvatar">
+                                        <img src="" alt="" class="userimg">
+                                    </div>
+                                    <div class="userInfo">
+                                        <p class="patientName m-0">{{patient.patientName}}</p>
+                                        <p class="patientInfo m-0">
+                                            <span class="patientId">{{patient.patientId}}<span class="divider px-2">|</span><span class="patientDetails">{{patient.patientDetails}}</span></span>
+                                        </p>
+                                    </div>
+                                </li>
+                            }
+
+                        }@else {
+                            <div class="addNewPatientWrapper">
+                                <p class="body w-75">Sure! It seems like there is no patient registered with this ID <span class="patientId body-bold">{{patientId}}</span> To "<span class="body-bold">Add New Patient</span>", please enter the patient details.</p>
+                                <ul class="optionList">
+                                    @if (optionsList && optionsList.length) {
+                                        @for (option of optionsList; track $index) {
+                                            <li class="optionlistItem">
+                                                <button class="optioncta body-medium" (click)="chooseOption(option)">{{option}}</button>
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </ul>
+                </div>
+            }@else {
+                
+                <div class="noResultWrapper">
+                    <img src="../../../../assets/icons/noResult.svg" alt="no result">
+                </div>
+            }
+        </div>
     </div>
 </ng-container>
