@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { PatientService } from '../../../shared/services/patient.service';
 import { ActivatedRoute } from '@angular/router';
 import { SharedModule } from '../../../shared/shared.module';
@@ -28,6 +28,7 @@ export class PatientDetailsComponent {
   commonService = inject(CommonService)
   modalService = inject(MatDialog);
   changeDetector = inject(ChangeDetectorRef)
+  ngZone = inject(NgZone);
   patientId!: any;
   tableColumn: string[] = ['Patient Name', 'Patient Id', 'Patient Type', 'Prompt Type', 'Created Date'];
   codeTableColumn: string[] = ['Sr no', 'Code', 'Description', 'Action', 'Review']
@@ -67,6 +68,11 @@ export class PatientDetailsComponent {
   }
 
 
+  ngDoCheck(){
+    console.log("change detection running ")
+  }
+
+
   fetchSupportedLangugae() {
     this.translationService.getSupportedLangugae().subscribe({
       next: (response: any) => {
@@ -86,49 +92,6 @@ export class PatientDetailsComponent {
 
     // Create an array to hold the translation promises
     const translationPromises = this.commonService.translateLanguage(objectsArray, targetLanguage,this.summaryBackup);
-    // const translationPromises = objectsArray.map(obj => {
-    //     const payload = {
-    //         target: this.targetLanguage,
-    //         q: ['']
-    //     };
-
-    //     // Extract values to translate
-    //     const valuesToPush = [
-    //         obj.transcript,
-    //         obj.optimized_transcript,
-    //         this.summaryBackup,
-    //         ...obj.citation.map((citation:any)=>citation.text)
-    //     ];
-    //     // Push non-empty values into the payload.q array
-    //     payload.q = valuesToPush;
-
-    //     // Return a promise for the translation service
-    //     return this.translateService.translate(payload).toPromise().then((response: any) => {
-    //         if (response) {
-    //             const translations = response?.data?.translations;
-    //             if (translations) {
-    //                 obj.translatedTranscript = translations[0]?.translatedText || null;
-    //                 obj.translatedOptimizedTranscript = translations[1]?.translatedText || null;
-    //                 obj.transaltedSummary = translations[2]?.translatedText || null;
-
-    //                 // Update the citations with their translations
-    //                 obj.translatedCitation = obj.citation.map((citation: any, index: number) =>
-    //                 {
-    //                   return { start:citation.start, text: translations[3 + index]?.translatedText || null}
-    //                 });
-    //                 // Update the original object
-    //                 if (this.patientDetailsForm.get('summary')?.value) {
-    //                   this.patientDetailsForm.get('summary')?.setValue(obj.transaltedSummary);
-    //                 }
-    //             }
-    //         }
-    //         return obj;
-    //     }).catch(error => {
-    //         console.error("Translation error:", error);
-    //         return obj;
-    //     });
-    // });
-
     // Handle all translation promises
     Promise.all(translationPromises).then(updatedObjects => {
       this.uploaded_data = updatedObjects;
@@ -139,43 +102,49 @@ export class PatientDetailsComponent {
     });
 }
 
-  getPatientData(patientId: string, created_by_id?: string) {
+getPatientData(patientId: string, created_by_id?: string) {
+  this.ngZone.runOutsideAngular(() => {
     const role = localStorage.getItem('role');
     let payload;
     if (role === Role.doctor) {
       payload = {}
     } else {
       payload = {
-        created_by_id: localStorage.getItem('doctorId') ? localStorage.getItem('doctorId') : ''
+        created_by_id: localStorage.getItem('doctorId') || ''
       }
     }
+
     this.patientService.retrievePatientHistory(payload, patientId).pipe().subscribe({
-      next: (response:any) => {
+      next: (response: any) => {
         if (response) {
           const patientData = response as PatientListResponse;
           if (patientData.status === 200) {
-            this.dataSource =[patientData.data];
-            this.progressStatus = response?.data?.progress_status;
-            this.patientDetailsForm.get('transcript')?.setValue(response?.data?.transcript || 'No Data Available');
-            this.summaryBackup = response?.data?.summary;
-            this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary || 'No Data Available');
-            this.ICDCodes = response?.data?.mcd_code.filter((code:any) => code?.type === 'icd');
-            this.CPTCodes = response?.data?.mcd_code.filter((code:any) => code?.type === 'cpt');
-            this.citations = JSON.parse(response?.data?.citation);
-            this.uploaded_data = response?.data?.uploaded_data?.map((el: any, index: number) => {
-              return {
-                ...el,
-                citation: JSON.parse(el?.citation),
-                loader: false,
-                optimized_transcript: JSON.parse(el?.optimized_transcript)?.optimizedTranscription ||  JSON.parse(el?.optimized_transcript)?.OptimizedTranscription,
-                index: index + 1
-              }
+            this.ngZone.run(() => {
+              this.dataSource = [patientData.data];
+              this.progressStatus = response?.data?.progress_status;
+              this.patientDetailsForm.get('transcript')?.setValue(response?.data?.transcript || 'No Data Available');
+              this.summaryBackup = response?.data?.summary;
+              this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary || 'No Data Available');
+              this.ICDCodes = response?.data?.mcd_code.filter((code: any) => code?.type === 'icd');
+              this.CPTCodes = response?.data?.mcd_code.filter((code: any) => code?.type === 'cpt');
+              this.citations = JSON.parse(response?.data?.citation);
+              this.uploaded_data = response?.data?.uploaded_data?.map((el: any, index: number) => {
+                return {
+                  ...el,
+                  citation: JSON.parse(el?.citation),
+                  loader: false,
+                  optimized_transcript: JSON.parse(el?.optimized_transcript)?.optimizedTranscription || JSON.parse(el?.optimized_transcript)?.OptimizedTranscription,
+                  index: index + 1
+                }
+              });
             });
           }
         }
       }
-    })
-  }
+    });
+  });
+}
+
 
   sendCodeReview(patientId: string, event: MatRadioChange) {
     const selectedValue = event.value;

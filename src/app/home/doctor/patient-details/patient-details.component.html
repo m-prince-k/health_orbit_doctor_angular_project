@@ -106,7 +106,7 @@
             <!-- <mat-form-field appearance="outline" class="form-field">
               <textarea matInput formControlName="transcript" [readonly]="true" rows="10"></textarea>
             </mat-form-field> -->
-            <ng-container *ngFor="let uploades of uploaded_data.reverse(); trackBy: trackByFn">
+            <ng-container *ngFor="let uploades of uploaded_data.slice().reverse(); trackBy: trackByFn">
               <transcript-thred [optimizedTranscriptValue]="uploades?.translatedOptimizedTranscript || uploades?.optimized_transcript" [transcriptValue]="uploades?.translatedTranscript || uploades?.transcript"
                 [isContentEditable]="isContentEditable" [isLoading]="uploades?.loader" (copyToClipBoard)="copyToClipBoard($event, uploades?.index)"
                 (showCitations)="showCitations(uploades?.translatedCitation || uploades?.citation)" [citation]="uploades?.citation"
