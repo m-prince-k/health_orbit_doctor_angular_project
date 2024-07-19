@@ -1,0 +1,97 @@
+<div class="dr-patient-profile">
+    @if(pateintData){
+    <div class="patient-profile">
+        <div class="pic">
+            <img [src]="pateintData?.pic" [alt]="pateintData?.name">
+        </div>
+        <div class="name"><span>{{pateintData?.name}}</span></div>
+        <div class="p-id">
+            <p class="gender">{{pateintData?.gender}}, {{pateintData?.age}}, {{pateintData?.state}}</p>
+            <p class="ids">ID: {{pateintData?.patient_id}}</p>
+        </div>
+        <div class="meta-data">
+            @for (meta of pateintData?.meta_data; track $index) {
+            <div class="meta">
+                <div class="meta-name"><span>{{meta?.name}}</span></div>
+                <div class="meta-value"><span>{{meta?.value}}</span></div>
+            </div>
+            }
+        </div>
+    </div>
+    }
+    @if(consultationData?.length){
+    <div class="consultation">
+        <div class="heading">
+            <div class="co-title">Consultation(s)</div>
+            <div class="co-info"><img src="assets/icons/dr-home/info-circle.svg" alt="info"></div>
+        </div>
+        <div class="consultation-list">
+            @for (consultation of consultationData; track $index) {
+            <div class="co-list" [ngClass]="consultation?.status?'co-active':''"
+                (click)="getConsultation(consultation)">
+                <div class="co-date">
+                    <span class="date">{{consultation?.date}}</span>
+                    @if (consultation?.status) {
+                    <span class="status-icon"></span>
+                    }
+                </div>
+                <div class="co-name">{{consultation?.name}}</div>
+                <div class="co-value">{{consultation?.value}}</div>
+            </div>
+            }
+        </div>
+    </div>
+    }
+    @if(doctorData){
+    <div class="doctor-profile">
+        <div class="profile-pic">
+            <div class="pic"><img [src]="doctorData?.pic" [alt]="doctorData?.name"></div>
+            <div class="profile">
+                <p class="dr-name">{{doctorData?.name}}</p>
+                <p class="dr-spaciality">
+                    @for (spaciality of doctorData?.spaciality; track $index;let last = $last) {
+                    <span>{{spaciality?.name}}{{last?'':', and'}} </span>
+                    }
+                </p>
+            </div>
+        </div>
+        <p class="patient-type">Patient type</p>
+        <div class="patient-type-list type-list-data">
+            @for (item of doctorData?.patient_type; track $index) {
+            <span class="type-list chip-style">{{item?.name}}</span>
+            }
+        </div>
+        <p class="symptoms-type">Symptoms</p>
+        <div class="symptoms-type-list type-list-data">
+            @for (item of doctorData?.symptoms; track $index) {
+            <span class="type-list chip-style">{{item?.name}}</span>
+            }
+        </div>
+        <p class="medication-type">Current Medication</p>
+        <div class="medication-type-list type-list-data">
+            @for (item of doctorData?.current_medication; track $index) {
+            <span class="type-list chip-style"><span>{{item?.name}}</span>
+                <img class="ms-2" src="assets/icons/dr-home/info-circle.svg" alt="info">
+            </span>
+            }
+        </div>
+    </div>
+    }
+    @if(policyEnrolledData){
+    <div class="policy-enrolled">
+        <div class="heading">
+            <div class="en-title">Policy Enrolled</div>
+        </div>
+        <div class="policy-enrolled-data">
+            <div class="pic"><img [src]="policyEnrolledData?.pic" [alt]="policyEnrolledData?.name"></div>
+            <div class="detail-data">
+                <div class="name"><span>{{policyEnrolledData?.name}}</span></div>
+                <div class="type">{{policyEnrolledData?.type}}</div>
+                <div class="validity">Validity: {{policyEnrolledData?.validity}}</div>
+            </div>
+            <div class="price">{{policyEnrolledData?.price}}</div>
+        </div>
+    </div>
+    }
+
+</div>

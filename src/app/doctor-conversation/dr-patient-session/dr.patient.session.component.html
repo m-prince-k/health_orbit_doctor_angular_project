@@ -1,0 +1,61 @@
+@if(startRecord){
+<div class="record-page">
+    <div class="frame"><img src="assets/icons/dr-home/patient-session/frame-view.png" alt="frame"></div>
+    <div class="dr-tile">Hello Doctor, you’re all set to start a new session</div>
+    <div class="dr-description">You can record the conversation or upload a pre-recorded session.</div>
+    <div class="dr-record-btn"><img src="assets/icons/dr-home/patient-session/Frame.svg" alt="Frame"
+            (click)="startRecording()"></div>
+    <div class="dr-file">
+        <input type="file" id="recorded_file" accept="audio/*">
+        <label for="recorded_file">
+            <img src="assets/icons/dr-home/patient-session/paperclip.svg" alt="paperclip">
+            <span>Upload File</span>
+        </label>
+    </div>
+</div>
+}
+
+@if(!startRecord){
+<div class="record-started-page">
+    <div class="frame">
+        <div class="audio_wave"><img src="assets/icons/dr-home/patient-session/audio_wave.png" alt="audio_wave"></div>
+        <div class="wave"><img src="assets/icons/dr-home/patient-session/wave.png" alt="wave"></div>
+    </div>
+    <div class="timing-status">
+        <div class="timing">09:03</div>
+        <div class="status">Recording session</div>
+    </div>
+    <div class="action-btn">
+        <div class="pause"><img (click)="pauseRec()" src="assets/icons/dr-home/patient-session/pause.svg" alt="pause">
+        </div>
+        <div class="stop"><img (click)="stopRec()" src="assets/icons/dr-home/patient-session/stop.svg" alt="stop"></div>
+    </div>
+</div>
+}
+
+<ng-template #PatientConsentModel>
+    <div class="patient-consent">
+        <div class="heading">
+            <div class="title">Patient Consent</div>
+            <div class="close-btn"><img src="assets/icons/dr-home/patient-session/close.svg" alt="close"
+                    (click)="closeMode(false)">
+            </div>
+        </div>
+        <div class="model-body">
+            <img class="danger-img" src="assets/icons/dr-home/patient-session/danger.svg" alt="danger">
+            <div class="description">
+                Please confirm that you’ve obtained the patient’s consent for recording the session.
+            </div>
+            <div class="consent">
+                <section class="example-section">
+                    <mat-checkbox color="primary" (change)="consentChecked($event)">Do you’ve patient
+                        consent</mat-checkbox>
+                </section>
+            </div>
+        </div>
+        <div class="model-footer">
+            <button class="cancel" type="button" (click)="closeMode(false)">Cancel</button>
+            <button class="start" type="button" (click)="Start()">Start</button>
+        </div>
+    </div>
+</ng-template>
