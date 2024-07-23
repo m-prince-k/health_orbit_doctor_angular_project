@@ -1,6 +1,7 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, TemplateRef, ViewChild, inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
+import { ConversationService } from '../../../shared/services/conversation.service';
 
 @Component({
   selector: 'app-conversation-message',
@@ -11,6 +12,9 @@ import { SharedModule } from '../../../shared/shared.module';
 })
 export class ConversationMessageComponent {
   @Input() messages:any[] = [];
+
+
+  conversationService = inject(ConversationService)
 
   getTemplate(type: string) {
     console.log(type,"aaaaaaaaaaa")
@@ -35,7 +39,11 @@ export class ConversationMessageComponent {
     console.log(this.messages, "dddddddddd")
   }
   ngOnInit() {
-    this.cdr.detectChanges();
+  }
+
+
+  emitUserOption(option:string){
+    this.conversationService.userChoice$.set(option);
   }
 
 

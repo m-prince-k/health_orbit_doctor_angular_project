@@ -1,4 +1,6 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { userOptions,optionValue } from '../../constant/options.modal';
+import { ConversationService } from '../../services/conversation.service';
 
 @Component({
   selector: 'app-suggestion-box',
@@ -47,14 +49,17 @@ export class SuggestionBoxComponent {
     "Add symptoms",
     "Add appointment detail",
     "Add Insurance policy",
-   ]
+   ];
 
+
+   conversationService = inject(ConversationService);
 
   searchPatient(event:any){
     const patientId :string = event.target.value;
     if(patientId){
       this.patientId = patientId;
-      console.log(patientId,"patientId")
+      console.log(patientId,"patientId");
+      this.conversationService.patientId$.set(this.patientId);
       this.filteredResult = this.patientData.filter((patientData:any)=>{
         if((patientData.patientId as string).toLocaleLowerCase().includes(patientId.toLowerCase())){
           return patientData;
@@ -73,6 +78,9 @@ export class SuggestionBoxComponent {
     }
   }
   chooseOption(option:string){
-    this.emitoption.emit(option)
+    if(option === userOptions.Add_Patient){
+      this.emitoption.emit(optionValue.Add_Patient_value);
+
+    }
   }
 }

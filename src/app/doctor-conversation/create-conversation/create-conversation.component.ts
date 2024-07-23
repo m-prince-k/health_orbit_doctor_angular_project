@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, effect, inject } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { SuggestionBoxComponent } from '../../shared/components/suggestion-box/suggestion-box.component';
 import { DrHistoryComponent } from '../dr-history/dr.history.component';
 import { ConversationThreadComponent } from '../conversation-thread/conversation-thread.component';
 import { ConversationMessageComponent } from '../conversation-thread/conversation-message/conversation-message.component';
+import { ConversationService } from '../../shared/services/conversation.service';
+import { optionValue, userOptions } from '../../shared/constant/options.modal';
 
 @Component({
   selector: 'app-create-conversation',
@@ -17,11 +19,18 @@ export class CreateConversationComponent implements OnInit {
   doctorName: string = "Esther";
   isHistory: boolean = false;
   isSessionStart: boolean = false;
-  isThreadStart: boolean = false;
+  isThreadStart: boolean = true;
   totalSteps = 10;
   startStep = 1;
+  patientId!: string;
+  patientDetails:any = {};
 
-  dummyMessages:any[] = [];
+  // services 
+
+  conversationService = inject(ConversationService)
+
+  dummyMessages: any[] = [];
+  userSymtopms :any[] = [];
 
   userOption = [
     {
@@ -34,10 +43,144 @@ export class CreateConversationComponent implements OnInit {
     }
   ];
 
-  ngOnInit(): void {
+  constructor() {
 
+    // effect added to handle user option choice;
+    effect(() => {
+      console.log(this.conversationService.userChoice$(), "signal value");
+      const userSelectedOption = this.conversationService.userChoice$();
+      if (userSelectedOption === userOptions.Add_Patient) {
+        const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
+        textAreaElement.innerHTML = optionValue.Add_Patient_value;
+        this.adjustHeight(textAreaElement);
+      }else if (userSelectedOption === userOptions.Add_Symptoms){
+        const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
+        textAreaElement.innerHTML = optionValue.Add_Symtomps;
+        this.adjustHeight(textAreaElement);
+      }else if(userSelectedOption  === userOptions.Add_Appointment){
+        const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
+        textAreaElement.innerHTML = optionValue.Add_Appointment;
+        this.adjustHeight(textAreaElement);
+      }
+    });
+
+    // effect to handle Conversation
+    effect(() => {
+      if (this.conversationService.startstep()) {
+        console.log(this.conversationService.startstep(), "ddddddddddddddddddd");
+        switch (this.conversationService.startstep()) {
+          case 2:
+            this.delayBotResponse().then(()=>{
+              this.dummyMessages.push({
+                sender: 'bot',
+                type: 'patientDetailsPrompt',
+                patientId: this.conversationService.patientId$(),
+                optionList: [
+                  "Add patient personal details",
+                ]
+              });
+            })
+            break;
+          case 3:
+            this.delayUserResponse().then(()=>{
+              this.dummyMessages.push({
+                sender: 'user',
+                type: '',
+                message: this.retrievePatientDetails(),
+              });
+              // this.convertPatientObject((document.querySelector('.promptinput') as HTMLTextAreaElement).value);
+              this.resetTextArea();
+              this.resetTextAreaHeight();
+              this.conversationService.startstep.update((prevValue) => prevValue + 1);
+            })
+            break;
+          case 4:
+            this.delayBotResponse().then(()=>{
+              this.dummyMessages.push({
+                sender:'bot',
+                type:'patientProfile',
+                profileImg:'',
+                patientName:this.patientDetails.patientName,
+                gender:this.patientDetails.gender,
+                age:this.patientDetails.age,
+                location:this.patientDetails.location,
+                patientId:this.conversationService.patientId$(),
+                profileOption:["Add symptoms"]
+              })
+            })
+          break;
+          case 5:
+            this.delayUserResponse().then(()=>{
+             this.dummyMessages.push({
+              sender:'user',
+              type:'',
+              message:this.retireveSympotms(),    
+             });
+             this.resetTextArea();
+             this.resetTextAreaHeight();
+             this.conversationService.startstep.update((prevValue) => prevValue + 1);
+            });
+          break;
+          case 6:
+            this.delayBotResponse().then(()=>{
+              this.dummyMessages.push({
+                  sender:'bot',
+                  type:'patientProfile',
+                  profileImg:'',
+                  patientName:this.patientDetails.patientName,
+                  gender:this.patientDetails.gender,
+                  age:this.patientDetails.age,
+                  location:this.patientDetails.location,
+                  patientId:this.conversationService.patientId$(),
+                  symptoms:this.userSymtopms,
+                  profileOption:["Add appointment details"]
+                })
+                this.resetTextArea();
+                this.resetTextAreaHeight();
+            })
+          break;
+          case 7:
+            this.delayUserResponse().then(()=>{
+              this.dummyMessages.push({
+                sender:'user',
+                type:'',
+                message:this.retrieveDoctorDetails(),
+              });
+              this.resetTextArea();
+              this.resetTextAreaHeight();
+             this.conversationService.startstep.update((prevValue) => prevValue + 1);
+            });
+            break;
+          case 8:
+            this.delayBotResponse().then(()=>{
+              this.dummyMessages.push({
+                  sender:'bot',
+                  type:'patientProfile',
+                  profileImg:'',
+                  patientName:this.patientDetails.patientName,
+                  gender:this.patientDetails.gender,
+                  age:this.patientDetails.age,
+                  location:this.patientDetails.location,
+                  patientId:this.conversationService.patientId$(),
+                  symptoms:this.userSymtopms,
+                  docterName:this.patientDetails.docterName,
+                  patientType:this.patientDetails.patientType,
+                  timeSlot:this.patientDetails.timeSlot,
+                  doctorSpel:'Physical Medicine and Rehabilitation'
+              })
+            });
+            console.log(this.dummyMessages, "dummy message")
+            break;
+          default:
+            return;
+        }
+
+      }
+    });
   }
 
+  ngOnInit(): void {
+  }
   startSession() {
     this.isSessionStart = true;
   }
@@ -45,38 +188,108 @@ export class CreateConversationComponent implements OnInit {
   selectOption(option: string | null) {
     console.log(option,
       "option"
-    )
+    );
     if (option) {
+      this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
       this.isThreadStart = true;
-      this.dummyMessages.push({ sender: 'user', message: 'Schedule an Appointment' });
-      this.startStep++;
+      this.delayUserResponse().then(()=>{
+        this.dummyMessages.push({ sender: 'user', message: 'Schedule an Appointment', type: '' });
+        this.conversationService.startstep.update((prevValue) => prevValue + 1);
+      })
     }
   }
 
   startConversation() {
-    switch (this.startStep) {
-      case 2:
-        this.dummyMessages.push({
-          sender: 'bot',
-          message: 'Sure! It seems like there is no patient registered with this ID GP-0103-HPRSC.To “Add New Patient”, please enter the patient details.'
-        });
-        break;
-      default:
-        this.dummyMessages.push({
-          sender: 'bot',
-          message: 'Something went wrong'
-        })
-    }
-    this.startStep++;
+    console.log(this.startStep, this.conversationService.patientId$(), this.conversationService.startstep());
+    this.conversationService.startstep.update((prevValue) => prevValue + 1);
+
   }
 
   // adjust scroll area height 
 
-  adjustTextareaSize(event: Event): void {
-    const textarea = event.target as HTMLTextAreaElement;
-    textarea.style.height = 'auto'; // Reset the height to auto to calculate the scroll height
-    textarea.style.height = `${textarea.scrollHeight}px`; // Set the height to the scroll height
+  adjustTextareaSize(event: any): void {
+    const textarea = event.target as HTMLDivElement;
+    this.adjustHeight(textarea);
+  }
+
+  adjustHeight(target: HTMLDivElement) {
+    target.style.height = 'auto'; // Reset the height to auto to calculate the scroll height
+    target.style.height = `${target.scrollHeight}px`; // Set the height to the scroll height
+  }
+
+
+  resetTextArea() {
+    (document.querySelector('.promptinput') as HTMLDivElement).innerHTML = ''
+  }
+
+  resetTextAreaHeight() {
+    (document.querySelector('.promptinput') as HTMLDivElement).style.height = 'auto';
+  }
+
+
+  retrievePatientDetails(){
+    const formControl = document.querySelectorAll('.hiddenFormControl');
+    formControl.forEach((control, index)=>{
+      const key = control.getAttribute('id');
+      if(key){
+        this.patientDetails[key] = (control as HTMLInputElement)?.value
+      }
+    });
+    console.log(this.patientDetails,"this.patientDetailsgnnnb");
+    return `
+          Patient Personal details :
+          Patient Name - ${this.patientDetails.patientName}\n
+          Gender - ${this.patientDetails.gender}\n
+          Age - ${this.patientDetails.age}\n
+          Location - ${this.patientDetails.location}
+    `;
+  }
+
+  retireveSympotms(){
+    const formValue = (document.querySelector('.hiddenFormControl') as HTMLInputElement)?.value;
+    if(formValue){
+      this.userSymtopms = formValue.split(',');
+    }
+    this.patientDetails['symptoms'] = this.userSymtopms;
+    console.log(this.patientDetails,"After symptoms")
+    return `Add symptoms (separated by comma) - ${formValue}`
+  }
+
+  retrieveDoctorDetails(){
+    const formControl = document.querySelectorAll('.hiddenFormControl');
+    formControl.forEach((control, index)=>{
+      const key = control.getAttribute('id');
+      if(key){
+        this.patientDetails[key] = (control as HTMLInputElement)?.value
+      }
+    });
+    console.log(this.patientDetails,"After appointment")
+    return `
+          Patient appointment details :
+          Patient Type - ${this.patientDetails.patientType}\n
+          Doctor Name - ${this.patientDetails.docterName}\n
+          Time Slot - ${this.patientDetails.timeSlot}\n
+    `;
+  }
+
+
+  // delayUserResponse
+  delayUserResponse():Promise<void>{
+    return new Promise((resolve, reject)=>{
+      setTimeout(()=>{
+        resolve();
+      },1000)
+    })
+  }
+  // delay bot response
+
+  delayBotResponse():Promise<void>{
+    return new Promise((resolve , reject)=>{
+      setTimeout(()=>{
+        resolve();
+      },2000)
+    })
   }
 
 }

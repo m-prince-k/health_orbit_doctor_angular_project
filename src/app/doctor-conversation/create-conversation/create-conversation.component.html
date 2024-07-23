@@ -6,7 +6,6 @@
                 @if(!isThreadStart){
                 <h1 class="welcomeMsg font72-700 m-0">Hi <span class="doctorName">{{doctorName}}</span></h1>
                 <p class="welcomeDescription font35-500 m-0">How can I help you, today?</p>
-
                 <div class="optionsWrapper">
                     @for (option of userOption; track $index) {
                     <button class="optionBtn" (click)="startSession()">
@@ -26,10 +25,11 @@
                 </div>
                 }@else {
                 <div class="promptBox">
-                    <textarea name="promptinput" id="promptinput" class="promptinput" 
-                        placeholder="What would you like to know?" (input)="adjustTextareaSize($event)"></textarea>
+                    <div id="promptinput" class="promptinput" >
+                        <p class="m-0">What would you like to know?</p>
+                    </div>
                     <button class="generateButton" (click)="startConversation()">
-                        <img src="../../assets/icons/generatebtnstar.svg" alt="generatebtn" class="btnimg">
+                    <img src="../../assets/icons/generatebtnstar.svg" alt="generatebtn" class="btnimg">
                         <p class="body-medium m-0">Generate</p>
                     </button>
                 </div>

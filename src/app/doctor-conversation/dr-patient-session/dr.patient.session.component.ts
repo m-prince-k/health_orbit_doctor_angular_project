@@ -1,7 +1,8 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { RecodingService } from '../../shared/services/recoding.service';
 
 @Component({
     selector: 'dr-patient-session',
@@ -15,6 +16,7 @@ export class DrPatientSessionComponent implements OnInit {
     startRecord: boolean = true;
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>
     dialogRef!: MatDialogRef<TemplateRef<any>>;
+    recordingService = inject(RecodingService);
 
     constructor(private modalService: MatDialog) { }
 
@@ -30,6 +32,7 @@ export class DrPatientSessionComponent implements OnInit {
         this.dialogRef.afterClosed().subscribe((res: boolean) => {
             if (res) {
                 this.startRecord = false;
+                this.recordingService.startRecording();
             }
         });
     }
@@ -47,11 +50,19 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     pauseRec() {
-        this.startRecord = true;
+        // this.startRecord = true;
+        this.recordingService.isPaused = true;
+        this.recordingService.pauseRecording();
+    }
+
+    resumeRec(){
+        this.recordingService.isPaused = false;
+        this.recordingService.resumeRecording();
     }
 
     stopRec() {
         this.startRecord = true;
+        this.recordingService.stopRecording();
     }
 
 }

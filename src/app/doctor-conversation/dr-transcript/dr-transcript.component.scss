@@ -1,0 +1,68 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+.drTranscriptWrapper{
+    background-color: #fff;
+    position: relative;
+    border-radius: 12px;
+
+    .contentheader{
+        padding: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid $Neutral_400;
+        .transcriptTab{
+            .transcriptBtn{
+                padding: 8px 18px;
+                border-radius: 64px;
+                border: 1px solid $Neutral_300;
+                &.active{
+                    background-color: $Neutral_800;
+                    border: 1px solid $Neutral_800;
+                    color: #fff;
+                }
+                &:first-child{
+                    margin-right: 6px;
+                }
+                &:last-child{
+                    margin-left: 6px;
+                }
+            }
+        }
+    }
+
+    .contentbody{
+        padding: 24px;
+        .title{
+            color: $Secondary_500;
+        }
+    }
+
+    .footerToolbar  {
+        position: fixed;
+        bottom: 24px;
+        padding: 8px;
+        left: 50%;
+        transform: translate(-50%);
+        border-radius: 8px;
+        background-color: #fff;
+        .toolbarButton{
+            all: unset;
+            padding: 10px 12px;
+        }
+    }
+
+}
+
+.optionList{
+    padding: 0;
+    list-style: none;
+    .optionlistItem{
+        margin: 9px 0;
+    }
+}
+.optioncta{
+    all: unset;
+    color: $primary_blue_600;
+}
