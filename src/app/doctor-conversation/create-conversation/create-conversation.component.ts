@@ -21,7 +21,7 @@ export class CreateConversationComponent implements OnInit {
 
   doctorName: string = "Esther";
   isHistory: boolean = false;
-  isSessionStart: boolean = true;
+  isSessionStart: boolean = false;
   isThreadStart: boolean = false;
   totalSteps = 10;
   startStep = 1;
@@ -223,8 +223,8 @@ export class CreateConversationComponent implements OnInit {
     this.isSessionStart = true;
   }
 
-  closeSession(){
-    this.isSessionStart = false;
+  closeSession(isClose:boolean){
+    this.isSessionStart = isClose;
   }
 
   selectOption(option: string | null) {

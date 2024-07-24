@@ -21,6 +21,7 @@ export class SuggestionBoxComponent {
   userFoundDetails:any;
 
   @Output() emitoption: EventEmitter<string|null>  = new EventEmitter();
+  @Output() close: EventEmitter<boolean>  = new EventEmitter(false);
 
   patientData = [
     {
@@ -66,7 +67,7 @@ export class SuggestionBoxComponent {
 
   ngOnInit(){
     this.initForm();
-    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(300)).subscribe({
+    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(1000)).subscribe({
       next:(searchValue:string)=>{
         if(searchValue){
           this.conversationService.patientId$.set(searchValue);
@@ -133,6 +134,10 @@ export class SuggestionBoxComponent {
     if(option === userOptions.Add_Patient){
       this.emitoption.emit(optionValue.Add_Patient_value);
     }
+  }
+
+  closeSuggestionBox(){
+    this.close.emit(false);
   }
 
   backtoSearch(){
