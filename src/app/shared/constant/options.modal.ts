@@ -3,6 +3,7 @@ export enum userOptions {
     Add_Symptoms = "Add symptoms",
     Add_Appointment = "Add appointment details",
     Set_Appointment = "Set an Appointment",
+    Follow_UP = "Follow up Conversation"
 }
 
 

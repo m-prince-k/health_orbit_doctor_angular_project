@@ -3,17 +3,15 @@
         <div class="suggestionBoxWrapper">
 
             @if(!isUserFound){
-                <form [formGroup]="searchForm">
-                    <div class="searchWrapper">
-                        <img src="../../../../assets/icons/search.svg" alt="search">
-                        <input type="text" name="search" id="search" class="search"
-                            placeholder="Search patient by ID or Name" formControlName="searchControl">
-                        <img src="../../../../assets/icons/close.svg" alt="search" (click)="closeSuggestionBox()">
-                    </div>
-                </form>
+            <form [formGroup]="searchForm">
+                <div class="searchWrapper">
+                    <img src="../../../../assets/icons/search.svg" alt="search">
+                    <input type="text" name="search" id="search" class="search"
+                        placeholder="Search patient by ID or Name" formControlName="searchControl">
+                    <img src="../../../../assets/icons/close.svg" alt="search" (click)="closeSuggestionBox()">
+                </div>
+            </form>
             }
-
-
             @if(isShowResult && !isUserFound){
             <div class="resultWrapper">
                 <ul class="resultList">
@@ -58,53 +56,55 @@
                     }
                 </ul>
             </div>
-            }@else if(isUserFound  && !isShowResult) {
+            }@else if(isUserFound && !isShowResult) {
             <ng-container>
                 <div class="d-flex align-items-center justify-content-between">
                     <img src="../../../../assets/icons/backbtn.svg" alt="backbtn" (click)="backtoSearch()">
                     <img src="../../../../assets/icons/close.svg" alt="backbtn">
                 </div>
-                <div class="patientFoundWrapper">
-                    <div class="resultCard">
-                        <div class="patientCard d-flex align-items-start">
-                            <div class="profileImg">
-
+                @if(existingPatient){
+                    <div class="patientFoundWrapper">
+                        <div class="resultCard">
+                            <div class="patientCard d-flex align-items-start">
+                                <div class="profileImg">
+    
+                                </div>
+                                <div class="details">
+                                    <p class="headline-medium m-0">{{existingPatient?.name}}</p>
+                                    <p class="subtitle m-0">{{existingPatient?.gender}}, {{existingPatient?.age}} Yrs, {{existingPatient?.location}}</p>
+                                    <p class="subtitle m-0">ID : {{existingPatient?.patient_id}}</p>
+                                </div>
                             </div>
-                            <div class="details">
-                                <p class="headline-medium m-0">Jenny Wilson</p>
-                                <p class="subtitle m-0">Female, 32 Yrs, California</p>
-                                <p class="subtitle m-0">ID : GP-0103-HPRSC</p>
+                            <div class="doctorCard d-flex align-items-center">
+                                <div class="profileImg">
+    
+                                </div>
+                                <div class="details">
+                                    <p class="body-medium m-0">{{existingPatient?.doctor_name}}</p>
+                                    <p class="subtitle m-0">Physical Medicine and Rehabilitation</p>
+                                </div>
                             </div>
+    
                         </div>
-                        <div class="doctorCard d-flex align-items-center">
-                            <div class="profileImg">
-
-                            </div>
-                            <div class="details">
-                                <p class="body-medium m-0">Dr. Esther Howard</p>
-                                <p class="subtitle m-0">Physical Medicine and Rehabilitation</p>
-                            </div>
-                        </div>
-
+                        <p class="body">Well, <span class="body-bold">{{existingPatient?.name}}</span> has a followup session with <span
+                                class="body-bold">{{existingPatient?.doctor_name}}</span>. Would like start the followup session?</p>
+    
+                        <ul class="optionList">
+                            @if (existingUserOptionsList && existingUserOptionsList.length) {
+                            @for (option of existingUserOptionsList; track $index) {
+                            <li class="optionlistItem">
+                                <button class="optioncta body-medium" (click)="chooseOption(option.value)">{{option.label}}</button>
+                            </li>
+                            }
+                            }
+                        </ul>
                     </div>
-                    <p class="body">Well, <span class="body-bold">{{'Aman'}}</span> has a followup session with <span
-                            class="body-bold">{{'Dr. Esther'}}</span>. Would like start the followup session?</p>
-
-                    <ul class="optionList">
-                        @if (existingUserOptionsList && existingUserOptionsList.length) {
-                        @for (option of existingUserOptionsList; track $index) {
-                        <li class="optionlistItem">
-                            <button class="optioncta body-medium">{{option}}</button>
-                        </li>
-                        }
-                        }
-                    </ul>
-                </div>
+                }
             </ng-container>
             }@else if(!isUserFound && !isShowResult) {
-                <div class="noResultWrapper">
-                    <img src="../../../../assets/icons/noResult.svg" alt="no result">
-                </div>
+            <div class="noResultWrapper">
+                <img src="../../../../assets/icons/noResult.svg" alt="no result">
+            </div>
             }
 
         </div>

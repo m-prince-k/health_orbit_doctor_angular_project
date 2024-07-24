@@ -228,7 +228,7 @@ export class CreateConversationComponent implements OnInit {
   }
 
   selectOption(option: string | null) {
-    // console.log(option,"option");
+    console.log(option,"option");
     if (option) {
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;

@@ -19,6 +19,7 @@ export class SuggestionBoxComponent {
   isUserFound = false;
   searchForm!:FormGroup;
   userFoundDetails:any;
+  existingPatient!:any;
 
   @Output() emitoption: EventEmitter<string|null>  = new EventEmitter();
   @Output() close: EventEmitter<boolean>  = new EventEmitter(false);
@@ -58,8 +59,16 @@ export class SuggestionBoxComponent {
    ];
    
    existingUserOptionsList = [
-    "No! Start New Consultation",
-    "Yes! Start the Followup Session"
+
+    {
+      label:'No! Start New Consultation',
+      value:'Start New Consultation',
+    },
+    {
+      label:'Yes! Start the Followup Session',
+      value:'Follow up Conversation'
+    },
+    
    ]
 
 
@@ -105,6 +114,7 @@ export class SuggestionBoxComponent {
     console.log(patientDetails,"patient");
     this.isUserFound  = true;
     this.isShowResult = false; 
+    this.existingPatient = patientDetails;
   }
 
   searchPatient(event:any){
@@ -131,8 +141,12 @@ export class SuggestionBoxComponent {
     }
   }
   chooseOption(option:string){
+    console.log(option)
     if(option === userOptions.Add_Patient){
       this.emitoption.emit(optionValue.Add_Patient_value);
+    }else{
+      this.emitoption.emit(option);
+      
     }
   }
 
