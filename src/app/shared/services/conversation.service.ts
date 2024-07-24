@@ -1,4 +1,7 @@
-import { Injectable, WritableSignal, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, WritableSignal, inject, signal } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { ADD_PATIENT } from '../modal/newPayload.modal';
 
 @Injectable({
   providedIn: 'root'
@@ -12,5 +15,16 @@ export class ConversationService {
   userChoice$: WritableSignal<string> = signal('');
   conversationMessage$: WritableSignal<any[]> = signal([]);
   patientId$: WritableSignal<string> = signal('');
+
+  httpClient = inject(HttpClient);
+
+
+  // API EndPoints
+  private ADD_Patient_URL ='/api/add-patient-detail';
   constructor() { }
+
+
+  addPatient(payload:ADD_PATIENT){
+    return this.httpClient.post(`${environment.url}${this.ADD_Patient_URL}`,payload)
+  }
 }

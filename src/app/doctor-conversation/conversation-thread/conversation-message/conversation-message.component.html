@@ -39,18 +39,6 @@
           <p class="subtitle m-0">ID : {{message.patientId}}</p>
         </div>
       </div>
-      @if(message.docterName){
-      <div class="d-flex">
-        <div class="patientProfileImg">
-          <img [src]="message.doctorProfile" alt="" class="img-fluid">
-        </div>
-        <div class="patientDetails">
-          <p class="patientName headline-medium m-0">{{message.docterName}}</p>
-          <p class="subtitle m-0">{{message.doctorSpel}}</p>
-          <span class="patientTypePill subtitle-medium">{{message.patientType}}</span>
-        </div>
-      </div>
-      }
       @if(message.symptoms && message.symptoms.length){
       <div class="symptomsWrapper">
         <p class="subtitle-medium">Symptoms</p>
@@ -67,9 +55,9 @@
             <div class="patientDetails">
               <p class="patientName headline-medium m-0">{{message.docterName}}</p>
               <p class="subtitle m-0">{{message.doctorSpel}}</p>
-              <span class="patientTypePill subtitle-medium">{{message.patientType}}</span>
             </div>
           </div>
+          <span class="patientTypePill subtitle-medium">{{message.patientType}}</span>
           }
       </div>
       }
@@ -89,6 +77,16 @@
   </div>
 </ng-template>
 
-<div class="successTemaplate">
-    successTemplate
-</div>
+<ng-template #successTemplate let-message>
+  <div class="successTemaplate">
+      <div class="d-flex">
+        <div class="successIcon">
+          <img src="../../../../assets/icons/tick-circle.svg" alt="success">
+        </div>
+        <div>
+          <p class="body-medium m-0">Success!</p>
+          <p class="subtitle m-0">Appointment for {{message.patientName}} has been saved.</p>
+        </div>
+      </div>
+  </div>
+</ng-template>

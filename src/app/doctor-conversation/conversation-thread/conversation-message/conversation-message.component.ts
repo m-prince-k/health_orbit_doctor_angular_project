@@ -23,6 +23,8 @@ export class ConversationMessageComponent {
         return this.patientDetailsPrompt;
       case 'patientProfile':
         return this.patientProfile;
+      case 'success':
+        return this.successTemplate;
       default:
         return this.defaultTemplate;
     }
@@ -32,6 +34,7 @@ export class ConversationMessageComponent {
   patientDetailsPrompt!: TemplateRef<any>;
   patientProfile!: TemplateRef<any>;
   defaultTemplate!: TemplateRef<any>;
+  successTemplate!:TemplateRef<any>;
 
   constructor(private cdr: ChangeDetectorRef) {}
   
@@ -58,5 +61,8 @@ export class ConversationMessageComponent {
 
   @ViewChild('defaultTemplate', { static: true }) set default(template: TemplateRef<any>) {
     this.defaultTemplate = template;
+  }
+  @ViewChild('successTemplate', { static: true }) set success(template: TemplateRef<any>) {
+    this.successTemplate = template;
   }
 }
