@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { ADD_PATIENT } from '../modal/newPayload.modal';
+import { ADD_PATIENT, Fetch_Patient_Payload } from '../modal/newPayload.modal';
 
 @Injectable({
   providedIn: 'root'
@@ -21,10 +21,15 @@ export class ConversationService {
 
   // API EndPoints
   private ADD_Patient_URL ='/api/add-patient-detail';
+  private Fetch_Patient = '/api/fetch-patient';
   constructor() { }
 
 
   addPatient(payload:ADD_PATIENT){
     return this.httpClient.post(`${environment.url}${this.ADD_Patient_URL}`,payload)
+  }
+
+  searchPatient(payload:Fetch_Patient_Payload){
+    return this.httpClient.post(`${environment.url}${this.Fetch_Patient}`,payload);
   }
 }

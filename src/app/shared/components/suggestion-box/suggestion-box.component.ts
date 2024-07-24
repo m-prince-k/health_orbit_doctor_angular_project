@@ -1,11 +1,13 @@
 import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { userOptions,optionValue } from '../../constant/options.modal';
 import { ConversationService } from '../../services/conversation.service';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime } from 'rxjs';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [],
+  imports: [ReactiveFormsModule, FormsModule],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -14,6 +16,9 @@ export class SuggestionBoxComponent {
 
   isShowResult = false;
   isAddNewPatient = false;
+  isUserFound = false;
+  searchForm!:FormGroup;
+  userFoundDetails:any;
 
   @Output() emitoption: EventEmitter<string|null>  = new EventEmitter();
 
@@ -50,9 +55,56 @@ export class SuggestionBoxComponent {
     "Add appointment detail",
     "Add Insurance policy",
    ];
+   
+   existingUserOptionsList = [
+    "No! Start New Consultation",
+    "Yes! Start the Followup Session"
+   ]
 
 
-   conversationService = inject(ConversationService);
+  conversationService = inject(ConversationService);
+
+  ngOnInit(){
+    this.initForm();
+    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(300)).subscribe({
+      next:(searchValue:string)=>{
+        if(searchValue){
+          this.conversationService.patientId$.set(searchValue);
+          this.fetchPatient(searchValue)
+        }
+      }
+    })
+  }
+
+  initForm(){
+    this.searchForm = new FormGroup({
+      searchControl:new FormControl('')
+    })
+  }
+
+  fetchPatient(searchValue:string){
+    this.conversationService.searchPatient({search_key:searchValue}).subscribe({
+      next:(response:any)=>{
+        if(response){
+          console.log(response,"response")
+          if(!response?.data?.length){
+            this.isAddNewPatient = true;
+            this.isShowResult = true;
+          }else{
+            this.filteredResult = response?.data;
+            console.log(this.filteredResult,"filteredResult")
+            this.isShowResult = true;
+          }
+        }
+      }
+    })
+  }
+
+  showExistingPatient(patientDetails:any){
+    console.log(patientDetails,"patient");
+    this.isUserFound  = true;
+    this.isShowResult = false; 
+  }
 
   searchPatient(event:any){
     const patientId :string = event.target.value;
@@ -80,7 +132,11 @@ export class SuggestionBoxComponent {
   chooseOption(option:string){
     if(option === userOptions.Add_Patient){
       this.emitoption.emit(optionValue.Add_Patient_value);
-
     }
+  }
+
+  backtoSearch(){
+    this.isUserFound = false;
+    this.isShowResult= true;
   }
 }

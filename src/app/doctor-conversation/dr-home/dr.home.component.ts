@@ -14,5 +14,5 @@ import { DrTranscriptComponent } from '../dr-transcript/dr-transcript.component'
 export class DrHomeComponent {
 
 
-    isTranscriptGenerated :boolean = false;
+    isTranscriptGenerated :boolean = true;
 }

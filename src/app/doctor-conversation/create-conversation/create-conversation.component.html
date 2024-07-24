@@ -21,7 +21,7 @@
                 }
                 @if(isSessionStart){
                 <div class="suggestionBox">
-                    <app-suggestion-box (emitoption)="selectOption($event)"></app-suggestion-box>
+                    <app-suggestion-box (emitoption)="selectOption($event)" (close)="closeSession()"></app-suggestion-box>
                 </div>
                 }@else {
                 <div class="promptBox">

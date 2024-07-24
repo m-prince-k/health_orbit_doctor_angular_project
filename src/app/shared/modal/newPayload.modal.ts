@@ -16,3 +16,8 @@ export interface ADD_PATIENT {
     doctor_id: number | null
     assign_to: number | null
 }
+
+
+export interface  Fetch_Patient_Payload{
+    search_key:string|null
+}

@@ -8,6 +8,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { optionValue, userOptions } from '../../shared/constant/options.modal';
 import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
 import { Router } from '@angular/router';
+import { EncryptionService } from '../../shared/services/encryption-service';
 
 @Component({
   selector: 'app-create-conversation',
@@ -20,7 +21,7 @@ export class CreateConversationComponent implements OnInit {
 
   doctorName: string = "Esther";
   isHistory: boolean = false;
-  isSessionStart: boolean = false;
+  isSessionStart: boolean = true;
   isThreadStart: boolean = false;
   totalSteps = 10;
   startStep = 1;
@@ -31,6 +32,7 @@ export class CreateConversationComponent implements OnInit {
   // services 
 
   conversationService = inject(ConversationService);
+  encryptionService = inject(EncryptionService);
   router = inject(Router)
 
   dummyMessages: any[] = [];
@@ -214,9 +216,15 @@ export class CreateConversationComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.doctorName = this.encryptionService.getDecryptedData('userData')?.full_name;
+    console.log(this.doctorName)
   }
   startSession() {
     this.isSessionStart = true;
+  }
+
+  closeSession(){
+    this.isSessionStart = false;
   }
 
   selectOption(option: string | null) {
