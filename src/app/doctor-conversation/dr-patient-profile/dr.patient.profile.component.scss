@@ -227,8 +227,8 @@
         .patient-type-list {
 
             .type-list {
-                border-color: #EAE7EE;
-                background-color: #FCFCFD;
+                border-color: #DDB035;
+                background-color: #FCECB2;
             }
         }
 
@@ -245,7 +245,7 @@
         }
 
         .medication-type {
-            @extend .patient-type;
+            @extend .patient-type; 
         }
 
         .medication-type-list {
