@@ -14,6 +14,7 @@ export enum optionValue {
                     <p class="body m-0"><label for="gender">Gender - <input type="text" class="hiddenFormControl" id="gender" name="gender"/></label></p>
                     <p class="body m-0"><label for="age">Age - <input type="text" class="hiddenFormControl" id="age" name="age"/></label></p>
                     <p class="body m-0"><label for="location">Location - <input type="text" class="hiddenFormControl" id="location" name="location"/></label></p>
+                    <p class="body m-0"><label for="patientType">Patient Type - <input type="text" class="hiddenFormControl" id="patientType" name="patientType"/></label></p>
                 </form>`,
     Add_Symtomps = '<form><p class="body m-0"><label for="symptoms">Add symptoms (separated by comma) - <input type="text" class="hiddenFormControl" id="symptoms" name="symptoms"/></label></p></form>',
     Add_Appointment = `<form>

@@ -3,6 +3,7 @@ import { userOptions, optionValue, conversationOptions } from '../../constant/op
 import { ConversationService } from '../../services/conversation.service';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-suggestion-box',
@@ -117,6 +118,13 @@ export class SuggestionBoxComponent {
             this.isShowResult = true;
           }
         }
+      },
+      error:(error :HttpErrorResponse)=>{
+        if(error?.status === 404){
+          this.filteredResult = [];
+          console.log(this.filteredResult, "filteredResult")
+          this.isShowResult = true;
+        }
       }
     })
   }
@@ -127,6 +135,7 @@ export class SuggestionBoxComponent {
     this.isShowResult = false;
     this.existingPatient = patientDetails;
     this.conversationService.patientId$.set(this.existingPatient.patient_id);
+    this.conversationService.existingPatientDetails$.set(this.existingPatient);
   }
 
   searchPatient(event: any) {
@@ -155,7 +164,7 @@ export class SuggestionBoxComponent {
   chooseOption(option: string) {
     console.log(option)
     if (option === conversationOptions.Start_New_Conversation) {
-      this.emitoption.emit(optionValue.Add_Patient_value);
+      this.emitoption.emit(conversationOptions.Start_New_Conversation);
       this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation)
     } else {
       this.emitoption.emit(option);

@@ -54,6 +54,7 @@
                         flex: 0 0 70px;
                         padding: 8px 18px;
                         border-radius: 64px;
+                        text-wrap: nowrap;
                     }
                 }
             }
@@ -67,6 +68,10 @@
                 margin-top: 12px;
                 margin-bottom: 18px;
                 display: inline-block;
+            }
+
+            .doctorCard{
+                margin: 18px 0;
             }
 
     

@@ -1,5 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
+import { ConversationService } from '../../shared/services/conversation.service';
+import { Fetch_Conversation_Response } from '../../shared/modal/newPayload.modal';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -26,6 +28,7 @@ export class DrPatientProfileComponent implements OnInit {
         ]
 
     };
+    
 
     doctorData: any = {
         pic: "assets/image/profile/drprofile.jpg",
@@ -106,8 +109,10 @@ export class DrPatientProfileComponent implements OnInit {
         price: "$10.4"
     };
 
-    ngOnInit(): void {
+    conversationService = inject(ConversationService)
 
+    ngOnInit(): void {
+        this.fetchConversation();
     }
 
     getConsultation(data: any) {
@@ -120,5 +125,23 @@ export class DrPatientProfileComponent implements OnInit {
         });
     }
 
+
+    fetchConversation(){
+        const patientId = this.conversationService.patientId$();
+        if(patientId){
+            this.conversationService.fetchConversation({patient_id:this.conversationService.patientId$()}).subscribe({
+                next:(response:Fetch_Conversation_Response)=>{
+                    if(response && response.status === 200){
+                        this.pateintData.name = response?.data[0]?.name;
+                        this.pateintData.age = response?.data[0]?.age;
+                        this.pateintData.gender = response?.data[0]?.gender;
+                        this.pateintData.state = response?.data[0]?.location;
+                        this.pateintData.patient_id = response?.data[0]?.patient_id
+                        this.doctorData.name = response?.data[0]?.doctor_name;
+                    }
+                }
+            })
+        }
+    }
 
 }

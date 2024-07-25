@@ -47,22 +47,22 @@
           <span class="symptomspil subtitle-medium">{{item}}</span>
           }
         </div>
-        @if(message.docterName){
-          <div class="d-flex">
-            <div class="patientProfileImg">
-              <img [src]="message.doctorProfile" alt="" class="img-fluid">
-            </div>
-            <div class="patientDetails">
-              <p class="patientName headline-medium m-0">{{message.docterName}}</p>
-              <p class="subtitle m-0">{{message.doctorSpel}}</p>
-            </div>
-          </div>
-          <span class="patientTypePill subtitle-medium">{{message.patientType}}</span>
-          }
       </div>
+    }
+    @if(message.docterName){
+      <div class="d-flex doctorCard">
+        <div class="patientProfileImg">
+          <img [src]="message.doctorProfile" alt="" class="img-fluid">
+        </div>
+        <div class="patientDetails">
+          <p class="patientName headline-medium m-0">{{message.docterName}}</p>
+          <p class="subtitle m-0">{{message.doctorSpel}}</p>
+        </div>
+      </div>
+      <span class="patientTypePill subtitle-medium">{{message.patientType}}</span>
       }
     </div>
-    @if(message.docterName){
+    @if(message.docterName || message.symptoms && message.symptoms.length){
       <div class="appoitnmentOption">
         <button class="optioncta" (click)="emitUserOption('Set an Appointment')">Set an Appointment</button>
       </div>
