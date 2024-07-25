@@ -15,13 +15,14 @@ export class ConversationService {
   userChoice$: WritableSignal<string> = signal('');
   conversationMessage$: WritableSignal<any[]> = signal([]);
   patientId$: WritableSignal<string> = signal('');
+  conversationType : WritableSignal<string>  = signal('');
 
   httpClient = inject(HttpClient);
 
 
   // API EndPoints
-  private ADD_Patient_URL ='/api/add-patient-detail';
-  private Fetch_Patient = '/api/fetch-patient';
+  private ADD_Patient_URL ='/api/v1/add-patient-detail';
+  private Fetch_Patient = '/api/v1/fetch-patient';
   constructor() { }
 
 

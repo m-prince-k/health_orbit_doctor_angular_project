@@ -23,3 +23,10 @@ export enum optionValue {
                     <p class="body m-0"><label for="timeSlot">Time Slot - <input type="text" class="hiddenFormControl" id="timeSlot" name="timeSlot"/></label></p>
                 </form>`
 }
+
+
+export enum conversationOptions{
+    Start_New_Conversation = 'Start New Consultation',
+    Follow_Up_Conversation = 'Follow up Conversation'
+
+}

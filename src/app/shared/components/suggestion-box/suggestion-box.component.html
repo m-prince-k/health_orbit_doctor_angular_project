@@ -47,7 +47,7 @@
                             @if (optionsList && optionsList.length) {
                             @for (option of optionsList; track $index) {
                             <li class="optionlistItem">
-                                <button class="optioncta body-medium" (click)="chooseOption(option)">{{option}}</button>
+                                <button class="optioncta body-medium" (click)="chooseOption(option.value)">{{option.label}}</button>
                             </li>
                             }
                             }
