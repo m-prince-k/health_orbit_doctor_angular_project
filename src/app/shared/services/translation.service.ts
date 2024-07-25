@@ -9,7 +9,7 @@ export class TranslationService {
 
   private TRANSLATION_HTML_API_URL = "https://translation.googleapis.com/language/translate/v2";
   private GET_SUPPORTED_LANGUAGE ="https://translation.googleapis.com/language/translate/v2/languages";
-  private GET_LANGUAGE = "/api/get-language";
+  private GET_LANGUAGE = "get-language";
   
 
   private headers = {

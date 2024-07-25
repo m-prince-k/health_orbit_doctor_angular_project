@@ -11,13 +11,13 @@ import { EncryptionService } from './encryption-service';
 })
 export class AuthService {
 
-  private LOGIN_URL = '/api/login';
-  private LOGOUT_URL = '/api/logout';
-  private SIGNUP_ORG_DOC = '/api/user/sign-up';
-  private VERIFYOTP = '/api/verify-otp';
-  private RESENDOTP = '/api/resend-otp';
-  private FORGOT_PASSWORD = '/api/forgot-password';
-  private RESET_PASSWORD = '/api/reset-password';
+  private LOGIN_URL = 'login';
+  private LOGOUT_URL = 'logout';
+  private SIGNUP_ORG_DOC = 'user/sign-up';
+  private VERIFYOTP = 'verify-otp';
+  private RESENDOTP = 'resend-otp';
+  private FORGOT_PASSWORD = 'forgot-password';
+  private RESET_PASSWORD = 'reset-password';
 
   routerService = inject(Router);
   http = inject(HttpClient);
