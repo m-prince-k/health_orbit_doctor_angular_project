@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
-import { MatSelectChange } from '@angular/material/select';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-dr-toolbar',
@@ -11,61 +11,82 @@ import { MatSelectChange } from '@angular/material/select';
 })
 export class DrToolbarComponent implements OnInit {
 
+  @Output() showtranscript: EventEmitter<boolean> = new EventEmitter(false);
+  @Output() showsummary: EventEmitter<boolean> = new EventEmitter(false);
+
   summary: boolean = false;
-  templateList:any[]=[
-    {id:1, selected:false, name:"CHAP"},
-    {id:2, selected:false, name:"SOAP"}
+  templateList: any[] = [
+    { id: 1, selected: false, name: "CHAP" },
+    { id: 2, selected: false, name: "SOAP" }
   ];
-  sessionList:any[]=[
-    {id: 1, selected:false, name: "Session 1_GP-0103-HPRSC_0806"},
-    {id: 2, selected:false, name: "Session 2_GP-0103-HPRSC_0807"},
-    {id: 3, selected:false, name: "Session 3_GP-0103-HPRSC_0808"},
-    {id: 4, selected:false, name: "Session 4_GP-0103-HPRSC_0809"},
+  sessionList: any[] = [
+    { id: 1, selected: false, name: "Session 1_GP-0103-HPRSC_0806" },
+    { id: 2, selected: false, name: "Session 2_GP-0103-HPRSC_0807" },
+    { id: 3, selected: false, name: "Session 3_GP-0103-HPRSC_0808" },
+    { id: 4, selected: false, name: "Session 4_GP-0103-HPRSC_0809" },
   ];
 
   ngOnInit(): void {
 
   }
-  
 
-
-  getSummary(){
+  getSummary() {
     this.summary = true;
   }
 
-  cancelSummary(){
+  cancelSummary() {
     this.summary = false;
   }
 
-  getSelectedTemp(event:any){
-    console.log(event)
-
-    
-  }
-  
-  getSelectedSess(event:any){
-    console.log(event)
-  }
-
-  
   isIndeterminate(): boolean {
-    // return this.model.value && this.values.length && this.model.value.length
-    //   && this.model.value.length < this.values.length;
-    return false;
+    if (this.sessionList.every(session => session.selected)) {
+      return false;
+    } else {
+      return this.sessionList.some(session => session.selected);
+    }
   }
 
-  isChecked(): boolean {
-    // return this.model.value && this.values.length
-    //   && this.model.value.length === this.values.length;
-    return false;
+  isAllChecked(): boolean {
+    return this.sessionList.every(session => session.selected);
   }
 
-  toggleSelection(event: any): void {
-    // if (change.checked) {
-    //   this.model.update.emit(this.values);
-    // } else {
-    //   this.model.update.emit([]);
-    // }
+  toggleAll(event: MatCheckboxChange) {
+    this.sessionList.map((el: any) => { el.selected = event?.checked; });
+  }
+
+  getSelectedTemp(item: any) {
+    const index = this.templateList.indexOf(item);
+    this.templateList.forEach((el: any, i: number) => {
+      if (index === i) {
+        el.selected = true;
+      } else {
+        el.selected = false;
+      }
+    });
+  }
+
+  getSelectedSess(event: MatCheckboxChange, index: number) {
+    this.sessionList[index].selected = event?.checked;
+  }
+
+  remove(item: any, type: string) {
+    if (type === 'session') {
+      const index = this.sessionList.indexOf(item);
+      this.sessionList[index].selected = false;
+    }
+    if (type === 'templete') {
+      this.templateList.map((el: any) => { el.selected = false; });
+    }
+  }
+
+  closeMode() {
+    this.summary = false;
+  }
+
+  Create() {
+    this.summary = false;
+    this.showsummary.emit(true);
+    this.showtranscript.emit(false);
   }
 
 }
