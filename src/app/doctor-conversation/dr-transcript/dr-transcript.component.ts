@@ -40,7 +40,7 @@ export class DrTranscriptComponent implements OnInit{
   ]
   addNote:string='';
   selectedSession: any = this.sessionList[0];
-  transcript:string= 'optimised';
+  transcript:string= 'original';
 
   ngOnInit(): void {
       

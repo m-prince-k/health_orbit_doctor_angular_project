@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Fetch_Conversation_Response } from '../../shared/modal/newPayload.modal';
+import { EncryptionService } from '../../shared/services/encryption-service';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -109,7 +110,8 @@ export class DrPatientProfileComponent implements OnInit {
         price: "$10.4"
     };
 
-    conversationService = inject(ConversationService)
+    conversationService = inject(ConversationService);
+    encryptionService = inject(EncryptionService);
 
     ngOnInit(): void {
         this.fetchConversation();
@@ -127,9 +129,10 @@ export class DrPatientProfileComponent implements OnInit {
 
 
     fetchConversation(){
-        const patientId = this.conversationService.patientId$();
+        const patientId = this.encryptionService.getDecryptedData('patientId');
+        console.log(patientId,"jjjjj")
         if(patientId){
-            this.conversationService.fetchConversation({patient_id:this.conversationService.patientId$()}).subscribe({
+            this.conversationService.fetchConversation({patient_id:patientId}).subscribe({
                 next:(response:Fetch_Conversation_Response)=>{
                     if(response && response.status === 200){
                         this.pateintData.name = response?.data[0]?.name;
@@ -138,6 +141,14 @@ export class DrPatientProfileComponent implements OnInit {
                         this.pateintData.state = response?.data[0]?.location;
                         this.pateintData.patient_id = response?.data[0]?.patient_id
                         this.doctorData.name = response?.data[0]?.doctor_name;
+                        this.doctorData.patient_type[0].name = response?.data[0]?.patient_type;
+                        this.doctorData.spaciality = response?.data[0]?.specialization.map((data)=>{
+                            return {name :data}
+                        });
+                        this.doctorData.symptoms = response?.data[0]?.symptoms.split(',').map((data)=>{
+                            return {name : data}
+                        })
+
                     }
                 }
             })

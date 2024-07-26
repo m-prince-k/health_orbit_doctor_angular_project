@@ -9,7 +9,7 @@
                 </mat-select>
             </mat-form-field>
             <mat-hint>{{selectedSession?.time}}</mat-hint>
-            <span class="count">3</span>
+            <span class="count">{{sessionList.length}}</span>
         </div>
         <div class="transcriptTab">
             <button class="transcriptBtn" (click)="transcriptType('original')"
@@ -27,7 +27,7 @@
         <p class="subtitle-medium title">Optimised Transcript</p>
         <p class="body">{{selectedSession?.transcription?.optimised}}</p>
         }@else {
-        <p class="subtitle-medium title">Original Transcript</p>
+        <p class="subtitle-medium title">Transcript</p>
         <p class="body">{{selectedSession?.transcription?.original}}</p>
         }
         <div class="actions">

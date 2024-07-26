@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
@@ -18,6 +18,7 @@ export class DrPatientSessionComponent implements OnInit {
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
 
+    @Output() isTranscriptGenerated = new EventEmitter<boolean>(false)
     constructor(private modalService: MatDialog) { }
 
     ngOnInit(): void {
@@ -63,6 +64,13 @@ export class DrPatientSessionComponent implements OnInit {
     stopRec() {
         this.startRecord = true;
         this.recordingService.stopRecording();
+        console.log(this.recordingService.audioBlob$.subscribe({
+            next:(recordedAudio:any)=>{
+                if(recordedAudio){
+                    this.isTranscriptGenerated.emit(recordedAudio);
+                }
+            }
+        }))
     }
 
 }

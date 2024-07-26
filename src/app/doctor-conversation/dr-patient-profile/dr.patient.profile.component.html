@@ -50,7 +50,7 @@
                 <p class="dr-name">{{doctorData?.name}}</p>
                 <p class="dr-spaciality">
                     @for (spaciality of doctorData?.spaciality; track $index;let last = $last) {
-                    <span>{{spaciality?.name}}{{last?'':', and'}} </span>
+                    <span>{{spaciality?.name}}{{last?'':','}} </span>
                     }
                 </p>
             </div>

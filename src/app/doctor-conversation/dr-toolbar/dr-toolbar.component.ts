@@ -1,6 +1,9 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { Subject, takeUntil } from 'rxjs';
+import { HistoryPayload } from '../../shared/modal/payload.modal';
+import { PatientService } from '../../shared/services/patient.service';
 
 @Component({
   selector: 'app-dr-toolbar',
@@ -14,6 +17,8 @@ export class DrToolbarComponent implements OnInit {
   @Output() showtranscript: EventEmitter<boolean> = new EventEmitter(false);
   @Output() showsummary: EventEmitter<boolean> = new EventEmitter(false);
 
+  patientService = inject(PatientService)
+
   summary: boolean = false;
   templateList: any[] = [
     { id: 1, selected: false, name: "CHAP" },
@@ -26,8 +31,21 @@ export class DrToolbarComponent implements OnInit {
     { id: 4, selected: false, name: "Session 4_GP-0103-HPRSC_0809" },
   ];
 
-  ngOnInit(): void {
 
+  pagination: HistoryPayload = {
+    search_key: '',
+    search_column: '',
+    // order:'',
+    // order_by:'',
+    page: 1,
+    per_page: 10,
+  }
+
+  private $destroy = new Subject<void>();
+
+
+  ngOnInit(): void {
+this.fetchTemplate();
   }
 
   getSummary() {
@@ -87,6 +105,24 @@ export class DrToolbarComponent implements OnInit {
     this.summary = false;
     this.showsummary.emit(true);
     this.showtranscript.emit(false);
+  }
+
+  fetchTemplate(){
+    const payload = { ...this.pagination, type: 1 }
+    this.patientService.getPromptData(payload).pipe(takeUntil(this.$destroy)).subscribe({
+      next: (response: any) => {
+        if (response.data.length) {
+          console.log(response?.data)
+          this.templateList  = response?.data?.map((data:any)=>{
+            return {
+              id:data?.id,
+              name:data?.key,
+              selected:false
+            }
+          })
+        }
+      }
+    })
   }
 
 }

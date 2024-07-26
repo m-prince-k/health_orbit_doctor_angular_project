@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from '../shared/guards/role.guard';
 
 export const DoctorRoutes: Routes = [
     {

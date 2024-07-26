@@ -69,8 +69,9 @@ export class CreateConversationComponent implements OnInit {
       } else if (userSelectedOption === userOptions.Set_Appointment) {
         this.delayBotResponse().then(() => {
           console.log(this.patientDetails, "Final Patient Log");
+          const patientId   = this.conversationService.patientId$();
           this.submitPatient = {
-            patient_id: this.conversationService.patientId$(),
+            patient_id: patientId,
             name: this.patientDetails.patientName,
             gender: this.patientDetails.gender,
             age: this.patientDetails.age,
@@ -89,7 +90,11 @@ export class CreateConversationComponent implements OnInit {
             session_type : this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
           }
           console.log(this.submitPatient, "final payload");
-          this.submitPatientWithDetails(this.submitPatient);
+          if(patientId){
+            const encryptedPatientId =   this.encryptionService.encrypt(patientId);
+            localStorage.setItem('patientId',encryptedPatientId)
+            this.submitPatientWithDetails(this.submitPatient);
+          }
         });
 
       }
@@ -290,7 +295,8 @@ export class CreateConversationComponent implements OnInit {
 
   ngOnInit(): void {
     this.doctorName = this.encryptionService.getDecryptedData('userData')?.full_name;
-    console.log(this.doctorName)
+    console.log(this.doctorName);
+    this.conversationService.startstep.set(1);
   }
   startSession() {
     this.isSessionStart = true;
@@ -307,7 +313,7 @@ export class CreateConversationComponent implements OnInit {
       this.isSessionStart = false;
       this.isThreadStart = true;
       this.delayUserResponse().then(() => {
-        this.dummyMessages.push({ sender: 'user', message: 'Schedule an Appointment', type: '' });
+        this.dummyMessages.push({ sender: 'user', message: 'Start New Consultation', type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
     }else if(option === conversationOptions.Follow_Up_Conversation){
@@ -315,7 +321,7 @@ export class CreateConversationComponent implements OnInit {
       this.isSessionStart = false;
       this.isThreadStart = true;
       this.delayUserResponse().then(() => {
-        this.dummyMessages.push({ sender: 'user', message: 'Start New Consultation', type: '' });
+        this.dummyMessages.push({ sender: 'user', message: 'Follow Up Consultation', type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
     }

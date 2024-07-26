@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
@@ -21,9 +21,11 @@ import { DrSummaryComponent } from '../dr-summary/dr-summary.component';
     styleUrl: './dr.home.component.scss',
 })
 export class DrHomeComponent implements OnInit {
-    isTranscriptGenerated: boolean = false;
+    isTranscriptGenerated: boolean = true;
     transcriptView: boolean = true;
     summaryView: boolean = false;
+
+    changeDetection = inject(ChangeDetectorRef)
 
     ngOnInit(): void {
 
@@ -35,6 +37,15 @@ export class DrHomeComponent implements OnInit {
 
     showSummary(event: boolean) {
         this.summaryView = event;
+    }
+
+
+    checkAudioRecorded(isAudioRecorded:any){
+        console.log(isAudioRecorded,"lllllll")
+        if(isAudioRecorded){
+            this.isTranscriptGenerated = true;
+        }
+        console.log(this.isTranscriptGenerated, this.transcriptView)
     }
 
 

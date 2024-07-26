@@ -127,7 +127,7 @@ export class LoginComponent implements AfterViewChecked {
               this.routerService.navigateByUrl('/home/doctor/dashboard');
             } else {
               localStorage.setItem('doctorId',res.data.id);
-              this.routerService.navigateByUrl('/home/patient/dashboard');
+              this.routerService.navigateByUrl('/doctor/new-conversation');
             }
             this.toasterService.success("Logged in successfully");
           }else{

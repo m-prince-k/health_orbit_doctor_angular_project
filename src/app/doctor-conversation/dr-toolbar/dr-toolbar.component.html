@@ -24,7 +24,7 @@
                 }
                 }
             </div>
-            <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above">
+            <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
                 @for (template of templateList; track template) {
                 <button mat-menu-item (click)="getSelectedTemp(template)">
                     <span>{{ template.name }}</span>

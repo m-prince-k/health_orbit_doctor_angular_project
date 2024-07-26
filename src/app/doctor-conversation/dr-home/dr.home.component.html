@@ -4,15 +4,15 @@
     </div>
     <div class="dr-patient-session">
         @if(!isTranscriptGenerated){
-        <dr-patient-session></dr-patient-session>
+        <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event)"></dr-patient-session>
         }@else {
         @if(transcriptView){
         <app-dr-transcript></app-dr-transcript>
-        }
-        @if(summaryView){
+        }@else if(summaryView) {
         <app-dr-summary></app-dr-summary>
         }
         <app-dr-toolbar (showtranscript)="showTranscript($event)" (showsummary)="showSummary($event)"></app-dr-toolbar>
         }
+
     </div>
 </div>
