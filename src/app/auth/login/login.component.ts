@@ -119,6 +119,7 @@ export class LoginComponent implements AfterViewChecked {
           if (res?.status === 200) {
             const encryptedToken = this.encryptionService.encrypt(res.data.token);
             localStorage.setItem('token', encryptedToken);
+            localStorage.setItem('token1', res.data.token);
             localStorage.setItem('role', res.data.role);
             localStorage.setItem('roleId', res.data.role_id.toString());
             const encryptedData = this.encryptionService.encrypt(res.data);

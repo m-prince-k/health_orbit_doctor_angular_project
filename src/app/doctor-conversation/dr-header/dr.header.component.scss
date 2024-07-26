@@ -20,6 +20,12 @@
         align-items: center;
         gap: 12px;
 
+        .translate {
+            img {
+                cursor: pointer;
+            }
+        }
+
         .note {
             position: relative;
 
@@ -79,4 +85,107 @@
         }
 
     }
+}
+
+.language-model {
+    position: fixed;
+    right: -400px;
+    top: 80px;
+    width: 400px;
+    height: 100%;
+    background-color: #fff;
+    transition: all 0.3s ease-in-out;
+    padding: 20px;
+    box-shadow: 0px 25px 40px -10px #00000029;
+    z-index: 100;
+
+    .choose-language {
+        display: flex;
+        align-items: center;
+        gap: 6%;
+
+        .title {
+            span {
+                white-space: nowrap;
+            }
+        }
+
+        .select-language {
+            width: 100%;
+
+            mat-select {
+                color: #2B2532;
+                font-family: Poppins;
+                font-size: 14px;
+                font-weight: 700;
+                line-height: 23.8px;
+                text-align: left;
+            }
+        }
+
+    }
+
+    .language-for {
+        border-top: 1px solid #E3DFE7;
+        padding: 12px 0px;
+        border-bottom: 1px solid #E3DFE7;
+
+        .items {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .name {
+                font-family: Poppins;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 23.8px;
+                text-align: left;
+                color: #554864;
+            }
+
+        }
+    }
+
+    .smart-transcript {
+        .items {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .name {
+                font-family: Poppins;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 23.8px;
+                text-align: left;
+                color: #554864;
+            }
+
+        }
+    }
+
+    .description {
+        font-family: Poppins;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 18px;
+        letter-spacing: 0.5px;
+        text-align: left;
+        color: #827198;
+    }
+}
+
+.language-model.active {
+    right: 0;
+}
+
+.title-1 {
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.5px;
+    text-align: left;
+    color: #A5666C;
 }

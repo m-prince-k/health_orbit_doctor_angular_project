@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { EncryptionService } from '../../shared/services/encryption-service';
+import { MatSelectChange } from '@angular/material/select';
+import { TranslationService } from '../../shared/services/translation.service';
 
 @Component({
     selector: 'app-dr-header',
@@ -9,16 +11,39 @@ import { EncryptionService } from '../../shared/services/encryption-service';
     templateUrl: './dr.header.component.html',
     styleUrl: './dr.header.component.scss',
 })
-export class DrHeaderComponent implements OnInit{
-
-    constructor(private encryptionService:EncryptionService){}
-    userData:any = '';
+export class DrHeaderComponent implements OnInit {
+    constructor(
+        private encryptionService: EncryptionService,
+        private translationService: TranslationService
+    ) { }
+    userData: any = '';
+    languageModel: boolean = false;
+    languageLiast: any[] = [];
+    selectedLanguage: string = 'en';
+    languageFor: any[] = [
+        { checked: false, name: "Original transcript" },
+        { checked: false, name: "Optimised transcript" },
+        { checked: false, name: "Summary" },
+    ];
 
     ngOnInit(): void {
         this.userData = this.encryptionService.getDecryptedData('userData');
+        this.translationService.getSupportedLangugae().subscribe({
+            next: (response: any) => {
+                if (response) {
+                    this.languageLiast = response?.data;
+                }
+            }
+        });
     }
 
+    getSelectedLang(event: MatSelectChange) {
 
+    }
+
+    updateData(completed: boolean, index?: number) {
+
+    }
 
 
 }

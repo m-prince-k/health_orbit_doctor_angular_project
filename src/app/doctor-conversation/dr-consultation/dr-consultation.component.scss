@@ -1,0 +1,68 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+.dr-consultation {
+    border-radius: 8px;
+
+    .close {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px;
+        border-bottom: 1px solid #E3DFE7;
+        margin-bottom: 16px;
+
+        span {
+            font-family: Poppins;
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 27px;
+            text-align: left;
+            color: #000000;
+        }
+
+        button {
+            background-color: transparent;
+            border-radius: 4px;
+            padding: 0px;
+            transition: all ease 0.5s;
+            border: none;
+            outline: none;
+
+            &:hover {
+                background-color: #80808024;
+            }
+        }
+    }
+
+    .consultation-data{
+        
+    }
+
+    .footer {
+        display: flex;
+        justify-content: end;
+        padding: 12px;
+        border-top: 1px solid #E3DFE7;
+
+        .cancel {
+            background: transparent;
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 23.8px;
+            color: #4121B3;
+
+        }
+
+        .start {
+            background: #4121B3;
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            color: #fff;
+        }
+    }
+}

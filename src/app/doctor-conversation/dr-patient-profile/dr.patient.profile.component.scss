@@ -91,6 +91,18 @@
                 letter-spacing: 0.5px;
             }
 
+            .co-title1 {
+                font-family: Poppins;
+                font-size: 12px;
+                font-weight: 500;
+                line-height: 18px;
+                letter-spacing: 0.5px;
+                text-align: left;
+                color: #592DE8;
+                cursor: pointer;
+
+            }
+
             .co-info {
                 cursor: pointer;
             }
@@ -245,7 +257,7 @@
         }
 
         .medication-type {
-            @extend .patient-type; 
+            @extend .patient-type;
         }
 
         .medication-type-list {

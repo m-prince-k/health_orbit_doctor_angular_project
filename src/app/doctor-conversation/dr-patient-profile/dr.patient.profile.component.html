@@ -23,7 +23,8 @@
     <div class="consultation">
         <div class="heading">
             <div class="co-title">Consultation(s)</div>
-            <div class="co-info"><img src="assets/icons/dr-home/info-circle.svg" alt="info"></div>
+            <div class="co-title1" (click)="showConsultationModel()">Show all</div>
+            <!-- <div class="co-info"><img src="assets/icons/dr-home/info-circle.svg" alt="info"></div> -->
         </div>
         <div class="consultation-list">
             @for (consultation of consultationData; track $index) {

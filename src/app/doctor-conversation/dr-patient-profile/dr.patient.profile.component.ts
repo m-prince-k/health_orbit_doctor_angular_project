@@ -3,6 +3,8 @@ import { SharedModule } from '../../shared/shared.module';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Fetch_Conversation_Response } from '../../shared/modal/newPayload.modal';
 import { EncryptionService } from '../../shared/services/encryption-service';
+import { MatDialog } from '@angular/material/dialog';
+import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -112,6 +114,7 @@ export class DrPatientProfileComponent implements OnInit {
 
     conversationService = inject(ConversationService);
     encryptionService = inject(EncryptionService);
+    modalService = inject(MatDialog);
 
     ngOnInit(): void {
         this.fetchConversation();
@@ -155,6 +158,18 @@ export class DrPatientProfileComponent implements OnInit {
                 }
             })
         }
+    }
+
+    showConsultationModel(){
+        const dialogRef = this.modalService.open(DrConsultationComponent, {
+            width: '80vw',
+            height: '80vh',
+            disableClose: true
+        });
+        dialogRef.afterClosed().subscribe((res: boolean) => {
+            if (res) {
+            }
+        });
     }
 
 }
