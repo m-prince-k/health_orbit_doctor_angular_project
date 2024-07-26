@@ -32,6 +32,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import { SuggestionBoxComponent } from './components/suggestion-box/suggestion-box.component';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
 @NgModule({
   declarations: [
 
@@ -78,7 +79,8 @@ import { SuggestionBoxComponent } from './components/suggestion-box/suggestion-b
     MatAutocompleteModule,
     MatCheckboxModule,
     MatDatepickerModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatProgressBarModule
   ],
   exports: [
     CommonModule,
@@ -122,8 +124,8 @@ import { SuggestionBoxComponent } from './components/suggestion-box/suggestion-b
     MatAutocompleteModule,
     MatCheckboxModule,
     MatDatepickerModule,
-    MatProgressSpinnerModule
-
+    MatProgressSpinnerModule,
+    MatProgressBarModule
   ]
 })
 export class SharedModule { }

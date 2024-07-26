@@ -2,16 +2,47 @@
 <div class="record-page">
     <div class="frame"><img src="assets/icons/dr-home/patient-session/frame-view.png" alt="frame"></div>
     <div class="dr-tile">Hello Doctor, you’re all set to start a new session</div>
-    <div class="dr-description">You can record the conversation or upload a pre-recorded session.</div>
+    <div class="dr-description mb-3">You can record the conversation or upload a pre-recorded session.</div>
+    @if (uploadedFile) {
+    <div class="dr-file-uploaded">
+        <div class="file-data">
+            <div class="file">
+                <div class="name-size">
+                    <span class="name">{{uploadedFile?.name}}</span>
+                    @if (uploadProgress==100) {
+                    <span class="size">{{(uploadedFile?.size / (1024 * 1024)).toFixed(2)}}mb</span>
+                    }@else {
+                    <span class="size">{{(uploadedSize / (1024 * 1024)).toFixed(2)}} of {{(uploadedFile?.size / (1024 *
+                        1024)).toFixed(2)}}mb</span>
+                    }
+                </div>
+                <div class="progress">
+                    <mat-progress-bar mode="determinate" [value]="uploadProgress"></mat-progress-bar>
+                </div>
+            </div>
+            <div class="delete">
+                <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash" (click)="deleteFile()">
+            </div>
+        </div>
+        <div class="upload">
+            @if (uploadProgress==100) {
+            <img src="assets/icons/dr-home/patient-session/Vector.svg" alt="Vector" (click)="goTonext()">
+            }@else {
+            <img src="assets/icons/dr-home/patient-session/Vector1.svg" alt="Vector1" (click)="goTonext()">
+            }
+        </div>
+    </div>
+    }@else {
     <div class="dr-record-btn"><img src="assets/icons/dr-home/patient-session/Frame.svg" alt="Frame"
             (click)="startRecording()"></div>
     <div class="dr-file">
-        <input type="file" id="recorded_file" accept="audio/*">
+        <input type="file" id="recorded_file" accept="audio/*" (change)="onFileSelected($event)">
         <label for="recorded_file">
             <img src="assets/icons/dr-home/patient-session/paperclip.svg" alt="paperclip">
             <span>Upload File</span>
         </label>
     </div>
+    }
 </div>
 }
 
@@ -26,7 +57,9 @@
         <div class="status">Recording session</div>
     </div>
     <div class="action-btn">
-        <div class="pause"><img (click)="recordingService.isPaused ? resumeRec(): pauseRec()" [src]=" recordingService.isPaused ? 'assets/icons/dr-home/patient-session/play.svg':'assets/icons/dr-home/patient-session/pause.svg'" alt="pause">
+        <div class="pause"><img (click)="recordingService.isPaused ? resumeRec(): pauseRec()"
+                [src]=" recordingService.isPaused ? 'assets/icons/dr-home/patient-session/play.svg':'assets/icons/dr-home/patient-session/pause.svg'"
+                alt="pause">
         </div>
         <div class="stop"><img (click)="stopRec()" src="assets/icons/dr-home/patient-session/stop.svg" alt="stop"></div>
     </div>

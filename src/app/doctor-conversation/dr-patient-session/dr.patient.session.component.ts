@@ -3,6 +3,7 @@ import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { RecodingService } from '../../shared/services/recoding.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
     selector: 'dr-patient-session',
@@ -17,9 +18,15 @@ export class DrPatientSessionComponent implements OnInit {
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
+    uploadedFile: File | any;
+    uploadProgress: number = 0;
+    uploadedSize: number = 0;
 
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false)
-    constructor(private modalService: MatDialog) { }
+    constructor(
+        private modalService: MatDialog,
+        private toasterService: ToastrService
+    ) { }
 
     ngOnInit(): void {
 
@@ -56,7 +63,7 @@ export class DrPatientSessionComponent implements OnInit {
         this.recordingService.pauseRecording();
     }
 
-    resumeRec(){
+    resumeRec() {
         this.recordingService.isPaused = false;
         this.recordingService.resumeRecording();
     }
@@ -71,6 +78,34 @@ export class DrPatientSessionComponent implements OnInit {
                 }
             }
         }))
+    }
+
+    onFileSelected(event: any) {
+        this.uploadedFile = null;
+        this.uploadProgress = 0;
+        this.uploadedSize = 0;
+        const file = event.target.files[0];
+        const maxSizeInBytes = 25 * 1024 * 1024;
+        const fileReader = new FileReader();
+        if (file.size > maxSizeInBytes) {
+            this.toasterService.error("File size exceeds 25 MB");
+        } else {
+            this.uploadedFile = file;
+            fileReader.readAsDataURL(file);
+            fileReader.onload = (event) => {
+                this.uploadProgress = Math.round((100 * event.loaded) / event.total);
+                this.uploadedSize = event.loaded;
+            }
+        }
+    }
+
+    deleteFile() {
+        this.uploadedFile = null;
+        this.uploadProgress = 0;
+    }
+
+    goTonext() {
+        this.isTranscriptGenerated.emit(this.uploadedFile);
     }
 
 }

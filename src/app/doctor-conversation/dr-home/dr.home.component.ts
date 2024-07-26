@@ -21,7 +21,7 @@ import { DrSummaryComponent } from '../dr-summary/dr-summary.component';
     styleUrl: './dr.home.component.scss',
 })
 export class DrHomeComponent implements OnInit {
-    isTranscriptGenerated: boolean = true;
+    isTranscriptGenerated: boolean = false;
     transcriptView: boolean = true;
     summaryView: boolean = false;
 
