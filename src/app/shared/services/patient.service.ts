@@ -11,21 +11,21 @@ import { Observable } from 'rxjs';
 export class PatientService {
 
 
-  private CREATE_PATIENT_URL = '/api/patient/add';
-  private GENERATE_TRANSCRIPT_URL = '/api/patient/generate-transcript';
-  private PATIENT_LIST = '/api/patients';
-  private PROMPTS_LIST = '/api/prompts';
-  private PROMPTS_DATA = '/api/get-prompt-data';
-  private GENERATE_SUMMARY_URL = '/api/user/generateSummary';
-  private GET_TOTAL = '/api/get-total';
-  private OPTIMISE_TRANSCRIPT = '/api/optimize-transcript';
-  private GENERATE_CODES  = '/api/generate-codes';
-  private REVIEW_CODE = '/api/review-save';
-  private DOWNLOAD_REPORT = '/api/get-report';
-  private ADD_CODES = '/api/save-new-codes';
-  private GET_FEATURES_LIST = '/api/user-feature';
-  private PATIENT_ADD_NOTES = '/api/patient/add-notes';
-  private PATIENT_FETCH = '/api/patient/fetch';
+  private CREATE_PATIENT_URL = 'patient/add';
+  private GENERATE_TRANSCRIPT_URL = 'patient/generate-transcript';
+  private PATIENT_LIST = 'patients';
+  private PROMPTS_LIST = 'prompts';
+  private PROMPTS_DATA = 'get-prompt-data';
+  private GENERATE_SUMMARY_URL = 'user/generateSummary';
+  private GET_TOTAL = 'get-total';
+  private OPTIMISE_TRANSCRIPT = 'optimize-transcript';
+  private GENERATE_CODES  = 'generate-codes';
+  private REVIEW_CODE = 'review-save';
+  private DOWNLOAD_REPORT = 'get-report';
+  private ADD_CODES = 'save-new-codes';
+  private GET_FEATURES_LIST = 'user-feature';
+  private PATIENT_ADD_NOTES = 'patient/add-notes';
+  private PATIENT_FETCH = 'patient/fetch';
 
 
   http = inject(HttpClient);

@@ -1,6 +1,5 @@
 <div class="loginFormWrapper">
     <div class="loginForm">
-
         <div>
             @if(loginOTP){
             <mat-icon class="goBack" matTooltip="Back to login" matTooltipPosition="above" (click)="loginOTP = !loginOTP; loginForm.get('otp')?.reset()">arrow_back</mat-icon>
@@ -196,4 +195,7 @@
             <p class="mb-0">Don't have an account? <a routerLink="/register">Sign up</a></p>
         </div>
     </div>
+    <!-- <video autoplay muted loop class="background">
+        <source src="../../../assets/video/loginFormBackground.mp4">
+    </video> -->
 </div>

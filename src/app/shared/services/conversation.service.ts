@@ -23,9 +23,9 @@ export class ConversationService {
 
 
   // API EndPoints
-  private ADD_Patient_URL ='/api/v1/add-patient-detail';
-  private Fetch_Patient = '/api/v1/fetch-patient';
-  private Fetch_Conversation = '/api/v1/fetch-conversation';
+  private ADD_Patient_URL ='add-patient-detail';
+  private Fetch_Patient = 'fetch-patient';
+  private Fetch_Conversation = 'fetch-conversation';
   constructor() { }
 
 

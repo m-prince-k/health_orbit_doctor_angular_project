@@ -9,6 +9,13 @@
         padding: 20px;
     }
 
+    // .background{
+    //     position: fixed;
+    //     left: 0;
+    //     right: 0;
+    //     height: 100%;
+    //     width: 100%;
+    // }
     .loginForm {
         background: rgba(255, 255, 255, 0.9);
         width: 100%;
@@ -16,6 +23,8 @@
         border-radius: 50px;
         padding: 50px;
         margin-left: 100px;
+        // position: fixed;
+        // z-index: 999;
 
         @media screen and (max-width:768px) {
             margin-left: 0;
