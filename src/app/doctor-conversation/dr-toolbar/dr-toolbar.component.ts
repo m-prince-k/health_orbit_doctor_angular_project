@@ -19,6 +19,7 @@ export class DrToolbarComponent implements OnInit {
 
   @Output() showtranscript: EventEmitter<boolean> = new EventEmitter(false);
   @Output() showsummary: EventEmitter<string> = new EventEmitter<string>();
+  @Output() showCitaiton :EventEmitter<any> = new EventEmitter<any>();
 
   patientService = inject(PatientService);
   conversationService = inject(ConversationService);
@@ -121,6 +122,7 @@ this.fetchTemplate();
         if(response){
           if(response && response?.status === 200){
             this.showsummary.emit(response?.data?.summary);
+            this.showCitaiton.emit(JSON.parse(response?.data?.citation));
 
           }
           console.log(response);

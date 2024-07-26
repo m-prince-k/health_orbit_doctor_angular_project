@@ -1,1 +1,0 @@
-import{a}from"./chunk-4NHV4M4M.js";import"./chunk-CMWEIYIO.js";import"./chunk-NDCC5T5M.js";import"./chunk-FUSMED4H.js";import"./chunk-M2FZXTID.js";import"./chunk-2ELMFHVI.js";import"./chunk-ASLNHK5T.js";import"./chunk-RGNDWIHZ.js";import"./chunk-5I5P5ZKQ.js";import"./chunk-ZGEVOCYS.js";import"./chunk-NJYXKPL5.js";import"./chunk-DM275RSA.js";export{a as CreateDoctorComponent};

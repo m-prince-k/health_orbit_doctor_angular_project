@@ -111,4 +111,9 @@ export class DrHomeComponent implements OnInit {
     }
 
 
+    showCitaiton(event:any){
+        console.log(event);
+    }
+
+
 }
