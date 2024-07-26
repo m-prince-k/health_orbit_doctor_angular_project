@@ -1,0 +1,59 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, WritableSignal, inject, signal } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { ADD_PATIENT, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ConversationService {
+
+  patientRegTotalSteps: WritableSignal<number> = signal(10);
+  startstep: WritableSignal<number> = signal(1);
+  userResponse$: WritableSignal<any> = signal('');
+  botResponse$: WritableSignal<any> = signal('');
+  userChoice$: WritableSignal<string> = signal('');
+  conversationMessage$: WritableSignal<any[]> = signal([]);
+  patientId$: WritableSignal<string> = signal('');
+  conversationType : WritableSignal<string>  = signal('');
+  existingPatientDetails$:WritableSignal<any> = signal({});
+
+  httpClient = inject(HttpClient);
+
+
+  // API EndPoints
+  private ADD_Patient_URL ='add-patient-detail';
+  private Fetch_Patient = 'fetch-patient';
+  private Fetch_Conversation = 'fetch-conversation';
+  private Generate_Transcript = 'generate-transcript';
+  private OPTIMISE_TRANSCRIPT = 'optimize-transcript';
+  private Generate_Summary = 'generate-summary'
+  constructor() { }
+
+
+  addPatient(payload:ADD_PATIENT){
+    return this.httpClient.post(`${environment.url}${this.ADD_Patient_URL}`,payload)
+  }
+
+  searchPatient(payload:Fetch_Patient_Payload){
+    return this.httpClient.post(`${environment.url}${this.Fetch_Patient}`,payload);
+  }
+
+  fetchConversation(payload:Fetch_Conversation):Observable<Fetch_Conversation_Response>{
+    return this.httpClient.post<Fetch_Conversation_Response>(`${environment.url}${this.Fetch_Conversation}`,payload);
+  }
+   
+  generateTranscript(payload:any):Observable<Generate_transcript_Response>{
+    return this.httpClient.post<Generate_transcript_Response>(`${environment.url}${this.Generate_Transcript}`,payload);
+  }
+
+  optimiseTranscript(payload:Optimize_Transcript ):Observable<Optimize_Transcript_Response> {
+    return this.httpClient.post<Optimize_Transcript_Response>(`${environment.url}${this.OPTIMISE_TRANSCRIPT}`, payload)
+  }
+
+  createSummary(payload:Create_summary):Observable<Generate_Summary_Response>{
+    return this.httpClient.post<Generate_Summary_Response>(`${environment.url}${this.Generate_Summary}`,payload);
+  }
+}
+

@@ -1,0 +1,112 @@
+import { ChangeDetectorRef, Component, EventEmitter, inject, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { SharedModule } from '../../shared/shared.module';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatCheckboxChange } from '@angular/material/checkbox';
+import { RecodingService } from '../../shared/services/recoding.service';
+import { ToastrService } from 'ngx-toastr';
+
+@Component({
+    selector: 'dr-patient-session',
+    standalone: true,
+    imports: [SharedModule],
+    templateUrl: './dr.patient.session.component.html',
+    styleUrl: './dr.patient.session.component.scss',
+})
+export class DrPatientSessionComponent implements OnInit {
+
+    startRecord: boolean = true;
+    @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>
+    dialogRef!: MatDialogRef<TemplateRef<any>>;
+    recordingService = inject(RecodingService);
+    uploadedFile: File | any;
+    uploadProgress: number = 0;
+    uploadedSize: number = 0;
+
+    @Output() isTranscriptGenerated = new EventEmitter<boolean>(false)
+    constructor(
+        private modalService: MatDialog,
+        private toasterService: ToastrService
+    ) { }
+
+    ngOnInit(): void {
+
+    }
+
+    startRecording() {
+        this.dialogRef = this.modalService.open(this.PatientConsentModel, {
+            width: '500px',
+            disableClose: true
+        });
+        this.dialogRef.afterClosed().subscribe((res: boolean) => {
+            if (res) {
+                this.startRecord = false;
+                this.recordingService.startRecording();
+            }
+        });
+    }
+
+    closeMode(value: boolean) {
+        this.dialogRef.close(value);
+    }
+
+    consentChecked(event: MatCheckboxChange) {
+        const checked = event.checked;
+    }
+
+    Start() {
+        this.closeMode(true);
+    }
+
+    pauseRec() {
+        // this.startRecord = true;
+        this.recordingService.isPaused = true;
+        this.recordingService.pauseRecording();
+    }
+
+    resumeRec() {
+        this.recordingService.isPaused = false;
+        this.recordingService.resumeRecording();
+    }
+
+    stopRec() {
+        this.startRecord = true;
+        this.recordingService.stopRecording();
+        this.recordingService.audioBlob$.subscribe({
+            next:(recordedAudio:any)=>{
+                if(recordedAudio){
+                    this.isTranscriptGenerated.emit(recordedAudio);
+                    this.recordingService.audioBlob$.next(null);
+                }
+            }
+        })
+    }
+
+    onFileSelected(event: any) {
+        this.uploadedFile = null;
+        this.uploadProgress = 0;
+        this.uploadedSize = 0;
+        const file = event.target.files[0];
+        const maxSizeInBytes = 25 * 1024 * 1024;
+        const fileReader = new FileReader();
+        if (file.size > maxSizeInBytes) {
+            this.toasterService.error("File size exceeds 25 MB");
+        } else {
+            this.uploadedFile = file;
+            fileReader.readAsDataURL(file);
+            fileReader.onload = (event) => {
+                this.uploadProgress = Math.round((100 * event.loaded) / event.total);
+                this.uploadedSize = event.loaded;
+            }
+        }
+    }
+
+    deleteFile() {
+        this.uploadedFile = null;
+        this.uploadProgress = 0;
+    }
+
+    goTonext() {
+        this.isTranscriptGenerated.emit(this.uploadedFile);
+    }
+
+}

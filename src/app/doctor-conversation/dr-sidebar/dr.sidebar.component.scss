@@ -1,0 +1,65 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+.dr-sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+
+    .linkes {
+        ul {
+            margin: 0px;
+            padding: 0px;
+            list-style: none;
+
+            li {
+                padding: 12px 0px;
+                text-align: center;
+                cursor: pointer;
+
+                img {
+                    padding: 12px;
+                    border-radius: 4px;
+                }
+
+                p {
+                    margin: 0px;
+                    font-size: 10px;
+                    font-weight: 500;
+                    line-height: 15px;
+                    letter-spacing: 0.5px;
+                    color: #2B2532;
+                }
+            }
+        }
+    }
+
+    .actions {
+        img {
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        p {
+            margin: 0px;
+            font-size: 10px;
+            font-weight: 500;
+            line-height: 15px;
+            letter-spacing: 0.5px;
+            color: #2B2532;
+            cursor: pointer;
+        }}
+}
+
+.active-route {
+    img {
+        background-color: #ECE4FC;
+    }
+
+    p {
+        color: #4121B3 !important;
+    }
+}

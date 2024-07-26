@@ -1,0 +1,40 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+.dr-history {
+    .header {
+        .name {
+            font-size: 18px;
+            font-weight: 500;
+            color: #17121B;
+            margin-top: 12px;
+        }
+    }
+
+    .content {
+        margin-top: 12px;
+
+        .info-text {
+            display: flex;
+            width: 216px;
+            border: 1px solid #EAE7EE;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+
+            .text {
+                flex: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                margin-right: 8px;
+                white-space: nowrap;
+                font-size: 14px;
+                font-weight: 400;
+            }
+
+            .info {
+                cursor: pointer;
+            }
+        }
+    }
+}

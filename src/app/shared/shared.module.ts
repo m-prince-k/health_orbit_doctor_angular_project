@@ -31,6 +31,8 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { SuggestionBoxComponent } from './components/suggestion-box/suggestion-box.component';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
 @NgModule({
   declarations: [
 
@@ -56,6 +58,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
     MatDrawerContainer,
     MatDialogModule,
     TranscriptDialogeComponent,
+    SuggestionBoxComponent,
     MatSnackBarModule,
     MatSlideToggleModule,
     MatRadioModule,
@@ -76,7 +79,8 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
     MatAutocompleteModule,
     MatCheckboxModule,
     MatDatepickerModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatProgressBarModule
   ],
   exports: [
     CommonModule,
@@ -99,6 +103,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
     MatDrawerContainer,
     MatDialogModule,
     TranscriptDialogeComponent,
+    SuggestionBoxComponent,
     MatSnackBarModule,
     MatRadioModule,
     MatRadioGroup,
@@ -119,8 +124,8 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
     MatAutocompleteModule,
     MatCheckboxModule,
     MatDatepickerModule,
-    MatProgressSpinnerModule
-
+    MatProgressSpinnerModule,
+    MatProgressBarModule
   ]
 })
 export class SharedModule { }

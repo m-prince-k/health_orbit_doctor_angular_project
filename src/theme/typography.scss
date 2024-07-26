@@ -1,0 +1,115 @@
+.font72-700{
+    font-size: 72px;
+    font-weight: 700;
+}
+
+.font42-400{
+    font-size: 42px;
+    font-weight: 400;
+}
+.font42-700{
+    @extend .font42-400;
+    font-weight: 700;
+    
+}
+
+.font42-500{
+    @extend .font42-400;
+    font-weight: 500;
+}
+
+
+
+.font35-400{
+    font-size: 35px;
+    font-weight: 400;
+}
+
+.font35-700{
+    @extend .font35-400;
+    font-weight: 700;
+}
+
+.font35-500{
+    @extend .font35-400;
+    font-weight: 500;
+}
+
+
+.font29-400{
+    font-size: 29px;
+    font-weight: 400;
+}
+
+.font29-700{
+    @extend .font29-400;
+    font-weight: 700;
+}
+
+
+.font29-500{
+    @extend .font29-400;
+    font-weight: 500;
+}
+
+
+.font24-400{
+    font-size: 24px;
+    font-weight: 400;
+}
+
+.font24-700{
+    @extend .font24-400;
+    font-weight: 700;
+}
+
+
+.font24-500{
+    @extend .font24-400;
+    font-weight: 500;
+}
+
+.headline{
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.headline-bold{
+    @extend .headline;
+    font-weight: 700;
+}
+
+.headline-medium{
+    @extend .headline;
+    font-weight: 500;
+}
+
+
+.body{
+    font-size: 14px;
+    font-weight: 400;
+}
+.body-bold{
+    @extend .body;
+    font-weight: 700;
+}
+.body-medium{
+    @extend .body;
+    font-weight: 500;
+}
+
+.subtitle{
+    font-size: 12px;
+    font-weight: 400;
+}
+
+
+.subtitle-bold{
+    @extend .subtitle-bold;
+    font-weight: 700;
+}
+
+.subtitle-medium{
+    @extend .subtitle;
+    font-weight: 500;
+}

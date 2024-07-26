@@ -1,0 +1,112 @@
+<ng-container>
+    <div class="suggestionBoxBorderWrapper">
+        <div class="suggestionBoxWrapper">
+
+            @if(!isUserFound){
+            <form [formGroup]="searchForm">
+                <div class="searchWrapper">
+                    <img src="../../../../assets/icons/search.svg" alt="search">
+                    <input type="text" name="search" id="search" class="search"
+                        placeholder="Search patient by ID or Name" formControlName="searchControl">
+                    <img src="../../../../assets/icons/close.svg" alt="search" (click)="closeSuggestionBox()">
+                </div>
+            </form>
+            }
+            @if(isShowResult && !isUserFound){
+            <div class="resultWrapper">
+                <ul class="resultList">
+                    @if (filteredResult && filteredResult.length) {
+                    @for (patient of filteredResult; track $index) {
+                    <li class="resultListItem" (click)="showExistingPatient(patient)">
+                        <div class="d-flex align-items-center">
+                            <div class="userAvatar">
+                                <!-- <img src="" alt="" class="userimg"> -->
+                                {{patient.name.charAt(0)}}
+                            </div>
+                            <div class="userInfo">
+                                <p class="patientName m-0 body-medium">{{patient.name}}</p>
+                                <p class="patientInfo m-0 subtitle">
+                                    <span class="patientId">{{patient.patient_id}}<span
+                                            class="divider px-2">|</span><span
+                                            class="patientDetails">{{patient.gender}}, {{patient.age}} Yrs,
+                                            {{patient.location}}</span></span>
+                                </p>
+                            </div>
+                        </div>
+                        <img src="../../../../assets/icons/rightArrow.svg" alt="goright" class="arrowIcon" />
+                    </li>
+                    }
+
+                    }@else {
+                    <div class="addNewPatientWrapper">
+                        <p class="body w-75">Sure! It seems like there is no patient registered with this ID <span
+                                class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
+                                class="body-bold">Add New
+                                Patient</span>", please enter the patient details.</p>
+                        <ul class="optionList">
+                            @if (optionsList && optionsList.length) {
+                            @for (option of optionsList; track $index) {
+                            <li class="optionlistItem">
+                                <button class="optioncta body-medium" (click)="chooseOption(option.value)">{{option.label}}</button>
+                            </li>
+                            }
+                            }
+                        </ul>
+                    </div>
+                    }
+                </ul>
+            </div>
+            }@else if(isUserFound && !isShowResult) {
+            <ng-container>
+                <div class="d-flex align-items-center justify-content-between">
+                    <img src="../../../../assets/icons/backbtn.svg" alt="backbtn" (click)="backtoSearch()">
+                    <img src="../../../../assets/icons/close.svg" alt="backbtn">
+                </div>
+                @if(existingPatient){
+                    <div class="patientFoundWrapper">
+                        <div class="resultCard">
+                            <div class="patientCard d-flex align-items-start">
+                                <div class="profileImg">
+    
+                                </div>
+                                <div class="details">
+                                    <p class="headline-medium m-0">{{existingPatient?.name}}</p>
+                                    <p class="subtitle m-0">{{existingPatient?.gender}}, {{existingPatient?.age}} Yrs, {{existingPatient?.location}}</p>
+                                    <p class="subtitle m-0">ID : {{existingPatient?.patient_id}}</p>
+                                </div>
+                            </div>
+                            <div class="doctorCard d-flex align-items-center">
+                                <div class="profileImg">
+    
+                                </div>
+                                <div class="details">
+                                    <p class="body-medium m-0">{{existingPatient?.doctor_name}}</p>
+                                    <p class="subtitle m-0">Physical Medicine and Rehabilitation</p>
+                                </div>
+                            </div>
+    
+                        </div>
+                        <p class="body">Well, <span class="body-bold">{{existingPatient?.name}}</span> has a followup session with <span
+                                class="body-bold">{{existingPatient?.doctor_name}}</span>. Would like start the followup session?</p>
+    
+                        <ul class="optionList">
+                            @if (existingUserOptionsList && existingUserOptionsList.length) {
+                            @for (option of existingUserOptionsList; track $index) {
+                            <li class="optionlistItem">
+                                <button class="optioncta body-medium" (click)="chooseOption(option.value)">{{option.label}}</button>
+                            </li>
+                            }
+                            }
+                        </ul>
+                    </div>
+                }
+            </ng-container>
+            }@else if(!isUserFound && !isShowResult) {
+            <div class="noResultWrapper">
+                <img src="../../../../assets/icons/noResult.svg" alt="no result">
+            </div>
+            }
+
+        </div>
+    </div>
+</ng-container>

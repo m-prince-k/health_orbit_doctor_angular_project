@@ -1,0 +1,21 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+.dr-home {
+    background-color: #fff;
+    display: flex;
+
+    .dr-patient-profile {
+        flex: 0 0 400px;
+        padding-right: 24px;
+    }
+
+    .dr-patient-session {
+        flex: 1;
+        border-radius: $cartRaduis;
+        padding: $cartPadding;
+        background-color: $Neutral_200;
+        height: calc(100vh - 110px);
+        position: relative;
+    }
+}

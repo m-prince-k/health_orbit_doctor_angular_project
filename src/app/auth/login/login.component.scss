@@ -1,21 +1,35 @@
 .loginFormWrapper {
-    background: url(../../../assets/Login_Bg.jpg) no-repeat;
-    background-size: cover;
+   
     height: 100%;
     display: flex;
     align-items: center;
+    background-color: #d6dfdf;
+    padding: 24px;
 
     @media screen and (max-width:768px) {
         padding: 20px;
     }
 
+    .background{
+        position: fixed;
+       width: 100%;
+    }
     .loginForm {
         background: rgba(255, 255, 255, 0.9);
         width: 100%;
-        max-width: 480px;
-        border-radius: 50px;
-        padding: 50px;
-        margin-left: 100px;
+        max-width: 600px;
+        height: 100%;
+        border-radius: 12px;
+        padding: 24px;
+        position: fixed;
+        inset: 24px;
+        z-index: 5;
+
+        .formWrapper{
+            max-width: 430px;
+            width: 100%;
+            margin: 90px auto 0 auto;
+        }
 
         @media screen and (max-width:768px) {
             margin-left: 0;

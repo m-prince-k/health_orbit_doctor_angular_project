@@ -1,0 +1,18 @@
+<div class="dr-home">
+    <div class="dr-patient-profile">
+        <dr-patient-profile></dr-patient-profile>
+    </div>
+    <div class="dr-patient-session">
+        @if(!isTranscriptGenerated){
+        <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event)"></dr-patient-session>
+        }@else {
+        @if(transcriptView){
+        <app-dr-transcript [transcript]="transcriptValue" [optimizesTranscript]="optimiseTranscriptValue" [isOptimizeLoading]="isOptimizeTranscript"></app-dr-transcript>
+        }@else if(summaryView) {
+        <app-dr-summary [summary]="summaryValue"></app-dr-summary>
+        }
+        <app-dr-toolbar (showtranscript)="showTranscript($event)" (showsummary)="showSummary($event)"></app-dr-toolbar>
+        }
+
+    </div>
+</div>

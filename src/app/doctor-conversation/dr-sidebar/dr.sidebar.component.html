@@ -1,0 +1,25 @@
+<div class="dr-sidebar">
+    <div class="logo">
+        <img src="assets/icons/sidebar/logo.svg" alt="logo">
+    </div>
+    <div class="linkes">
+        <ul>
+            <li routerLink="new-conversation" routerLinkActive="active-route">
+                <img src="assets/icons/sidebar/message-add.svg" alt="logo">
+                <p>New Consultation</p>
+            </li>
+            <li  routerLinkActive="active-route">
+                <img src="assets/icons/sidebar/category.svg" alt="category">
+                <p>Home</p>
+            </li>
+            <li routerLink="settings" routerLinkActive="active-route">
+                <img src="assets/icons/sidebar/setting.svg" alt="setting">
+                <p>Settings</p>
+            </li>
+        </ul>
+    </div>
+    <div class="actions">
+        <img src="assets/icons/sidebar/logout.svg" alt="logout" (click)="logout()">
+        <p (click)="logout()">Logout</p>
+    </div>
+</div>

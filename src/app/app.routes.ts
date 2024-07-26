@@ -3,6 +3,7 @@ import { authGuard } from './shared/guards/auth.guard';
 import { AdminProfileComponent } from './shared/components/profile/admin-profile/admin-profile.component';
 import { OrgProfileComponent } from './shared/components/profile/org-profile/org-profile.component';
 import { DoctorProfileComponent } from './shared/components/profile/doctor-profile/doctor-profile.component';
+import { roleGuard } from './shared/guards/role.guard';
 
 export const routes: Routes = [
     {
@@ -40,6 +41,12 @@ export const routes: Routes = [
         loadChildren: () => import('./home/home.routes').then(m => m.routes),
         title: 'home',
         canActivate: [authGuard]
+    },
+    {
+        path:'doctor',
+        loadChildren:()=> import('./doctor-conversation/doctor.module.route').then(m=>m.DoctorRoutes),
+        title:'doctor',
+        canActivate:[roleGuard]
     },
     {
         path: 'profile',

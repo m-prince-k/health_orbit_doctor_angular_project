@@ -1,0 +1,114 @@
+import { ChangeDetectorRef, Component, inject, NgZone, OnInit } from '@angular/core';
+import { SharedModule } from '../../shared/shared.module';
+import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
+import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
+import { DrTranscriptComponent } from '../dr-transcript/dr-transcript.component';
+import { DrToolbarComponent } from '../dr-toolbar/dr-toolbar.component';
+import { DrSummaryComponent } from '../dr-summary/dr-summary.component';
+import { ConversationService } from '../../shared/services/conversation.service';
+import { EncryptionService } from '../../shared/services/encryption-service';
+import { Generate_transcript_Response, Optimize_Transcript_Response } from '../../shared/modal/newPayload.modal';
+import { conversationOptions } from '../../shared/constant/options.modal';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
+
+@Component({
+    selector: 'app-dr-home',
+    standalone: true,
+    imports: [
+        SharedModule,
+        DrPatientSessionComponent,
+        DrPatientProfileComponent,
+        DrTranscriptComponent,
+        DrToolbarComponent,
+        DrSummaryComponent
+    ],
+    templateUrl: './dr.home.component.html',
+    styleUrl: './dr.home.component.scss',
+})
+export class DrHomeComponent implements OnInit {
+    isTranscriptGenerated: boolean = false;
+    transcriptView: boolean = true;
+    summaryView: boolean = false;
+
+    transcriptValue!:string;
+    optimizedTranscript!:string;
+    transcripttion_id!:number;
+    optimiseTranscriptValue!:string;
+    isOptimizeTranscript:boolean = true;
+    summaryValue:string = ''
+    
+
+    changeDetection = inject(ChangeDetectorRef);
+    conversationService = inject(ConversationService);
+    encryptionService = inject(EncryptionService)
+    ngZone = inject(NgZone);
+    toasterService = inject(ToastrService)
+
+    ngOnInit(): void {
+    }
+
+    showTranscript(event: boolean) {
+        this.transcriptView = event;
+    }
+
+    showSummary(event: string) {
+        if(event){
+            this.summaryValue = event;
+            this.summaryView = true;
+        }
+    }
+
+
+    checkAudioRecorded(isAudioRecorded:any){
+        console.log(isAudioRecorded,"lllllll");
+        if(isAudioRecorded && isAudioRecorded instanceof File){
+            const formData = new FormData();
+            formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ?  '1' : '2');
+            formData.append('session_model_id', this.encryptionService.getDecryptedData('session_modal_id'));
+            formData.append('audio_file', isAudioRecorded);
+            formData.append('type_id', '1');
+                this.conversationService.generateTranscript(formData).subscribe({
+                    next:(response:Generate_transcript_Response)=>{
+                        if(response.status === 200){
+                            console.log(response)
+                            this.transcriptValue =response?.data?.transcript;
+                            this.transcripttion_id = response?.data?.id;
+                            const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
+                            localStorage.setItem('transcription_id',encryptedTranscriptionId)
+                            this.ngZone.run(()=>{
+                                this.isTranscriptGenerated = true;
+                            })
+                        }
+                    },
+                    error:(error:HttpErrorResponse)=>{
+                        if(error){
+                                this.toasterService.error(error?.message);
+                        }   
+                    },
+
+                    complete:()=>{
+                        this.conversationService.optimiseTranscript({
+                            session_model_id:+this.encryptionService.getDecryptedData('session_modal_id'),
+                            transcription_id:this.transcripttion_id
+                        }).subscribe({
+                            next:(response:Optimize_Transcript_Response)=>{
+                                if(response && response?.status === 200){
+                                  this.optimiseTranscriptValue = JSON.parse(response?.data?.optimize_transcript);
+                                  this.isOptimizeTranscript = false;
+                                }
+                            },
+                            error:(error:HttpErrorResponse)=>{
+                                this.optimiseTranscriptValue = this.transcriptValue;
+                                this.isOptimizeTranscript = false;
+                                this.toasterService.error(error?.message);
+                            }
+                        })
+                    }
+                })
+        }
+        console.log(this.isTranscriptGenerated, this.transcriptView)
+    }
+
+
+}
