@@ -53,87 +53,91 @@
         }
     </div>
     <div class="contentBlock">
-        <div class="summary-content">
-            @if(isGenerating){
-            <div class="loader-summary">
-                <div class="loader">
-                    <img src="assets/icons/dr-summary/sound-wave.svg" alt="sound-wave">
-                    <p>Analysing...</p>
+        @if(summary){
+            <p class="body p-4">{{summary}}</p>
+        }@else{
+            <div class="summary-content">
+                @if(isGenerating){
+                <div class="loader-summary">
+                    <div class="loader">
+                        <img src="assets/icons/dr-summary/sound-wave.svg" alt="sound-wave">
+                        <p>Analysing...</p>
+                    </div>
                 </div>
+                }
+                @if(isSummaryData){
+                <div class="summary-data">
+                    <div class="subjective">
+                        <p class="title-type-1">Subjective</p>
+                        <span>The patient presents with a high temperature of 39°C (102.2°F), dizziness, and feeling
+                            generally unwell. No other subjective complaints were noted.</span>
+                    </div>
+                    <div class="objective">
+                        <p class="title-type-1">Objective</p>
+                    </div>
+                    <div class="vital-signs">
+                        <p class="title-type-2">Vital Signs</p>
+                        <div class="vital-signs-list">
+                            @for (item of vitalSigns; track $index) {
+                            <div class="items">
+                                <div class="name">{{item?.name}}</div>
+                                <div class="value">{{item?.value}}</div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="appearance">
+                        <p class="title-type-2">Appearance: </p>
+                        <div class="appearance-list">
+                            @for (item of appearanceData; track $index) {
+                            <div class="items">
+                                <div class="name chip-type-1">{{item?.name}}</div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="disability">
+                        <div class="disability-list">
+                            @for (item of disabilityData; track $index) {
+                            <div class="item">
+                                <p class="name">{{item?.name}} - <span class="value">{{item?.value}}</span></p>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="assessment">
+                        <p class="title-type-1">Assessment: </p>
+                        <p class="title-type-2">Likely Diagnosis - </p>
+                        <span class="description">Suspect <span class="chip-type-2">Lower Respiratory tract infection</span>
+                            , possibly <span class="chip-type-2">pneumonia</span> given the bronchial breath sounds and
+                            elevated temperature</span>
+                    </div>
+                    <div class="plan">
+                        <p class="title-type-1">Plan: </p>
+                        <p class="title-type-2">Investigation - </p>
+                        <div class="plan-list">
+                            @for (item of investigationData; track $index) {
+                            <div class="items">
+                                <div class="name chip-type-2">{{item?.name}}</div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="medication">
+                        <p class="title-type-2">Medication - </p>
+                        <div class="medication-list">
+                            @for (item of medicationData; track $index) {
+                            <div class="items">
+                                <div class="name chip-type-3">{{item?.name}}</div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+    
+                </div>
+                }
             </div>
-            }
-            @if(isSummaryData){
-            <div class="summary-data">
-                <div class="subjective">
-                    <p class="title-type-1">Subjective</p>
-                    <span>The patient presents with a high temperature of 39°C (102.2°F), dizziness, and feeling
-                        generally unwell. No other subjective complaints were noted.</span>
-                </div>
-                <div class="objective">
-                    <p class="title-type-1">Objective</p>
-                </div>
-                <div class="vital-signs">
-                    <p class="title-type-2">Vital Signs</p>
-                    <div class="vital-signs-list">
-                        @for (item of vitalSigns; track $index) {
-                        <div class="items">
-                            <div class="name">{{item?.name}}</div>
-                            <div class="value">{{item?.value}}</div>
-                        </div>
-                        }
-                    </div>
-                </div>
-                <div class="appearance">
-                    <p class="title-type-2">Appearance: </p>
-                    <div class="appearance-list">
-                        @for (item of appearanceData; track $index) {
-                        <div class="items">
-                            <div class="name chip-type-1">{{item?.name}}</div>
-                        </div>
-                        }
-                    </div>
-                </div>
-                <div class="disability">
-                    <div class="disability-list">
-                        @for (item of disabilityData; track $index) {
-                        <div class="item">
-                            <p class="name">{{item?.name}} - <span class="value">{{item?.value}}</span></p>
-                        </div>
-                        }
-                    </div>
-                </div>
-                <div class="assessment">
-                    <p class="title-type-1">Assessment: </p>
-                    <p class="title-type-2">Likely Diagnosis - </p>
-                    <span class="description">Suspect <span class="chip-type-2">Lower Respiratory tract infection</span>
-                        , possibly <span class="chip-type-2">pneumonia</span> given the bronchial breath sounds and
-                        elevated temperature</span>
-                </div>
-                <div class="plan">
-                    <p class="title-type-1">Plan: </p>
-                    <p class="title-type-2">Investigation - </p>
-                    <div class="plan-list">
-                        @for (item of investigationData; track $index) {
-                        <div class="items">
-                            <div class="name chip-type-2">{{item?.name}}</div>
-                        </div>
-                        }
-                    </div>
-                </div>
-                <div class="medication">
-                    <p class="title-type-2">Medication - </p>
-                    <div class="medication-list">
-                        @for (item of medicationData; track $index) {
-                        <div class="items">
-                            <div class="name chip-type-3">{{item?.name}}</div>
-                        </div>
-                        }
-                    </div>
-                </div>
-
-            </div>
-            }
-        </div>
+        }
         @if(isCitation){
         <div class="citation-content">
             @for (item of citationData; track $index) {

@@ -93,6 +93,8 @@ export class CreateConversationComponent implements OnInit {
           if(patientId){
             const encryptedPatientId =   this.encryptionService.encrypt(patientId);
             localStorage.setItem('patientId',encryptedPatientId)
+            const encryptedSessionType  = this.encryptionService.encrypt(this.conversationService.conversationType());
+            localStorage.setItem('session_type',encryptedSessionType)
             this.submitPatientWithDetails(this.submitPatient);
           }
         });
@@ -449,7 +451,8 @@ export class CreateConversationComponent implements OnInit {
           type: 'success',
           message: '',
           patientName:this.patientDetails.patientName
-        })
+        });
+        this.router.navigateByUrl('/doctor/home')
       }
     })
   }

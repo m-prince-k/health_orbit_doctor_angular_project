@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 
@@ -13,9 +13,13 @@ export class DrTranscriptComponent implements OnInit{
 
   optionsList = [
     "Add note",
-    "Show/Create summary",
     "Start new session"
   ];
+
+  @Input() transcript:string = '';
+  @Input() optimizesTranscript:any = '';
+  @Input() isOptimizeLoading: boolean = true;
+  optimizedTranscriptValue!:string;
   sessionList: any[] = [
     { id: 1, name: "Session 1_GP-0103-HPRSC_0806", time: 'Mon, Jul 8th, 6:30pm', 
       transcription:{
@@ -40,10 +44,21 @@ export class DrTranscriptComponent implements OnInit{
   ]
   addNote:string='';
   selectedSession: any = this.sessionList[0];
-  transcript:string= 'original';
+  transcriptoption:string= 'original';
 
   ngOnInit(): void {
       
+  }
+
+  ngOnChanges(){
+    console.log(this.transcript,"this.transcript")
+    console.log(this.optimizesTranscript,"this.optimizesTranscript")
+    console.log(this.isOptimizeLoading,"this.optimizesTranscript")
+    if(this.optimizesTranscript){
+      this.optimizedTranscriptValue = this.optimizesTranscript?.OptimizedTranscription
+    }else{
+      this.optimizedTranscriptValue = this.optimizesTranscript
+    }
   }
 
   getSelected(event: MatSelectChange) {
@@ -51,7 +66,7 @@ export class DrTranscriptComponent implements OnInit{
   }
 
   transcriptType(type:string){
-    this.transcript = type;
+    this.transcriptoption = type;
   }
 
   getOptions(type:string){

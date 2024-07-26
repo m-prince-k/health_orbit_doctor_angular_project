@@ -6,12 +6,12 @@
             }
          </div>
         <h1 class="title">
-            Welcome to
-            <img src="../../../assets/HealtOrbitlogo.svg" class="formLogo" />
+            <img src="../../../assets/icons/sidebar/logo.svg" class="formLogo" />
         </h1>
 
         @if(currentRoute==='register'){
-        <p class="subText">Sign Up</p>
+        <p class="font42-500 m-0">Join HealthOrbit</p>
+        <p class="body">Register to access our AI-powered healthcare platform. Whether you're a doctor or an organisation, HealthOrbit simplifies patient care and streamlines consultations.</p>
         <div class="option">
             <div class="doctororganization">
                 <a routerLink="/register-doctor">
@@ -298,4 +298,7 @@
             <p class="mb-0">Already have an account? <a routerLink="/login">Login</a></p>
         </div>
     </div>
+    <video autoplay muted loop class="background">
+        <source src="../../../assets/video/loginFormBackground.mp4">
+    </video>
 </div>

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { ADD_PATIENT, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload } from '../modal/newPayload.modal';
+import { ADD_PATIENT, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -26,6 +26,9 @@ export class ConversationService {
   private ADD_Patient_URL ='add-patient-detail';
   private Fetch_Patient = 'fetch-patient';
   private Fetch_Conversation = 'fetch-conversation';
+  private Generate_Transcript = 'generate-transcript';
+  private OPTIMISE_TRANSCRIPT = 'optimize-transcript';
+  private Generate_Summary = 'generate-summary'
   constructor() { }
 
 
@@ -39,6 +42,18 @@ export class ConversationService {
 
   fetchConversation(payload:Fetch_Conversation):Observable<Fetch_Conversation_Response>{
     return this.httpClient.post<Fetch_Conversation_Response>(`${environment.url}${this.Fetch_Conversation}`,payload);
+  }
+   
+  generateTranscript(payload:any):Observable<Generate_transcript_Response>{
+    return this.httpClient.post<Generate_transcript_Response>(`${environment.url}${this.Generate_Transcript}`,payload);
+  }
+
+  optimiseTranscript(payload:Optimize_Transcript ):Observable<Optimize_Transcript_Response> {
+    return this.httpClient.post<Optimize_Transcript_Response>(`${environment.url}${this.OPTIMISE_TRANSCRIPT}`, payload)
+  }
+
+  createSummary(payload:Create_summary):Observable<Generate_Summary_Response>{
+    return this.httpClient.post<Generate_Summary_Response>(`${environment.url}${this.Generate_Summary}`,payload);
   }
 }
 

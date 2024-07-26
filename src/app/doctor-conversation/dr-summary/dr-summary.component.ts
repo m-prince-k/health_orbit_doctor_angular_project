@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 
@@ -49,7 +49,7 @@ export class DrSummaryComponent implements OnInit {
   addNote: string = '';
   selectedSession: any = this.sessionList[0];
   transcript: string = 'optimised';
-  isCitation: boolean = true;
+  isCitation: boolean = false;
   isGenerating: boolean = false;
   isSummaryData: boolean = true;
   vitalSigns: any[] = [
@@ -120,6 +120,9 @@ export class DrSummaryComponent implements OnInit {
     { id: 4, name: "Change language" },
     { id: 5, name: "Change all" },
   ]
+
+
+  @Input() summary!:string;
   ngOnInit(): void {
 
   }

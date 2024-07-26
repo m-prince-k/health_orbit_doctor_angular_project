@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, inject, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
@@ -71,13 +71,14 @@ export class DrPatientSessionComponent implements OnInit {
     stopRec() {
         this.startRecord = true;
         this.recordingService.stopRecording();
-        console.log(this.recordingService.audioBlob$.subscribe({
+        this.recordingService.audioBlob$.subscribe({
             next:(recordedAudio:any)=>{
                 if(recordedAudio){
                     this.isTranscriptGenerated.emit(recordedAudio);
+                    this.recordingService.audioBlob$.next(null);
                 }
             }
-        }))
+        })
     }
 
     onFileSelected(event: any) {

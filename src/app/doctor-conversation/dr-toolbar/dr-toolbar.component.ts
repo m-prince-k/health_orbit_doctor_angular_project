@@ -4,6 +4,9 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Subject, takeUntil } from 'rxjs';
 import { HistoryPayload } from '../../shared/modal/payload.modal';
 import { PatientService } from '../../shared/services/patient.service';
+import { ConversationService } from '../../shared/services/conversation.service';
+import { EncryptionService } from '../../shared/services/encryption-service';
+import { Generate_Summary_Response } from '../../shared/modal/newPayload.modal';
 
 @Component({
   selector: 'app-dr-toolbar',
@@ -15,9 +18,11 @@ import { PatientService } from '../../shared/services/patient.service';
 export class DrToolbarComponent implements OnInit {
 
   @Output() showtranscript: EventEmitter<boolean> = new EventEmitter(false);
-  @Output() showsummary: EventEmitter<boolean> = new EventEmitter(false);
+  @Output() showsummary: EventEmitter<string> = new EventEmitter<string>();
 
-  patientService = inject(PatientService)
+  patientService = inject(PatientService);
+  conversationService = inject(ConversationService);
+  encryptionService = inject(EncryptionService)
 
   summary: boolean = false;
   templateList: any[] = [
@@ -103,8 +108,27 @@ this.fetchTemplate();
 
   Create() {
     this.summary = false;
-    this.showsummary.emit(true);
-    this.showtranscript.emit(false);
+    this.conversationService.createSummary({
+      session_model_id : +this.encryptionService.getDecryptedData('session_modal_id'),
+      prompt_id: this.templateList.filter((data)=>{
+        if(data.selected){
+          return data;
+        }
+      })[0]?.id,
+      transcription_id:+this.encryptionService.getDecryptedData('transcription_id')
+    }).subscribe({
+      next:(response:Generate_Summary_Response)=>{
+        if(response){
+          if(response && response?.status === 200){
+            this.showsummary.emit(response?.data?.summary);
+
+          }
+          console.log(response);
+          this.showtranscript.emit(false);
+        }
+      }
+    })
+  
   }
 
   fetchTemplate(){

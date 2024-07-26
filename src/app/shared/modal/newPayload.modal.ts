@@ -15,17 +15,39 @@ export interface ADD_PATIENT {
     policy_enrolled: boolean
     doctor_id: number | null
     assign_to: number | null,
-    session_type :number |null
+    session_type: number | null
 }
 
 
-export interface  Fetch_Patient_Payload{
-    search_key:string|null
+export interface Fetch_Patient_Payload {
+    search_key: string | null
 }
 
 
-export interface Fetch_Conversation{
-    patient_id:string,
+export interface Fetch_Conversation {
+    patient_id: string,
+}
+
+
+export interface Generate_Transcript {
+    session_type: number,
+    session_model_id: number,
+    audio_file: File
+    type_id: number
+    prompt_id?: number
+}
+
+
+export interface Optimize_Transcript {
+    session_model_id: number;
+    transcription_id: number;
+}
+
+
+export interface Create_summary {
+    session_model_id: number
+    transcription_id: number
+    prompt_id: number
 }
 
 
@@ -33,12 +55,12 @@ export interface Fetch_Conversation{
 // Response Interface 
 
 
-export interface Fetch_Conversation_Response{
+export interface Fetch_Conversation_Response {
     message: string
     status: number
     data: PatientDetail[]
 }
-  
+
 export interface PatientDetail {
     id: number
     patient_id: string
@@ -53,11 +75,203 @@ export interface PatientDetail {
     patient_type: string
     symptoms: string
     time_slot: any
+    session_type: number,
+    session_model_id: number,
     current_medication: any
     policy_enrolled: any
     doctor_id: number
     assign_to: any
     doctor_name: string
     specialization: string[]
+}
+
+
+
+export interface Generate_transcript_Response {
+    message: string
+    data: GenerateTranscriptData
+    status: number
+}
+
+export interface GenerateTranscriptData {
+    id: number
+    patient_name: string
+    patient_id: string
+    type_id: number
+    prompt_id: number
+    prompt: string
+    file_url: string
+    session_type: any
+    conversation_type: any
+    selected_language: string
+    transcript: string
+    state_id: number
+    count: any
+    optimize_response_json: string
+    created_by_id: number
+    created_by: CreatedBy
+    summary: any
+    optimize_transcript: any
+    citation: string
+    mcd_code_html: any
+    progress_status: any
+    created_at: string
+    updated_at: string
+    deleted_at: any
+}
+
+export interface CreatedBy {
+    id: number
+    full_name: string
+    email: string
+    role_id: number
+    role: string
+    state_id: number
+    state: string
+    profile_file: any
+    file_url: any
+    dependants: any
+    specialities: Speciality[]
+    speciality_ids: any
+}
+
+export interface Speciality {
+    id: number
+    specialization_id: number
+    name: string
+    state_id: number
+    created_by_id: number
+    created_at: string
+    updated_at: string
+    deleted_at: any
+}
+
+
+
+
+
+
+export interface Optimize_Transcript_Response {
+
+
+
+    message: string,
+    status: number,
+    data: Optimize_transcript
+}
+
+
+export interface Optimize_transcript {
+    id: number
+    patient_name: string
+    patient_id: string
+    type_id: number
+    prompt_id: number
+    prompt: string
+    file_url: string
+    session_type: any
+    conversation_type: any
+    selected_language: string
+    transcript: string
+    state_id: string
+    count: any
+    optimize_response_json: string
+    created_by_id: number
+    created_by: CreatedBy
+    summary: any
+    optimize_transcript: string
+    citation: string
+    mcd_code_html: any
+    progress_status: any
+    created_at: string
+    updated_at: string
+    deleted_at: any
+}
+
+export interface CreatedBy {
+    id: number
+    full_name: string
+    email: string
+    role_id: number
+    role: string
+    state_id: number
+    state: string
+    profile_file: any
+    file_url: any
+    dependants: any
+    specialities: Speciality[]
+    speciality_ids: any
+}
+
+export interface Speciality {
+    id: number
+    specialization_id: number
+    name: string
+    state_id: number
+    created_by_id: number
+    created_at: string
+    updated_at: string
+    deleted_at: any
+}
+
+
+
+export interface Generate_Summary_Response {
+    data: Summary
+    message: string
+    status: number
+  }
+  
+  export interface Summary {
+    id: number
+    patient_name: string
+    patient_id: string
+    type_id: number
+    prompt_id: number
+    prompt: string
+    file_url: string
+    session_type: any
+    conversation_type: any
+    selected_language: string
+    transcript: string
+    state_id: string
+    count: any
+    optimize_response_json: string
+    created_by_id: number
+    created_by: CreatedBy
+    summary: string
+    optimize_transcript: any
+    citation: string
+    mcd_code_html: any
+    progress_status: any
+    created_at: string
+    updated_at: string
+    deleted_at: any
+  }
+  
+  export interface CreatedBy {
+    id: number
+    full_name: string
+    email: string
+    role_id: number
+    role: string
+    state_id: number
+    state: string
+    profile_file: any
+    file_url: any
+    dependants: any
+    specialities: Speciality[]
+    speciality_ids: any
+  }
+  
+  export interface Speciality {
+    id: number
+    specialization_id: number
+    name: string
+    state_id: number
+    created_by_id: number
+    created_at: string
+    updated_at: string
+    deleted_at: any
   }
   
