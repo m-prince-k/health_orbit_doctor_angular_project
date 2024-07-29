@@ -1,5 +1,5 @@
 .loginFormWrapper {
-   
+
     height: 100%;
     display: flex;
     align-items: center;
@@ -10,22 +10,23 @@
         padding: 20px;
     }
 
-    .background{
+    .background {
         position: fixed;
-       width: 100%;
+        width: 100%;
     }
+
     .loginForm {
         background: rgba(255, 255, 255, 0.9);
         width: 100%;
-        max-width: 600px;
-        height: 100%;
+        max-width: 500px;
+        height: calc(100vh - 50px);
         border-radius: 12px;
         padding: 24px;
         position: fixed;
         inset: 24px;
         z-index: 5;
 
-        .formWrapper{
+        .formWrapper {
             max-width: 430px;
             width: 100%;
             margin: 90px auto 0 auto;
@@ -101,6 +102,22 @@
         .error-msg {
             font-size: 16px;
         }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            a {
+                font-family: Poppins;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 23.8px;
+                text-align: left;
+                color: #592DE8;
+                text-decoration: none;
+            }
+        }
     }
 }
 
@@ -145,6 +162,7 @@ mat-form-field.form-field {
     cursor: pointer;
     color: #673ab7;
     transition: all ease 0.4s;
+
     &:hover {
         color: #fff;
         background: #673ab7;

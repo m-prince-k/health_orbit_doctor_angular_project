@@ -36,6 +36,6 @@ export class DrSidebarComponent implements OnInit {
     }
 
     createNew(){
-        window.location.reload();
+        // window.location.reload();
     }
 }

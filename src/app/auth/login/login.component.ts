@@ -8,6 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { RoleCode } from '../../shared/enum/role';
 import { CommonModule } from '@angular/common';
 import { EncryptionService } from '../../shared/services/encryption-service';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-login',
@@ -119,7 +120,6 @@ export class LoginComponent implements AfterViewChecked {
           if (res?.status === 200) {
             const encryptedToken = this.encryptionService.encrypt(res.data.token);
             localStorage.setItem('token', encryptedToken);
-            localStorage.setItem('token1', res.data.token);
             localStorage.setItem('role', res.data.role);
             localStorage.setItem('roleId', res.data.role_id.toString());
             const encryptedData = this.encryptionService.encrypt(res.data);
@@ -310,5 +310,9 @@ export class LoginComponent implements AfterViewChecked {
     }
     const nextInputIndex = Math.min(index + numericData.length, otpInputs.length - 1);
     otpInputs[nextInputIndex].focus();
+  }
+
+  rememberMe(event:MatCheckboxChange){
+    
   }
 }

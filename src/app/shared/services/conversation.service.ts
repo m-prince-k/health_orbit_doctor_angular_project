@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { ADD_PATIENT, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +18,7 @@ export class ConversationService {
   patientId$: WritableSignal<string> = signal('');
   conversationType : WritableSignal<string>  = signal('');
   existingPatientDetails$:WritableSignal<any> = signal({});
+  currentActiveTab$:BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
 
   httpClient = inject(HttpClient);
 
@@ -28,7 +29,8 @@ export class ConversationService {
   private Fetch_Conversation = 'fetch-conversation';
   private Generate_Transcript = 'generate-transcript';
   private OPTIMISE_TRANSCRIPT = 'optimize-transcript';
-  private Generate_Summary = 'generate-summary'
+  private Generate_Summary = 'generate-summary';
+  private patient_session  = 'fetch-patient-session';
   constructor() { }
 
 
@@ -55,5 +57,10 @@ export class ConversationService {
   createSummary(payload:Create_summary):Observable<Generate_Summary_Response>{
     return this.httpClient.post<Generate_Summary_Response>(`${environment.url}${this.Generate_Summary}`,payload);
   }
+
+  patientSession(payload:any):Observable<any>{
+    return this.httpClient.post<any>(`${environment.url}${this.patient_session}`,payload);
+  }
+
 }
 

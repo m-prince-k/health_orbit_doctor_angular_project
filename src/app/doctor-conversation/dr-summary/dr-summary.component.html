@@ -2,7 +2,7 @@
     <div class="header">
         <div class="summary-header">
             <div class="back-to-summary">
-                <button class="action-btn">
+                <button class="action-btn" (click)="gotosummary.emit(true);conversationService.currentActiveTab$.next('transcript');">
                     <img src="assets/icons/dr-summary/arrow-left.svg" alt="arrow-left">
                 </button>
                 <span>Summary</span>
@@ -140,7 +140,7 @@
         }
         @if(isCitation){
         <div class="citation-content">
-            @for (item of citationData; track $index) {
+            <!-- @for (item of citationData; track $index) {
             <div class="session">
                 <p>{{item?.session}}</p>
                 <ul>
@@ -149,7 +149,17 @@
                     }
                 </ul>
             </div>
-            }
+            } -->
+            @if (citationData) {
+                <div class="session">
+                    <p>Session file name</p>
+                    <ul>
+                        @for (citation of citationData; track $index) {
+                        <li><span>{{citation?.start}}: </span><span>{{citation?.text}}</span></li>
+                        }
+                    </ul>
+                </div>
+                }
         </div>
         }
     </div>
