@@ -27,12 +27,10 @@
     <div class="contentbody">
         @if (transcriptoption==='optimised') {
         <p class="subtitle-medium title">Optimised Transcript</p>
-        <p class="body">
+        <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
 
             @if(isOptimizeLoading){
             <mat-spinner></mat-spinner>
-            }@else{
-            {{optimizedTranscriptValue}}
             }
         </p>
         }@else {
@@ -75,7 +73,29 @@
             }
             }
         </ul>
-
-
     </div>
 </div>
+
+
+<div class="highlightboxWrapper" *ngIf="errors && errors.length > 0">
+    <div class="toolBar d-flex align-items-center justify-content-between">
+      <span class="errorTag caption-bold">{{ currentError.key }}</span>
+      <div class="paginationControl d-flex align-items-center">
+        <div class="count">{{currentErrorIndex + 1}}<span class="highlightedCount">/{{errors.length}}</span></div>
+        <div class="control">
+          <button class="controlBtn" (click)="prevError()" [disabled]="currentErrorIndex === 0"><</button>
+          <button class="controlBtn" (click)="nextError()" [disabled]="currentErrorIndex === errors.length - 1">></button>
+        </div>
+      </div>
+    </div>
+    <div class="errorBody">
+      <p class="body-medium errorText m-0">{{ currentError.error }}</p>
+    </div>
+    <div class="actionWrapper">
+      <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl" placeholder="Change the sentence">
+      <button class="changeCta">
+        <img src="../../../assets/icons/arrorwRight.svg" alt="">
+      </button>
+    </div>
+  </div>
+  

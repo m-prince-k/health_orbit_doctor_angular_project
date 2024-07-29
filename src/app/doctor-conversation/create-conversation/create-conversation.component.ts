@@ -21,7 +21,7 @@ export class CreateConversationComponent implements OnInit {
 
   doctorName: string = "Esther";
   isHistory: boolean = false;
-  isSessionStart: boolean = false;
+  isSessionStart: boolean = true;
   isThreadStart: boolean = false;
   totalSteps = 10;
   startStep = 1;

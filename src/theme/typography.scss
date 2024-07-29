@@ -113,3 +113,14 @@
     @extend .subtitle;
     font-weight: 500;
 }
+
+
+.caption{
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.caption-bold{
+    @extend .caption;
+    font-weight: 700;
+}

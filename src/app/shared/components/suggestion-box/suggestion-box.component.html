@@ -38,20 +38,92 @@
                     }
 
                     }@else {
-                    <div class="addNewPatientWrapper">
-                        <p class="body w-75">Sure! It seems like there is no patient registered with this ID <span
-                                class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
-                                class="body-bold">Add New
-                                Patient</span>", please enter the patient details.</p>
-                        <ul class="optionList">
-                            @if (optionsList && optionsList.length) {
-                            @for (option of optionsList; track $index) {
-                            <li class="optionlistItem">
-                                <button class="optioncta body-medium" (click)="chooseOption(option.value)">{{option.label}}</button>
-                            </li>
-                            }
-                            }
-                        </ul>
+                    <div class="container">
+                        <div class="addNewPatientWrapper">
+                            <p class="body w-100">Sure! It seems like there is no patient registered with this ID <span
+                                    class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
+                                    class="body-bold">Add New
+                                    Patient</span>", please enter the patient details.</p>
+
+                            <form [formGroup]="addPatientForm">
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-8">
+                                            <input type="text" name="patientName" id="patientName" class="formControl"
+                                                placeholder="Patient name, e.g. Rochelle Peterson *"
+                                                formControlName="patientName">
+                                        </div>
+                                        <div class="col-4">
+                                            <input type="text" name="patientId" id="patientId"
+                                                class="formControl patientId" placeholder="GP-0103-HPRSC"
+                                                formControlName="patientId">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <mat-select placeholder="Gender, e.g Female *" class="selectSymptomes"
+                                        formControlName="gender">
+                                        <mat-option [value]="'Male'">Male</mat-option>
+                                        <mat-option [value]="'Female'">Female</mat-option>
+                                        <mat-option [value]="'Other'">Other</mat-option>
+                                    </mat-select>
+                                </div>
+                                <div class="form-group">
+                                    <mat-select placeholder="Patient Type. e.g In-patient *" class="selectSymptomes"
+                                        formControlName="patientType">
+                                        <mat-option [value]="1">In-Patient</mat-option>
+                                        <mat-option [value]="2">Out-Patient</mat-option>
+                                    </mat-select>
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" name="age" id="age
+                                " class="formControl patientId" placeholder="Age (yrs), e.g. 42 *"
+                                        formControlName="age">
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="d-flex">
+                                        <input type="text" name="height" id="height
+                                    " class="formControl patientId" placeholder="Height (cm), e.g. 170 * "
+                                            formControlName="height">>
+                                        <input type="text" name="weight" id="weight
+                                    " class="formControl patientId" placeholder="Weight (kg), e.g. 70  *"
+                                            formControlName="weight">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <mat-select placeholder="Blood group, e.g. O+" class="selectSymptomes"
+                                        formControlName="bloodGroup">
+                                        @for (blood of bloodGroup; track $index) {
+                                        <mat-option [value]="blood">{{blood}}</mat-option>
+                                        }
+                                    </mat-select>
+                                </div>
+
+
+
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-11">
+                                            <mat-select
+                                                placeholder="Symptoms (enter as comma separated values), e.g. Fever, Cold, Cough..."
+                                                multiple="true" class="selectSymptomes" formControlName="symptoms">
+                                                @for (option of symtomsArray; track option) {
+                                                <mat-option [value]="option">{{option}}</mat-option>
+                                                }
+                                            </mat-select>
+                                        </div>
+                                        <div class="col-1">
+                                            <button class="submitCta" (click)="submitPatientDetails()">
+                                                <img [src]=" addPatientForm.valid  ? '../../../../assets/icons/rightArrow.svg' :    '../../../../assets/icons/arrorwRight.svg'"
+                                                    alt="">
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                     }
                 </ul>
@@ -63,42 +135,45 @@
                     <img src="../../../../assets/icons/close.svg" alt="backbtn">
                 </div>
                 @if(existingPatient){
-                    <div class="patientFoundWrapper">
-                        <div class="resultCard">
-                            <div class="patientCard d-flex align-items-start">
-                                <div class="profileImg">
-    
-                                </div>
-                                <div class="details">
-                                    <p class="headline-medium m-0">{{existingPatient?.name}}</p>
-                                    <p class="subtitle m-0">{{existingPatient?.gender}}, {{existingPatient?.age}} Yrs, {{existingPatient?.location}}</p>
-                                    <p class="subtitle m-0">ID : {{existingPatient?.patient_id}}</p>
-                                </div>
+                <div class="patientFoundWrapper">
+                    <div class="resultCard">
+                        <div class="patientCard d-flex align-items-start">
+                            <div class="profileImg">
+
                             </div>
-                            <div class="doctorCard d-flex align-items-center">
-                                <div class="profileImg">
-    
-                                </div>
-                                <div class="details">
-                                    <p class="body-medium m-0">{{existingPatient?.doctor_name}}</p>
-                                    <p class="subtitle m-0">Physical Medicine and Rehabilitation</p>
-                                </div>
+                            <div class="details">
+                                <p class="headline-medium m-0">{{existingPatient?.name}}</p>
+                                <p class="subtitle m-0">{{existingPatient?.gender}}, {{existingPatient?.age}} Yrs,
+                                    {{existingPatient?.location}}</p>
+                                <p class="subtitle m-0">ID : {{existingPatient?.patient_id}}</p>
                             </div>
-    
                         </div>
-                        <p class="body">Well, <span class="body-bold">{{existingPatient?.name}}</span> has a followup session with <span
-                                class="body-bold">{{existingPatient?.doctor_name}}</span>. Would like start the followup session?</p>
-    
-                        <ul class="optionList">
-                            @if (existingUserOptionsList && existingUserOptionsList.length) {
-                            @for (option of existingUserOptionsList; track $index) {
-                            <li class="optionlistItem">
-                                <button class="optioncta body-medium" (click)="chooseOption(option.value)">{{option.label}}</button>
-                            </li>
-                            }
-                            }
-                        </ul>
+                        <div class="doctorCard d-flex align-items-center">
+                            <div class="profileImg">
+
+                            </div>
+                            <div class="details">
+                                <p class="body-medium m-0">{{existingPatient?.doctor_name}}</p>
+                                <p class="subtitle m-0">Physical Medicine and Rehabilitation</p>
+                            </div>
+                        </div>
+
                     </div>
+                    <p class="body">Well, <span class="body-bold">{{existingPatient?.name}}</span> has a followup
+                        session with <span class="body-bold">{{existingPatient?.doctor_name}}</span>. Would like start
+                        the followup session?</p>
+
+                    <ul class="optionList">
+                        @if (existingUserOptionsList && existingUserOptionsList.length) {
+                        @for (option of existingUserOptionsList; track $index) {
+                        <li class="optionlistItem">
+                            <button class="optioncta body-medium"
+                                (click)="chooseOption(option.value)">{{option.label}}</button>
+                        </li>
+                        }
+                        }
+                    </ul>
+                </div>
                 }
             </ng-container>
             }@else if(!isUserFound && !isShowResult) {

@@ -1,8 +1,8 @@
 /* You can add global styles to this file, and also import other style files */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
-@import url(./theme/color.scss);
-@import url(./theme/typography.scss);
+@import "./theme/color.scss";
+@import "./theme/typography.scss";
 
 html,
 body {
@@ -51,7 +51,9 @@ body {
 }
 
 .mat-mdc-table {
-    &:is(.cptCodeTable), &:is(.icdCodeTable) {
+
+    &:is(.cptCodeTable),
+    &:is(.icdCodeTable) {
         thead {
             tr {
                 background-color: #442BC6;
@@ -78,7 +80,9 @@ body {
                     &:is(.mat-column-Specialities) {
                         width: 500px;
                     }
-                    &:is(.mat-column-Action), &:is(.mat-column-Review){
+
+                    &:is(.mat-column-Action),
+                    &:is(.mat-column-Review) {
                         width: 300px;
                         text-align: center;
                     }
@@ -133,22 +137,36 @@ body {
     }
 }
 
-.mat-mdc-table{
-    thead{
-        tr{
-            th{
-                &:is(.mat-column-Actions),&:is(.mat-column-Edit),&:is(.mat-column-View),&:is(.mat-column-Status), &:is(.mat-column-Report),&:is(.mat-column-View-Details),&:is(.mat-column-Audio){
+.mat-mdc-table {
+    thead {
+        tr {
+            th {
+
+                &:is(.mat-column-Actions),
+                &:is(.mat-column-Edit),
+                &:is(.mat-column-View),
+                &:is(.mat-column-Status),
+                &:is(.mat-column-Report),
+                &:is(.mat-column-View-Details),
+                &:is(.mat-column-Audio) {
                     text-align: center;
                 }
             }
         }
     }
 
-    tbody{
-        tr{
+    tbody {
+        tr {
 
-            td{
-                &:is(.mat-column-Actions),&:is(.mat-column-Edit),&:is(.mat-column-View),&:is(.mat-column-Report),&:is(.mat-column-View-Details),&:is(.mat-column-Audio), &:is(.mat-column-Status){
+            td {
+
+                &:is(.mat-column-Actions),
+                &:is(.mat-column-Edit),
+                &:is(.mat-column-View),
+                &:is(.mat-column-Report),
+                &:is(.mat-column-View-Details),
+                &:is(.mat-column-Audio),
+                &:is(.mat-column-Status) {
                     text-align: center;
                 }
 
@@ -214,16 +232,17 @@ body {
 
 }
 
-.control-label{
+.control-label {
     font-size: 16px;
     font-weight: 500;
     margin-bottom: 12px;
     display: inline-block;
 }
 
-.form-field{
+.form-field {
     width: 100%;
-    .mdc-text-field{
+
+    .mdc-text-field {
         border-radius: 10px !important;
     }
 }
@@ -237,7 +256,7 @@ body {
     }
 }
 
-.submit-btn1{
+.submit-btn1 {
     border-radius: 50px;
     font-size: 16px;
     background: #fff;
@@ -246,14 +265,15 @@ body {
     color: #707070;
     margin-left: 10px;
     transition: all ease 0.5s;
-    &:hover{
+
+    &:hover {
         background: #442BC6;
         border: 1px solid #442BC6;
         color: #fff;
     }
 }
 
-.rounded-btn{
+.rounded-btn {
     border-radius: 50px;
     font-size: 16px;
     background: #442BC6;
@@ -263,9 +283,9 @@ body {
     margin-left: 10px;
     transition: all ease 0.5s;
 
-    &:disabled{
-    background: #fff;
-    color: #707070;
+    &:disabled {
+        background: #fff;
+        color: #707070;
     }
 }
 
@@ -277,7 +297,7 @@ body {
     border-radius: 8px;
 }
 
-.filter{
+.filter {
     color: #808080c4;
     border: 1px solid #D5D9DB;
     padding: 8px 24px 8px 12px;
@@ -286,14 +306,13 @@ body {
     font-size: 16px;
     cursor: pointer;
 }
-
-
 .error-highlight {
-    color: #06D001;
-    font-style: italic;
+    background-color: $Info_50;
+    border-bottom: 2px solid $Info_500;
 
 }
-.hover-box{
+
+.hover-box {
     position: fixed;
     background-color: white;
     padding: 8px;
@@ -305,54 +324,45 @@ body {
     box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 5px;
     border: 1px solid #ddd;
 
-    .error{
+    .error {
         color: red;
         text-decoration: line-through;
     }
 }
 
-.fix-highlight{
-color: #000;
-font-weight: normal;
+.fix-highlight {
+    color: #000;
+    font-weight: normal;
 }
 
 
-audio{
+audio {
     height: 30px;
     max-width: 250px;
 
-    &::-webkit-media-controls-panel{
+    &::-webkit-media-controls-panel {
         background-color: #c5ebf8;
     }
 
-    &::-webkit-media-controls-mute-button{
+    &::-webkit-media-controls-mute-button {
         color: #fff;
 
     }
-    &::-webkit-media-controls-play-button{
 
-    }
+    &::-webkit-media-controls-play-button {}
 
-    &::-webkit-media-controls-current-time-display{
+    &::-webkit-media-controls-current-time-display {}
 
-    }
+    &::-webkit-media-controls-time-remaining-display {}
 
-    &::-webkit-media-controls-time-remaining-display{
+    &::-webkit-media-controls-timeline {}
 
-    }
-
-    &::-webkit-media-controls-timeline{
-
-    }
-
-    &::-webkit-media-controls-volume-slider{
-
-    }
+    &::-webkit-media-controls-volume-slider {}
 }
 
-.fix-highlight{
-color: #000;
-font-weight: normal;
+.fix-highlight {
+    color: #000;
+    font-weight: normal;
 }
 
 
@@ -360,6 +370,101 @@ font-weight: normal;
     display: none;
 }
 
-.hiddenFormControl{
+.hiddenFormControl {
     all: unset;
+}
+
+
+
+// highlighWrapper
+
+
+.highlightboxWrapper {
+    padding: 12px;
+    background: #fff;
+    max-width: 450px;
+    border-radius: 12px;
+    position: fixed;
+    z-index: 99;
+
+    .toolBar {
+        margin-bottom: 12px;
+        .errorTag {
+            padding: 2px 6px;
+            background-color: $Info_500;
+            color: #fff;
+            border-radius: 32px;
+        }
+
+        .controlBtn {
+            all: unset;
+            padding: 6px;
+            background-color: $Neutral_100;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+
+            &:first-child {
+                margin-right: 8px;
+                margin-left: 8px;
+            }
+        }
+
+        .highlightedCount{
+            color: $Info_500;
+        }
+    }
+
+    .errorBody {
+        margin-bottom: 12px;
+        text-align: left;
+        .errorText,
+        .correctText {
+            color: $Info_500;
+            padding: 12px;
+        }
+
+        .errorText{
+            border-radius: 8px;
+            background: $Info_50;
+        }
+    }
+
+    .actionWrapper{
+        display: flex;
+        border: 1px solid $Neutral_400;
+        border-radius: 8px;
+        margin-top: 12px;
+        .changesentenceControl{
+            width: 100%;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: $Neutral_50;
+            margin-right: 8px;
+            &:focus, &:focus-visible{
+                border: none;
+                outline: none;
+            }
+        }
+        .changeCta{
+            all: unset;
+            padding: 6px 12px;
+        }
+    }
+
+}
+
+.selectSymptomes{
+    .mat-mdc-select-trigger{
+        .mat-mdc-select-value{
+            .mat-mdc-select-placeholder{
+        color: $Neutral_600;
+        font-family: "Poppins", sans-serif;
+            }
+        }
+        .mat-mdc-select-arrow-wrapper{
+            display: none;
+        }
+    }
 }

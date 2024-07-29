@@ -153,3 +153,25 @@
         color: $primary_blue_600;
     }
 }
+
+.form-group{
+    margin-bottom: 26px;
+}
+
+.formControl{
+    all: unset;
+    width: 100%;
+
+    // &.patientId{
+    //     color: $Neutral_600;
+
+    // }
+    &::placeholder{
+        color: $Neutral_600;
+    }
+}
+
+.submitCta{
+    all: unset;
+}
+

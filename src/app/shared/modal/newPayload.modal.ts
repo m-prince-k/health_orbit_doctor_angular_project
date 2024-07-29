@@ -10,10 +10,10 @@ export interface ADD_PATIENT {
     location: string,
     patient_type: string,
     symptoms: string,
-    time_slot: string,
+    time_slot?: string,
     current_medication: string | null,
     policy_enrolled: boolean
-    doctor_id: number | null
+    doctor_id?: number | null
     assign_to: number | null,
     session_type: number | null
 }

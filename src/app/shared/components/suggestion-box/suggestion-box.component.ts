@@ -1,27 +1,127 @@
 import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { userOptions, optionValue, conversationOptions } from '../../constant/options.modal';
 import { ConversationService } from '../../services/conversation.service';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { debounceTime } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { SharedModule } from '../../shared.module';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { AsyncPipe } from '@angular/common';
+import { MatSelectModule } from '@angular/material/select';
+import { Router } from '@angular/router';
+import { EncryptionService } from '../../services/encryption-service';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
 export class SuggestionBoxComponent {
 
 
-  isShowResult = false;
+  isShowResult = true;
   isAddNewPatient = false;
   isUserFound = false;
   searchForm!: FormGroup;
   userFoundDetails: any;
   existingPatient!: any;
 
+  bloodGroup = [
+
+    "A+",
+    "A-",
+    "B+",
+    "B-",
+    "AB+",
+    "AB-",
+    "O+",
+    "O-",
+  ]
+
+
+  symtomsArray = [
+    "Acid and chemical burns",
+    "Allergies",
+    "Animal and human bites",
+    "Ankle problems",
+    "Back problems",
+    "Blisters",
+    "Bowel incontinence",
+    "Breast pain",
+    "Breast swelling in men",
+    "Breathlessness and cancer",
+    "Burns and scalds",
+    "Calf problems",
+    "Cancer-related fatigue",
+    "Catarrh",
+    "Chronic pain",
+    "Constipation",
+    "Cold sore",
+    "Cough",
+    "Cuts and grazes",
+    "Chest pain",
+    "Dehydration",
+    "Diarrhoea",
+    "Dizziness (lightheadedness)",
+    "Dry mouth",
+    "Earache",
+    "Eating and digestion with cancer",
+    "Elbow problems",
+    "Farting",
+    "Feeling of something in your throat (Globus)",
+    "Fever in adults",
+    "Fever in children",
+    "Flu",
+    "Foot problems",
+    "Genital symptoms",
+    "Hair loss and cancer",
+    "Hay fever",
+    "Headaches",
+    "Hearing loss",
+    "Hip problems",
+    "Indigestion",
+    "Insect bites and stings",
+    "Itchy bottom",
+    "Itching",
+    "Knee problems",
+    "Living well with COPD",
+    "Living with chronic pain",
+    "Migraine",
+    "Mouth ulcer",
+    "Neck problems",
+    "Nipple discharge",
+    "Nipple inversion (inside out nipple)",
+    "Nosebleed",
+    "Pain and cancer",
+    "Skin rashes in children",
+    "Shortness of breath",
+    "Shoulder problems",
+    "Skin rashes in children",
+    "Soft tissue injury advice",
+    "Sore throat",
+    "Stomach ache and abdominal pain",
+    "Sunburn",
+    "Swollen glands",
+    "Testicular lumps and swellings",
+    "Thigh problems",
+    "Tick bites",
+    "Tinnitus",
+    "Toothache",
+    "Urinary incontinence",
+    "Urinary incontinence in women",
+    "Urinary tract infection (UTI)",
+    "Urinary tract infection (UTI) in children",
+    "Vaginal discharge",
+    "Vertigo",
+    "Vomiting in adults",
+    "Vomiting in children and babies",
+    "Warts and verrucas",
+    "Warts and verrucas",
+    "Wrist, hand and finger problems"
+]
   @Output() emitoption: EventEmitter<string | null> = new EventEmitter();
   @Output() close: EventEmitter<boolean> = new EventEmitter(false);
 
@@ -81,10 +181,15 @@ export class SuggestionBoxComponent {
       value: 'Follow up Conversation'
     },
 
-  ]
+  ];
+
+
+  addPatientForm!: FormGroup;
 
 
   conversationService = inject(ConversationService);
+  router = inject(Router);
+  encryptionService = inject(EncryptionService)
 
   ngOnInit() {
     this.initForm();
@@ -101,8 +206,75 @@ export class SuggestionBoxComponent {
   initForm() {
     this.searchForm = new FormGroup({
       searchControl: new FormControl('')
+    });
+    this.addPatientForm = new FormGroup({
+      patientName: new FormControl('', [Validators.required]),
+      patientId: new FormControl(this.conversationService.patientId$(),[Validators.required]),
+      gender: new FormControl('',[Validators.required]),
+      age: new FormControl(''),
+      height: new FormControl(''),
+      weight: new FormControl(''),
+      patientType:new FormControl(''),
+      bloodGroup: new FormControl('',[Validators.required]),
+      symptoms: new FormControl('',[Validators.required]),
     })
   }
+ 
+
+  submitPatientDetails(){
+    console.log(this.addPatientForm.value);
+    if(this.addPatientForm.value){
+      const payload = {
+        patient_id: this.addPatientForm.get('patientId')?.value,
+        name: this.addPatientForm.get('patientName')?.value,
+        gender: this.addPatientForm.get('gender')?.value,
+        age: this.addPatientForm.get('age')?.value,
+        location: 'UAE',
+        symptoms: this.addPatientForm.get('symptoms')?.value.join(','),
+        patient_type: this.addPatientForm.get('patientType')?.value,
+        height: this.addPatientForm.get('height')?.value,
+        weight: this.addPatientForm.get('weight')?.value,
+        blood: this.addPatientForm.get('bloodGroup')?.value,
+        avatar: null,
+        current_medication: null,
+        policy_enrolled: false,
+        assign_to: null,
+        session_type : 1
+      };
+      console.log(payload,"payloadddddddddddddddddddddddddddddddddddddddddddddddd");
+      this.conversationService.addPatient(payload).subscribe({
+        next:(response:any)=>{
+          if(response){
+            console.log(response)
+            if(response?.status === 200){
+              const encryptedPatientId =   this.encryptionService.encrypt(this.addPatientForm.get('patientId')?.value);
+              localStorage.setItem('patientId',encryptedPatientId)
+              const encryptedSessionType  = this.encryptionService.encrypt(1);
+                localStorage.setItem('session_type',encryptedSessionType)
+              this.router.navigateByUrl('/doctor/home')
+            }
+          }
+        },
+        error:(error)=>{
+          console.error(error)
+        },
+        complete:()=>{
+          console.log("Request Complete");
+          // this.dummyMessages.push({
+          //   sender: 'bot',
+          //   type: 'success',
+          //   message: '',
+          //   patientName:this.patientDetails.patientName
+          // });
+          // this.router.navigateByUrl('/doctor/home')
+        }
+      })
+    }else{
+      this.addPatientForm.markAsDirty();
+      this.addPatientForm.markAllAsTouched();
+    }
+  }
+
 
   fetchPatient(searchValue: string) {
     this.conversationService.searchPatient({ search_key: searchValue }).subscribe({
@@ -112,6 +284,7 @@ export class SuggestionBoxComponent {
           if (!response?.data?.length) {
             this.isAddNewPatient = true;
             this.isShowResult = true;
+            this.addPatientForm.get('patientId')?.setValue(searchValue)
           } else {
             this.filteredResult = response?.data;
             console.log(this.filteredResult, "filteredResult")
@@ -119,11 +292,13 @@ export class SuggestionBoxComponent {
           }
         }
       },
-      error:(error :HttpErrorResponse)=>{
-        if(error){
+      error: (error: HttpErrorResponse) => {
+        if (error) {
           this.filteredResult = [];
           console.log(this.filteredResult, "filteredResult")
           this.isShowResult = true;
+          this.addPatientForm.get('patientId')?.setValue(searchValue)
+
         }
       }
     })
@@ -182,3 +357,5 @@ export class SuggestionBoxComponent {
     this.isShowResult = true;
   }
 }
+  
+ 
