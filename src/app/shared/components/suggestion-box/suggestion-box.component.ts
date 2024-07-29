@@ -54,20 +54,20 @@ export class SuggestionBoxComponent {
 
   optionsList = [
     {
-      label: 'Add patient personal details',
+      label: 'Start New Consultation',
       value: 'Start New Consultation'
     },
-    {
-      label: 'Add symptoms',
-      value: 'Add symptoms'
-    }, {
-      label: 'Add appointment detail',
-      value: 'Add appointment detail'
-    },
-    {
-      label:'Add Insurance policy',
-      value:'Add Insurance policy'
-    }
+    // {
+    //   label: 'Add symptoms',
+    //   value: 'Add symptoms'
+    // }, {
+    //   label: 'Add appointment detail',
+    //   value: 'Add appointment detail'
+    // },
+    // {
+    //   label:'Add Insurance policy',
+    //   value:'Add Insurance policy'
+    // }
   ];
 
   existingUserOptionsList = [
@@ -120,7 +120,7 @@ export class SuggestionBoxComponent {
         }
       },
       error:(error :HttpErrorResponse)=>{
-        if(error?.status === 404){
+        if(error){
           this.filteredResult = [];
           console.log(this.filteredResult, "filteredResult")
           this.isShowResult = true;
