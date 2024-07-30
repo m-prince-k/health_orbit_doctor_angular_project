@@ -163,4 +163,32 @@
         </div>
         }
     </div>
+    @if(addNote==='Add note'){
+    <div class="add-notes">
+        <div class="header">
+            <div class="doctor">
+                <img src="assets/image/profile/drprofile.jpg" alt="">
+                <div class="name"><span>Doctor’s Note</span></div>
+            </div>
+            <div class="delete"><img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
+                    (click)="addNote=''"></div>
+        </div>
+        <textarea name="add-notes" (input)="addNotes($event)" cols="4"></textarea>
+        <p class="time">6:35pm</p>
+    </div>
+    }
+    <ul class="optionList">
+        @if(addNote!=='Add note'){
+        <li class="optionlistItem mb-0">
+            <button class="optioncta body-medium" (click)="getOptions('Add note')">Add note</button>
+        </li>
+        }
+        <li class="optionlistItem mb-0">
+            <button class="optioncta body-medium" (click)="getOptions('Regenerate with another template')">Regenerate with another template</button>
+        </li>
+        <li class="optionlistItem mb-0">
+            <button class="optioncta body-medium" (click)="getOptions('Regenerate more briefly')">Regenerate more briefly</button>
+        </li>
+    </ul>
+
 </div>

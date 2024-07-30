@@ -4,11 +4,21 @@
             <mat-form-field appearance="outline">
                 <mat-select (valueChange)="getSelected($event)" [value]="selectedSession">
                     @for (session of sessionList; track session) {
-                    <mat-option [value]="session">{{session?.name}}</mat-option>
+                    <mat-option [value]="session">
+                        <span>{{session?.name}}</span>
+                        <span style="display: block;
+                        font-family: Poppins;
+                        font-size: 12px;
+                        font-weight: 400;
+                        line-height: 18px;
+                        letter-spacing: 0.5px;
+                        text-align: left;
+                        color: #827198;">{{session?.date | date:'EE, MMM d, h:mm a'}}</span>
+                    </mat-option>
                     }
                 </mat-select>
             </mat-form-field>
-            <mat-hint>{{selectedSession?.time}}</mat-hint>
+            <mat-hint>{{selectedSession?.date | date:'EE, MMM d, h:mm a'}}</mat-hint>
             <span class="count">{{sessionList.length}}</span>
         </div>
         <div class="transcriptTab d-flex align-items-center">
