@@ -313,6 +313,8 @@ export class SuggestionBoxComponent {
     this.conversationService.existingPatientDetails$.set(this.existingPatient);
   }
 
+  
+
   searchPatient(event: any) {
     const patientId: string = event.target.value;
     if (patientId) {
@@ -339,8 +341,11 @@ export class SuggestionBoxComponent {
   chooseOption(option: string) {
     console.log(option)
     if (option === conversationOptions.Start_New_Conversation) {
-      this.emitoption.emit(conversationOptions.Start_New_Conversation);
-      this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation)
+      this.isShowResult = true;
+      this.isUserFound = false;
+      this.filteredResult = []
+      // this.emitoption.emit(conversationOptions.Start_New_Conversation);
+      // this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation)
     } else {
       this.emitoption.emit(option);
       this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)

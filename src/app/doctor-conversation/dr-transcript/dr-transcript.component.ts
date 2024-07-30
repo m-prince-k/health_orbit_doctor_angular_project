@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, Renderer2, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-dr-transcript',
@@ -22,11 +23,14 @@ export class DrTranscriptComponent implements OnInit {
   @Input() optimizesTranscript: any = '';
   @Input() isOptimizeLoading: boolean = true;
   optimizedTranscriptValue!: string;
+  
   errors: any[] = [];
   currentErrorIndex: number = 0;
 
   errorStartStep = 1;
   totalError!:number;
+
+  @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   sessionList: any[] = [
     {
       id: 1, name: "Session 1_GP-0103-HPRSC_0806", time: 'Mon, Jul 8th, 6:30pm',
@@ -61,6 +65,9 @@ export class DrTranscriptComponent implements OnInit {
   selectedSession: any = this.sessionList[0];
   transcriptoption: string = 'original';
 
+  renderer = inject(Renderer2);
+  domSanitizer = inject(DomSanitizer)
+
   ngOnInit(): void {
 
   }
@@ -71,7 +78,7 @@ export class DrTranscriptComponent implements OnInit {
     console.log(this.isOptimizeLoading, "this.optimizesTranscript")
     if (this.optimizesTranscript) {
       this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript)
-      this.transcriptoption = 'optimised'
+      this.transcriptoption = 'optimised';
     } else {
       this.optimizedTranscriptValue = this.optimizesTranscript
     }
@@ -103,61 +110,168 @@ export class DrTranscriptComponent implements OnInit {
   highlightTrancErr(transcript: any, optimizedTranscript: any): any {
     if (optimizedTranscript === null || optimizedTranscript === 'null') {
       return null;
-    } else {
-      // try {
-      //   optimizedTranscript = JSON.parse(optimizedTranscript) || null;
-      // } catch (e) {
-      //   return transcript;
-      // }
     }
+
     const jsonTextIndex = optimizedTranscript?.optimizedTranscription || optimizedTranscript?.OptimizedTranscription;
     if (!jsonTextIndex) {
       return transcript;
     }
+
     let errorData;
     try {
       errorData = optimizedTranscript['JSONText:'] || optimizedTranscript?.JSONText;
-      console.log(errorData, errorData, length)
       this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
     } catch (e) {
       return transcript;
     }
-  
+
+    this.errors = [
+      ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
+      ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
+      ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
+    ];
+
     function highlightErrors(transcript: string, errors: any[]): string {
       let highlightedTranscript = transcript;
       if (highlightedTranscript) {
         errors.forEach((error, index) => {
           const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-          highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight" data-error-key="${error.key}" id=${index}>${error.error}</span>`);
+          highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight" data-error-key="${error.key}" data-error-index="${index}">${error.error}</span>`);
         });
       }
       return highlightedTranscript;
     }
-  
-    const highlightedTranscript = highlightErrors(transcript, [
-      ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
-      ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
-      ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
-    ]);
-  
-    console.log(highlightedTranscript, "highlightTranscript")
-    return highlightedTranscript;
+
+    const highlightedTranscript = highlightErrors(transcript, this.errors);
+
+    setTimeout(() => {
+      this.addErrorEventListeners();
+    });
+
+    return this.domSanitizer.bypassSecurityTrustHtml(highlightedTranscript);
   }
 
-  get currentError() {
-    return this.errors[this.currentErrorIndex];
+  addErrorEventListeners() {
+    const errorElements = document.querySelectorAll('.error-highlight');
+
+    console.log('Error Elements:', errorElements);
+
+    errorElements.forEach((element:any) => {
+      console.log('Attaching even t listener to element:', element);
+      element.addEventListener('mouseover', (event: MouseEvent) => {
+        const errorIndex = (event.target as HTMLElement).getAttribute('data-error-index');
+        console.log('Mouseover event triggered:', errorIndex);
+        if (errorIndex !== null) {
+          this.showSuggestionBox(event, +errorIndex);
+        }
+      });
+
+      element.addEventListener('mouseout', (event: MouseEvent) => {
+        if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
+          this.hideSuggestionBox();
+        }
+      });
+    });
+
+    this.highlightboxWrapper.nativeElement.addEventListener('mouseout', (event: MouseEvent) => {
+      if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
+        this.hideSuggestionBox();
+      }
+    });
+
+    this.highlightboxWrapper.nativeElement.addEventListener('mouseover', () => {
+      this.highlightboxWrapper.nativeElement.style.display = 'block';
+    });
+  }
+
+  showSuggestionBox(event: MouseEvent, errorIndex: number) {
+    this.currentErrorIndex = errorIndex;
+    const error = this.errors[errorIndex];
+    this.updateHighlightboxContent(error);
+
+    const highlightbox = this.highlightboxWrapper.nativeElement;
+    highlightbox.style.display = 'block';
+    highlightbox.style.left = `${event.pageX}px`;
+    highlightbox.style.top = `${event.pageY}px`;
+  }
+
+  hideSuggestionBox() {
+    const highlightbox = this.highlightboxWrapper.nativeElement;
+    highlightbox.style.display = 'none';
+  }
+
+  updateHighlightboxContent(error: any) {
+    // Update the content of the highlight box with error details and corrections.
+    const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
+    const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
+    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
+    if (errorTextElement && correctTextElement && inputElement) {
+      errorTextElement.textContent = error.error;
+      correctTextElement.textContent = error.correction;
+      inputElement.value = '';
+    }
+  }
+
+  updateTranscriptWithCorrection() {
+    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
+    const newSentence = inputElement.value;
+    if (newSentence) {
+      const error = this.errors[this.currentErrorIndex];
+      const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+
+      // Update the error correction in the errors array and optimized transcript
+      this.errors[this.currentErrorIndex].correction = newSentence;
+
+      // Update the DOM
+      const errorElements = document.querySelectorAll(`.error-highlight[data-error-index="${this.currentErrorIndex}"]`);
+      errorElements.forEach((element) => {
+        element.textContent = newSentence;
+      });
+
+      // Update the optimized transcript
+      if (this.optimizesTranscript) {
+        const errorCategory = this.errors[this.currentErrorIndex].key;
+        const errorList = this.optimizesTranscript['JSONText:'][errorCategory] || this.optimizesTranscript[errorCategory];
+        const errorObj = errorList.find((err: any) => err.error === error.error);
+        if (errorObj) {
+          errorObj.error = newSentence;
+        }
+      }
+
+      this.hideSuggestionBox();
+    }
   }
 
   nextError() {
-    if (this.currentErrorIndex < this.errors.length - 1) {
+    if (this.currentErrorIndex < this.totalError - 1) {
       this.currentErrorIndex++;
+      const nextError = this.errors[this.currentErrorIndex];
+      this.updateHighlightboxContent(nextError);
+      this.moveSuggestionBoxToError(this.currentErrorIndex);
     }
   }
 
   prevError() {
     if (this.currentErrorIndex > 0) {
       this.currentErrorIndex--;
+      const prevError = this.errors[this.currentErrorIndex];
+      this.updateHighlightboxContent(prevError);
+      this.moveSuggestionBoxToError(this.currentErrorIndex);
     }
   }
 
+  moveSuggestionBoxToError(errorIndex: number) {
+    const errorElement = document.querySelector(`.error-highlight[data-error-index="${errorIndex}"]`);
+    if (errorElement) {
+      const rect = errorElement.getBoundingClientRect();
+      const highlightbox = this.highlightboxWrapper.nativeElement;
+      highlightbox.style.display   = "block";
+      highlightbox.style.left = `${rect.left + window.scrollX}px`;
+      highlightbox.style.top = `${rect.bottom + window.scrollY}px`;
+    }
+  }
 }
+
+
+  
+

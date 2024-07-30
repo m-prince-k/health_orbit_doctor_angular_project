@@ -71,6 +71,7 @@ export class CreateConversationComponent implements OnInit {
       } else if (userSelectedOption === userOptions.Set_Appointment) {
         this.delayBotResponse().then(() => {
           console.log(this.patientDetails, "Final Patient Log");
+          console.log(this.patientDetails, "patientDetails")
           const patientId   = this.conversationService.patientId$();
           this.submitPatient = {
             patient_id: patientId,
