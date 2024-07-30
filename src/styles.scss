@@ -468,3 +468,10 @@ audio {
         }
     }
 }
+
+
+.form-field{
+    .mat-mdc-text-field-wrapper{
+        background: none !important;
+    }
+}

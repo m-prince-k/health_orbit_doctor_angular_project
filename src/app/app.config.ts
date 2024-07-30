@@ -6,9 +6,10 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { AuthTokenInterceptor, sharedInterceptor } from './shared/interpector/shared.interceptor';
 import { ToastrModule, provideToastr } from 'ngx-toastr';
+import { provideNativeDateAdapter} from '@angular/material/core';
 
 export const appConfig: ApplicationConfig = {
   providers: [provideRouter(routes), provideAnimationsAsync('animations'), provideHttpClient(withInterceptors([sharedInterceptor, AuthTokenInterceptor])), provideToastr({
     timeOut:1000
-  })]
+  }), provideNativeDateAdapter()]
 };

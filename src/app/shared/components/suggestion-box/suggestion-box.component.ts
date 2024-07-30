@@ -22,7 +22,7 @@ import { EncryptionService } from '../../services/encryption-service';
 export class SuggestionBoxComponent {
 
 
-  isShowResult = true;
+  isShowResult = false;
   isAddNewPatient = false;
   isUserFound = false;
   searchForm!: FormGroup;

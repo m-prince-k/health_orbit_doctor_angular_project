@@ -47,6 +47,11 @@
                 text-align: left;
                 max-width: 273px;
 
+                &.active{
+                    background-color: $primary_blue_500;
+                    color: #fff;
+                }
+
                 .optionTitle {
                     margin-bottom: 8px;
                 }

@@ -21,13 +21,15 @@ export class CreateConversationComponent implements OnInit {
 
   doctorName: string = "Esther";
   isHistory: boolean = false;
-  isSessionStart: boolean = true;
+  isSessionStart: boolean = false;
   isThreadStart: boolean = false;
   totalSteps = 10;
   startStep = 1;
   patientId!: string;
   patientDetails: any = {};
-  submitPatient!: ADD_PATIENT
+  submitPatient!: ADD_PATIENT;
+  activeIndex!:number;
+
 
   // services 
 
@@ -300,7 +302,8 @@ export class CreateConversationComponent implements OnInit {
     console.log(this.doctorName);
     this.conversationService.startstep.set(1);
   }
-  startSession() {
+  startSession(index:number) {
+    this.activeIndex = index;
     this.isSessionStart = true;
   }
 

@@ -77,25 +77,28 @@
 </div>
 
 
-<div class="highlightboxWrapper" *ngIf="errors && errors.length > 0">
+<div class="highlightboxWrapper">
     <div class="toolBar d-flex align-items-center justify-content-between">
-      <span class="errorTag caption-bold">{{ currentError.key }}</span>
-      <div class="paginationControl d-flex align-items-center">
-        <div class="count">{{currentErrorIndex + 1}}<span class="highlightedCount">/{{errors.length}}</span></div>
-        <div class="control">
-          <button class="controlBtn" (click)="prevError()" [disabled]="currentErrorIndex === 0"><</button>
-          <button class="controlBtn" (click)="nextError()" [disabled]="currentErrorIndex === errors.length - 1">></button>
+        <span class="errorTag caption-bold">Clarity</span>
+        <div class="paginationControl d-flex align-items-center">
+            <div class="count">{{this.errorStartStep}}<span class="highlightedCount">/{{this.totalError}}</span></div>
+            <div class="control">
+                <button class="controlBtn"><</button>
+                        <button class="controlBtn">></button>
+            </div>
         </div>
-      </div>
     </div>
     <div class="errorBody">
-      <p class="body-medium errorText m-0">{{ currentError.error }}</p>
+        <p class="body-medium errorText m-0">The cardiovascular assessment demonstrated regular heart sounds without
+            murmurs.</p>
+        <p class="body-medium correctText m-0">The cardiovascular examination revealed normal findings,
+            characterized by regular heart sounds and absence of murmurs.</p>
     </div>
     <div class="actionWrapper">
-      <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl" placeholder="Change the sentence">
-      <button class="changeCta">
-        <img src="../../../assets/icons/arrorwRight.svg" alt="">
-      </button>
+        <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl"
+            placeholder="Change the sentence">
+        <button class="changeCta">
+            <img src="../../../assets/icons/arrorwRight.svg" alt="">
+        </button>
     </div>
-  </div>
-  
+</div>

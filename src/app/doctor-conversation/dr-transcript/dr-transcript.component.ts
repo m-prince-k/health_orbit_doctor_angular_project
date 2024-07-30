@@ -121,9 +121,9 @@ export class DrTranscriptComponent implements OnInit {
     function highlightErrors(transcript: string, errors: any[]): string {
       let highlightedTranscript = transcript;
       if (highlightedTranscript) {
-        errors.forEach(error => {
+        errors.forEach((error, index) => {
           const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-          highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight" data-error-key="${error.key}">${error.error}</span>`);
+          highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight" data-error-key="${error.key}" id=${index}>${error.error}</span>`);
         });
       }
       return highlightedTranscript;

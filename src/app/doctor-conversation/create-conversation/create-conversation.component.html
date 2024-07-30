@@ -8,7 +8,7 @@
                 <p class="welcomeDescription font35-500 m-0">How can I help you, today?</p>
                 <div class="optionsWrapper">
                     @for (option of userOption; track $index) {
-                    <button class="optionBtn" (click)="startSession()">
+                    <button class="optionBtn" (click)="startSession($index)" [class.active]="activeIndex === $index">
                         <p class="body-medium m-0 optionTitle">{{option.label}}</p>
                         <p class="subtitle m-0">{{option.description}}</p>
                     </button>

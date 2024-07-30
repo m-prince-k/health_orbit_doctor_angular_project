@@ -76,7 +76,7 @@ export interface PatientDetail {
     symptoms: string
     time_slot: any
     session_type: number,
-    session_model_id: number,
+    last_session_id: number,
     current_medication: any
     policy_enrolled: any
     doctor_id: number

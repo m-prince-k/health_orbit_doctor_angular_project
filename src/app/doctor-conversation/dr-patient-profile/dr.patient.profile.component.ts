@@ -151,7 +151,7 @@ export class DrPatientProfileComponent implements OnInit {
                         this.doctorData.symptoms = response?.data[0]?.symptoms.split(',').map((data)=>{
                             return {name : data}
                         });
-                        const encryptedSessioModalId  = this.encryptionService.encrypt(response?.data[0]?.session_model_id);
+                        const encryptedSessioModalId  = this.encryptionService.encrypt(response?.data[0]?.last_session_id);
                         localStorage.setItem('session_modal_id',encryptedSessioModalId)
 
                     }
