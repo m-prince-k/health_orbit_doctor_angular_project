@@ -41,9 +41,20 @@ export class DrHomeComponent implements OnInit {
     encryptionService = inject(EncryptionService);
     ngZone = inject(NgZone);
     toasterService = inject(ToastrService);
-    summaryData:any;
+    summaryData: any;
+    sessionList: any[] = [];
 
     ngOnInit(): void {
+        const payload = {
+            consultation_model_id: +this.encryptionService.getDecryptedData('last_consultation_id')
+        };
+        this.conversationService.patientSession(payload).subscribe({
+            next: (res: any) => {
+                if (res) {
+                    this.sessionList = res.data;
+                }
+            }
+        })
     }
 
     showTranscript(event: boolean) {
@@ -68,7 +79,6 @@ export class DrHomeComponent implements OnInit {
         this.isTranscriptGenerated = !event;
     }
 
-
     checkAudioRecorded(isAudioRecorded: any) {
         if (isAudioRecorded && isAudioRecorded instanceof File) {
             const formData = new FormData();
@@ -79,7 +89,6 @@ export class DrHomeComponent implements OnInit {
             this.conversationService.generateTranscript(formData).subscribe({
                 next: (response: Generate_transcript_Response) => {
                     if (response.status === 200) {
-                        console.log(response)
                         this.transcriptValue = response?.data?.transcript;
                         this.transcripttion_id = response?.data?.id;
                         const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
@@ -117,8 +126,7 @@ export class DrHomeComponent implements OnInit {
         }
     }
 
-
-    showCitaiton(event:any){
+    showCitaiton(event: any) {
         console.log(event);
     }
 

@@ -13,20 +13,15 @@ import { DomSanitizer } from '@angular/platform-browser';
 export class DrTranscriptComponent implements OnInit {
 
   @Output() startnewsession: EventEmitter<boolean> = new EventEmitter(false);
-
-  optionsList = [
-    "Add note",
-    "Start new session"
-  ];
-
+  optionsList = ["Add note", "Start new session"];
   @Input() transcript: string = '';
   @Input() optimizesTranscript: any = '';
   @Input() isOptimizeLoading: boolean = true;
+  @Input() sessionList: any[] = [];
   optimizedTranscriptValue!: string;
   
   errors: any[] = [];
   currentErrorIndex: number = 0;
-
   errorStartStep = 1;
   totalError!:number;
 
@@ -62,20 +57,20 @@ export class DrTranscriptComponent implements OnInit {
     },
   ]
   addNote: string = '';
-  selectedSession: any = this.sessionList[0];
+  selectedSession: any;
   transcriptoption: string = 'original';
 
   renderer = inject(Renderer2);
   domSanitizer = inject(DomSanitizer)
 
   ngOnInit(): void {
-
+    this.sessionList = this.sessionList.map((el: any) => {
+      return { id: el?.id, selected: false, name: el?.session_id, date: el?.created_at, transcription: { original: el?.transcription, optimised: '' } }
+    });
+    this.selectedSession = this.sessionList[0];
   }
 
   ngOnChanges() {
-    console.log(this.transcript, "this.transcript")
-    console.log(this.optimizesTranscript, "this.optimizesTranscript")
-    console.log(this.isOptimizeLoading, "this.optimizesTranscript")
     if (this.optimizesTranscript) {
       this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript)
       this.transcriptoption = 'optimised';
@@ -96,8 +91,8 @@ export class DrTranscriptComponent implements OnInit {
     if (type === 'Add note') {
       this.addNote = type;
     };
-    if(type==='Start new session'){
-     this.startnewsession.emit(true);
+    if (type === 'Start new session') {
+      this.startnewsession.emit(true);
     }
   }
 
