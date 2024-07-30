@@ -1,7 +1,10 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
+import { PatientService } from '../../shared/services/patient.service';
+import { EncryptionService } from '../../shared/services/encryption-service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-dr-summary',
@@ -49,6 +52,7 @@ export class DrSummaryComponent implements OnInit {
     },
   ]
   addNote: string = '';
+  notesValue: string = '';
   selectedSession: any = this.sessionList[0];
   transcript: string = 'optimised';
   isCitation: boolean = false;
@@ -86,7 +90,7 @@ export class DrSummaryComponent implements OnInit {
     { id: 3, name: "Bromhexine 10 ml" },
     { id: 4, name: "Paracetamol 1g" },
   ];
-  citationData:any[]=[];
+  citationData: any[] = [];
   actionMenuList: any[] = [
     { id: 1, name: "Regenerate summary" },
     { id: 2, name: "Change template" },
@@ -95,11 +99,14 @@ export class DrSummaryComponent implements OnInit {
     { id: 5, name: "Change all" },
   ]
 
-  @Input() summary!:string;
-  @Input() summaryData:any;
-  
-  constructor(public conversationService:ConversationService){};
-  
+  @Input() summary!: string;
+  @Input() summaryData: any;
+  patientService = inject(PatientService);
+  encryptionService = inject(EncryptionService);
+  toasterService = inject(ToastrService);
+
+  constructor(public conversationService: ConversationService) { };
+
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
   }
@@ -118,10 +125,30 @@ export class DrSummaryComponent implements OnInit {
     }
   }
 
-  addNotes(event: Event) {
+  addNotes() {
+    if (this.notesValue) {
+      const payload = { id: +this.encryptionService.getDecryptedData('transcription_id'), text: this.notesValue };
+      this.patientService.addNotes(payload).subscribe(
+        {
+          next: (response: any) => {
+            if (response?.status === 200) {
+              this.toasterService.success(response?.message);
+              this.addNote = '';
+            }
+          },
+          error: (err) => {
+            this.toasterService.error(err?.error?.message);
+          }
+        });
+    } else {
+      this.toasterService.error('Please give some notes first!');
+    }
+
+  }
+
+  getNotesvalue(event: Event) {
     const inputElement = event.target as HTMLTextAreaElement;
-    const value = inputElement.value;
-    console.log(value);
+    this.notesValue = inputElement.value;
   }
 
 

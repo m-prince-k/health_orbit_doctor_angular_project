@@ -2,7 +2,8 @@
     <div class="header">
         <div class="summary-header">
             <div class="back-to-summary">
-                <button class="action-btn" (click)="gotosummary.emit(true);conversationService.currentActiveTab$.next('transcript');">
+                <button class="action-btn"
+                    (click)="gotosummary.emit(true);conversationService.currentActiveTab$.next('transcript');">
                     <img src="assets/icons/dr-summary/arrow-left.svg" alt="arrow-left">
                 </button>
                 <span>Summary</span>
@@ -52,10 +53,66 @@
         </div>
         }
     </div>
-    <div class="contentBlock">
-        @if(summary){
-            <p class="body p-4">{{summary}}</p>
-        }@else{
+    <div class="custom-scroll summary-data">
+        <div class="contentBlock">
+            @if(summary){
+            <div class="summary p-4 w-100">
+                <mat-accordion>
+                    <mat-expansion-panel>
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>Summary (SOAP)</mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <p class="body">{{summary}}</p>
+                    </mat-expansion-panel>
+                    <mat-expansion-panel>
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>ICD-10/ CPT Code</mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <p class="body">CPD code</p>
+                    </mat-expansion-panel>
+                </mat-accordion>
+                <div class="notes-and-options">
+                    @if(addNote==='Add note'){
+                    <div class="add-notes">
+                        <div class="header">
+                            <div class="doctor">
+                                <img src="assets/image/profile/drprofile.jpg" alt="">
+                                <div class="name"><span>Doctor’s Note</span></div>
+                            </div>
+                            <div style="display: flex;
+                            gap: 16px;
+                            margin-bottom: 12px;">
+                                <div class="delete"><img src="assets/icons/dr-home/patient-session/message-add.svg"
+                                        alt="message-add" (click)="addNotes()" matTooltip="Add Notes"></div>
+                                <div class="delete"><img src="assets/icons/dr-home/patient-session/trash.svg"
+                                        alt="trash" (click)="addNote=''" matTooltip="Remove Notes"></div>
+                            </div>
+                        </div>
+                        <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
+                        <p class="time">6:35pm</p>
+                    </div>
+                    }
+                    <ul class="optionList">
+                        @if(addNote!=='Add note'){
+                        <li class="optionlistItem mb-0">
+                            <button class="optioncta body-medium" (click)="getOptions('Add note')">Add note</button>
+                        </li>
+                        }
+                        <li class="optionlistItem mb-0">
+                            <button class="optioncta body-medium"
+                                (click)="getOptions('Regenerate with another template')">Regenerate with another
+                                template</button>
+                        </li>
+                        <li class="optionlistItem mb-0">
+                            <button class="optioncta body-medium"
+                                (click)="getOptions('Regenerate more briefly')">Regenerate
+                                more
+                                briefly</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            }@else{
             <div class="summary-content">
                 @if(isGenerating){
                 <div class="loader-summary">
@@ -108,7 +165,8 @@
                     <div class="assessment">
                         <p class="title-type-1">Assessment: </p>
                         <p class="title-type-2">Likely Diagnosis - </p>
-                        <span class="description">Suspect <span class="chip-type-2">Lower Respiratory tract infection</span>
+                        <span class="description">Suspect <span class="chip-type-2">Lower Respiratory tract
+                                infection</span>
                             , possibly <span class="chip-type-2">pneumonia</span> given the bronchial breath sounds and
                             elevated temperature</span>
                     </div>
@@ -133,14 +191,14 @@
                             }
                         </div>
                     </div>
-    
+
                 </div>
                 }
             </div>
-        }
-        @if(isCitation){
-        <div class="citation-content">
-            <!-- @for (item of citationData; track $index) {
+            }
+            @if(isCitation){
+            <div class="citation-content">
+                <!-- @for (item of citationData; track $index) {
             <div class="session">
                 <p>{{item?.session}}</p>
                 <ul>
@@ -150,7 +208,7 @@
                 </ul>
             </div>
             } -->
-            @if (citationData) {
+                @if (citationData) {
                 <div class="session">
                     <p>Session file name</p>
                     <ul>
@@ -160,35 +218,9 @@
                     </ul>
                 </div>
                 }
-        </div>
-        }
-    </div>
-    @if(addNote==='Add note'){
-    <div class="add-notes">
-        <div class="header">
-            <div class="doctor">
-                <img src="assets/image/profile/drprofile.jpg" alt="">
-                <div class="name"><span>Doctor’s Note</span></div>
             </div>
-            <div class="delete"><img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                    (click)="addNote=''"></div>
+            }
         </div>
-        <textarea name="add-notes" (input)="addNotes($event)" cols="4"></textarea>
-        <p class="time">6:35pm</p>
-    </div>
-    }
-    <ul class="optionList">
-        @if(addNote!=='Add note'){
-        <li class="optionlistItem mb-0">
-            <button class="optioncta body-medium" (click)="getOptions('Add note')">Add note</button>
-        </li>
-        }
-        <li class="optionlistItem mb-0">
-            <button class="optioncta body-medium" (click)="getOptions('Regenerate with another template')">Regenerate with another template</button>
-        </li>
-        <li class="optionlistItem mb-0">
-            <button class="optioncta body-medium" (click)="getOptions('Regenerate more briefly')">Regenerate more briefly</button>
-        </li>
-    </ul>
 
+    </div>
 </div>
