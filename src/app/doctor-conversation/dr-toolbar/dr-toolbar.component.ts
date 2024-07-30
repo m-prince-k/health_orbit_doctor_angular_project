@@ -18,12 +18,12 @@ import { Generate_Summary_Response } from '../../shared/modal/newPayload.modal';
 export class DrToolbarComponent implements OnInit {
 
   @Output() showtranscript: EventEmitter<boolean> = new EventEmitter(false);
-  @Output() showsummary: EventEmitter<string> = new EventEmitter<string>();
-  @Output() showCitaiton :EventEmitter<any> = new EventEmitter<any>();
+  @Output() showsummary: EventEmitter<any> = new EventEmitter<any>();
 
   patientService = inject(PatientService);
   conversationService = inject(ConversationService);
-  encryptionService = inject(EncryptionService)
+  encryptionService = inject(EncryptionService);
+  currentTab: string = '';
 
   summary: boolean = false;
   templateList: any[] = [
@@ -37,7 +37,6 @@ export class DrToolbarComponent implements OnInit {
     { id: 4, selected: false, name: "Session 4_GP-0103-HPRSC_0809" },
   ];
 
-
   pagination: HistoryPayload = {
     search_key: '',
     search_column: '',
@@ -49,17 +48,27 @@ export class DrToolbarComponent implements OnInit {
 
   private $destroy = new Subject<void>();
 
-
   ngOnInit(): void {
-this.fetchTemplate();
+    this.fetchTemplate();
+    this.getSession();
+    this.conversationService.currentActiveTab$.subscribe((res:string)=>{
+      this.currentTab = res;
+    });
   }
 
   getSummary() {
     this.summary = true;
+    this.conversationService.currentActiveTab$.next('summary');
   }
 
   cancelSummary() {
     this.summary = false;
+    this.conversationService.currentActiveTab$.next('transcript');
+  }
+
+  getTranscript() {
+    this.showtranscript.emit(true);
+    this.conversationService.currentActiveTab$.next('transcript');
   }
 
   isIndeterminate(): boolean {
@@ -105,47 +114,59 @@ this.fetchTemplate();
 
   closeMode() {
     this.summary = false;
+    this.conversationService.currentActiveTab$.next('transcript');
   }
 
   Create() {
     this.summary = false;
+    this.conversationService.currentActiveTab$.next('transcript');
     this.conversationService.createSummary({
-      session_model_id : +this.encryptionService.getDecryptedData('session_modal_id'),
-      prompt_id: this.templateList.filter((data)=>{
-        if(data.selected){
+      session_model_id: +this.encryptionService.getDecryptedData('session_modal_id'),
+      prompt_id: this.templateList.filter((data) => {
+        if (data.selected) {
           return data;
         }
       })[0]?.id,
-      transcription_id:+this.encryptionService.getDecryptedData('transcription_id')
+      transcription_id: +this.encryptionService.getDecryptedData('transcription_id')
     }).subscribe({
-      next:(response:Generate_Summary_Response)=>{
-        if(response){
-          if(response && response?.status === 200){
-            this.showsummary.emit(response?.data?.summary);
-            this.showCitaiton.emit(JSON.parse(response?.data?.citation));
-
+      next: (response: Generate_Summary_Response) => {
+        if (response) {
+          if (response && response?.status === 200) {
+            this.showsummary.emit(response?.data);
+            this.conversationService.currentActiveTab$.next('summary');
           }
-          console.log(response);
           this.showtranscript.emit(false);
         }
       }
-    })
-  
+    });
+
   }
 
-  fetchTemplate(){
+  fetchTemplate() {
     const payload = { ...this.pagination, type: 1 }
     this.patientService.getPromptData(payload).pipe(takeUntil(this.$destroy)).subscribe({
       next: (response: any) => {
         if (response.data.length) {
-          console.log(response?.data)
-          this.templateList  = response?.data?.map((data:any)=>{
+          this.templateList = response?.data?.map((data: any) => {
             return {
-              id:data?.id,
-              name:data?.key,
-              selected:false
+              id: data?.id,
+              name: data?.key,
+              selected: false
             }
           })
+        }
+      }
+    })
+  }
+
+  getSession() {
+    const payload = {
+      transaction_id: 'HO0d443b2db717051f1c979e8a'
+    };
+    this.conversationService.patientSession(payload).subscribe({
+      next: (res: any) => {
+        if (res) {
+          
         }
       }
     })

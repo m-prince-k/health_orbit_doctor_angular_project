@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 
@@ -10,6 +10,8 @@ import { MatSelectChange } from '@angular/material/select';
   styleUrl: './dr-transcript.component.scss'
 })
 export class DrTranscriptComponent implements OnInit {
+
+  @Output() startnewsession: EventEmitter<boolean> = new EventEmitter(false);
 
   optionsList = [
     "Add note",
@@ -86,6 +88,9 @@ export class DrTranscriptComponent implements OnInit {
   getOptions(type: string) {
     if (type === 'Add note') {
       this.addNote = type;
+    };
+    if(type==='Start new session'){
+     this.startnewsession.emit(true);
     }
   }
 

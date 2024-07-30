@@ -30,20 +30,18 @@ export class DrHomeComponent implements OnInit {
     isTranscriptGenerated: boolean = false;
     transcriptView: boolean = true;
     summaryView: boolean = false;
-
-    transcriptValue!:string;
-    optimizedTranscript!:string;
-    transcripttion_id!:number;
-    optimiseTranscriptValue!:string;
-    isOptimizeTranscript:boolean = true;
-    summaryValue:string = ''
-    
-
+    transcriptValue!: string;
+    optimizedTranscript!: string;
+    transcripttion_id!: number;
+    optimiseTranscriptValue!: string;
+    isOptimizeTranscript: boolean = true;
+    summaryValue: string = '';
     changeDetection = inject(ChangeDetectorRef);
     conversationService = inject(ConversationService);
-    encryptionService = inject(EncryptionService)
+    encryptionService = inject(EncryptionService);
     ngZone = inject(NgZone);
-    toasterService = inject(ToastrService)
+    toasterService = inject(ToastrService);
+    summaryData:any;
 
     ngOnInit(): void {
     }
@@ -52,62 +50,71 @@ export class DrHomeComponent implements OnInit {
         this.transcriptView = event;
     }
 
-    showSummary(event: string) {
-        if(event){
-            this.summaryValue = event;
+    showSummary(event: any) {
+        if (event) {
+            this.summaryData = event;
+            this.summaryValue = event?.summary;
             this.summaryView = true;
         }
     }
 
+    backToSummary(event: boolean) {
+        this.summaryValue = '';
+        this.summaryView = !event;
+        this.transcriptView = event;
+    }
 
-    checkAudioRecorded(isAudioRecorded:any){
-        console.log(isAudioRecorded,"lllllll");
-        if(isAudioRecorded && isAudioRecorded instanceof File){
+    startNewSession(event: boolean) {
+        this.isTranscriptGenerated = !event;
+    }
+
+
+    checkAudioRecorded(isAudioRecorded: any) {
+        if (isAudioRecorded && isAudioRecorded instanceof File) {
             const formData = new FormData();
-            formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ?  '1' : '2');
+            formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
             formData.append('session_model_id', this.encryptionService.getDecryptedData('session_modal_id'));
             formData.append('audio_file', isAudioRecorded);
             formData.append('type_id', '1');
-                this.conversationService.generateTranscript(formData).subscribe({
-                    next:(response:Generate_transcript_Response)=>{
-                        if(response.status === 200){
-                            console.log(response)
-                            this.transcriptValue =response?.data?.transcript;
-                            this.transcripttion_id = response?.data?.id;
-                            const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
-                            localStorage.setItem('transcription_id',encryptedTranscriptionId)
-                            this.ngZone.run(()=>{
-                                this.isTranscriptGenerated = true;
-                            })
-                        }
-                    },
-                    error:(error:HttpErrorResponse)=>{
-                        if(error){
-                                this.toasterService.error(error?.message);
-                        }   
-                    },
-
-                    complete:()=>{
-                        this.conversationService.optimiseTranscript({
-                            session_model_id:+this.encryptionService.getDecryptedData('session_modal_id'),
-                            transcription_id:this.transcripttion_id
-                        }).subscribe({
-                            next:(response:Optimize_Transcript_Response)=>{
-                                if(response && response?.status === 200){
-                                  this.optimiseTranscriptValue = JSON.parse(response?.data?.optimize_transcript);
-                                  this.isOptimizeTranscript = false;
-                                }
-                            },
-                            error:(error:HttpErrorResponse)=>{
-                                this.optimiseTranscriptValue = this.transcriptValue;
-                                this.isOptimizeTranscript = false;
-                                this.toasterService.error(error?.message);
-                            }
+            this.conversationService.generateTranscript(formData).subscribe({
+                next: (response: Generate_transcript_Response) => {
+                    if (response.status === 200) {
+                        console.log(response)
+                        this.transcriptValue = response?.data?.transcript;
+                        this.transcripttion_id = response?.data?.id;
+                        const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
+                        localStorage.setItem('transcription_id', encryptedTranscriptionId)
+                        this.ngZone.run(() => {
+                            this.isTranscriptGenerated = true;
                         })
                     }
-                })
+                },
+                error: (error: HttpErrorResponse) => {
+                    if (error) {
+                        this.toasterService.error(error?.message);
+                    }
+                },
+
+                complete: () => {
+                    this.conversationService.optimiseTranscript({
+                        session_model_id: +this.encryptionService.getDecryptedData('session_modal_id'),
+                        transcription_id: this.transcripttion_id
+                    }).subscribe({
+                        next: (response: Optimize_Transcript_Response) => {
+                            if (response && response?.status === 200) {
+                                this.optimiseTranscriptValue = JSON.parse(response?.data?.optimize_transcript);
+                                this.isOptimizeTranscript = false;
+                            }
+                        },
+                        error: (error: HttpErrorResponse) => {
+                            this.optimiseTranscriptValue = this.transcriptValue;
+                            this.isOptimizeTranscript = false;
+                            this.toasterService.error(error?.message);
+                        }
+                    })
+                }
+            })
         }
-        console.log(this.isTranscriptGenerated, this.transcriptView)
     }
 
 

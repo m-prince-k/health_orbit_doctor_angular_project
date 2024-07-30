@@ -68,11 +68,21 @@
     </div>
     }@else {
     <div class="footerToolbar">
-        <button class="toolbarButton" (click)="showtranscript.emit(true)">
+        <button class="toolbarButton" [ngClass]="currentTab==='transcript'?'active':''"
+            (click)="getTranscript()" matTooltip="Transcript">
+            @if (currentTab==='transcript') {
+            <img src="../../../assets/icons/music-active-filter.svg">
+            }@else {
             <img src="../../../assets/icons/music-filter.svg">
+            }
         </button>
-        <button class="toolbarButton" (click)="getSummary()" matTooltip="Summay">
+        <button class="toolbarButton" [ngClass]="currentTab==='summary'?'active':''" (click)="getSummary()"
+            matTooltip="Summary">
+            @if (currentTab==='summary') {
+            <img src="../../../assets/icons/task-active-square.svg">
+            }@else {
             <img src="../../../assets/icons/task-square.svg">
+            }
         </button>
         <button class="toolbarButton">
             <img src="../../../assets/icons/folder-open.svg">

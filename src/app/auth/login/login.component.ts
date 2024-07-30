@@ -8,6 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { RoleCode } from '../../shared/enum/role';
 import { CommonModule } from '@angular/common';
 import { EncryptionService } from '../../shared/services/encryption-service';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-login',
@@ -28,6 +29,7 @@ export class LoginComponent implements AfterViewChecked {
   otpBox: string[] = new Array(6).fill('');
   loginOTP: boolean = false;
   validateForgPass: boolean = false;
+  remember_Me:boolean = false;
 
   constructor(
     private authService: AuthService,
@@ -67,12 +69,12 @@ export class LoginComponent implements AfterViewChecked {
       const payload = {
         email: this.loginForm.get('email')?.value,
         password: this.loginForm.get('password')?.value,
+        remember: this.remember_Me,
       }
       this.authService.loginUser(payload).subscribe({
         next: (res: any) => {
           if (res) {
             if(res.status === 200){
-              console.log(res)
               if (res.message === 'Login successfully' && res.token) {
                 const encryptedToken = this.encryptionService.encrypt(res.data.token);
                 localStorage.setItem('token', encryptedToken);
@@ -119,7 +121,6 @@ export class LoginComponent implements AfterViewChecked {
           if (res?.status === 200) {
             const encryptedToken = this.encryptionService.encrypt(res.data.token);
             localStorage.setItem('token', encryptedToken);
-            localStorage.setItem('token1', res.data.token);
             localStorage.setItem('role', res.data.role);
             localStorage.setItem('roleId', res.data.role_id.toString());
             const encryptedData = this.encryptionService.encrypt(res.data);
@@ -310,5 +311,9 @@ export class LoginComponent implements AfterViewChecked {
     }
     const nextInputIndex = Math.min(index + numericData.length, otpInputs.length - 1);
     otpInputs[nextInputIndex].focus();
+  }
+
+  rememberMe(event:MatCheckboxChange){
+    this.remember_Me = event.checked;
   }
 }

@@ -1,5 +1,5 @@
 .loginFormWrapper {
-   
+
     height: 100%;
     display: flex;
     align-items: center;
@@ -10,25 +10,62 @@
         padding: 20px;
     }
 
-    .background{
+    .background {
         position: fixed;
-       width: 100%;
+        width: 100%;
     }
+
     .loginForm {
         background: rgba(255, 255, 255, 0.9);
         width: 100%;
-        max-width: 600px;
-        height: 100%;
+        max-width: 500px;
+        height: calc(100vh - 50px);
         border-radius: 12px;
         padding: 24px;
         position: fixed;
         inset: 24px;
         z-index: 5;
 
-        .formWrapper{
+        .formWrapper {
             max-width: 430px;
             width: 100%;
             margin: 90px auto 0 auto;
+
+            .dont-have-an-account {
+                a {
+                    font-family: Poppins;
+                    font-size: 14px;
+                    font-weight: 500;
+                    line-height: 23.8px;
+                    text-align: left;
+                    color: #592DE8;
+                    text-decoration: none;
+                }
+
+                .back-to-login {
+                    text-align: center;
+                    margin: 12px 0px;
+                }
+
+                p {
+                    font-family: Poppins;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 23.8px;
+                    text-align: left;
+                    color: #554864;
+                }
+                span{
+                    font-family: Poppins;
+                    font-size: 14px;
+                    font-weight: 500;
+                    line-height: 23.8px;
+                    text-align: left;
+                    color: #592DE8 !important;
+                    text-decoration: none;
+                    cursor: pointer;
+                }
+            }
         }
 
         @media screen and (max-width:768px) {
@@ -95,11 +132,33 @@
             padding: 24px;
             box-shadow: 0px 4px 19px 0px #442BC6;
 
-
         }
 
         .error-msg {
             font-size: 16px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: Poppins;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 23.8px;
+            text-align: left;
+            color: #554864;
+
+            a {
+                font-family: Poppins;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 23.8px;
+                text-align: left;
+                color: #592DE8;
+                text-decoration: none;
+            }
+           
         }
     }
 }
@@ -121,6 +180,17 @@ mat-form-field.form-field {
 
 }
 
+.subText2 {
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 23.8px;
+    text-align: left;
+    color: #554864;
+
+}
+
+
 .otp-container {
     display: flex;
     justify-content: center;
@@ -132,12 +202,6 @@ mat-form-field.form-field {
     font-size: 22px;
 }
 
-.Resend_it {
-    cursor: pointer;
-    text-decoration: underline;
-    color: #0d6efd;
-}
-
 .goBack {
     top: 20px;
     left: 20px;
@@ -145,8 +209,25 @@ mat-form-field.form-field {
     cursor: pointer;
     color: #673ab7;
     transition: all ease 0.4s;
+
     &:hover {
         color: #fff;
         background: #673ab7;
     }
+}
+
+.control-label1 {
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 23.8px;
+    text-align: left;
+    color: #2B2532;
+}
+
+.do-not-have{
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translate(-50%);
 }

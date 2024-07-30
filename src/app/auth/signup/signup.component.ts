@@ -8,6 +8,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { RoleCode } from '../../shared/enum/role';
 import { AuthService } from '../../shared/services/auth.service';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-signup',
@@ -28,6 +29,8 @@ export class SignupComponent {
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
+  dr_terms_condition: boolean = false;
+  org_terms_condition: boolean = false;
 
   constructor(
     private doctorService: DoctorService,
@@ -52,13 +55,8 @@ export class SignupComponent {
       email: new FormControl('', [Validators.required, emailValidator]),
       contact_no: new FormControl('', [Validators.required, onlyNumAllowed, Validators.minLength(10), Validators.maxLength(10)]),
       country: new FormControl('', [Validators.required]),
-      address: new FormControl('', [Validators.required]),
       password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
-      cPassword: new FormControl("", [Validators.required])
-    }, {
-      validators: mustMatch('password', 'cPassword')
-    }
-    );
+    });
 
     this.createDoctorForm = new FormGroup({
       full_name: new FormControl('', [Validators.required]),
@@ -67,9 +65,6 @@ export class SignupComponent {
       specialization: new FormControl('', [Validators.required]),
       organization: new FormControl('', []),
       country: new FormControl('', [Validators.required]),
-      cPassword: new FormControl('', [Validators.required])
-    }, {
-      validators: mustMatch('password', 'cPassword')
     });
   }
 
@@ -102,24 +97,27 @@ export class SignupComponent {
       email: this.createOrgainsationForm.get('email')?.value,
       country: this.createOrgainsationForm.get('country')?.value,
       contact_no: this.createOrgainsationForm.get('contact_no')?.value,
-      address: this.createOrgainsationForm.get('address')?.value,
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
       role_id: RoleCode.Organisation
     };
-    this.authService.createOrgnDoc(payload).subscribe({
-      next: (res: any) => {
-        if (res.status === 200) {
-          this.toasterService.success(res.message);
-          this.router.navigate(['/login']);
-        } else {
-          this.toasterService.error('Failed to retrieve specialization data.');
-        }
-      },
-      error: (err) => {
-        this.toasterService.error(err?.error?.message);
-      },
-    });
+    if(this.org_terms_condition){
+      this.authService.createOrgnDoc(payload).subscribe({
+        next: (res: any) => {
+          if (res.status === 200) {
+            this.toasterService.success(res.message);
+            this.router.navigate(['/login']);
+          } else {
+            this.toasterService.error('Failed to retrieve specialization data.');
+          }
+        },
+        error: (err) => {
+          this.toasterService.error(err?.error?.message);
+        },
+      });
+    }else{
+      this.toasterService.error('Please check Terms & Conditions');
+    }
   }
 
   createDr() {
@@ -140,21 +138,32 @@ export class SignupComponent {
       specialization: this.createDoctorForm.get('specialization')?.value?.join(','),
       role_id: RoleCode.Doctor
     };
-    this.authService.createOrgnDoc(payload).subscribe({
-      next: (res: any) => {
-        if (res.status === 200) {
-          this.toasterService.success(res.message);
-          this.router.navigate(['/login']);
-        } else {
-          this.toasterService.error('Failed to retrieve specialization data.');
-        }
-      },
-      error: (err) => {
-        this.toasterService.error(err?.error?.message);
-      },
-    });
-
+    if(this.dr_terms_condition){
+      this.authService.createOrgnDoc(payload).subscribe({
+        next: (res: any) => {
+          if (res.status === 200) {
+            this.toasterService.success(res.message);
+            this.router.navigate(['/login']);
+          } else {
+            this.toasterService.error('Failed to retrieve specialization data.');
+          }
+        },
+        error: (err) => {
+          this.toasterService.error(err?.error?.message);
+        },
+      });
+    }else{
+      this.toasterService.error('Please check Terms & Conditions');
+    }
   }
 
+  termsCondition(event: MatCheckboxChange, type: string) {
+    if (type === 'dr') {
+      this.dr_terms_condition = event.checked;
+    }
+    if (type === 'org') {
+      this.org_terms_condition = event.checked;
+    }
+  }
 
 }

@@ -14,16 +14,26 @@
         background-color: #fff;
         box-shadow: 0px 6px 12px 0px #00000021;
         border: 1px solid #E3DFE7;
+        gap: 6px;
+        display: flex;
 
         .toolbarButton {
             all: unset;
             padding: 6px 8px;
             cursor: pointer;
             transition: all ease 0.5s;
+            border-radius: 4px;
 
             &:hover {
-                background: #b9b9b94d;
-                border-radius: 4px;
+                background-color: #b9b9b94d;
+            }
+        }
+
+        .active {
+            background-color: #592DE8;
+
+            &:hover {
+                background-color: #4b1ce6;
             }
         }
     }
@@ -186,7 +196,7 @@
 }
 
 
-.templeteList{
+.templeteList {
     height: 200px;
     overflow-y: auto;
 }
