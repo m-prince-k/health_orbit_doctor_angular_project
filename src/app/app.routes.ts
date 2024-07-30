@@ -23,7 +23,7 @@ export const routes: Routes = [
     },
     {
         path: 'register',
-        loadComponent: () => import('./auth/signup/signup.component').then(m => m.SignupComponent),
+        redirectTo:'register-doctor',
         title: 'Register',
     },
     {

@@ -29,6 +29,7 @@ export class LoginComponent implements AfterViewChecked {
   otpBox: string[] = new Array(6).fill('');
   loginOTP: boolean = false;
   validateForgPass: boolean = false;
+  remember_Me:boolean = false;
 
   constructor(
     private authService: AuthService,
@@ -68,12 +69,12 @@ export class LoginComponent implements AfterViewChecked {
       const payload = {
         email: this.loginForm.get('email')?.value,
         password: this.loginForm.get('password')?.value,
+        remember: this.remember_Me,
       }
       this.authService.loginUser(payload).subscribe({
         next: (res: any) => {
           if (res) {
             if(res.status === 200){
-              console.log(res)
               if (res.message === 'Login successfully' && res.token) {
                 const encryptedToken = this.encryptionService.encrypt(res.data.token);
                 localStorage.setItem('token', encryptedToken);
@@ -313,6 +314,6 @@ export class LoginComponent implements AfterViewChecked {
   }
 
   rememberMe(event:MatCheckboxChange){
-    
+    this.remember_Me = event.checked;
   }
 }
