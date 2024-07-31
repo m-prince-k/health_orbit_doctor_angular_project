@@ -448,3 +448,33 @@
     max-height: calc(100vh - 260px);
     overflow: auto;
 }
+
+.summary {
+    mat-expansion-panel {
+        margin-bottom: 12px;
+        box-shadow: none;
+        border: 1px solid #E3DFE7;
+        border-radius: 12px;
+
+        mat-expansion-panel-header {
+            border-bottom: 1px solid #E3DFE7;
+            border-bottom-right-radius: 0px;
+            border-bottom-left-radius: 0px;
+
+            mat-panel-title {
+                font-family: Poppins;
+                font-size: 18px;
+                font-weight: 500;
+                line-height: 27px;
+                text-align: left;
+                color: #554864;
+            }
+        }
+    }
+}
+
+::ng-deep {
+    .mat-expansion-panel-body {
+        padding: 16px !important;
+    }
+}
