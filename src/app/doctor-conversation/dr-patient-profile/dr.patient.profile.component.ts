@@ -5,11 +5,12 @@ import { Fetch_Conversation_Response } from '../../shared/modal/newPayload.modal
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatDialog } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
+import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 
 @Component({
     selector: 'dr-patient-profile',
     standalone: true,
-    imports: [SharedModule],
+    imports: [SharedModule, InitialsPipe],
     templateUrl: './dr.patient.profile.component.html',
     styleUrl: './dr.patient.profile.component.scss',
 })

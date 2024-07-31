@@ -37,12 +37,14 @@
     <div class="contentbody">
         @if (transcriptoption==='optimised') {
         <p class="subtitle-medium title">Optimised Transcript</p>
-        <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
-
-            @if(isOptimizeLoading){
-            <mat-spinner></mat-spinner>
-            }
-        </p>
+        @if (optimizedTranscriptValue) {
+            <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
+            <!--  @if(isOptimizeLoading){} -->
+            </p>
+        }@else {
+            <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
+        }
+        
         }@else {
         <p class="subtitle-medium title">Transcript</p>
         <p class="body">{{transcript}}</p>

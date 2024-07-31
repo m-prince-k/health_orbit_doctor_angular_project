@@ -42,6 +42,7 @@ export class DrHomeComponent implements OnInit {
     ngZone = inject(NgZone);
     toasterService = inject(ToastrService);
     summaryData: any;
+    codeData: any;
     sessionList: any[] = [];
 
     ngOnInit(): void {
@@ -59,6 +60,14 @@ export class DrHomeComponent implements OnInit {
 
     showTranscript(event: boolean) {
         this.transcriptView = event;
+    }
+
+    getCode(event: any) {
+        if (event) {
+            if (event?.status === 200) {
+                this.codeData = JSON.parse(event?.data?.raw_response);
+            }
+        }
     }
 
     showSummary(event: any) {

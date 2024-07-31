@@ -19,6 +19,7 @@ export class DrToolbarComponent implements OnInit {
 
   @Output() showtranscript: EventEmitter<boolean> = new EventEmitter(false);
   @Output() showsummary: EventEmitter<any> = new EventEmitter<any>();
+  @Output() ICDCPT_Code: EventEmitter<any> = new EventEmitter<any>();
   @Input() sessionList: any[] = [];
   patientService = inject(PatientService);
   conversationService = inject(ConversationService);
@@ -33,6 +34,7 @@ export class DrToolbarComponent implements OnInit {
     per_page: 10,
   }
   private $destroy = new Subject<void>();
+  currentSummary:any;
 
   ngOnInit(): void {
     this.sessionList = this.sessionList.map((el: any) => {
@@ -121,6 +123,7 @@ export class DrToolbarComponent implements OnInit {
         if (response) {
           if (response && response?.status === 200) {
             this.showsummary.emit(response?.data);
+            this.currentSummary = response?.data?.summary;
             this.conversationService.currentActiveTab$.next('summary');
           }
           this.showtranscript.emit(false);
@@ -129,11 +132,13 @@ export class DrToolbarComponent implements OnInit {
       complete:()=>{
         const payload = {
           transcription_id:+this.encryptionService.getDecryptedData('transcription_id'),
-          summary:"SOAP Note: Subjective: The patient's statement 'Somebody's down there.' is unclear in a medical context. More information is needed to understand the patient's symptoms or concerns. Objective: No objective data available due to lack of clarity in patient's statement. Assessment: Unable to make an assessment due to insufficient information from the patient's statement. Plan: Need to gather more information from the patient to understand their symptoms or concerns better. This will help in making a more accurate assessment and developing an appropriate treatment plan."
+          summary:this.currentSummary
         }
         this.conversationService.generateCodes(payload).subscribe({
           next:(res:any)=>{
-            debugger
+            if(res?.status === 200){
+              this.ICDCPT_Code.emit(res);
+            }
           }
         });
       }

@@ -1,10 +1,14 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { PatientService } from '../../shared/services/patient.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { ToastrService } from 'ngx-toastr';
+import { AddCodesComponent } from '../../shared/components/add-codes/add-codes.component';
+import { MatDialog } from '@angular/material/dialog';
+import { Subject, takeUntil } from 'rxjs';
+import { MatRadioChange } from '@angular/material/radio';
 
 @Component({
   selector: 'app-dr-summary',
@@ -13,7 +17,7 @@ import { ToastrService } from 'ngx-toastr';
   templateUrl: './dr-summary.component.html',
   styleUrl: './dr-summary.component.scss'
 })
-export class DrSummaryComponent implements OnInit {
+export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   @Output() gotosummary: EventEmitter<boolean> = new EventEmitter(false);
 
   optionsList = [
@@ -101,23 +105,23 @@ export class DrSummaryComponent implements OnInit {
 
   @Input() summary!: string;
   @Input() summaryData: any;
+  @Input() codeData: any;
   patientService = inject(PatientService);
   encryptionService = inject(EncryptionService);
   toasterService = inject(ToastrService);
+  CPTCodes: [] = [];
+  ICDCodes: [] = [];
+  modalService = inject(MatDialog);
+  private $destroy = new Subject<void>();
+  tableColumn = ['Sr no', 'Code', 'Description', 'Action', 'Review', 'Citation']
+
+
+
 
   constructor(public conversationService: ConversationService) { };
 
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
-    const payload = {
-      transcription_id:+this.encryptionService.getDecryptedData('transcription_id'),
-      summary:"SOAP Note: Subjective: The patient's statement 'Somebody's down there.' is unclear in a medical context. More information is needed to understand the patient's symptoms or concerns. Objective: No objective data available due to lack of clarity in patient's statement. Assessment: Unable to make an assessment due to insufficient information from the patient's statement. Plan: Need to gather more information from the patient to understand their symptoms or concerns better. This will help in making a more accurate assessment and developing an appropriate treatment plan."
-    }
-    this.conversationService.generateCodes(payload).subscribe({
-      next:(res:any)=>{
-        debugger
-      }
-    });
   }
 
   getSelected(event: MatSelectChange) {
@@ -160,9 +164,66 @@ export class DrSummaryComponent implements OnInit {
     this.notesValue = inputElement.value;
   }
 
-
   showCitation() {
     this.isCitation = true;
   }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes) {
+      this.CPTCodes = this.codeData?.cpt;
+      this.ICDCodes = this.codeData?.icd;
+      this.citationData = JSON.parse(this.summaryData.citation);
+    }
+  }
+
+  addNewCodes(codeType: string) {
+    const modalRef = this.modalService.open(AddCodesComponent, {
+      maxWidth: '700px',
+      data: {
+        patientId: 'this.patientId',
+        codeType: codeType
+      }
+    });
+  }
+
+  sendCodeReviewType(patientId: string, event: any) {
+    const review = event.target.value;
+    if (review && patientId) {
+      const payload = {
+        id: patientId,
+        data: review,
+        type: 'review'
+      }
+      this.patientService.reviewPatient(payload).pipe(takeUntil(this.$destroy)).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+          }
+        }
+      })
+    }
+  }
+
+  ngOnDestroy() {
+    this.$destroy.next();
+    this.$destroy.complete();
+  }
+
+  sendCodeReview(patientId: string, event: MatRadioChange) {
+    const selectedValue = event.value;
+    if (selectedValue && patientId) {
+      const payload = {
+        id: patientId,
+        data: selectedValue,
+        type: ''
+      }
+      this.patientService.reviewPatient(payload).pipe(takeUntil(this.$destroy)).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+          }
+        }
+      })
+    }
+  }
+
 
 }
