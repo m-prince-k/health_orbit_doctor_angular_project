@@ -3,11 +3,12 @@ import { SharedModule } from '../../shared/shared.module';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatSelectChange } from '@angular/material/select';
 import { TranslationService } from '../../shared/services/translation.service';
+import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 
 @Component({
     selector: 'app-dr-header',
     standalone: true,
-    imports: [SharedModule],
+    imports: [SharedModule, InitialsPipe],
     templateUrl: './dr.header.component.html',
     styleUrl: './dr.header.component.scss',
 })

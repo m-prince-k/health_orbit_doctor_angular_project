@@ -18,6 +18,8 @@ export class ConversationService {
   patientId$: WritableSignal<string> = signal('');
   conversationType : WritableSignal<string>  = signal('');
   existingPatientDetails$:WritableSignal<any> = signal({});
+  patientDetails$:WritableSignal<any> = signal({});
+  doctorDetails$:WritableSignal<any> = signal({});
   currentActiveTab$:BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
 
   httpClient = inject(HttpClient);

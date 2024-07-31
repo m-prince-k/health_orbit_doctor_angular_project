@@ -32,6 +32,7 @@ export class DrPatientProfileComponent implements OnInit {
         // ]
 
     };
+    patientImageCode!: string
     doctorData: any = {
         // pic: "assets/image/profile/drprofile.jpg",
         // name: "Dr. Esther Howard",

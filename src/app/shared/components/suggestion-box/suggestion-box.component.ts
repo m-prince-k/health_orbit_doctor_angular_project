@@ -226,51 +226,54 @@ export class SuggestionBoxComponent {
   submitPatientDetails(){
     console.log(this.addPatientForm.value);
     if(this.addPatientForm.valid){
-      const payload = {
-        patient_id: this.addPatientForm.get('patientId')?.value,
-        name: this.addPatientForm.get('patientName')?.value,
-        gender: this.addPatientForm.get('gender')?.value,
-        age: this.addPatientForm.get('age')?.value,
-        location: 'UAE',
-        symptoms: this.addPatientForm.get('symptoms')?.value.join(','),
-        patient_type: this.addPatientForm.get('patientType')?.value,
-        height: this.addPatientForm.get('height')?.value,
-        weight: this.addPatientForm.get('weight')?.value,
-        blood: this.addPatientForm.get('bloodGroup')?.value,
-        avatar: null,
-        current_medication: null,
-        policy_enrolled: false,
-        assign_to: null,
-        session_type : 1
-      };
-      console.log(payload,"payloadddddddddddddddddddddddddddddddddddddddddddddddd");
-      this.conversationService.addPatient(payload).subscribe({
-        next:(response:any)=>{
-          if(response){
-            console.log(response)
-            if(response?.status === 200){
-              const encryptedPatientId =   this.encryptionService.encrypt(this.addPatientForm.get('patientId')?.value);
-              localStorage.setItem('patientId',encryptedPatientId)
-              const encryptedSessionType  = this.encryptionService.encrypt(1);
-                localStorage.setItem('session_type',encryptedSessionType)
-              this.router.navigateByUrl('/doctor/home')
-            }
-          }
-        },
-        error:(error)=>{
-          console.error(error)
-        },
-        complete:()=>{
-          console.log("Request Complete");
-          // this.dummyMessages.push({
-          //   sender: 'bot',
-          //   type: 'success',
-          //   message: '',
-          //   patientName:this.patientDetails.patientName
-          // });
-          // this.router.navigateByUrl('/doctor/home')
-        }
-      })
+      // const payload = {
+      //   patient_id: this.addPatientForm.get('patientId')?.value,
+      //   name: this.addPatientForm.get('patientName')?.value,
+      //   gender: this.addPatientForm.get('gender')?.value,
+      //   age: this.addPatientForm.get('age')?.value,
+      //   location: 'UAE',
+      //   symptoms: this.addPatientForm.get('symptoms')?.value.join(','),
+      //   patient_type: this.addPatientForm.get('patientType')?.value,
+      //   height: this.addPatientForm.get('height')?.value,
+      //   weight: this.addPatientForm.get('weight')?.value,
+      //   blood: this.addPatientForm.get('bloodGroup')?.value,
+      //   avatar: null,
+      //   current_medication: null,
+      //   policy_enrolled: false,
+      //   assign_to: null,
+      //   session_type : 1
+      // };
+      // console.log(payload,"payloadddddddddddddddddddddddddddddddddddddddddddddddd");
+      // this.conversationService.addPatient(payload).subscribe({
+      //   next:(response:any)=>{
+      //     if(response){
+      //       console.log(response)
+      //       if(response?.status === 200){
+      //         const encryptedPatientId =   this.encryptionService.encrypt(this.addPatientForm.get('patientId')?.value);
+      //         localStorage.setItem('patientId',encryptedPatientId)
+      //         const encryptedSessionType  = this.encryptionService.encrypt(1);
+      //           localStorage.setItem('session_type',encryptedSessionType)
+      //         this.router.navigateByUrl('/doctor/home')
+      //       }
+      //     }
+      //   },
+      //   error:(error)=>{
+      //     console.error(error)
+      //   },
+      //   complete:()=>{
+      //     console.log("Request Complete");
+      //     // this.dummyMessages.push({
+      //     //   sender: 'bot',
+      //     //   type: 'success',
+      //     //   message: '',
+      //     //   patientName:this.patientDetails.patientName
+      //     // });
+      //     // this.router.navigateByUrl('/doctor/home')
+      //   }
+      // })
+      this.emitoption.emit(conversationOptions.Start_New_Conversation);
+      this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation);
+      this.conversationService.patientDetails$.set(this.addPatientForm.value);
     }else{
       this.addPatientForm.markAsDirty();
       this.addPatientForm.markAllAsTouched();

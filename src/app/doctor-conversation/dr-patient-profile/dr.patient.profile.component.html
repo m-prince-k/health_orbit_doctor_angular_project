@@ -2,8 +2,9 @@
     @if(pateintData){
     <div class="patient-profile">
         <div class="pic">
-            <img [src]="pateintData?.avtar?pateintData?.avtar:'assets/image/profile/ptprofile.jpg'"
-                [alt]="pateintData?.name">
+            <!-- <img [src]="pateintData?.avtar?pateintData?.avtar:'assets/image/profile/ptprofile.jpg'"
+                [alt]="pateintData?.name"> -->
+                <span class="font24-500">{{pateintData?.name  | initials}}</span>
         </div>
         <div class="name"><span>{{pateintData?.name}}</span></div>
         <div class="p-id">
@@ -68,8 +69,9 @@
     @if(doctorData){
     <div class="doctor-profile">
         <div class="profile-pic">
-            <div class="pic"><img [src]="pateintData?.avtar?pateintData?.avtar:'assets/image/profile/drprofile.jpg'"
-                    [alt]="doctorData?.name"></div>
+            <div class="pic">
+                <span class="body-medium">{{doctorData?.name | initials}}</span>
+            </div>
             <div class="profile">
                 <p class="dr-name">{{doctorData?.name}}</p>
                 <p class="dr-spaciality">
