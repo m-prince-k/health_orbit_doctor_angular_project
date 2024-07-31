@@ -114,12 +114,6 @@
                                                 }
                                             </mat-select>
                                         </div>
-                                        <div class="col-1">
-                                            <button class="submitCta" (click)="submitPatientDetails()">
-                                                <img [src]=" addPatientForm.valid  ? '../../../../assets/icons/rightArrow.svg' :    '../../../../assets/icons/arrorwRight.svg'"
-                                                    alt="">
-                                            </button>
-                                        </div>
                                     </div>
                                 </div>
                             </form>
@@ -127,6 +121,16 @@
                     </div>
                     }
                 </ul>
+            </div>
+            <div class="clear-all-inputs">
+                <button class="clear-all" (click)="clearAll()">Clear All</button>
+                <button class="start-consultation">
+                    @if (addPatientForm.valid) {
+                        <img src="../../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go">
+                    }@else {
+                        <img (click)="submitPatientDetails()" src="../../../../assets/icons/dr-home/patient-session/go.svg" alt="go">
+                    }
+                </button>
             </div>
             }@else if(isUserFound && !isShowResult) {
             <ng-container>
@@ -143,7 +147,7 @@
                             </div>
                             <div class="details">
                                 <p class="headline-medium m-0">{{existingPatient?.name}}</p>
-                                <p class="subtitle m-0">{{existingPatient?.gender}}, {{existingPatient?.age}} Yrs,
+                                <p class="subtitle m-0">{{existingPatient?.gender | titlecase }}, {{existingPatient?.age}} Yrs,
                                     {{existingPatient?.location}}</p>
                                 <p class="subtitle m-0">ID : {{existingPatient?.patient_id}}</p>
                             </div>

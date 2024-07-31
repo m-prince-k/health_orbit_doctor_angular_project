@@ -1,7 +1,7 @@
 @import "../../../../theme/color.scss";
 @import "../../../../theme/typography.scss";
 
-.suggestionBoxBorderWrapper{
+.suggestionBoxBorderWrapper {
     border: 2px solid $Neutral_700;
     padding: 8px;
     border-radius: 8px;
@@ -16,66 +16,96 @@
         padding: 12px;
         border-radius: 8px;
         overflow: hidden;
+
+        .clear-all-inputs {
+            display: flex;
+            gap: 20px;
+            justify-content: flex-end;
+            margin-top: 16px;
+
+            button {
+                padding: 0px;
+                border: none;
+                background: transparent;
+            }
+
+            .clear-all {
+                font-family: Poppins;
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 23.8px;
+                color: #4121B3;
+                text-align: left;
+            }
+
+        }
     }
 
-    .searchWrapper,.search{
+    .searchWrapper,
+    .search {
         width: 100%;
 
     }
-    .searchWrapper{
+
+    .searchWrapper {
         display: flex;
         align-items: center;
     }
-    .search{
+
+    .search {
         padding: 9px;
         border: none;
         background: $Neutral_50;
 
-        &:focus, &:focus-visible{
+        &:focus,
+        &:focus-visible {
             outline: none;
             border: none;
         }
     }
 
-    .resultWrapper{
-        height: 100%;
+    .resultWrapper {
+        height: calc(100% - 90px);
         overflow-y: auto;
+        @extend .custom-scroll;
     }
 
-    .noResultWrapper{
+    .noResultWrapper {
         display: flex;
         align-items: center;
         justify-content: center;
         height: calc(100% - 45px);
     }
 
-    .resultList{
+    .resultList {
         padding: 0;
-        .resultListItem{
-         list-style: none;   
-         display: flex;
-         align-items: center;
-         justify-content: space-between;
-         padding: 6px;
-         margin: 12px 0;
-         border: 1px solid transparent;
-         cursor: pointer;
 
-         .arrowIcon{
-            display: none;
-         }
-         &:hover{
-            background: $primary_blue_50;
-            border-radius: 12px;
-            border: 1px solid $primary_blue_200;
+        .resultListItem {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px;
+            margin: 12px 0;
+            border: 1px solid transparent;
+            cursor: pointer;
 
-            .arrowIcon{
-                display: block;
+            .arrowIcon {
+                display: none;
             }
-         }
+
+            &:hover {
+                background: $primary_blue_50;
+                border-radius: 12px;
+                border: 1px solid $primary_blue_200;
+
+                .arrowIcon {
+                    display: block;
+                }
+            }
         }
 
-        .userAvatar{
+        .userAvatar {
             width: 50px;
             height: 50px;
             border-radius: 50%;
@@ -85,46 +115,42 @@
             align-items: center;
             justify-content: center;
 
-            
-            img{
+            img {
                 width: 50px;
                 height: 50px;
                 background: red;
                 border-radius: 50%;
             }
+
             margin-right: 10px;
         }
 
-        .userInfo{
-            .patientInfo{
+        .userInfo {
+            .patientInfo {
                 color: $Neutral_800;
 
-                .divider{
+                .divider {
                     color: $Neutral_600;
                 }
             }
         }
 
-
     }
 
-    .addNewPatientWrapper{
-
-       
-    }
-
-    .patientFoundWrapper{
-        .resultCard{
+    .patientFoundWrapper {
+        .resultCard {
             background: $Neutral_200;
             border: 1px solid $Neutral_300;
             width: 50%;
             border-radius: 12px;
             margin-bottom: 8px;
             margin-top: 24px;
-            .patientCard, .doctorCard{
+
+            .patientCard,
+            .doctorCard {
                 padding: 20px 24px;
 
-                .profileImg{
+                .profileImg {
                     width: 50px;
                     height: 50px;
                     border-radius: 50%;
@@ -132,7 +158,8 @@
                     margin-right: 8px;
                 }
             }
-            .patientCard{
+
+            .patientCard {
                 border-bottom: 1px solid $Neutral_300;
             }
         }
@@ -140,13 +167,15 @@
 
 }
 
-.optionList{
+.optionList {
     padding: 0;
     list-style: none;
-    .optionlistItem{
+
+    .optionlistItem {
         margin: 9px 0;
     }
-    .optioncta{
+
+    .optioncta {
         background: none;
         border: none;
         padding: 0;
@@ -154,24 +183,41 @@
     }
 }
 
-.form-group{
+.form-group {
     margin-bottom: 26px;
 }
 
-.formControl{
+.formControl {
     all: unset;
     width: 100%;
 
-    // &.patientId{
-    //     color: $Neutral_600;
-
-    // }
-    &::placeholder{
+    &::placeholder {
         color: $Neutral_600;
     }
 }
 
-.submitCta{
+.submitCta {
     all: unset;
 }
 
+.custom-scroll {
+
+    &::-webkit-scrollbar-track {
+        background: $Neutral_200;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: #55486469;
+        border-radius: 24px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: #55486490;
+        cursor: pointer;
+    }
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+}

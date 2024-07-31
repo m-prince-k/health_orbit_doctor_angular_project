@@ -7,7 +7,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { SharedModule } from '../../shared.module';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, TitleCasePipe } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { EncryptionService } from '../../services/encryption-service';
@@ -15,7 +15,7 @@ import { EncryptionService } from '../../services/encryption-service';
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule],
+  imports: [ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -361,6 +361,11 @@ export class SuggestionBoxComponent {
     this.isUserFound = false;
     this.isShowResult = true;
   }
+
+  clearAll(){
+    this.addPatientForm.reset();
+  }
+  
 }
   
  

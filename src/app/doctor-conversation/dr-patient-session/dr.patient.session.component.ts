@@ -21,7 +21,7 @@ export class DrPatientSessionComponent implements OnInit {
     uploadedFile: File | any;
     uploadProgress: number = 0;
     uploadedSize: number = 0;
-
+    is_consent_checked:boolean = false;
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false)
     constructor(
         private modalService: MatDialog,
@@ -50,15 +50,18 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     consentChecked(event: MatCheckboxChange) {
-        const checked = event.checked;
+        this.is_consent_checked = event.checked;
     }
 
     Start() {
-        this.closeMode(true);
+        if(this.is_consent_checked){
+            this.closeMode(true);
+        }else{
+            this.toasterService.error('Consent is needed!')
+        }
     }
 
     pauseRec() {
-        // this.startRecord = true;
         this.recordingService.isPaused = true;
         this.recordingService.pauseRecording();
     }

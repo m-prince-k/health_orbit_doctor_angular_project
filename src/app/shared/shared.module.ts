@@ -82,7 +82,7 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatDatepickerModule,
     MatProgressSpinnerModule,
     MatProgressBarModule,
-    MatExpansionModule
+    MatExpansionModule,
   ],
   exports: [
     CommonModule,
