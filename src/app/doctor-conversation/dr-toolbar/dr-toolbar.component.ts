@@ -125,6 +125,17 @@ export class DrToolbarComponent implements OnInit {
           }
           this.showtranscript.emit(false);
         }
+      },
+      complete:()=>{
+        const payload = {
+          transcription_id:+this.encryptionService.getDecryptedData('transcription_id'),
+          summary:"SOAP Note: Subjective: The patient's statement 'Somebody's down there.' is unclear in a medical context. More information is needed to understand the patient's symptoms or concerns. Objective: No objective data available due to lack of clarity in patient's statement. Assessment: Unable to make an assessment due to insufficient information from the patient's statement. Plan: Need to gather more information from the patient to understand their symptoms or concerns better. This will help in making a more accurate assessment and developing an appropriate treatment plan."
+        }
+        this.conversationService.generateCodes(payload).subscribe({
+          next:(res:any)=>{
+            debugger
+          }
+        });
       }
     });
 
