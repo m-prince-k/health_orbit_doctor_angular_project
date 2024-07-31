@@ -67,11 +67,11 @@ export class DrPatientProfileComponent implements OnInit {
     ];
 
     policyEnrolledData: any = {
-        // pic: "assets/image/profile/drprofile.jpg",
-        // name: "One Medical - Primary healthcare",
-        // type: "Cedars Sinai",
-        // validity: "06 Aug, 2024",
-        // price: "$10.4"
+        pic: "assets/image/profile/drprofile.jpg",
+        name: "One Medical - Primary healthcare",
+        type: "Cedars Sinai",
+        validity: "06 Aug, 2024",
+        price: "$10.4"
     };
 
     conversationService = inject(ConversationService);

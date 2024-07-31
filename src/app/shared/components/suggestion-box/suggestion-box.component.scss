@@ -65,9 +65,10 @@
     }
 
     .resultWrapper {
+        @extend .custom-scroll;
         height: calc(100% - 90px);
         overflow-y: auto;
-        @extend .custom-scroll;
+        overflow-x: hidden;
     }
 
     .noResultWrapper {
@@ -181,10 +182,6 @@
         padding: 0;
         color: $primary_blue_600;
     }
-}
-
-.form-group {
-    margin-bottom: 26px;
 }
 
 .formControl {

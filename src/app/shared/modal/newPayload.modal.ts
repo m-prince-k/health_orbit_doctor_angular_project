@@ -99,6 +99,14 @@ export interface Generate_transcript_Response {
     status: number
 }
 
+
+export interface session {
+  id: number
+  session_id: string
+  created_at: string
+}
+
+
 export interface GenerateTranscriptData {
     id: number
     patient_name: string
@@ -108,6 +116,7 @@ export interface GenerateTranscriptData {
     prompt: string
     file_url: string
     session_type: any
+    sessions:Array<session>
     conversation_type: any
     selected_language: string
     transcript: string

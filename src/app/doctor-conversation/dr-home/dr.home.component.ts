@@ -92,7 +92,8 @@ export class DrHomeComponent implements OnInit {
                         this.transcriptValue = response?.data?.transcript;
                         this.transcripttion_id = response?.data?.id;
                         const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
-                        localStorage.setItem('transcription_id', encryptedTranscriptionId)
+                        localStorage.setItem('transcription_id', encryptedTranscriptionId);
+                        this.sessionList =response?.data?.sessions;
                         this.ngZone.run(() => {
                             this.isTranscriptGenerated = true;
                         })

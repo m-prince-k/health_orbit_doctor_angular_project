@@ -47,6 +47,8 @@ export class DrTranscriptComponent implements OnInit {
     } else {
       this.optimizedTranscriptValue = this.optimizesTranscript
     }
+
+    console.log(this.sessionList, "selection list")
   }
 
   getSelected(event: MatSelectChange) {

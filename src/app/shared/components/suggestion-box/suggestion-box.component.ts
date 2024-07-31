@@ -11,11 +11,12 @@ import { AsyncPipe, TitleCasePipe } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { EncryptionService } from '../../services/encryption-service';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe],
+  imports: [ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -25,6 +26,7 @@ export class SuggestionBoxComponent {
   isShowResult = false;
   isAddNewPatient = false;
   isUserFound = false;
+  isShowForm = false;
   searchForm!: FormGroup;
   userFoundDetails: any;
   existingPatient!: any;
@@ -209,7 +211,7 @@ export class SuggestionBoxComponent {
     });
     this.addPatientForm = new FormGroup({
       patientName: new FormControl('', [Validators.required]),
-      patientId: new FormControl(this.conversationService.patientId$(),[Validators.required]),
+      patientId: new FormControl('',[Validators.required]),
       gender: new FormControl('',[Validators.required]),
       age: new FormControl(''),
       height: new FormControl(''),
@@ -223,7 +225,7 @@ export class SuggestionBoxComponent {
 
   submitPatientDetails(){
     console.log(this.addPatientForm.value);
-    if(this.addPatientForm.value){
+    if(this.addPatientForm.valid){
       const payload = {
         patient_id: this.addPatientForm.get('patientId')?.value,
         name: this.addPatientForm.get('patientName')?.value,
@@ -284,7 +286,6 @@ export class SuggestionBoxComponent {
           if (!response?.data?.length) {
             this.isAddNewPatient = true;
             this.isShowResult = true;
-            this.addPatientForm.get('patientId')?.setValue(searchValue)
           } else {
             this.filteredResult = response?.data;
             console.log(this.filteredResult, "filteredResult")
@@ -355,6 +356,7 @@ export class SuggestionBoxComponent {
 
   closeSuggestionBox() {
     this.close.emit(false);
+    
   }
 
   backtoSearch() {
@@ -366,6 +368,11 @@ export class SuggestionBoxComponent {
     this.addPatientForm.reset();
   }
   
+
+  showAddForm(){
+    this.isShowForm = true;
+    this.isUserFound = false;
+  }
 }
   
  

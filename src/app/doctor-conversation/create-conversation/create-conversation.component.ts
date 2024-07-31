@@ -28,7 +28,7 @@ export class CreateConversationComponent implements OnInit {
   patientId!: string;
   patientDetails: any = {};
   submitPatient!: ADD_PATIENT;
-  activeIndex!:number;
+  activeIndex!:number | null;
 
 
   // services 
@@ -307,9 +307,11 @@ export class CreateConversationComponent implements OnInit {
     this.activeIndex = index;
     this.isSessionStart = true;
   }
+  
 
   closeSession(isClose:boolean){
     this.isSessionStart = isClose;
+    this.activeIndex = null;
   }
 
   selectOption(option: string | null) {
