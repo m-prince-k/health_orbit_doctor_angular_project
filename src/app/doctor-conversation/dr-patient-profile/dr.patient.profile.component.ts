@@ -126,6 +126,8 @@ export class DrPatientProfileComponent implements OnInit {
                         localStorage.setItem('session_modal_id', encryptedSessioModalId);
                         const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
                         localStorage.setItem('last_consultation_id', last_consultation_id);
+                        const patient_model_id = this.encryptionService.encrypt(response?.data[0]?.id);
+                        localStorage.setItem('patient_model_id', patient_model_id);
                     }
                 }
             })
