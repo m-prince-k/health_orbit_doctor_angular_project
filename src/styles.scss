@@ -16,7 +16,10 @@ body {
     font-family: "Poppins", sans-serif;
     height: 100vh;
     background-color: #fff;
-    overflow: hidden;
+
+    &:is(.doctorWrapper){
+        overflow: hidden;
+    }
 }
 
 .container {
@@ -62,7 +65,7 @@ body {
 
                 th {
                     .mat-sort-header-arrow {
-                        color: #fff;
+                        color: #9E9E9E;
 
                     }
                 }
@@ -90,7 +93,7 @@ body {
                 }
 
                 &:nth-child(odd) {
-                    background-color: rgba(217, 245, 253, 0.1);
+                    background-color: $primary_blue_50;
                 }
 
                 &:is(.success) {
@@ -107,7 +110,7 @@ body {
 
             th {
                 .mat-sort-header-arrow {
-                    color: #fff;
+                    color: #9E9E9E;
                 }
             }
         }
@@ -128,7 +131,7 @@ body {
             }
 
             &:nth-child(odd) {
-                background-color: rgba(217, 245, 253, 0.1);
+                background-color: $primary_blue_50;
             }
 
             &:is(.success) {

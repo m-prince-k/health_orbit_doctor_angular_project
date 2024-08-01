@@ -99,6 +99,11 @@
                 align-items: center;
                 padding: 10px 20px;
 
+                &:disabled{
+                    filter: grayscale(1);
+                    opacity: 0.20;
+                }
+
                 .btnimg {
                     margin-right: 8px;
                 }
