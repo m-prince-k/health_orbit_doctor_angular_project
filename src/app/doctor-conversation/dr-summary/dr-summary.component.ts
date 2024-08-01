@@ -114,7 +114,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   modalService = inject(MatDialog);
   private $destroy = new Subject<void>();
   tableColumn = [ 'Code', 'Description']
-
+  currentTime: string='';
 
 
 
@@ -122,6 +122,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
+    this.currentTime = new Date().toISOString();
   }
 
   getSelected(event: MatSelectChange) {
