@@ -108,7 +108,6 @@ export class CreateConversationComponent implements OnInit {
 
     // effect to handle Conversation
     effect(() => {
-      console.log(this.conversationService.conversationType())
       if (this.conversationService.startstep() && this.conversationService.conversationType() === conversationOptions.Start_New_Conversation) {
         this.startNewConversation();
         console.log("Start new conversation");

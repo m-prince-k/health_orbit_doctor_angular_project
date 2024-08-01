@@ -27,6 +27,9 @@ export class DrToolbarComponent implements OnInit {
   currentTab: string = '';
   summary: boolean = false;
   templateList: any[] = [];
+  selectedSessionList: any[] = [];
+  selectedTemplateList: any[] = [];
+
   pagination: HistoryPayload = {
     search_key: '',
     search_column: '',
@@ -44,6 +47,7 @@ export class DrToolbarComponent implements OnInit {
     this.conversationService.currentActiveTab$.subscribe((res: string) => {
       this.currentTab = res;
     });
+    this.seletedData();
   }
 
   getSummary() {
@@ -62,6 +66,7 @@ export class DrToolbarComponent implements OnInit {
   }
 
   isIndeterminate(): boolean {
+    this.seletedData();
     if (this.sessionList.every(session => session.selected)) {
       return false;
     } else {
@@ -70,14 +75,17 @@ export class DrToolbarComponent implements OnInit {
   }
 
   isAllChecked(): boolean {
+    this.seletedData();
     return this.sessionList.every(session => session.selected);
   }
 
   toggleAll(event: MatCheckboxChange) {
+    this.seletedData();
     this.sessionList.map((el: any) => { el.selected = event?.checked; });
   }
 
   getSelectedTemp(item: any) {
+    this.seletedData();
     const index = this.templateList.indexOf(item);
     this.templateList.forEach((el: any, i: number) => {
       if (index === i) {
@@ -89,10 +97,12 @@ export class DrToolbarComponent implements OnInit {
   }
 
   getSelectedSess(event: MatCheckboxChange, index: number) {
+    this.seletedData();
     this.sessionList[index].selected = event?.checked;
   }
 
   remove(item: any, type: string) {
+    this.seletedData();
     if (type === 'session') {
       const index = this.sessionList.indexOf(item);
       this.sessionList[index].selected = false;
@@ -161,6 +171,15 @@ export class DrToolbarComponent implements OnInit {
         }
       }
     })
+  }
+
+  seletedData(){
+    if(this.sessionList?.length){
+      this.selectedSessionList = this.sessionList.filter((el:any)=>el.selected);
+    }
+    if(this.templateList?.length){
+      this.selectedTemplateList = this.templateList.filter((el:any)=>el.selected);
+    }
   }
 
 }

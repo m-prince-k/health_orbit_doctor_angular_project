@@ -14,7 +14,7 @@ export class DrSidebarComponent implements OnInit {
 
     constructor(
         private authService: AuthService,
-        private routerService: Router,
+        private router: Router,
     ) { }
 
     ngOnInit(): void {
@@ -29,13 +29,18 @@ export class DrSidebarComponent implements OnInit {
                     localStorage.removeItem('role');
                     localStorage.removeItem('roleId');
                     localStorage.removeItem('userData');
-                    this.routerService.navigateByUrl('/')
+                    this.router.navigateByUrl('/')
                 }
             }
         });
     }
 
-    createNew(){
-        // window.location.reload();
+    createNew() {
+        const currentUrl = this.router.url;
+        if (currentUrl === '/doctor/new-conversation') {
+            this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+                this.router.navigate([currentUrl]);
+            });
+        }
     }
 }

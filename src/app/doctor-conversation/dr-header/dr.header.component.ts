@@ -19,6 +19,7 @@ export class DrHeaderComponent implements OnInit {
     ) { }
     userData: any = '';
     languageModel: boolean = false;
+    isgettingLeng: boolean = false;
     languageLiast: any[] = [];
     selectedLanguage: string = 'en';
     languageFor: any[] = [
@@ -29,13 +30,6 @@ export class DrHeaderComponent implements OnInit {
 
     ngOnInit(): void {
         this.userData = this.encryptionService.getDecryptedData('userData');
-        this.translationService.getSupportedLangugae().subscribe({
-            next: (response: any) => {
-                if (response) {
-                    this.languageLiast = response?.data;
-                }
-            }
-        });
     }
 
     getSelectedLang(event: MatSelectChange) {
@@ -46,5 +40,19 @@ export class DrHeaderComponent implements OnInit {
 
     }
 
+    ShowLanguageSideBar() {
+        this.languageModel = !this.languageModel;
+        if ((this.languageModel)&&(this.languageLiast?.length<=0)) {
+            this.isgettingLeng = true;
+            this.translationService.getSupportedLangugae().subscribe({
+                next: (response: any) => {
+                    if (response) {
+                        this.languageLiast = response?.data;
+                        this.isgettingLeng = false;
+                    }
+                }
+            });
+        }
+    }
 
 }

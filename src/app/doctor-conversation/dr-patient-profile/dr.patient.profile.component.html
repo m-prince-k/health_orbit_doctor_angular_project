@@ -4,7 +4,7 @@
         <div class="pic">
             <!-- <img [src]="pateintData?.avtar?pateintData?.avtar:'assets/image/profile/ptprofile.jpg'"
                 [alt]="pateintData?.name"> -->
-                <span class="font24-500">{{pateintData?.name  | initials}}</span>
+            <span class="font24-500">{{pateintData?.name | initials}}</span>
         </div>
         <div class="name"><span>{{pateintData?.name}}</span></div>
         <div class="p-id">
@@ -38,7 +38,9 @@
     <div class="consultation">
         <div class="heading">
             <div class="co-title">Consultation(s)</div>
+            @if (consultationData?.length>5) {
             <div class="co-title1" (click)="showConsultationModel()">Show all</div>
+            }
         </div>
         <div class="consultation-list">
             @for (consultation of consultationData; track consultation; let i = $index;) {
@@ -82,30 +84,30 @@
             </div>
         </div>
         @if (doctorData?.patient_type?.length) {
-            <p class="patient-type">Patient visit</p>
-            <div class="patient-type-list type-list-data">
-                @for (item of doctorData?.patient_type; track $index) {
-                <span class="type-list chip-style">{{item?.name}}</span>
-                }
-            </div>
+        <p class="patient-type">Patient type</p>
+        <div class="patient-type-list type-list-data">
+            @for (item of doctorData?.patient_type; track $index) {
+            <span class="type-list chip-style">{{item?.name}}</span>
+            }
+        </div>
         }
         @if (doctorData?.symptoms?.length) {
-            <p class="symptoms-type">Symptoms</p>
-            <div class="symptoms-type-list type-list-data">
-                @for (item of doctorData?.symptoms; track $index) {
-                <span class="type-list chip-style">{{item?.name}}</span>
-                }
-            </div>
+        <p class="symptoms-type">Symptoms</p>
+        <div class="symptoms-type-list type-list-data">
+            @for (item of doctorData?.symptoms; track $index) {
+            <span class="type-list chip-style">{{item?.name}}</span>
+            }
+        </div>
         }
         @if (doctorData?.current_medication?.length) {
-            <p class="medication-type">Current Medication</p>
-            <div class="medication-type-list type-list-data">
-                @for (item of doctorData?.current_medication; track $index) {
-                <span class="type-list chip-style"><span>{{item?.name}}</span>
-                    <img class="ms-2" src="assets/icons/dr-home/info-circle.svg" alt="info">
-                </span>
-                }
-            </div>
+        <p class="medication-type">Current Medication</p>
+        <div class="medication-type-list type-list-data">
+            @for (item of doctorData?.current_medication; track $index) {
+            <span class="type-list chip-style"><span>{{item?.name}}</span>
+                <img class="ms-2" src="assets/icons/dr-home/info-circle.svg" alt="info">
+            </span>
+            }
+        </div>
         }
     </div>
     @if(policyEnrolledData){

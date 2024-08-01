@@ -5,9 +5,9 @@
     <div class="info">
         <div class="translate">
             @if (languageModel) {
-            <img src="../../../assets/icons/tranlate_active.svg" alt="translate" (click)="languageModel=!languageModel">
+            <img src="../../../assets/icons/tranlate_active.svg" alt="translate" (click)="ShowLanguageSideBar()">
             }@else {
-            <img src="../../../assets/icons/translateIcon.svg" alt="translate" (click)="languageModel=!languageModel">
+            <img src="../../../assets/icons/translateIcon.svg" alt="translate" (click)="ShowLanguageSideBar()">
             }
         </div>
         <div class="note">
@@ -15,7 +15,7 @@
             <span class="badges">3</span>
         </div>
         <div class="profile">
-           <span class="body-medium">{{userData?.full_name | initials}}</span>
+            <span class="body-medium">{{userData?.full_name | initials}}</span>
         </div>
         <div class="name">
             <h2>{{userData?.full_name}}</h2>
@@ -44,13 +44,17 @@
 <div class="language-model" [ngClass]="languageModel?'active':''">
     <p class="title-1">Choose your preferred language</p>
     <div class="choose-language">
-        <div class="title"><span>Select language :</span></div>
+        <div class="title"><span>Select language : </span></div>
         <div class="select-language">
+            @if (isgettingLeng) {
+            <div class="d-flex justify-content-center"><mat-spinner [diameter]="25"></mat-spinner></div>
+            }@else {
             <mat-select (selectionChange)="getSelectedLang($event)" [value]="selectedLanguage">
                 @for (language of languageLiast; track language) {
                 <mat-option [value]="language.code">{{language.name}}</mat-option>
                 }
             </mat-select>
+            }
         </div>
     </div>
     <p class="title-1 mt-4">Set this as default language for:</p>
