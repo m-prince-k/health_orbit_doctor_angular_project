@@ -46,10 +46,15 @@
                 border: 1px solid $Neutral_300;
                 text-align: left;
                 max-width: 273px;
+                transition: all 0.3s ease-in-out;
 
                 &.active{
                     background-color: $primary_blue_500;
                     color: #fff;
+                }
+
+                &.highlight{
+                    animation: highlightoption 1s infinite;
                 }
 
                 .optionTitle {
@@ -130,5 +135,16 @@
             cursor: pointer;
         }
     
+    }
+}
+
+
+@keyframes highlightoption{
+    from {
+        border: 3px solid transparent;
+    }   
+    to{
+        border: 3px solid $primary_blue_500;
+
     }
 }

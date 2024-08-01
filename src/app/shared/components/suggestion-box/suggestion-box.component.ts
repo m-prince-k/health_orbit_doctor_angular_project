@@ -301,8 +301,6 @@ export class SuggestionBoxComponent {
           this.filteredResult = [];
           console.log(this.filteredResult, "filteredResult")
           this.isShowResult = true;
-          this.addPatientForm.get('patientId')?.setValue(searchValue)
-
         }
       }
     })

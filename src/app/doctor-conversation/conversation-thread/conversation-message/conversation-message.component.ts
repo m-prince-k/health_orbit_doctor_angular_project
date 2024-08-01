@@ -2,11 +2,12 @@ import { NgClass, NgFor, NgIf } from '@angular/common';
 import { ChangeDetectorRef, Component, Input, TemplateRef, ViewChild, inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { ConversationService } from '../../../shared/services/conversation.service';
+import { InitialsPipe } from '../../../shared/pipe/initials.pipe';
 
 @Component({
   selector: 'app-conversation-message',
   standalone: true,
-  imports: [NgClass, NgIf,NgFor, SharedModule],
+  imports: [NgClass, NgIf,NgFor, SharedModule, InitialsPipe],
   templateUrl: './conversation-message.component.html',
   styleUrl: './conversation-message.component.scss'
 })

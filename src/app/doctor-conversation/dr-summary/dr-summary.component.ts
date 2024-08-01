@@ -113,7 +113,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   ICDCodes: [] = [];
   modalService = inject(MatDialog);
   private $destroy = new Subject<void>();
-  tableColumn = ['Sr no', 'Code', 'Description', 'Action', 'Review', 'Citation']
+  tableColumn = [ 'Code', 'Description']
 
 
 

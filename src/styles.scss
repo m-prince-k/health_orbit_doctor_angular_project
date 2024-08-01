@@ -56,8 +56,9 @@ body {
     &:is(.icdCodeTable) {
         thead {
             tr {
-                background-color: #442BC6;
-                color: #fff;
+                background-color: #fff;
+                border: 1px solid $Neutral_300;
+                border-radius: 8px;
 
                 th {
                     .mat-sort-header-arrow {

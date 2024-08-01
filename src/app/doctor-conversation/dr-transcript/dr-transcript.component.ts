@@ -57,6 +57,8 @@ export class DrTranscriptComponent implements OnInit {
 
   transcriptType(type: string) {
     this.transcriptoption = type;
+    this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript)
+
   }
 
   getOptions(type: string) {
