@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, effect, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Subject, takeUntil } from 'rxjs';
@@ -39,6 +39,17 @@ export class DrToolbarComponent implements OnInit {
   private $destroy = new Subject<void>();
   currentSummary:any;
 
+
+  constructor(){
+    effect(()=>{
+      let isShowSummary = this.conversationService.showSummary$();
+      console.log(isShowSummary);
+      if(isShowSummary){
+        this.summary = true;
+      }
+    })
+  }
+
   ngOnInit(): void {
     this.sessionList = this.sessionList.map((el: any) => {
       return { id: el?.id, selected: false, name: el?.session_id }
@@ -57,6 +68,7 @@ export class DrToolbarComponent implements OnInit {
 
   cancelSummary() {
     this.summary = false;
+    this.conversationService.showSummary$.update((prevValue)=>prevValue = false)
     this.conversationService.currentActiveTab$.next('transcript');
   }
 

@@ -57,7 +57,9 @@
             </div> -->
             <div class="co-list" [ngClass]="i===0?'co-active':''" (click)="getConsultation(consultation)">
                 <div class="co-date">
-                    <span class="date">{{consultation?.created_at | date:'mediumDate'}}</span>
+                    <span class="date">{{consultation?.created_at ===
+                        commonService.getFormattedDateTime(consultation?.created_at) ? 'Today' :
+                        (consultation?.created_at | date:'mediumDate' )}}</span>
                     @if (i===0) {
                     <span class="status-icon"></span>
                     }
@@ -84,7 +86,7 @@
             </div>
         </div>
         @if (doctorData?.patient_type?.length) {
-        <p class="patient-type">Patient type</p>
+        <p class="patient-type">Patient visit</p>
         <div class="patient-type-list type-list-data">
             @for (item of doctorData?.patient_type; track $index) {
             <span class="type-list chip-style">{{item?.name}}</span>

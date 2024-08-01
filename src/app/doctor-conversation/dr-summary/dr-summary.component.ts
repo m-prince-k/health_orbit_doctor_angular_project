@@ -60,7 +60,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   selectedSession: any = this.sessionList[0];
   transcript: string = 'optimised';
   isCitation: boolean = false;
-  isGenerating: boolean = false;
+  isGenerating: boolean = true;
   isSummaryData: boolean = true;
   vitalSigns: any[] = [
     { name: "Temperature", value: "39°C" },

@@ -100,5 +100,22 @@ export class CommonService {
     });
   }
 
+   padToTwoDigits(number:number) {
+    return number.toString().padStart(2, '0');
+  }
+  
+   getFormattedDateTime(date:string) {
+    const now = new Date(date);
+  
+    const year = now.getFullYear();
+    const month = this.padToTwoDigits(now.getMonth() + 1); // Months are zero-based
+    const day = this.padToTwoDigits(now.getDate());
+    const hours = this.padToTwoDigits(now.getHours());
+    const minutes = this.padToTwoDigits(now.getMinutes());
+    const seconds = this.padToTwoDigits(now.getSeconds());
+  
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
+
 
 }

@@ -23,11 +23,11 @@
         </div>
         <div class="transcriptTab d-flex align-items-center">
             <button class="transcriptBtn" (click)="transcriptType('original')"
-                [ngClass]="transcriptoption==='original'?'active':''">
+                [ngClass]="transcriptOption==='original'?'active':''">
                 <p class="subtitle-medium m-0">Original</p>
             </button>
             <button class="transcriptBtn" (click)="transcriptType('optimised')"
-                [ngClass]="transcriptoption==='optimised'?'active':''">
+                [ngClass]="transcriptOption==='optimised'?'active':''">
                 <p class="subtitle-medium m-0">
                     Optimised
                 </p>
@@ -35,7 +35,7 @@
         </div>
     </div>
     <div class="contentbody">
-        @if (transcriptoption==='optimised') {
+        @if (transcriptOption==='optimised') {
         <p class="subtitle-medium title">Optimised Transcript</p>
         @if (optimizedTranscriptValue) {
             <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
@@ -83,9 +83,13 @@
             </li>
             } -->
             <li class="optionlistItem mb-0">
+                <button class="optioncta body-medium" (click)="showSummary()">Show/Create summary</button>
+            </li>
+            <li class="optionlistItem mb-0">
                 <button class="optioncta body-medium" (click)="getOptions('Start new session')">Start new
                     session</button>
             </li>
+          
         </ul>
     </div>
 </div>
@@ -110,7 +114,7 @@
       <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl"
         placeholder="Change the sentence">
       <button class="changeCta" (click)="updateTranscriptWithCorrection()">
-        <img src="../../../assets/icons/arrorwRight.svg" alt="">
+        <img src="../../../assets/icons/dr-home/patient-session/Vector.svg" alt="">
       </button>
     </div>
   </div>

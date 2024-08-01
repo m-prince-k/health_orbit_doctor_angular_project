@@ -6,6 +6,7 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatDialog } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
+import { CommonService } from '../../shared/services/common.service';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -79,6 +80,7 @@ export class DrPatientProfileComponent implements OnInit {
     conversationService = inject(ConversationService);
     encryptionService = inject(EncryptionService);
     modalService = inject(MatDialog);
+    commonService = inject(CommonService)
 
     ngOnInit(): void {
         this.fetchConversation();

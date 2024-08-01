@@ -221,6 +221,7 @@ export class SuggestionBoxComponent {
       patientType:new FormControl(''),
       bloodGroup: new FormControl('',[Validators.required]),
       symptoms: new FormControl('',[Validators.required]),
+      searchSymptoms:new FormControl(''),
     })
   }
  
