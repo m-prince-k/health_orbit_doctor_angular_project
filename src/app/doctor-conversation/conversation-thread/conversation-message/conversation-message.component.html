@@ -39,34 +39,31 @@
           <p class="subtitle m-0">ID : {{message.patientId}}</p>
         </div>
       </div>
-      @if(message.symptoms && message.symptoms.length){
-      <div class="symptomsWrapper">
-        <p class="subtitle-medium">Symptoms</p>
-        <div class="symptomsPillWrapper">
-          @for (item of message.symptoms; track $index) {
-          <span class="symptomspil subtitle-medium">{{item}}</span>
-          }
-        </div>
-      </div>
-    }
-    @if(message.docterName){
+    @if(message.doctorName){
       <div class="d-flex doctorCard">
         <div class="patientProfileImg">
           <img [src]="message.doctorProfile" alt="" class="img-fluid">
         </div>
         <div class="patientDetails">
-          <p class="patientName headline-medium m-0">{{message.docterName}}</p>
+          <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
           <p class="subtitle m-0">{{message.doctorSpel}}</p>
         </div>
       </div>
-      <span class="patientTypePill subtitle-medium">{{message.patientType}}</span>
+      <p class="subtitle-medium">Patient-Type</p>
+      <span class="patientTypePill subtitle-medium">{{message.patientType === 1 ? 'In-Patient' : 'Out-Patient'}}</span>
+
+      @if(message.symptoms && message.symptoms.length){
+        <div class="symptomsWrapper">
+          <p class="subtitle-medium">Symptoms</p>
+          <div class="symptomsPillWrapper">
+            @for (item of message.symptoms; track $index) {
+            <span class="symptomspil subtitle-medium">{{item}}</span>
+            }
+          </div>
+        </div>
+      }
       }
     </div>
-    @if(message.docterName || message.symptoms && message.symptoms.length){
-      <div class="appoitnmentOption">
-        <button class="optioncta" (click)="emitUserOption('Set an Appointment')">Start Conversation</button>
-      </div>
-    }
     <ul class="optionList">
       @if(message.profileOption && message.profileOption.length){
       <li class="optionlistItem mb-0" *ngFor="let option of message.profileOption">
@@ -74,6 +71,9 @@
       </li>
       }
     </ul>
+    @if(message.doctorName &&  message.symptoms && message.symptoms.length){
+        <button class="optioncta" (click)="emitUserOption('Set an Appointment')">Start new consultation</button>
+    }
   </div>
 </ng-template>
 

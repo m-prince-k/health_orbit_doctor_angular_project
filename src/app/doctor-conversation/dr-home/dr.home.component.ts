@@ -41,13 +41,33 @@ export class DrHomeComponent implements OnInit {
     encryptionService = inject(EncryptionService);
     ngZone = inject(NgZone);
     toasterService = inject(ToastrService);
-    summaryData:any;
+    summaryData: any;
+    codeData: any;
+    sessionList: any[] = [];
 
     ngOnInit(): void {
+        const payload = {
+            consultation_model_id: +this.encryptionService.getDecryptedData('last_consultation_id')
+        };
+        this.conversationService.patientSession(payload).subscribe({
+            next: (res: any) => {
+                if (res) {
+                    this.sessionList = res.data;
+                }
+            }
+        })
     }
 
     showTranscript(event: boolean) {
         this.transcriptView = event;
+    }
+
+    getCode(event: any) {
+        if (event) {
+            if (event?.status === 200) {
+                this.codeData = JSON.parse(event?.data?.raw_response);
+            }
+        }
     }
 
     showSummary(event: any) {
@@ -68,7 +88,6 @@ export class DrHomeComponent implements OnInit {
         this.isTranscriptGenerated = !event;
     }
 
-
     checkAudioRecorded(isAudioRecorded: any) {
         if (isAudioRecorded && isAudioRecorded instanceof File) {
             const formData = new FormData();
@@ -79,11 +98,11 @@ export class DrHomeComponent implements OnInit {
             this.conversationService.generateTranscript(formData).subscribe({
                 next: (response: Generate_transcript_Response) => {
                     if (response.status === 200) {
-                        console.log(response)
                         this.transcriptValue = response?.data?.transcript;
                         this.transcripttion_id = response?.data?.id;
                         const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
-                        localStorage.setItem('transcription_id', encryptedTranscriptionId)
+                        localStorage.setItem('transcription_id', encryptedTranscriptionId);
+                        this.sessionList =response?.data?.sessions;
                         this.ngZone.run(() => {
                             this.isTranscriptGenerated = true;
                         })
@@ -117,8 +136,7 @@ export class DrHomeComponent implements OnInit {
         }
     }
 
-
-    showCitaiton(event:any){
+    showCitaiton(event: any) {
         console.log(event);
     }
 

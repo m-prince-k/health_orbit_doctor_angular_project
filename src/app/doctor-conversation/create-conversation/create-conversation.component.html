@@ -4,7 +4,7 @@
             <div class="welcomeScreen">
 
                 @if(!isThreadStart){
-                <h1 class="welcomeMsg font72-700 m-0">Hi <span class="doctorName">{{doctorName}}</span></h1>
+                <h1 class="welcomeMsg font72-700 m-0 pb-1">Hi <span class="doctorName">{{doctorName}}</span></h1>
                 <p class="welcomeDescription font35-500 m-0">How can I help you, today?</p>
                 <div class="optionsWrapper">
                     @for (option of userOption; track $index) {
@@ -30,7 +30,7 @@
                     </div>
                     <button class="generateButton" (click)="startConversation()">
                     <img src="../../assets/icons/generatebtnstar.svg" alt="generatebtn" class="btnimg">
-                        <p class="body-medium m-0">Generate</p>
+                        <p class="body-medium m-0">Go</p>
                     </button>
                 </div>
                 }

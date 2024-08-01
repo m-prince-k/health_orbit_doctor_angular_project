@@ -18,6 +18,8 @@ export class ConversationService {
   patientId$: WritableSignal<string> = signal('');
   conversationType : WritableSignal<string>  = signal('');
   existingPatientDetails$:WritableSignal<any> = signal({});
+  patientDetails$:WritableSignal<any> = signal({});
+  doctorDetails$:WritableSignal<any> = signal({});
   currentActiveTab$:BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
 
   httpClient = inject(HttpClient);
@@ -31,6 +33,9 @@ export class ConversationService {
   private OPTIMISE_TRANSCRIPT = 'optimize-transcript';
   private Generate_Summary = 'generate-summary';
   private patient_session  = 'fetch-patient-session';
+  private generate_codes  = 'generate-codes';
+  private all_consultations  = 'consultations';
+
   constructor() { }
 
 
@@ -61,6 +66,15 @@ export class ConversationService {
   patientSession(payload:any):Observable<any>{
     return this.httpClient.post<any>(`${environment.url}${this.patient_session}`,payload);
   }
+
+  generateCodes(payload:any):Observable<any>{
+    return this.httpClient.post<any>(`${environment.url}${this.generate_codes}`,payload);
+  }
+
+  getAllConsultation(payload:any):Observable<any>{
+    return this.httpClient.post<any>(`${environment.url}${this.all_consultations}`,payload);
+  }
+  
 
 }
 

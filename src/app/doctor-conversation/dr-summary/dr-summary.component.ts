@@ -1,7 +1,14 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
+import { PatientService } from '../../shared/services/patient.service';
+import { EncryptionService } from '../../shared/services/encryption-service';
+import { ToastrService } from 'ngx-toastr';
+import { AddCodesComponent } from '../../shared/components/add-codes/add-codes.component';
+import { MatDialog } from '@angular/material/dialog';
+import { Subject, takeUntil } from 'rxjs';
+import { MatRadioChange } from '@angular/material/radio';
 
 @Component({
   selector: 'app-dr-summary',
@@ -10,7 +17,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
   templateUrl: './dr-summary.component.html',
   styleUrl: './dr-summary.component.scss'
 })
-export class DrSummaryComponent implements OnInit {
+export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   @Output() gotosummary: EventEmitter<boolean> = new EventEmitter(false);
 
   optionsList = [
@@ -49,6 +56,7 @@ export class DrSummaryComponent implements OnInit {
     },
   ]
   addNote: string = '';
+  notesValue: string = '';
   selectedSession: any = this.sessionList[0];
   transcript: string = 'optimised';
   isCitation: boolean = false;
@@ -86,36 +94,7 @@ export class DrSummaryComponent implements OnInit {
     { id: 3, name: "Bromhexine 10 ml" },
     { id: 4, name: "Paracetamol 1g" },
   ];
-  // citationData: any[] = [
-  //   {
-  //     session: "Session 2_GP-0103-HPRSC_0806",
-  //     citation: [
-  //       { time: "10:00 AM", text: "Good morning. How are you feeling today?" },
-  //       { time: "10:00 AM", text: "Good morning, doctor. I'm not feeling well. I've been having a high fever and dizziness." },
-  //       { time: "10:05 AM", text: "I see. Let's take a closer look. We'll start with a physical examination. Please have a seat." },
-  //       { time: "10:07 AM", text: "Your temperature is 39 degrees Celsius, and your pulse rate is 120 beats per minute. Your blood pressure is 110/70 mmHg, and your respiratory rate is 24 breaths per minute. How long have you been feeling unwell?" },
-  //       { time: "10:08 AM", text: "It's been about three days now. The fever started first, and then I started feeling dizzy." },
-  //       { time: "10:10 AM", text: "I understand. Let me listen to your chest." },
-  //       { time: "10:12 AM", text: "You have bronchial breath sounds in the right lower infrascapular area with numerous repetitions. Your cardiovascular and gastrointestinal systems are normal. Your liver and spleen are not palpable. Neurologically, all your reflexes are normal. Although you're drowsy, you're conscious and well-oriented" },
-  //       { time: "10:13 AM", text: "Is it something serious, doctor?" },
-  //       { time: "10:15 AM", text: " It appears you might have a respiratory infection. To confirm and understand the severity, I'll need you to undergo some investigations. We'll do a urine routine examination, complete blood count, C-reactive protein (CRP) test, random blood sugar, glycosylated hemoglobin, chest X-ray, serum creatinine, blood urea nitrogen, and liver function tests." }
-  //     ]
-  //   }, {
-  //     session: "Session 3_GP-0103-HPRSC_0806",
-  //     citation: [
-  //       { time: "10:00 AM", text: "Good morning. How are you feeling today?" },
-  //       { time: "10:00 AM", text: "Good morning, doctor. I'm not feeling well. I've been having a high fever and dizziness." },
-  //       { time: "10:05 AM", text: "I see. Let's take a closer look. We'll start with a physical examination. Please have a seat." },
-  //       { time: "10:07 AM", text: "Your temperature is 39 degrees Celsius, and your pulse rate is 120 beats per minute. Your blood pressure is 110/70 mmHg, and your respiratory rate is 24 breaths per minute. How long have you been feeling unwell?" },
-  //       { time: "10:08 AM", text: "It's been about three days now. The fever started first, and then I started feeling dizzy." },
-  //       { time: "10:10 AM", text: "I understand. Let me listen to your chest." },
-  //       { time: "10:12 AM", text: "You have bronchial breath sounds in the right lower infrascapular area with numerous repetitions. Your cardiovascular and gastrointestinal systems are normal. Your liver and spleen are not palpable. Neurologically, all your reflexes are normal. Although you're drowsy, you're conscious and well-oriented" },
-  //       { time: "10:13 AM", text: "Is it something serious, doctor?" },
-  //       { time: "10:15 AM", text: " It appears you might have a respiratory infection. To confirm and understand the severity, I'll need you to undergo some investigations. We'll do a urine routine examination, complete blood count, C-reactive protein (CRP) test, random blood sugar, glycosylated hemoglobin, chest X-ray, serum creatinine, blood urea nitrogen, and liver function tests." }
-  //     ]
-  //   }
-  // ];
-  citationData:any[]=[];
+  citationData: any[] = [];
   actionMenuList: any[] = [
     { id: 1, name: "Regenerate summary" },
     { id: 2, name: "Change template" },
@@ -124,11 +103,23 @@ export class DrSummaryComponent implements OnInit {
     { id: 5, name: "Change all" },
   ]
 
-  @Input() summary!:string;
-  @Input() summaryData:any;
-  
-  constructor(public conversationService:ConversationService){};
-  
+  @Input() summary!: string;
+  @Input() summaryData: any;
+  @Input() codeData: any;
+  patientService = inject(PatientService);
+  encryptionService = inject(EncryptionService);
+  toasterService = inject(ToastrService);
+  CPTCodes: [] = [];
+  ICDCodes: [] = [];
+  modalService = inject(MatDialog);
+  private $destroy = new Subject<void>();
+  tableColumn = ['Sr no', 'Code', 'Description', 'Action', 'Review', 'Citation']
+
+
+
+
+  constructor(public conversationService: ConversationService) { };
+
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
   }
@@ -147,15 +138,92 @@ export class DrSummaryComponent implements OnInit {
     }
   }
 
-  addNotes(event: Event) {
-    const inputElement = event.target as HTMLTextAreaElement;
-    const value = inputElement.value;
-    console.log(value);
+  addNotes() {
+    if (this.notesValue) {
+      const payload = { id: +this.encryptionService.getDecryptedData('transcription_id'), text: this.notesValue };
+      this.patientService.addNotes(payload).subscribe(
+        {
+          next: (response: any) => {
+            if (response?.status === 200) {
+              this.toasterService.success(response?.message);
+              this.addNote = '';
+            }
+          },
+          error: (err) => {
+            this.toasterService.error(err?.error?.message);
+          }
+        });
+    } else {
+      this.toasterService.error('Please give some notes first!');
+    }
+
   }
 
+  getNotesvalue(event: Event) {
+    const inputElement = event.target as HTMLTextAreaElement;
+    this.notesValue = inputElement.value;
+  }
 
   showCitation() {
     this.isCitation = true;
   }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes) {
+      this.CPTCodes = this.codeData?.cpt;
+      this.ICDCodes = this.codeData?.icd;
+      this.citationData = JSON.parse(this.summaryData.citation);
+    }
+  }
+
+  addNewCodes(codeType: string) {
+    const modalRef = this.modalService.open(AddCodesComponent, {
+      maxWidth: '700px',
+      data: {
+        patientId: 'this.patientId',
+        codeType: codeType
+      }
+    });
+  }
+
+  sendCodeReviewType(patientId: string, event: any) {
+    const review = event.target.value;
+    if (review && patientId) {
+      const payload = {
+        id: patientId,
+        data: review,
+        type: 'review'
+      }
+      this.patientService.reviewPatient(payload).pipe(takeUntil(this.$destroy)).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+          }
+        }
+      })
+    }
+  }
+
+  ngOnDestroy() {
+    this.$destroy.next();
+    this.$destroy.complete();
+  }
+
+  sendCodeReview(patientId: string, event: MatRadioChange) {
+    const selectedValue = event.value;
+    if (selectedValue && patientId) {
+      const payload = {
+        id: patientId,
+        data: selectedValue,
+        type: ''
+      }
+      this.patientService.reviewPatient(payload).pipe(takeUntil(this.$destroy)).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+          }
+        }
+      })
+    }
+  }
+
 
 }

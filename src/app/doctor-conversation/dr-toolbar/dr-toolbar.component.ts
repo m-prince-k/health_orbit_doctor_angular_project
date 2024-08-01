@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Subject, takeUntil } from 'rxjs';
@@ -19,39 +19,29 @@ export class DrToolbarComponent implements OnInit {
 
   @Output() showtranscript: EventEmitter<boolean> = new EventEmitter(false);
   @Output() showsummary: EventEmitter<any> = new EventEmitter<any>();
-
+  @Output() ICDCPT_Code: EventEmitter<any> = new EventEmitter<any>();
+  @Input() sessionList: any[] = [];
   patientService = inject(PatientService);
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
   currentTab: string = '';
-
   summary: boolean = false;
-  templateList: any[] = [
-    { id: 1, selected: false, name: "CHAP" },
-    { id: 2, selected: false, name: "SOAP" }
-  ];
-  sessionList: any[] = [
-    { id: 1, selected: false, name: "Session 1_GP-0103-HPRSC_0806" },
-    { id: 2, selected: false, name: "Session 2_GP-0103-HPRSC_0807" },
-    { id: 3, selected: false, name: "Session 3_GP-0103-HPRSC_0808" },
-    { id: 4, selected: false, name: "Session 4_GP-0103-HPRSC_0809" },
-  ];
-
+  templateList: any[] = [];
   pagination: HistoryPayload = {
     search_key: '',
     search_column: '',
-    // order:'',
-    // order_by:'',
     page: 1,
     per_page: 10,
   }
-
   private $destroy = new Subject<void>();
+  currentSummary:any;
 
   ngOnInit(): void {
+    this.sessionList = this.sessionList.map((el: any) => {
+      return { id: el?.id, selected: false, name: el?.session_id }
+    });
     this.fetchTemplate();
-    this.getSession();
-    this.conversationService.currentActiveTab$.subscribe((res:string)=>{
+    this.conversationService.currentActiveTab$.subscribe((res: string) => {
       this.currentTab = res;
     });
   }
@@ -133,10 +123,24 @@ export class DrToolbarComponent implements OnInit {
         if (response) {
           if (response && response?.status === 200) {
             this.showsummary.emit(response?.data);
+            this.currentSummary = response?.data?.summary;
             this.conversationService.currentActiveTab$.next('summary');
           }
           this.showtranscript.emit(false);
         }
+      },
+      complete:()=>{
+        const payload = {
+          transcription_id:+this.encryptionService.getDecryptedData('transcription_id'),
+          summary:this.currentSummary
+        }
+        this.conversationService.generateCodes(payload).subscribe({
+          next:(res:any)=>{
+            if(res?.status === 200){
+              this.ICDCPT_Code.emit(res);
+            }
+          }
+        });
       }
     });
 
@@ -154,19 +158,6 @@ export class DrToolbarComponent implements OnInit {
               selected: false
             }
           })
-        }
-      }
-    })
-  }
-
-  getSession() {
-    const payload = {
-      transaction_id: 'HO0d443b2db717051f1c979e8a'
-    };
-    this.conversationService.patientSession(payload).subscribe({
-      next: (res: any) => {
-        if (res) {
-          
         }
       }
     })

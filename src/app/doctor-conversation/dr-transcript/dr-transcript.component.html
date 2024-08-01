@@ -4,11 +4,21 @@
             <mat-form-field appearance="outline">
                 <mat-select (valueChange)="getSelected($event)" [value]="selectedSession">
                     @for (session of sessionList; track session) {
-                    <mat-option [value]="session">{{session?.name}}</mat-option>
+                    <mat-option [value]="session">
+                        <span>{{session?.name}}</span>
+                        <span style="display: block;
+                        font-family: Poppins;
+                        font-size: 12px;
+                        font-weight: 400;
+                        line-height: 18px;
+                        letter-spacing: 0.5px;
+                        text-align: left;
+                        color: #827198;">{{session?.date | date:'EE, MMM d, h:mm a'}}</span>
+                    </mat-option>
                     }
                 </mat-select>
             </mat-form-field>
-            <mat-hint>{{selectedSession?.time}}</mat-hint>
+            <mat-hint>{{selectedSession?.date | date:'EE, MMM d, h:mm a'}}</mat-hint>
             <span class="count">{{sessionList.length}}</span>
         </div>
         <div class="transcriptTab d-flex align-items-center">
@@ -27,12 +37,14 @@
     <div class="contentbody">
         @if (transcriptoption==='optimised') {
         <p class="subtitle-medium title">Optimised Transcript</p>
-        <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
-
-            @if(isOptimizeLoading){
-            <mat-spinner></mat-spinner>
-            }
-        </p>
+        @if (optimizedTranscriptValue) {
+            <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
+            <!--  @if(isOptimizeLoading){} -->
+            </p>
+        }@else {
+            <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
+        }
+        
         }@else {
         <p class="subtitle-medium title">Transcript</p>
         <p class="body">{{transcript}}</p>
@@ -49,7 +61,7 @@
             </button>
         </div>
 
-        @if(addNote==='Add note'){
+        <!-- @if(addNote==='Add note'){
         <div class="add-notes">
             <div class="header">
                 <div class="doctor">
@@ -62,14 +74,14 @@
             <textarea name="add-notes" (input)="addNotes($event)" cols="4"></textarea>
             <p class="time">6:35pm</p>
         </div>
-        }
+        } -->
 
         <ul class="optionList">
-            @if(addNote!=='Add note'){
+            <!-- @if(addNote!=='Add note'){
             <li class="optionlistItem mb-0">
                 <button class="optioncta body-medium" (click)="getOptions('Add note')">Add note</button>
             </li>
-            }
+            } -->
             <li class="optionlistItem mb-0">
                 <button class="optioncta body-medium" (click)="getOptions('Start new session')">Start new
                     session</button>
@@ -79,28 +91,26 @@
 </div>
 
 
-<div class="highlightboxWrapper">
+<div #highlightboxWrapper class="highlightboxWrapper">
     <div class="toolBar d-flex align-items-center justify-content-between">
-        <span class="errorTag caption-bold">Clarity</span>
-        <div class="paginationControl d-flex align-items-center">
-            <div class="count">{{this.errorStartStep}}<span class="highlightedCount">/{{this.totalError}}</span></div>
-            <div class="control">
-                <button class="controlBtn"><</button>
-                        <button class="controlBtn">></button>
-            </div>
+      <span class="errorTag caption-bold">Clarity</span>
+      <div class="paginationControl d-flex align-items-center">
+        <div class="count">{{this.currentErrorIndex}}<span class="highlightedCount">/{{totalError}}</span></div>
+        <div class="control">
+          <button class="controlBtn" (click)="prevError()"><</button>
+          <button class="controlBtn" (click)="nextError()">></button>
         </div>
+      </div>
     </div>
     <div class="errorBody">
-        <p class="body-medium errorText m-0">The cardiovascular assessment demonstrated regular heart sounds without
-            murmurs.</p>
-        <p class="body-medium correctText m-0">The cardiovascular examination revealed normal findings,
-            characterized by regular heart sounds and absence of murmurs.</p>
-    </div>
+        <p class="body-medium errorText m-0"></p>
+        <p class="body-medium correctText m-0"></p>
+      </div>
     <div class="actionWrapper">
-        <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl"
-            placeholder="Change the sentence">
-        <button class="changeCta">
-            <img src="../../../assets/icons/arrorwRight.svg" alt="">
-        </button>
+      <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl"
+        placeholder="Change the sentence">
+      <button class="changeCta" (click)="updateTranscriptWithCorrection()">
+        <img src="../../../assets/icons/arrorwRight.svg" alt="">
+      </button>
     </div>
-</div>
+  </div>

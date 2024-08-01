@@ -1,4 +1,4 @@
-import { AfterViewChecked, ChangeDetectorRef, Component } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { emailValidator, mustMatch, passStrenValidator, spaceNotAllowed } from '../../shared/Validators/Validators';
@@ -9,6 +9,7 @@ import { RoleCode } from '../../shared/enum/role';
 import { CommonModule } from '@angular/common';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { ConversationService } from '../../shared/services/conversation.service';
 
 @Component({
   selector: 'app-login',
@@ -30,6 +31,8 @@ export class LoginComponent implements AfterViewChecked {
   loginOTP: boolean = false;
   validateForgPass: boolean = false;
   remember_Me:boolean = false;
+
+  conversationService = inject(ConversationService)
 
   constructor(
     private authService: AuthService,
