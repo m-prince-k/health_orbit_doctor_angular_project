@@ -1,5 +1,5 @@
 import { ApplicationConfig } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -9,7 +9,9 @@ import { ToastrModule, provideToastr } from 'ngx-toastr';
 import { provideNativeDateAdapter} from '@angular/material/core';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(routes), provideAnimationsAsync('animations'), provideHttpClient(withInterceptors([sharedInterceptor, AuthTokenInterceptor])), provideToastr({
+  providers: [provideRouter(routes, withRouterConfig({
+    onSameUrlNavigation:'reload'
+  })), provideAnimationsAsync('animations'), provideHttpClient(withInterceptors([sharedInterceptor, AuthTokenInterceptor])), provideToastr({
     timeOut:1000
   }), provideNativeDateAdapter()]
 };

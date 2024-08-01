@@ -42,12 +42,12 @@ export class CreateConversationComponent implements OnInit {
 
   userOption = [
     {
-      label: 'Start New Consultation',
-      description: 'Manage patient consultations effortlessly, catering to new visits and follow-ups alike.'
+      label: 'Start New Consultation?',
+      description: 'Get started with daily patient consultations easily while our AI assistant will take notes'
     },
     {
-      label: 'Consultation Summary',
-      description: 'Generate brief summaries of recent patient consultations for easy review.'
+      label: 'Follow-Up Recommendations',
+      description: 'Get AI recommendations for follow-up actions after consultations.'
     }
   ];
 
@@ -135,7 +135,7 @@ export class CreateConversationComponent implements OnInit {
             height:this.conversationService.patientDetails$()?.height,
             weight:this.conversationService.patientDetails$()?.weight,
             patientType:this.conversationService.patientDetails$()?.patientType,
-            bloodGroup:this.conversationService.patientDetails$()?.bloodGroup,
+            blood:this.conversationService.patientDetails$()?.bloodGroup,
             symptoms:this.conversationService.patientDetails$()?.symptoms,
             doctorName:decryptDoctorDetails?.full_name && decryptDoctorDetails?.full_name,
             doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data:any)=>data?.name).join(',') ,

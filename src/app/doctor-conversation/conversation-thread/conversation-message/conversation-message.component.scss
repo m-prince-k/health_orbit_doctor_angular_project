@@ -37,7 +37,15 @@
                height: 50px;
                flex: 0 0 50px;
                border-radius: 50%;
-               background: #40AADF33;
+               background: linear-gradient(
+                163deg,
+                rgb(215, 166, 227) 0%,
+                rgb(164, 148, 242) 23%,
+                #592DE8 94%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #ffff;
                border: 2px solid $Neutral_50;
             }
             .symptomsWrapper{
@@ -73,6 +81,33 @@
 
             .doctorCard{
                 margin: 18px 0;
+            }
+
+            .meta-data {
+                display: flex;
+                gap: 10px;
+                margin-top: 12px;
+                justify-content: center;
+    
+                .meta {
+                    padding: 10px;
+                    width: 110px;
+                    border-radius: $cartRaduis;
+                    background-color: #fff;
+    
+                    .meta-name {
+                        font-size: 12px;
+                        font-weight: 500;
+                        letter-spacing: 0.5px;
+                        line-height: 18px;
+                    }
+    
+                    .meta-value {
+                        font-size: 18px;
+                        font-weight: 500;
+                        line-height: 27px;
+                    }
+                }
             }
 
     

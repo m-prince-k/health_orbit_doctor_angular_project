@@ -12,11 +12,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { EncryptionService } from '../../services/encryption-service';
 import { MatInputModule } from '@angular/material/input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule],
+  imports: [ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -216,6 +217,7 @@ export class SuggestionBoxComponent {
       age: new FormControl(''),
       height: new FormControl(''),
       weight: new FormControl(''),
+      dob:new FormControl(''),
       patientType:new FormControl(''),
       bloodGroup: new FormControl('',[Validators.required]),
       symptoms: new FormControl('',[Validators.required]),
@@ -301,8 +303,6 @@ export class SuggestionBoxComponent {
           this.filteredResult = [];
           console.log(this.filteredResult, "filteredResult")
           this.isShowResult = true;
-          this.addPatientForm.get('patientId')?.setValue(searchValue)
-
         }
       }
     })
