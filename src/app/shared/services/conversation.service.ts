@@ -21,6 +21,7 @@ export class ConversationService {
   patientDetails$:WritableSignal<any> = signal({});
   doctorDetails$:WritableSignal<any> = signal({});
   showSummary$:WritableSignal<boolean> = signal(false);
+  selectedLangugae:WritableSignal<string> = signal('')
   currentActiveTab$:BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
 
   httpClient = inject(HttpClient);

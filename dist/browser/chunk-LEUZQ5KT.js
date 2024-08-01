@@ -1,1 +1,0 @@
-import{a}from"./chunk-2V3TPXID.js";import"./chunk-FTKJ4NEY.js";import"./chunk-C46TYQXO.js";import"./chunk-RGNDWIHZ.js";import"./chunk-LQFLQSBZ.js";import"./chunk-32QIDVDC.js";import"./chunk-4FJRURDH.js";import"./chunk-DM275RSA.js";export{a as PatientHistoryComponent};

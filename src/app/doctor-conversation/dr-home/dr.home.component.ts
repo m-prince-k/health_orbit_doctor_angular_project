@@ -95,6 +95,7 @@ export class DrHomeComponent implements OnInit {
             formData.append('session_model_id', this.encryptionService.getDecryptedData('session_modal_id'));
             formData.append('audio_file', isAudioRecorded);
             formData.append('type_id', '1');
+            formData.append('language', this.conversationService.selectedLangugae());
             this.conversationService.generateTranscript(formData).subscribe({
                 next: (response: Generate_transcript_Response) => {
                     if (response.status === 200) {

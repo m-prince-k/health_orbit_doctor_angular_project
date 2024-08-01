@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatSelectChange } from '@angular/material/select';
 import { TranslationService } from '../../shared/services/translation.service';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
+import { ConversationService } from '../../shared/services/conversation.service';
 
 @Component({
     selector: 'app-dr-header',
@@ -28,12 +29,18 @@ export class DrHeaderComponent implements OnInit {
         { checked: false, name: "Summary" },
     ];
 
+
+    conversationService = inject(ConversationService)
     ngOnInit(): void {
         this.userData = this.encryptionService.getDecryptedData('userData');
+        this.conversationService.selectedLangugae.set(this.selectedLanguage);
     }
 
     getSelectedLang(event: MatSelectChange) {
-
+        console.log(event.value,"langugae")
+        if(event.value){
+            this.conversationService.selectedLangugae.update((prevValue)=>prevValue = event.value);
+        }
     }
 
     updateData(completed: boolean, index?: number) {
