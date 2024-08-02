@@ -9,7 +9,7 @@
         @if(transcriptView){
         <app-dr-transcript [sessionList]="sessionList" [transcript]="transcriptValue" [optimizesTranscript]="optimiseTranscriptValue" [isOptimizeLoading]="isOptimizeTranscript" (startnewsession)="startNewSession($event)"></app-dr-transcript>
         }@else if(summaryView) {
-        <app-dr-summary [summary]="summaryValue" [codeData]="codeData" [summaryData]="summaryData" (gotosummary)="backToSummary($event)"></app-dr-summary>
+        <app-dr-summary [summary]="summaryValue" [codeData]="codeData" [summaryData]="summaryData" [reportUrl]="reportUrl" (gotosummary)="backToSummary($event)"></app-dr-summary>
         }
         <app-dr-toolbar (ICDCPT_Code)="getCode($event)" [sessionList]="sessionList" (showtranscript)="showTranscript($event)" (showsummary)="showSummary($event)" (showCitaiton)="showCitaiton($event)"></app-dr-toolbar>
         }

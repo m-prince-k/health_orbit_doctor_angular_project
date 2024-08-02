@@ -24,7 +24,7 @@
         <div class="transcriptTab d-flex align-items-center">
             <button class="transcriptBtn" (click)="transcriptType('original')"
                 [ngClass]="transcriptOption==='original'?'active':''">
-                <p class="subtitle-medium m-0">Original</p>
+                <p class="subtitle-medium m-0 transcript">Original</p>
             </button>
             <button class="transcriptBtn" (click)="transcriptType('optimised')"
                 [ngClass]="transcriptOption==='optimised'?'active':''">
@@ -53,7 +53,7 @@
             <button>
                 <img src="assets/icons/dr-home/patient-session/rotate-left.svg" alt="reload">
             </button>
-            <button>
+            <button (click)="copyToClipboard()">
                 <img src="assets/icons/dr-home/patient-session/document-copy.svg" alt="copy">
             </button>
             <button>
@@ -83,7 +83,7 @@
             </li>
             } -->
             <li class="optionlistItem mb-0">
-                <button class="optioncta body-medium" (click)="showSummary()">Show/Create summary</button>
+                <button class="optioncta body-medium" (click)="showSummary()">Create summary</button>
             </li>
             <li class="optionlistItem mb-0">
                 <button class="optioncta body-medium" (click)="getOptions('Start new session')">Start new

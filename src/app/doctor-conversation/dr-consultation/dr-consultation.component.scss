@@ -3,6 +3,8 @@
 
 .dr-consultation {
     border-radius: 8px;
+    position: relative;
+    overflow: hidden;
 
     .close {
         display: flex;
@@ -10,7 +12,10 @@
         justify-content: space-between;
         padding: 12px;
         border-bottom: 1px solid #E3DFE7;
-        margin-bottom: 16px;
+        position: sticky;
+        top: 0px;
+        left: 0px;
+        background-color: #fff;
 
         span {
             font-family: Poppins;
@@ -35,15 +40,156 @@
         }
     }
 
-    .consultation-data{
-        
+    .consultation-data {
+        display: flex;
+        height: 100%;
+        overflow: auto;
+        margin: 4px 4px 0px 4px;
+        padding: 24px;
+
+        .consultations-items {
+            flex: 0 0 250px;
+
+            ul {
+                max-height: 100%;
+                overflow-y: auto;
+                margin: 0px;
+                padding: 0px;
+                list-style: none;
+                margin-right: 16px;
+
+                li {
+                    padding: 6px;
+                    border-radius: 4px;
+                    cursor: pointer;
+
+                    &:hover {
+                        background-color: #F2F0F4;
+                    }
+
+                    font-family: Poppins;
+                    text-align: left;
+
+                    .name {
+                        font-size: 14px;
+                        font-weight: 500;
+                        line-height: 23.8px;
+                        color: #2B2532;
+                    }
+
+                    .time {
+                        font-size: 12px;
+                        font-weight: 400;
+                        line-height: 18px;
+                        letter-spacing: 0.5px;
+                        color: #827198;
+                    }
+                }
+                .active{
+                    background-color: #F2F0F4;
+                }
+            }
+        }
+
+        .consultations-detail {
+            flex: 1;
+
+            .doctor-profile {
+                margin-top: 18px;
+                background-color: $Neutral_200;
+                border-radius: $cartRaduis;
+                padding: $cartPadding;
+
+                .profile-pic {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    margin-bottom: 20px;
+
+                    .pic {
+                        span {
+                            width: 50px;
+                            height: 50px;
+                            border-radius: 50%;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: #fff;
+                            border: 1px solid #fff;
+                            background: linear-gradient(#D7A6E3, #A494F2, $primary_blue_500);
+                            background: linear-gradient(163deg, rgba(215, 166, 227, 1) 0%, rgba(164, 148, 242, 1) 23%, $primary_blue_500 94%);
+                        }
+                    }
+
+                    .profile {
+                        .dr-name {
+                            margin: 0px;
+                            font-size: 14px;
+                            font-weight: 500;
+                        }
+
+                        .dr-spaciality {
+                            margin: 0px;
+                            font-size: 12px;
+                            font-weight: 400;
+                            line-height: 24px;
+                            letter-spacing: 0.5px;
+                        }
+                    }
+                }
+
+                .patient-type {
+                    font-size: 12px;
+                    font-weight: 500;
+                    line-height: 18px;
+                    letter-spacing: 0.5px;
+                    margin-bottom: 12px;
+                }
+
+                .patient-type-list {
+
+                    .type-list {
+                        border-color: #DDB035;
+                        background-color: #FCECB2;
+                    }
+                }
+
+                .symptoms-type {
+                    @extend .patient-type;
+                }
+
+                .symptoms-type-list {
+
+                    .type-list {
+                        border-color: #F5C6C5;
+                        background-color: #FAE4E4;
+                    }
+                }
+
+                .medication-type {
+                    @extend .patient-type;
+                }
+
+                .medication-type-list {
+
+                    .type-list {
+                        border-color: #A1D1F9;
+                        background-color: #E9F4FE;
+                    }
+                }
+            }
+        }
     }
 
     .footer {
         display: flex;
         justify-content: end;
-        padding: 12px;
+        padding: 6px 12px;
         border-top: 1px solid #E3DFE7;
+        position: sticky;
+        bottom: 0px;
+        right: 0px;
+        background-color: #fff;
 
         .cancel {
             background: transparent;
@@ -64,5 +210,172 @@
             border: none;
             color: #fff;
         }
+    }
+}
+
+
+.custom-scroll {
+
+    &::-webkit-scrollbar-track {
+        background: $Neutral_200;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: #55486469;
+        border-radius: 24px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: #55486490;
+        cursor: pointer;
+    }
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+}
+
+.chip-style {
+    border: 1px solid;
+    border-radius: 64px;
+    padding: 8px 18px;
+    font-size: 12px;
+
+    span {
+        font-weight: 500;
+        line-height: 18px;
+        letter-spacing: 0.5px;
+    }
+}
+
+.type-list-data {
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+.title {
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.5px;
+    text-align: left;
+    color: #A5666C;
+}
+
+.add-notes {
+    border: 1px solid #EAE7EE;
+    border-radius: 8px;
+    padding: 12px;
+    background-color: #FAF9FB;
+    margin: 16px 0px;
+
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .doctor {
+            display: flex;
+            margin-bottom: 12px;
+            gap: 8px;
+
+            img {
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                object-fit: fill;
+            }
+
+            .name {
+                font-family: Poppins;
+                font-size: 12px;
+                font-weight: 500;
+                line-height: 18px;
+                letter-spacing: 0.5px;
+                text-align: left;
+                color: #A5666C;
+            }
+        }
+
+        .delete {
+            img {
+                cursor: pointer;
+            }
+        }
+
+        .copy {
+            img {
+                cursor: pointer;
+            }
+        }
+
+        .edit {
+            img {
+                cursor: pointer;
+            }
+        }
+    }
+
+    textarea {
+        width: 100%;
+        font-family: Poppins;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 23.8px;
+        text-align: left;
+        color: #2B2532;
+        padding: 8px;
+        border: 1px solid #EAE7EE;
+        border-radius: 4px;
+        background-color: #FAF9FB;
+        outline: none;
+    }
+
+    .time {
+        font-family: Poppins;
+        font-size: 10px;
+        font-weight: 400;
+        line-height: 15px;
+        letter-spacing: 0.5px;
+        text-align: left;
+        color: #554864;
+        margin: 0px;
+    }
+}
+
+
+.summary {
+    mat-expansion-panel {
+        margin-bottom: 12px;
+        box-shadow: none;
+        border: 1px solid #E3DFE7;
+        border-radius: 12px;
+
+        mat-expansion-panel-header {
+            border-bottom: 1px solid #E3DFE7;
+            border-bottom-right-radius: 0px;
+            border-bottom-left-radius: 0px;
+
+            mat-panel-title {
+                font-family: Poppins;
+                font-size: 18px;
+                font-weight: 500;
+                line-height: 27px;
+                text-align: left;
+                color: #554864;
+            }
+        }
+    }
+}
+
+::ng-deep {
+    .mat-expansion-panel-body {
+        padding: 16px !important;
     }
 }

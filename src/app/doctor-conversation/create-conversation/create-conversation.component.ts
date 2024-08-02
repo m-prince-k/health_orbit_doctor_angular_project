@@ -471,7 +471,7 @@ export class CreateConversationComponent implements OnInit {
           patientName:this.patientDetails.patientName
         });
         this.router.navigateByUrl('/doctor/home');
-        this.conversationService.startstep.update((preValue)=>preValue = 1)
+        this.conversationService.startstep.set(1);
       }
     })
   }

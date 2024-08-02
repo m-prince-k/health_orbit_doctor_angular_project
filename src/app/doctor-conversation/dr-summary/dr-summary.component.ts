@@ -106,6 +106,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   @Input() summary!: string;
   @Input() summaryData: any;
   @Input() codeData: any;
+  @Input() reportUrl:any;
   patientService = inject(PatientService);
   encryptionService = inject(EncryptionService);
   toasterService = inject(ToastrService);
@@ -123,6 +124,10 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
     this.currentTime = new Date().toISOString();
+  }
+
+  playCitation(){
+    
   }
 
   getSelected(event: MatSelectChange) {
@@ -174,6 +179,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
       this.CPTCodes = this.codeData?.cpt;
       this.ICDCodes = this.codeData?.icd;
       this.citationData = JSON.parse(this.summaryData.citation);
+      console.log(this.reportUrl,"report url")
     }
   }
 

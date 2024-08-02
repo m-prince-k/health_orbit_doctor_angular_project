@@ -35,6 +35,7 @@ export class DrHomeComponent implements OnInit {
     transcripttion_id!: number;
     optimiseTranscriptValue!: string;
     isOptimizeTranscript: boolean = true;
+    reportUrl!:string;
     summaryValue: string = '';
     changeDetection = inject(ChangeDetectorRef);
     conversationService = inject(ConversationService);
@@ -74,6 +75,7 @@ export class DrHomeComponent implements OnInit {
         if (event) {
             this.summaryData = event;
             this.summaryValue = event?.summary;
+            this.reportUrl = event?.report_url;
             this.summaryView = true;
         }
     }
@@ -88,6 +90,7 @@ export class DrHomeComponent implements OnInit {
         this.isTranscriptGenerated = !event;
         this.transcriptValue = '';
         this.optimizedTranscript = '';
+        this.optimiseTranscriptValue = ''
     }
 
     checkAudioRecorded(isAudioRecorded: any) {

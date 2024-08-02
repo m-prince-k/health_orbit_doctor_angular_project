@@ -48,8 +48,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    console.log(this.optimizesTranscript,"dr-transcript")
     if (this.optimizesTranscript) {
-      this.optimizedTranscriptValue = this.highlightTranscriptErrors(this.transcript, this.optimizesTranscript)
+      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript)
       this.transcriptOption = 'optimised';
     }
     console.log(this.sessionList, "selection list");
@@ -74,6 +75,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
     if (type === 'Start new session') {
       this.startnewsession.emit(true);
+      this.transcript = '';
+      this.optimizedTranscriptValue = '';
+      this.optimizesTranscript = ''
       localStorage.setItem('session_type','2');
     }
   }
@@ -83,14 +87,16 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     console.log(inputElement.value);
   }
 
-  highlightTranscriptErrors(transcript: string, optimizedTranscript: any): SafeHtml {
-    if (!optimizedTranscript || optimizedTranscript === 'null') {
-      return this.domSanitizer.bypassSecurityTrustHtml(transcript);
+  highlightTrancErr(transcript: any, optimizedTranscript: any): any {
+    this.optimizesTranscript = optimizedTranscript;
+
+    if (optimizedTranscript === null || optimizedTranscript === 'null') {
+      return null;
     }
 
     const jsonTextIndex = optimizedTranscript?.optimizedTranscription || optimizedTranscript?.OptimizedTranscription;
     if (!jsonTextIndex) {
-      return this.domSanitizer.bypassSecurityTrustHtml(transcript);
+      return transcript;
     }
 
     let errorData;
@@ -98,7 +104,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       errorData = optimizedTranscript['JSONText:'] || optimizedTranscript?.JSONText;
       this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
     } catch (e) {
-      return this.domSanitizer.bypassSecurityTrustHtml(transcript);
+      return transcript;
     }
 
     this.errors = [
@@ -107,7 +113,21 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
     ];
 
-    const highlightedTranscript = this.highlightErrorsInTranscript(transcript, this.errors);
+    function highlightErrors(transcript: string, errors: any[]): string {
+      let highlightedTranscript = transcript;
+      if (highlightedTranscript) {
+        errors.forEach((error, index) => {
+          const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+          highlightedTranscript = highlightedTranscript.replace(errorRegex, (match) => {
+            return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
+          });
+        });
+      }
+
+      return highlightedTranscript;
+    }
+
+    const highlightedTranscript = highlightErrors(transcript, this.errors);
 
     setTimeout(() => {
       this.addErrorEventListeners();
@@ -116,27 +136,12 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     return this.domSanitizer.bypassSecurityTrustHtml(highlightedTranscript);
   }
 
-  private highlightErrorsInTranscript(transcript: string, errors: any[]): string {
-    let highlightedTranscript = transcript;
-    if (highlightedTranscript) {
-      errors.forEach((error, index) => {
-        const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-        highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight" data-error-key="${error.key}" data-error-index="${index}">${error.error}</span>`);
-      });
-    }
-    return highlightedTranscript;
-  }
-
-  private addErrorEventListeners(): void {
+  addErrorEventListeners() {
     const errorElements = document.querySelectorAll('.error-highlight');
 
-    console.log('Error Elements:', errorElements);
-
-    errorElements.forEach((element: any) => {
-      console.log('Attaching event listener to element:', element);
+    errorElements.forEach((element:any) => {
       element.addEventListener('mouseover', (event: MouseEvent) => {
-        const errorIndex = (event.target as HTMLElement).getAttribute('data-error-index');
-        console.log('Mouseover event triggered:', errorIndex);
+        const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
         if (errorIndex !== null) {
           this.showSuggestionBox(event, +errorIndex);
         }
@@ -160,7 +165,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     });
   }
 
-  private showSuggestionBox(event: MouseEvent, errorIndex: number): void {
+  showSuggestionBox(event: MouseEvent, errorIndex: number) {
     this.currentErrorIndex = errorIndex;
     const error = this.errors[errorIndex];
     this.updateHighlightboxContent(error);
@@ -186,12 +191,28 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     highlightbox.style.top = `${top}px`;
   }
 
-  private hideSuggestionBox(): void {
+  hideSuggestionBox() {
     const highlightbox = this.highlightboxWrapper.nativeElement;
     highlightbox.style.display = 'none';
   }
 
-  private replaceErrorWithCorrection(error: any) {
+  updateHighlightboxContent(error: any) {
+    const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
+    const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
+    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
+    if (errorTextElement && correctTextElement && inputElement) {
+      errorTextElement.textContent = error.error;
+      correctTextElement.textContent = error.correction || error.corrected;
+      inputElement.value = '';
+
+      // Add click event listener to correctText to replace error in optimized transcript
+      correctTextElement.addEventListener('click', () => {
+        this.replaceErrorWithCorrection(error);
+      });
+    }
+  }
+
+  replaceErrorWithCorrection(error: any) {
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
@@ -217,35 +238,23 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
   }
 
-  private updateHighlightboxContent(error: any): void {
-    const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
-    const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
-    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
-    if (errorTextElement && correctTextElement && inputElement) {
-      errorTextElement.textContent = error.error;
-      correctTextElement.textContent = error.correction;
-      inputElement.value = '';
-
-      correctTextElement.addEventListener('click', () => {
-        this.replaceErrorWithCorrection(error);
-      });
-    }
-  }
-
-  updateTranscriptWithCorrection(): void {
+  updateTranscriptWithCorrection() {
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
     const newSentence = inputElement.value;
     if (newSentence) {
       const error = this.errors[this.currentErrorIndex];
       const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
 
+      // Update the error correction in the errors array and optimized transcript
       this.errors[this.currentErrorIndex].correction = newSentence;
 
-      const errorElements = document.querySelectorAll(`.error-highlight[data-error-index="${this.currentErrorIndex}"]`);
+      // Update the DOM
+      const errorElements = document.querySelectorAll(`.error-highlight[data-id="${this.currentErrorIndex}"]`);
       errorElements.forEach((element) => {
         element.textContent = newSentence;
       });
 
+      // Update the optimized transcript
       if (this.optimizesTranscript) {
         const errorCategory = this.errors[this.currentErrorIndex].key;
         const errorList = this.optimizesTranscript['JSONText:'][errorCategory] || this.optimizesTranscript[errorCategory];
@@ -259,7 +268,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
   }
 
-  nextError(): void {
+  nextError() {
     if (this.currentErrorIndex < this.totalError - 1) {
       this.currentErrorIndex++;
       const nextError = this.errors[this.currentErrorIndex];
@@ -268,7 +277,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
   }
 
-  prevError(): void {
+  prevError() {
     if (this.currentErrorIndex > 0) {
       this.currentErrorIndex--;
       const prevError = this.errors[this.currentErrorIndex];
@@ -277,14 +286,35 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
   }
 
-  private moveSuggestionBoxToError(errorIndex: number): void {
-    const errorElement = document.querySelector(`.error-highlight[data-error-index="${errorIndex}"]`);
+  moveSuggestionBoxToError(errorIndex: number) {
+    const errorElement = document.querySelector(`.error-highlight[data-id="${errorIndex}"]`);
     if (errorElement) {
       const rect = errorElement.getBoundingClientRect();
       const highlightbox = this.highlightboxWrapper.nativeElement;
-      highlightbox.style.display = 'block';
-      highlightbox.style.left = `${rect.left + window.scrollX}px`;
-      highlightbox.style.top = `${rect.bottom + window.scrollY}px`;
+
+      // Calculate position to avoid overflow
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      let left = rect.left + window.scrollX;
+      let top = rect.bottom + window.scrollY;
+
+      if (left + highlightbox.offsetWidth > viewportWidth) {
+        left = viewportWidth - highlightbox.offsetWidth - 10; // Adjust to fit within viewport
+      }
+      if (top + highlightbox.offsetHeight > viewportHeight) {
+        top = viewportHeight - highlightbox.offsetHeight - 10; // Adjust to fit within viewport
+      }
+
+      highlightbox.style.left = `${left}px`;
+      highlightbox.style.top = `${top}px`;
     }
+  }
+
+  copyToClipboard(){
+    console.log(this.transcriptOption,"ffffffffffffffff")
+  }
+
+  ngAfterViewInit() {
+    this.addErrorEventListeners();
   }
 }

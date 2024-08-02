@@ -13,12 +13,12 @@
                     <div class="action">
                         <button class="action-btn"><img src="assets/icons/dr-summary/rotate-left.svg"
                                 alt="rotate-left"></button>
-                        <button class="action-btn" [matMenuTriggerFor]="actionMenu"><img
-                                src="assets/icons/dr-summary/arrow-square-down.svg" alt="arrow-square-down"></button>
+                        <!-- <button class="action-btn" [matMenuTriggerFor]="actionMenu"><img
+                                src="assets/icons/dr-summary/arrow-square-down.svg" alt="arrow-square-down"></button> -->
                         <button class="action-btn"><img src="assets/icons/dr-summary/document-copy.svg"
                                 alt="document-copy"></button>
-                        <button class="action-btn"><img src="assets/icons/dr-summary/import.svg" alt="import"></button>
-                        <button class="action-btn"><img src="assets/icons/dr-summary/more.svg" alt="more"></button>
+                        <a  [href]="reportUrl" download class="action-btn"><img src="assets/icons/dr-summary/import.svg" alt="import"></a> 
+                        <!-- <button class="action-btn"><img src="assets/icons/dr-summary/more.svg" alt="more"></button> -->
 
                         <mat-menu #actionMenu="matMenu" xPosition="before" yPosition="below">
                             @for (action of actionMenuList; track $index) {
@@ -46,9 +46,6 @@
                     <img src="assets/icons/dr-summary/grid-active.svg" alt="grid-active">
                 </button>
                 <span>Citation</span>
-            </div>
-            <div class="citation-tab">
-                <button><img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle"></button>
             </div>
         </div>
         }
@@ -333,7 +330,11 @@
             } -->
                 @if (citationData) {
                 <div class="session">
-                    <p>Session file name</p>
+                    <div class="citation-tab d-flex align-items-center justify-content-between">
+                        <p>Session file name</p>
+                        <button class="btn"><img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle" (click)="playCitation()" width="30px" height="30px"></button>
+                    </div>
+                    
                     <ul>
                         @for (citation of citationData; track $index) {
                         <li><span>{{citation?.start}}: </span><span>{{citation?.text}}</span></li>
