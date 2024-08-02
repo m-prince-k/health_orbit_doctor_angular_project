@@ -87,6 +87,10 @@ export class DrPatientProfileComponent implements OnInit {
     }
 
     getConsultation(data: any) {
+        const last_consultation_id = this.encryptionService.encrypt(data.id);
+        localStorage.setItem('last_consultation_id', last_consultation_id);
+        this.showConsultationModel(data);
+        
         // this.consultationData = this.consultationData.map((el: any) => {
         //     if (el.id === data.id) {
         //         return { ...el, status: true };
@@ -95,8 +99,6 @@ export class DrPatientProfileComponent implements OnInit {
         //     }
         // });
 
-        const last_consultation_id = this.encryptionService.encrypt(data.id);
-        localStorage.setItem('last_consultation_id', last_consultation_id);
     }
 
 
@@ -136,11 +138,12 @@ export class DrPatientProfileComponent implements OnInit {
         }
     }
 
-    showConsultationModel() {
+    showConsultationModel(data:any) {
         const dialogRef = this.modalService.open(DrConsultationComponent, {
             width: '80vw',
             height: '80vh',
-            disableClose: true
+            disableClose: true,
+            data:data
         });
         dialogRef.afterClosed().subscribe((res: boolean) => {
             if (res) {

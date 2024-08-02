@@ -6,7 +6,7 @@ import { CommonService } from '../services/common.service';
 
 export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
   const loaderService = inject(CommonService);
-  const hideLoaderUrl = ['get-language', 'optimize-transcript', 'generate-codes'];
+  const hideLoaderUrl = ['get-language', 'optimize-transcript', 'generate-codes', 'consultations'];
   if (hideLoaderUrl.some(url => req.url.includes(url))) {
     loaderService.hideLoader();
   } else {

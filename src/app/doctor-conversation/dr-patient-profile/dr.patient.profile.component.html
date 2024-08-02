@@ -38,8 +38,8 @@
     <div class="consultation">
         <div class="heading">
             <div class="co-title">Consultation(s)</div>
-            @if (consultationData?.length>5) {
-            <div class="co-title1" (click)="showConsultationModel()">Show all</div>
+            @if (consultationData?.length>3) {
+            <div class="co-title1" (click)="showConsultationModel('show_all')">Show all</div>
             }
         </div>
         <div class="consultation-list">
@@ -86,7 +86,7 @@
             </div>
         </div>
         @if (doctorData?.patient_type?.length) {
-        <p class="patient-type">Patient visit</p>
+        <p class="patient-type">Patient type</p>
         <div class="patient-type-list type-list-data">
             @for (item of doctorData?.patient_type; track $index) {
             <span class="type-list chip-style">{{item?.name}}</span>
