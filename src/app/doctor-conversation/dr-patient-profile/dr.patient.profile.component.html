@@ -53,14 +53,12 @@
                     }
                 </div>
                 <div class="co-name">{{consultation?.name}}</div>
-                <div class="co-value">{{consultation?.value}}</div>
+                <div class="co-value">{{consultation?.value}}</div> 
             </div> -->
-            <div class="co-list" [ngClass]="i===0?'co-active':''" (click)="getConsultation(consultation)">
+            <div class="co-list" [ngClass]="i===activeConsultation?'co-active':''" (click)="getConsultation(consultation, i)">
                 <div class="co-date">
-                    <span class="date">{{consultation?.created_at ===
-                        commonService.getFormattedDateTime(consultation?.created_at) ? 'Today' :
-                        (consultation?.created_at | date:'mediumDate' )}}</span>
-                    @if (i===0) {
+                    <span class="date">{{consultation?.created_at|date:'EEE, MMM d, y'}}</span>
+                    @if (i===activeConsultation) {
                     <span class="status-icon"></span>
                     }
                 </div>

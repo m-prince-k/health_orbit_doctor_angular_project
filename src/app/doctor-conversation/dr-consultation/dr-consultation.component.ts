@@ -18,7 +18,7 @@ export class DrConsultationComponent implements OnInit {
 
     private dialogRef = inject(MatDialogRef<DrConsultationComponent>, { optional: true });
     consultationData: any[] = [];
-    summaryData: any = 'summary';
+    summaryData: any = '';
     CPTCodes: [] = [];
     ICDCodes: [] = [];
     tableColumn = ['Code', 'Description'];
@@ -36,31 +36,10 @@ export class DrConsultationComponent implements OnInit {
     ) { }
 
     doctorData: any = {
-        pic: "assets/image/profile/drprofile.jpg",
-        name: "Dr. Esther Howard",
-        patient_type: [
-            { name: "Out-patient" },
-            { name: "Followup" }
-        ],
-        spaciality: [
-            { name: "Physical Medicine" },
-            { name: "Rehabilitation" }
-        ],
-        symptoms: [
-            { name: "Fever" },
-            { name: "Cold" },
-            { name: "Cough" },
-            { name: "Congestion" }
-        ],
-        current_medication: [
-            { name: "Naproxen 200" },
-            { name: "Paracetamol 500" },
-            { name: "Aspirin 20" },
-            { name: "Chasten" }
-        ]
-
+        patient_type: [],
+        symptoms: [],
+        current_medication: []
     };
-
 
     ngOnInit(): void {
         this.callOnInit();
@@ -132,8 +111,26 @@ export class DrConsultationComponent implements OnInit {
     }
 
     getConsultationData(data: any) {
-        this.modelDataValue = data;
-        console.log(this.modelDataValue);
+        if (data) {
+            this.modelDataValue = null;
+            this.conversationService.getAllConsultationDetail(data?.id).subscribe({
+                next: (res: any) => {
+                    if (res && res.status === 200) {
+                        this.modelDataValue = res.data;
+                        const sessionData = this.modelDataValue?.sessions[0];
+                        this.doctorData = this.modelDataValue?.created_by;
+                        this.doctorData.patient_type = [{ name: this.modelDataValue?.patient_type }];
+                        this.doctorData.symptoms = sessionData?.symptoms?.split(',').map((el: any) => { return { name: el } });
+
+                        this.summaryData = sessionData?.summary;
+                        this.notesValue = sessionData?.notes;
+                        const code = JSON.parse(sessionData?.codes);
+                        this.ICDCodes = code?.icd;
+                        this.CPTCodes = code?.cpt;
+                    }
+                }
+            });
+        }
     }
 
 

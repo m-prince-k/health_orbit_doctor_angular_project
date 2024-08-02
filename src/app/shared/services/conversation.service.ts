@@ -36,6 +36,7 @@ export class ConversationService {
   private patient_session  = 'fetch-patient-session';
   private generate_codes  = 'generate-codes';
   private all_consultations  = 'consultations';
+  private all_consultations_detail  = 'get-consultation';
 
   constructor() { }
 
@@ -74,6 +75,10 @@ export class ConversationService {
 
   getAllConsultation(payload:any):Observable<any>{
     return this.httpClient.post<any>(`${environment.url}${this.all_consultations}`,payload);
+  }
+  
+  getAllConsultationDetail(id:any):Observable<any>{
+    return this.httpClient.get<any>(`${environment.url}${this.all_consultations_detail}/${id}`);
   }
   
 
