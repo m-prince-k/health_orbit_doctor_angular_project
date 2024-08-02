@@ -204,7 +204,7 @@ export class SuggestionBoxComponent {
 
   ngOnInit() {
     this.initForm();
-    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(1000)).subscribe({
+    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(2000)).subscribe({
       next: (searchValue: string) => {
         if (searchValue) {
           this.conversationService.patientId$.set(searchValue);
@@ -222,11 +222,11 @@ export class SuggestionBoxComponent {
       patientName: new FormControl('', [Validators.required]),
       patientId: new FormControl('',[Validators.required]),
       gender: new FormControl('',[Validators.required]),
-      age: new FormControl(''),
-      height: new FormControl(''),
-      weight: new FormControl(''),
-      dob:new FormControl(''),
-      patientType:new FormControl(''),
+      age: new FormControl('', [Validators.required]),
+      height: new FormControl('',[Validators.required]),
+      weight: new FormControl('',[Validators.required]),
+      dob:new FormControl('',[Validators.required]),
+      patientType:new FormControl('',[Validators.required]),
       bloodGroup: new FormControl('',[Validators.required]),
       symptoms: new FormControl('',[Validators.required]),
       searchSymptoms:new FormControl(''),

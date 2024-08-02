@@ -152,7 +152,6 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
           next: (response: any) => {
             if (response?.status === 200) {
               this.toasterService.success(response?.message);
-              this.addNote = '';
             }
           },
           error: (err) => {

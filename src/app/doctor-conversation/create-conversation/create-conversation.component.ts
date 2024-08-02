@@ -347,7 +347,7 @@ export class CreateConversationComponent implements OnInit {
 
   startConversation() {
     // console.log(this.startStep, this.conversationService.patientId$(), this.conversationService.startstep());
-    this.conversationService.startstep.update((prevValue) => prevValue + 1);
+    // this.conversationService.startstep.update((prevValue) => prevValue + 1);
 
   }
 
