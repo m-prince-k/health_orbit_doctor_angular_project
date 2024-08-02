@@ -110,7 +110,7 @@
                                 <div class="form-group">
                                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                                         <mat-label>Date of birth</mat-label>
-                                        <input matInput [matDatepicker]="picker" formControlName="dob">
+                                        <input matInput [matDatepicker]="picker" formControlName="dob" (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate">
                                         <mat-hint>MM/DD/YYYY</mat-hint>
                                         <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                                         <mat-datepicker #picker></mat-datepicker>
@@ -123,7 +123,7 @@
                                         <mat-label>Age (Yrs)</mat-label>
                                         <input type="text" name="age" id="age
                                                 " class="formControl patientId" placeholder="e.g. 42 *"
-                                            formControlName="age" matInput>
+                                            formControlName="age" matInput [(ngModel)]="age">
                                     </mat-form-field>
                                 </div>
                             </div>

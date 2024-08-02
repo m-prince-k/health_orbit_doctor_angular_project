@@ -12,7 +12,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { EncryptionService } from '../../services/encryption-service';
 import { MatInputModule } from '@angular/material/input';
-import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 
 @Component({
   selector: 'app-suggestion-box',
@@ -31,7 +31,10 @@ export class SuggestionBoxComponent {
   searchForm!: FormGroup;
   userFoundDetails: any;
   existingPatient!: any;
+  age!:number;
 
+  minDate!: Date | null;
+  maxDate!: Date|null;
   bloodGroup = [
 
     "A+",
@@ -192,7 +195,12 @@ export class SuggestionBoxComponent {
 
   conversationService = inject(ConversationService);
   router = inject(Router);
-  encryptionService = inject(EncryptionService)
+  encryptionService = inject(EncryptionService);
+
+  constructor(){
+  this.minDate = new Date(1900, 0, 1); 
+  this.maxDate = new Date()
+  }
 
   ngOnInit() {
     this.initForm();
@@ -223,6 +231,26 @@ export class SuggestionBoxComponent {
       symptoms: new FormControl('',[Validators.required]),
       searchSymptoms:new FormControl(''),
     })
+  }
+
+  onDateChange(event: MatDatepickerInputEvent<Date>): void {
+    const selectedDate = event.value;
+    console.log(selectedDate,"selectedDate")
+    if (selectedDate) {
+      this.age = this.calculateAge(selectedDate);
+    }
+  }
+
+  calculateAge(birthDate: Date): number {
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDifference = today.getMonth() - birthDate.getMonth();
+
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+
+    return age;
   }
  
 

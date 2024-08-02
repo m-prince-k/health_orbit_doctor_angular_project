@@ -453,7 +453,9 @@ export class CreateConversationComponent implements OnInit {
         if(response){
           console.log(response)
           if(response?.status === 200){
-            this.router.navigateByUrl('/doctor/home')
+            // this.router.navigateByUrl('/doctor/home')
+            localStorage.removeItem('last_consultation_id');
+
           }
         }
       },

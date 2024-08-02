@@ -51,8 +51,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     if (this.optimizesTranscript) {
       this.optimizedTranscriptValue = this.highlightTranscriptErrors(this.transcript, this.optimizesTranscript)
       this.transcriptOption = 'optimised';
-    } else {
-      this.optimizedTranscriptValue = this.optimizesTranscript
     }
     console.log(this.sessionList, "selection list");
   }
@@ -62,6 +60,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   getSelected(event: MatSelectChange): void {
+    console.log(event)
     this.selectedSession = event.value;
   }
 
@@ -75,6 +74,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
     if (type === 'Start new session') {
       this.startnewsession.emit(true);
+      localStorage.setItem('session_type','2');
     }
   }
 
@@ -191,6 +191,32 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     highlightbox.style.display = 'none';
   }
 
+  private replaceErrorWithCorrection(error: any) {
+    const errorIndex = this.errors.indexOf(error);
+    if (errorIndex !== -1) {
+      const newSentence = error.correction || error.corrected;
+      if (newSentence) {
+        // Update the DOM
+        const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
+        errorElements.forEach((element) => {
+          element.textContent = newSentence;
+        });
+
+        // Update the optimized transcript
+        if (this.optimizesTranscript) {
+          const errorCategory = error.key;
+          const errorList = this.optimizesTranscript['JSONText:'][errorCategory] || this.optimizesTranscript[errorCategory];
+          const errorObj = errorList.find((err: any) => err.error === error.error);
+          if (errorObj) {
+            errorObj.error = newSentence;
+          }
+        }
+
+        this.hideSuggestionBox();
+      }
+    }
+  }
+
   private updateHighlightboxContent(error: any): void {
     const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
     const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
@@ -199,6 +225,10 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       errorTextElement.textContent = error.error;
       correctTextElement.textContent = error.correction;
       inputElement.value = '';
+
+      correctTextElement.addEventListener('click', () => {
+        this.replaceErrorWithCorrection(error);
+      });
     }
   }
 

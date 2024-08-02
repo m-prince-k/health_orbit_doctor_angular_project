@@ -86,6 +86,8 @@ export class DrHomeComponent implements OnInit {
 
     startNewSession(event: boolean) {
         this.isTranscriptGenerated = !event;
+        this.transcriptValue = '';
+        this.optimizedTranscript = '';
     }
 
     checkAudioRecorded(isAudioRecorded: any) {
@@ -96,6 +98,9 @@ export class DrHomeComponent implements OnInit {
             formData.append('audio_file', isAudioRecorded);
             formData.append('type_id', '1');
             formData.append('language', this.conversationService.selectedLangugae());
+            if(this.encryptionService.getDecryptedData('last_consultation_id')){
+                formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
+            }
             this.conversationService.generateTranscript(formData).subscribe({
                 next: (response: Generate_transcript_Response) => {
                     if (response.status === 200) {
@@ -103,6 +108,8 @@ export class DrHomeComponent implements OnInit {
                         this.transcripttion_id = response?.data?.id;
                         const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
                         localStorage.setItem('transcription_id', encryptedTranscriptionId);
+                         const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
+                        localStorage.setItem('last_consultation_id', last_consultation_id);
                         this.sessionList =response?.data?.sessions;
                         this.ngZone.run(() => {
                             this.isTranscriptGenerated = true;
@@ -122,7 +129,7 @@ export class DrHomeComponent implements OnInit {
                     }).subscribe({
                         next: (response: Optimize_Transcript_Response) => {
                             if (response && response?.status === 200) {
-                                this.optimiseTranscriptValue = JSON.parse(response?.data?.optimize_transcript);
+                                this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
                                 this.isOptimizeTranscript = false;
                             }
                         },

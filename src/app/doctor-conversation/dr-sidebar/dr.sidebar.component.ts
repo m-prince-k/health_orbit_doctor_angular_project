@@ -41,6 +41,7 @@ export class DrSidebarComponent implements OnInit {
             this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
                 this.router.navigate([currentUrl]);
             });
+            localStorage.removeItem('patientId');
         }
     }
 }

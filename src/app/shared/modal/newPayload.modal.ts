@@ -123,6 +123,8 @@ export interface GenerateTranscriptData {
     state_id: number
     count: any
     optimize_response_json: string
+    consultations:any[]
+    last_consultation_id:number
     created_by_id: number
     created_by: CreatedBy
     summary: any
@@ -194,7 +196,7 @@ export interface Optimize_transcript {
     created_by_id: number
     created_by: CreatedBy
     summary: any
-    optimize_transcript: string
+    optimized_transcript: string
     citation: string
     mcd_code_html: any
     progress_status: any
