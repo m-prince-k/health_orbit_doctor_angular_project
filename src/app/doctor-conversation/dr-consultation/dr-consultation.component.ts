@@ -123,7 +123,7 @@ export class DrConsultationComponent implements OnInit {
                         this.doctorData.symptoms = sessionData?.symptoms?.split(',').map((el: any) => { return { name: el } });
 
                         this.summaryData = sessionData?.summary;
-                        this.notesValue = sessionData?.notes;
+                        this.notesValue = sessionData?.note;
                         const code = JSON.parse(sessionData?.codes);
                         this.ICDCodes = code?.icd;
                         this.CPTCodes = code?.cpt;

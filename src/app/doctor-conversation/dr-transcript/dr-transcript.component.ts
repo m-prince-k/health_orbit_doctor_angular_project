@@ -3,6 +3,7 @@ import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ConversationService } from '../../shared/services/conversation.service';
+import { get_session_dataRespone } from '../../shared/modal/newPayload.modal';
 
 @Component({
   selector: 'app-dr-transcript',
@@ -60,9 +61,22 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     this.conversationService.showSummary$.set(true);
   }
 
-  getSelected(event: MatSelectChange): void {
-    console.log(event)
-    this.selectedSession = event.value;
+  getSelected(event: any): void {
+    if(event){
+      this.selectedSession = event;
+      this.conversationService.getSessionData({session_id:event?.name}).subscribe({
+        next:(response:get_session_dataRespone)=>{
+          if(response?.status === 200){
+            this.transcript = response?.data[0]?.transcription;
+            const parsedJson = JSON.parse(response?.data[0]?.optimized_transcript);
+            console.log(parsedJson,"Aaaaaaaaaa")
+            if(parsedJson){
+              this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, parsedJson);
+            }
+          }
+        }
+      })
+    }
   }
 
   transcriptType(type: string): void {

@@ -291,4 +291,32 @@ export interface Generate_Summary_Response {
     updated_at: string
     deleted_at: any
   }
+
+
+
+//   fetch session 
+
+export interface get_session_data{
+    session_id:string
+}
+
+
+export interface get_session_dataRespone {
+    message: string
+    status: number
+    data: sessionDate[]
+  }
+  
+  export interface sessionDate {
+    id: number
+    session_id: string
+    language_code: string
+    summary: any
+    type: any
+    transcription: string
+    optimized_transcript: string
+    citation: string
+    codes: any
+    note: any
+  }
   

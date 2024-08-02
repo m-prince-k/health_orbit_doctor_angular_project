@@ -4,6 +4,8 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { RecodingService } from '../../shared/services/recoding.service';
 import { ToastrService } from 'ngx-toastr';
+import { MatSelectChange } from '@angular/material/select';
+import { ConversationService } from '../../shared/services/conversation.service';
 
 @Component({
     selector: 'dr-patient-session',
@@ -18,10 +20,12 @@ export class DrPatientSessionComponent implements OnInit {
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
+    isConversationSelected = false;
     uploadedFile: File | any;
     uploadProgress: number = 0;
     uploadedSize: number = 0;
     is_consent_checked:boolean = false;
+    conversationService = inject(ConversationService)
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false)
     constructor(
         private modalService: MatDialog,
@@ -43,6 +47,14 @@ export class DrPatientSessionComponent implements OnInit {
                 this.recordingService.startRecording();
             }
         });
+    }
+
+    selectConversation(event:any){
+        console.log(event)
+        if(event){
+            this.isConversationSelected = true;
+            this.conversationService.selectConversation$.set(event);
+        }
     }
 
     closeMode(value: boolean) {
