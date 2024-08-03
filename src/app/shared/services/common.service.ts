@@ -117,5 +117,27 @@ export class CommonService {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }
 
+  parseSOAPNoteDynamic(summaryNote:string) {
+    const obj = {};
+    const regex = /\*\*(.*?)\*\*/g;
+    let currentKey = '';
+    let currentObj:any = obj;
+  
+    const parts = summaryNote.split(/(\*\*.*?\*\*)/).filter(Boolean);
+  
+    parts.forEach(part => {
+      if (part.match(regex)) {
+        currentKey = part.replace(/\*\*/g, '').trim();
+        currentObj[currentKey] = '';
+      } else {
+        if (currentKey) {
+          currentObj[currentKey] += part.trim();
+        }
+      }
+    });
+  
+    return obj;
+  }
+
 
 }

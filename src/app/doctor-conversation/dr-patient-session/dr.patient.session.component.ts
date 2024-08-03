@@ -6,11 +6,12 @@ import { RecodingService } from '../../shared/services/recoding.service';
 import { ToastrService } from 'ngx-toastr';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 @Component({
     selector: 'dr-patient-session',
     standalone: true,
-    imports: [SharedModule],
+    imports: [SharedModule, MatSlideToggleModule],
     templateUrl: './dr.patient.session.component.html',
     styleUrl: './dr.patient.session.component.scss',
 })
@@ -50,10 +51,13 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     selectConversation(event:any){
-        console.log(event)
-        if(event){
+        console.log(event?.target?.checked)
+        if(event?.target?.checked){
             this.isConversationSelected = true;
-            this.conversationService.selectConversation$.set(event);
+            this.conversationService.selectConversation$.set(2);
+        }else{
+            this.isConversationSelected = true;
+            this.conversationService.selectConversation$.set(1);
         }
     }
 
