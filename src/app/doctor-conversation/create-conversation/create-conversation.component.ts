@@ -73,7 +73,7 @@ export class CreateConversationComponent implements OnInit {
           console.log(this.patientDetails, "Final Patient Log");
           console.log(this.patientDetails, "patientDetails")
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
-          const patientId   = this.conversationService.patientId$();
+          const patientId   = this.conversationService.patientDetails$()?.patientId;
           this.submitPatient = {
             patient_id: patientId,
             name: this.conversationService.patientDetails$()?.patientName,

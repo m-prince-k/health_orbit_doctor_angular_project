@@ -16,7 +16,7 @@
                         <!-- <button class="action-btn" [matMenuTriggerFor]="actionMenu"><img
                                 src="assets/icons/dr-summary/arrow-square-down.svg" alt="arrow-square-down"></button> -->
                         <button class="action-btn"><img src="assets/icons/dr-summary/document-copy.svg"
-                                alt="document-copy"></button>
+                                alt="document-copy" (click)="copyToClipboard()"></button>
                         <a  [href]="reportUrl" download class="action-btn"><img src="assets/icons/dr-summary/import.svg" alt="import"></a> 
                         <!-- <button class="action-btn"><img src="assets/icons/dr-summary/more.svg" alt="more"></button> -->
 
@@ -59,7 +59,7 @@
                         <mat-expansion-panel-header>
                             <mat-panel-title>Summary (SOAP)</mat-panel-title>
                         </mat-expansion-panel-header>
-                        <p class="body" [innerHTML]="summary"></p>
+                        <p class="body summary" [innerHTML]="summary"></p>
                     </mat-expansion-panel>
                     <mat-expansion-panel>
                         <mat-expansion-panel-header>

@@ -114,7 +114,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   modalService = inject(MatDialog);
-  commonService = inject(CommonService)
+  commonService = inject(CommonService);
   private $destroy = new Subject<void>();
   tableColumn = [ 'Code', 'Description']
   currentTime: string='';
@@ -235,6 +235,15 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
           if (response && response?.status === 200) {
           }
         }
+      })
+    }
+  }
+
+  copyToClipboard(){
+    const summary :HTMLParagraphElement = document.querySelector('.summary')!;
+    if(summary){
+      navigator.clipboard.writeText(summary.textContent!).then(()=>{
+        this.toasterService.success("Copied")
       })
     }
   }

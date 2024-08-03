@@ -133,8 +133,20 @@ export class DrHomeComponent implements OnInit {
                     }).subscribe({
                         next: (response: Optimize_Transcript_Response) => {
                             if (response && response?.status === 200) {
-                                this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
-                                this.isOptimizeTranscript = false;
+                                try {
+                                    
+                                    this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
+                                    console.table(this.optimiseTranscriptValue)
+                                    this.isOptimizeTranscript = false;
+                                    this.changeDetection.detectChanges()
+                                } catch (error) {
+                                    console.error(error);
+                                    this.optimiseTranscriptValue = this.transcriptValue;
+                                    console.table(this.optimiseTranscriptValue)
+                                    this.isOptimizeTranscript = false;
+                                    this.changeDetection.detectChanges()
+
+                                }
                             }
                         },
                         error: (error: HttpErrorResponse) => {

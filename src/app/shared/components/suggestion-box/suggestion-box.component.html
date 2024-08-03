@@ -138,7 +138,7 @@
                                         <mat-label>Height (cm)</mat-label>
                                         <input type="text" name="height" id="height
                                             " class="formControl patientId" placeholder="e.g. 170 * "
-                                            formControlName="height" matInput>
+                                            formControlName="height" matInput  [appMaxLength]="3">
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -148,7 +148,7 @@
                                         <mat-label>Weight (kg)</mat-label>
                                         <input type="text" name="weight" id="weight
                                         " class="formControl patientId" placeholder="e.g. 70  *"
-                                            formControlName="weight" matInput>
+                                            formControlName="weight" matInput [appMaxLength]="3">
                                     </mat-form-field>
                                 </div>
                             </div>
