@@ -104,6 +104,7 @@ export class DrHomeComponent implements OnInit {
             if(this.encryptionService.getDecryptedData('last_consultation_id')){
                 formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
             }
+            formData.append('conversation_type',this.conversationService.selectConversation$().toString())
             this.conversationService.generateTranscript(formData).subscribe({
                 next: (response: Generate_transcript_Response) => {
                     if (response.status === 200) {

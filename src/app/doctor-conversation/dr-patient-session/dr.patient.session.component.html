@@ -33,8 +33,22 @@
         </div>
     </div>
     }@else {
-    
-    @if(isConversationSelected){
+
+    <div class="d-flex align-items-center gap-4">
+        <!-- <mat-form-field class="w-100">
+            <mat-label>Select Conversation Type</mat-label>
+            <mat-select (valueChange)="selectConversation($event)">
+                <mat-option [value]="1">Doctor</mat-option>
+                <mat-option [value]="2">Doctor-Patient</mat-option>
+            </mat-select>
+        </mat-form-field> -->
+        <mat-label class="mr-4">Does the patient participate in the conversation ?</mat-label>
+        <div class="button r" id="button-1">
+          <input type="checkbox" class="checkbox" (change)="selectConversation($event)" />
+          <div class="knobs"></div>
+          <div class="layer"></div>
+        </div>
+    </div>
     <div class="dr-record-btn"><img src="assets/icons/dr-home/patient-session/Frame.svg" alt="Frame"
             (click)="startRecording()"></div>
     <div class="dr-file">
@@ -44,17 +58,6 @@
             <span>Upload File</span>
         </label>
     </div>
-    }@else {
-        <div>
-            <mat-form-field class="w-100">
-                <mat-label>Select Conversation Type</mat-label>
-                <mat-select (valueChange)="selectConversation($event)">
-                    <mat-option [value]="1">Doctor</mat-option>
-                    <mat-option [value]="2">Doctor-Patient</mat-option>
-                </mat-select>
-            </mat-form-field>
-        </div>
-    }
     <!--  -->
     }
 </div>

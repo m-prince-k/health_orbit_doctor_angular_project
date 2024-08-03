@@ -472,6 +472,7 @@ export class CreateConversationComponent implements OnInit {
         });
         this.router.navigateByUrl('/doctor/home');
         this.conversationService.startstep.set(1);
+        this.conversationService.userChoice$.set('')
       }
     })
   }

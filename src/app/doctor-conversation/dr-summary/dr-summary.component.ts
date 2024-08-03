@@ -9,6 +9,7 @@ import { AddCodesComponent } from '../../shared/components/add-codes/add-codes.c
 import { MatDialog } from '@angular/material/dialog';
 import { Subject, takeUntil } from 'rxjs';
 import { MatRadioChange } from '@angular/material/radio';
+import { CommonService } from '../../shared/services/common.service';
 
 @Component({
   selector: 'app-dr-summary',
@@ -113,18 +114,19 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   modalService = inject(MatDialog);
+  commonService = inject(CommonService)
   private $destroy = new Subject<void>();
   tableColumn = [ 'Code', 'Description']
   currentTime: string='';
-
-@ViewChild('audioPlayer') audioPlayer! : ElementRef;
-
+  summaryTempType:string = '';
+  @ViewChild('audioPlayer') audioPlayer! : ElementRef;
 
   constructor(public conversationService: ConversationService) { };
 
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
     this.currentTime = new Date().toISOString();
+    this.summaryTempType = this.summary.split('**')[1];
   }
 
   playCitation(){
@@ -182,7 +184,9 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
       this.CPTCodes = this.codeData?.cpt;
       this.ICDCodes = this.codeData?.icd;
       this.citationData = JSON.parse(this.summaryData.citation);
-      console.log(this.reportUrl,"report url")
+      this.summaryTempType = this.summary.split('**')[1];;
+      const parsedSummary = this.commonService.parseSOAPNoteDynamic(this.summary);
+      console.log(parsedSummary,"parsed summary")
     }
   }
 
