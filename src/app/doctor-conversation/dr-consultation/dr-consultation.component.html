@@ -1,179 +1,182 @@
-<div class="dr-consultation">
+<div class="dr-consultation d-flex flex-column">
     <div class="close">
         <span>Consultation(s)</span>
         <button (click)="close(true);"><img src="assets/icons/close.svg" alt="close"></button>
     </div>
-
-    <div class="consultation-data custom-scroll">
-        <div class="consultations-items">
-            <div class="title">Consultations ({{consultationData.length}} Items)</div>
-            <ul class="custom-scroll">
-                @if (consultationData&&consultationData.length) {
-                @for (consultation of consultationData; track $index) {
-                <li [ngClass]="(consultation?.id===modelDataValue?.id)?'active':''"
-                    (click)="getConsultation(consultation)">
-                    <div class="name">{{consultation?.title}}</div>
-                    <div class="time">{{consultation?.created_at|date:'EEE, MMM d, y, h:mm a'}}</div>
-                </li>
+    <div class="d-flex flex-column">
+        <div class="consultation-data">
+            <div class="consultations-items">
+                <div class="title">Consultations ({{consultationData.length}} Items)</div>
+                <ul class="custom-scroll">
+                    @if (consultationData&&consultationData.length) {
+                    @for (consultation of consultationData; track $index) {
+                    <li [ngClass]="(consultation?.id===modelDataValue?.id)?'active':''"
+                        (click)="getConsultation(consultation)">
+                        <div class="name">{{consultation?.title}}</div>
+                        <div class="time">{{consultation?.created_at|date:'EEE, MMM d, y, h:mm a'}}</div>
+                    </li>
+                    }
+                    }@else {
+                    <div class="d-flex justify-content-center mt-4"><mat-spinner [diameter]="40"></mat-spinner></div>
+                    }
+                </ul>
+            </div>
+            <div class="consultations-detail">
+                <div class="title">Consultation Detail</div>
+                @if (modelDataValue) {
+                @if(doctorData){
+                <div class="doctor-profile">
+                    <div class="profile-pic">
+                        <div class="pic">
+                            <span class="body-medium">{{doctorData?.full_name | initials}}</span>
+                        </div>
+                        <div class="profile">
+                            <p class="dr-name">{{doctorData?.full_name}}</p>
+                            <p class="dr-spaciality">
+                                @for (spaciality of doctorData?.specialities; track $index;let last = $last) {
+                                <span>{{spaciality?.name}}{{last?'':','}} </span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                    @if (doctorData?.patient_type?.length) {
+                    <p class="patient-type">Patient type</p>
+                    <div class="patient-type-list type-list-data">
+                        @for (item of doctorData?.patient_type; track $index) {
+                        <span class="type-list chip-style">{{item?.name}}</span>
+                        }
+                    </div>
+                    }
+                    @if (doctorData?.symptoms?.length) {
+                    <p class="symptoms-type">Symptoms</p>
+                    <div class="symptoms-type-list type-list-data">
+                        @for (item of doctorData?.symptoms; track $index) {
+                        <span class="type-list chip-style">{{item?.name}}</span>
+                        }
+                    </div>
+                    }
+                    @if (doctorData?.current_medication?.length) {
+                    <p class="medication-type">Current Medication</p>
+                    <div class="medication-type-list type-list-data">
+                        @for (item of doctorData?.current_medication; track $index) {
+                        <span class="type-list chip-style"><span>{{item?.name}}</span>
+                            <img class="ms-2" src="assets/icons/dr-home/info-circle.svg" alt="info">
+                        </span>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+                @if(modelDataValue){
+                <div class="summary py-4 w-100">
+                    <mat-accordion>
+                        @if (summaryData) {
+                        <mat-expansion-panel [expanded]="true">
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>Summary (SOAP)</mat-panel-title>
+                            </mat-expansion-panel-header>
+                            <p class="body">
+                                {{summaryData}}
+                            </p>
+                        </mat-expansion-panel>
+                        }
+                        @if (ICDCodes && ICDCodes.length) {
+                        <mat-expansion-panel>
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>ICD-10 Code</mat-panel-title>
+                            </mat-expansion-panel-header>
+                            <div class="body">
+                                <div class="tableWrapper my-3">
+                                    <table mat-table [dataSource]="ICDCodes" matSort class="cptCodeTable">
+                                        <ng-container matColumnDef="Code">
+                                            <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_name"
+                                                style="color: #000; border-radius: 8px;"> ICD-10 Codes
+                                            </th>
+                                            <td mat-cell *matCellDef="let element"> {{element.code}} </td>
+                                        </ng-container>
+                                        <ng-container matColumnDef="Description">
+                                            <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
+                                                style="color: #000; border-radius: 8px;"> Description
+                                            </th>
+                                            <td mat-cell *matCellDef="let element"> {{element.description}} </td>
+                                        </ng-container>
+                                        <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
+                                        <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </mat-expansion-panel>
+                        }
+                        @if(CPTCodes && CPTCodes.length){
+                        <mat-expansion-panel>
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>CPT Code</mat-panel-title>
+                            </mat-expansion-panel-header>
+                            <div class="body">
+                                <div class="tableWrapper my-3">
+                                    <table mat-table [dataSource]="CPTCodes" matSort class="cptCodeTable">
+                                        <ng-container matColumnDef="Code">
+                                            <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_name"
+                                                style="color: #000;border-radius: 8px;">
+                                                CPT Codes
+                                            </th>
+                                            <td mat-cell *matCellDef="let element"> {{element.code}} </td>
+                                        </ng-container>
+                                        <ng-container matColumnDef="Description">
+                                            <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
+                                                style="color: #000; border-radius: 8px;">
+                                                Description
+    
+                                            </th>
+                                            <td mat-cell *matCellDef="let element"> {{element.description}} </td>
+                                        </ng-container>
+                                        <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
+                                        <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </mat-expansion-panel>
+                        }
+                    </mat-accordion>
+                    <div class="notes-and-options">
+                        @if(notesValue){
+                        <div class="add-notes">
+                            <div class="header">
+                                <div class="doctor">
+                                    <!-- <img src="assets/image/profile/drprofile.jpg" alt=""> -->
+                                    <span class="notes-dr-pic">{{doctorData?.full_name | initials}}</span>
+                                    <div class="name"><span>Doctor’s Note</span></div>
+                                </div>
+                                <!-- <div style="display: flex;
+                                            gap: 16px;
+                                            margin-bottom: 12px;">
+                                    <div class="edit"><img src="assets/icons/dr-summary/edit.svg" alt="document-copy"
+                                            matTooltip="Edit Note"></div>
+                                    <div class="copy"><img src="assets/icons/dr-summary/document-copy.svg"
+                                            alt="document-copy" matTooltip="Copy Note"></div>
+                                    <div class="delete"><img src="assets/icons/dr-home/patient-session/message-add.svg"
+                                            alt="message-add" (click)="addNotes()" matTooltip="Add Notes"></div>
+                                    <div class="delete"><img src="assets/icons/dr-home/patient-session/trash.svg"
+                                            alt="trash" (click)="addNote=''" matTooltip="Remove Notes"></div>
+                                </div> -->
+                            </div>
+                            <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4" readonly
+                                [value]="notesValue"></textarea>
+                            <p class="time">{{currentTime|date:'shortTime'}}</p>
+                        </div>
+                        }
+                    </div>
+                </div>
                 }
                 }@else {
                 <div class="d-flex justify-content-center mt-4"><mat-spinner [diameter]="40"></mat-spinner></div>
                 }
-            </ul>
-        </div>
-        <div class="consultations-detail">
-            <div class="title">Consultation Detail</div>
-            @if (modelDataValue) {
-            @if(doctorData){
-            <div class="doctor-profile">
-                <div class="profile-pic">
-                    <div class="pic">
-                        <span class="body-medium">{{doctorData?.name | initials}}</span>
-                    </div>
-                    <div class="profile">
-                        <p class="dr-name">{{doctorData?.name}}</p>
-                        <p class="dr-spaciality">
-                            @for (spaciality of doctorData?.spaciality; track $index;let last = $last) {
-                            <span>{{spaciality?.name}}{{last?'':','}} </span>
-                            }
-                        </p>
-                    </div>
-                </div>
-                @if (doctorData?.patient_type?.length) {
-                <p class="patient-type">Patient type</p>
-                <div class="patient-type-list type-list-data">
-                    @for (item of doctorData?.patient_type; track $index) {
-                    <span class="type-list chip-style">{{item?.name}}</span>
-                    }
-                </div>
-                }
-                @if (doctorData?.symptoms?.length) {
-                <p class="symptoms-type">Symptoms</p>
-                <div class="symptoms-type-list type-list-data">
-                    @for (item of doctorData?.symptoms; track $index) {
-                    <span class="type-list chip-style">{{item?.name}}</span>
-                    }
-                </div>
-                }
-                @if (doctorData?.current_medication?.length) {
-                <p class="medication-type">Current Medication</p>
-                <div class="medication-type-list type-list-data">
-                    @for (item of doctorData?.current_medication; track $index) {
-                    <span class="type-list chip-style"><span>{{item?.name}}</span>
-                        <img class="ms-2" src="assets/icons/dr-home/info-circle.svg" alt="info">
-                    </span>
-                    }
-                </div>
-                }
             </div>
-            }
-            @if(summaryData){
-            <div class="summary py-4 w-100">
-                <mat-accordion>
-                    <mat-expansion-panel [expanded]="true">
-                        <mat-expansion-panel-header>
-                            <mat-panel-title>Summary (SOAP)</mat-panel-title>
-                        </mat-expansion-panel-header>
-                        <p class="body">{{summaryData}}</p>
-                    </mat-expansion-panel>
-                    <mat-expansion-panel>
-                        <mat-expansion-panel-header>
-                            <mat-panel-title>ICD-10 Code</mat-panel-title>
-                        </mat-expansion-panel-header>
-                        <div class="body">
-                            @if (ICDCodes && ICDCodes.length) {
-                            <div class="tableWrapper my-3 p-3">
-                                <table mat-table [dataSource]="ICDCodes" matSort class="cptCodeTable">
-                                    <ng-container matColumnDef="Code">
-                                        <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_name"
-                                            style="color: #000; border-radius: 8px;"> ICD-10 Codes
-                                        </th>
-                                        <td mat-cell *matCellDef="let element"> {{element.code}} </td>
-                                    </ng-container>
-                                    <ng-container matColumnDef="Description">
-                                        <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
-                                            style="color: #000; border-radius: 8px;"> Description
-                                        </th>
-                                        <td mat-cell *matCellDef="let element"> {{element.description}} </td>
-                                    </ng-container>
-                                    <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
-                                    <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
-                                </table>
-                            </div>
-                            }@else {
-                            <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
-                            }
-                        </div>
-                    </mat-expansion-panel>
-                    <mat-expansion-panel>
-                        <mat-expansion-panel-header>
-                            <mat-panel-title>CPT Code</mat-panel-title>
-                        </mat-expansion-panel-header>
-                        <div class="body">
-                            @if(CPTCodes && CPTCodes.length){
-                            <div class="tableWrapper my-3 p-3">
-                                <table mat-table [dataSource]="CPTCodes" matSort class="cptCodeTable">
-                                    <ng-container matColumnDef="Code">
-                                        <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_name"
-                                            style="color: #000;border-radius: 8px;">
-                                            CPT Codes
-                                        </th>
-                                        <td mat-cell *matCellDef="let element"> {{element.code}} </td>
-                                    </ng-container>
-                                    <ng-container matColumnDef="Description">
-                                        <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
-                                            style="color: #000; border-radius: 8px;">
-                                            Description
-
-                                        </th>
-                                        <td mat-cell *matCellDef="let element"> {{element.description}} </td>
-                                    </ng-container>
-                                    <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
-                                    <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
-                                </table>
-                            </div>
-                            }@else {
-                            <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
-                            }
-                        </div>
-                    </mat-expansion-panel>
-                </mat-accordion>
-                <div class="notes-and-options">
-                    @if(addNote==='Add note'){
-                    <div class="add-notes">
-                        <div class="header">
-                            <div class="doctor">
-                                <img src="assets/image/profile/drprofile.jpg" alt="">
-                                <div class="name"><span>Doctor’s Note</span></div>
-                            </div>
-                            <div style="display: flex;
-                                        gap: 16px;
-                                        margin-bottom: 12px;">
-                                <div class="edit"><img src="assets/icons/dr-summary/edit.svg" alt="document-copy"
-                                        matTooltip="Edit Note"></div>
-                                <div class="copy"><img src="assets/icons/dr-summary/document-copy.svg"
-                                        alt="document-copy" matTooltip="Copy Note"></div>
-                                <div class="delete"><img src="assets/icons/dr-home/patient-session/message-add.svg"
-                                        alt="message-add" (click)="addNotes()" matTooltip="Add Notes"></div>
-                                <div class="delete"><img src="assets/icons/dr-home/patient-session/trash.svg"
-                                        alt="trash" (click)="addNote=''" matTooltip="Remove Notes"></div>
-                            </div>
-                        </div>
-                        <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
-                        <p class="time">{{currentTime|date:'shortTime'}}</p>
-                    </div>
-                    }
-                </div>
-            </div>
-            }
-            }@else {
-            <div class="d-flex justify-content-center mt-4"><mat-spinner [diameter]="40"></mat-spinner></div>
-            }
         </div>
-    </div>
-
-    <div class="footer">
-        <button class="cancel" type="button" (click)="close(false);">Cancel</button>
-        <button class="start" type="button" (click)="showDetail()">Show Detail</button>
+    
+        <div class="footer mt-auto">
+            <button class="cancel" type="button" (click)="close(false);">Cancel</button>
+            <button class="start" type="button" (click)="showDetail()">Show Detail</button>
+        </div>
     </div>
 </div>

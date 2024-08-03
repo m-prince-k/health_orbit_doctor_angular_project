@@ -333,6 +333,9 @@
                     <div class="citation-tab d-flex align-items-center justify-content-between">
                         <p>Session file name</p>
                         <button class="btn"><img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle" (click)="playCitation()" width="30px" height="30px"></button>
+                        <audio controls hidden #audioPlayer>
+                            <source [src]="summaryData?.file_url">
+                        </audio>
                     </div>
                     
                     <ul>

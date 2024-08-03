@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, viewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
@@ -117,6 +117,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   tableColumn = [ 'Code', 'Description']
   currentTime: string='';
 
+@ViewChild('audioPlayer') audioPlayer! : ElementRef;
 
 
   constructor(public conversationService: ConversationService) { };
@@ -127,7 +128,10 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   playCitation(){
-    
+      const audioPlayer = (this.audioPlayer.nativeElement as HTMLAudioElement);
+      if(audioPlayer){
+        audioPlayer.play();
+      }
   }
 
   getSelected(event: MatSelectChange) {

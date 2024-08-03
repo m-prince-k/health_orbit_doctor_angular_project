@@ -19,56 +19,19 @@ export class DrPatientProfileComponent implements OnInit {
 
     pateintData: any = {
         avtar: "assets/image/profile/ptprofile.jpg",
-        name: "Jenny Wilson",
-        gender: "Male",
-        age: "32",
-        state: "California",
+        name: "",
+        gender: "",
+        age: "",
+        state: "",
         city: "",
         country: "",
-        patient_id: "GP-0103-HPRSC",
-        // meta_data: [
-        //     { name: "Blood", value: "O+" },
-        //     { name: "Height", value: "170cm" },
-        //     { name: "Weight", value: "70kg" }
-        // ]
-
+        patient_id: "",
     };
     patientImageCode!: string
     doctorData: any = {
-        // pic: "assets/image/profile/drprofile.jpg",
-        // name: "Dr. Esther Howard",
-        patient_type: [
-            { name: "Out-patient" },
-            // { name: "Followup" }
-        ],
-        // spaciality: [
-        //     { name: "Physical Medicine" },
-        //     { name: "Rehabilitation" }
-        // ],
-        // symptoms: [
-        //     { name: "Fever" },
-        //     { name: "Cold" },
-        //     { name: "Cough" },
-        //     { name: "Congestion" }
-        // ],
-        // current_medication: [
-        //     { name: "Naproxen 200" },
-        //     { name: "Paracetamol 500" },
-        //     { name: "Aspirin 20" },
-        //     { name: "Chasten" }
-        // ]
-
+        patient_type: [{ name: "" }],
     };
-    consultationData: any = [
-        // {
-        //     id: 1,
-        //     date: "7 Jul, 2024",
-        //     status: true,
-        //     name: "Consultation 9",
-        //     value: "SOAP +ER, HPI, DAR"
-        // }
-    ];
-
+    consultationData: any = [];
     policyEnrolledData: any = {
         pic: "assets/image/profile/drprofile.jpg",
         name: "One Medical - Primary healthcare",
@@ -76,33 +39,22 @@ export class DrPatientProfileComponent implements OnInit {
         validity: "06 Aug, 2024",
         price: "$10.4"
     };
-
     conversationService = inject(ConversationService);
     encryptionService = inject(EncryptionService);
     modalService = inject(MatDialog);
-    commonService = inject(CommonService)
+    commonService = inject(CommonService);
+    activeConsultation:number = 0;
 
     ngOnInit(): void {
         this.fetchConversation();
     }
 
-    getConsultation(data: any) {
+    getConsultation(data: any, index:number) {
         const last_consultation_id = this.encryptionService.encrypt(data.id);
         localStorage.setItem('last_consultation_id', last_consultation_id);
         this.showConsultationModel(data);
-        
-        // this.consultationData = this.consultationData.map((el: any) => {
-        //     if (el.id === data.id) {
-        //         return { ...el, status: true };
-        //     } else {
-        //         return { ...el, status: false };
-        //     }
-        // });
-
-        // const last_consultation_id = this.encryptionService.encrypt(data.id);
-        // localStorage.setItem('last_consultation_id', last_consultation_id);
+        this.activeConsultation = index;
     }
-
 
     fetchConversation() {
         const patientId = this.encryptionService.getDecryptedData('patientId');
@@ -140,15 +92,17 @@ export class DrPatientProfileComponent implements OnInit {
         }
     }
 
-    showConsultationModel(data:any) {
+    showConsultationModel(data: any) {
         const dialogRef = this.modalService.open(DrConsultationComponent, {
             width: '80vw',
             height: '80vh',
             disableClose: true,
-            data:data
+            data: data
         });
         dialogRef.afterClosed().subscribe((res: boolean) => {
+            this.activeConsultation = 0;
             if (res) {
+                
             }
         });
     }

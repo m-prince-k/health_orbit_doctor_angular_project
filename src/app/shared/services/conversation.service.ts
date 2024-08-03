@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { ADD_PATIENT, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
+import { ADD_PATIENT, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -21,7 +21,8 @@ export class ConversationService {
   patientDetails$:WritableSignal<any> = signal({});
   doctorDetails$:WritableSignal<any> = signal({});
   showSummary$:WritableSignal<boolean> = signal(false);
-  selectedLangugae:WritableSignal<string> = signal('')
+  selectedLangugae:WritableSignal<string> = signal('');
+  selectConversation$:WritableSignal<number> = signal(1);
   currentActiveTab$:BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
 
   httpClient = inject(HttpClient);
@@ -37,6 +38,8 @@ export class ConversationService {
   private patient_session  = 'fetch-patient-session';
   private generate_codes  = 'generate-codes';
   private all_consultations  = 'consultations';
+  private all_consultations_detail  = 'get-consultation';
+  private session_data = 'sessions';
 
   constructor() { }
 
@@ -75,6 +78,14 @@ export class ConversationService {
 
   getAllConsultation(payload:any):Observable<any>{
     return this.httpClient.post<any>(`${environment.url}${this.all_consultations}`,payload);
+  }
+  
+  getAllConsultationDetail(id:any):Observable<any>{
+    return this.httpClient.get<any>(`${environment.url}${this.all_consultations_detail}/${id}`);
+  }
+
+  getSessionData(payload:get_session_data):Observable<get_session_dataRespone>{
+    return this.httpClient.post<get_session_dataRespone>(`${environment.url}${this.session_data}`, payload)
   }
   
 
