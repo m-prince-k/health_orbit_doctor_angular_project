@@ -5,7 +5,7 @@
                 <mat-select (valueChange)="getSelected($event)" [value]="selectedSession">
                     @for (session of sessionList; track session) {
                     <mat-option [value]="session">
-                        <span>{{session?.name}}</span>
+                        <span>{{session?.session_id}}</span>
                         <!-- <span style="display: block;
                         font-family: Poppins;
                         font-size: 12px;
@@ -18,7 +18,7 @@
                     }
                 </mat-select>
             </mat-form-field>
-            <mat-hint>{{selectedSession?.date | date:'EE, MMM d, h:mm a'}}</mat-hint>
+            <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint>
             <span class="count">{{sessionList.length}}</span>
         </div>
         <div class="transcriptTab d-flex align-items-center">
@@ -51,17 +51,17 @@
         }
         <div class="actions">
 
-            @if(optimizedTranscriptValue){
+            <!-- @if(optimizedTranscriptValue){
                 <button>
                     <img src="assets/icons/dr-home/patient-session/rotate-left.svg" alt="reload">
                 </button>
-            }
+            } -->
             <button (click)="copyToClipboard()">
                 <img src="assets/icons/dr-home/patient-session/document-copy.svg" alt="copy">
             </button>
-            <button>
+            <!-- <button>
                 <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash">
-            </button>
+            </button> -->
         </div>
 
         <!-- @if(addNote==='Add note'){
@@ -86,7 +86,8 @@
             </li>
             } -->
             <li class="optionlistItem mb-0">
-                <button class="optioncta body-medium" (click)="showSummary()">Create summary</button>
+                <!-- <button class="optioncta body-medium" (click)="createSummary()">Create summary</button> -->
+                <button class="optioncta body-medium" (click)="showSummary()">Show summary</button>
             </li>
             <li class="optionlistItem mb-0">
                 <button class="optioncta body-medium" (click)="getOptions('Start new session')">Start new

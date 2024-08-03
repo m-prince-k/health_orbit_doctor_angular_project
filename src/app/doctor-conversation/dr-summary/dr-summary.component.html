@@ -11,9 +11,10 @@
             <div class="summary-tab">
                 <div class="summary-btn">
                     <div class="action">
-                        <button class="action-btn"><img src="assets/icons/dr-summary/rotate-left.svg"
-                                alt="rotate-left"></button>
-                        <!-- <button class="action-btn" [matMenuTriggerFor]="actionMenu"><img
+                        <!--<button class="action-btn" (click)="regenerateSummary()" matTooltip="Regenerate Summary">
+                            <img src="assets/icons/dr-summary/rotate-left.svg" alt="rotate-left">
+                        </button>
+                         <button class="action-btn" [matMenuTriggerFor]="actionMenu"><img
                                 src="assets/icons/dr-summary/arrow-square-down.svg" alt="arrow-square-down"></button> -->
                         <button class="action-btn"><img src="assets/icons/dr-summary/document-copy.svg"
                                 alt="document-copy"></button>
@@ -219,16 +220,14 @@
                         </li>
                         }
                         <li class="optionlistItem mb-0">
-                            <button class="optioncta body-medium"
-                                (click)="getOptions('Regenerate with another template')">Regenerate with another
-                                template</button>
+                            <button class="optioncta body-medium" (click)="regenerateSummary()">Regenerate summary</button>
                         </li>
                         <li class="optionlistItem mb-0">
-                            <button class="optioncta body-medium"
-                                (click)="getOptions('Regenerate more briefly')">Regenerate
-                                more
-                                briefly</button>
+                            <button class="optioncta body-medium" (click)="getOptions('Regenerate with another template')">Regenerate with another template</button>
                         </li>
+                        <!-- <li class="optionlistItem mb-0">
+                            <button class="optioncta body-medium" (click)="getOptions('start new session')">Start new session</button>
+                        </li> -->
                     </ul>
                 </div>
             </div>
@@ -331,8 +330,16 @@
                 @if (citationData) {
                 <div class="session">
                     <div class="citation-tab d-flex align-items-center justify-content-between">
-                        <p>Session file name</p>
-                        <button class="btn"><img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle" (click)="playCitation()" width="30px" height="30px"></button>
+                        <p>{{summaryData?.session_name}}</p>
+                        @if (!isPlaying) {
+                        <button class="btn" (click)="playCitation('play')">
+                                <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle" width="30px" height="30px">
+                        </button>
+                        }@else {
+                        <button class="btn" (click)="playCitation('pause')">
+                            <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle" width="24px" height="24px">
+                        </button>
+                        }
                         <audio controls hidden #audioPlayer>
                             <source [src]="summaryData?.file_url">
                         </audio>

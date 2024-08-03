@@ -4,6 +4,7 @@ import { MatSelectChange } from '@angular/material/select';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { get_session_dataRespone } from '../../shared/modal/newPayload.modal';
+import { EncryptionService } from '../../shared/services/encryption-service';
 
 @Component({
   selector: 'app-dr-transcript',
@@ -35,43 +36,56 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
 
   renderer = inject(Renderer2);
   domSanitizer = inject(DomSanitizer);
-  conversationService = inject(ConversationService)
+  conversationService = inject(ConversationService);
+  encryptionService = inject(EncryptionService);
 
   ngOnInit(): void {
     this.sessionList = this.sessionList.map((el: any) => ({
-      id: el?.id,
-      selected: false,
-      name: el?.session_id,
-      date: el?.created_at,
+      ...el, selected: false,
       transcription: { original: el?.transcription, optimised: '' }
     }));
-    this.selectedSession = this.sessionList[0];
+    const last_session = this.encryptionService.getDecryptedData('last_session_modal_id');
+    if (last_session) {
+      this.selectedSession = this.sessionList.find((el: any) => el.id === last_session);
+    } else {
+      this.selectedSession = this.sessionList[0];
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    console.log(this.optimizesTranscript,"dr-transcript")
     if (this.optimizesTranscript) {
-      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript)
+      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript);
+      this.setOptimizedTranscript();
       this.transcriptOption = 'optimised';
     }
-    console.log(this.sessionList, "selection list");
   }
 
-  showSummary(){
+  setOptimizedTranscript() {
+    const optranscript = document.getElementsByClassName('optmizedTranscript');
+    const concatenatedText = Array.from(optranscript).map(element => (element as HTMLElement).innerText).join(' ');
+    const last_optmized_transcript = this.encryptionService.encrypt(concatenatedText);
+    localStorage.setItem('last_optmized_transcript', last_optmized_transcript);
+  }
+
+  createSummary() {
+    this.conversationService.showSummary$.set(true);
+  }
+
+  showSummary() {
     this.conversationService.showSummary$.set(true);
   }
 
   getSelected(event: any): void {
-    if(event){
+    if (event) {
       this.selectedSession = event;
-      this.conversationService.getSessionData({session_id:event?.name}).subscribe({
-        next:(response:get_session_dataRespone)=>{
-          if(response?.status === 200){
+      this.conversationService.getSessionData({ session_id: event?.name }).subscribe({
+        next: (response: get_session_dataRespone) => {
+          if (response?.status === 200) {
             this.transcript = response?.data[0]?.transcription;
             const parsedJson = JSON.parse(response?.data[0]?.optimized_transcript);
-            console.log(parsedJson,"Aaaaaaaaaa")
-            if(parsedJson){
+            if (parsedJson) {
               this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, parsedJson);
+              this.setOptimizedTranscript();
             }
           }
         }
@@ -91,8 +105,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.startnewsession.emit(true);
       this.transcript = '';
       this.optimizedTranscriptValue = '';
+      this.setOptimizedTranscript();
       this.optimizesTranscript = ''
-      localStorage.setItem('session_type','2');
+      localStorage.setItem('session_type', '2');
     }
   }
 
@@ -153,7 +168,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   addErrorEventListeners() {
     const errorElements = document.querySelectorAll('.error-highlight');
 
-    errorElements.forEach((element:any) => {
+    errorElements.forEach((element: any) => {
       element.addEventListener('mouseover', (event: MouseEvent) => {
         const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
         if (errorIndex !== null) {
@@ -324,8 +339,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
   }
 
-  copyToClipboard(){
-    console.log(this.transcriptOption,"ffffffffffffffff")
+  copyToClipboard() {
+    console.log(this.transcriptOption, "ffffffffffffffff")
   }
 
   ngAfterViewInit() {

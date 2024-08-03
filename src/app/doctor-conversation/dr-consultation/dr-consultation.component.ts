@@ -4,8 +4,6 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
-import { PatientService } from '../../shared/services/patient.service';
-import { ToastrService } from 'ngx-toastr';
 
 @Component({
     selector: 'app-dr-consultation',
@@ -22,7 +20,6 @@ export class DrConsultationComponent implements OnInit {
     CPTCodes: [] = [];
     ICDCodes: [] = [];
     tableColumn = ['Code', 'Description'];
-    addNote: string = 'Add note';
     notesValue: string = '';
     currentTime: string = '';
     modelDataValue: any;
@@ -30,8 +27,6 @@ export class DrConsultationComponent implements OnInit {
     constructor(
         private conversationService: ConversationService,
         private encryptionService: EncryptionService,
-        private patientService: PatientService,
-        private toasterService: ToastrService,
         @Optional() @Inject(MAT_DIALOG_DATA) private modelData: any
     ) { }
 
@@ -51,38 +46,12 @@ export class DrConsultationComponent implements OnInit {
         this.notesValue = inputElement.value;
     }
 
-    getOptions(type: string) {
-        if (type === 'Add note') {
-            this.addNote = type;
-        }
-    }
-
-    addNotes() {
-        if (this.notesValue) {
-            const payload = { id: +this.encryptionService.getDecryptedData('transcription_id'), text: this.notesValue };
-            this.patientService.addNotes(payload).subscribe(
-                {
-                    next: (response: any) => {
-                        if (response?.status === 200) {
-                            this.toasterService.success(response?.message);
-                            this.addNote = '';
-                        }
-                    },
-                    error: (err) => {
-                        this.toasterService.error(err?.error?.message);
-                    }
-                });
-        } else {
-            this.toasterService.error('Please give some notes first!');
-        }
-    }
-
-    close(value: boolean) {
+    close(value: any) {
         this.dialogRef?.close(value);
     }
 
     showDetail() {
-        this.close(true);
+        this.close(this.modelDataValue);
     }
 
     callOnInit() {
