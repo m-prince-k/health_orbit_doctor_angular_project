@@ -91,6 +91,8 @@ export class DrHomeComponent implements OnInit {
         this.transcriptValue = '';
         this.optimizedTranscript = '';
         this.optimiseTranscriptValue = ''
+        this.transcriptView= true;
+        this.summaryView = false;
     }
 
     checkAudioRecorded(isAudioRecorded: any) {
@@ -133,20 +135,20 @@ export class DrHomeComponent implements OnInit {
                     }).subscribe({
                         next: (response: Optimize_Transcript_Response) => {
                             if (response && response?.status === 200) {
-                                try {
+                                this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
+                                console.table(this.optimiseTranscriptValue)
+                                this.isOptimizeTranscript = false;
+                                this.changeDetection.detectChanges()
+                                // try {
                                     
-                                    this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
-                                    console.table(this.optimiseTranscriptValue)
-                                    this.isOptimizeTranscript = false;
-                                    this.changeDetection.detectChanges()
-                                } catch (error) {
-                                    console.error(error);
-                                    this.optimiseTranscriptValue = this.transcriptValue;
-                                    console.table(this.optimiseTranscriptValue)
-                                    this.isOptimizeTranscript = false;
-                                    this.changeDetection.detectChanges()
+                                // } catch (error) {
+                                //     console.error(error);
+                                //     this.optimiseTranscriptValue = this.transcriptValue;
+                                //     console.table(this.optimiseTranscriptValue)
+                                //     this.isOptimizeTranscript = false;
+                                //     this.changeDetection.detectChanges()
 
-                                }
+                                // }
                             }
                         },
                         error: (error: HttpErrorResponse) => {

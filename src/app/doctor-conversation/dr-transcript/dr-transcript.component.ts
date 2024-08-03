@@ -73,7 +73,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
           if (response?.status === 200) {
             this.transcript = response?.data[0]?.transcription;
             const parsedJson = JSON.parse(response?.data[0]?.optimized_transcript);
-            console.log(parsedJson, "Aaaaaaaaaa")
             if (parsedJson) {
               this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, parsedJson);
             }

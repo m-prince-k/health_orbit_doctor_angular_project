@@ -20,6 +20,7 @@ import { CommonService } from '../../shared/services/common.service';
 })
 export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   @Output() gotosummary: EventEmitter<boolean> = new EventEmitter(false);
+  @Output() startNewSession: EventEmitter<boolean> = new EventEmitter(false);
 
   optionsList = [
     "Add note",

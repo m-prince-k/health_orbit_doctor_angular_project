@@ -331,7 +331,7 @@ export class CreateConversationComponent implements OnInit {
       this.isSessionStart = false;
       this.isThreadStart = true;
       this.delayUserResponse().then(() => {
-        this.dummyMessages.push({ sender: 'user', message: `Add patient Detail & Start New Consultation for Patient ID : ${this.conversationService.patientId$()}`, type: '' });
+        this.dummyMessages.push({ sender: 'user', message: `Add patient Detail & Start New Consultation for Patient ID : ${this.conversationService.patientDetails$()?.patientId}`, type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
     }else if(option === conversationOptions.Follow_Up_Conversation){
