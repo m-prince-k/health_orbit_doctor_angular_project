@@ -11,7 +11,8 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
   imports: [SharedModule],
   templateUrl: './dr-transcript.component.html',
-  styleUrls: ['./dr-transcript.component.scss'] // Fixed typo from 'styleUrl'
+  styleUrls: ['./dr-transcript.component.scss'], // Fixed typo from 'styleUrl'
+  changeDetection:ChangeDetectionStrategy.OnPush
 })
 export class DrTranscriptComponent implements OnInit, OnChanges {
 
@@ -53,21 +54,10 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    try {
-      debugger;
-      console.log(this.optimizesTranscript, "dr-transcript", changes, "12w121wwsaaaaaaaa");
-  
-      if (this.optimizesTranscript) {
-        this.transcriptOption = 'optimised';
-        this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript);
-      }
-  
-      console.log(this.sessionList, "selection list");
-  
-      // Manually trigger change detection if necessary
+    if (this.optimizesTranscript) {
+      this.transcriptOption = 'optimised';
+      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript);
       this.changeDetection.detectChanges();
-    } catch (error) {
-      console.error('Error in ngOnChanges:', error);
     }
   }
 
