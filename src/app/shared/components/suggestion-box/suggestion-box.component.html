@@ -1,6 +1,6 @@
 <ng-container>
     <div class="suggestionBoxBorderWrapper">
-        <div class="suggestionBoxWrapper">
+        <div class="suggestionBoxWrapper" [ngStyle]="{'height': (isShowForm)?'440px':'100%'}">
 
             @if(!isShowForm){
             <form [formGroup]="searchForm">
@@ -13,6 +13,11 @@
             </form>
             }
             @if(isShowResult && !isUserFound){
+                @if (isShowForm) {
+                    <div class="d-flex align-items-center justify-content-end">
+                        <img src="../../../../assets/icons/close.svg" alt="backbtn" (click)="closeSuggestionBox()">
+                    </div>
+                }
             <div class="resultWrapper">
                 <ul class="resultList">
                     @if (filteredResult && filteredResult.length) {
@@ -182,7 +187,9 @@
                 </ul>
             </div>
             <div class="clear-all-inputs">
-                <button class="clear-all" (click)="clearAll()">Clear All</button>
+                @if (hasAnyValue()) {
+                    <button class="clear-all" (click)="clearAll()">Clear All</button>
+                }
                 <button class="start-consultation" (click)="submitPatientDetails()">
                     @if (addPatientForm.valid) {
                     <img src="../../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go">
