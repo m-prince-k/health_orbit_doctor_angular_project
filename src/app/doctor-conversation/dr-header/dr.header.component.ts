@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatSelectChange } from '@angular/material/select';
@@ -31,6 +31,7 @@ export class DrHeaderComponent implements OnInit {
 
 
     conversationService = inject(ConversationService)
+    
     ngOnInit(): void {
         this.userData = this.encryptionService.getDecryptedData('userData');
         this.conversationService.selectedLangugae.set(this.selectedLanguage);
@@ -40,6 +41,7 @@ export class DrHeaderComponent implements OnInit {
         console.log(event.value,"langugae")
         if(event.value){
             this.conversationService.selectedLangugae.update((prevValue)=>prevValue = event.value);
+            this.languageModel = false;
         }
     }
 
