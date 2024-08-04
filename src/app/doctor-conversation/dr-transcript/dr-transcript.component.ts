@@ -1,18 +1,17 @@
-import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, Renderer2, ViewChild, OnChanges, SimpleChanges, NgZone, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, Renderer2, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { get_session_dataRespone } from '../../shared/modal/newPayload.modal';
-import { ToastrService } from 'ngx-toastr';
+import { EncryptionService } from '../../shared/services/encryption-service';
 
 @Component({
   selector: 'app-dr-transcript',
   standalone: true,
   imports: [SharedModule],
   templateUrl: './dr-transcript.component.html',
-  styleUrls: ['./dr-transcript.component.scss'], // Fixed typo from 'styleUrl'
-  changeDetection:ChangeDetectionStrategy.OnPush
+  styleUrls: ['./dr-transcript.component.scss'] // Fixed typo from 'styleUrl'
 })
 export class DrTranscriptComponent implements OnInit, OnChanges {
 
@@ -38,27 +37,38 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   renderer = inject(Renderer2);
   domSanitizer = inject(DomSanitizer);
   conversationService = inject(ConversationService);
-  toasterService = inject(ToastrService)
-  ngZone = inject(NgZone)
-  changeDetection = inject(ChangeDetectorRef)
+  encryptionService = inject(EncryptionService);
 
   ngOnInit(): void {
     this.sessionList = this.sessionList.map((el: any) => ({
-      id: el?.id,
-      selected: false,
-      name: el?.session_id,
-      date: el?.created_at,
+      ...el, selected: false,
       transcription: { original: el?.transcription, optimised: '' }
     }));
-    this.selectedSession = this.sessionList[0];
+    const last_session = this.encryptionService.getDecryptedData('last_session_modal_id');
+    if (last_session) {
+      this.selectedSession = this.sessionList.find((el: any) => el.id === last_session);
+    } else {
+      this.selectedSession = this.sessionList[0];
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (this.optimizesTranscript) {
-      this.transcriptOption = 'optimised';
       this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript);
-      this.changeDetection.detectChanges();
+      this.setOptimizedTranscript();
+      this.transcriptOption = 'optimised';
     }
+  }
+
+  setOptimizedTranscript() {
+    const optranscript = document.getElementsByClassName('optmizedTranscript');
+    const concatenatedText = Array.from(optranscript).map(element => (element as HTMLElement).innerText).join(' ');
+    const last_optmized_transcript = this.encryptionService.encrypt(concatenatedText);
+    localStorage.setItem('last_optmized_transcript', last_optmized_transcript);
+  }
+
+  createSummary() {
+    this.conversationService.showSummary$.set(true);
   }
 
   showSummary() {
@@ -75,6 +85,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
             const parsedJson = JSON.parse(response?.data[0]?.optimized_transcript);
             if (parsedJson) {
               this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, parsedJson);
+              this.setOptimizedTranscript();
             }
           }
         }
@@ -94,14 +105,12 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.startnewsession.emit(true);
       this.transcript = '';
       this.optimizedTranscriptValue = '';
+      this.setOptimizedTranscript();
       this.optimizesTranscript = ''
       localStorage.setItem('session_type', '2');
     }
   }
 
-  ngDoCheck() {
-    console.log("change detection running")
-  }
   addNotes(event: Event): void {
     const inputElement = event.target as HTMLTextAreaElement;
     console.log(inputElement.value);
@@ -133,7 +142,21 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
     ];
 
-    const highlightedTranscript = this.highlightErrors(transcript, this.errors);
+    function highlightErrors(transcript: string, errors: any[]): string {
+      let highlightedTranscript = transcript;
+      if (highlightedTranscript) {
+        errors.forEach((error, index) => {
+          const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+          highlightedTranscript = highlightedTranscript.replace(errorRegex, (match) => {
+            return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
+          });
+        });
+      }
+
+      return highlightedTranscript;
+    }
+
+    const highlightedTranscript = highlightErrors(transcript, this.errors);
 
     setTimeout(() => {
       this.addErrorEventListeners();
@@ -142,49 +165,32 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     return this.domSanitizer.bypassSecurityTrustHtml(highlightedTranscript);
   }
 
-  highlightErrors(transcript: string, errors: any[]): string {
-    let highlightedTranscript = transcript;
-    if (highlightedTranscript) {
-      errors.forEach((error, index) => {
-        const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-        highlightedTranscript = highlightedTranscript.replace(errorRegex, (match) => {
-          return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
-        });
-      });
-    }
-    return highlightedTranscript;
-  }
-
   addErrorEventListeners() {
-    this.ngZone.runOutsideAngular(() => {
-      const errorElements = document.querySelectorAll('.error-highlight');
+    const errorElements = document.querySelectorAll('.error-highlight');
 
-      errorElements.forEach((element: any) => {
-        element.addEventListener('mouseover', (event: MouseEvent) => {
-          const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
-          if (errorIndex !== null) {
-            this.ngZone.run(() => this.showSuggestionBox(event, +errorIndex));
-          }
-        });
-
-        element.addEventListener('mouseout', (event: MouseEvent) => {
-          if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
-            this.ngZone.run(() => this.hideSuggestionBox());
-          }
-        });
-      });
-
-      this.highlightboxWrapper.nativeElement.addEventListener('mouseout', (event: MouseEvent) => {
-        if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
-          this.ngZone.run(() => this.hideSuggestionBox());
+    errorElements.forEach((element: any) => {
+      element.addEventListener('mouseover', (event: MouseEvent) => {
+        const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
+        if (errorIndex !== null) {
+          this.showSuggestionBox(event, +errorIndex);
         }
       });
 
-      this.highlightboxWrapper.nativeElement.addEventListener('mouseover', () => {
-        this.ngZone.run(() => {
-          this.highlightboxWrapper.nativeElement.style.display = 'block';
-        });
+      element.addEventListener('mouseout', (event: MouseEvent) => {
+        if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
+          this.hideSuggestionBox();
+        }
       });
+    });
+
+    this.highlightboxWrapper.nativeElement.addEventListener('mouseout', (event: MouseEvent) => {
+      if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
+        this.hideSuggestionBox();
+      }
+    });
+
+    this.highlightboxWrapper.nativeElement.addEventListener('mouseover', () => {
+      this.highlightboxWrapper.nativeElement.style.display = 'block';
     });
   }
 
@@ -193,52 +199,46 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     const error = this.errors[errorIndex];
     this.updateHighlightboxContent(error);
 
-    this.ngZone.runOutsideAngular(() => {
-      const highlightbox = this.highlightboxWrapper.nativeElement;
-      highlightbox.style.display = 'block';
+    const highlightbox = this.highlightboxWrapper.nativeElement;
+    highlightbox.style.display = 'block';
 
-      // Calculate position to avoid overflow
-      const boxRect = highlightbox.getBoundingClientRect();
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      let left = event.pageX;
-      let top = event.pageY;
+    // Calculate position to avoid overflow
+    const boxRect = highlightbox.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    let left = event.pageX;
+    let top = event.pageY;
 
-      if (left + boxRect.width > viewportWidth) {
-        left = viewportWidth - boxRect.width - 10; // Adjust to fit within viewport
-      }
-      if (top + boxRect.height > viewportHeight) {
-        top = viewportHeight - boxRect.height - 10; // Adjust to fit within viewport
-      }
+    if (left + boxRect.width > viewportWidth) {
+      left = viewportWidth - boxRect.width - 10; // Adjust to fit within viewport
+    }
+    if (top + boxRect.height > viewportHeight) {
+      top = viewportHeight - boxRect.height - 10; // Adjust to fit within viewport
+    }
 
-      highlightbox.style.left = `${left}px`;
-      highlightbox.style.top = `${top}px`;
-    });
+    highlightbox.style.left = `${left}px`;
+    highlightbox.style.top = `${top}px`;
   }
 
   hideSuggestionBox() {
-    this.ngZone.runOutsideAngular(() => {
-      const highlightbox = this.highlightboxWrapper.nativeElement;
-      highlightbox.style.display = 'none';
-    });
+    const highlightbox = this.highlightboxWrapper.nativeElement;
+    highlightbox.style.display = 'none';
   }
 
   updateHighlightboxContent(error: any) {
-    this.ngZone.runOutsideAngular(() => {
-      const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
-      const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
-      const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
-      if (errorTextElement && correctTextElement && inputElement) {
-        errorTextElement.textContent = error.error;
-        correctTextElement.textContent = error.correction || error.corrected;
-        inputElement.value = '';
+    const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
+    const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
+    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
+    if (errorTextElement && correctTextElement && inputElement) {
+      errorTextElement.textContent = error.error;
+      correctTextElement.textContent = error.correction || error.corrected;
+      inputElement.value = '';
 
-        // Add click event listener to correctText to replace error in optimized transcript
-        correctTextElement.addEventListener('click', () => {
-          this.ngZone.run(() => this.replaceErrorWithCorrection(error));
-        });
-      }
-    });
+      // Add click event listener to correctText to replace error in optimized transcript
+      correctTextElement.addEventListener('click', () => {
+        this.replaceErrorWithCorrection(error);
+      });
+    }
   }
 
   replaceErrorWithCorrection(error: any) {
@@ -246,49 +246,15 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
       if (newSentence) {
-        this.ngZone.runOutsideAngular(() => {
-          // Update the DOM
-          const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
-          errorElements.forEach((element) => {
-            element.textContent = newSentence;
-          });
-
-          // Update the optimized transcript
-          if (this.optimizesTranscript) {
-            const errorCategory = error.key;
-            const errorList = this.optimizesTranscript['JSONText:'][errorCategory] || this.optimizesTranscript[errorCategory];
-            const errorObj = errorList.find((err: any) => err.error === error.error);
-            if (errorObj) {
-              errorObj.error = newSentence;
-            }
-          }
-
-          this.ngZone.run(() => this.hideSuggestionBox());
-        });
-      }
-    }
-  }
-
-  updateTranscriptWithCorrection() {
-    this.ngZone.runOutsideAngular(() => {
-      const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
-      const newSentence = inputElement.value;
-      if (newSentence) {
-        const error = this.errors[this.currentErrorIndex];
-        const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-
-        // Update the error correction in the errors array and optimized transcript
-        this.errors[this.currentErrorIndex].correction = newSentence;
-
         // Update the DOM
-        const errorElements = document.querySelectorAll(`.error-highlight[data-id="${this.currentErrorIndex}"]`);
+        const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
         errorElements.forEach((element) => {
           element.textContent = newSentence;
         });
 
         // Update the optimized transcript
         if (this.optimizesTranscript) {
-          const errorCategory = this.errors[this.currentErrorIndex].key;
+          const errorCategory = error.key;
           const errorList = this.optimizesTranscript['JSONText:'][errorCategory] || this.optimizesTranscript[errorCategory];
           const errorObj = errorList.find((err: any) => err.error === error.error);
           if (errorObj) {
@@ -296,9 +262,39 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
           }
         }
 
-        this.ngZone.run(() => this.hideSuggestionBox());
+        this.hideSuggestionBox();
       }
-    });
+    }
+  }
+
+  updateTranscriptWithCorrection() {
+    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
+    const newSentence = inputElement.value;
+    if (newSentence) {
+      const error = this.errors[this.currentErrorIndex];
+      const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+
+      // Update the error correction in the errors array and optimized transcript
+      this.errors[this.currentErrorIndex].correction = newSentence;
+
+      // Update the DOM
+      const errorElements = document.querySelectorAll(`.error-highlight[data-id="${this.currentErrorIndex}"]`);
+      errorElements.forEach((element) => {
+        element.textContent = newSentence;
+      });
+
+      // Update the optimized transcript
+      if (this.optimizesTranscript) {
+        const errorCategory = this.errors[this.currentErrorIndex].key;
+        const errorList = this.optimizesTranscript['JSONText:'][errorCategory] || this.optimizesTranscript[errorCategory];
+        const errorObj = errorList.find((err: any) => err.error === error.error);
+        if (errorObj) {
+          errorObj.error = newSentence;
+        }
+      }
+
+      this.hideSuggestionBox();
+    }
   }
 
   nextError() {
@@ -320,49 +316,31 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   moveSuggestionBoxToError(errorIndex: number) {
-    this.ngZone.runOutsideAngular(() => {
-      const errorElement = document.querySelector(`.error-highlight[data-id="${errorIndex}"]`);
-      if (errorElement) {
-        const rect = errorElement.getBoundingClientRect();
-        const highlightbox = this.highlightboxWrapper.nativeElement;
+    const errorElement = document.querySelector(`.error-highlight[data-id="${errorIndex}"]`);
+    if (errorElement) {
+      const rect = errorElement.getBoundingClientRect();
+      const highlightbox = this.highlightboxWrapper.nativeElement;
 
-        // Calculate position to avoid overflow
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-        let left = rect.left + window.scrollX;
-        let top = rect.bottom + window.scrollY;
+      // Calculate position to avoid overflow
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      let left = rect.left + window.scrollX;
+      let top = rect.bottom + window.scrollY;
 
-        if (left + highlightbox.offsetWidth > viewportWidth) {
-          left = viewportWidth - highlightbox.offsetWidth - 10; // Adjust to fit within viewport
-        }
-        if (top + highlightbox.offsetHeight > viewportHeight) {
-          top = viewportHeight - highlightbox.offsetHeight - 10; // Adjust to fit within viewport
-        }
-
-        highlightbox.style.left = `${left}px`;
-        highlightbox.style.top = `${top}px`;
+      if (left + highlightbox.offsetWidth > viewportWidth) {
+        left = viewportWidth - highlightbox.offsetWidth - 10; // Adjust to fit within viewport
       }
-    });
+      if (top + highlightbox.offsetHeight > viewportHeight) {
+        top = viewportHeight - highlightbox.offsetHeight - 10; // Adjust to fit within viewport
+      }
+
+      highlightbox.style.left = `${left}px`;
+      highlightbox.style.top = `${top}px`;
+    }
   }
 
   copyToClipboard() {
-    this.ngZone.runOutsideAngular(() => {
-      if (this.transcriptOption === 'optimised') {
-        const optimiseTranscript: HTMLParagraphElement = document.querySelector('.optmizedTranscript')!;
-        if (optimiseTranscript) {
-          navigator.clipboard.writeText(optimiseTranscript.textContent!).then(() => {
-            this.ngZone.run(() => this.toasterService.success("Copied"));
-          });
-        }
-      } else {
-        const transcript: HTMLParagraphElement = document.querySelector('.transcript')!;
-        if (transcript) {
-          navigator.clipboard.writeText(transcript.textContent!).then(() => {
-            this.ngZone.run(() => this.toasterService.success("Copied"));
-          });
-        }
-      }
-    });
+    console.log(this.transcriptOption, "ffffffffffffffff")
   }
 
   ngAfterViewInit() {

@@ -108,7 +108,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   @Input() summary!: string;
   @Input() summaryData: any;
   @Input() codeData: any;
-  @Input() reportUrl:any;
+  @Input() reportUrl: any;
   patientService = inject(PatientService);
   encryptionService = inject(EncryptionService);
   toasterService = inject(ToastrService);
@@ -117,24 +117,31 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   modalService = inject(MatDialog);
   commonService = inject(CommonService);
   private $destroy = new Subject<void>();
-  tableColumn = [ 'Code', 'Description']
-  currentTime: string='';
-  summaryTempType:string = '';
-  @ViewChild('audioPlayer') audioPlayer! : ElementRef;
+  tableColumn = ['Code', 'Description']
+  currentTime: string = '';
+  @ViewChild('audioPlayer') audioPlayer!: ElementRef;
+  isPlaying: boolean = false;
 
   constructor(public conversationService: ConversationService) { };
 
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
     this.currentTime = new Date().toISOString();
-    this.summaryTempType = this.summary.split('**')[1];
   }
 
-  playCitation(){
-      const audioPlayer = (this.audioPlayer.nativeElement as HTMLAudioElement);
-      if(audioPlayer){
+  playCitation(type: string) {
+    const audioPlayer = (this.audioPlayer.nativeElement as HTMLAudioElement);
+    if (type === 'play') {
+      if (audioPlayer) {
         audioPlayer.play();
       }
+    }
+    if (type === 'pause') {
+      if (audioPlayer) {
+        audioPlayer.pause();
+      }
+    }
+    this.isPlaying = !this.isPlaying;
   }
 
   getSelected(event: MatSelectChange) {
@@ -149,11 +156,14 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
     if (type === 'Add note') {
       this.addNote = type;
     }
+    if (type === 'start new session') {
+
+    }
   }
 
   addNotes() {
     if (this.notesValue) {
-      const payload = { id: +this.encryptionService.getDecryptedData('transcription_id'), text: this.notesValue };
+      const payload = { id: +this.encryptionService.getDecryptedData('last_transcription_id'), text: this.notesValue };
       this.patientService.addNotes(payload).subscribe(
         {
           next: (response: any) => {
@@ -185,9 +195,6 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
       this.CPTCodes = this.codeData?.cpt;
       this.ICDCodes = this.codeData?.icd;
       this.citationData = JSON.parse(this.summaryData.citation);
-      this.summaryTempType = this.summary.split('**')[1];;
-      const parsedSummary = this.commonService.parseSOAPNoteDynamic(this.summary);
-      console.log(parsedSummary,"parsed summary")
     }
   }
 
@@ -249,5 +256,48 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  regenerateSummary() {
+    const selected_session_list = this.encryptionService.getDecryptedData('selected_session_list');
+    const selected_template_list = this.encryptionService.getDecryptedData('selected_template_list');
+    const paylod = {
+      prompt_id: selected_template_list[0].id,
+      // session_model_id: selected_session_list.map((el:any)=>el?.id),
+      // transcription_id: selected_session_list.map((el:any)=>el?.transcrition_id),
+      // optimized_transcript: "SOAP Note: Subjective: The patient's statement 'Somebody's down there.' is unclear in a medical context. More information is needed to understand the patient's symptoms or concerns. Objective: No objective data available due to lack of clarity in patient's statement. Assessment: Unable to make an assessment due to insufficient information from the patient's statement. Plan: Need to gather more information from the patient to understand their symptoms or concerns better. This will help in making a more accurate assessment and developing an appropriate treatment plan."
+      session_model_id: selected_session_list.map((el: any) => el?.id)[0],
+      transcription_id: selected_session_list.map((el: any) => el?.transcrition_id)[0],
+      optimized_transcript:this.encryptionService.getDecryptedData('last_optmized_transcript')
+    }
+    this.conversationService.createSummary(paylod).subscribe({
+      next: (response: any) => {
+        if (response) {
+          if (response && response?.status === 200) {
+            this.summary = response.data.summary;
+          }
+        }
+      },
+      complete: () => {
+        const payload = {
+          transcription_id: selected_session_list.map((el: any) => el?.transcrition_id)[0],
+          summary: this.summary
+        }
+        this.CPTCodes = [];
+        this.ICDCodes = [];
+        this.conversationService.generateCodes(payload).subscribe({
+          next: (res: any) => {
+            if (res?.status === 200) {
+              this.CPTCodes = JSON.parse(res?.data?.raw_response?.cpt);
+              this.ICDCodes = JSON.parse(res?.data?.raw_response?.icd);
+            }
+          }
+        });
+      }
+
+    });
+  }
 
 }
+
+
+
+

@@ -3,13 +3,16 @@
         <span>New Conversation</span>
     </div>
     <div class="info">
-        <div class="translate">
-            @if (languageModel) {
-            <img src="../../../assets/icons/tranlate_active.svg" alt="translate" (click)="ShowLanguageSideBar()">
-            }@else {
-            <img src="../../../assets/icons/translateIcon.svg" alt="translate" (click)="ShowLanguageSideBar()">
-            }
-        </div>
+
+        @if(conversationService.isTranslate()){
+            <div class="translate">
+                @if (languageModel) {
+                <img src="../../../assets/icons/tranlate_active.svg" alt="translate" (click)="ShowLanguageSideBar()">
+                }@else {
+                <img src="../../../assets/icons/translateIcon.svg" alt="translate" (click)="ShowLanguageSideBar()">
+                }
+            </div>
+        }
         <!-- <div class="note">
             <img src="assets/icons/header/notification.svg" alt="notification">
             <span class="badges">3</span>

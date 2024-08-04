@@ -183,10 +183,10 @@ export class SuggestionBoxComponent {
       label: 'No! Start New Consultation',
       value: 'Start New Consultation',
     },
-    {
-      label: 'Yes! Start the Followup Session',
-      value: 'Follow up Conversation'
-    },
+    // {
+    //   label: 'Yes! Start the Followup Session',
+    //   value: 'Follow up Conversation'
+    // },
 
   ];
 

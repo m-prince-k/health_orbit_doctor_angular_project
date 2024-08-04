@@ -19,7 +19,7 @@
             <div class="selected-templete">
                 @for (item of templateList; track $index) {
                 @if(item?.selected){
-                <div class="item"><span>{{item?.name}}</span><img src="../../../assets/icons/close.svg"
+                <div class="item"><span>{{item?.key}}</span><img src="../../../assets/icons/close.svg"
                         (click)="remove(item, 'templete')"></div>
                 }
                 }
@@ -27,7 +27,7 @@
             <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
                 @for (template of templateList; track template) {
                 <button mat-menu-item (click)="getSelectedTemp(template)">
-                    <span>{{ template.name }}</span>
+                    <span>{{ template.key }}</span>
                 </button>
                 }
             </mat-menu>
@@ -41,7 +41,7 @@
             <div class="selected-session">
                 @for (item of sessionList; track $index) {
                 @if(item?.selected){
-                <div class="item"><span>{{item?.name}}</span><img src="../../../assets/icons/close.svg"
+                <div class="item"><span>{{item?.session_id}}</span><img src="../../../assets/icons/close.svg"
                         (click)="remove(item, 'session')"></div>
                 }
                 }
@@ -55,13 +55,13 @@
                 <!-- @for (session of sessionList; track session; let index = $index) {
                 <button mat-menu-item (click)="$event.stopPropagation()">
                     <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
-                        color="primary">{{ session.name }}</mat-checkbox>
+                        color="primary">{{ session.session_id }}</mat-checkbox>
                 </button>
                 } -->
                 @for (session of sessionList; track session; let index = $index) {
                     <button mat-menu-item (click)="$event.stopPropagation()">
                         <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
-                            color="primary">{{ session.name }}</mat-checkbox>
+                            color="primary">{{ session.session_id }}</mat-checkbox>
                     </button>
                     }
             </mat-menu>

@@ -93,13 +93,14 @@ export class DrHomeComponent implements OnInit {
         this.optimiseTranscriptValue = ''
         this.transcriptView= true;
         this.summaryView = false;
+        this.conversationService.isTranslate.set(true);
     }
 
     checkAudioRecorded(isAudioRecorded: any) {
         if (isAudioRecorded && isAudioRecorded instanceof File) {
             const formData = new FormData();
             formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
-            formData.append('session_model_id', this.encryptionService.getDecryptedData('session_modal_id'));
+            formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
             formData.append('audio_file', isAudioRecorded);
             formData.append('type_id', '1');
             formData.append('language', this.conversationService.selectedLangugae());
@@ -113,12 +114,13 @@ export class DrHomeComponent implements OnInit {
                         this.transcriptValue = response?.data?.transcript;
                         this.transcripttion_id = response?.data?.id;
                         const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
-                        localStorage.setItem('transcription_id', encryptedTranscriptionId);
+                        localStorage.setItem('last_transcription_id', encryptedTranscriptionId);
                          const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
                         localStorage.setItem('last_consultation_id', last_consultation_id);
                         this.sessionList =response?.data?.sessions;
                         this.ngZone.run(() => {
                             this.isTranscriptGenerated = true;
+                            this.conversationService.isTranslate.set(false)
                         })
                     }
                 },
@@ -130,7 +132,7 @@ export class DrHomeComponent implements OnInit {
 
                 complete: () => {
                     this.conversationService.optimiseTranscript({
-                        session_model_id: +this.encryptionService.getDecryptedData('session_modal_id'),
+                        session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
                         transcription_id: this.transcripttion_id
                     }).subscribe({
                         next: (response: Optimize_Transcript_Response) => {
@@ -166,5 +168,13 @@ export class DrHomeComponent implements OnInit {
         console.log(event);
     }
 
-
+    showDetail(event:any){
+        this.isTranscriptGenerated = true;
+        this.transcriptView = true;
+        const session_id = this.encryptionService.getDecryptedData('last_session_modal_id');
+        const modelData = event?.sessions.find((el:any)=>el?.id===session_id);
+        this.transcriptValue = modelData?.transcript;
+        this.optimiseTranscriptValue = JSON.parse(modelData?.optimized_transcript);
+        this.isOptimizeTranscript = false;
+    }
 }

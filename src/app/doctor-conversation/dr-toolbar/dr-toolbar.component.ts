@@ -39,7 +39,6 @@ export class DrToolbarComponent implements OnInit {
   private $destroy = new Subject<void>();
   currentSummary:any;
 
-
   constructor(){
     effect(()=>{
       let isShowSummary = this.conversationService.showSummary$();
@@ -52,12 +51,18 @@ export class DrToolbarComponent implements OnInit {
 
   ngOnInit(): void {
     this.sessionList = this.sessionList.map((el: any) => {
-      return { id: el?.id, selected: false, name: el?.session_id }
+      return { ...el, selected: false }
     });
     this.fetchTemplate();
     this.conversationService.currentActiveTab$.subscribe((res: string) => {
       this.currentTab = res;
     });
+    // const last_session = this.encryptionService.getDecryptedData('last_session_modal_id');
+    // this.sessionList = this.sessionList.map(el => {
+    //   if (el?.id == last_session) {
+    //     return { ...el, selected: true };
+    //   }
+    // });
     this.seletedData();
   }
 
@@ -133,13 +138,9 @@ export class DrToolbarComponent implements OnInit {
     this.summary = false;
     this.conversationService.currentActiveTab$.next('transcript');
     this.conversationService.createSummary({
-      session_model_id: +this.encryptionService.getDecryptedData('session_modal_id'),
-      prompt_id: this.templateList.filter((data) => {
-        if (data.selected) {
-          return data;
-        }
-      })[0]?.id,
-      transcription_id: +this.encryptionService.getDecryptedData('transcription_id')
+      session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
+      prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
+      transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id')
     }).subscribe({
       next: (response: Generate_Summary_Response) => {
         if (response) {
@@ -153,7 +154,7 @@ export class DrToolbarComponent implements OnInit {
       },
       complete:()=>{
         const payload = {
-          transcription_id:+this.encryptionService.getDecryptedData('transcription_id'),
+          transcription_id:+this.encryptionService.getDecryptedData('last_transcription_id'),
           summary:this.currentSummary
         }
         this.conversationService.generateCodes(payload).subscribe({
@@ -174,11 +175,7 @@ export class DrToolbarComponent implements OnInit {
       next: (response: any) => {
         if (response.data.length) {
           this.templateList = response?.data?.map((data: any) => {
-            return {
-              id: data?.id,
-              name: data?.key,
-              selected: false
-            }
+            return { ...data, selected: false }
           })
         }
       }
@@ -186,12 +183,18 @@ export class DrToolbarComponent implements OnInit {
   }
 
   seletedData(){
+
     if(this.sessionList?.length){
       this.selectedSessionList = this.sessionList.filter((el:any)=>el.selected);
+      const selected_session_list = this.encryptionService.encrypt(this.selectedSessionList);
+      localStorage.setItem('selected_session_list', selected_session_list);
     }
     if(this.templateList?.length){
       this.selectedTemplateList = this.templateList.filter((el:any)=>el.selected);
+      const selected_template_list = this.encryptionService.encrypt(this.selectedTemplateList);
+      localStorage.setItem('selected_template_list', selected_template_list);
     }
+    
   }
 
 }

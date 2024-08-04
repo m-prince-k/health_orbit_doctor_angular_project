@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Fetch_Conversation_Response } from '../../shared/modal/newPayload.modal';
@@ -44,6 +44,7 @@ export class DrPatientProfileComponent implements OnInit {
     modalService = inject(MatDialog);
     commonService = inject(CommonService);
     activeConsultation:number = 0;
+    @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
 
     ngOnInit(): void {
         this.fetchConversation();
@@ -81,7 +82,7 @@ export class DrPatientProfileComponent implements OnInit {
                         this.doctorData.spaciality = response?.data[0]?.specialization.map((data) => { return { name: data } });
                         this.doctorData.symptoms = response?.data[0]?.symptoms.split(',').map((data) => { return { name: data } });
                         const encryptedSessioModalId = this.encryptionService.encrypt(response?.data[0]?.last_session_id);
-                        localStorage.setItem('session_modal_id', encryptedSessioModalId);
+                        localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
                         // const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
                         // localStorage.setItem('last_consultation_id', last_consultation_id);
                         const patient_model_id = this.encryptionService.encrypt(response?.data[0]?.id);
@@ -99,10 +100,10 @@ export class DrPatientProfileComponent implements OnInit {
             disableClose: true,
             data: data
         });
-        dialogRef.afterClosed().subscribe((res: boolean) => {
+        dialogRef.afterClosed().subscribe((res: any) => {
             this.activeConsultation = 0;
             if (res) {
-                
+                this.showDetail.emit(res);
             }
         });
     }

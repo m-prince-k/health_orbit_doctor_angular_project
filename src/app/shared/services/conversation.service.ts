@@ -24,6 +24,7 @@ export class ConversationService {
   selectedLangugae:WritableSignal<string> = signal('');
   selectConversation$:WritableSignal<number> = signal(1);
   currentActiveTab$:BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
+  isTranslate:WritableSignal<boolean> = signal(true);
 
   httpClient = inject(HttpClient);
 
