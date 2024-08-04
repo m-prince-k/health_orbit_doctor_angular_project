@@ -21,8 +21,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   @Input() optimizesTranscript: any = '';
   @Input() isOptimizeLoading: boolean = true;
   @Input() sessionList: any[] = [];
-
+  @Input() conversationType!:number;
   optimizedTranscriptValue!: SafeHtml;
+  twoTranscriptArray:any;
 
   errors: any[] = [];
   currentErrorIndex: number = 0;
@@ -53,9 +54,13 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.optimizesTranscript) {
+    if (this.optimizesTranscript  && this.conversationType === 1) {
       this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript);
       this.setOptimizedTranscript();
+      this.transcriptOption = 'optimised';
+    } else if(this.optimizesTranscript && this.conversationType === 2){
+      console.log(this.optimizesTranscript, "2 way conversation")
+      this.twoTranscriptArray = this.highlightTranscriptArrayErrors(this.transcript, this.optimizesTranscript);;
       this.transcriptOption = 'optimised';
     }
   }
@@ -164,6 +169,61 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
 
     return this.domSanitizer.bypassSecurityTrustHtml(highlightedTranscript);
   }
+
+  highlightTranscriptArrayErrors(transcript: any, optimizedTranscript: any): any {
+    if (optimizedTranscript === null || optimizedTranscript === 'null') {
+      return null;
+    }
+
+    const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
+    if (!jsonTextIndex) {
+      return transcript;
+    }
+
+    let errorData;
+    try {
+      errorData = optimizedTranscript['JSONText'];
+      this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
+    } catch (e) {
+      return transcript;
+    }
+
+    this.errors = [
+      ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
+      ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
+      ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
+    ];
+
+    function highlightErrors(transcript: any[], errors: any[]): string {
+      let highlightedTranscript = JSON.parse(JSON.stringify(transcript));
+      errors.forEach((error, index) => {
+        const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+        highlightedTranscript.forEach((sentence: any, i: number) => {
+          if (sentence.Doctor) {
+            sentence.Doctor = sentence.Doctor.replace(errorRegex, (match: string) => {
+              return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
+            });
+          }
+          if (sentence.Patient) {
+            sentence.Patient = sentence.Patient.replace(errorRegex, (match: string) => {
+              return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
+            });
+          }
+        });
+      });
+      return highlightedTranscript;
+    }
+
+    const highlightedTranscript = highlightErrors(jsonTextIndex, this.errors);
+
+    setTimeout(() => {
+      this.addErrorEventListeners();
+    });
+
+    console.log(highlightedTranscript,"For Array response");
+    return highlightedTranscript;
+  }
+
 
   addErrorEventListeners() {
     const errorElements = document.querySelectorAll('.error-highlight');

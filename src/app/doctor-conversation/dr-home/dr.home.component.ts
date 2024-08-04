@@ -35,6 +35,7 @@ export class DrHomeComponent implements OnInit {
     transcripttion_id!: number;
     optimiseTranscriptValue!: string;
     isOptimizeTranscript: boolean = true;
+    conversationType!:number;
     reportUrl!:string;
     summaryValue: string = '';
     changeDetection = inject(ChangeDetectorRef);
@@ -139,6 +140,7 @@ export class DrHomeComponent implements OnInit {
                             if (response && response?.status === 200) {
                                 this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
                                 console.table(this.optimiseTranscriptValue)
+                                this.conversationType = response?.data?.conversation_type_id;
                                 this.isOptimizeTranscript = false;
                                 this.changeDetection.detectChanges()
                                 // try {

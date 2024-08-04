@@ -188,6 +188,7 @@ export interface Optimize_transcript {
     file_url: string
     session_type: any
     conversation_type: any
+    conversation_type_id:number;
     selected_language: string
     transcript: string
     state_id: string

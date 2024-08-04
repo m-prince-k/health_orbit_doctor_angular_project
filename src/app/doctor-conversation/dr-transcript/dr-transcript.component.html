@@ -37,18 +37,46 @@
     <div class="contentbody">
         @if (transcriptOption==='optimised') {
         <p class="subtitle-medium title">Optimised Transcript</p>
-        @if (optimizedTranscriptValue) {
-            <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
+        @if (optimizedTranscriptValue && conversationType === 1) {
+        <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
             <!--  @if(isOptimizeLoading){} -->
-            </p>
+        </p>
+        }@else if(twoTranscriptArray && twoTranscriptArray.length && conversationType === 2){
+        <ul class="doctorPatientConversation p-0">
+            @for (item of twoTranscriptArray; track $index) {
+            <li class="doctor">
+                <p><span class="speaker subtitle-medium title">Doctor: </span> <span class="speech subtitle-medium" [innerHTML]="item.Doctor"></span></p>
+                <p><span class="speaker subtitle-medium title">Patient: </span> <span class="speech subtitle-medium" [innerHTML]="item.Patient"></span></p>
+            </li>
+            }
+
+        </ul>
         }@else {
-            <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
+        <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
         }
-        
+
         }@else {
         <p class="subtitle-medium title">Transcript</p>
         <p class="body transcript">{{transcript}}</p>
         }
+        
+        <!-- @if(addNote==='Add note'){
+        <div class="add-notes">
+            <div class="header">
+                <div class="doctor">
+                    <img src="assets/image/profile/drprofile.jpg" alt="">
+                    <div class="name"><span>Doctor’s Note</span></div>
+                </div>
+                <div class="delete"><img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
+                        (click)="addNote=''"></div>
+            </div>
+            <textarea name="add-notes" (input)="addNotes($event)" cols="4"></textarea>
+            <p class="time">6:35pm</p>
+        </div>
+        } -->
+    </div>
+
+    <div class="footer">
         <div class="actions">
 
             <!-- @if(optimizedTranscriptValue){
@@ -64,21 +92,6 @@
             </button> -->
         </div>
 
-        <!-- @if(addNote==='Add note'){
-        <div class="add-notes">
-            <div class="header">
-                <div class="doctor">
-                    <img src="assets/image/profile/drprofile.jpg" alt="">
-                    <div class="name"><span>Doctor’s Note</span></div>
-                </div>
-                <div class="delete"><img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                        (click)="addNote=''"></div>
-            </div>
-            <textarea name="add-notes" (input)="addNotes($event)" cols="4"></textarea>
-            <p class="time">6:35pm</p>
-        </div>
-        } -->
-
         <ul class="optionList">
             <!-- @if(addNote!=='Add note'){
             <li class="optionlistItem mb-0">
@@ -93,7 +106,7 @@
                 <button class="optioncta body-medium" (click)="getOptions('Start new session')">Start new
                     session</button>
             </li>
-          
+
         </ul>
     </div>
 </div>
@@ -113,12 +126,12 @@
     <div class="errorBody">
         <p class="body-medium errorText m-0"></p>
         <p class="body-medium correctText m-0"></p>
-      </div>
-    <div class="actionWrapper">
-      <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl"
-        placeholder="Change the sentence">
-      <button class="changeCta" (click)="updateTranscriptWithCorrection()">
-        <img src="../../../assets/icons/dr-home/patient-session/Vector.svg" alt="">
-      </button>
     </div>
-  </div>
+    <div class="actionWrapper">
+        <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl"
+            placeholder="Change the sentence">
+        <button class="changeCta" (click)="updateTranscriptWithCorrection()">
+            <img src="../../../assets/icons/dr-home/patient-session/Vector.svg" alt="">
+        </button>
+    </div>
+</div>
