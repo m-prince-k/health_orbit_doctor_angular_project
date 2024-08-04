@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, Renderer2, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, Renderer2, ViewChild, OnChanges, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -11,7 +11,8 @@ import { EncryptionService } from '../../shared/services/encryption-service';
   standalone: true,
   imports: [SharedModule],
   templateUrl: './dr-transcript.component.html',
-  styleUrls: ['./dr-transcript.component.scss'] // Fixed typo from 'styleUrl'
+  styleUrls: ['./dr-transcript.component.scss'], // Fixed typo from 'styleUrl'
+  changeDetection:ChangeDetectionStrategy.OnPush
 })
 export class DrTranscriptComponent implements OnInit, OnChanges {
 
@@ -39,6 +40,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   domSanitizer = inject(DomSanitizer);
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
+  changeDetection = inject(ChangeDetectorRef)
 
   ngOnInit(): void {
     this.sessionList = this.sessionList.map((el: any) => ({
@@ -91,6 +93,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
             if (parsedJson) {
               this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, parsedJson);
               this.setOptimizedTranscript();
+              this.changeDetection.detectChanges();
             }
           }
         }
@@ -100,6 +103,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
 
   transcriptType(type: string): void {
     this.transcriptOption = type;
+    if(this.transcriptOption === 'optimised'){
+      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript)
+    }
   }
 
   getOptions(type: string): void {
