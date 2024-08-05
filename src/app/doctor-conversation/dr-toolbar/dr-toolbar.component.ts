@@ -41,7 +41,7 @@ export class DrToolbarComponent implements OnInit {
 
   constructor(){
     effect(()=>{
-      let isShowSummary = this.conversationService.showSummary$();
+      let isShowSummary = this.conversationService.createSummary$();
       if(isShowSummary){
         this.summary = true;
       }
@@ -75,6 +75,7 @@ export class DrToolbarComponent implements OnInit {
     this.summary = false;
     this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
     this.conversationService.currentActiveTab$.next('transcript');
+    this.conversationService.createSummary$.update((prevValue)=>prevValue = false)
   }
 
   getTranscript() {
@@ -132,6 +133,7 @@ export class DrToolbarComponent implements OnInit {
   closeMode() {
     this.summary = false;
     this.conversationService.currentActiveTab$.next('transcript');
+    this.conversationService.createSummary$.update((prevValue)=>prevValue = false)
     this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
   }
 

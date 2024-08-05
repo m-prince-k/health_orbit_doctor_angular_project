@@ -77,12 +77,14 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   createSummary() {
-    this.conversationService.showSummary$.set(true);
+    this.conversationService.createSummary$.set(true);
   }
 
   showSummary() {
     this.conversationService.isSummaryCreated.set(true);
     this.conversationService.currentActiveTab$.next('summary');
+    this.conversationService.showSummary$.update((prevValue)=>prevValue = true);
+
   }
 
   getSelected(event: any): void {

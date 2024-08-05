@@ -428,11 +428,19 @@ audio {
         .correctText {
             color: $Info_500;
             padding: 12px;
+            display: block;
         }
 
         .errorText{
             border-radius: 8px;
             background: $Info_50;
+            margin: 8px;
+        }
+
+        .correctText{
+            border-radius: 8px;
+            color: #DF3529;
+
         }
     }
 
