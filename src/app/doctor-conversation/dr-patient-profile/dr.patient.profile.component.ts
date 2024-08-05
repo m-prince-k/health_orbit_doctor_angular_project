@@ -58,7 +58,7 @@ export class DrPatientProfileComponent implements OnInit {
     }
 
     fetchConversation() {
-        const patientId = this.encryptionService.getDecryptedData('patientId')?this.encryptionService.getDecryptedData('patientId'):'Praveen-14';
+        const patientId = this.encryptionService.getDecryptedData('patientId');
         if (patientId) {
             this.conversationService.fetchConversation({ patient_id: patientId }).subscribe({
                 next: (response: Fetch_Conversation_Response) => {
