@@ -107,9 +107,13 @@ export class DrPatientProfileComponent implements OnInit {
         dialogRef.afterClosed().subscribe((res: any) => {
             // this.activeConsultation = res?.consultation?.id;
             if (res) {
-                console.log(res)
                 if(!res?.data?.summary || !res?.data?.codes){
-                    this.router.navigateByUrl('/doctor/home')
+                    const currentUrl = this.router.url;
+                    if (currentUrl === '/doctor/home') {
+                        this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+                            this.router.navigate([currentUrl]);
+                        });
+                    }
                 }else{
                     this.showDetail.emit(res?.data);
                     this.conversationService.summaryCreatedData$.set(res?.data);
