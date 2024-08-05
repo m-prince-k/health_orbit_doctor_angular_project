@@ -67,8 +67,9 @@ export class DrToolbarComponent implements OnInit {
 
   getSummary() {
     this.summary = true;
-    this.conversationService.summaryCreatedData$.set(null);
+    // this.conversationService.summaryCreatedData$.set(null);
     this.conversationService.currentActiveTab$.next('summary');
+    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
   }
 
   cancelSummary() {

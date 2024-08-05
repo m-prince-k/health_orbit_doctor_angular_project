@@ -59,7 +59,6 @@ export class DrHomeComponent implements OnInit {
             }
         });
         this.conversationService.currentActiveTab$.subscribe((res: any) => {
-            console.log(res,"ressssssssssss")
             if (res === 'summary') {
                 const resvalue = this.conversationService.summaryCreatedData$();
                 if (resvalue?.data) {
