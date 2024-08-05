@@ -75,9 +75,11 @@
                             <mat-expansion-panel-header>
                                 <mat-panel-title>Summary (SOAP)</mat-panel-title>
                             </mat-expansion-panel-header>
-                            <p class="body">
+                            <!-- <p class="body">
                                 {{summaryData}}
-                            </p>
+                            </p> -->
+                        <textarea class="body summary w-100" [value]="summaryData" style="border: none; resize: none; padding: 16px; border-radius: 8px;" rows="15" disabled></textarea>
+
                         </mat-expansion-panel>
                         }
                         @if (ICDCodes && ICDCodes.length) {
