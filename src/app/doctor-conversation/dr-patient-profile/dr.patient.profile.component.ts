@@ -48,12 +48,14 @@ export class DrPatientProfileComponent implements OnInit {
 
     ngOnInit(): void {
         this.fetchConversation();
+        // this.activeConsultation = this.encryptionService.getDecryptedData('last_consultation_id');
     }
 
     getConsultation(data: any, index:number) {
         const last_consultation_id = this.encryptionService.encrypt(data.id);
         localStorage.setItem('last_consultation_id', last_consultation_id);
         this.showConsultationModel(data);
+        // this.activeConsultation = data?.id;
         this.activeConsultation = index;
     }
 
@@ -101,10 +103,10 @@ export class DrPatientProfileComponent implements OnInit {
             data: data
         });
         dialogRef.afterClosed().subscribe((res: any) => {
-            this.activeConsultation = 0;
+            // this.activeConsultation = res?.consultation?.id;
             if (res) {
-                this.showDetail.emit(res);
-                this.conversationService.summaryCreatedData$.set(res);
+                this.showDetail.emit(res?.data);
+                this.conversationService.summaryCreatedData$.set(res?.data);
                 this.conversationService.currentActiveTab$.next('summary');
             } 
         });
