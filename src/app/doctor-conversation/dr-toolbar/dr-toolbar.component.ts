@@ -139,9 +139,9 @@ export class DrToolbarComponent implements OnInit {
     this.conversationService.currentActiveTab$.next('transcript');
     const payload = {
       // session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
-      // prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
+      prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
       session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
-      prompt_id: this.templateList[0]?.id,
+      // prompt_id: this.templateList[0]?.id,
       transcription_id: this.sessionList[0]?.id
     }
     this.conversationService.createSummary(payload).subscribe({
