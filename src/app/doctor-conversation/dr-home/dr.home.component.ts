@@ -35,8 +35,8 @@ export class DrHomeComponent implements OnInit {
     transcripttion_id!: number;
     optimiseTranscriptValue: any;
     isOptimizeTranscript: boolean = true;
-    conversationType!:number;
-    reportUrl!:string;
+    conversationType!: number;
+    reportUrl!: string;
     summaryValue: string = '';
     changeDetection = inject(ChangeDetectorRef);
     conversationService = inject(ConversationService);
@@ -58,16 +58,26 @@ export class DrHomeComponent implements OnInit {
                 }
             }
         });
-        this.conversationService.currentActiveTab$.subscribe((res:any)=>{
-            if(res==='summary'){
-               const resvalue = this.conversationService.summaryCreatedData$();
-               if(resvalue?.data){
-                this.summaryData = resvalue?.data;
-                this.summaryValue = resvalue?.data?.summary;
-                this.reportUrl = resvalue?.data?.report_url;
-                this.summaryView = true;
-                this.transcriptView = false;
-               }
+        this.conversationService.currentActiveTab$.subscribe((res: any) => {
+            console.log(res,"ressssssssssss")
+            if (res === 'summary') {
+                const resvalue = this.conversationService.summaryCreatedData$();
+                if (resvalue?.data) {
+                    this.summaryData = resvalue?.data;
+                    this.summaryValue = resvalue?.data?.summary;
+                    this.reportUrl = resvalue?.data?.report_url;
+                    this.summaryView = true;
+                    this.transcriptView = false;
+                } else {
+                    const resvalue = this.conversationService.summaryCreatedData$();
+                    console.log(resvalue)
+
+                    this.summaryData = resvalue;
+                    this.summaryValue = resvalue?.summary;
+                    this.reportUrl = resvalue?.report_url;
+                    this.summaryView = true;
+                    this.transcriptView = false;
+                }
             }
         });
     }
@@ -104,7 +114,7 @@ export class DrHomeComponent implements OnInit {
         this.transcriptValue = '';
         this.optimizedTranscript = '';
         this.optimiseTranscriptValue = ''
-        this.transcriptView= true;
+        this.transcriptView = true;
         this.summaryView = false;
         this.conversationService.isTranslate.set(true);
     }
@@ -117,10 +127,10 @@ export class DrHomeComponent implements OnInit {
             formData.append('audio_file', isAudioRecorded);
             formData.append('type_id', '1');
             formData.append('language', this.conversationService.selectedLangugae());
-            if(this.encryptionService.getDecryptedData('last_consultation_id')){
+            if (this.encryptionService.getDecryptedData('last_consultation_id')) {
                 formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
             }
-            formData.append('conversation_type',this.conversationService.selectConversation$().toString())
+            formData.append('conversation_type', this.conversationService.selectConversation$().toString())
             this.conversationService.generateTranscript(formData).subscribe({
                 next: (response: Generate_transcript_Response) => {
                     if (response.status === 200) {
@@ -128,7 +138,7 @@ export class DrHomeComponent implements OnInit {
                         this.transcripttion_id = response?.data?.id;
                         const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
                         localStorage.setItem('last_transcription_id', encryptedTranscriptionId);
-                         const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
+                        const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
                         localStorage.setItem('last_consultation_id', last_consultation_id);
                         this.sessionList = [response?.data?.sessions[0]];
                         this.ngZone.run(() => {
@@ -156,7 +166,7 @@ export class DrHomeComponent implements OnInit {
                                 this.isOptimizeTranscript = false;
                                 this.changeDetection.detectChanges()
                                 // try {
-                                    
+
                                 // } catch (error) {
                                 //     console.error(error);
                                 //     this.optimiseTranscriptValue = this.transcriptValue;
@@ -182,26 +192,22 @@ export class DrHomeComponent implements OnInit {
         console.log(event);
     }
 
-    showDetail(event:any){
+    showDetail(event: any) {
         // const session_id = this.encryptionService.getDecryptedData('last_session_modal_id');
         // const modelData = event?.sessions.find((el:any)=>el?.id===session_id);
         // this.transcriptValue = modelData?.transcript;
-        
+
         this.isTranscriptGenerated = true;
         this.transcriptView = true;
         this.optimiseTranscriptValue = JSON.parse(event?.optimized_transcript);
-        this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription)?2:1;  
+        this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription) ? 2 : 1;
         this.transcriptValue = event?.transcript;
         const summary = event?.summary;
-        if(summary){
+        if (summary) {
             this.conversationService.isSummaryCreated.set(true);
-        }else{
+        } else {
             this.conversationService.isSummaryCreated.set(false);
         }
         this.isOptimizeTranscript = false;
     }
-
-   
-
-
 }

@@ -10,6 +10,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Subject, takeUntil } from 'rxjs';
 import { MatRadioChange } from '@angular/material/radio';
 import { CommonService } from '../../shared/services/common.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dr-summary',
@@ -113,6 +114,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   patientService = inject(PatientService);
   encryptionService = inject(EncryptionService);
   toasterService = inject(ToastrService);
+  router = inject(Router)
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   modalService = inject(MatDialog);
@@ -127,6 +129,9 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
+    if(!this.citationData){
+      this.router.navigateByUrl('/doctor/home');
+    }
     this.currentTime = new Date().toISOString();
   }
 

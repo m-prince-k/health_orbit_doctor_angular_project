@@ -58,7 +58,7 @@ export class DrPatientProfileComponent implements OnInit {
     }
 
     fetchConversation() {
-        const patientId = this.encryptionService.getDecryptedData('patientId');
+        const patientId = this.encryptionService.getDecryptedData('patientId')?this.encryptionService.getDecryptedData('patientId'):'Praveen-14';
         if (patientId) {
             this.conversationService.fetchConversation({ patient_id: patientId }).subscribe({
                 next: (response: Fetch_Conversation_Response) => {
@@ -83,8 +83,8 @@ export class DrPatientProfileComponent implements OnInit {
                         this.doctorData.symptoms = response?.data[0]?.symptoms.split(',').map((data) => { return { name: data } });
                         const encryptedSessioModalId = this.encryptionService.encrypt(response?.data[0]?.last_session_id);
                         localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
-                        // const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
-                        // localStorage.setItem('last_consultation_id', last_consultation_id);
+                        const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
+                        localStorage.setItem('last_consultation_id', last_consultation_id);
                         const patient_model_id = this.encryptionService.encrypt(response?.data[0]?.id);
                         localStorage.setItem('patient_model_id', patient_model_id);
                     }
@@ -104,7 +104,9 @@ export class DrPatientProfileComponent implements OnInit {
             this.activeConsultation = 0;
             if (res) {
                 this.showDetail.emit(res);
-            }
+                this.conversationService.summaryCreatedData$.set(res);
+                this.conversationService.currentActiveTab$.next('summary');
+            } 
         });
     }
 

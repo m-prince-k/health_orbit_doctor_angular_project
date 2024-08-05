@@ -82,6 +82,8 @@ export class DrConsultationComponent implements OnInit {
     getConsultationData(data: any) {
         if (data) {
             this.modelDataValue = null;
+            this.ICDCodes = [];
+            this.CPTCodes = [];
             this.conversationService.getAllConsultationDetail(data?.id).subscribe({
                 next: (res: any) => {
                     if (res && res.status === 200) {
@@ -93,6 +95,7 @@ export class DrConsultationComponent implements OnInit {
 
                         this.summaryData = sessionData?.summary;
                         this.notesValue = sessionData?.note;
+                        
                         if(sessionData?.codes){
                             const code = JSON.parse(sessionData?.codes);
                             this.ICDCodes = code?.icd;
