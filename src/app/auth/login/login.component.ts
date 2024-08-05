@@ -5,11 +5,12 @@ import { emailValidator, mustMatch, passStrenValidator, spaceNotAllowed } from '
 import { AuthService } from '../../shared/services/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { RoleCode } from '../../shared/enum/role';
+import { Role, RoleCode } from '../../shared/enum/role';
 import { CommonModule } from '@angular/common';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { ConversationService } from '../../shared/services/conversation.service';
+import { Login_Response } from '../../shared/modal/newPayload.modal';
 
 @Component({
   selector: 'app-login',
@@ -75,27 +76,32 @@ export class LoginComponent implements AfterViewChecked {
         remember: this.remember_Me,
       }
       this.authService.loginUser(payload).subscribe({
-        next: (res: any) => {
+        next: (res: Login_Response) => {
           if (res) {
-            if(res.status === 200){
-              if (res.message === 'Login successfully' && res.token) {
+            if( res && res.status === 200){
+              if (res.message === 'Login successfully' && res.status === 200) {
                 const encryptedToken = this.encryptionService.encrypt(res.data.token);
                 localStorage.setItem('token', encryptedToken);
                 localStorage.setItem('role', res.data.role);
                 localStorage.setItem('roleId', res.data.role_id.toString());
                 const encryptedData = this.encryptionService.encrypt(res.data);
                 localStorage.setItem('userData', encryptedData);
-                this.routerService.navigateByUrl('/home/organisation/dashboard');
-              } else {
-                this.loginOTP = true;
-                this.toasterService.success(res.message);
+                if(res?.data?.role === Role.admin){
+                  this.routerService.navigateByUrl('/home/organisation/dashboard');
+                }else if(res?.data?.role === Role.organisation){
+                this.routerService.navigateByUrl('/home/doctor/dashboard');
+                }else{
+                  localStorage.setItem('doctorId', res.data.id.toString());
+                  this.routerService.navigateByUrl('/doctor/new-conversation');
+                }
               }
             }else{
             this.toasterService.error(res.message);
             }
-          }else{
-            this.toasterService.error(res.message);
           }
+          // else{
+          //   this.toasterService.error(res.message);
+          // }
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);

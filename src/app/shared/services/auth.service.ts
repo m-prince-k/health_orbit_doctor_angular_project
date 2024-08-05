@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 import { EncryptionService } from './encryption-service';
+import { Login_Response } from '../modal/newPayload.modal';
 
 @Injectable({
   providedIn: 'root'
@@ -24,8 +25,8 @@ export class AuthService {
   encryptionService = inject(EncryptionService)
   constructor() { }
 
-  loginUser(payload: LoginPayload): Observable<any> {
-    return this.http.post(`${environment.url}${this.LOGIN_URL}`, payload);
+  loginUser(payload: LoginPayload): Observable<Login_Response> {
+    return this.http.post<Login_Response>(`${environment.url}${this.LOGIN_URL}`, payload);
   }
 
   logoutUser() {

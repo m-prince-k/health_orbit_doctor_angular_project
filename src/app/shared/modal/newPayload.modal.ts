@@ -320,4 +320,71 @@ export interface get_session_dataRespone {
     codes: any
     note: any
   }
+
+
+
+//   login respone
+
+export interface Login_Response {
+    message: string
+    status: number
+    data: Data
+    token: string
+  }
+  
+  export interface Data {
+    id: number
+    full_name: string
+    email: string
+    role_id: number
+    role: string
+    state_id: number
+    state: string
+    profile_file: any
+    file_url: any
+    address: any
+    country: any
+    country_id: any
+    country_name: string
+    contact_no: any
+    country_code: any
+    zipcode: any
+    language_id: number
+    date_of_birth: any
+    dob: any
+    gender: any
+    otp: any
+    fcm_token: any
+    dependants: any
+    created_by: string
+    created_at: string
+    updated_at: string
+    deleted_at: any
+    specialities: Speciality[]
+    speciality_ids: any
+    organization_id: number
+    feature_access: FeatureAccess
+    token: string
+  }
+  
+  export interface Speciality {
+    id: number
+    specialization_id: number
+    name: string
+    state_id: number
+    created_by_id: number
+    created_at: string
+    updated_at: string
+    deleted_at: any
+  }
+  
+  export interface FeatureAccess {
+    Summary: number
+    "Clear Data After 30 Days": number
+    "Optimized Transcript": number
+    Codes: number
+    "Upload Audio": number
+    "Record Audio": number
+  }
+  
   

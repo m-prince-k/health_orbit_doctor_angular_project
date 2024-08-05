@@ -5,6 +5,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { get_session_dataRespone } from '../../shared/modal/newPayload.modal';
 import { EncryptionService } from '../../shared/services/encryption-service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-dr-transcript',
@@ -40,7 +41,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   domSanitizer = inject(DomSanitizer);
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
-  changeDetection = inject(ChangeDetectorRef)
+  changeDetection = inject(ChangeDetectorRef);
+  toasterService = inject(ToastrService)
 
   ngOnInit(): void {
     this.sessionList = this.sessionList.map((el: any) => ({
@@ -406,7 +408,20 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   copyToClipboard() {
-    console.log(this.transcriptOption, "ffffffffffffffff")
+    console.log(this.transcriptOption, "ffffffffffffffff");
+    let target:any
+    if(this.transcriptOption === 'optimised' && this.conversationType === 1){
+      target = document.querySelector('.optmizedTranscript')!;
+    }else if(this.transcriptOption === 'optimised' && this.conversationType === 2){
+      target = document.querySelector('.doctorPatientConversation')!;
+    }else{
+      target = document.querySelector('.transcript')!;
+    }
+    if(target){
+      navigator.clipboard.writeText(target.textContent!).then(()=>{
+        this.toasterService.success("Copied")
+      })
+    }
   }
 
   ngAfterViewInit() {
