@@ -132,6 +132,7 @@ export class DrToolbarComponent implements OnInit {
   closeMode() {
     this.summary = false;
     this.conversationService.currentActiveTab$.next('transcript');
+    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
   }
 
   Create() {
