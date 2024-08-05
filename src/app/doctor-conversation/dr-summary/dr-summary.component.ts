@@ -269,7 +269,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
       prompt_id: selected_template_list[0].id,
       // session_model_id: selected_session_list.map((el:any)=>el?.id),
       // transcription_id: selected_session_list.map((el:any)=>el?.transcrition_id),
-      // optimized_transcript: "SOAP Note: Subjective: The patient's statement 'Somebody's down there.' is unclear in a medical context. More information is needed to understand the patient's symptoms or concerns. Objective: No objective data available due to lack of clarity in patient's statement. Assessment: Unable to make an assessment due to insufficient information from the patient's statement. Plan: Need to gather more information from the patient to understand their symptoms or concerns better. This will help in making a more accurate assessment and developing an appropriate treatment plan."
+      // optimized_transcript: "SOAP Note: Subjective: The patient's statement"
       session_model_id: selected_session_list.map((el: any) => el?.id)[0],
       transcription_id: selected_session_list.map((el: any) => el?.transcrition_id)[0],
       optimized_transcript:this.encryptionService.getDecryptedData('last_optmized_transcript')
