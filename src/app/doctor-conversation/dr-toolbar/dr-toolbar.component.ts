@@ -137,11 +137,14 @@ export class DrToolbarComponent implements OnInit {
   Create() {
     this.summary = false;
     this.conversationService.currentActiveTab$.next('transcript');
-    this.conversationService.createSummary({
+    const payload = {
+      // session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
+      // prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
       session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
-      prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
-      transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id')
-    }).subscribe({
+      prompt_id: this.templateList[0]?.id,
+      transcription_id: this.sessionList[0]?.id
+    }
+    this.conversationService.createSummary(payload).subscribe({
       next: (response: Generate_Summary_Response) => {
         if (response) {
           if (response && response?.status === 200) {
@@ -185,7 +188,6 @@ export class DrToolbarComponent implements OnInit {
   }
 
   seletedData(){
-
     if(this.sessionList?.length){
       this.selectedSessionList = this.sessionList.filter((el:any)=>el.selected);
       const selected_session_list = this.encryptionService.encrypt(this.selectedSessionList);

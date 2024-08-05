@@ -131,7 +131,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   highlightTrancErr(transcript: any, optimizedTranscript: any): any {
-    debugger;
     if (optimizedTranscript === null || optimizedTranscript === 'null') {
       return null;
     }

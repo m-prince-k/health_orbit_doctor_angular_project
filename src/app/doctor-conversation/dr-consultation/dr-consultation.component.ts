@@ -51,7 +51,7 @@ export class DrConsultationComponent implements OnInit {
     }
 
     showDetail() {
-        this.close(this.modelDataValue);
+        this.close(this.modelDataValue?.sessions[this.modelDataValue?.sessions?.length - 1]);
     }
 
     callOnInit() {
