@@ -329,7 +329,7 @@ export class CreateConversationComponent implements OnInit {
     if (option === conversationOptions.Start_New_Conversation) {
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
-      this.isThreadStart = false;
+      this.isThreadStart = true;
       this.delayUserResponse().then(() => {
         this.dummyMessages.push({ sender: 'user', message: `Add patient Detail & Start New Consultation for Patient ID : ${this.conversationService.patientDetails$()?.patientId}`, type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
@@ -337,7 +337,7 @@ export class CreateConversationComponent implements OnInit {
     }else if(option === conversationOptions.Follow_Up_Conversation){
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
-      this.isThreadStart = false;
+      this.isThreadStart = true;
       this.delayUserResponse().then(() => {
         this.dummyMessages.push({ sender: 'user', message: 'Follow Up Consultation', type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
