@@ -69,14 +69,15 @@ export class DrToolbarComponent implements OnInit {
     this.summary = true;
     // this.conversationService.summaryCreatedData$.set(null);
     this.conversationService.currentActiveTab$.next('summary');
-    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
+    // this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
+    // this.conversationService.createSummary$.update((prevValue)=>prevValue = false);
   }
 
   cancelSummary() {
     this.summary = false;
-    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
     this.conversationService.currentActiveTab$.next('transcript');
-    this.conversationService.createSummary$.update((prevValue)=>prevValue = false)
+    // this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
+    // this.conversationService.createSummary$.update((prevValue)=>prevValue = false);
   }
 
   getTranscript() {
@@ -131,12 +132,7 @@ export class DrToolbarComponent implements OnInit {
     }
   }
 
-  closeMode() {
-    this.summary = false;
-    this.conversationService.currentActiveTab$.next('transcript');
-    this.conversationService.createSummary$.update((prevValue)=>prevValue = false)
-    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
-  }
+
 
   Create() {
     this.summary = false;

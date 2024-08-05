@@ -62,7 +62,6 @@ export class DrHomeComponent implements OnInit {
             if (res === 'summary') {
                 const resvalue = this.conversationService.summaryCreatedData$();
                 if (resvalue?.data) {
-                    console.log(resvalue, "data.....")
                     this.summaryData = resvalue?.data;
                     this.summaryValue = resvalue?.data?.summary;
                     this.reportUrl = resvalue?.data?.report_url;
@@ -73,7 +72,6 @@ export class DrHomeComponent implements OnInit {
                     localStorage.setItem('last_consultation_id', last_consultation_id);
                 } else {
                     if(resvalue){
-                    console.log(resvalue, "data.....")
                         this.summaryData = resvalue;
                         this.summaryValue = resvalue?.summary?resvalue?.summary:'data not found';
                         this.reportUrl = resvalue?.report_url;
