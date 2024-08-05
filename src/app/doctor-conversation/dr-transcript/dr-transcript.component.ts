@@ -154,11 +154,11 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     ];
 
     function highlightErrors(transcript: string, errors: any[]): string {
-      let highlightedTranscript = transcript;
+      let highlightedTranscript = jsonTextIndex;
       if (highlightedTranscript) {
         errors.forEach((error, index) => {
-          const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-          highlightedTranscript = highlightedTranscript.replace(errorRegex, (match) => {
+          const errorRegex = new RegExp(`\\b${error.correction}\\b`, 'g');
+          highlightedTranscript = highlightedTranscript.replace(errorRegex, (match:any) => {
             return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
           });
         });
@@ -296,8 +296,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
     if (errorTextElement && correctTextElement && inputElement) {
-      errorTextElement.textContent = error.error;
-      correctTextElement.textContent = error.correction || error.corrected;
+      errorTextElement.textContent =  error.correction || error.corrected;
+      correctTextElement.textContent = error.error;
       inputElement.value = '';
 
       // Add click event listener to correctText to replace error in optimized transcript

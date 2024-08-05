@@ -60,7 +60,8 @@
                         <mat-expansion-panel-header>
                             <mat-panel-title>Summary (SOAP)</mat-panel-title>
                         </mat-expansion-panel-header>
-                        <p class="body summary" [innerHTML]="summary"></p>
+                        <textarea class="body summary w-100" [value]="summary" style="border: none; resize: none;" rows="15" disabled></textarea>
+                        <!-- <p class="body summary" [innerHTML]="summary"></p> -->
                     </mat-expansion-panel>
                     <mat-expansion-panel>
                         <mat-expansion-panel-header>

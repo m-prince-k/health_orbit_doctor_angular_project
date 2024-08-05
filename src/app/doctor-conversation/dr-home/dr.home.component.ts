@@ -130,7 +130,7 @@ export class DrHomeComponent implements OnInit {
                         localStorage.setItem('last_transcription_id', encryptedTranscriptionId);
                          const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
                         localStorage.setItem('last_consultation_id', last_consultation_id);
-                        this.sessionList =response?.data?.sessions;
+                        this.sessionList = [response?.data?.sessions[0]];
                         this.ngZone.run(() => {
                             this.isTranscriptGenerated = true;
                             this.conversationService.isTranslate.set(false)
