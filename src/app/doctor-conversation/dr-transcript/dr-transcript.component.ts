@@ -84,6 +84,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   showSummary() {
     this.conversationService.isSummaryCreated.set(true);
     this.conversationService.currentActiveTab$.next('summary');
+    this.conversationService.showSummary$.update((prevValue)=>prevValue = true);
+
   }
 
   getSelected(event: any): void {
@@ -188,48 +190,48 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       return transcript;
     }
 
-    let errorData;
-    try {
-      errorData = optimizedTranscript['JSONText'];
-      this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
-    } catch (e) {
-      return transcript;
-    }
+    // let errorData;
+    // try {
+    //   errorData = optimizedTranscript['JSONText'];
+    //   this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
+    // } catch (e) {
+    //   return transcript;
+    // }
 
-    this.errors = [
-      ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
-      ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
-      ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
-    ];
+    // this.errors = [
+    //   ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
+    //   ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
+    //   ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
+    // ];
 
-    function highlightErrors(transcript: any[], errors: any[]): string {
-      let highlightedTranscript = JSON.parse(JSON.stringify(transcript));
-      errors.forEach((error, index) => {
-        const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-        highlightedTranscript.forEach((sentence: any, i: number) => {
-          if (sentence.Doctor) {
-            sentence.Doctor = sentence.Doctor.replace(errorRegex, (match: string) => {
-              return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
-            });
-          }
-          if (sentence.Patient) {
-            sentence.Patient = sentence.Patient.replace(errorRegex, (match: string) => {
-              return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
-            });
-          }
-        });
-      });
-      return highlightedTranscript;
-    }
+    // function highlightErrors(transcript: any[], errors: any[]): string {
+    //   let highlightedTranscript = JSON.parse(JSON.stringify(transcript));
+    //   errors.forEach((error, index) => {
+    //     const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+    //     highlightedTranscript.forEach((sentence: any, i: number) => {
+    //       if (sentence.Doctor) {
+    //         sentence.Doctor = sentence.Doctor.replace(errorRegex, (match: string) => {
+    //           return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
+    //         });
+    //       }
+    //       if (sentence.Patient) {
+    //         sentence.Patient = sentence.Patient.replace(errorRegex, (match: string) => {
+    //           return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
+    //         });
+    //       }
+    //     });
+    //   });
+    //   return highlightedTranscript;
+    // }
 
-    const highlightedTranscript = highlightErrors(jsonTextIndex, this.errors);
+    // const highlightedTranscript = highlightErrors(jsonTextIndex, this.errors);
 
-    setTimeout(() => {
-      this.addErrorEventListeners();
-    });
+    // setTimeout(() => {
+    //   this.addErrorEventListeners();
+    // });
 
-    console.log(highlightedTranscript, "For Array response");
-    return highlightedTranscript;
+    // console.log(highlightedTranscript, "For Array response");
+    // return highlightedTranscript;
   }
 
 

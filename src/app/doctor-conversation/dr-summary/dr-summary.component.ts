@@ -129,9 +129,6 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     this.citationData = JSON.parse(this.summaryData.citation);
-    if(!this.citationData){
-      this.router.navigateByUrl('/doctor/home');
-    }
     this.currentTime = new Date().toISOString();
   }
 

@@ -41,7 +41,7 @@ export class DrToolbarComponent implements OnInit {
 
   constructor(){
     effect(()=>{
-      let isShowSummary = this.conversationService.showSummary$();
+      let isShowSummary = this.conversationService.createSummary$();
       if(isShowSummary){
         this.summary = true;
       }
@@ -69,13 +69,15 @@ export class DrToolbarComponent implements OnInit {
     this.summary = true;
     // this.conversationService.summaryCreatedData$.set(null);
     this.conversationService.currentActiveTab$.next('summary');
-    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
+    // this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
+    // this.conversationService.createSummary$.update((prevValue)=>prevValue = false);
   }
 
   cancelSummary() {
     this.summary = false;
-    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
     this.conversationService.currentActiveTab$.next('transcript');
+    // this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
+    // this.conversationService.createSummary$.update((prevValue)=>prevValue = false);
   }
 
   getTranscript() {
@@ -139,7 +141,7 @@ export class DrToolbarComponent implements OnInit {
       prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
       session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
       // prompt_id: this.templateList[0]?.id,
-      transcription_id: this.sessionList[0]?.id
+      transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id')
     }
     this.conversationService.createSummary(payload).subscribe({
       next: (response: Generate_Summary_Response) => {
