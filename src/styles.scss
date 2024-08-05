@@ -391,6 +391,7 @@ audio {
     position: fixed;
     z-index: 99;
     display: none;
+    border: 1px solid $Neutral_700;
 
     .toolBar {
         margin-bottom: 12px;

@@ -13,11 +13,12 @@ import { Router } from '@angular/router';
 import { EncryptionService } from '../../services/encryption-service';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
+import { MaxLengthDirective } from '../../directives/max-length.directive';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [CommonModule , ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule],
+  imports: [CommonModule , ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -182,10 +183,10 @@ export class SuggestionBoxComponent {
       label: 'No! Start New Consultation',
       value: 'Start New Consultation',
     },
-    {
-      label: 'Yes! Start the Followup Session',
-      value: 'Follow up Conversation'
-    },
+    // {
+    //   label: 'Yes! Start the Followup Session',
+    //   value: 'Follow up Conversation'
+    // },
 
   ];
 
@@ -410,6 +411,9 @@ export class SuggestionBoxComponent {
     return Object.values(this.addPatientForm.controls).some(control => control.value);
   }
 
+  checkHeight(event:any){
+    
+  }
 }
   
  

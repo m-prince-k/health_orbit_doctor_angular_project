@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, viewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
@@ -16,10 +16,12 @@ import { CommonService } from '../../shared/services/common.service';
   standalone: true,
   imports: [SharedModule],
   templateUrl: './dr-summary.component.html',
-  styleUrl: './dr-summary.component.scss'
+  styleUrl: './dr-summary.component.scss',
+  changeDetection:ChangeDetectionStrategy.OnPush
 })
 export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   @Output() gotosummary: EventEmitter<boolean> = new EventEmitter(false);
+  @Output() startNewSession: EventEmitter<boolean> = new EventEmitter(false);
 
   optionsList = [
     "Add note",
@@ -114,7 +116,7 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   modalService = inject(MatDialog);
-  commonService = inject(CommonService)
+  commonService = inject(CommonService);
   private $destroy = new Subject<void>();
   tableColumn = ['Code', 'Description']
   currentTime: string = '';
@@ -242,6 +244,15 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
           if (response && response?.status === 200) {
           }
         }
+      })
+    }
+  }
+
+  copyToClipboard(){
+    const summary :HTMLParagraphElement = document.querySelector('.summary')!;
+    if(summary){
+      navigator.clipboard.writeText(summary.textContent!).then(()=>{
+        this.toasterService.success("Copied")
       })
     }
   }

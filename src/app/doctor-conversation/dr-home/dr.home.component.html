@@ -7,9 +7,9 @@
         <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event)"></dr-patient-session>
         }@else {
         @if(transcriptView){
-        <app-dr-transcript [sessionList]="sessionList" [transcript]="transcriptValue" [optimizesTranscript]="optimiseTranscriptValue" [isOptimizeLoading]="isOptimizeTranscript" (startnewsession)="startNewSession($event)"></app-dr-transcript>
+        <app-dr-transcript [sessionList]="sessionList" [transcript]="transcriptValue" [optimizesTranscript]="optimiseTranscriptValue" [isOptimizeLoading]="isOptimizeTranscript" (startnewsession)="startNewSession($event)" [conversationType]="conversationType"></app-dr-transcript>
         }@else if(summaryView) {
-        <app-dr-summary [summary]="summaryValue" [codeData]="codeData" [summaryData]="summaryData" [reportUrl]="reportUrl" (gotosummary)="backToSummary($event)"></app-dr-summary>
+        <app-dr-summary [summary]="summaryValue" [codeData]="codeData" [summaryData]="summaryData" [reportUrl]="reportUrl" (gotosummary)="backToSummary($event)" (startNewSession)="startNewSession($event)"></app-dr-summary>
         }
         <app-dr-toolbar (ICDCPT_Code)="getCode($event)" [sessionList]="sessionList" (showtranscript)="showTranscript($event)" (showsummary)="showSummary($event)" (showCitaiton)="showCitaiton($event)"></app-dr-toolbar>
         }

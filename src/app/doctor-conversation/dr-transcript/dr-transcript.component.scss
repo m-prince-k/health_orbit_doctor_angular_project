@@ -5,6 +5,9 @@
     background-color: #fff;
     position: relative;
     border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 
     .contentheader {
         padding: 12px;
@@ -65,25 +68,15 @@
 
     .contentbody {
         padding: 24px;
+        overflow-y: auto;
+        height: 100%;
 
         .title {
             color: $Secondary_500;
         }
 
         .body {
-            max-height: 40vh;
-            overflow-y: auto;
-        }
-
-        .actions {
-            display: flex;
-            gap: 4px;
-            margin-bottom: 8px;
-
-            button {
-                background-color: transparent;
-                border: none;
-            }
+            height: 100%;
         }
 
         .add-notes {
@@ -153,8 +146,26 @@
                 margin: 0px;
             }
         }
+
+        .doctorPatientConversation{
+            list-style: none;
+        }
     }
 
+}
+
+.footer{
+    padding: 24px;
+    .actions {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 8px;
+
+        button {
+            background-color: transparent;
+            border: none;
+        }
+    }
 }
 
 .optionList {

@@ -35,6 +35,7 @@ export class DrHomeComponent implements OnInit {
     transcripttion_id!: number;
     optimiseTranscriptValue!: string;
     isOptimizeTranscript: boolean = true;
+    conversationType!:number;
     reportUrl!:string;
     summaryValue: string = '';
     changeDetection = inject(ChangeDetectorRef);
@@ -56,7 +57,19 @@ export class DrHomeComponent implements OnInit {
                     this.sessionList = res.data;
                 }
             }
-        })
+        });
+        this.conversationService.currentActiveTab$.subscribe((res:any)=>{
+            if(res==='summary'){
+               const resvalue = this.conversationService.summaryCreatedData$();
+               if(resvalue?.data){
+                this.summaryData = resvalue?.data;
+                this.summaryValue = resvalue?.data?.summary;
+                this.reportUrl = resvalue?.data?.report_url;
+                this.summaryView = true;
+                this.transcriptView = false;
+               }
+            }
+        });
     }
 
     showTranscript(event: boolean) {
@@ -91,6 +104,9 @@ export class DrHomeComponent implements OnInit {
         this.transcriptValue = '';
         this.optimizedTranscript = '';
         this.optimiseTranscriptValue = ''
+        this.transcriptView= true;
+        this.summaryView = false;
+        this.conversationService.isTranslate.set(true);
     }
 
     checkAudioRecorded(isAudioRecorded: any) {
@@ -117,6 +133,7 @@ export class DrHomeComponent implements OnInit {
                         this.sessionList =response?.data?.sessions;
                         this.ngZone.run(() => {
                             this.isTranscriptGenerated = true;
+                            this.conversationService.isTranslate.set(false)
                         })
                     }
                 },
@@ -134,7 +151,20 @@ export class DrHomeComponent implements OnInit {
                         next: (response: Optimize_Transcript_Response) => {
                             if (response && response?.status === 200) {
                                 this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
+                                console.table(this.optimiseTranscriptValue)
+                                this.conversationType = response?.data?.conversation_type_id;
                                 this.isOptimizeTranscript = false;
+                                this.changeDetection.detectChanges()
+                                // try {
+                                    
+                                // } catch (error) {
+                                //     console.error(error);
+                                //     this.optimiseTranscriptValue = this.transcriptValue;
+                                //     console.table(this.optimiseTranscriptValue)
+                                //     this.isOptimizeTranscript = false;
+                                //     this.changeDetection.detectChanges()
+
+                                // }
                             }
                         },
                         error: (error: HttpErrorResponse) => {

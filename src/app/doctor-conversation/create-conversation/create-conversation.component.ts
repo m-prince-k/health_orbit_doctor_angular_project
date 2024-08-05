@@ -73,7 +73,7 @@ export class CreateConversationComponent implements OnInit {
           console.log(this.patientDetails, "Final Patient Log");
           console.log(this.patientDetails, "patientDetails")
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
-          const patientId   = this.conversationService.patientId$();
+          const patientId   = this.conversationService.patientDetails$()?.patientId;
           this.submitPatient = {
             patient_id: patientId,
             name: this.conversationService.patientDetails$()?.patientName,
@@ -329,15 +329,15 @@ export class CreateConversationComponent implements OnInit {
     if (option === conversationOptions.Start_New_Conversation) {
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
-      this.isThreadStart = true;
+      this.isThreadStart = false;
       this.delayUserResponse().then(() => {
-        this.dummyMessages.push({ sender: 'user', message: `Add patient Detail & Start New Consultation for Patient ID : ${this.conversationService.patientId$()}`, type: '' });
+        this.dummyMessages.push({ sender: 'user', message: `Add patient Detail & Start New Consultation for Patient ID : ${this.conversationService.patientDetails$()?.patientId}`, type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
     }else if(option === conversationOptions.Follow_Up_Conversation){
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
-      this.isThreadStart = true;
+      this.isThreadStart = false;
       this.delayUserResponse().then(() => {
         this.dummyMessages.push({ sender: 'user', message: 'Follow Up Consultation', type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
@@ -472,7 +472,9 @@ export class CreateConversationComponent implements OnInit {
         });
         this.router.navigateByUrl('/doctor/home');
         this.conversationService.startstep.set(1);
-        this.conversationService.userChoice$.set('')
+        this.conversationService.userChoice$.set('');
+        this.conversationService.isTranslate.set(true);
+        this.conversationService.showSummary$.set(false)
       }
     })
   }
