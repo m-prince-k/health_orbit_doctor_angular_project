@@ -32,13 +32,13 @@
                 }
             </mat-menu>
 
-            <div class="session">
+            <!-- <div class="session">
                 <div class="name">Select session</div>
                 <button class="add-btn" [matMenuTriggerFor]="sessionMenu">
                     + add
                 </button>
             </div>
-            <div class="selected-session">
+             <div class="selected-session">
                 @for (item of sessionList; track $index) {
                 @if(item?.selected){
                 <div class="item"><span>{{item?.session_id}}</span><img src="../../../assets/icons/close.svg"
@@ -52,27 +52,19 @@
                     <mat-checkbox color="primary" [disableRipple]="true" [indeterminate]="isIndeterminate()"
                         [checked]="isAllChecked()" (change)="toggleAll($event)"></mat-checkbox>
                 </div>
-                <!-- @for (session of sessionList; track session; let index = $index) {
-                <button mat-menu-item (click)="$event.stopPropagation()">
-                    <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
-                        color="primary">{{ session.session_id }}</mat-checkbox>
-                </button>
-                } -->
                 @for (session of sessionList; track session; let index = $index) {
                     <button mat-menu-item (click)="$event.stopPropagation()">
                         <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
                             color="primary">{{ session.session_id }}</mat-checkbox>
                     </button>
                     }
-            </mat-menu>
+            </mat-menu> -->
 
         </div>
         <div class="footer">
             <button class="cancel" type="button" (click)="closeMode()">Cancel</button>
-            <button class="create d-flex align-items-center" type="button" (click)="Create()" [disabled]="!(selectedTemplateList.length&&selectedSessionList.length)">
-            <img src="../../../assets/icons/generatebtnstar.svg" alt="">
-                Go</button>
-
+            <button class="create d-flex align-items-center" type="button" (click)="Create()" [disabled]="templateList.length">
+            <img src="../../../assets/icons/generatebtnstar.svg" alt="">Go</button>
         </div>
     </div>
     }@else {

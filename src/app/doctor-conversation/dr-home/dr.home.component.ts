@@ -33,7 +33,7 @@ export class DrHomeComponent implements OnInit {
     transcriptValue!: string;
     optimizedTranscript!: string;
     transcripttion_id!: number;
-    optimiseTranscriptValue!: string;
+    optimiseTranscriptValue: any;
     isOptimizeTranscript: boolean = true;
     conversationType!:number;
     reportUrl!:string;
@@ -183,12 +183,25 @@ export class DrHomeComponent implements OnInit {
     }
 
     showDetail(event:any){
+        // const session_id = this.encryptionService.getDecryptedData('last_session_modal_id');
+        // const modelData = event?.sessions.find((el:any)=>el?.id===session_id);
+        // this.transcriptValue = modelData?.transcript;
+        
         this.isTranscriptGenerated = true;
         this.transcriptView = true;
-        const session_id = this.encryptionService.getDecryptedData('last_session_modal_id');
-        const modelData = event?.sessions.find((el:any)=>el?.id===session_id);
-        this.transcriptValue = modelData?.transcript;
-        this.optimiseTranscriptValue = JSON.parse(modelData?.optimized_transcript);
+        this.optimiseTranscriptValue = JSON.parse(event?.optimized_transcript);
+        this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription)?2:1;  
+        this.transcriptValue = event?.transcript;
+        const summary = event?.summary;
+        if(summary){
+            this.conversationService.isSummaryCreated.set(true);
+        }else{
+            this.conversationService.isSummaryCreated.set(false);
+        }
         this.isOptimizeTranscript = false;
     }
+
+   
+
+
 }
