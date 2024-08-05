@@ -66,20 +66,22 @@ export class DrHomeComponent implements OnInit {
                     this.summaryValue = resvalue?.data?.summary;
                     this.reportUrl = resvalue?.data?.report_url;
                     this.summaryView = true;
-                    this.codeData = JSON.parse(resvalue?.data?.codes);
                     this.transcriptView = false;
+                    
+                    
                     const last_consultation_id = this.encryptionService.encrypt(resvalue?.transcription_id);
                     localStorage.setItem('last_consultation_id', last_consultation_id);
+                    this.codeData = JSON.parse(resvalue?.data?.codes);
                 } else {
                     if(resvalue){
                         this.summaryData = resvalue;
                         this.summaryValue = resvalue?.summary?resvalue?.summary:'data not found';
                         this.reportUrl = resvalue?.report_url;
                         this.summaryView = true;
-                        this.codeData = JSON.parse(resvalue?.codes);
                         this.transcriptView = false;
                         const last_consultation_id = this.encryptionService.encrypt(resvalue?.transcription_id);
                         localStorage.setItem('last_consultation_id', last_consultation_id);
+                        this.codeData = JSON.parse(resvalue?.codes);
                     }
                 }
             }
