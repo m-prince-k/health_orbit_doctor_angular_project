@@ -31,17 +31,6 @@ export class DrHeaderComponent implements OnInit {
 
 
     conversationService = inject(ConversationService);
-
-    @HostListener('document:click',['$event'])
-
-    onClick(event:any){
-        const translateModal = document.querySelector('.language-model')!;
-        if(translateModal.classList.contains('active')){
-            this.languageModel = false;
-        }
-    }
-
-    
     ngOnInit(): void {
         this.userData = this.encryptionService.getDecryptedData('userData');
         this.conversationService.selectedLangugae.set(this.selectedLanguage);
