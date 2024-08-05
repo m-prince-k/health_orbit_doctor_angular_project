@@ -212,6 +212,7 @@
                         </div>
                         <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
                         <p class="time">{{currentTime|date:'shortTime'}}</p>
+                        <button class="savebtn" (click)="addNotes()">Save</button>
                     </div>
                     }
                     <ul class="optionList">
@@ -225,11 +226,15 @@
                                 (click)="startNewSession.emit(true)">Start New Consultaion</button>
                         </li> -->
                         <li class="optionlistItem mb-0">
+                            <button class="optioncta body-medium"
+                                routerLink="/doctor/new-conversation">Start New Consultaion</button>
+                        </li>
+                        <!-- <li class="optionlistItem mb-0">
                             <button class="optioncta body-medium" (click)="regenerateSummary()">Regenerate summary</button>
-                        </li>
-                        <li class="optionlistItem mb-0">
+                        </li> -->
+                        <!-- <li class="optionlistItem mb-0">
                             <button class="optioncta body-medium" (click)="getOptions('Regenerate with another template')">Regenerate with another template</button>
-                        </li>
+                        </li> -->
                         <!-- <li class="optionlistItem mb-0">
                             <button class="optioncta body-medium" (click)="getOptions('start new session')">Start new session</button>
                         </li> -->

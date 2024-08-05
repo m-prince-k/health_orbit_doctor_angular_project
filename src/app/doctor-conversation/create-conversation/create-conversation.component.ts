@@ -45,10 +45,10 @@ export class CreateConversationComponent implements OnInit {
       label: 'Start New Consultation?',
       description: 'Get started with daily patient consultations easily while our AI assistant will take notes'
     },
-    {
-      label: 'Follow-Up Recommendations',
-      description: 'Get AI recommendations for follow-up actions after consultations.'
-    }
+    // {
+    //   label: 'Follow-Up Recommendations',
+    //   description: 'Get AI recommendations for follow-up actions after consultations.'
+    // }
   ];
 
   constructor() {

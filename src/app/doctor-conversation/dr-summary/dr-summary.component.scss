@@ -489,3 +489,14 @@
         padding: 16px !important;
     }
 }
+
+.savebtn{
+    border: none;
+    background-color: $primary_blue_700;
+    color: #fff;
+    border-radius: 8px;
+    margin-top: 4px;
+    display: block;
+    margin-left: auto;
+    @extend .body-medium
+}
