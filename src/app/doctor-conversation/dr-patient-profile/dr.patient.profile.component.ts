@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { CommonService } from '../../shared/services/common.service';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -43,6 +44,7 @@ export class DrPatientProfileComponent implements OnInit {
     encryptionService = inject(EncryptionService);
     modalService = inject(MatDialog);
     commonService = inject(CommonService);
+    router = inject(Router)
     activeConsultation:number = 0;
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
 
@@ -105,9 +107,14 @@ export class DrPatientProfileComponent implements OnInit {
         dialogRef.afterClosed().subscribe((res: any) => {
             // this.activeConsultation = res?.consultation?.id;
             if (res) {
-                this.showDetail.emit(res?.data);
-                this.conversationService.summaryCreatedData$.set(res?.data);
-                this.conversationService.currentActiveTab$.next('summary');
+                console.log(res)
+                if(!res?.data?.summary || !res?.data?.codes){
+                    this.router.navigateByUrl('/doctor/home')
+                }else{
+                    this.showDetail.emit(res?.data);
+                    this.conversationService.summaryCreatedData$.set(res?.data);
+                    this.conversationService.currentActiveTab$.next('summary');
+                }
             } 
         });
     }
