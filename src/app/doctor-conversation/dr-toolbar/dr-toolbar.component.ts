@@ -67,8 +67,9 @@ export class DrToolbarComponent implements OnInit {
 
   getSummary() {
     this.summary = true;
-    this.conversationService.summaryCreatedData$.set(null);
+    // this.conversationService.summaryCreatedData$.set(null);
     this.conversationService.currentActiveTab$.next('summary');
+    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
   }
 
   cancelSummary() {
@@ -129,11 +130,6 @@ export class DrToolbarComponent implements OnInit {
     }
   }
 
-  closeMode() {
-    this.summary = false;
-    this.conversationService.currentActiveTab$.next('transcript');
-    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
-  }
 
   Create() {
     this.summary = false;

@@ -78,6 +78,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
 
   createSummary() {
     this.conversationService.showSummary$.set(true);
+    this.conversationService.currentActiveTab$.next('transcript');
   }
 
   showSummary() {
