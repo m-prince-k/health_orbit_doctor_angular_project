@@ -12,7 +12,7 @@ import { EncryptionService } from '../../shared/services/encryption-service';
   imports: [SharedModule],
   templateUrl: './dr-transcript.component.html',
   styleUrls: ['./dr-transcript.component.scss'], // Fixed typo from 'styleUrl'
-  changeDetection:ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrTranscriptComponent implements OnInit, OnChanges {
 
@@ -22,9 +22,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   @Input() optimizesTranscript: any = '';
   @Input() isOptimizeLoading: boolean = true;
   @Input() sessionList: any[] = [];
-  @Input() conversationType!:number;
+  @Input() conversationType!: number;
   optimizedTranscriptValue!: SafeHtml;
-  twoTranscriptArray:any;
+  twoTranscriptArray: any;
 
   errors: any[] = [];
   currentErrorIndex: number = 0;
@@ -56,11 +56,11 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.optimizesTranscript  && this.conversationType === 1) {
+    if (this.optimizesTranscript && this.conversationType === 1) {
       this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript);
       this.setOptimizedTranscript();
       this.transcriptOption = 'optimised';
-    } else if(this.optimizesTranscript && this.conversationType === 2){
+    } else if (this.optimizesTranscript && this.conversationType === 2) {
       console.log(this.optimizesTranscript, "2 way conversation")
       this.twoTranscriptArray = this.highlightTranscriptArrayErrors(this.transcript, this.optimizesTranscript);;
       this.transcriptOption = 'optimised';
@@ -79,7 +79,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   showSummary() {
-    this.conversationService.showSummary$.set(true);
+    this.conversationService.isSummaryCreated.set(true);
+    this.conversationService.currentActiveTab$.next('summary');
   }
 
   getSelected(event: any): void {
@@ -103,7 +104,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
 
   transcriptType(type: string): void {
     this.transcriptOption = type;
-    if(this.transcriptOption === 'optimised'){
+    if (this.transcriptOption === 'optimised') {
       this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript)
     }
   }
@@ -225,7 +226,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.addErrorEventListeners();
     });
 
-    console.log(highlightedTranscript,"For Array response");
+    console.log(highlightedTranscript, "For Array response");
     return highlightedTranscript;
   }
 

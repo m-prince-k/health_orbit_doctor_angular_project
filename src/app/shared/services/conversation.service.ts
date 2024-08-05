@@ -26,6 +26,7 @@ export class ConversationService {
   currentActiveTab$:BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
   isTranslate:WritableSignal<boolean> = signal(true);
   isSummaryCreated:WritableSignal<boolean> = signal(false);
+  summaryCreatedData$:WritableSignal<any> = signal(null);
 
   httpClient = inject(HttpClient);
 

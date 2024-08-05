@@ -57,7 +57,19 @@ export class DrHomeComponent implements OnInit {
                     this.sessionList = res.data;
                 }
             }
-        })
+        });
+        this.conversationService.currentActiveTab$.subscribe((res:any)=>{
+            if(res==='summary'){
+               const resvalue = this.conversationService.summaryCreatedData$();
+               if(resvalue?.data){
+                this.summaryData = resvalue?.data;
+                this.summaryValue = resvalue?.data?.summary;
+                this.reportUrl = resvalue?.data?.report_url;
+                this.summaryView = true;
+                this.transcriptView = false;
+               }
+            }
+        });
     }
 
     showTranscript(event: boolean) {

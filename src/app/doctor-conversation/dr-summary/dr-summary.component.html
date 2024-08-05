@@ -224,12 +224,11 @@
                                 (click)="startNewSession.emit(true)">Start New Consultaion</button>
                         </li> -->
                         <li class="optionlistItem mb-0">
-                            <button class="optioncta body-medium"
-                                routerLink="/doctor/new-conversation">Start New Consultaion</button>
+                            <button class="optioncta body-medium" (click)="regenerateSummary()">Regenerate summary</button>
                         </li>
-                        <!-- <li class="optionlistItem mb-0">
+                        <li class="optionlistItem mb-0">
                             <button class="optioncta body-medium" (click)="getOptions('Regenerate with another template')">Regenerate with another template</button>
-                        </li> -->
+                        </li>
                         <!-- <li class="optionlistItem mb-0">
                             <button class="optioncta body-medium" (click)="getOptions('start new session')">Start new session</button>
                         </li> -->

@@ -65,7 +65,21 @@
         <p class="subtitle-medium title">Transcript</p>
         <p class="body transcript">{{transcript}}</p>
         }
-        
+        <div class="actions">
+
+            <!-- @if(optimizedTranscriptValue){
+                <button>
+                    <img src="assets/icons/dr-home/patient-session/rotate-left.svg" alt="reload">
+                </button>
+            } 
+            <button (click)="copyToClipboard()">
+                <img src="assets/icons/dr-home/patient-session/document-copy.svg" alt="copy">
+            </button>
+             <button>
+                <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash">
+            </button> -->
+        </div>
+
         <!-- @if(addNote==='Add note'){
         <div class="add-notes">
             <div class="header">
@@ -84,16 +98,15 @@
 
     <div class="footer">
         <div class="actions">
-
             <!-- @if(optimizedTranscriptValue){
                 <button>
                     <img src="assets/icons/dr-home/patient-session/rotate-left.svg" alt="reload">
                 </button>
-            } -->
+            } 
             <button (click)="copyToClipboard()">
                 <img src="assets/icons/dr-home/patient-session/document-copy.svg" alt="copy">
             </button>
-            <!-- <button>
+            <button>
                 <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash">
             </button> -->
         </div>
@@ -106,10 +119,8 @@
             } -->
             <li class="optionlistItem mb-0">
                 @if(conversationService.isSummaryCreated()){
-
                     <button class="optioncta body-medium" (click)="showSummary()">Show summary</button>
                 }@else {
-
                     <button class="optioncta body-medium" (click)="createSummary()">Create summary</button>
                 }
             </li>
