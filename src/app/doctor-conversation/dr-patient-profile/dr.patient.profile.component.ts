@@ -106,10 +106,12 @@ export class DrPatientProfileComponent implements OnInit {
         });
         dialogRef.afterClosed().subscribe((res: any) => {
             // this.activeConsultation = res?.consultation?.id;
+            const patientId = this.encryptionService.getDecryptedData('patientId');
             if (res) {
                 if(!res?.data?.summary || !res?.data?.codes){
                     const currentUrl = this.router.url;
-                    if (currentUrl === '/doctor/home') {
+                    // if (currentUrl === '/doctor/home') {
+                    if (currentUrl === `/doctor/new-conversation/${patientId}`) {
                         this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
                             this.router.navigate([currentUrl]);
                         });

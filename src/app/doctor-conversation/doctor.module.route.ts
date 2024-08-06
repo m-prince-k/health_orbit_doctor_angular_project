@@ -18,10 +18,15 @@ export const DoctorRoutes: Routes = [
                 title: 'New-conversation',
             },
             {
-                path: 'home',
+                path: 'new-conversation/:id',
                 loadComponent: () => import('./dr-home/dr.home.component').then(m => m.DrHomeComponent),
                 title: 'Home',
             },
+            // {
+            //     path: 'home',
+            //     loadComponent: () => import('./dr-home/dr.home.component').then(m => m.DrHomeComponent),
+            //     title: 'Home',
+            // },
             {
                 path: 'patient-listing',
                 loadComponent: () => import('./patient-listing/patient-listing.component').then(m => m.PatientListingComponent),

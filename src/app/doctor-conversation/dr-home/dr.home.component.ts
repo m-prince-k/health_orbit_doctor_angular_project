@@ -11,6 +11,7 @@ import { Generate_transcript_Response, Optimize_Transcript_Response } from '../.
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
     selector: 'app-dr-home',
@@ -46,6 +47,7 @@ export class DrHomeComponent implements OnInit {
     summaryData: any;
     codeData: any;
     sessionList: any[] = [];
+    route: any = inject(ActivatedRoute);
 
     ngOnInit(): void {
         const payload = {
@@ -86,6 +88,11 @@ export class DrHomeComponent implements OnInit {
                 }
             }
         });
+
+        this.route.paramMap.subscribe((params: any) => {
+            const patient_id = params.get('id');
+        });
+
     }
 
     showTranscript(event: boolean) {

@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { ConversationService } from '../../shared/services/conversation.service';
+import { EncryptionService } from '../../shared/services/encryption-service';
 
 @Component({
   selector: 'patient-listing',
@@ -154,7 +155,8 @@ export class PatientListingComponent implements OnInit {
   constructor(
     private modalService: MatDialog,
     private router: Router,
-    private conversationService: ConversationService
+    private conversationService: ConversationService,
+    private encryptionService:EncryptionService
 
   ) { }
 
@@ -170,10 +172,12 @@ export class PatientListingComponent implements OnInit {
       data: 'patient-listing'
     });
     dialogRef.afterClosed().subscribe((res: any) => {
+      const patientId = this.encryptionService.getDecryptedData('patientId');
       if (res) {
         if (!res?.data?.summary || !res?.data?.codes) {
           const currentUrl = this.router.url;
-          if (currentUrl === '/doctor/home') {
+          // if (currentUrl === '/doctor/home') {
+            if (currentUrl === `/doctor/new-conversation/${patientId}`) {
             this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
               this.router.navigate([currentUrl]);
             });
@@ -182,7 +186,9 @@ export class PatientListingComponent implements OnInit {
           this.conversationService.summaryCreatedData$.set(res?.data);
           this.conversationService.showSummary$.set(true);
           this.conversationService.currentActiveTab$.next('summary');
-          this.router.navigate(['doctor/home']);
+          // this.router.navigate(['doctor/home']);
+          this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+          
         }
       }
     });

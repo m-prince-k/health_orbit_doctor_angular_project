@@ -448,6 +448,7 @@ export class CreateConversationComponent implements OnInit {
 
 
   submitPatientWithDetails(submitPatientPayload:ADD_PATIENT) {
+    const patientId = this.encryptionService.getDecryptedData('patientId');
     this.conversationService.addPatient(this.submitPatient).subscribe({
       next:(response:any)=>{
         if(response){
@@ -470,7 +471,8 @@ export class CreateConversationComponent implements OnInit {
           message: '',
           patientName:this.patientDetails.patientName
         });
-        this.router.navigateByUrl('/doctor/home');
+        // this.router.navigateByUrl('/doctor/home');
+        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
         this.conversationService.startstep.set(1);
         this.conversationService.userChoice$.set('');
         this.conversationService.isTranslate.set(true);
