@@ -1,0 +1,70 @@
+<div class="home-patient-listing">
+    <div class="patient-listing custom-scroll">
+        @if (patientListData&&patientListData.length) {
+        @for (patient of patientListData; track patient;let i = $index)
+        {
+        <div class="list-item">
+            <div class="header">
+                <div class="profile">
+                    <div class="pic" ngClass="profile-circule-{{i}}">
+                        <span>{{ patient?.name | initials}}</span>
+                    </div>
+                    <div class="detail">
+                        <p class="name">{{ patient?.name }}</p>
+                        <p class="id-gender-age">
+                            <span class="id">ID: {{ patient?.patient_id }}</span> |
+                            <span class="gender">{{ patient?.gender }}</span> ,
+                            <span class="age">{{ patient?.age }}</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="more">
+                    <img src="assets/icons/sidebar/more.svg" alt="more" [matMenuTriggerFor]="showDetailMenu">
+                    <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="before">
+                        <button mat-menu-item (click)="showConsulatation()">
+                            <span>Show Consultation History</span>
+                        </button>
+                    </mat-menu>
+                </div>
+            </div>
+            <div class="blood-height-weight">
+                <div class="blood">
+                    <div class="title">Blood</div>
+                    <div class="value">{{ patient?.blood }}</div>
+                </div>
+                <div class="height">
+                    <div class="title">Height</div>
+                    <div class="value">{{ patient?.height }}</div>
+                </div>
+                <div class="weight">
+                    <div class="title">Weight</div>
+                    <div class="value">{{ patient?.weight }}</div>
+                </div>
+            </div>
+            <div class="visit-type">
+                <div class="visit">
+                    <div class="title">Last Visit:</div>
+                    <div class="value">{{ patient?.last_visit }}</div>
+                </div>
+                <div class="type">
+                    <div class="title">Patient Type:</div>
+                    <div class="value">{{ patient?.patient_type }}</div>
+                </div>
+            </div>
+            <div class="start-new-consultation">
+                <button type="button" (click)="startNewConsultation()">Start New Consultation</button>
+            </div>
+        </div>
+        }
+        }
+    </div>
+
+    <div class="search-term">
+        <div class="input-field">
+            <img src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go" class="go">
+            <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai" class="ai">
+            <input type="text"
+                placeholder="Search for anything (eg : list of patients I consulted last week, list of female patients)">
+        </div>
+    </div>
+</div>

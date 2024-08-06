@@ -242,7 +242,7 @@
                 </div>
             </div>
             }@else{
-            <div class="summary-content">
+            <div class="summary-content custom-scroll">
                 @if(isGenerating){
                 <div class="loader-summary">
                     <div class="loader">
@@ -326,7 +326,7 @@
             </div>
             }
             @if(isCitation){
-            <div class="citation-content">
+            <div class="citation-content custom-scroll">
                 <!-- @for (item of citationData; track $index) {
             <div class="session">
                 <p>{{item?.session}}</p>

@@ -5,6 +5,7 @@ import { MatSelectChange } from '@angular/material/select';
 import { TranslationService } from '../../shared/services/translation.service';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { ConversationService } from '../../shared/services/conversation.service';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-dr-header',
@@ -28,18 +29,19 @@ export class DrHeaderComponent implements OnInit {
         { checked: false, name: "Optimised transcript" },
         { checked: false, name: "Summary" },
     ];
-
-
+    headerTitle: string = '';
     conversationService = inject(ConversationService);
+    router = inject(Router);
     ngOnInit(): void {
         this.userData = this.encryptionService.getDecryptedData('userData');
         this.conversationService.selectedLangugae.set(this.selectedLanguage);
+        this.getTitle();
     }
 
     getSelectedLang(event: MatSelectChange) {
-        console.log(event.value,"langugae")
-        if(event.value){
-            this.conversationService.selectedLangugae.update((prevValue)=>prevValue = event.value);
+        console.log(event.value, "langugae")
+        if (event.value) {
+            this.conversationService.selectedLangugae.update((prevValue) => prevValue = event.value);
             this.languageModel = false;
         }
     }
@@ -50,7 +52,7 @@ export class DrHeaderComponent implements OnInit {
 
     ShowLanguageSideBar() {
         this.languageModel = !this.languageModel;
-        if ((this.languageModel)&&(this.languageLiast?.length<=0)) {
+        if ((this.languageModel) && (this.languageLiast?.length <= 0)) {
             this.isgettingLeng = true;
             this.translationService.getSupportedLangugae().subscribe({
                 next: (response: any) => {
@@ -61,6 +63,17 @@ export class DrHeaderComponent implements OnInit {
                 }
             });
         }
+    }
+
+    getTitle() {
+        const urlS: string[] = this.router.url.split('/');
+        const lastSegment = urlS[urlS.length - 1];
+        const routeTitles: { [key: string]: string } = {
+            'patient-listing': 'Home',
+            'new-conversation': 'New Conversation'
+        };
+
+        this.headerTitle = routeTitles[lastSegment];
     }
 
 }

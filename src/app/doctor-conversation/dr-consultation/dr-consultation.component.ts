@@ -51,7 +51,7 @@ export class DrConsultationComponent implements OnInit {
     }
 
     showDetail() {
-        this.close({data:this.modelDataValue?.sessions[this.modelDataValue?.sessions?.length - 1], consultation:this.modelData});
+        this.close({ data: this.modelDataValue?.sessions[this.modelDataValue?.sessions?.length - 1], consultation: this.modelData });
     }
 
     callOnInit() {
@@ -68,7 +68,14 @@ export class DrConsultationComponent implements OnInit {
                 },
                 complete: () => {
                     if (this.modelData && this.modelData !== 'show_all') {
-                        this.getConsultationData(this.consultationData.find((el: any) => el.id === this.modelData.id));
+                        const data = this.consultationData.find((el: any) => el.id === this.modelData.id);
+                        if (data) {
+                            this.getConsultationData(data);
+                        } else {
+                            if (this.modelData === 'patient-listing') {
+                                this.getConsultationData(this.consultationData[0]);
+                            }
+                        }
                     }
                 }
             });
@@ -95,8 +102,8 @@ export class DrConsultationComponent implements OnInit {
 
                         this.summaryData = sessionData?.summary;
                         this.notesValue = sessionData?.note;
-                        
-                        if(sessionData?.codes){
+
+                        if (sessionData?.codes) {
                             const code = JSON.parse(sessionData?.codes);
                             this.ICDCodes = code?.icd;
                             this.CPTCodes = code?.cpt;

@@ -43,6 +43,7 @@
     .consultation-data {
         display: flex;
         padding: 24px 4px 0px 24px;
+        overflow: auto;
 
         .consultations-items {
             flex: 0 0 250px;
@@ -94,7 +95,6 @@
             overflow-y: auto;
             flex: 1;
             padding-right: 6px;
-            @extend .custom-scroll;
 
             .doctor-profile {
                 margin-top: 18px;
@@ -213,28 +213,6 @@
             color: #fff;
         }
     }
-}
-
-.custom-scroll {
-
-    &::-webkit-scrollbar-track {
-        background: $Neutral_200;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: #55486469;
-        border-radius: 24px;
-    }
-
-    &::-webkit-scrollbar-thumb:hover {
-        background: #55486490;
-        cursor: pointer;
-    }
-
-    &::-webkit-scrollbar {
-        width: 6px;
-    }
-
 }
 
 .chip-style {

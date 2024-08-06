@@ -18,7 +18,7 @@
                         <img src="../../../../assets/icons/close.svg" alt="backbtn" (click)="closeSuggestionBox()">
                     </div>
                 }
-            <div class="resultWrapper">
+            <div class="resultWrapper custom-scroll">
                 <ul class="resultList">
                     @if (filteredResult && filteredResult.length) {
                     @for (patient of filteredResult; track $index) {

@@ -23,6 +23,11 @@ export const DoctorRoutes: Routes = [
                 title: 'Home',
             },
             {
+                path: 'patient-listing',
+                loadComponent: () => import('./patient-listing/patient-listing.component').then(m => m.PatientListingComponent),
+                title: 'Patient Listing',
+            },
+            {
                 path: 'settings',
                 loadComponent: () => import('./dr-settings/dr.settings.component').then(m => m.DrSettingsComponent),
                 title: 'Settings',
