@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, inject, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, OnInit, Output, TemplateRef, viewChild, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
@@ -18,7 +18,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 export class DrPatientSessionComponent implements OnInit {
 
     startRecord: boolean = true;
-    @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>
+    @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>;
+    @ViewChild('audioControl') audioControl!:ElementRef<any>;
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
     isConversationSelected = false;
@@ -26,6 +27,7 @@ export class DrPatientSessionComponent implements OnInit {
     uploadProgress: number = 0;
     uploadedSize: number = 0;
     is_consent_checked:boolean = false;
+    isRecording:boolean = false;
     conversationService = inject(ConversationService)
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false)
     constructor(
@@ -38,16 +40,19 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     startRecording() {
-        this.dialogRef = this.modalService.open(this.PatientConsentModel, {
-            width: '500px',
-            disableClose: true
-        });
-        this.dialogRef.afterClosed().subscribe((res: boolean) => {
-            if (res) {
-                this.startRecord = false;
-                this.recordingService.startRecording();
-            }
-        });
+        this.isRecording = true;
+        if(this.isRecording){
+            this.dialogRef = this.modalService.open(this.PatientConsentModel, {
+                width: '500px',
+                disableClose: true
+            });
+            this.dialogRef.afterClosed().subscribe((res: boolean) => {
+                if (res) {
+                    this.startRecord = false;
+                    this.recordingService.startRecording();
+                }
+            });
+        }
     }
 
     selectConversation(event:any){
@@ -69,10 +74,10 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     Start() {
-        if(this.is_consent_checked){
+        if(this.isRecording){
             this.closeMode(true);
         }else{
-            this.toasterService.error('Consent is needed!')
+            this.closeMode(true);   
         }
     }
 
@@ -125,6 +130,25 @@ export class DrPatientSessionComponent implements OnInit {
 
     goTonext() {
         this.isTranscriptGenerated.emit(this.uploadedFile);
+    }
+
+    showConsenModal(){
+        this.isRecording = false;
+        this.dialogRef = this.modalService.open(this.PatientConsentModel,{
+            width: '500px',
+            disableClose: false
+        })
+        this.dialogRef.afterClosed().subscribe((res:boolean)=>{
+            console.log(this.audioControl, "audioControl", res)
+            if(res){
+                console.log(this.audioControl.nativeElement)
+                if(this.audioControl.nativeElement){
+                    const targetElement = (this.audioControl.nativeElement as HTMLInputElement);
+                    targetElement.addEventListener('click', (event:MouseEvent)=>event.stopPropagation());
+                    targetElement.click();
+                }
+            }
+        })
     }
 
 }

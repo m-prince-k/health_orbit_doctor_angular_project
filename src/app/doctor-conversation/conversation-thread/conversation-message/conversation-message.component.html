@@ -41,41 +41,57 @@
       </div>
       <div class="meta-data">
         @if (message?.blood) {<div class="meta">
-            <div class="meta-name"><span>Blood</span></div>
-            <div class="meta-value"><span>{{message?.blood}}</span></div>
+          <div class="meta-name"><span>Blood</span></div>
+          <div class="meta-value"><span>{{message?.blood}}</span></div>
         </div>}
         @if (message?.height) {<div class="meta">
-            <div class="meta-name"><span>Height</span></div>
-            <div class="meta-value"><span>{{message?.height}}cm</span></div>
+          <div class="meta-name"><span>Height</span></div>
+          <div class="meta-value"><span>{{message?.height}}cm</span></div>
         </div>}
         @if (message?.weight) {<div class="meta">
-            <div class="meta-name"><span>Weight</span></div>
-            <div class="meta-value"><span>{{message?.weight}}kg</span></div>
+          <div class="meta-name"><span>Weight</span></div>
+          <div class="meta-value"><span>{{message?.weight}}kg</span></div>
         </div>}
 
-    </div>
-    @if(message.doctorName){
+      </div>
+      @if(message.doctorName){
       <div class="d-flex doctorCard">
         <div class="patientProfileImg">
           <span class="body-medium">{{message.doctorName | initials}}</span>
         </div>
-        <div class="patientDetails">
-          <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
-          <p class="subtitle m-0">{{message.doctorSpel}}</p>
+        <div class="row">
+          <div class="col-6" [ngClass]="message?.lastvisit ? 'col-6' : 'col-12'">
+            <div class="patientDetails">
+              <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
+
+              @if(message?.doctorSpel){
+              @for (item of message?.doctorSpel; track $index) {
+              <span class="subtitle m-0">{{item}}</span>
+              }
+              }
+            </div>
+          </div>
+          @if(message?.lastvisit){
+          <div class="col-6 d-flex align-items-center flex-column">
+            <p class="subtitle-medium m-0">Last Visit</p>
+            <p class="subtitle m-0">{{message?.lastvisit | date:'MMMM d, y'}}</p>
+          </div>
+        }
         </div>
+
       </div>
       <p class="subtitle-medium">Patient-Type</p>
       <span class="patientTypePill subtitle-medium">{{message.patientType === 1 ? 'In-Patient' : 'Out-Patient'}}</span>
 
       @if(message.symptoms && message.symptoms.length){
-        <div class="symptomsWrapper">
-          <p class="subtitle-medium">Symptoms</p>
-          <div class="symptomsPillWrapper">
-            @for (item of message.symptoms; track $index) {
-            <span class="symptomspil subtitle-medium">{{item}}</span>
-            }
-          </div>
+      <div class="symptomsWrapper">
+        <p class="subtitle-medium">Symptoms</p>
+        <div class="symptomsPillWrapper">
+          @for (item of message.symptoms; track $index;) {
+          <span class="symptomspil subtitle-medium">{{item}}</span>
+          }
         </div>
+      </div>
       }
       }
     </div>
@@ -86,22 +102,25 @@
       </li>
       }
     </ul>
-    @if(message.doctorName &&  message.symptoms && message.symptoms.length){
-        <button class="optioncta" (click)="emitUserOption('Set an Appointment')">Start new consultation</button>
+    @if(message.doctorName && message.symptoms && message.symptoms.length && !message.followUp){
+    <button class="optioncta" (click)="emitUserOption('Set an Appointment')">Start new consultation</button>
     }
+    @if(message.doctorName && message.symptoms && message.symptoms.length && message.submitFollowUp){
+      <button class="optioncta" (click)="emitUserOption('submit followup')">Start Followup consultation</button>
+      }
   </div>
 </ng-template>
 
 <ng-template #successTemplate let-message>
   <div class="successTemaplate">
-      <div class="d-flex">
-        <div class="successIcon">
-          <img src="../../../../assets/icons/tick-circle.svg" alt="success">
-        </div>
-        <div>
-          <p class="body-medium m-0">Success!</p>
-          <p class="subtitle m-0">Appointment for {{message.patientName}} has been saved.</p>
-        </div>
+    <div class="d-flex">
+      <div class="successIcon">
+        <img src="../../../../assets/icons/tick-circle.svg" alt="success">
       </div>
+      <div>
+        <p class="body-medium m-0">Success!</p>
+        <p class="subtitle m-0">Appointment for {{message.patientName}} has been saved.</p>
+      </div>
+    </div>
   </div>
 </ng-template>

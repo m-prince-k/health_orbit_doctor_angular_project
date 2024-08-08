@@ -26,6 +26,7 @@ export interface Fetch_Patient_Payload {
 
 export interface Fetch_Conversation {
     patient_id: string,
+    session_type:number
 }
 
 
@@ -58,7 +59,7 @@ export interface Create_summary {
 export interface Fetch_Conversation_Response {
     message: string
     status: number
-    data: PatientDetail[]
+    data: PatientDetail
 }
 
 export interface PatientDetail {

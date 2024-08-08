@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
+import { Component, effect, EventEmitter, inject, OnInit, Output } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Fetch_Conversation_Response } from '../../shared/modal/newPayload.modal';
@@ -47,6 +47,7 @@ export class DrPatientProfileComponent implements OnInit {
     commonService = inject(CommonService);
     router = inject(Router)
     activeConsultation:number = 0;
+    sessionType!:number;
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
 
     ngOnInit(): void {
@@ -62,40 +63,35 @@ export class DrPatientProfileComponent implements OnInit {
         const patientId = this.encryptionService.getDecryptedData('patientId');
         const payload = {
             patient_id: patientId,
-            session_type:this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2'
+            session_type:this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
         }
         if (patientId) {
             this.conversationService.fetchConversation(payload).subscribe({
                 next: (response: Fetch_Conversation_Response) => {
                     if (response && response.status === 200) {
+                        this.consultationData = response?.data?.consultations;
+                        this.pateintData.name = response?.data?.name;
+                        this.pateintData.avtar = response?.data?.avtar;
+                        this.pateintData.city = response?.data?.city;
+                        this.pateintData.country = response?.data?.country;
+                        this.pateintData.blood = response?.data?.blood;
+                        this.pateintData.height = response?.data?.height;
+                        this.pateintData.weight = response?.data?.weight;
+                        this.pateintData.age = response?.data?.age;
+                        this.pateintData.gender = response?.data?.gender;
+                        this.pateintData.state = response?.data?.location;
+                        this.pateintData.patient_id = response?.data?.patient_id;
 
-                        this.consultationData = response?.data[0]?.consultations;
-
-                        this.pateintData.name = response?.data[0]?.name;
-                        this.pateintData.avtar = response?.data[0]?.avtar;
-                        this.pateintData.city = response?.data[0]?.city;
-                        this.pateintData.country = response?.data[0]?.country;
-                        this.pateintData.blood = response?.data[0]?.blood;
-                        this.pateintData.height = response?.data[0]?.height;
-                        this.pateintData.weight = response?.data[0]?.weight;
-                        this.pateintData.age = response?.data[0]?.age;
-                        this.pateintData.gender = response?.data[0]?.gender;
-                        this.pateintData.state = response?.data[0]?.location;
-                        this.pateintData.patient_id = response?.data[0]?.patient_id;
-
-                        this.doctorData.name = response?.data[0]?.doctor_name;
-                        this.doctorData.avtar = response?.data[0]?.avtar;
-                        this.doctorData.patient_type[0].name = response?.data[0]?.patient_type;
-                        this.doctorData.spaciality = response?.data[0]?.specialization?.map((data) => { return { name: data } });
-                        this.doctorData.symptoms = response?.data[0]?.symptoms?.split(',').map((data) => { return { name: data } });
-                        
-                        const encryptedSessioModalId = this.encryptionService.encrypt(response?.data[0]?.last_session_id);
+                        this.doctorData.name = response?.data?.doctor_name;
+                        this.doctorData.avtar = response?.data?.avtar;
+                        this.doctorData.patient_type = response?.data?.patient_type;
+                        this.doctorData.spaciality = response?.data?.specialization.map((data) => { return { name: data } });
+                        this.doctorData.symptoms = response?.data?.symptoms && response?.data?.symptoms.split(',').map((data) => { return { name: data } });
+                        const encryptedSessioModalId = this.encryptionService.encrypt(response?.data?.last_session_id);
                         localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
-
-                        const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
+                        const last_consultation_id = this.encryptionService.encrypt(this.consultationData.id);
                         localStorage.setItem('last_consultation_id', last_consultation_id);
-                        
-                        const patient_model_id = this.encryptionService.encrypt(response?.data[0]?.id);
+                        const patient_model_id = this.encryptionService.encrypt(response?.data?.id);
                         localStorage.setItem('patient_model_id', patient_model_id);
 
                     }

@@ -68,6 +68,10 @@
                 }
             }
 
+            .patientDetails{
+                word-break: break-all;
+            }
+
             .patientTypePill{
                 border: 1px solid $warning_600;
                 flex: 0 0 70px;

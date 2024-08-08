@@ -14,11 +14,12 @@ import { EncryptionService } from '../../services/encryption-service';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 import { MaxLengthDirective } from '../../directives/max-length.directive';
+import { InitialsPipe } from '../../pipe/initials.pipe';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [CommonModule , ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective],
+  imports: [CommonModule , ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective, InitialsPipe],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -334,9 +335,12 @@ export class SuggestionBoxComponent {
   showExistingPatient(patientDetails: any) {
     this.isUserFound = true;
     this.isShowResult = false;
+    console.log(patientDetails, "patient");
     this.existingPatient = patientDetails;
     this.conversationService.patientId$.set(this.existingPatient.patient_id);
     this.conversationService.existingPatientDetails$.set(this.existingPatient);
+    this.emitoption.emit(conversationOptions.Follow_Up_Conversation);
+    this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
   }
 
   
