@@ -43,7 +43,7 @@ export class DrPatientSessionComponent implements OnInit {
         this.isRecording = true;
         if(this.isRecording){
             this.dialogRef = this.modalService.open(this.PatientConsentModel, {
-                width: '500px',
+                width: '550px',
                 disableClose: true
             });
             this.dialogRef.afterClosed().subscribe((res: boolean) => {
@@ -135,7 +135,7 @@ export class DrPatientSessionComponent implements OnInit {
     showConsenModal(){
         this.isRecording = false;
         this.dialogRef = this.modalService.open(this.PatientConsentModel,{
-            width: '500px',
+            width: '550px',
             disableClose: false
         })
         this.dialogRef.afterClosed().subscribe((res:boolean)=>{
