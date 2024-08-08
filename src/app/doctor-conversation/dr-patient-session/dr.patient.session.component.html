@@ -34,26 +34,19 @@
     </div>
     }@else {
 
-    <div class="d-flex align-items-center gap-4">
-        <!-- <mat-form-field class="w-100">
-            <mat-label>Select Conversation Type</mat-label>
-            <mat-select (valueChange)="selectConversation($event)">
-                <mat-option [value]="1">Doctor</mat-option>
-                <mat-option [value]="2">Doctor-Patient</mat-option>
-            </mat-select>
-        </mat-form-field> -->
+    <!-- <div class="d-flex align-items-center gap-4">
         <mat-label class="mr-4">Does the patient participate in the conversation ?</mat-label>
         <div class="button r" id="button-1">
           <input type="checkbox" class="checkbox" (change)="selectConversation($event)" />
           <div class="knobs"></div>
           <div class="layer"></div>
         </div>
-    </div>
+    </div> -->
     <div class="dr-record-btn"><img src="assets/icons/dr-home/patient-session/Frame.svg" alt="Frame"
             (click)="startRecording()"></div>
-    <div class="dr-file">
-        <input type="file" id="recorded_file" accept="audio/*" (change)="onFileSelected($event)">
-        <label for="recorded_file">
+    <div class="dr-file" (click)="showConsenModal()">
+        <input type="file" id="recorded_file" accept="audio/*" #audioControl (change)="onFileSelected($event)">
+        <label>
             <img src="assets/icons/dr-home/patient-session/paperclip.svg" alt="paperclip">
             <span>Upload File</span>
         </label>
@@ -86,22 +79,30 @@
 <ng-template #PatientConsentModel>
     <div class="patient-consent">
         <div class="heading">
-            <div class="title">Patient Consent</div>
+            <div class="title">Session Type</div>
             <div class="close-btn"><img src="assets/icons/dr-home/patient-session/close.svg" alt="close"
                     (click)="closeMode(false)">
             </div>
         </div>
-        <div class="model-body">
-            <img class="danger-img" src="assets/icons/dr-home/patient-session/danger.svg" alt="danger">
-            <div class="description">
-                Please confirm that you’ve obtained the patient’s consent for recording the session.
+        <div class="model-body text-start">
+            <div class="d-flex gap-4 mb-3">
+                <mat-label class="me-3 body">Does the patient participate in the conversation ?</mat-label>
+                <div class="button r m-0" id="button-1">
+                    <input type="checkbox" class="checkbox" (change)="selectConversation($event)" />
+                    <div class="knobs"></div>
+                    <div class="layer"></div>
+                </div>
             </div>
-            <div class="consent">
-                <section class="example-section">
-                    <mat-checkbox color="primary" (change)="consentChecked($event)">Do you’ve patient
-                        consent?</mat-checkbox>
-                </section>
+            <div class="d-flex gap-4">
+                <mat-label class="me-3 body text-left">Do you have patient consent for recording the session?</mat-label>
+                <div class="button r m-0" id="button-1">
+                    <input type="checkbox" class="checkbox" />
+                    <div class="knobs"></div>
+                    <div class="layer"></div>
+                </div>
             </div>
+
+
         </div>
         <div class="model-footer">
             <button class="cancel" type="button" (click)="closeMode(false)">Cancel</button>

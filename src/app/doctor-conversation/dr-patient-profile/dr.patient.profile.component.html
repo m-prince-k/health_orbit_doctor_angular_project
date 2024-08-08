@@ -83,12 +83,13 @@
                 </p>
             </div>
         </div>
-        @if (doctorData?.patient_type?.length) {
+        @if (doctorData?.patient_type) {
         <p class="patient-type">Patient type</p>
         <div class="patient-type-list type-list-data">
-            @for (item of doctorData?.patient_type; track $index) {
-            <span class="type-list chip-style">{{item?.name}}</span>
-            }
+            <span class="type-list chip-style">{{doctorData?.patient_type}}</span>
+            <!-- @for (item of doctorData?.patient_type; track $index) {
+            <span class="type-list chip-style">{{doctorData?.patient_type}}</span>
+            } -->
         </div>
         }
         @if (doctorData?.symptoms?.length) {

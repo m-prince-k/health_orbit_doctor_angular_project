@@ -89,6 +89,8 @@ export class DrHomeComponent implements OnInit {
             }
         });
 
+        this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation);
+
         this.route.paramMap.subscribe((params: any) => {
             const patient_id = params.get('id');
         });
