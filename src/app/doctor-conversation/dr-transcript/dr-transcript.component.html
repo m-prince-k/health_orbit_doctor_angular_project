@@ -46,24 +46,20 @@
             @for (item of twoTranscriptArray; track $index) {
             <li class="doctor">
                 @if(item.Doctor){
-
                     <p><span class="speaker subtitle-medium title">Doctor: </span> <span class="speech subtitle-medium" [innerHTML]="item.Doctor"></span></p>
                 }
                 @if(item.Patient){
-                    
                     <p><span class="speaker subtitle-medium title">Patient: </span> <span class="speech subtitle-medium" [innerHTML]="item.Patient"></span></p>
                 }
             </li>
             }
-
         </ul>
         }@else {
         <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
         }
-
         }@else {
         <p class="subtitle-medium title">Transcript</p>
-        <p class="body transcript">{{transcript}}</p>
+        <p class="body transcript">{{transcriptValue}}</p>
         }
         <div class="actions">
 
@@ -118,16 +114,16 @@
             </li>
             } -->
             <li class="optionlistItem mb-0">
-                @if(conversationService.isSummaryCreated()){
+                @if(isSummaryCreated){
                     <button class="optioncta body-medium" (click)="showSummary()">Show summary</button>
                 }@else {
-                    <!-- <button class="optioncta body-medium" (click)="createSummary()">Create summary</button> -->
+                    <button class="optioncta body-medium" (click)="createSummary()">Create summary</button>
                 }
             </li>
-            <!-- <li class="optionlistItem mb-0">
+            <li class="optionlistItem mb-0">
                 <button class="optioncta body-medium" (click)="getOptions('Start new session')">Start new
                     session</button>
-            </li> -->
+            </li>
             <li class="optionlistItem mb-0">
                 <button class="optioncta body-medium" routerLink="/doctor/new-conversation">Start new
                     Consultaion</button>

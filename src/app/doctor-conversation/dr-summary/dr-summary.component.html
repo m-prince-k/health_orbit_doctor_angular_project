@@ -3,7 +3,7 @@
         <div class="summary-header">
             <div class="back-to-summary">
                 <button class="action-btn"
-                    (click)="gotosummary.emit(true);conversationService.currentActiveTab$.next('transcript');">
+                    (click)="gotosummary.emit(true);">
                     <img src="assets/icons/dr-summary/arrow-left.svg" alt="arrow-left">
                 </button>
                 <span>Summary</span>
@@ -20,7 +20,6 @@
                                 alt="document-copy" (click)="copyToClipboard()"></button>
                         <a  [href]="reportUrl" download class="action-btn"><img src="assets/icons/dr-summary/import.svg" alt="import"></a> 
                         <!-- <button class="action-btn"><img src="assets/icons/dr-summary/more.svg" alt="more"></button> -->
-
                         <mat-menu #actionMenu="matMenu" xPosition="before" yPosition="below">
                             @for (action of actionMenuList; track $index) {
                             <button mat-menu-item>
@@ -28,7 +27,6 @@
                             </button>
                             }
                         </mat-menu>
-
                     </div>
                     @if(!isCitation){
                     <div class="citation">
@@ -53,14 +51,14 @@
     </div>
     <div class="custom-scroll summary-data">
         <div class="contentBlock">
-            @if(summary){
+            @if(summaryValue){
             <div class="summary p-4 w-100">
                 <mat-accordion>
                     <mat-expansion-panel [expanded]="true">
                         <mat-expansion-panel-header>
                             <mat-panel-title>Summary</mat-panel-title>
                         </mat-expansion-panel-header>
-                        <textarea class="body summary w-100" [value]="summary" style="border: none; resize: none; padding: 16px; border-radius: 8px;" rows="15" disabled></textarea>
+                        <textarea class="body summary w-100" [value]="summaryValue" style="border: none; resize: none; padding: 16px; border-radius: 8px;" rows="15" disabled></textarea>
                         <!-- <p class="body summary" [innerHTML]="summary"></p> -->
                     </mat-expansion-panel>
                     <mat-expansion-panel>
@@ -222,8 +220,7 @@
                         </li>
                         }
                         <!-- <li class="optionlistItem mb-0">
-                            <button class="optioncta body-medium"
-                                (click)="startNewSession.emit(true)">Start New Consultaion</button>
+                            <button class="optioncta body-medium">Start New Consultaion</button>
                         </li> -->
                         <li class="optionlistItem mb-0">
                             <button class="optioncta body-medium"
@@ -340,7 +337,7 @@
                 @if (citationData) {
                 <div class="session">
                     <div class="citation-tab d-flex align-items-center justify-content-between">
-                        <p>{{summaryData?.session_name}}</p>
+                        <p>{{summaryData?.session_id}}</p>
                         @if (!isPlaying) {
                         <button class="btn" (click)="playCitation('play')">
                                 <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle" width="30px" height="30px">

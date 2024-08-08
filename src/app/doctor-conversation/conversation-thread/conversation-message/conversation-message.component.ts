@@ -18,7 +18,6 @@ export class ConversationMessageComponent {
   conversationService = inject(ConversationService)
 
   getTemplate(type: string) {
-    console.log(type,"aaaaaaaaaaa")
     switch (type) {
       case 'patientDetailsPrompt':
         return this.patientDetailsPrompt;
@@ -40,7 +39,6 @@ export class ConversationMessageComponent {
   constructor(private cdr: ChangeDetectorRef) {}
   
   ngOnChanges(){
-    console.log(this.messages, "dddddddddd")
   }
   ngOnInit() {
   }

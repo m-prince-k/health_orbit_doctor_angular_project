@@ -8,7 +8,7 @@
         </div>
         <div class="name"><span>{{pateintData?.name}}</span></div>
         <div class="p-id">
-            <p class="gender">{{pateintData?.gender}}, {{pateintData?.age}} years, {{pateintData?.state}}</p>
+            <p class="gender">{{pateintData?.gender | titlecase}}, {{pateintData?.age}} years, {{pateintData?.state}}</p>
             <p class="ids">ID: {{pateintData?.patient_id}}</p>
         </div>
         <div class="meta-data">

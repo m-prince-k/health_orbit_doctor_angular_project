@@ -236,7 +236,6 @@ export class SuggestionBoxComponent {
 
   onDateChange(event: MatDatepickerInputEvent<Date>): void {
     const selectedDate = event.value;
-    console.log(selectedDate,"selectedDate")
     if (selectedDate) {
       this.age = this.calculateAge(selectedDate);
     }
@@ -256,7 +255,6 @@ export class SuggestionBoxComponent {
  
 
   submitPatientDetails(){
-    console.log(this.addPatientForm.value);
     if(this.addPatientForm.valid){
       // const payload = {
       //   patient_id: this.addPatientForm.get('patientId')?.value,
@@ -275,11 +273,9 @@ export class SuggestionBoxComponent {
       //   assign_to: null,
       //   session_type : 1
       // };
-      // console.log(payload,"payloadddddddddddddddddddddddddddddddddddddddddddddddd");
       // this.conversationService.addPatient(payload).subscribe({
       //   next:(response:any)=>{
       //     if(response){
-      //       console.log(response)
       //       if(response?.status === 200){
       //         const encryptedPatientId =   this.encryptionService.encrypt(this.addPatientForm.get('patientId')?.value);
       //         localStorage.setItem('patientId',encryptedPatientId)
@@ -293,7 +289,6 @@ export class SuggestionBoxComponent {
       //     console.error(error)
       //   },
       //   complete:()=>{
-      //     console.log("Request Complete");
       //     // this.dummyMessages.push({
       //     //   sender: 'bot',
       //     //   type: 'success',
@@ -317,13 +312,11 @@ export class SuggestionBoxComponent {
     this.conversationService.searchPatient({ search_key: searchValue }).subscribe({
       next: (response: any) => {
         if (response) {
-          console.log(response, "response")
           if (!response?.data?.length) {
             this.isAddNewPatient = true;
             this.isShowResult = true;
           } else {
             this.filteredResult = response?.data;
-            console.log(this.filteredResult, "filteredResult")
             this.isShowResult = true;
           }
         }
@@ -331,7 +324,7 @@ export class SuggestionBoxComponent {
       error: (error: HttpErrorResponse) => {
         if (error) {
           this.filteredResult = [];
-          console.log(this.filteredResult, "filteredResult")
+          (this.filteredResult, "filteredResult")
           this.isShowResult = true;
         }
       }
@@ -339,7 +332,6 @@ export class SuggestionBoxComponent {
   }
 
   showExistingPatient(patientDetails: any) {
-    console.log(patientDetails, "patient");
     this.isUserFound = true;
     this.isShowResult = false;
     this.existingPatient = patientDetails;
@@ -353,7 +345,6 @@ export class SuggestionBoxComponent {
     const patientId: string = event.target.value;
     if (patientId) {
       this.patientId = patientId;
-      console.log(patientId, "patientId");
       this.conversationService.patientId$.set(this.patientId);
       this.filteredResult = this.patientData.filter((patientData: any) => {
         if ((patientData.patientId as string).toLocaleLowerCase().includes(patientId.toLowerCase())) {
@@ -373,7 +364,6 @@ export class SuggestionBoxComponent {
     }
   }
   chooseOption(option: string) {
-    console.log(option)
     if (option === conversationOptions.Start_New_Conversation) {
       this.isShowResult = true;
       this.isUserFound = false;

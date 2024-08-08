@@ -96,7 +96,6 @@ export const emailValidator: ValidatorFn = (control: AbstractControl): Validatio
   export const speCharNotAllowedWithoutDash: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const value: string = control.value || '', speChar: RegExp = SPECHARWITHOUTDASH;
     if (value && speChar.test(value)) {
-      console.log(speChar.test(value))
       return { speCharwithoutDash: true };
     }
     return null;

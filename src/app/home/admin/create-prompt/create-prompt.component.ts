@@ -69,7 +69,6 @@ export class CreatePromptComponent {
   }
 
   patchValue() {
-    console.log(this.promptData)
     this.createPromptForm.get('key')?.setValue(this.promptData.promptdata.promptName)
     this.createPromptForm.get('value')?.setValue(this.promptData.promptdata.text)
     this.createPromptForm.get('type')?.setValue(+this.promptData.promptdata.typeId)

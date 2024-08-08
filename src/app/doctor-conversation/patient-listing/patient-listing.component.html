@@ -13,15 +13,15 @@
                         <p class="name">{{ patient?.name }}</p>
                         <p class="id-gender-age">
                             <span class="id">ID: {{ patient?.patient_id }}</span> |
-                            <span class="gender">{{ patient?.gender }}</span> ,
-                            <span class="age">{{ patient?.age }}</span>
+                            <span class="gender">{{ patient?.gender | titlecase }}</span> ,
+                            <span class="age">{{ patient?.age }} Years</span>
                         </p>
                     </div>
                 </div>
                 <div class="more">
                     <img src="assets/icons/sidebar/more.svg" alt="more" [matMenuTriggerFor]="showDetailMenu">
                     <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="before">
-                        <button mat-menu-item (click)="showConsulatation()">
+                        <button mat-menu-item (click)="showConsulatation(patient)">
                             <span>Show Consultation History</span>
                         </button>
                     </mat-menu>
@@ -44,7 +44,7 @@
             <div class="visit-type">
                 <div class="visit">
                     <div class="title">Last Visit:</div>
-                    <div class="value">{{ patient?.last_visit }}</div>
+                    <div class="value">{{ patient?.lastvisit |date:'shortDate' }}</div>
                 </div>
                 <div class="type">
                     <div class="title">Patient Type:</div>
@@ -63,8 +63,10 @@
         <div class="input-field">
             <img src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go" class="go">
             <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai" class="ai">
-            <input type="text"
-                placeholder="Search for anything (eg : list of patients I consulted last week, list of female patients)">
+            <form [formGroup]="searchForm">
+                <input type="search" formControlName="search"
+                    placeholder="Search for anything (eg : list of patients I consulted last week, list of female patients)">
+              </form>
         </div>
     </div>
 </div>

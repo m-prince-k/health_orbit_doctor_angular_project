@@ -72,9 +72,6 @@ export class CreateDoctorComponent {
 
   constructor(@Optional() @Inject(MAT_DIALOG_DATA) private data: { isEdit: boolean, doctorId: string, organisationId:string },
   ) {
-    console.log(this.authService.loginRole === 'Organization')
-
-    console.log(this.data)
     if (this.data) {
       this.idEditForm = this.data.isEdit;
       this.doctorId = this.data.doctorId;
@@ -246,7 +243,6 @@ export class CreateDoctorComponent {
 
 
   selectFeatures(event:MatCheckboxChange, index:number){
-    console.log(event.checked, event.source.value);
     this.featuresAcces[index].enable = event.checked ? 1 : 0;
   }
 

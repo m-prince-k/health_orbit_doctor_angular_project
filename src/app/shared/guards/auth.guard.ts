@@ -6,7 +6,6 @@ export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
   const encryptionService = inject(EncryptionService);
   const loggedInUser = encryptionService.getDecryptedData('token')
-  console.log(loggedInUser,"loggedInUser")
   if (loggedInUser) {
     // Optional: Add logic to validate the token
     // Example: if (isTokenValid(loggedInUser)) {

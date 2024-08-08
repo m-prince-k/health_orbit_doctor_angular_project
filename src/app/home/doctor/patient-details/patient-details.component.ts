@@ -68,11 +68,6 @@ export class PatientDetailsComponent {
   }
 
 
-  ngDoCheck(){
-    console.log("change detection running ")
-  }
-
-
   fetchSupportedLangugae() {
     this.translationService.getSupportedLangugae().subscribe({
       next: (response: any) => {
@@ -96,7 +91,6 @@ export class PatientDetailsComponent {
     Promise.all(translationPromises).then(updatedObjects => {
       this.uploaded_data = updatedObjects;
       this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el:any)=>el?.transaltedSummary)[0])
-      console.log("Translated objects:", updatedObjects);
     }).catch(error => {
         console.error("Error in processing translations:", error);
     });

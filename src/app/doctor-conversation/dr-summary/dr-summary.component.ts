@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, viewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
@@ -18,12 +18,9 @@ import { Router } from '@angular/router';
   imports: [SharedModule],
   templateUrl: './dr-summary.component.html',
   styleUrl: './dr-summary.component.scss',
-  changeDetection:ChangeDetectionStrategy.OnPush
 })
 export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   @Output() gotosummary: EventEmitter<boolean> = new EventEmitter(false);
-  @Output() startNewSession: EventEmitter<boolean> = new EventEmitter(false);
-
   optionsList = [
     "Add note",
     "Show/Create summary",
@@ -64,7 +61,6 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   selectedSession: any = this.sessionList[0];
   transcript: string = 'optimised';
   isCitation: boolean = false;
-  isGenerating: boolean = true;
   isSummaryData: boolean = true;
   vitalSigns: any[] = [
     { name: "Temperature", value: "39°C" },
@@ -106,11 +102,6 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
     { id: 4, name: "Change language" },
     { id: 5, name: "Change all" },
   ]
-
-  @Input() summary!: string;
-  @Input() summaryData: any;
-  @Input() codeData: any;
-  @Input() reportUrl: any;
   patientService = inject(PatientService);
   encryptionService = inject(EncryptionService);
   toasterService = inject(ToastrService);
@@ -122,13 +113,20 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   private $destroy = new Subject<void>();
   tableColumn = ['Code', 'Description']
   currentTime: string = '';
-  @ViewChild('audioPlayer') audioPlayer!: ElementRef;
   isPlaying: boolean = false;
+  @ViewChild('audioPlayer') audioPlayer!: ElementRef;
+  @Input() codeData: any;
+  @Input() summaryValue: string = '';
+  @Input() summaryData: any;
+  @Input() reportUrl: string = '';
+  @Input() isGenerating: boolean = false;
 
   constructor(public conversationService: ConversationService) { };
 
   ngOnInit(): void {
-    this.citationData = JSON.parse(this.summaryData.citation);
+    this.CPTCodes = this.codeData?.cpt;
+    this.ICDCodes = this.codeData?.icd;
+    this.citationData = JSON.parse(this.summaryData?.citation);
     this.currentTime = new Date().toISOString();
   }
 
@@ -197,7 +195,8 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
     if (changes) {
       this.CPTCodes = this.codeData?.cpt;
       this.ICDCodes = this.codeData?.icd;
-      this.citationData = JSON.parse(this.summaryData.citation);
+      this.citationData = JSON.parse(this?.summaryData?.citation);
+
     }
   }
 
@@ -250,10 +249,10 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  copyToClipboard(){
-    const summary :HTMLParagraphElement = document.querySelector('.summary')!;
-    if(summary){
-      navigator.clipboard.writeText(summary.textContent!).then(()=>{
+  copyToClipboard() {
+    const summary: HTMLParagraphElement = document.querySelector('.summary')!;
+    if (summary) {
+      navigator.clipboard.writeText(summary.textContent!).then(() => {
         this.toasterService.success("Copied")
       })
     }
@@ -264,25 +263,22 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
     const selected_template_list = this.encryptionService.getDecryptedData('selected_template_list');
     const paylod = {
       prompt_id: selected_template_list[0].id,
-      // session_model_id: selected_session_list.map((el:any)=>el?.id),
-      // transcription_id: selected_session_list.map((el:any)=>el?.transcrition_id),
-      // optimized_transcript: "SOAP Note: Subjective: The patient's statement"
       session_model_id: selected_session_list.map((el: any) => el?.id)[0],
       transcription_id: selected_session_list.map((el: any) => el?.transcrition_id)[0],
-      optimized_transcript:this.encryptionService.getDecryptedData('last_optmized_transcript')
+      optimized_transcript: this.encryptionService.getDecryptedData('last_optmized_transcript')
     }
     this.conversationService.createSummary(paylod).subscribe({
       next: (response: any) => {
         if (response) {
           if (response && response?.status === 200) {
-            this.summary = response.data.summary;
+            this.summaryData = response.data.summary;
           }
         }
       },
       complete: () => {
         const payload = {
           transcription_id: selected_session_list.map((el: any) => el?.transcrition_id)[0],
-          summary: this.summary
+          summary: this.summaryData
         }
         this.CPTCodes = [];
         this.ICDCodes = [];

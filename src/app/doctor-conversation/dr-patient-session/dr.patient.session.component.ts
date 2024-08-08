@@ -51,7 +51,6 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     selectConversation(event:any){
-        console.log(event?.target?.checked)
         if(event?.target?.checked){
             this.isConversationSelected = true;
             this.conversationService.selectConversation$.set(2);

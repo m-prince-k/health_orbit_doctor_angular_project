@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { MatDialog } from '@angular/material/dialog';
@@ -6,6 +6,8 @@ import { Router } from '@angular/router';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
+import { FormControl, FormGroup } from '@angular/forms';
+import { debounceTime } from 'rxjs';
 
 @Component({
   selector: 'patient-listing',
@@ -13,189 +15,65 @@ import { EncryptionService } from '../../shared/services/encryption-service';
   imports: [SharedModule, InitialsPipe],
   templateUrl: './patient-listing.component.html',
   styleUrls: ['./patient-listing.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PatientListingComponent implements OnInit {
-
-  patientListData: any[] = [
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    },
-    {
-      name: "Jacob Jones",
-      patient_id: "GP-0103-HPRSC",
-      gender: "male",
-      age: '32 years',
-      blood: "O+",
-      height: "170cm",
-      weight: "70kg",
-      last_visit: "09/09/2024",
-      patient_type: "Out-pateint",
-    }
-  ];
-
+  patientListData: any[] = [];
+  searchForm!: FormGroup;
   constructor(
     private modalService: MatDialog,
     private router: Router,
     private conversationService: ConversationService,
-    private encryptionService:EncryptionService
+    private encryptionService: EncryptionService
 
   ) { }
 
   ngOnInit(): void {
-
+    this.searchForm = new FormGroup({
+      search: new FormControl('')
+    });
+    this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
+      next: (response: string) => {
+        if (response) {
+          this.getPatientList(response);
+        } else {
+          this.getPatientList('');
+        }
+      }
+    });
+    this.getPatientList('');
+   
   }
 
-  showConsulatation() {
+  showConsulatation(data: any) {
     const dialogRef = this.modalService.open(DrConsultationComponent, {
       width: '80vw',
       height: '80vh',
       disableClose: true,
-      data: 'patient-listing'
+      data: { type: 'patient-listing', id: data?.id }
     });
     dialogRef.afterClosed().subscribe((res: any) => {
-      const patientId = this.encryptionService.getDecryptedData('patientId');
+      const patientId = data?.patient_id ? data?.patient_id : this.encryptionService.getDecryptedData('patientId');
       if (res) {
-        if (!res?.data?.summary || !res?.data?.codes) {
-          const currentUrl = this.router.url;
-          // if (currentUrl === '/doctor/home') {
-            if (currentUrl === `/doctor/new-conversation/${patientId}`) {
-            this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-              this.router.navigate([currentUrl]);
-            });
-          }
-        } else {
-          this.conversationService.summaryCreatedData$.set(res?.data);
-          this.conversationService.showSummary$.set(true);
-          this.conversationService.currentActiveTab$.next('summary');
-          // this.router.navigate(['doctor/home']);
-          this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
-          
-        }
+        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
       }
     });
   }
 
   startNewConsultation() {
     this.router.navigate(['/doctor/new-conversation']);
+  }
+
+  getPatientList(search_key: string) {
+    const payload = {
+      search_key: search_key
+    };
+    this.conversationService.getAllPatient(payload).subscribe({
+      next: (res) => {
+        if (res) {
+          this.patientListData = res.data;
+        }
+      }
+    });
   }
 
 }

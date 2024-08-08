@@ -70,8 +70,6 @@ export class CreateConversationComponent implements OnInit {
         this.adjustHeight(textAreaElement);
       } else if (userSelectedOption === userOptions.Set_Appointment) {
         this.delayBotResponse().then(() => {
-          console.log(this.patientDetails, "Final Patient Log");
-          console.log(this.patientDetails, "patientDetails")
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
           const patientId   = this.conversationService.patientDetails$()?.patientId;
           this.submitPatient = {
@@ -93,7 +91,6 @@ export class CreateConversationComponent implements OnInit {
             assign_to: null,
             session_type : this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
           }
-          console.log(this.submitPatient, "final payload");
           if(patientId){
             const encryptedPatientId =   this.encryptionService.encrypt(patientId);
             localStorage.setItem('patientId',encryptedPatientId)
@@ -110,10 +107,8 @@ export class CreateConversationComponent implements OnInit {
     effect(() => {
       if (this.conversationService.startstep() && this.conversationService.conversationType() === conversationOptions.Start_New_Conversation) {
         this.startNewConversation();
-        console.log("Start new conversation");
       }else if (this.conversationService.startstep() && this.conversationService.conversationType() === conversationOptions.Follow_Up_Conversation){
         this.followConversation();
-        console.log("Follow up conversation", this.conversationService.startstep(), this.conversationService.existingPatientDetails$());
       }
     });
   }
@@ -124,7 +119,6 @@ export class CreateConversationComponent implements OnInit {
       case 2:
         this.delayBotResponse().then(() => {
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
-          console.log(this.conversationService.patientDetails$(),"patientDetails",decryptDoctorDetails,"decryptDoctorDetails")
           this.dummyMessages.push({
             sender: 'bot',
             type: 'patientProfile',
@@ -140,7 +134,6 @@ export class CreateConversationComponent implements OnInit {
             doctorName:decryptDoctorDetails?.full_name && decryptDoctorDetails?.full_name,
             doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data:any)=>data?.name).join(',') ,
           });
-          console.log(this.dummyMessages)
         })
         break;
       case 3:
@@ -230,7 +223,6 @@ export class CreateConversationComponent implements OnInit {
       //       doctorSpel: 'Physical Medicine and Rehabilitation'
       //     })
       //   });
-      //   // console.log(this.dummyMessages, "dummy message")
       //   break;
       default:
         return;
@@ -258,7 +250,6 @@ export class CreateConversationComponent implements OnInit {
               profileOption: ["Add symptoms"]
             })
           });
-          console.log(this.dummyMessages,"this.dummyMessage")
           break;
         case 3:
           this.delayUserResponse().then(() => {
@@ -310,7 +301,6 @@ export class CreateConversationComponent implements OnInit {
 
   ngOnInit(): void {
     this.doctorName = this.encryptionService.getDecryptedData('userData')?.full_name;
-    console.log(this.doctorName);
     this.conversationService.startstep.set(1);
   }
   startSession(index:number) {
@@ -325,7 +315,6 @@ export class CreateConversationComponent implements OnInit {
   }
 
   selectOption(option: string | null) {
-    console.log(option,"option");
     if (option === conversationOptions.Start_New_Conversation) {
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
@@ -346,7 +335,6 @@ export class CreateConversationComponent implements OnInit {
   }
 
   startConversation() {
-    // console.log(this.startStep, this.conversationService.patientId$(), this.conversationService.startstep());
     // this.conversationService.startstep.update((prevValue) => prevValue + 1);
 
   }
@@ -381,7 +369,6 @@ export class CreateConversationComponent implements OnInit {
         this.patientDetails[key] = (control as HTMLInputElement)?.value
       }
     });
-    // console.log(this.patientDetails, "this.patientDetailsgnnnb");
     return `
           Patient Personal details :
           Patient Name - ${this.patientDetails.patientName}\n
@@ -398,7 +385,6 @@ export class CreateConversationComponent implements OnInit {
       this.userSymtopms = formValue.split(',');
     }
     this.patientDetails['symptoms'] = this.userSymtopms;
-    // console.log(this.patientDetails, "After symptoms")
     return `Add symptoms (separated by comma) - ${formValue}`
   }
 
@@ -410,7 +396,6 @@ export class CreateConversationComponent implements OnInit {
         this.patientDetails[key] = (control as HTMLInputElement)?.value
       }
     });
-    // console.log(this.patientDetails, "After appointment")
     return `
           Patient appointment details :
           Patient Type - ${this.patientDetails.patientType}\n
@@ -452,7 +437,6 @@ export class CreateConversationComponent implements OnInit {
     this.conversationService.addPatient(this.submitPatient).subscribe({
       next:(response:any)=>{
         if(response){
-          console.log(response)
           if(response?.status === 200){
             // this.router.navigateByUrl('/doctor/home')
             localStorage.removeItem('last_consultation_id');
@@ -464,7 +448,6 @@ export class CreateConversationComponent implements OnInit {
         console.error(error)
       },
       complete:()=>{
-        console.log("Request Complete");
         this.dummyMessages.push({
           sender: 'bot',
           type: 'success',
@@ -476,7 +459,7 @@ export class CreateConversationComponent implements OnInit {
         this.conversationService.startstep.set(1);
         this.conversationService.userChoice$.set('');
         this.conversationService.isTranslate.set(true);
-        this.conversationService.showSummary$.set(false)
+        // this.conversationService.showSummary$.set(false)
       }
     })
   }

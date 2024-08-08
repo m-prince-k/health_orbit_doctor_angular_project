@@ -8,6 +8,7 @@ import { DrConsultationComponent } from '../dr-consultation/dr-consultation.comp
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { CommonService } from '../../shared/services/common.service';
 import { Router } from '@angular/router';
+import { conversationOptions } from '../../shared/constant/options.modal';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -50,24 +51,26 @@ export class DrPatientProfileComponent implements OnInit {
 
     ngOnInit(): void {
         this.fetchConversation();
-        // this.activeConsultation = this.encryptionService.getDecryptedData('last_consultation_id');
     }
 
     getConsultation(data: any, index:number) {
-        const last_consultation_id = this.encryptionService.encrypt(data.id);
-        localStorage.setItem('last_consultation_id', last_consultation_id);
         this.showConsultationModel(data);
-        // this.activeConsultation = data?.id;
         this.activeConsultation = index;
     }
 
     fetchConversation() {
         const patientId = this.encryptionService.getDecryptedData('patientId');
+        const payload = {
+            patient_id: patientId,
+            session_type:this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2'
+        }
         if (patientId) {
-            this.conversationService.fetchConversation({ patient_id: patientId }).subscribe({
+            this.conversationService.fetchConversation(payload).subscribe({
                 next: (response: Fetch_Conversation_Response) => {
                     if (response && response.status === 200) {
+
                         this.consultationData = response?.data[0]?.consultations;
+
                         this.pateintData.name = response?.data[0]?.name;
                         this.pateintData.avtar = response?.data[0]?.avtar;
                         this.pateintData.city = response?.data[0]?.city;
@@ -83,14 +86,18 @@ export class DrPatientProfileComponent implements OnInit {
                         this.doctorData.name = response?.data[0]?.doctor_name;
                         this.doctorData.avtar = response?.data[0]?.avtar;
                         this.doctorData.patient_type[0].name = response?.data[0]?.patient_type;
-                        this.doctorData.spaciality = response?.data[0]?.specialization.map((data) => { return { name: data } });
-                        this.doctorData.symptoms = response?.data[0]?.symptoms.split(',').map((data) => { return { name: data } });
+                        this.doctorData.spaciality = response?.data[0]?.specialization?.map((data) => { return { name: data } });
+                        this.doctorData.symptoms = response?.data[0]?.symptoms?.split(',').map((data) => { return { name: data } });
+                        
                         const encryptedSessioModalId = this.encryptionService.encrypt(response?.data[0]?.last_session_id);
                         localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
+
                         const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
                         localStorage.setItem('last_consultation_id', last_consultation_id);
+                        
                         const patient_model_id = this.encryptionService.encrypt(response?.data[0]?.id);
                         localStorage.setItem('patient_model_id', patient_model_id);
+
                     }
                 }
             })
@@ -105,22 +112,8 @@ export class DrPatientProfileComponent implements OnInit {
             data: data
         });
         dialogRef.afterClosed().subscribe((res: any) => {
-            // this.activeConsultation = res?.consultation?.id;
-            const patientId = this.encryptionService.getDecryptedData('patientId');
-            if (res) {
-                if(!res?.data?.summary || !res?.data?.codes){
-                    const currentUrl = this.router.url;
-                    // if (currentUrl === '/doctor/home') {
-                    if (currentUrl === `/doctor/new-conversation/${patientId}`) {
-                        this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-                            this.router.navigate([currentUrl]);
-                        });
-                    }
-                }else{
+             if (res) {
                     this.showDetail.emit(res?.data);
-                    this.conversationService.summaryCreatedData$.set(res?.data);
-                    this.conversationService.currentActiveTab$.next('summary');
-                }
             } 
         });
     }

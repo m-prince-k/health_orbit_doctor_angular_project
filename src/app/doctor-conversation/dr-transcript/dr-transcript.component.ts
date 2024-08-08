@@ -16,22 +16,20 @@ import { ToastrService } from 'ngx-toastr';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrTranscriptComponent implements OnInit, OnChanges {
-
-  @Output() startnewsession: EventEmitter<boolean> = new EventEmitter(false);
-  optionsList: string[] = ["Add note", "Start new session"];
-  @Input() transcript: string = '';
-  @Input() optimizesTranscript: any = '';
   @Input() isOptimizeLoading: boolean = true;
+  @Input() conversationType: number = 0;
+  @Input() isSummaryCreated: boolean = false;
+  @Input() transcriptValue: string = '';
+  @Input() optimiseTranscriptValue: any;
+  @Input() isOptimizeTranscript: boolean = true;
   @Input() sessionList: any[] = [];
-  @Input() conversationType!: number;
+  @Output() trascriptPageActive: EventEmitter<any> = new EventEmitter();
   optimizedTranscriptValue!: SafeHtml;
   twoTranscriptArray: any;
-
   errors: any[] = [];
   currentErrorIndex: number = 0;
   errorStartStep = 1;
   totalError!: number;
-
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   addNote: string = '';
   selectedSession: any;
@@ -58,13 +56,12 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.optimizesTranscript && this.conversationType === 1) {
-      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript);
+    if (this.optimiseTranscriptValue && this.conversationType === 1) {
+      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, this.optimiseTranscriptValue);
       this.setOptimizedTranscript();
       this.transcriptOption = 'optimised';
-    } else if (this.optimizesTranscript && this.conversationType === 2) {
-      console.log(this.optimizesTranscript, "2 way conversation")
-      this.twoTranscriptArray = this.highlightTranscriptArrayErrors(this.transcript, this.optimizesTranscript);;
+    } else if (this.optimiseTranscriptValue && this.conversationType === 2) {
+      this.twoTranscriptArray = this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue);;
       this.transcriptOption = 'optimised';
     }
   }
@@ -77,15 +74,11 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   createSummary() {
-    this.conversationService.showSummary$.set(true);
-    this.conversationService.currentActiveTab$.next('transcript');
+    this.trascriptPageActive.emit('create_summary');
   }
 
   showSummary() {
-    this.conversationService.isSummaryCreated.set(true);
-    this.conversationService.currentActiveTab$.next('summary');
-    this.conversationService.showSummary$.update((prevValue)=>prevValue = true);
-
+    this.trascriptPageActive.emit('show_summary');
   }
 
   getSelected(event: any): void {
@@ -94,10 +87,10 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.conversationService.getSessionData({ session_id: event?.name }).subscribe({
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200) {
-            this.transcript = response?.data[0]?.transcription;
+            this.transcriptValue = response?.data[0]?.transcription;
             const parsedJson = JSON.parse(response?.data[0]?.optimized_transcript);
             if (parsedJson) {
-              this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, parsedJson);
+              this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, parsedJson);
               this.setOptimizedTranscript();
               this.changeDetection.detectChanges();
             }
@@ -110,27 +103,26 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   transcriptType(type: string): void {
     this.transcriptOption = type;
     if (this.transcriptOption === 'optimised') {
-      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcript, this.optimizesTranscript)
+      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, this.optimiseTranscriptValue)
     }
   }
 
   getOptions(type: string): void {
+    this.trascriptPageActive.emit('start_new_session');
     if (type === 'Add note') {
       this.addNote = type;
     }
     if (type === 'Start new session') {
-      this.startnewsession.emit(true);
-      this.transcript = '';
+      this.transcriptValue = '';
       this.optimizedTranscriptValue = '';
       this.setOptimizedTranscript();
-      this.optimizesTranscript = ''
+      this.optimiseTranscriptValue = ''
       localStorage.setItem('session_type', '2');
     }
   }
 
   addNotes(event: Event): void {
     const inputElement = event.target as HTMLTextAreaElement;
-    console.log(inputElement.value);
   }
 
   highlightTrancErr(transcript: any, optimizedTranscript: any): any {
@@ -162,7 +154,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       if (highlightedTranscript) {
         errors.forEach((error, index) => {
           const errorRegex = new RegExp(`\\b${error.correction}\\b`, 'g');
-          highlightedTranscript = highlightedTranscript.replace(errorRegex, (match:any) => {
+          highlightedTranscript = highlightedTranscript.replace(errorRegex, (match: any) => {
             return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
           });
         });
@@ -230,7 +222,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.addErrorEventListeners();
     });
 
-    console.log(highlightedTranscript, "For Array response");
     return highlightedTranscript;
   }
 
@@ -300,7 +291,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
     if (errorTextElement && correctTextElement && inputElement) {
-      errorTextElement.textContent =  error.correction || error.corrected;
+      errorTextElement.textContent = error.correction || error.corrected;
       correctTextElement.textContent = error.error;
       inputElement.value = '';
 
@@ -323,9 +314,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
         });
 
         // Update the optimized transcript
-        if (this.optimizesTranscript) {
+        if (this.optimiseTranscriptValue) {
           const errorCategory = error.key;
-          const errorList = this.optimizesTranscript['JSONText:'][errorCategory] || this.optimizesTranscript[errorCategory];
+          const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
           const errorObj = errorList.find((err: any) => err.error === error.error);
           if (errorObj) {
             errorObj.error = newSentence;
@@ -354,9 +345,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       });
 
       // Update the optimized transcript
-      if (this.optimizesTranscript) {
+      if (this.optimiseTranscriptValue) {
         const errorCategory = this.errors[this.currentErrorIndex].key;
-        const errorList = this.optimizesTranscript['JSONText:'][errorCategory] || this.optimizesTranscript[errorCategory];
+        const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
         const errorObj = errorList.find((err: any) => err.error === error.error);
         if (errorObj) {
           errorObj.error = newSentence;
@@ -410,17 +401,16 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   copyToClipboard() {
-    console.log(this.transcriptOption, "ffffffffffffffff");
-    let target:any
-    if(this.transcriptOption === 'optimised' && this.conversationType === 1){
+    let target: any
+    if (this.transcriptOption === 'optimised' && this.conversationType === 1) {
       target = document.querySelector('.optmizedTranscript')!;
-    }else if(this.transcriptOption === 'optimised' && this.conversationType === 2){
+    } else if (this.transcriptOption === 'optimised' && this.conversationType === 2) {
       target = document.querySelector('.doctorPatientConversation')!;
-    }else{
+    } else {
       target = document.querySelector('.transcript')!;
     }
-    if(target){
-      navigator.clipboard.writeText(target.textContent!).then(()=>{
+    if (target) {
+      navigator.clipboard.writeText(target.textContent!).then(() => {
         this.toasterService.success("Copied")
       })
     }

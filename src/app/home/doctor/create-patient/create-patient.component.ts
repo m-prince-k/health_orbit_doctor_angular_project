@@ -220,7 +220,6 @@ export class PatientDetailsComponent {
     Promise.all(translationPromises).then(updatedObjects => {
       this.uploaded_data = updatedObjects;
       this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el: any) => el?.transaltedSummary)[0])
-      console.log("Translated objects:", updatedObjects);
       this.ngZone.runOutsideAngular(() => this.suggesTionBox())
     }).catch(error => {
       console.error("Error in processing translations:", error);
@@ -302,7 +301,6 @@ export class PatientDetailsComponent {
     this.recordingService.audioBlob$.subscribe({
       next:(response)=>{
         if(response){
-          console.log(response,"response")
           this.patientDetailsForm.get('audioFile')?.setValue(response);
           this.isGenerate = false;
           this.isDelete = false;
@@ -314,7 +312,6 @@ export class PatientDetailsComponent {
 
   submitPatientDetails() {
     this.ngZone.runOutsideAngular(() => {
-      console.log(this.patientDetailsForm.get('audioFile')?.value)
       if (!this.patientDetailsForm.get('audioFile')?.value) {
         this.toasterService.error("Audio File is Required");
         return;
@@ -351,8 +348,6 @@ export class PatientDetailsComponent {
         conversation_type: this.patientDetailsForm.get('conversationType')?.value || 1
       };
     
-      console.log(payload, "payload");
-    
       this.commonService.loaderMessage.set('Loading...');
       this.patientDetailsForm.get('audioFile')?.disable();
     
@@ -365,7 +360,6 @@ export class PatientDetailsComponent {
                 this.patientDetailsForm.get('transcript')?.setValue('');
                 this.patientId = data.data.id;
                 this.uploaded_data = data.data.uploaded_data?.map((el: any, index: number) => {
-                  console.log(el?.optimized_transcript);
                   return {
                     ...el,
                     citation: JSON.parse(el.citation),
@@ -374,7 +368,6 @@ export class PatientDetailsComponent {
                     index: index + 1
                   };
                 });
-                console.log('this.uploaded_data:', this.uploaded_data);
                 this.isGenerate = true;
                 this.optimizeTranscript(this.patientId, data.data.last_processed_transcript?.last_processed_transcript_id);
       
@@ -953,11 +946,6 @@ export class PatientDetailsComponent {
     }
     return optimizedtranscriptValue.replaceAll(new RegExp(`\s`,'g'),'');
   };
-
-  ngDoCheck(){
-    console.log("change detection")
-  }
-
 
   ngOnDestroy(){
     this.$destroy.next();
