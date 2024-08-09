@@ -8,22 +8,24 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup } from '@angular/forms';
 import { debounceTime } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
-  selector: 'patient-listing',
+  selector: 'dr-home',
   standalone: true,
   imports: [SharedModule, InitialsPipe],
-  templateUrl: './patient-listing.component.html',
-  styleUrls: ['./patient-listing.component.scss'],
+  templateUrl: './dr-home.component.html',
+  styleUrls: ['./dr-home.component.scss'],
 })
-export class PatientListingComponent implements OnInit {
+export class DrHomeComponent implements OnInit {
   patientListData: any[] = [];
   searchForm!: FormGroup;
   constructor(
     private modalService: MatDialog,
     private router: Router,
     private conversationService: ConversationService,
-    private encryptionService: EncryptionService
+    private encryptionService: EncryptionService,
+    private toasterService: ToastrService
 
   ) { }
 
@@ -31,7 +33,7 @@ export class PatientListingComponent implements OnInit {
     this.searchForm = new FormGroup({
       search: new FormControl('')
     });
-    this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
+    this.searchForm.get('search')?.valueChanges.pipe(debounceTime(1000)).subscribe({
       next: (response: string) => {
         if (response) {
           this.getPatientList(response);
@@ -41,7 +43,6 @@ export class PatientListingComponent implements OnInit {
       }
     });
     this.getPatientList('');
-   
   }
 
   showConsulatation(data: any) {
@@ -49,7 +50,7 @@ export class PatientListingComponent implements OnInit {
       width: '80vw',
       height: '80vh',
       disableClose: true,
-      data: { type: 'patient-listing', id: data?.id }
+      data: { type: 'dr-home', id: data?.id }
     });
     dialogRef.afterClosed().subscribe((res: any) => {
       const patientId = data?.patient_id ? data?.patient_id : this.encryptionService.getDecryptedData('patientId');
@@ -69,9 +70,13 @@ export class PatientListingComponent implements OnInit {
     };
     this.conversationService.getAllPatient(payload).subscribe({
       next: (res) => {
-        if (res) {
+        if (res?.data) {
           this.patientListData = res.data;
         }
+      },
+      error: (err) => {
+        this.patientListData = err?.error?.data;
+        this.toasterService.error(err?.error?.message);
       }
     });
   }

@@ -56,6 +56,11 @@
             </div>
         </div>
         }
+        }@else{
+        <div class="no-record-found">
+            <h1>Oops!</h1>
+            <p>No record found. Please search for something else.</p>
+        </div>
         }
     </div>
 
@@ -66,7 +71,7 @@
             <form [formGroup]="searchForm">
                 <input type="search" formControlName="search"
                     placeholder="Search for anything (eg : list of patients I consulted last week, list of female patients)">
-              </form>
+            </form>
         </div>
     </div>
 </div>
