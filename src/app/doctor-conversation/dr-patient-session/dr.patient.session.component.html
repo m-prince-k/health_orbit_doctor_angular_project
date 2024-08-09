@@ -79,7 +79,7 @@
 <ng-template #PatientConsentModel>
     <div class="patient-consent">
         <div class="heading">
-            <div class="title">Session Type</div>
+            <div class="title">Session Type {{isPatientInConversation}}</div>
             <div class="close-btn"><img src="assets/icons/dr-home/patient-session/close.svg" alt="close"
                     (click)="closeMode(false)">
             </div>
@@ -93,10 +93,10 @@
                     <div class="layer"></div>
                 </div>
             </div>
-            <div class="d-flex gap-4 justify-content-between">
+            <div class="d-flex gap-4 justify-content-between" [ngClass]="!isPatientInConversation ?'disabled':null">
                 <mat-label class="body text-left">Do you have patient consent for recording the session ?</mat-label>
                 <div class="button r m-0" id="button-1">
-                    <input type="checkbox" class="checkbox" />
+                    <input type="checkbox" class="checkbox" [disabled]="!isPatientInConversation"/>
                     <div class="knobs"></div>
                     <div class="layer"></div>
                 </div>

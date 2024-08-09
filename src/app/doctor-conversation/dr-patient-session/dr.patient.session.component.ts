@@ -29,7 +29,8 @@ export class DrPatientSessionComponent implements OnInit {
     is_consent_checked:boolean = false;
     isRecording:boolean = false;
     conversationService = inject(ConversationService)
-    @Output() isTranscriptGenerated = new EventEmitter<boolean>(false)
+    @Output() isTranscriptGenerated = new EventEmitter<boolean>(false);
+    isPatientInConversation:boolean = false;;
     constructor(
         private modalService: MatDialog,
         private toasterService: ToastrService
@@ -56,11 +57,14 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     selectConversation(event:any){
+        console.log(this.isPatientInConversation,"aaaa")
         if(event?.target?.checked){
             this.isConversationSelected = true;
+            this.isPatientInConversation = true;
             this.conversationService.selectConversation$.set(2);
         }else{
             this.isConversationSelected = true;
+            this.isPatientInConversation = false;
             this.conversationService.selectConversation$.set(1);
         }
     }
