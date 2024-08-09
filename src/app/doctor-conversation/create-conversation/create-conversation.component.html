@@ -23,10 +23,8 @@
                 <div class="suggestionBox">
                     <app-suggestion-box (emitoption)="selectOption($event)" (close)="closeSession($event)"></app-suggestion-box>
                 </div>
-                }@else {
+            }@else {
                 <div class="promptBox" [style.display]="isFollowUpForm ? 'block':'flex'">
-                   
-
                     @if(isFollowUpForm){
                         <ng-container>
                             <form [formGroup]="followUpForm">

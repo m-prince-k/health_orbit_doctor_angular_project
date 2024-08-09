@@ -45,6 +45,7 @@ export class ConversationMessageComponent {
 
 
   emitUserOption(option:string){
+    this.conversationService.userChoice$.set('');
     this.conversationService.userChoice$.set(option);
   }
 

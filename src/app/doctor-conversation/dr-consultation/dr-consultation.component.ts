@@ -55,7 +55,7 @@ export class DrConsultationComponent implements OnInit {
     }
 
     callOnInit() {
-        const patient_model_id = this.modelData.type === 'patient-listing' ? this.modelData.id : this.encryptionService.getDecryptedData('patient_model_id');
+        const patient_model_id = this.modelData.type === 'patient-listing' || this.modelData.type === 'follow-up' ? this.modelData.id : this.encryptionService.getDecryptedData('patient_model_id');
         if (patient_model_id) {
             const payload = {
                 patient_model_id: patient_model_id

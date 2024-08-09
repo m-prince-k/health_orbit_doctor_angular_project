@@ -10,6 +10,8 @@ import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
 import { Router } from '@angular/router';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 
 @Component({
   selector: 'app-create-conversation',
@@ -119,7 +121,8 @@ export class CreateConversationComponent implements OnInit {
 
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
-  router = inject(Router)
+  router = inject(Router);
+  modalService = inject(MatDialog);
 
   dummyMessages: any[] = [];
   userSymtopms: any[] = [];
@@ -153,6 +156,21 @@ export class CreateConversationComponent implements OnInit {
         const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
         textAreaElement.innerHTML = optionValue.Add_Appointment;
         this.adjustHeight(textAreaElement);
+      }else if(userSelectedOption === userOptions.Show_HIstory){
+        console.log(this.conversationService.existingPatientDetails$(),"aaaaaaaaaaa")
+        const dialogRef = this.modalService.open(DrConsultationComponent, {
+          width: '80vw',
+          height: '80vh',
+          disableClose: true,
+          data: { type: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
+        });
+        dialogRef.afterClosed().subscribe((res: any) => {
+          const patientId = this.conversationService.existingPatientDetails$()?.patientId ? this.conversationService.existingPatientDetails$()?.patientId : this.encryptionService.getDecryptedData('patientId');
+          this.conversationService.userChoice$.update((prevValue)=>prevValue = '');
+          if (res) {
+            this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+          }
+        });
       } else if(userSelectedOption === userOptions.Follow_UP){
         this.delayUserResponse().then(()=>{
           this.dummyMessages.push({
@@ -242,6 +260,8 @@ export class CreateConversationComponent implements OnInit {
         this.followConversation();
       }
     });
+
+    this.conversationService.existingPatientDetails$.set(null);
   }
 
 
@@ -390,6 +410,7 @@ export class CreateConversationComponent implements OnInit {
   }
 
   selectOption(option: string | null) {
+    console.log(option,"aaaaaaaaaa")
     if (option === conversationOptions.Start_New_Conversation) {
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
@@ -406,6 +427,8 @@ export class CreateConversationComponent implements OnInit {
         this.dummyMessages.push({ sender: 'user', message: `Start New Consultation for ${this.conversationService.existingPatientDetails$()?.name}` , type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
+    }else if(option === userOptions.Show_HIstory){
+    
     }
   }
 
