@@ -74,6 +74,9 @@
             margin-right: 8px;
             margin-top: auto;
             margin-bottom: 24px;
+            position: sticky;
+            bottom: 24px;
+            z-index: 999;
 
             .promptinput {
                 background: transparent;

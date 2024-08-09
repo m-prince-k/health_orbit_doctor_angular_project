@@ -68,7 +68,7 @@ export class DrHeaderComponent implements OnInit {
         const urlS: string[] = this.router.url.split('/');
         const lastSegment = urlS[urlS.length - 1];
         const routeTitles: { [key: string]: string } = {
-            'patient-listing': 'Home',
+            'home': 'Home',
             'new-conversation': 'New Conversation'
         };
 

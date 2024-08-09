@@ -27,10 +27,10 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
     DrToolbarComponent,
     DrSummaryComponent
   ],
-  templateUrl: './dr.home.component.html',
-  styleUrl: './dr.home.component.scss',
+  templateUrl: './dr.new.conversation.component.html',
+  styleUrl: './dr.new.conversation.component.scss',
 })
-export class DrHomeComponent implements OnInit {
+export class DrNewConversationComponent implements OnInit {
   isTranscriptGenerated: boolean = false;
   transcriptView: boolean = true;
   summaryView: boolean = false;

@@ -65,8 +65,8 @@
               <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
 
               @if(message?.doctorSpel){
-              @for (item of message?.doctorSpel; track $index) {
-              <span class="subtitle m-0">{{item}}</span>
+              @for (item of message?.doctorSpel; track $index;let last = $last) {
+              <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
               }
               }
             </div>
@@ -74,11 +74,14 @@
           @if(message?.lastvisit){
           <div class="col-6 d-flex align-items-center flex-column">
             <p class="subtitle-medium m-0">Last Visit</p>
-            <p class="subtitle m-0">{{message?.lastvisit | date:'MMMM d, y'}}</p>
+            <p class="subtitle m-0">{{message?.lastvisit | date:'MMM d, y'}}</p>
           </div>
         }
         </div>
 
+      </div>
+      <div class="row">
+        
       </div>
       <p class="subtitle-medium">Patient-Type</p>
       <span class="patientTypePill subtitle-medium">{{message.patientType === 1 ? 'In-Patient' : 'Out-Patient'}}</span>

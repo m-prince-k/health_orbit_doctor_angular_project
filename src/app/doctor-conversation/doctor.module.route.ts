@@ -19,18 +19,13 @@ export const DoctorRoutes: Routes = [
             },
             {
                 path: 'new-conversation/:id',
-                loadComponent: () => import('./dr-home/dr.home.component').then(m => m.DrHomeComponent),
-                title: 'Home',
+                loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
+                title: 'New-conversation',
             },
-            // {
-            //     path: 'home',
-            //     loadComponent: () => import('./dr-home/dr.home.component').then(m => m.DrHomeComponent),
-            //     title: 'Home',
-            // },
             {
-                path: 'patient-listing',
-                loadComponent: () => import('./patient-listing/patient-listing.component').then(m => m.PatientListingComponent),
-                title: 'Patient Listing',
+                path: 'home',
+                loadComponent: () => import('./dr-home/dr-home.component').then(m => m.DrHomeComponent),
+                title: 'Home',
             },
             {
                 path: 'settings',

@@ -168,6 +168,7 @@ export class CreateConversationComponent implements OnInit {
           const patientId = this.conversationService.existingPatientDetails$()?.patientId ? this.conversationService.existingPatientDetails$()?.patientId : this.encryptionService.getDecryptedData('patientId');
           this.conversationService.userChoice$.update((prevValue)=>prevValue = '');
           if (res) {
+            console.log(res, "from follow up")
             this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
           }
         });
