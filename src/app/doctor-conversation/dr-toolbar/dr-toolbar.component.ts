@@ -53,36 +53,36 @@ export class DrToolbarComponent implements OnInit {
       return { ...el, selected: false }
     });
     this.fetchTemplate();
-    // this.conversationService.currentActiveTab$.subscribe((res: string) => {
-    //   this.currentTab = res;
-    // });
-    // const last_session = this.encryptionService.getDecryptedData('last_session_modal_id');
-    // this.sessionList = this.sessionList.map(el => {
-    //   if (el?.id == last_session) {
-    //     return { ...el, selected: true };
-    //   }
-    // });
+    this.conversationService.currentActiveTab$.subscribe((res: string) => {
+      this.currentTab = res;
+    });
+    const last_session = this.encryptionService.getDecryptedData('last_session_modal_id');
+    this.sessionList = this.sessionList.map(el => {
+      if (el?.id == last_session) {
+        return { ...el, selected: true };
+      }
+    });
     this.seletedData();
   }
 
   getSummary() {
     this.summary = true;
-    // this.conversationService.summaryCreatedData$.set(null);
-    // this.conversationService.currentActiveTab$.next('summary');
-    // this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
-    // this.conversationService.createSummary$.update((prevValue)=>prevValue = false);
+    this.conversationService.summaryCreatedData$.set(null);
+    this.conversationService.currentActiveTab$.next('summary');
+    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
+    this.conversationService.createSummary$.update((prevValue)=>prevValue = false);
   }
 
   cancelSummary() {
     this.summary = false;
-    // this.conversationService.currentActiveTab$.next('transcript');
-    // this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
-    // this.conversationService.createSummary$.update((prevValue)=>prevValue = false);
+    this.conversationService.currentActiveTab$.next('transcript');
+    this.conversationService.showSummary$.update((prevValue)=>prevValue = false);
+    this.conversationService.createSummary$.update((prevValue)=>prevValue = false);
   }
 
   getTranscript() {
-    // this.showtranscript.emit(true);
-    // this.conversationService.currentActiveTab$.next('transcript');
+    this.showtranscript.emit(true);
+    this.conversationService.currentActiveTab$.next('transcript');
   }
 
   isIndeterminate(): boolean {
@@ -136,7 +136,7 @@ export class DrToolbarComponent implements OnInit {
 
   Create() {
     this.summary = false;
-    // this.conversationService.currentActiveTab$.next('transcript');
+    this.conversationService.currentActiveTab$.next('transcript');
     const payload = {
       // session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
       prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
@@ -148,13 +148,13 @@ export class DrToolbarComponent implements OnInit {
       next: (response: Generate_Summary_Response) => {
         if (response) {
           if (response && response?.status === 200) {
-            // this.conversationService.isSummaryCreated.set(true);
-            // this.conversationService.summaryCreatedData$.set(response);
-            // this.showsummary.emit(response?.data);
+            this.conversationService.isSummaryCreated.set(true);
+            this.conversationService.summaryCreatedData$.set(response);
+            this.showsummary.emit(response?.data);
             this.currentSummary = response?.data?.summary;
-            // this.conversationService.currentActiveTab$.next('summary');
+            this.conversationService.currentActiveTab$.next('summary');
           }
-          // this.showtranscript.emit(false);
+          this.showtranscript.emit(false);
         }
       },
       complete:()=>{

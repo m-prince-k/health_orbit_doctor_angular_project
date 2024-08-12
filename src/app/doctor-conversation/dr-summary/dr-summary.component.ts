@@ -250,11 +250,11 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   copyToClipboard() {
-    const summary: HTMLParagraphElement = document.querySelector('.summary')!;
-    if (summary) {
-      navigator.clipboard.writeText(summary.textContent!).then(() => {
-        this.toasterService.success("Copied")
-      })
+    const textarea: HTMLTextAreaElement = document.querySelector('.summary_data')!;
+    if (textarea) {
+      navigator.clipboard.writeText(textarea.value).then(() => {
+        this.toasterService.success("Copied");
+      });
     }
   }
 

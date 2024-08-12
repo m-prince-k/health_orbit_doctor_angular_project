@@ -66,6 +66,7 @@
     }
     @if(doctorData){
     <div class="doctor-profile">
+        @if (doctorData?.name) {
         <div class="profile-pic">
             <div class="pic">
                 <span class="body-medium">{{doctorData?.name | initials}}</span>
@@ -79,10 +80,13 @@
                 </p>
             </div>
         </div>
-        <p class="patient-type">Patient type</p>
-        <div class="patient-type-list type-list-data">
-            <span class="type-list chip-style">{{doctorData?.patient_type?doctorData?.patient_type:'---'}}</span>
-        </div>
+        }
+        @if (doctorData?.patient_type) {
+            <p class="patient-type">Patient type</p>
+            <div class="patient-type-list type-list-data">
+                <span class="type-list chip-style">{{doctorData?.patient_type?doctorData?.patient_type:'---'}}</span>
+            </div>
+        }
         @if (doctorData?.symptoms?.length) {
         <p class="symptoms-type">Symptoms</p>
         <div class="symptoms-type-list type-list-data">
