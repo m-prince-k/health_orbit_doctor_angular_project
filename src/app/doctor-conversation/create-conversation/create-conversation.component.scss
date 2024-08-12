@@ -47,6 +47,7 @@
                 text-align: left;
                 max-width: 273px;
                 transition: all 0.3s ease-in-out;
+                border: 3px solid transparent;
 
                 &.active{
                     background-color: $primary_blue_500;
@@ -54,7 +55,7 @@
                 }
 
                 &.highlight{
-                    animation: highlightoption 1s infinite;
+                    animation: highlightoption 1s ease-in infinite;
                 }
 
                 .optionTitle {
@@ -175,6 +176,7 @@
     }   
     to{
         border: 3px solid $primary_blue_500;
+
 
     }
 }

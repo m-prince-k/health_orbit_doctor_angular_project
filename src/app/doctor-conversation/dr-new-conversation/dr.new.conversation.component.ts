@@ -148,7 +148,7 @@ export class DrNewConversationComponent implements OnInit {
           if (response.status === 200) {
             this.transcriptValue = response?.data?.transcript;
             this.transcripttion_id = response?.data?.id;
-            this.sessionList = [response?.data?.sessions[0]];
+            this.sessionList = response?.data?.sessions;
             this.isSummaryCreated = false;
             this.ngZone.run(() => {
               this.isTranscriptGenerated = true;

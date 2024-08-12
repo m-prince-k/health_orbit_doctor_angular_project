@@ -53,6 +53,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     } else {
       this.selectedSession = this.sessionList[0];
     }
+    console.log(this.selectedSession,"selected session")
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -84,7 +85,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   getSelected(event: any): void {
     if (event) {
       this.selectedSession = event;
-      this.conversationService.getSessionData({ session_id: event?.name }).subscribe({
+      this.conversationService.getSessionData({ session_id: event?.session_id }).subscribe({
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200) {
             this.transcriptValue = response?.data[0]?.transcription;

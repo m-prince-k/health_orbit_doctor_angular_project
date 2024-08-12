@@ -34,6 +34,7 @@ export class CreateConversationComponent implements OnInit {
   activeIndex!:number | null;
   isFollowUpForm:boolean = false;
   followUpForm!:FormGroup;
+  isHighlightOption:boolean = false;
 
   symtomsArray = [
     "Acid and chemical burns",
@@ -402,6 +403,7 @@ export class CreateConversationComponent implements OnInit {
   startSession(index:number) {
     this.activeIndex = index;
     this.isSessionStart = true;
+    this.isHighlightOption = false;
   }
   
 
@@ -435,6 +437,7 @@ export class CreateConversationComponent implements OnInit {
 
   startConversation() {
     // this.conversationService.startstep.update((prevValue) => prevValue + 1);
+    this.isHighlightOption = true;
 
   }
 
@@ -589,7 +592,7 @@ export class CreateConversationComponent implements OnInit {
             patientId: existingPatientDetails.patient_id,
             doctorName: existingPatientDetails?.doctor_name,
             patientType: this.followUpForm.get('patientType')?.value,
-            doctorSpel: existingPatientDetails?.specialization.join(""),
+            doctorSpel: existingPatientDetails?.specialization,
             height:existingPatientDetails?.height,
             weight:existingPatientDetails?.weight,
             blood:existingPatientDetails?.blood,

@@ -1,6 +1,6 @@
 <div class="drTranscriptWrapper">
     <div class="contentheader">
-        <!-- <div class="sessionSelectWrapper">
+        <div class="sessionSelectWrapper">
             <mat-form-field appearance="outline">
                 <mat-select (valueChange)="getSelected($event)" [value]="selectedSession">
                     @for (session of sessionList; track session) {
@@ -20,7 +20,7 @@
             </mat-form-field>
             <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint>
             <span class="count">{{sessionList.length}}</span>
-        </div> -->
+        </div>
         <div class="transcriptTab d-flex align-items-center">
             <button class="transcriptBtn" (click)="transcriptType('original')"
                 [ngClass]="transcriptOption==='original'?'active':''">
