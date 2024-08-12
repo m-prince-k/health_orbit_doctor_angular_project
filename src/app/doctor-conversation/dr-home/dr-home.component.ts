@@ -60,8 +60,9 @@ export class DrHomeComponent implements OnInit {
     });
   }
 
-  startNewConsultation() {
-    this.router.navigate(['/doctor/new-conversation']);
+  startNewConsultation(patient:any) {
+    const patientId = patient?.patient_id ? patient?.patient_id : this.encryptionService.getDecryptedData('patientId');
+    this.router.navigate([`/doctor/new-conversation/${patientId}`]);
   }
 
   getPatientList(search_key: string) {

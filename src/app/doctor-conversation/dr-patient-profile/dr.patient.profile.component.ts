@@ -31,7 +31,7 @@ export class DrPatientProfileComponent implements OnInit {
     };
     patientImageCode!: string
     doctorData: any = {
-        patient_type: [{ name: "" }],
+        patient_type: '',
     };
     consultationData: any = [];
     policyEnrolledData: any = {
