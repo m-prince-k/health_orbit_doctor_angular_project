@@ -562,6 +562,7 @@ export class CreateConversationComponent implements OnInit {
         this.conversationService.userChoice$.set('');
         this.conversationService.isTranslate.set(true);
         // this.conversationService.showSummary$.set(false)
+        this.conversationService.disableControl$.set(false);
       }
     })
   }
@@ -605,6 +606,7 @@ export class CreateConversationComponent implements OnInit {
           console.log(this.conversationService.existingPatientDetails$(), "after form submit")
           this.isFollowUpForm = false;
         });
+        this.conversationService.disableControl$.set(true);
 
       } 
     }

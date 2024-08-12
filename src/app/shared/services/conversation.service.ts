@@ -28,6 +28,7 @@ export class ConversationService {
   isTranslate:WritableSignal<boolean> = signal(true);
   isSummaryCreated:WritableSignal<boolean> = signal(false);
   summaryCreatedData$:WritableSignal<any> = signal(null);
+  disableControl$:WritableSignal<boolean> = signal(false);
 
   httpClient = inject(HttpClient);
 

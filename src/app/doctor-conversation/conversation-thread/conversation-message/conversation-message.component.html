@@ -102,7 +102,7 @@
     <ul class="optionList">
       @if(message.profileOption && message.profileOption.length){
       <li class="optionlistItem mb-0" *ngFor="let option of message.profileOption">
-        <button class="optioncta body-medium" (click)="emitUserOption(option)">{{option}}</button>
+        <button class="optioncta body-medium" (click)="emitUserOption(option)" [disabled]="conversationService.disableControl$()">{{option}}</button>
       </li>
       }
     </ul>
