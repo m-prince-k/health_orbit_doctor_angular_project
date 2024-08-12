@@ -285,7 +285,7 @@ export class CreateConversationComponent implements OnInit {
             blood:this.conversationService.patientDetails$()?.bloodGroup,
             symptoms:this.conversationService.patientDetails$()?.symptoms,
             doctorName:decryptDoctorDetails?.full_name && decryptDoctorDetails?.full_name,
-            doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data:any)=>data?.name).join(',') ,
+            doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data:any)=>data?.name) ,
             followUp:false,
           });
         })

@@ -60,17 +60,24 @@ export class DrPatientSessionComponent implements OnInit {
         console.log(this.isPatientInConversation,"aaaa")
         if(event?.target?.checked){
             this.isConversationSelected = true;
-            this.isPatientInConversation = true;
             this.conversationService.selectConversation$.set(2);
         }else{
-            this.isConversationSelected = true;
-            this.isPatientInConversation = false;
+            this.isConversationSelected = false;
             this.conversationService.selectConversation$.set(1);
         }
     }
 
+    consentPatient(event:any){
+        this.isPatientInConversation = event?.target?.checked;
+    }
+
     closeMode(value: boolean) {
-        this.dialogRef.close(value);
+        console.log(this.isConversationSelected, this.isPatientInConversation)
+        if(this.isConversationSelected && !this.isPatientInConversation){
+            this.toasterService.error('Patient consent is required');
+        }else{
+            this.dialogRef.close(value);
+        }
     }
 
     consentChecked(event: MatCheckboxChange) {

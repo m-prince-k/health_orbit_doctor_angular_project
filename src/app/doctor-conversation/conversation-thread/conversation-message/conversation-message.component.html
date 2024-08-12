@@ -60,7 +60,7 @@
           <span class="body-medium">{{message.doctorName | initials}}</span>
         </div>
         <div class="row">
-          <div class="col-6" [ngClass]="message?.lastvisit ? 'col-6' : 'col-12'">
+          <div [ngClass]="message?.lastvisit ? 'col-6' : 'col-12'">
             <div class="patientDetails">
               <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
               @if(message?.doctorSpel){
@@ -70,12 +70,14 @@
               }
             </div>
           </div>
-          <div class="col-6 d-flex align-items-center flex-column">
-            <p class="subtitle-medium m-0">Last Visit</p>
-            <p class="subtitle m-0">
-              {{message?.lastvisit ? (message?.lastvisit | date:'MMMM d, y'):'---' }}
-            </p>
-          </div>
+          @if(message?.lastvisit){
+            <div class="col-6 d-flex align-items-center flex-column">
+              <p class="subtitle-medium m-0">Last Visit</p>
+              <p class="subtitle m-0">
+                {{message?.lastvisit ? (message?.lastvisit | date:'MMMM d, y'):'---' }}
+              </p>
+            </div>
+          }
         </div>
 
       </div>
