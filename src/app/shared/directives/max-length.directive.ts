@@ -12,8 +12,14 @@ export class MaxLengthDirective {
 
   @HostListener('input', ['$event']) onInputChange(event: KeyboardEvent) {
     const input = this.el.nativeElement;
-    if (input.value.length > this.maxLength) {
-      input.value = input.value.slice(0, this.maxLength);
+    const value = input.value;
+    const sanitizedValue = value.replace(/[^0-9]/g, '');
+    if (sanitizedValue.length > this.maxLength) {
+      input.value = sanitizedValue.slice(0, this.maxLength);
+    } else {
+      input.value = sanitizedValue;
+    }
+    if (value !== input.value) {
       event.preventDefault();
     }
   }

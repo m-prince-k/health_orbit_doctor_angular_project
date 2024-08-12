@@ -224,7 +224,7 @@ export class SuggestionBoxComponent {
       patientName: new FormControl('', [Validators.required]),
       patientId: new FormControl('',[Validators.required]),
       gender: new FormControl('',[Validators.required]),
-      age: new FormControl('', [Validators.required]),
+      age: new FormControl({ value: '', disabled: true }, [Validators.required]),
       height: new FormControl('',[Validators.required]),
       weight: new FormControl('',[Validators.required]),
       dob:new FormControl('',[Validators.required]),
