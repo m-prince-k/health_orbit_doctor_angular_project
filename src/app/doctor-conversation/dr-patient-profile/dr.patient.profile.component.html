@@ -6,30 +6,25 @@
                 [alt]="pateintData?.name"> -->
             <span class="font24-500">{{pateintData?.name | initials}}</span>
         </div>
-        <div class="name"><span>{{pateintData?.name}}</span></div>
+        <div class="name"><span>{{pateintData?.name?pateintData?.name:'Patient name'}}</span></div>
         <div class="p-id">
-            <p class="gender">{{pateintData?.gender | titlecase}}, {{pateintData?.age}} years, {{pateintData?.state}}</p>
-            <p class="ids">ID: {{pateintData?.patient_id}}</p>
+            <p class="gender">{{pateintData?.gender?pateintData?.gender:'gender' | titlecase}}, {{pateintData?.age?pateintData?.age:'--'}} Years, {{pateintData?.state}}
+            </p>
+            <p class="ids">ID: {{pateintData?.patient_id?pateintData?.patient_id:'Patient Id'}}</p>
         </div>
         <div class="meta-data">
-            <!-- @for (meta of pateintData?.meta_data; track $index) {
             <div class="meta">
-                <div class="meta-name"><span>{{meta?.name}}</span></div>
-                <div class="meta-value"><span>{{meta?.value}}</span></div>
-            </div>
-            } -->
-            @if (pateintData?.blood) {<div class="meta">
                 <div class="meta-name"><span>Blood</span></div>
-                <div class="meta-value"><span>{{pateintData?.blood}}</span></div>
-            </div>}
-            @if (pateintData?.height) {<div class="meta">
+                <div class="meta-value"><span>{{pateintData?.blood?pateintData?.blood:'--'}}</span></div>
+            </div>
+            <div class="meta">
                 <div class="meta-name"><span>Height</span></div>
-                <div class="meta-value"><span>{{pateintData?.height}}cm</span></div>
-            </div>}
-            @if (pateintData?.weight) {<div class="meta">
+                <div class="meta-value"><span>{{pateintData?.height?pateintData?.height:'-- '}}cm</span></div>
+            </div>
+            <div class="meta">
                 <div class="meta-name"><span>Weight</span></div>
-                <div class="meta-value"><span>{{pateintData?.weight}}kg</span></div>
-            </div>}
+                <div class="meta-value"><span>{{pateintData?.weight?pateintData?.weight:'-- '}}kg</span></div>
+            </div>
 
         </div>
     </div>
@@ -55,10 +50,11 @@
                 <div class="co-name">{{consultation?.name}}</div>
                 <div class="co-value">{{consultation?.value}}</div> 
             </div> -->
-            <div class="co-list" [ngClass]="i===activeConsultation?'co-active':''" (click)="getConsultation(consultation, i)">
+            <div class="co-list" [ngClass]="i===activeConsultation?'co-active':''"
+                (click)="getConsultation(consultation, i)">
                 <div class="co-date">
                     <span class="date">{{consultation?.created_at|date:'EEE, MMM d, y'}}</span>
-                    @if (i===activeConsultation) {
+                    @if (i===0) {
                     <span class="status-icon"></span>
                     }
                 </div>
@@ -83,15 +79,10 @@
                 </p>
             </div>
         </div>
-        @if (doctorData?.patient_type) {
         <p class="patient-type">Patient type</p>
         <div class="patient-type-list type-list-data">
-            <span class="type-list chip-style">{{doctorData?.patient_type}}</span>
-            <!-- @for (item of doctorData?.patient_type; track $index) {
-            <span class="type-list chip-style">{{doctorData?.patient_type}}</span>
-            } -->
+            <span class="type-list chip-style">{{doctorData?.patient_type?doctorData?.patient_type:'---'}}</span>
         </div>
-        }
         @if (doctorData?.symptoms?.length) {
         <p class="symptoms-type">Symptoms</p>
         <div class="symptoms-type-list type-list-data">

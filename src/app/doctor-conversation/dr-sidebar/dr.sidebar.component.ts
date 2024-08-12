@@ -33,6 +33,11 @@ export class DrSidebarComponent implements OnInit {
                 }
             }
         });
+
+        this.authService.clearAllCookies();
+        this.authService.clearSessionData();
+        this.authService.clearLocalStorage();
+        this.router.navigate(['/login']);
     }
 
     createNew() {

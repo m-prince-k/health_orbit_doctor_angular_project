@@ -90,6 +90,11 @@ export class HeaderComponent {
         }
       }
     });
+
+    this.authService.clearAllCookies();
+    this.authService.clearSessionData();
+    this.authService.clearLocalStorage();
+    this.routerService.navigate(['/login']);
   }
 
   gotoRoute(link: any) {

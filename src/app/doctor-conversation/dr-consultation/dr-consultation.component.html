@@ -24,7 +24,7 @@
             <div class="consultations-detail custom-scroll">
                 <div class="title">Consultation Detail</div>
                 @if (modelDataValue) {
-                @if(doctorData){
+                <!-- @if(doctorData){
                 <div class="doctor-profile">
                     <div class="profile-pic">
                         <div class="pic">
@@ -66,8 +66,52 @@
                     </div>
                     }
                 </div>
+                } -->
+                @if (patientData) {
+                <div class="patient-profile mt-2">
+                    <div class="header">
+                        <div class="profile">
+                            <div class="pic" ngClass="profile-circule-0">
+                                <span>{{ patientData?.name | initials}}</span>
+                            </div>
+                            <div class="detail">
+                                <p class="name">{{ patientData?.name?patientData?.name:'Patient name' }}</p>
+                                <p class="id-gender-age">
+                                    <span class="id">ID: {{ patientData?.patient_id?patientData?.patient_id:'Patient-Id' }}</span> |
+                                    <span class="gender">{{ patientData?.gender?patientData?.gender:'gender' | titlecase }}</span> ,
+                                    <span class="age">{{ patientData?.age?patientData?.age:'--' }} Years</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="blood-height-weight">
+                        <div class="blood">
+                            <div class="title">Blood</div>
+                            <div class="value">{{ patientData?.blood?patientData?.blood:'--' }}</div>
+                        </div>
+                        <div class="height">
+                            <div class="title">Height</div>
+                            <div class="value">{{ patientData?.height?patientData?.height:'-- '}}cm</div>
+                        </div>
+                        <div class="weight">
+                            <div class="title">Weight</div>
+                            <div class="value">{{ patientData?.weight?patientData?.weight:'-- '}}kg</div>
+                        </div>
+                    </div>
+                    <div class="visit-type">
+                        <div class="visit">
+                            <div class="title">Last Visit:</div>
+                            <div class="value">
+                                {{patientData?.lastvisit ? (patientData?.lastvisit | date:'shortDate'):'---' }}
+                            </div>
+                        </div>
+                        <div class="type">
+                            <div class="title">Patient Type:</div>
+                            <div class="value">{{ patientData?.patient_type?patientData?.patient_type:'---' }}</div>
+                        </div>
+                    </div>
+                </div>
                 }
-                @if(modelDataValue){
                 <div class="summary py-4 w-100">
                     <mat-accordion>
                         @if (summaryData) {
@@ -78,7 +122,9 @@
                             <!-- <p class="body">
                                 {{summaryData}}
                             </p> -->
-                        <textarea class="body summary w-100" [value]="summaryData" style="border: none; resize: none; padding: 16px; border-radius: 8px;" rows="15" disabled></textarea>
+                            <textarea class="body summary w-100" [value]="summaryData"
+                                style="border: none; resize: none; padding: 16px; border-radius: 8px;" rows="15"
+                                disabled></textarea>
 
                         </mat-expansion-panel>
                         }
@@ -128,7 +174,7 @@
                                             <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
                                                 style="color: #000; border-radius: 8px;">
                                                 Description
-    
+
                                             </th>
                                             <td mat-cell *matCellDef="let element"> {{element.description}} </td>
                                         </ng-container>
@@ -157,13 +203,12 @@
                         }
                     </div>
                 </div>
-                }
                 }@else {
                 <div class="d-flex justify-content-center mt-4"><mat-spinner [diameter]="40"></mat-spinner></div>
                 }
             </div>
         </div>
-    
+
         <div class="footer mt-auto">
             <button class="cancel" type="button" (click)="close(false);">Cancel</button>
             <button class="start" type="button" (click)="showDetail()">Show Detail</button>

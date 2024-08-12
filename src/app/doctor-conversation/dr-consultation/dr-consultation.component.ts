@@ -35,6 +35,17 @@ export class DrConsultationComponent implements OnInit {
         symptoms: [],
         current_medication: []
     };
+    patientData: any = {
+        name: "",
+        patient_id: "",
+        gender: "",
+        age: "",
+        blood: "",
+        height: "",
+        weight: "",
+        lastvisit: "",
+        patient_type: "",
+    }
 
     ngOnInit(): void {
         this.callOnInit();
@@ -94,6 +105,16 @@ export class DrConsultationComponent implements OnInit {
             this.conversationService.getAllConsultationDetail(data?.id).subscribe({
                 next: (res: any) => {
                     if (res && res.status === 200) {
+                        this.patientData.name = res?.data?.patient_name;
+                        this.patientData.patient_id = res?.data?.patient_id;
+                        this.patientData.gender = res?.data?.gender;
+                        this.patientData.age = res?.data?.age;
+                        this.patientData.blood = res?.data?.blood;
+                        this.patientData.height = res?.data?.height;
+                        this.patientData.weight = res?.data?.weight;
+                        this.patientData.lastvisit = res?.data?.lastvisit;
+                        this.patientData.patient_type = res?.data?.patient_type;
+
                         this.modelDataValue = res.data;
                         const sessionData = this.modelDataValue?.sessions[this.modelDataValue?.sessions?.length - 1];
                         this.doctorData = this.modelDataValue?.created_by;

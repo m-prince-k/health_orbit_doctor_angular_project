@@ -407,7 +407,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     } else if (this.transcriptOption === 'optimised' && this.conversationType === 2) {
       target = document.querySelector('.doctorPatientConversation')!;
     } else {
-      target = document.querySelector('.transcript')!;
+      target = document.querySelector('.Originaltranscript')!;
     }
     if (target) {
       navigator.clipboard.writeText(target.textContent!).then(() => {

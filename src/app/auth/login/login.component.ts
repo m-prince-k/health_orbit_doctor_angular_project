@@ -92,7 +92,7 @@ export class LoginComponent implements AfterViewChecked {
                 this.routerService.navigateByUrl('/home/doctor/dashboard');
                 }else{
                   localStorage.setItem('doctorId', res.data.id.toString());
-                  this.routerService.navigateByUrl('/doctor/new-conversation');
+                  this.routerService.navigateByUrl('/doctor/home');
                 }
               }
             }else{
@@ -138,7 +138,7 @@ export class LoginComponent implements AfterViewChecked {
               this.routerService.navigateByUrl('/home/doctor/dashboard');
             } else {
               localStorage.setItem('doctorId',res.data.id);
-              this.routerService.navigateByUrl('/doctor/new-conversation');
+              this.routerService.navigateByUrl('/doctor/home');
             }
             this.toasterService.success("Logged in successfully");
           }else{

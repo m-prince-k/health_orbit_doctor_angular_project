@@ -180,6 +180,124 @@
                     }
                 }
             }
+
+            .patient-profile {
+                background-color: #FCFCFD;
+                border: 1px solid #EAE7EE;
+                border-radius: 12px;
+                padding: 19px 24px;
+                max-width: 422px;
+                transition: all ease 0.5s;
+    
+                .header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 8px;
+    
+                    .profile {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 8px;
+    
+                        .pic {
+                            @extend .profile-circule;
+                        }
+    
+                        .detail {
+                            .name {
+                                font-family: Poppins;
+                                font-size: 18px;
+                                font-weight: 500;
+                                line-height: 27px;
+                                margin: 0px;
+                                color: #000000;
+                            }
+    
+                            .id-gender-age {
+                                font-family: Poppins;
+                                font-size: 12px;
+                                font-weight: 400;
+                                line-height: 18px;
+                                letter-spacing: 0.5px;
+                                text-align: left;
+                                color: #554864;
+                            }
+                        }
+                    }
+    
+                }
+    
+                .blood-height-weight {
+                    display: flex;
+                    gap: 8px;
+                    margin-top: 4px;
+    
+                    .blood {
+                        width: 116.67px;
+                        height: 61px;
+                        border-radius: 12px;
+                        padding: 6px 10px;
+                        background-color: #F7F4FE;
+    
+                        .title {
+                            font-family: Poppins;
+                            font-size: 12px;
+                            font-weight: 500;
+                            line-height: 18px;
+                            letter-spacing: 0.5px;
+                            color: #554864;
+                            text-align: left;
+                        }
+    
+                        .value {
+                            font-family: Poppins;
+                            font-size: 18px;
+                            font-weight: 500;
+                            line-height: 27px;
+                            text-align: left;
+                            color: #000000;
+                        }
+                    }
+    
+                    .height {
+                        @extend .blood;
+                    }
+    
+                    .weight {
+                        @extend .blood;
+                    }
+                }
+    
+                .visit-type {
+                    display: flex;
+                    margin: 12px 0px;
+                    gap: 20px;
+    
+                    .visit {
+                        font-family: Poppins;
+                        font-size: 12px;
+                        font-weight: 500;
+                        line-height: 18px;
+                        letter-spacing: 0.5px;
+                        text-align: left;
+    
+                        .title {
+                            color: #554864;
+                        }
+    
+                        .value {
+                            color: #A5666C;
+                        }
+                    }
+    
+                    .type {
+                        @extend .visit;
+                    }
+                }
+            }
+
         }
     }
 
@@ -369,4 +487,25 @@
     border: 1px solid #fff;
     background: linear-gradient(163deg, rgb(215, 166, 227) 0%, rgb(164, 148, 242) 23%, #592DE8 94%);
     font-size: 10px;
+}
+
+.profile-circule {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Poppins;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 27px;
+    text-align: center;
+}
+
+.profile-circule-0 {
+    @extend .profile-circule;
+    color: #FCFCFD;
+    background: linear-gradient(142.13deg, #D7A6E3 14.78%, #A494F2 33.06%, #592DE8 90.34%);
+
 }

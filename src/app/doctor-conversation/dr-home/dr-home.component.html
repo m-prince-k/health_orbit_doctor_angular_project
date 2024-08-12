@@ -10,11 +10,11 @@
                         <span>{{ patient?.name | initials}}</span>
                     </div>
                     <div class="detail">
-                        <p class="name">{{ patient?.name }}</p>
+                        <p class="name">{{ patient?.name?patient?.name:'Patient name' }}</p>
                         <p class="id-gender-age">
-                            <span class="id">ID: {{ patient?.patient_id }}</span> |
-                            <span class="gender">{{ patient?.gender | titlecase }}</span> ,
-                            <span class="age">{{ patient?.age }} Years</span>
+                            <span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'Patient Id' }}</span> |
+                            <span class="gender">{{ patient?.gender?patient?.gender:'gender' | titlecase }}</span> ,
+                            <span class="age">{{ patient?.age?patient?.age:'--' }} Years</span>
                         </p>
                     </div>
                 </div>
@@ -30,25 +30,27 @@
             <div class="blood-height-weight">
                 <div class="blood">
                     <div class="title">Blood</div>
-                    <div class="value">{{ patient?.blood }}</div>
+                    <div class="value">{{ patient?.blood?patient?.blood:'--' }}</div>
                 </div>
                 <div class="height">
                     <div class="title">Height</div>
-                    <div class="value">{{ patient?.height }}</div>
+                    <div class="value">{{ patient?.height?patient?.height:'-- ' }}cm</div>
                 </div>
                 <div class="weight">
                     <div class="title">Weight</div>
-                    <div class="value">{{ patient?.weight }}</div>
+                    <div class="value">{{ patient?.weight?patient?.weight:'-- ' }}kg</div>
                 </div>
             </div>
             <div class="visit-type">
                 <div class="visit">
                     <div class="title">Last Visit:</div>
-                    <div class="value">{{ patient?.lastvisit |date:'shortDate' }}</div>
+                    <div class="value">
+                        {{patient?.lastvisit ? (patient?.lastvisit | date:'shortDate'):'---' }}
+                    </div>
                 </div>
                 <div class="type">
                     <div class="title">Patient Type:</div>
-                    <div class="value">{{ patient?.patient_type }}</div>
+                    <div class="value">{{ patient?.patient_type?patient?.patient_type:'---' }}</div>
                 </div>
             </div>
             <div class="start-new-consultation">
