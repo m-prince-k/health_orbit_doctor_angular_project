@@ -90,6 +90,8 @@ export class DrConsultationComponent implements OnInit {
                                 this.getConsultationData(this.consultationData[0]);
                             }
                         }
+                    } else {
+                        this.getConsultationData({ id: +this.encryptionService.getDecryptedData('last_consultation_id') });
                     }
                 }
             });
@@ -105,6 +107,8 @@ export class DrConsultationComponent implements OnInit {
             this.modelDataValue = null;
             this.ICDCodes = [];
             this.CPTCodes = [];
+            const last_consultation_id = this.encryptionService.encrypt(data?.id);
+            localStorage.setItem('last_consultation_id', last_consultation_id);
             this.conversationService.getAllConsultationDetail(data?.id).subscribe({
                 next: (res: any) => {
                     if (res && res.status === 200) {

@@ -77,8 +77,10 @@
                             <div class="detail">
                                 <p class="name">{{ patientData?.name?patientData?.name:'Patient name' }}</p>
                                 <p class="id-gender-age">
-                                    <span class="id">ID: {{ patientData?.patient_id?patientData?.patient_id:'Patient-Id' }}</span> |
-                                    <span class="gender">{{ patientData?.gender?patientData?.gender:'gender' | titlecase }}</span> ,
+                                    <span class="id">ID: {{ patientData?.patient_id?patientData?.patient_id:'Patient-Id'
+                                        }}</span> |
+                                    <span class="gender">{{ patientData?.gender?patientData?.gender:'gender' | titlecase
+                                        }}</span> ,
                                     <span class="age">{{ patientData?.age?patientData?.age:'--' }} Years</span>
                                 </p>
                             </div>
@@ -186,6 +188,9 @@
                         </mat-expansion-panel>
                         }
                     </mat-accordion>
+                    @if (!summaryData&&!ICDCodes.length&&!CPTCodes.length) {
+                        <p class="text-center">Data not found!</p>
+                    }
                     <div class="notes-and-options">
                         @if(notesValue){
                         <div class="add-notes">
@@ -202,6 +207,7 @@
                         </div>
                         }
                     </div>
+                    
                 </div>
                 }@else {
                 <div class="d-flex justify-content-center mt-4"><mat-spinner [diameter]="40"></mat-spinner></div>
