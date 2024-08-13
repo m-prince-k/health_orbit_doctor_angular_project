@@ -24,7 +24,7 @@
     }
     
     &.profile{
-        width: 50%;
+        width: 55%;
         .patientProfile{
             padding: 20px 24px;
             background: $Neutral_200;
@@ -48,6 +48,7 @@
                 color: #ffff;
                border: 2px solid $Neutral_50;
             }
+
             .symptomsWrapper{
 
                 padding-top: 18px;
@@ -70,6 +71,13 @@
 
             .patientDetails{
                 word-break: break-all;
+
+                .patientSymptoms{
+                    overflow: hidden;
+                    width: 100%;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                }
             }
 
             .patientTypePill{

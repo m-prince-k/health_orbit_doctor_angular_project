@@ -56,20 +56,25 @@
 
       @if(message.doctorName){
       <div class="d-flex doctorCard">
-        <div class="patientProfileImg">
-          <span class="body-medium">{{message.doctorName | initials}}</span>
-        </div>
-        <div class="row">
+        <div class="row align-items-center w-100">
           <div [ngClass]="message?.lastvisit ? 'col-6' : 'col-12'">
-            <div class="patientDetails">
-              <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
-              @if(message?.doctorSpel){
-              @for (item of message?.doctorSpel; track $index;let last = $last) {
-              <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
-              }
-              }
+            <div class="patientDetails d-flex">
+              <div class="patientProfileImg">
+                <span class="body-medium">{{message.doctorName | initials}}</span>
+              </div>
+              <div class="w-100">
+                <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
+                @if(message?.doctorSpel){
+                  <p class="patientSymptoms m-0" [matTooltip]="message?.doctorSpel.join('')">
+                    @for (item of message?.doctorSpel; track $index;let last = $last) {
+                      <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
+                      }
+                  </p>                   
+                }
+              </div>
             </div>
           </div>
+
           @if(message?.lastvisit){
             <div class="col-6 d-flex align-items-center flex-column">
               <p class="subtitle-medium m-0">Last Visit</p>
@@ -84,7 +89,7 @@
       <div class="row">
         
       </div>
-      <p class="subtitle-medium">Patient-Type</p>
+      <p class="subtitle-medium m-0">Patient-Type</p>
       <span class="patientTypePill subtitle-medium">{{message.patientType === 1 ? 'In-Patient' : 'Out-Patient'}}</span>
 
       @if(message.symptoms && message.symptoms.length){

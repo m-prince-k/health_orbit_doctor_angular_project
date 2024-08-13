@@ -12,6 +12,7 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
+import { ScrollDispatcher } from '@angular/cdk/scrolling';
 
 @Component({
   selector: 'app-create-conversation',
