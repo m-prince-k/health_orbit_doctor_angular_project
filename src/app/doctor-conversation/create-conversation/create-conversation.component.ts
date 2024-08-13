@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject } from '@angular/core';
+import { Component, NgZone, OnInit, effect, inject } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { SuggestionBoxComponent } from '../../shared/components/suggestion-box/suggestion-box.component';
 import { DrHistoryComponent } from '../dr-history/dr.history.component';
@@ -12,6 +12,7 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
+import { ScrollDispatcher } from '@angular/cdk/scrolling';
 
 @Component({
   selector: 'app-create-conversation',
@@ -124,6 +125,7 @@ export class CreateConversationComponent implements OnInit {
   encryptionService = inject(EncryptionService);
   router = inject(Router);
   modalService = inject(MatDialog);
+  ngZone = inject(NgZone);
 
   dummyMessages: any[] = [];
   userSymtopms: any[] = [];
@@ -166,7 +168,7 @@ export class CreateConversationComponent implements OnInit {
           data: { type: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
         });
         dialogRef.afterClosed().subscribe((res: any) => {
-          const patientId = this.conversationService.existingPatientDetails$()?.patientId ? this.conversationService.existingPatientDetails$()?.patientId : this.encryptionService.getDecryptedData('patientId');
+          const patientId = this.conversationService.existingPatientDetails$()?.patient_id;
           this.conversationService.userChoice$.update((prevValue)=>prevValue = '');
           if (res) {
             console.log(res, "from follow up")
@@ -181,8 +183,8 @@ export class CreateConversationComponent implements OnInit {
             message:'Start Followup Consultation for ' + this.conversationService.existingPatientDetails$()?.name 
           });
           this.isFollowUpForm = true;
-        })
-        
+          
+        }).then(()=>this.scrollToBottom());        
       }else if (userSelectedOption === userOptions.Set_Appointment) {
         this.delayBotResponse().then(() => {
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
@@ -377,7 +379,7 @@ export class CreateConversationComponent implements OnInit {
               followUp:true,
               profileOption: ["Show Consultation History","Start Followup Consultation"]
             })
-          });
+          }).then(()=>this.scrollToBottom());;
           break;
         case 3:
             console.log("Submit Patient exiting patient")
@@ -575,6 +577,20 @@ export class CreateConversationComponent implements OnInit {
   }
 
 
+  scrollToBottom(){
+    this.ngZone.runOutsideAngular(()=>{
+      setTimeout(()=>{
+        const scrollWrapperHeight = (document.querySelector('.startWrapper') as HTMLDivElement)?.scrollHeight;
+        const scrollWrapper = (document.querySelector('.startWrapper') as HTMLDivElement);
+        if(scrollWrapperHeight && scrollWrapper){
+          scrollWrapper.scrollTop = scrollWrapperHeight;
+          this.ngZone.run(()=>{});
+        }
+      },1000);
+    })
+  }
+
+
   createFollowUpCard(){
     if(this.followUpForm.valid){
       this.conversationService.conversationType.update((prevValue)=>prevValue = conversationOptions.Follow_Up_Conversation);
@@ -605,9 +621,8 @@ export class CreateConversationComponent implements OnInit {
           this.conversationService.existingPatientDetails$.update((prevValue)=>prevValue = existingPatientCard)
           console.log(this.conversationService.existingPatientDetails$(), "after form submit")
           this.isFollowUpForm = false;
+          this.scrollToBottom();
         });
-        this.conversationService.disableControl$.set(true);
-
       } 
     }
   }

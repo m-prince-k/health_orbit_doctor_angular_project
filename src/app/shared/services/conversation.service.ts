@@ -29,6 +29,7 @@ export class ConversationService {
   isSummaryCreated:WritableSignal<boolean> = signal(false);
   summaryCreatedData$:WritableSignal<any> = signal(null);
   disableControl$:WritableSignal<boolean> = signal(false);
+  startNewSession$:WritableSignal<string> = signal('0');
 
   httpClient = inject(HttpClient);
 

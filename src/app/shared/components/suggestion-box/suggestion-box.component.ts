@@ -301,7 +301,7 @@ export class SuggestionBoxComponent {
       // })
       this.emitoption.emit(conversationOptions.Start_New_Conversation);
       this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation);
-      this.conversationService.patientDetails$.set(this.addPatientForm.value);
+      this.conversationService.patientDetails$.set({...this.addPatientForm.value, age:this.addPatientForm.get('age')?.value});
     }else{
       this.addPatientForm.markAsDirty();
       this.addPatientForm.markAllAsTouched();

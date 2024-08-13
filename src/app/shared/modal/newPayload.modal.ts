@@ -257,6 +257,7 @@ export interface Generate_Summary_Response {
     count: any
     optimize_response_json: string
     created_by_id: number
+    report_url:string
     created_by: CreatedBy
     summary: string
     optimize_transcript: any

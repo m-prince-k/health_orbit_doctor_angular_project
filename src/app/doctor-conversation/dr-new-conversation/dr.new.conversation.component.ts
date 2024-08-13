@@ -151,6 +151,7 @@ export class DrNewConversationComponent implements OnInit {
       formData.append('audio_file', isAudioRecorded);
       formData.append('type_id', '1');
       formData.append('language', this.conversationService.selectedLangugae());
+      formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
       if (this.encryptionService.getDecryptedData('last_consultation_id')) {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }
@@ -161,6 +162,11 @@ export class DrNewConversationComponent implements OnInit {
             this.transcriptValue = response?.data?.transcript;
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
+            console.log(this.sessionList, "from new-conversation")
+            if(this.sessionList.length){
+              const last_Session_id = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1].id);
+              localStorage.setItem('last_session_modal_id',last_Session_id);
+            }
             this.isSummaryCreated = false;
             this.ngZone.run(() => {
               this.isTranscriptGenerated = true;
@@ -288,7 +294,7 @@ export class DrNewConversationComponent implements OnInit {
             this.currentSummary = response?.data?.summary;
             this.summaryValue = response?.data?.summary;
             this.summaryData = response?.data;
-            this.reportUrl = response?.data?.file_url;
+            this.reportUrl = response?.data?.report_url;
             this.isGenerating = false;
             this.isTranscriptGenerated = true;
             this.summaryView = true;
