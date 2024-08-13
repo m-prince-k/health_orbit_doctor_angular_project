@@ -13,7 +13,7 @@
                         <p class="name">{{ patient?.name?patient?.name:'Patient name' }}</p>
                         <p class="id-gender-age">
                             <span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'Patient Id' }}</span> |
-                            <span class="gender">{{ patient?.gender?patient?.gender:'gender' | titlecase }}</span> ,
+                            <span class="gender">{{ (patient?.gender?patient?.gender:'gender') | titlecase }}</span> ,
                             <span class="age">{{ patient?.age?patient?.age:'--' }} Years</span>
                         </p>
                     </div>
@@ -45,7 +45,7 @@
                 <div class="visit">
                     <div class="title">Last Visit:</div>
                     <div class="value">
-                        {{patient?.lastvisit ? (patient?.lastvisit | date:'shortDate'):'---' }}
+                        {{patient?.lastvisit ? (patient?.lastvisit | date:'dd/MM/yyyy'):'---' }}
                     </div>
                 </div>
                 <div class="type">
@@ -68,7 +68,7 @@
 
     <div class="search-term">
         <div class="input-field">
-            <img src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go" class="go">
+            <img (click)="searchPatient()" src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go" class="go">
             <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai" class="ai">
             <form [formGroup]="searchForm">
                 <input type="search" formControlName="search"

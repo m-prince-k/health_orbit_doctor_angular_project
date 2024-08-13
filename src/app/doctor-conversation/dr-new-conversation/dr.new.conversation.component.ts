@@ -1,4 +1,4 @@
-import { Component, inject, NgZone, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
@@ -15,6 +15,7 @@ import { ActivatedRoute } from '@angular/router';
 import { PatientService } from '../../shared/services/patient.service';
 import { Subject, takeUntil } from 'rxjs';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-dr-home',
@@ -36,12 +37,7 @@ export class DrNewConversationComponent implements OnInit {
   summaryView: boolean = false;
   optimizedTranscript!: string;
   transcripttion_id!: number;
-  conversationService = inject(ConversationService);
-  encryptionService = inject(EncryptionService);
-  ngZone = inject(NgZone);
-  toasterService = inject(ToastrService);
   sessionList: any[] = [];
-  route: any = inject(ActivatedRoute);
   isOptimizeLoading: boolean = true;
   conversationType: number = 0;
   isSummaryCreated: boolean = false;
@@ -57,26 +53,31 @@ export class DrNewConversationComponent implements OnInit {
   reportUrl: string = '';
   isGenerating: boolean = false;
   is_data_from_model: boolean = false;
-  patientService = inject(PatientService);
   currentTab: string = 'transcript';
   summary: boolean = false;
   templateList: any[] = [];
   selectedSessionList: any[] = [];
   selectedTemplateList: any[] = [];
-  pagination: any = {
-    search_key: '',
-    search_column: '',
-    page: 1,
-    per_page: 10,
-  }
+  pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   private $destroy = new Subject<void>();
   currentSummary: any;
+  @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
+  dialogRef!: MatDialogRef<TemplateRef<any>>;
 
+  constructor(
+    private modalService: MatDialog,
+    private patientService: PatientService,
+    private conversationService: ConversationService,
+    private toasterService: ToastrService,
+    private encryptionService: EncryptionService,
+    private ngZone: NgZone,
+    private route: ActivatedRoute,
+  ) { };
 
   ngOnInit(): void {
     this.callOnInit();
-    this.fetchTemplate();
-    this.fetchSession();
+    // this.fetchTemplate();
+    // this.fetchSession();
   }
 
   backToSummary(event: boolean) {
@@ -106,6 +107,7 @@ export class DrNewConversationComponent implements OnInit {
     }
     if (event === 'create_summary') {
       this.showModelCrts = true;
+      this.showModel(this.showModelCrts);
     }
     if (event === 'start_new_session') {
       this.isTranscriptGenerated = false;
@@ -117,18 +119,28 @@ export class DrNewConversationComponent implements OnInit {
 
   showDetail(event: any) {
     this.is_data_from_model = true;
-    this.summaryFromModel = event;
-    this.isTranscriptGenerated = true;
-    this.transcriptView = true;
-    this.optimiseTranscriptValue = JSON.parse(event?.optimized_transcript);
-    this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription) ? 2 : 1;
-    this.transcriptValue = event?.transcript;
-    this.isOptimizeTranscript = false;
-    if (event.summary) {
-      this.isSummaryCreated = true;
-    } else {
-      this.isSummaryCreated = false;
+    if (event) {
+      if (event?.transcript) {
+        this.summaryFromModel = event;
+        this.isTranscriptGenerated = true;
+        this.transcriptView = true;
+        this.optimiseTranscriptValue = JSON.parse(event?.optimized_transcript);
+        this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription) ? 2 : 1;
+        this.transcriptValue = event?.transcript;
+        this.isOptimizeTranscript = false;
+        if (event.summary) {
+          this.isSummaryCreated = true;
+        } else {
+          this.isSummaryCreated = false;
+        }
+      } else {
+        this.isTranscriptGenerated = false;
+        this.transcriptView = false;
+      }
+
+
     }
+
   }
 
   checkAudioRecorded(isAudioRecorded: any) {
@@ -191,12 +203,17 @@ export class DrNewConversationComponent implements OnInit {
 
   getSummary() {
     this.showModelCrts = true;
+    this.showModel(this.showModelCrts);
     this.currentTab = 'summary';
   }
 
   cancelSummary() {
     this.currentTab = 'transcript';
     this.showModelCrts = false;
+    this.showModel(this.showModelCrts);
+    this.closeModel(false);
+    this.templateList = this.templateList?.map((data: any) => { return { ...data, selected: false } });
+    this.sessionList = this.sessionList?.map((data: any) => { return { ...data, selected: false } });
   }
 
   getTranscript() {
@@ -262,6 +279,7 @@ export class DrNewConversationComponent implements OnInit {
     this.summaryData = null;
     this.isGenerating = true;
     this.showModelCrts = false;
+    this.showModel(this.showModelCrts);
     this.reportUrl = '';
     this.conversationService.createSummary(payload).subscribe({
       next: (response: Generate_Summary_Response) => {
@@ -292,6 +310,7 @@ export class DrNewConversationComponent implements OnInit {
           next: (res: any) => {
             if (res?.status === 200) {
               this.codeData = JSON.parse(res?.data?.raw_response);
+              this.dialogRef.close(true);
             }
           }
         });
@@ -344,5 +363,38 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
+  showModel(is_open: boolean) {
+    if (is_open) {
+      this.fetchSession();
+      this.fetchTemplate();
+      // if(!this.sessionList.length){
+      //   this.fetchSession();
+      // };
+      // if(!this.templateList.length){
+      //   this.fetchTemplate();
+      // };
+      this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
+        width: '550px',
+        disableClose: true
+      });
+      this.dialogRef.afterClosed().subscribe((res: boolean) => {
+        if (res) {
+          const selectedSession = this.selectedSessionList;
+          const selectedTemplate = this.selectedTemplateList;
+        }
+      });
+    }
+  }
+
+  closeModel(value: any) {
+    this.dialogRef.close(value);
+  }
+
+  clearAll() {
+    this.templateList = this.templateList?.map((data: any) => { return { ...data, selected: false } });
+    this.sessionList = this.sessionList?.map((data: any) => { return { ...data, selected: false } });
+    this.selectedSessionList = [];
+    this.selectedTemplateList = [];
+  }
 
 }

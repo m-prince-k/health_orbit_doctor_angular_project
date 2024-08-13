@@ -50,7 +50,7 @@
                 <div class="co-name">{{consultation?.name}}</div>
                 <div class="co-value">{{consultation?.value}}</div> 
             </div> -->
-            <div class="co-list" [ngClass]="i===activeConsultation?'co-active':''"
+            <div class="co-list" [ngClass]="consultation.id===activeConsultation?'co-active':''"
                 (click)="getConsultation(consultation, i)">
                 <div class="co-date">
                     <span class="date">{{consultation?.created_at|date:'EEE, MMM d, y'}}</span>

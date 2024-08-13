@@ -33,15 +33,15 @@ export class DrHomeComponent implements OnInit {
     this.searchForm = new FormGroup({
       search: new FormControl('')
     });
-    this.searchForm.get('search')?.valueChanges.pipe(debounceTime(1000)).subscribe({
-      next: (response: string) => {
-        if (response) {
-          this.getPatientList(response);
-        } else {
-          this.getPatientList('');
-        }
-      }
-    });
+    // this.searchForm.get('search')?.valueChanges.pipe(debounceTime(1000)).subscribe({
+    //   next: (response: string) => {
+    //     if (response) {
+    //       this.getPatientList(response);
+    //     } else {
+    //       this.getPatientList('');
+    //     }
+    //   }
+    // });
     this.getPatientList('');
   }
 
@@ -80,6 +80,13 @@ export class DrHomeComponent implements OnInit {
         this.toasterService.error(err?.error?.message);
       }
     });
+  }
+
+  searchPatient(){
+    const value = this.searchForm.get('search')?.value?.trim();
+    if(value){
+      this.getPatientList(value);
+    }
   }
 
 }
