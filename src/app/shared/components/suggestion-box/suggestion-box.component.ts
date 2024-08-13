@@ -313,6 +313,8 @@ export class SuggestionBoxComponent {
     this.conversationService.searchPatient({ search_key: searchValue }).subscribe({
       next: (response: any) => {
         if (response) {
+          const last_consultation_id = this.encryptionService.encrypt(response?.data?.lastconsultation_id);
+          localStorage.setItem('last_consultation_id', last_consultation_id);
           if (!response?.data?.length) {
             this.isAddNewPatient = true;
             this.isShowResult = true;
