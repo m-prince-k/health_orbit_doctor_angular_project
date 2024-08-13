@@ -271,7 +271,7 @@ export class DrNewConversationComponent implements OnInit {
             this.currentSummary = response?.data?.summary;
             this.summaryValue = response?.data?.summary;
             this.summaryData = response?.data;
-            this.reportUrl = response?.data?.file_url;
+            this.reportUrl = response?.data?.report_url;
             this.isGenerating = false;
             this.isTranscriptGenerated = true;
             this.summaryView = true;
