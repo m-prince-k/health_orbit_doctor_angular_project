@@ -139,6 +139,7 @@ export class DrNewConversationComponent implements OnInit {
       formData.append('audio_file', isAudioRecorded);
       formData.append('type_id', '1');
       formData.append('language', this.conversationService.selectedLangugae());
+      formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
       if (this.encryptionService.getDecryptedData('last_consultation_id')) {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }

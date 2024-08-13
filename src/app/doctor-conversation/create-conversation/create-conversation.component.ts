@@ -166,7 +166,7 @@ export class CreateConversationComponent implements OnInit {
           data: { type: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
         });
         dialogRef.afterClosed().subscribe((res: any) => {
-          const patientId = this.conversationService.existingPatientDetails$()?.patientId ? this.conversationService.existingPatientDetails$()?.patientId : this.encryptionService.getDecryptedData('patientId');
+          const patientId = this.conversationService.existingPatientDetails$()?.patient_id;
           this.conversationService.userChoice$.update((prevValue)=>prevValue = '');
           if (res) {
             console.log(res, "from follow up")

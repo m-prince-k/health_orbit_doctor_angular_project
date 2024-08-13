@@ -119,6 +119,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.setOptimizedTranscript();
       this.optimiseTranscriptValue = ''
       localStorage.setItem('session_type', '2');
+      this.conversationService.selectConversation$.set(1);
+      this.conversationService.startNewSession$.update((prevValue)=>prevValue = '1')
     }
   }
 

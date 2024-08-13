@@ -86,6 +86,9 @@ export class DrConsultationComponent implements OnInit {
                             if (this.modelData?.type === 'dr-home') {
                                 this.getConsultationData(this.consultationData[0]);
                             }
+                            if (this.modelData?.type === 'follow-up') {
+                                this.getConsultationData(this.consultationData[0]);
+                            }
                         }
                     }
                 }
