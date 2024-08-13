@@ -150,6 +150,11 @@ export class DrNewConversationComponent implements OnInit {
             this.transcriptValue = response?.data?.transcript;
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
+            console.log(this.sessionList, "from new-conversation")
+            if(this.sessionList.length){
+              const last_Session_id = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1].id);
+              localStorage.setItem('last_session_modal_id',last_Session_id);
+            }
             this.isSummaryCreated = false;
             this.ngZone.run(() => {
               this.isTranscriptGenerated = true;

@@ -12,6 +12,7 @@
         height: calc(100vh - 100px);
         position: relative;
         overflow-y: auto;
+        scroll-behavior: smooth;
 
         .welcomeScreen {
             max-width: 873px;

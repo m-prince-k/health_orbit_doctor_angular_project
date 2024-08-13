@@ -13,7 +13,7 @@ import { ToastrService } from 'ngx-toastr';
   imports: [SharedModule],
   templateUrl: './dr-transcript.component.html',
   styleUrls: ['./dr-transcript.component.scss'], // Fixed typo from 'styleUrl'
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.Default
 })
 export class DrTranscriptComponent implements OnInit, OnChanges {
   @Input() isOptimizeLoading: boolean = true;
@@ -50,10 +50,11 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     const last_session = this.encryptionService.getDecryptedData('last_session_modal_id');
     if (last_session) {
       this.selectedSession = this.sessionList.find((el: any) => el.id === last_session);
+      console.log(last_session,"last_Session_id", this.selectedSession)
     } else {
-      this.selectedSession = this.sessionList[0];
+      this.selectedSession = this.sessionList[this.selectedSession.length - 1];
     }
-    console.log(this.selectedSession,"selected session")
+    console.log(this.selectedSession, "selected session")
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -93,8 +94,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
             if (parsedJson) {
               this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, parsedJson);
               this.setOptimizedTranscript();
-              this.changeDetection.detectChanges();
             }
+            // this.changeDetection.detectChanges();
           }
         }
       })
@@ -120,7 +121,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.optimiseTranscriptValue = ''
       localStorage.setItem('session_type', '2');
       this.conversationService.selectConversation$.set(1);
-      this.conversationService.startNewSession$.update((prevValue)=>prevValue = '1')
+      this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
     }
   }
 
@@ -134,8 +135,18 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
 
     const jsonTextIndex = optimizedTranscript?.optimizedTranscription || optimizedTranscript?.OptimizedTranscription;
+    console.log(jsonTextIndex, "jsonTextIndex")
     if (!jsonTextIndex) {
+
       return transcript;
+    }
+
+    if (Array.isArray(jsonTextIndex)) {
+      this.conversationType = 2;
+      this.twoTranscriptArray = jsonTextIndex;
+      return;
+    }else{
+      this.conversationType = 1;
     }
 
     let errorData;
