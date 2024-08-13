@@ -181,8 +181,7 @@ export class CreateConversationComponent implements OnInit {
             message:'Start Followup Consultation for ' + this.conversationService.existingPatientDetails$()?.name 
           });
           this.isFollowUpForm = true;
-        })
-        
+        });        
       }else if (userSelectedOption === userOptions.Set_Appointment) {
         this.delayBotResponse().then(() => {
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
@@ -606,8 +605,6 @@ export class CreateConversationComponent implements OnInit {
           console.log(this.conversationService.existingPatientDetails$(), "after form submit")
           this.isFollowUpForm = false;
         });
-        this.conversationService.disableControl$.set(true);
-
       } 
     }
   }
