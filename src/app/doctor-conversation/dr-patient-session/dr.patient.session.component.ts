@@ -74,7 +74,7 @@ export class DrPatientSessionComponent implements OnInit {
     closeMode(value: boolean) {
         if(value){
             console.log(this.isConversationSelected, this.isPatientInConversation)
-            if(this.isConversationSelected && !this.isPatientInConversation){
+            if(this.isConversationSelected && !this.isPatientInConversation && this.isRecording){
                 this.toasterService.error('Patient consent is required');
             }else{
                 this.dialogRef.close(value);

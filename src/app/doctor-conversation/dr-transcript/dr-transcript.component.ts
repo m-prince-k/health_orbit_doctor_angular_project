@@ -52,12 +52,13 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.selectedSession = this.sessionList.find((el: any) => el.id === last_session);
       console.log(last_session,"last_Session_id", this.selectedSession)
     } else {
-      this.selectedSession = this.sessionList[this.selectedSession.length - 1];
+      this.selectedSession = this.sessionList[this.sessionList.length - 1];
     }
     console.log(this.selectedSession, "selected session")
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    console.log(changes)
     if (this.optimiseTranscriptValue && this.conversationType === 1) {
       this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, this.optimiseTranscriptValue);
       this.setOptimizedTranscript();
@@ -66,6 +67,10 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.twoTranscriptArray = this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue);;
       this.transcriptOption = 'optimised';
     }
+    if(this.sessionList && this.sessionList.length){
+      this.selectedSession = this.sessionList[this.sessionList.length - 1];
+    }
+
   }
 
   setOptimizedTranscript() {

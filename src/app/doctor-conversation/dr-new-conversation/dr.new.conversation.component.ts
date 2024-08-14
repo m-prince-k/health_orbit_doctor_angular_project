@@ -342,6 +342,7 @@ export class DrNewConversationComponent implements OnInit {
       next: (res: any) => {
         if (res) {
           this.sessionList = res?.data?.map((el: any) => { return { ...el, selected: false } });
+          localStorage.setItem('last_session_modal_id', this.sessionList[this.sessionList.length - 1]?.id)
         }
       }
     });
