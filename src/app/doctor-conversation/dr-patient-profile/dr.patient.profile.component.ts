@@ -52,6 +52,7 @@ export class DrPatientProfileComponent implements OnInit {
 
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
+        console.log(this.activeConsultation);
         this.fetchConversation();
     }
 
@@ -92,10 +93,12 @@ export class DrPatientProfileComponent implements OnInit {
                         this.doctorData.symptoms = response?.data?.symptoms && response?.data?.symptoms.split(',').map((data) => { return { name: data } });
                         const encryptedSessioModalId = this.encryptionService.encrypt(response?.data?.last_session_id);
                         localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
+                        this.activeConsultation = this.consultationData[0].id;
                         const consultation_id = this.encryptionService.getDecryptedData('last_consultation_id');
                         if(!consultation_id){
-                            const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
+                            let last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
                             localStorage.setItem('last_consultation_id', last_consultation_id);
+
                         }
                         const patient_model_id = this.encryptionService.encrypt(response?.data?.id);
                         localStorage.setItem('patient_model_id', patient_model_id);

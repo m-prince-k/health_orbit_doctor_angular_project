@@ -53,6 +53,7 @@ export class DrHomeComponent implements OnInit {
 
   startNewConsultation(patient:any) {
     const patientId = patient?.patient_id ? patient?.patient_id : this.encryptionService.getDecryptedData('patientId');
+    this.conversationService.startNewSession$.update((prevValue)=>prevValue = '1');
     this.router.navigate([`/doctor/new-conversation/${patientId}`]);
   }
 
