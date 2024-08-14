@@ -67,7 +67,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.twoTranscriptArray = this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue);;
       this.transcriptOption = 'optimised';
     }
-    if(this.sessionList && this.sessionList.length){
+    if(this.sessionList && this.sessionList.length){ 
       this.selectedSession = this.sessionList[this.sessionList.length - 1];
     }
 
