@@ -303,6 +303,7 @@ export class DrNewConversationComponent implements OnInit {
             this.isSummaryCreated = true;
             this.is_data_from_model = false;
             this.summaryFromCreated = response;
+            this.dialogRef.close(true);
           }
         }
       },
@@ -316,7 +317,6 @@ export class DrNewConversationComponent implements OnInit {
           next: (res: any) => {
             if (res?.status === 200) {
               this.codeData = JSON.parse(res?.data?.raw_response);
-              this.dialogRef.close(true);
             }
           }
         });

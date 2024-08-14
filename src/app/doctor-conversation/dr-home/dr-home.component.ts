@@ -33,15 +33,6 @@ export class DrHomeComponent implements OnInit {
     this.searchForm = new FormGroup({
       search: new FormControl('')
     });
-    // this.searchForm.get('search')?.valueChanges.pipe(debounceTime(1000)).subscribe({
-    //   next: (response: string) => {
-    //     if (response) {
-    //       this.getPatientList(response);
-    //     } else {
-    //       this.getPatientList('');
-    //     }
-    //   }
-    // });
     this.getPatientList('');
   }
 
@@ -73,6 +64,10 @@ export class DrHomeComponent implements OnInit {
       next: (res) => {
         if (res?.data) {
           this.patientListData = res.data;
+          if (!this.patientListData.length) {
+            this.router.navigate([`/doctor/new-conversation`]);
+            this.toasterService.error('You do not have any patient yet!');
+          }
         }
       },
       error: (err) => {
