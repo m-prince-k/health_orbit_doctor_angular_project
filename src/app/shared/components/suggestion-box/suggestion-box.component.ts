@@ -63,7 +63,7 @@ export class SuggestionBoxComponent {
     "Breathlessness and cancer",
     "Burns and scalds",
     "Calf problems",
-    "Cancer-related fatigue",
+    "Cancer related fatigue",
     "Catarrh",
     "Chronic pain",
     "Constipation",

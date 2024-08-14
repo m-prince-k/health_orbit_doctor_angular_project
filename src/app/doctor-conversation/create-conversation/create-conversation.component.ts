@@ -393,6 +393,7 @@ export class CreateConversationComponent implements OnInit {
     this.doctorName = this.encryptionService.getDecryptedData('userData')?.full_name;
     this.conversationService.startstep.set(1);
     this.initFollowUpForm();
+    this.conversationService.startNewSession$.update((prevValue)=>prevValue ='0');
   }
 
 
