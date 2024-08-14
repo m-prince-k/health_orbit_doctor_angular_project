@@ -58,8 +58,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    console.log(changes)
-    console.log(this.sessionList,"Aaaaaaaaa")
     if (this.optimiseTranscriptValue && this.conversationType === 1) {
       this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, this.optimiseTranscriptValue);
       this.setOptimizedTranscript();
