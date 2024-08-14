@@ -276,11 +276,13 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
+    console.log(this.encryptionService.getDecryptedData('last_session_modal_id'));
     const payload = {
       prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
       session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
       transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id')
     }
+    console.log(payload,"create summary")
     this.summaryValue = '';
     this.summaryData = null;
     this.isGenerating = true;
@@ -342,7 +344,8 @@ export class DrNewConversationComponent implements OnInit {
       next: (res: any) => {
         if (res) {
           this.sessionList = res?.data?.map((el: any) => { return { ...el, selected: false } });
-          localStorage.setItem('last_session_modal_id', this.sessionList[this.sessionList.length - 1]?.id)
+          const encryptedSessioModalId = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1]?.id);
+          localStorage.setItem('last_session_modal_id', encryptedSessioModalId)
         }
       }
     });

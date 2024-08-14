@@ -115,11 +115,11 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   getOptions(type: string): void {
-    this.trascriptPageActive.emit('start_new_session');
     if (type === 'Add note') {
       this.addNote = type;
     }
     if (type === 'Start new session') {
+      this.trascriptPageActive.emit('start_new_session');
       this.transcriptValue = '';
       this.optimizedTranscriptValue = '';
       this.setOptimizedTranscript();
@@ -127,6 +127,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       localStorage.setItem('session_type', '2');
       this.conversationService.selectConversation$.set(1);
       this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
+      this.conversationService.isTranslate.update((prevValue)=>prevValue = false);
     }
   }
 

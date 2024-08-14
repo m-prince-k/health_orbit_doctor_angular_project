@@ -4,7 +4,7 @@
     </div>
     <div class="info">
 
-        @if(conversationService.isTranslate()){
+        @if(isTranslate){
             <div class="translate">
                 @if (languageModel) {
                 <img src="../../../assets/icons/tranlate_active.svg" alt="translate" (click)="ShowLanguageSideBar()">

@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, OnInit } from '@angular/core';
+import { Component, effect, HostListener, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatSelectChange } from '@angular/material/select';
@@ -18,7 +18,13 @@ export class DrHeaderComponent implements OnInit {
     constructor(
         private encryptionService: EncryptionService,
         private translationService: TranslationService
-    ) { }
+    ) { 
+
+        effect(()=>{
+            const isShowTranslate = this.conversationService.isTranslate();
+            isShowTranslate ? this.isTranslate = true : this.isTranslate = false;
+        })
+    }
     userData: any = '';
     languageModel: boolean = false;
     isgettingLeng: boolean = false;
@@ -30,8 +36,11 @@ export class DrHeaderComponent implements OnInit {
         { checked: false, name: "Summary" },
     ];
     headerTitle: string = '';
+    isTranslate!:boolean;
     conversationService = inject(ConversationService);
     router = inject(Router);
+
+
     ngOnInit(): void {
         this.userData = this.encryptionService.getDecryptedData('userData');
         this.conversationService.selectedLangugae.set(this.selectedLanguage);
