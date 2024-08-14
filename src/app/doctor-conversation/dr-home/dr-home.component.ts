@@ -9,6 +9,7 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup } from '@angular/forms';
 import { debounceTime } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
+import { conversationOptions } from '../../shared/constant/options.modal';
 
 @Component({
   selector: 'dr-home',
@@ -54,6 +55,7 @@ export class DrHomeComponent implements OnInit {
   startNewConsultation(patient:any) {
     const patientId = patient?.patient_id ? patient?.patient_id : this.encryptionService.getDecryptedData('patientId');
     this.conversationService.startNewSession$.update((prevValue)=>prevValue = '1');
+    localStorage.setItem('session_type',conversationOptions.Follow_Up_Conversation);
     this.router.navigate([`/doctor/new-conversation/${patientId}`]);
   }
 

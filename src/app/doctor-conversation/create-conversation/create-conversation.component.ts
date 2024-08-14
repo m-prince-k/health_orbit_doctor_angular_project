@@ -394,6 +394,7 @@ export class CreateConversationComponent implements OnInit {
     this.conversationService.startstep.set(1);
     this.initFollowUpForm();
     this.conversationService.startNewSession$.update((prevValue)=>prevValue ='0');
+    localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
   }
 
 
