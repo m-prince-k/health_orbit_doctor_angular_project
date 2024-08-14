@@ -542,8 +542,9 @@ export class CreateConversationComponent implements OnInit {
       next:(response:any)=>{
         if(response){
           if(response?.status === 200){
-            // this.router.navigateByUrl('/doctor/home')
             localStorage.removeItem('last_consultation_id');
+            const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+            localStorage.setItem('last_consultation_id', last_consultation_id);
 
           }
         }
