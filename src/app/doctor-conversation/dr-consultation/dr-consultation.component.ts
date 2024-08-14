@@ -62,7 +62,7 @@ export class DrConsultationComponent implements OnInit {
     }
 
     showDetail() {
-        this.close({ data: this.modelDataValue?.sessions[this.modelDataValue?.sessions?.length - 1], consultation: this.modelData });
+        this.close({ data: this.modelDataValue?.sessions, consultation: this.modelData });
     }
 
     callOnInit() {
@@ -123,7 +123,7 @@ export class DrConsultationComponent implements OnInit {
                         this.patientData.patient_type = res?.data?.patient_type;
 
                         this.modelDataValue = res.data;
-                        const sessionData = this.modelDataValue?.sessions[this.modelDataValue?.sessions?.length - 1];
+                        const sessionData = this.modelDataValue?.sessions[0];
                         this.doctorData = this.modelDataValue?.created_by;
                         this.doctorData.patient_type = [{ name: this.modelDataValue?.patient_type }];
                         this.doctorData.symptoms = sessionData?.symptoms?.split(',').map((el: any) => { return { name: el } });

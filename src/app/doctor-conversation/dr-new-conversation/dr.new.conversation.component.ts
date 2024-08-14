@@ -118,17 +118,22 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDetail(event: any) {
+    console.log(event,"show")
     this.is_data_from_model = true;
     if (event) {
-      if (event?.transcript) {
-        this.summaryFromModel = event;
+      const reversedArray = event?.reverse();
+      if (reversedArray[reversedArray.length - 1]?.transcript) {
+        this.sessionList = reversedArray;
+        const encryptModalId = this.encryptionService.encrypt(reversedArray[reversedArray.length - 1]?.id);
+        localStorage.setItem('last_session_modal_id',encryptModalId);
+        this.summaryFromModel = reversedArray[reversedArray.length - 1];
         this.isTranscriptGenerated = true;
         this.transcriptView = true;
-        this.optimiseTranscriptValue = JSON.parse(event?.optimized_transcript);
+        this.optimiseTranscriptValue = JSON.parse(reversedArray[reversedArray.length - 1]?.optimized_transcript);
         this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription) ? 2 : 1;
-        this.transcriptValue = event?.transcript;
+        this.transcriptValue = reversedArray[reversedArray.length - 1]?.transcript;
         this.isOptimizeTranscript = false;
-        if (event.summary) {
+        if (reversedArray[reversedArray.length - 1]?.summary) {
           this.isSummaryCreated = true;
         } else {
           this.isSummaryCreated = false;

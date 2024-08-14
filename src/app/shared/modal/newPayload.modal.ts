@@ -300,7 +300,8 @@ export interface Generate_Summary_Response {
 //   fetch session 
 
 export interface get_session_data{
-    session_id:string
+    session_id:string,
+    session_model_id:string,
 }
 
 
