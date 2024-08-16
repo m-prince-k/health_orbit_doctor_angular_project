@@ -355,14 +355,17 @@ export class DrNewConversationComponent implements OnInit {
   seletedData() {
     if (this.sessionList?.length) {
       this.selectedSessionList = this.sessionList.filter((el: any) => el.selected);
-      const selected_session_list = this.encryptionService.encrypt(this.selectedSessionList);
-      localStorage.setItem('selected_session_list', selected_session_list);
+      const last_session_modal_id = this.encryptionService.encrypt(this.selectedSessionList[0]?.id);
+      localStorage.setItem('last_session_modal_id', last_session_modal_id);
+      const last_transcription_id = this.encryptionService.encrypt(this.selectedSessionList[0]?.transcription_id);
+      localStorage.setItem('last_transcription_id', last_transcription_id);
     }
     if (this.templateList?.length) {
       this.selectedTemplateList = this.templateList.filter((el: any) => el.selected);
       const selected_template_list = this.encryptionService.encrypt(this.selectedTemplateList);
       localStorage.setItem('selected_template_list', selected_template_list);
     }
+    
   }
 
   callOnInit() {
