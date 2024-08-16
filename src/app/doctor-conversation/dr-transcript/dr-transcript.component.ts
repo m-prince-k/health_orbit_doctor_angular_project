@@ -64,7 +64,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.twoTranscriptArray = this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue);;
       this.transcriptOption = 'optimised';
     }
-    if(this.sessionList && this.sessionList.length){ 
+    if (this.sessionList && this.sessionList.length) {
       this.selectedSession = this.sessionList[this.sessionList.length - 1];
     }
 
@@ -88,15 +88,25 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   getSelected(event: any): void {
     if (event) {
       this.selectedSession = event;
-      this.conversationService.getSessionData({ session_id: event?.session_id, session_model_id:event?.id }).subscribe({
+      this.conversationService.getSessionData({ session_id: event?.session_id, session_model_id: event?.id }).subscribe({
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200) {
+            this.transcriptOption==='original';
             this.transcriptValue = response?.data[0]?.transcription;
             const parsedJson = JSON.parse(response?.data[0]?.optimized_transcript);
             if (parsedJson) {
-              this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, parsedJson);
+              // this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, parsedJson);
+              this.optimiseTranscriptValue = this.highlightTrancErr(this.transcriptValue, parsedJson);
               this.setOptimizedTranscript();
             }
+            if (Array.isArray(parsedJson?.OptimizedTranscription)) {
+              this.conversationType = 2;
+              this.twoTranscriptArray = parsedJson?.OptimizedTranscription;
+            }else{
+              this.optimizedTranscriptValue = parsedJson.OptimizedTranscription;
+              this.conversationType = 1;
+            }
+            
             // this.changeDetection.detectChanges();
           }
         }
@@ -107,7 +117,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   transcriptType(type: string): void {
     this.transcriptOption = type;
     if (this.transcriptOption === 'optimised') {
-      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, this.optimiseTranscriptValue)
+      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, this.optimiseTranscriptValue);
+
     }
   }
 
@@ -120,11 +131,11 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.transcriptValue = '';
       this.optimizedTranscriptValue = '';
       this.setOptimizedTranscript();
-      this.optimiseTranscriptValue = ''
+      this.optimiseTranscriptValue = '';
       localStorage.setItem('session_type', '2');
       this.conversationService.selectConversation$.set(1);
       this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
-      this.conversationService.isTranslate.update((prevValue)=>prevValue = false);
+      this.conversationService.isTranslate.update((prevValue) => prevValue = false);
     }
   }
 
@@ -146,7 +157,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.conversationType = 2;
       this.twoTranscriptArray = jsonTextIndex;
       return;
-    }else{
+    } else {
       this.conversationType = 1;
     }
 
