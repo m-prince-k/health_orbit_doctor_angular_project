@@ -75,7 +75,10 @@ export class DrHomeComponent implements OnInit {
       },
       error: (err) => {
         this.patientListData = err?.error?.data;
-        this.toasterService.error(err?.error?.message);
+        if (!this.patientListData.length) {
+          this.router.navigate([`/doctor/new-conversation`]);
+          this.toasterService.error('You do not have any patient yet!');
+        }
       }
     });
   }

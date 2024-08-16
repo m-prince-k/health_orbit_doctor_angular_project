@@ -200,6 +200,8 @@
         background-color: $Neutral_200;
         border-radius: $cartRaduis;
         padding: $cartPadding;
+        max-height: 336px;
+        overflow-y: auto;
 
         .profile-pic {
             display: flex;

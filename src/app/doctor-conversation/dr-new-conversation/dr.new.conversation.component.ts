@@ -97,12 +97,12 @@ export class DrNewConversationComponent implements OnInit {
         this.summaryData = this.summaryFromModel;
         this.summaryValue = this.summaryFromModel?.summary;
         this.codeData = JSON.parse(this.summaryFromModel?.codes);
-        this.reportUrl = this.summaryFromModel?.file_url;
+        this.reportUrl = this.summaryFromModel?.report_url;
       } else {
         this.summaryData = this.summaryFromCreated?.data;
         this.summaryValue = this.summaryFromCreated?.data?.summary;
         this.codeData = this.codeData;
-        this.reportUrl = this.summaryFromModel?.file_url;
+        this.reportUrl = this.summaryFromModel?.report_url;
       }
     }
     if (event === 'create_summary') {
