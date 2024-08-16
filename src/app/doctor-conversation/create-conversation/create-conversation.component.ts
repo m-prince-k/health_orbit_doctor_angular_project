@@ -146,7 +146,6 @@ export class CreateConversationComponent implements OnInit {
     // effect added to handle user option choice;
     effect(() => {
       const userSelectedOption = this.conversationService.userChoice$();
-      console.log(userSelectedOption, "userSelectedOPtion")
       if (userSelectedOption === userOptions.Add_Patient) {
         const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
         textAreaElement.innerHTML = optionValue.Add_Patient_value;
@@ -160,7 +159,6 @@ export class CreateConversationComponent implements OnInit {
         textAreaElement.innerHTML = optionValue.Add_Appointment;
         this.adjustHeight(textAreaElement);
       }else if(userSelectedOption === userOptions.Show_HIstory){
-        console.log(this.conversationService.existingPatientDetails$(),"aaaaaaaaaaa")
         const dialogRef = this.modalService.open(DrConsultationComponent, {
           width: '80vw',
           height: '80vh',
@@ -171,7 +169,6 @@ export class CreateConversationComponent implements OnInit {
           const patientId = this.conversationService.existingPatientDetails$()?.patient_id;
           this.conversationService.userChoice$.update((prevValue)=>prevValue = '');
           if (res) {
-            console.log(res, "from follow up")
             this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
           }
         });
@@ -187,28 +184,28 @@ export class CreateConversationComponent implements OnInit {
         }).then(()=>this.scrollToBottom());        
       }else if (userSelectedOption === userOptions.Set_Appointment) {
         this.delayBotResponse().then(() => {
-          const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
-          const patientId   = this.conversationService.patientDetails$()?.patientId;
+          const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData');
+          const p_detail = this.conversationService.patientDetails$();
+          const patientId   = p_detail?.patientId;
           this.submitPatient = {
             patient_id: patientId,
-            name: this.conversationService.patientDetails$()?.patientName,
-            gender: this.conversationService.patientDetails$()?.gender,
-            age: this.conversationService.patientDetails$()?.age,
+            name: p_detail?.patientName,
+            gender: p_detail?.gender,
+            age: p_detail?.age,
             location: '',
-            symptoms: this.conversationService.patientDetails$()?.symptoms.join(','),
-            patient_type: this.conversationService.patientDetails$()?.patientType,
+            symptoms: p_detail?.symptoms.join(','),
+            patient_type: p_detail?.patientType,
             doctor_id: decryptDoctorDetails?.id,
             time_slot: '',
-            height: this.conversationService.patientDetails$()?.height,
-            weight: this.conversationService.patientDetails$()?.weight,
-            blood: this.conversationService.patientDetails$()?.bloodGroup,
+            height: p_detail?.height,
+            weight: p_detail?.weight,
+            blood: p_detail?.bloodGroup,
             avatar: null,
             current_medication: null,
             policy_enrolled: false,
             assign_to: null,
             session_type : this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
           }
-          console.log(this.submitPatient, "final payload");
           if(patientId){
             const encryptedPatientId =   this.encryptionService.encrypt(patientId);
             localStorage.setItem('patientId',encryptedPatientId)
@@ -219,10 +216,7 @@ export class CreateConversationComponent implements OnInit {
         });
 
       }else if(userSelectedOption === userOptions.submit_Followup){
-        console.log(this.conversationService.existingPatientDetails$(),"submit for followup")
         this.delayBotResponse().then(() => {
-          console.log(this.patientDetails, "Final Patient Log");
-          console.log(this.patientDetails, "patientDetails")
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
           const patientId   = this.conversationService.existingPatientDetails$()?.patientId;
           this.submitPatient = {
@@ -244,7 +238,6 @@ export class CreateConversationComponent implements OnInit {
             assign_to: null,
             session_type : this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
           }
-          console.log(this.submitPatient, "final payload");
           if(patientId){
             const encryptedPatientId =   this.encryptionService.encrypt(patientId);
             localStorage.setItem('patientId',encryptedPatientId)
@@ -273,19 +266,20 @@ export class CreateConversationComponent implements OnInit {
     switch (this.conversationService.startstep()) {
       case 2:
         this.delayBotResponse().then(() => {
-          const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
+          const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData');
+          const p_detail = this.conversationService.patientDetails$();
           this.dummyMessages.push({
             sender: 'bot',
             type: 'patientProfile',
-            patientId: this.conversationService.patientDetails$()?.patientId,
-            patientName:this.conversationService.patientDetails$()?.patientName,
-            gender:this.conversationService.patientDetails$()?.gender,
-            age:this.conversationService.patientDetails$()?.age,
-            height:this.conversationService.patientDetails$()?.height,
-            weight:this.conversationService.patientDetails$()?.weight,
-            patientType:this.conversationService.patientDetails$()?.patientType,
-            blood:this.conversationService.patientDetails$()?.bloodGroup,
-            symptoms:this.conversationService.patientDetails$()?.symptoms,
+            patientId: p_detail?.patientId,
+            patientName:p_detail?.patientName,
+            gender:p_detail?.gender,
+            age:p_detail?.age,
+            height:p_detail?.height,
+            weight:p_detail?.weight,
+            patientType:p_detail?.patientType,
+            blood:p_detail?.bloodGroup,
+            symptoms:p_detail?.symptoms,
             doctorName:decryptDoctorDetails?.full_name && decryptDoctorDetails?.full_name,
             doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data:any)=>data?.name) ,
             followUp:false,
@@ -316,7 +310,7 @@ export class CreateConversationComponent implements OnInit {
             location: this.patientDetails.location,
             patientId: this.conversationService.patientId$(),
             profileOption: ["Add symptoms"]
-          })
+          });
         })
         break;
       case 5:
@@ -343,7 +337,7 @@ export class CreateConversationComponent implements OnInit {
             location: this.patientDetails.location,
             patientId: this.conversationService.patientId$(),
             symptoms: this.userSymtopms,
-          })
+          });
           this.resetTextArea();
           this.resetTextAreaHeight();
         })
@@ -378,11 +372,10 @@ export class CreateConversationComponent implements OnInit {
               lastvisit:existingPatientDetail?.lastvisit,
               followUp:true,
               profileOption: ["Show Consultation History","Start Followup Consultation"]
-            })
+            });
           }).then(()=>this.scrollToBottom());;
           break;
         case 3:
-            console.log("Submit Patient exiting patient")
           break;
         
     }
@@ -417,7 +410,6 @@ export class CreateConversationComponent implements OnInit {
   }
 
   selectOption(option: string | null) {
-    console.log(option,"aaaaaaaaaa")
     if (option === conversationOptions.Start_New_Conversation) {
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
@@ -597,7 +589,6 @@ export class CreateConversationComponent implements OnInit {
   createFollowUpCard(){
     if(this.followUpForm.valid){
       this.conversationService.conversationType.update((prevValue)=>prevValue = conversationOptions.Follow_Up_Conversation);
-      console.log(this.followUpForm.value,"aaaaaa")
       const existingPatientDetails = this.conversationService.existingPatientDetails$();
       if(existingPatientDetails){
         this.delayBotResponse().then(()=>{
@@ -622,7 +613,6 @@ export class CreateConversationComponent implements OnInit {
           }
           this.dummyMessages.push(existingPatientCard);
           this.conversationService.existingPatientDetails$.update((prevValue)=>prevValue = existingPatientCard)
-          console.log(this.conversationService.existingPatientDetails$(), "after form submit")
           this.isFollowUpForm = false;
           this.scrollToBottom();
         });

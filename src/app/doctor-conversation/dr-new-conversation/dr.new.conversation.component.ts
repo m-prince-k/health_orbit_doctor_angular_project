@@ -118,7 +118,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDetail(event: any) {
-    console.log(event,"show")
     this.is_data_from_model = true;
     if (event) {
       const reversedArray = event?.reverse();
@@ -167,7 +166,6 @@ export class DrNewConversationComponent implements OnInit {
             this.transcriptValue = response?.data?.transcript;
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
-            console.log(this.sessionList, "from new-conversation")
             if(this.sessionList.length){
               const last_Session_id = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1].id);
               localStorage.setItem('last_session_modal_id',last_Session_id);
@@ -281,13 +279,11 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
-    console.log(this.encryptionService.getDecryptedData('last_session_modal_id'));
     const payload = {
       prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
       session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
       transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id')
     }
-    console.log(payload,"create summary")
     this.summaryValue = '';
     this.summaryData = null;
     this.isGenerating = true;

@@ -50,10 +50,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     const last_session = this.encryptionService.getDecryptedData('last_session_modal_id');
     if (last_session) {
       this.selectedSession = this.sessionList.find((el: any) => el.id === last_session);
-      console.log(last_session,"last_Session_id", this.selectedSession)
     } else {
       this.selectedSession = this.sessionList[this.sessionList.length - 1];
-      console.log(this.selectedSession, "selected session" , this.sessionList)
     }
   }
 
@@ -140,9 +138,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     }
 
     const jsonTextIndex = optimizedTranscript?.optimizedTranscription || optimizedTranscript?.OptimizedTranscription;
-    console.log(jsonTextIndex, "jsonTextIndex")
     if (!jsonTextIndex) {
-
       return transcript;
     }
 

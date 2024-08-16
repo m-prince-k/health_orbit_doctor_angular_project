@@ -57,7 +57,6 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     selectConversation(event:any){
-        console.log(this.isPatientInConversation,"aaaa")
         if(event?.target?.checked){
             this.isConversationSelected = true;
             this.conversationService.selectConversation$.set(2);
@@ -73,7 +72,6 @@ export class DrPatientSessionComponent implements OnInit {
 
     closeMode(value: boolean) {
         if(value){
-            console.log(this.isConversationSelected, this.isPatientInConversation)
             if(this.isConversationSelected && !this.isPatientInConversation && this.isRecording){
                 this.toasterService.error('Patient consent is required');
             }else{
@@ -156,9 +154,7 @@ export class DrPatientSessionComponent implements OnInit {
             disableClose: false
         })
         this.dialogRef.afterClosed().subscribe((res:boolean)=>{
-            console.log(this.audioControl, "audioControl", res)
             if(res){
-                console.log(this.audioControl.nativeElement)
                 if(this.audioControl.nativeElement){
                     const targetElement = (this.audioControl.nativeElement as HTMLInputElement);
                     targetElement.addEventListener('click', (event:MouseEvent)=>event.stopPropagation());

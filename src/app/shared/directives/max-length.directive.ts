@@ -5,12 +5,9 @@ import { Directive, ElementRef, HostListener, Input } from '@angular/core';
   standalone: true
 })
 export class MaxLengthDirective {
-
   @Input('appMaxLength') maxLength!: number;
-
   constructor(private el: ElementRef) {}
-
-  @HostListener('input', ['$event']) onInputChange(event: KeyboardEvent) {
+  @HostListener('input', ['$event']) onInputChange(event: Event) {
     const input = this.el.nativeElement;
     const value = input.value;
     const sanitizedValue = value.replace(/[^0-9]/g, '');
@@ -19,9 +16,7 @@ export class MaxLengthDirective {
     } else {
       input.value = sanitizedValue;
     }
-    if (value !== input.value) {
-      event.preventDefault();
-    }
+    input.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
 }
