@@ -9,6 +9,14 @@
     flex-direction: column;
     height: 100%;
 
+    .topHeader{
+        padding: 12px 24px;
+        border-bottom: 1px solid #E3DFE7;
+        .title{
+            color: #A5666C;
+        }
+    }
+
     .contentheader {
         padding: 12px;
         display: flex;
@@ -43,7 +51,16 @@
             }
         }
 
-        .transcriptTab {
+        .transcriptControlWrapper {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+
+            .audioWrapper{
+                padding-right: 12px;
+                border-right: 1px solid #E3DFE7;
+                margin-right: 12px;
+            }
             .transcriptBtn {
                 padding: 8px 18px;
                 border-radius: 64px;

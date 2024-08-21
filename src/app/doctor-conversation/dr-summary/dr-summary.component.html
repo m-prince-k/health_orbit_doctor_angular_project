@@ -18,7 +18,7 @@
                                 src="assets/icons/dr-summary/arrow-square-down.svg" alt="arrow-square-down"></button> -->
                         <button class="action-btn"><img src="assets/icons/dr-summary/document-copy.svg"
                                 alt="document-copy" (click)="copyToClipboard()"></button>
-                        <a  [href]="reportUrl" download class="action-btn"><img src="assets/icons/dr-summary/import.svg" alt="import"></a> 
+                        <a  [href]="reportUrl || null" download class="action-btn"><img src="assets/icons/dr-summary/import.svg" alt="import"></a> 
                         <!-- <button class="action-btn"><img src="assets/icons/dr-summary/more.svg" alt="more"></button> -->
                         <mat-menu #actionMenu="matMenu" xPosition="before" yPosition="below">
                             @for (action of actionMenuList; track $index) {

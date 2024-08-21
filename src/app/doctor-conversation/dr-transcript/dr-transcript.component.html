@@ -1,7 +1,12 @@
 <div class="drTranscriptWrapper">
+    <div class="topHeader d-flex align-items-center justify-content-between">
+        <p class="headline-medium title m-0">Transcript</p>
+        <button class="action-btn btn "><img
+            src="assets/icons/dr-summary/grid.svg" alt="grid"></button>
+    </div>
     <div class="contentheader">
         <div class="sessionSelectWrapper">
-            <mat-form-field appearance="outline">
+            <mat-form-field>
                 <mat-select (valueChange)="getSelected($event)" [value]="selectedSession">
                     @for (session of sessionList; track session) {
                     <mat-option [value]="session">
@@ -21,17 +26,24 @@
             <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint>
             <span class="count">{{sessionList.length}}</span>
         </div>
-        <div class="transcriptTab d-flex align-items-center">
-            <button class="transcriptBtn" (click)="transcriptType('original')"
+        <div class="transcriptControlWrapper d-flex align-items-center">
+            <div class="audioWrapper">
+                <audio controls>
+                    <source src="https://stage-api.healthorbit.ai/api/v1/audio-file/ho_audio_66c433002e922_1724134144_converted.mp3"/>
+                </audio>
+            </div>
+            <div class="ctaWrapper">
+                <button class="transcriptBtn" (click)="transcriptType('original')"
                 [ngClass]="transcriptOption==='original'?'active':''">
                 <p class="subtitle-medium m-0 transcript">Original</p>
             </button>
             <button class="transcriptBtn" (click)="transcriptType('optimised')"
                 [ngClass]="transcriptOption==='optimised'?'active':''">
                 <p class="subtitle-medium m-0">
-                    Optimised
+                    Optimised with AI
                 </p>
             </button>
+            </div>
         </div>
     </div>
     <div class="contentbody">

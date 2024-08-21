@@ -352,23 +352,39 @@ audio {
     max-width: 250px;
 
     &::-webkit-media-controls-panel {
-        background-color: #c5ebf8;
+        background-color: #8f71fa69;
     }
 
-    &::-webkit-media-controls-mute-button {
-        color: #fff;
+    // &::-webkit-media-controls-mute-button {
+    //     color: #fff;
 
-    }
+    // }
 
-    &::-webkit-media-controls-play-button {}
+    // &::-webkit-media-controls-play-button {
+    //     color: #fff;
 
-    &::-webkit-media-controls-current-time-display {}
+    // }
+    
 
-    &::-webkit-media-controls-time-remaining-display {}
+    // &::-webkit-media-controls-current-time-display {
+    //     color: #fff;
 
-    &::-webkit-media-controls-timeline {}
+    // }
 
-    &::-webkit-media-controls-volume-slider {}
+    // &::-webkit-media-controls-time-remaining-display {
+    //     color: #fff;
+
+    // }
+
+    // &::-webkit-media-controls-timeline {
+    //     color: #fff;
+
+    // }
+
+    // &::-webkit-media-controls-volume-slider {
+    //     color: #fff;
+
+    // }
 }
 
 .fix-highlight {
