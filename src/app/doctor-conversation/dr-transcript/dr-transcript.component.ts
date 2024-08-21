@@ -1,4 +1,8 @@
-import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, Renderer2, ViewChild, OnChanges, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import {
+  Component, ElementRef, EventEmitter, inject, Input, OnInit, Output,
+  Renderer2, ViewChild, OnChanges, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, AfterViewInit,
+  AfterViewChecked
+} from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatSelectChange } from '@angular/material/select';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -12,8 +16,8 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
   imports: [SharedModule],
   templateUrl: './dr-transcript.component.html',
-  styleUrls: ['./dr-transcript.component.scss'], // Fixed typo from 'styleUrl'
-  changeDetection: ChangeDetectionStrategy.Default
+  styleUrls: ['./dr-transcript.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrTranscriptComponent implements OnInit, OnChanges {
   @Input() isOptimizeLoading: boolean = true;
@@ -24,13 +28,14 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   @Input() isOptimizeTranscript: boolean = true;
   @Input() sessionList: any[] = [];
   @Output() trascriptPageActive: EventEmitter<any> = new EventEmitter();
+
+  @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
+
   optimizedTranscriptValue!: SafeHtml;
   twoTranscriptArray: any;
   errors: any[] = [];
   currentErrorIndex: number = 0;
-  errorStartStep = 1;
   totalError!: number;
-  @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   addNote: string = '';
   selectedSession: any;
   transcriptOption: string = 'original';
@@ -40,48 +45,47 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
   changeDetection = inject(ChangeDetectorRef);
-  toasterService = inject(ToastrService)
+  toasterService = inject(ToastrService);
 
   ngOnInit(): void {
     this.sessionList = this.sessionList.map((el: any) => ({
       ...el, selected: false,
       transcription: { original: el?.transcription, optimised: '' }
     }));
-    const last_session = this.encryptionService.getDecryptedData('last_session_modal_id');
-    if (last_session) {
-      this.selectedSession = this.sessionList.find((el: any) => el.id === last_session);
-    } else {
-      this.selectedSession = this.sessionList[this.sessionList.length - 1];
-    }
+    const lastSession = this.encryptionService.getDecryptedData('last_session_modal_id');
+    this.selectedSession = lastSession ? 
+      this.sessionList.find((el: any) => el.id === lastSession) : 
+      this.sessionList[this.sessionList.length - 1];
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.optimiseTranscriptValue && this.conversationType === 1) {
-      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, this.optimiseTranscriptValue);
-      this.setOptimizedTranscript();
-      this.transcriptOption = 'optimised';
-    } else if (this.optimiseTranscriptValue && this.conversationType === 2) {
-      this.twoTranscriptArray = this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue);;
-      this.transcriptOption = 'optimised';
+    if (this.optimiseTranscriptValue && (this.conversationType === 1 || this.conversationType === 2)) {
+      this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue).then((modifiedTranscript: any) => {
+        this.twoTranscriptArray = modifiedTranscript;
+        if (this.conversationType === 1) {
+          this.setOptimizedTranscript();
+        }
+        this.transcriptOption = 'optimised';
+        this.changeDetection.detectChanges();
+      });
     }
+
     if (this.sessionList && this.sessionList.length) {
       this.selectedSession = this.sessionList[this.sessionList.length - 1];
     }
-
+  }
+  setOptimizedTranscript(): void {
+    const opTranscript = document.getElementsByClassName('optmizedTranscript');
+    const concatenatedText = Array.from(opTranscript).map(element => (element as HTMLElement).innerText).join(' ');
+    const encryptedTranscript = this.encryptionService.encrypt(concatenatedText);
+    localStorage.setItem('last_optmized_transcript', encryptedTranscript);
   }
 
-  setOptimizedTranscript() {
-    const optranscript = document.getElementsByClassName('optmizedTranscript');
-    const concatenatedText = Array.from(optranscript).map(element => (element as HTMLElement).innerText).join(' ');
-    const last_optmized_transcript = this.encryptionService.encrypt(concatenatedText);
-    localStorage.setItem('last_optmized_transcript', last_optmized_transcript);
-  }
-
-  createSummary() {
+  createSummary(): void {
     this.trascriptPageActive.emit('create_summary');
   }
 
-  showSummary() {
+  showSummary(): void {
     this.trascriptPageActive.emit('show_summary');
   }
 
@@ -91,42 +95,43 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.conversationService.getSessionData({ session_id: event?.session_id, session_model_id: event?.id }).subscribe({
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200) {
-            this.transcriptOption==='original';
+            this.transcriptOption = 'original';
             this.transcriptValue = response?.data[0]?.transcription;
             const parsedJson = JSON.parse(response?.data[0]?.optimized_transcript);
+
             if (parsedJson) {
-              // this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, parsedJson);
-              this.optimiseTranscriptValue = this.highlightTrancErr(this.transcriptValue, parsedJson);
+              this.highlightTranscriptArrayErrors(this.transcriptValue, parsedJson).then((modifiedTranscript: any) => {
+                this.twoTranscriptArray = modifiedTranscript;
+              });
               this.setOptimizedTranscript();
             }
+
             if (Array.isArray(parsedJson?.OptimizedTranscription)) {
               this.conversationType = 2;
               this.twoTranscriptArray = parsedJson?.OptimizedTranscription;
-            }else{
-              this.optimizedTranscriptValue = parsedJson.OptimizedTranscription;
+            } else {
+              this.optimizedTranscriptValue = parsedJson?.OptimizedTranscription;
               this.conversationType = 1;
             }
-            
-            // this.changeDetection.detectChanges();
           }
         }
-      })
+      });
     }
   }
 
   transcriptType(type: string): void {
     this.transcriptOption = type;
     if (this.transcriptOption === 'optimised') {
-      this.optimizedTranscriptValue = this.highlightTrancErr(this.transcriptValue, this.optimiseTranscriptValue);
-
+      this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue).then((highlighted) => {
+        this.optimizedTranscriptValue = highlighted;
+      });
     }
   }
 
   getOptions(type: string): void {
     if (type === 'Add note') {
       this.addNote = type;
-    }
-    if (type === 'Start new session') {
+    } else if (type === 'Start new session') {
       this.trascriptPageActive.emit('start_new_session');
       this.transcriptValue = '';
       this.optimizedTranscriptValue = '';
@@ -134,151 +139,97 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.optimiseTranscriptValue = '';
       localStorage.setItem('session_type', '2');
       this.conversationService.selectConversation$.set(1);
-      this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
-      this.conversationService.isTranslate.update((prevValue) => prevValue = false);
+      this.conversationService.startNewSession$.update(() => '1');
+      this.conversationService.isTranslate.update(() => false);
     }
   }
 
   addNotes(event: Event): void {
     const inputElement = event.target as HTMLTextAreaElement;
+    this.addNote = inputElement.value;
   }
 
-  highlightTrancErr(transcript: any, optimizedTranscript: any): any {
-    if (optimizedTranscript === null || optimizedTranscript === 'null') {
-      return null;
-    }
-
-    const jsonTextIndex = optimizedTranscript?.optimizedTranscription || optimizedTranscript?.OptimizedTranscription;
-    if (!jsonTextIndex) {
-      return transcript;
-    }
-
-    if (Array.isArray(jsonTextIndex)) {
-      this.conversationType = 2;
-      this.twoTranscriptArray = jsonTextIndex;
-      return;
-    } else {
-      this.conversationType = 1;
-    }
-
-    let errorData;
-    try {
-      errorData = optimizedTranscript['JSONText:'] || optimizedTranscript?.JSONText;
-      this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
-    } catch (e) {
-      return transcript;
-    }
-
-    this.errors = [
-      ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
-      ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
-      ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
-    ];
-
-    function highlightErrors(transcript: string, errors: any[]): string {
-      let highlightedTranscript = jsonTextIndex;
-      if (highlightedTranscript) {
-        errors.forEach((error, index) => {
-          const errorRegex = new RegExp(`\\b${error.correction}\\b`, 'g');
-          highlightedTranscript = highlightedTranscript.replace(errorRegex, (match: any) => {
-            return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
-          });
-        });
+  highlightTranscriptArrayErrors(transcript: any, optimizedTranscript: any): Promise<any> {
+    return new Promise((resolve) => {
+      if (!optimizedTranscript) {
+        resolve(transcript);
+        return;
       }
 
-      return highlightedTranscript;
-    }
+      const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
+      if (!jsonTextIndex) {
+        resolve(transcript);
+        return;
+      }
 
-    const highlightedTranscript = highlightErrors(transcript, this.errors);
+      let errorData;
+      try {
+        errorData = optimizedTranscript['JSONText'];
+        this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
+      } catch (e) {
+        resolve(transcript);
+        return;
+      }
 
-    setTimeout(() => {
-      this.addErrorEventListeners();
-    });
+      this.errors = [
+        ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
+        ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
+        ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
+      ];
 
-    return this.domSanitizer.bypassSecurityTrustHtml(highlightedTranscript);
-  }
-
-  highlightTranscriptArrayErrors(transcript: any, optimizedTranscript: any): any {
-    if (optimizedTranscript === null || optimizedTranscript === 'null') {
-      return null;
-    }
-
-    const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
-    if (!jsonTextIndex) {
-      return transcript;
-    }
-
-    let errorData;
-    try {
-      errorData = optimizedTranscript['JSONText'];
-      this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
-    } catch (e) {
-      return transcript;
-    }
-
-    this.errors = [
-      ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
-      ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
-      ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
-    ];
-
-    function highlightErrors(transcript: any[], errors: any[]): string {
-      let highlightedTranscript = JSON.parse(JSON.stringify(transcript));
-      errors.forEach((error, index) => {
-        const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-        highlightedTranscript.forEach((sentence: any, i: number) => {
-          if (sentence.Doctor) {
-            sentence.Doctor = sentence.Doctor.replace(errorRegex, (match: string) => {
-              return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
-            });
+      const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
+        const errorRegex = new RegExp(`\\b${error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+        return acc.map((sentence: any) => {
+          if (sentence.text) {
+            sentence.text = sentence.text.replace(errorRegex, (match: string) => 
+              `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`
+            );
           }
-          if (sentence.Patient) {
-            sentence.Patient = sentence.Patient.replace(errorRegex, (match: string) => {
-              return `<span class="error-highlight" data-id="${index}" data-key="${error.key}">${match}</span>`;
-            });
-          }
+          return sentence;
         });
-      });
-      return highlightedTranscript;
-    }
+      }, [...jsonTextIndex]);
 
-    const highlightedTranscript = highlightErrors(jsonTextIndex, this.errors);
-
-    setTimeout(() => {
-      this.addErrorEventListeners();
+      resolve(highlightedTranscript);
     });
-
-    return highlightedTranscript;
   }
 
-
-  addErrorEventListeners() {
+  addErrorEventListeners(): void {
     const errorElements = document.querySelectorAll('.error-highlight');
 
     errorElements.forEach((element: any) => {
-      element.addEventListener('mouseover', (event: MouseEvent) => {
-        const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
-        if (errorIndex !== null) {
-          this.showSuggestionBox(event, +errorIndex);
-        }
-      });
-
-      element.addEventListener('mouseout', (event: MouseEvent) => {
-        if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
-          this.hideSuggestionBox();
-        }
-      });
+      element.addEventListener('mouseover', this.handleMouseOver.bind(this));
+      element.addEventListener('mouseout', this.handleMouseOut.bind(this));
     });
 
-    this.highlightboxWrapper.nativeElement.addEventListener('mouseout', (event: MouseEvent) => {
-      if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
-        this.hideSuggestionBox();
-      }
-    });
+    const highlightBox = this.highlightboxWrapper?.nativeElement;
+    if (highlightBox) {
+      highlightBox.addEventListener('mouseout', this.handleHighlightBoxMouseOut.bind(this));
+      highlightBox.addEventListener('mouseover', this.handleHighlightBoxMouseOver.bind(this));
+    }
+  }
 
-    this.highlightboxWrapper.nativeElement.addEventListener('mouseover', () => {
-      this.highlightboxWrapper.nativeElement.style.display = 'block';
-    });
+  handleMouseOver(event: MouseEvent): void {
+    const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
+    if (errorIndex !== null) {
+      this.showSuggestionBox(event, +errorIndex);
+    }
+  }
+
+  handleMouseOut(event: MouseEvent): void {
+    if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
+      this.hideSuggestionBox();
+    }
+  }
+
+  handleHighlightBoxMouseOut(event: MouseEvent): void {
+    const errorElements = document.querySelectorAll('.error-highlight');
+    if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
+      this.hideSuggestionBox();
+    }
+  }
+
+  handleHighlightBoxMouseOver(): void {
+    this.highlightboxWrapper.nativeElement.style.display = 'block';
   }
 
   showSuggestionBox(event: MouseEvent, errorIndex: number) {
@@ -353,7 +304,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       }
     }
   }
-
   updateTranscriptWithCorrection() {
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
     const newSentence = inputElement.value;
@@ -383,7 +333,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.hideSuggestionBox();
     }
   }
-
   nextError() {
     if (this.currentErrorIndex < this.totalError - 1) {
       this.currentErrorIndex++;
@@ -440,9 +389,5 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
         this.toasterService.success("Copied")
       })
     }
-  }
-
-  ngAfterViewInit() {
-    this.addErrorEventListeners();
   }
 }

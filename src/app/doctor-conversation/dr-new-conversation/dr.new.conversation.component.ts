@@ -195,6 +195,7 @@ export class DrNewConversationComponent implements OnInit {
             next: (response: Optimize_Transcript_Response) => {
               if (response && response?.status === 200) {
                 this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
+                console.log(this.optimiseTranscriptValue, "this.optimiseTranscriptValue")
                 this.conversationType = response?.data?.conversation_type_id;
                 this.isOptimizeTranscript = false;
               }
