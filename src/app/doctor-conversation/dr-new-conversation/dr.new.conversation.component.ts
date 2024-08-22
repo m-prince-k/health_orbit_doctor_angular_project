@@ -1,4 +1,4 @@
-import { Component, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
@@ -16,7 +16,17 @@ import { PatientService } from '../../shared/services/patient.service';
 import { Subject, takeUntil } from 'rxjs';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { SafeHtml } from '@angular/platform-browser';
 
+export interface uppendValue {
+  summary: string,
+  codes: string,
+  note: string,
+  transcript: string,
+  optimized_transcript: string,
+  report_url: string,
+  file_url: string
+};
 @Component({
   selector: 'app-dr-home',
   standalone: true,
@@ -35,16 +45,16 @@ export class DrNewConversationComponent implements OnInit {
   isTranscriptGenerated: boolean = false;
   transcriptView: boolean = true;
   summaryView: boolean = false;
-  optimizedTranscript!: string;
+  // optimizedTranscript!: string;
   transcripttion_id!: number;
   sessionList: any[] = [];
-  isOptimizeLoading: boolean = true;
-  conversationType: number = 0;
+  // isOptimizeLoading: boolean = true;
+  conversationType!: number;
   isSummaryCreated: boolean = false;
   transcriptValue: string = '';
   optimiseTranscriptValue: any;
-  isOptimizeTranscript: boolean = true;
-  summaryFromModel: any;
+  // isOptimizeTranscript: boolean = true;
+  // summaryFromModel: any;
   summaryFromCreated: any;
   showModelCrts: boolean = false;
   codeData: any;
@@ -54,11 +64,10 @@ export class DrNewConversationComponent implements OnInit {
   isGenerating: boolean = false;
   is_data_from_model: boolean = false;
   currentTab: string = 'transcript';
-  summary: boolean = false;
+  // summary: boolean = false;
   templateList: any[] = [];
   selectedSessionList: any[] = [];
   selectedTemplateList: any[] = [];
-  fileUrl!:string;
   pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   private $destroy = new Subject<void>();
   currentSummary: any;
@@ -81,71 +90,142 @@ export class DrNewConversationComponent implements OnInit {
     // this.fetchSession();
   }
 
-  backToSummary(event: boolean) {
-    this.summaryValue = '';
-    this.summaryView = !event;
-    this.transcriptView = event;
-    this.currentTab = 'transcript';
-  }
+  // backToSummary(event: boolean) {
+  //   this.summaryValue = '';
+  //   this.summaryView = !event;
+  //   this.transcriptView = event;
+  //   this.currentTab = 'transcript';
+  // }
 
-  trBtnAction(event: any) {
-    if (event === 'show_summary') {
-      this.isTranscriptGenerated = true;
-      this.summaryView = true;
-      this.currentTab = 'summary';
-      this.transcriptView = false;
-      if (this.is_data_from_model) {
-        this.summaryData = this.summaryFromModel;
-        this.summaryValue = this.summaryFromModel?.summary;
-        this.codeData = JSON.parse(this.summaryFromModel?.codes);
-        this.reportUrl = this.summaryFromModel?.report_url;
-      } else {
-        this.summaryData = this.summaryFromCreated?.data;
-        this.summaryValue = this.summaryFromCreated?.data?.summary;
-        this.codeData = this.codeData;
-        this.reportUrl = this.summaryFromModel?.report_url;
-      }
-    }
-    if (event === 'create_summary') {
-      this.showModelCrts = true;
-      this.showModel(this.showModelCrts);
-    }
-    if (event === 'start_new_session') {
-      this.isTranscriptGenerated = false;
-      this.summaryFromModel = null;
-      this.summaryFromCreated = null;
-    }
+  // trBtnAction(event: any) {
+  // if (event === 'show_summary') {
+  //   this.isTranscriptGenerated = true;
+  //   this.summaryView = true;
+  //   this.currentTab = 'summary';
+  //   this.transcriptView = false;
+  //   if (this.is_data_from_model) {
+  //     this.summaryData = this.summaryFromModel;
+  //     this.summaryValue = this.summaryFromModel?.summary;
+  //     this.codeData = JSON.parse(this.summaryFromModel?.codes);
+  //     this.reportUrl = this.summaryFromModel?.report_url;
+  //   } else {
+  //     this.summaryData = this.summaryFromCreated?.data;
+  //     this.summaryValue = this.summaryFromCreated?.data?.summary;
+  //     this.codeData = this.codeData;
+  //     this.reportUrl = this.summaryFromModel?.report_url;
+  //   }
+  // }
+  // if (event === 'create_summary') {
+  //   this.showModelCrts = true;
+  //   this.showModel(this.showModelCrts);
+  // }
+  // if (event === 'start_new_session') {
+  //   this.isTranscriptGenerated = false;
+  //   this.summaryFromModel = null;
+  //   this.summaryFromCreated = null;
+  // }
 
-  }
+  // }
 
   showDetail(event: any) {
-    this.is_data_from_model = true;
+
+    // this.is_data_from_model = true;
+    // if (event) {
+    //   const reversedArray = event?.reverse();
+    //   if (reversedArray[reversedArray.length - 1]?.transcript) {
+    //     this.sessionList = reversedArray;
+    //     this.selectedSession = this.sessionList[0];
+    //     const encryptModalId = this.encryptionService.encrypt(reversedArray[reversedArray.length - 1]?.id);
+    //     localStorage.setItem('last_session_modal_id', encryptModalId);
+    //     this.summaryFromModel = reversedArray[reversedArray.length - 1];
+    //     this.isTranscriptGenerated = true;
+    //     this.transcriptView = true;
+    //     this.optimiseTranscriptValue = JSON.parse(reversedArray[reversedArray.length - 1]?.optimized_transcript);
+    //     this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription) ? 2 : 1;
+    //     this.transcriptValue = reversedArray[reversedArray.length - 1]?.transcript;
+    //     this.isOptimizeTranscript = false;
+    //     if (reversedArray[reversedArray.length - 1]?.summary) {
+    //       this.isSummaryCreated = true;
+    //     } else {
+    //       this.isSummaryCreated = false;
+    //     }
+    //   } else {
+    //     this.isTranscriptGenerated = false;
+    //     this.transcriptView = false;
+    //   }
+    // }
+
+    //===============================================
     if (event) {
-      const reversedArray = event?.reverse();
-      if (reversedArray[reversedArray.length - 1]?.transcript) {
-        console.log(reversedArray[reversedArray.length - 1])
-        this.sessionList = reversedArray;
-        const encryptModalId = this.encryptionService.encrypt(reversedArray[reversedArray.length - 1]?.id);
-        localStorage.setItem('last_session_modal_id',encryptModalId);
-        this.summaryFromModel = reversedArray[reversedArray.length - 1];
-        this.isTranscriptGenerated = true;
-        this.transcriptView = true;
-        this.optimiseTranscriptValue = JSON.parse(reversedArray[reversedArray.length - 1]?.optimized_transcript);
-        this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription) ? 2 : 1;
-        this.transcriptValue = reversedArray[reversedArray.length - 1]?.transcript;
-        this.fileUrl = reversedArray[reversedArray - 1]?.file_url;
-        this.isOptimizeTranscript = false;
-        if (reversedArray[reversedArray.length - 1]?.summary) {
-          this.isSummaryCreated = true;
-        } else {
-          this.isSummaryCreated = false;
-        }
+      this.sessionList = event;
+      this.selectedSession = this.sessionList[0];
+      this.uppendData(event[0]);
+    }
+
+  }
+
+  uppendData(data: uppendValue) {
+    if (data) {
+
+      if (data?.summary) {
+        this.summaryDataValue = data?.summary;
+        this.is_summary_available = true;
       } else {
-        this.isTranscriptGenerated = false;
-        this.transcriptView = false;
+        this.is_summary_available = false;
       }
 
+      if (data?.codes) {
+        const icd = JSON.parse(data?.codes)?.icd;
+        const cpt = JSON.parse(data?.codes)?.cpt;
+        if (icd) {
+          this.ICDCodes = icd;
+        } else {
+          this.ICDCodes = [];
+        }
+        if (cpt) {
+          this.CPTCodes = cpt;
+        } else {
+          this.CPTCodes = [];
+        }
+      }
 
+      if (data?.note) {
+        this.notesValue = data?.note;
+      } else {
+        this.notesValue = '';
+      }
+
+      if (data?.transcript) {
+        this.transcript_value = data?.transcript;
+        this.isTranscriptGenerated = true;
+      } else {
+        this.transcript_value = '';
+      }
+
+      if (data?.optimized_transcript) {
+        const optimized_transcript = JSON.parse(data?.optimized_transcript);
+        this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
+        if (this.conversationType === 1) {
+          this.optimized_transcrip_value = optimized_transcript?.OptimizedTranscription;
+        } else {
+          this.twoTranscriptArray = optimized_transcript?.OptimizedTranscription;
+        }
+      } else {
+        this.optimized_transcrip_value = '';
+        this.twoTranscriptArray = [];
+      }
+
+      if (data?.report_url) {
+        this.report_url = data?.report_url;
+      } else {
+        this.report_url = '';
+      }
+
+      if (data?.file_url) {
+        this.file_url = data?.file_url;
+      } else {
+        this.file_url = '';
+      }
     }
 
   }
@@ -166,15 +246,19 @@ export class DrNewConversationComponent implements OnInit {
       this.conversationService.generateTranscript(formData).subscribe({
         next: (response: Generate_transcript_Response) => {
           if (response.status === 200) {
-            this.transcriptValue = response?.data?.transcript;
+            if (response?.data?.transcript) {
+              this.transcript_value = response?.data?.transcript;
+            } else {
+              this.transcript_value = '';
+            }
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
-            this.fileUrl = response?.data?.file_url;
-            if(this.sessionList.length){
+            if (this.sessionList.length) {
               const last_Session_id = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1].id);
-              localStorage.setItem('last_session_modal_id',last_Session_id);
+              this.selectedSession = this.sessionList[this.sessionList.length - 1];
+              localStorage.setItem('last_session_modal_id', last_Session_id);
             }
-            this.isSummaryCreated = false;
+            this.is_summary_available = false;
             this.ngZone.run(() => {
               this.isTranscriptGenerated = true;
               this.conversationService.isTranslate.set(false);
@@ -191,22 +275,29 @@ export class DrNewConversationComponent implements OnInit {
           }
         },
         complete: () => {
-          this.optimiseTranscriptValue = '';
+          this.optimized_transcrip_value = '';
           this.conversationService.optimiseTranscript({
             session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
             transcription_id: this.transcripttion_id
           }).subscribe({
             next: (response: Optimize_Transcript_Response) => {
               if (response && response?.status === 200) {
-                this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
-                console.log(this.optimiseTranscriptValue, "this.optimiseTranscriptValue")
-                this.conversationType = response?.data?.conversation_type_id;
-                this.isOptimizeTranscript = false;
+                if (response?.data?.optimized_transcript) {
+                  const optimized_transcript = JSON.parse(response?.data?.optimized_transcript);
+                  this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
+                  if (this.conversationType === 1) {
+                    this.optimized_transcrip_value = optimized_transcript?.OptimizedTranscription;
+                  } else {
+                    this.twoTranscriptArray = optimized_transcript?.OptimizedTranscription;
+                  }
+                } else {
+                  this.optimized_transcrip_value = '';
+                  this.twoTranscriptArray = [];
+                }
               }
             },
             error: (error: HttpErrorResponse) => {
-              this.optimiseTranscriptValue = this.transcriptValue;
-              this.isOptimizeTranscript = false;
+              this.optimized_transcrip_value = this.transcript_value;
               this.toasterService.error(error?.message);
             }
           })
@@ -215,11 +306,83 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  getSummary() {
-    this.showModelCrts = true;
-    this.showModel(this.showModelCrts);
-    this.currentTab = 'summary';
-  }
+
+  // checkAudioRecorded(isAudioRecorded: any) {
+  //   if (isAudioRecorded && isAudioRecorded instanceof File) {
+  //     const formData = new FormData();
+  //     formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
+  //     formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
+  //     formData.append('audio_file', isAudioRecorded);
+  //     formData.append('type_id', '1');
+  //     formData.append('language', this.conversationService.selectedLangugae());
+  //     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
+  //     if (this.encryptionService.getDecryptedData('last_consultation_id')) {
+  //       formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
+  //     }
+  //     formData.append('conversation_type', this.conversationService.selectConversation$().toString())
+  //     this.conversationService.generateTranscript(formData).subscribe({
+  //       next: (response: Generate_transcript_Response) => {
+  //         if (response.status === 200) {
+  //           this.transcriptValue = response?.data?.transcript;
+  //           this.transcripttion_id = response?.data?.id;
+  //           this.sessionList = response?.data?.sessions;
+  //           if (this.sessionList.length) {
+  //             const last_Session_id = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1].id);
+  //             localStorage.setItem('last_session_modal_id', last_Session_id);
+  //           }
+  //           this.isSummaryCreated = false;
+  //           this.ngZone.run(() => {
+  //             this.isTranscriptGenerated = true;
+  //             this.conversationService.isTranslate.set(false);
+  //           });
+  //           const encryptedTranscriptionId = this.encryptionService.encrypt(response?.data?.id);
+  //           localStorage.setItem('last_transcription_id', encryptedTranscriptionId);
+  //           const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
+  //           localStorage.setItem('last_consultation_id', last_consultation_id);
+  //         }
+  //       },
+  //       error: (error: HttpErrorResponse) => {
+  //         if (error) {
+  //           this.toasterService.error(error?.message);
+  //         }
+  //       },
+  //       complete: () => {
+  //         this.optimiseTranscriptValue = '';
+  //         this.conversationService.optimiseTranscript({
+  //           session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
+  //           transcription_id: this.transcripttion_id
+  //         }).subscribe({
+  //           next: (response: Optimize_Transcript_Response) => {
+  //             if (response && response?.status === 200) {
+  //               this.optimiseTranscriptValue = JSON.parse(response?.data?.optimized_transcript);
+  //               this.conversationType = response?.data?.conversation_type_id;
+  //               this.isOptimizeTranscript = false;
+  //             }
+  //           },
+  //           error: (error: HttpErrorResponse) => {
+  //             this.optimiseTranscriptValue = this.transcriptValue;
+  //             this.isOptimizeTranscript = false;
+  //             this.toasterService.error(error?.message);
+  //           }
+  //         })
+  //       }
+  //     })
+  //   }
+  // }
+
+  // getSummary() {
+  //   this.showModelCrts = true;
+  //   this.showModel(this.showModelCrts);
+  //   this.currentTab = 'summary';
+  // }
+
+  // getTranscript() {
+  //   this.currentTab = 'transcript';
+  //   this.isTranscriptGenerated = true;
+  //   this.transcriptView = true;
+  // }
+
+  //============================= add or create summary model start ========================================
 
   cancelSummary() {
     this.currentTab = 'transcript';
@@ -228,12 +391,6 @@ export class DrNewConversationComponent implements OnInit {
     this.closeModel(false);
     this.templateList = this.templateList?.map((data: any) => { return { ...data, selected: false } });
     this.sessionList = this.sessionList?.map((data: any) => { return { ...data, selected: false } });
-  }
-
-  getTranscript() {
-    this.currentTab = 'transcript';
-    this.isTranscriptGenerated = true;
-    this.transcriptView = true;
   }
 
   isIndeterminate(): boolean {
@@ -350,6 +507,7 @@ export class DrNewConversationComponent implements OnInit {
       next: (res: any) => {
         if (res) {
           this.sessionList = res?.data?.map((el: any) => { return { ...el, selected: false } });
+          this.selectedSession = this.sessionList[0];
           const encryptedSessioModalId = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1]?.id);
           localStorage.setItem('last_session_modal_id', encryptedSessioModalId)
         }
@@ -370,8 +528,9 @@ export class DrNewConversationComponent implements OnInit {
       const selected_template_list = this.encryptionService.encrypt(this.selectedTemplateList);
       localStorage.setItem('selected_template_list', selected_template_list);
     }
-    
+
   }
+  //============================= add or create summary model end ========================================
 
   callOnInit() {
     this.route.paramMap.subscribe((params: any) => {
@@ -414,6 +573,144 @@ export class DrNewConversationComponent implements OnInit {
     this.sessionList = this.sessionList?.map((data: any) => { return { ...data, selected: false } });
     this.selectedSessionList = [];
     this.selectedTemplateList = [];
+  }
+
+  //================================================================================================
+
+  summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code', 'Note'];
+  selectedSummary: string = 'Summary';
+  selectedSession: any;
+  transcriptOption: string = 'original';
+  isPlaying: boolean = false;
+  @ViewChild('audioPlayer') audioPlayer!: ElementRef;
+  summaryToggaled: boolean = false;
+  transcript_value: string = '';
+  optimized_transcrip_value: SafeHtml | any;
+  twoTranscriptArray: any;
+  is_summary_available: boolean = false;
+  summaryDataValue: string = '';
+  is_addNote: boolean = false;
+  CPTCodes: [] = [];
+  ICDCodes: [] = [];
+  tableColumn = ['Code', 'Description'];
+  notesValue: string = '';
+  currentTime: string = new Date().toISOString();
+  report_url: string = '';
+  file_url: string = '';
+
+  copyToClipboard() {
+    const textarea: HTMLTextAreaElement = document.querySelector('.summary_data')!;
+    if (textarea) {
+      navigator.clipboard.writeText(textarea.value).then(() => {
+        this.toasterService.success("Copied");
+      });
+    }
+  }
+
+  getSelectedSummary(event: any) {
+    this.selectedSummary = event;
+  }
+
+  getSelectedSession(data: any) {
+    // this.uppendData(data);
+    if (data?.transcript) {
+      this.transcript_value = data?.transcript;
+    } else {
+      this.transcript_value = '';
+    }
+
+    if (data?.optimized_transcript) {
+      const optimized_transcript = JSON.parse(data?.optimized_transcript);
+      this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
+      if (this.conversationType === 1) {
+        this.optimized_transcrip_value = optimized_transcript?.OptimizedTranscription;
+      } else {
+        this.twoTranscriptArray = optimized_transcript?.OptimizedTranscription;
+      }
+    } else {
+      this.optimized_transcrip_value = '';
+      this.twoTranscriptArray = [];
+    }
+
+    if (data?.file_url) {
+      this.file_url = data?.file_url;
+    } else {
+      this.file_url = '';
+    }
+  }
+
+  transcriptType(item: string) {
+    this.transcriptOption = item;
+  }
+
+  playCitation(type: string) {
+    const audioPlayer = (this.audioPlayer.nativeElement as HTMLAudioElement);
+    console.log(this.summaryData)
+    if (type === 'play' && audioPlayer.paused) {
+      audioPlayer.play().catch(error => {
+        console.error("Audio playback failed:", error);
+      });
+    } else if (type === 'pause' && !audioPlayer.paused) {
+      audioPlayer.pause();
+    }
+
+    this.isPlaying = !this.isPlaying;
+  }
+
+  toggaleSummary() {
+    this.summaryToggaled = !this.summaryToggaled;
+    if (this.summaryToggaled) {
+      this.transcriptOption = 'optimised';
+    } else {
+      this.transcriptOption = 'original';
+    }
+  }
+
+  Re_Generate_Summary() {
+
+  };
+
+  Show_Summary() {
+    this.toggaleSummary();
+  };
+
+  Generate_Summary() {
+
+  };
+
+  Add_note() {
+
+  };
+
+  Start_New_Session() {
+
+  };
+
+  getNotesvalue(event: Event) {
+    const inputElement = event.target as HTMLTextAreaElement;
+    this.notesValue = inputElement.value;
+  }
+
+  addNotes() {
+    if (this.notesValue) {
+      const payload = { id: +this.encryptionService.getDecryptedData('last_transcription_id'), text: this.notesValue };
+      this.patientService.addNotes(payload).subscribe(
+        {
+          next: (response: any) => {
+            if (response?.status === 200) {
+              this.toasterService.success(response?.message);
+              this.is_addNote = false;
+            }
+          },
+          error: (err) => {
+            this.toasterService.error(err?.error?.message);
+            this.is_addNote = false;
+          }
+        });
+    } else {
+      this.toasterService.error('Please give some notes first!');
+    }
+
   }
 
 }
