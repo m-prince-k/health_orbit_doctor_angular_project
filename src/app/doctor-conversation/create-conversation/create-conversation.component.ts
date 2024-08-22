@@ -386,6 +386,8 @@ export class CreateConversationComponent implements OnInit {
   ngOnInit(): void {
     this.doctorName = this.encryptionService.getDecryptedData('userData')?.full_name;
     this.conversationService.startstep.set(1);
+    this.dummyMessages = [];
+    this.isFollowUpForm = false;
     this.initFollowUpForm();
     this.conversationService.startNewSession$.update((prevValue)=>prevValue ='0');
     localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
