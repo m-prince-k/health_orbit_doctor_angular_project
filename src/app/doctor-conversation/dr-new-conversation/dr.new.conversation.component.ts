@@ -58,6 +58,7 @@ export class DrNewConversationComponent implements OnInit {
   templateList: any[] = [];
   selectedSessionList: any[] = [];
   selectedTemplateList: any[] = [];
+  fileUrl!:string;
   pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   private $destroy = new Subject<void>();
   currentSummary: any;
@@ -122,6 +123,7 @@ export class DrNewConversationComponent implements OnInit {
     if (event) {
       const reversedArray = event?.reverse();
       if (reversedArray[reversedArray.length - 1]?.transcript) {
+        console.log(reversedArray[reversedArray.length - 1])
         this.sessionList = reversedArray;
         const encryptModalId = this.encryptionService.encrypt(reversedArray[reversedArray.length - 1]?.id);
         localStorage.setItem('last_session_modal_id',encryptModalId);
@@ -131,6 +133,7 @@ export class DrNewConversationComponent implements OnInit {
         this.optimiseTranscriptValue = JSON.parse(reversedArray[reversedArray.length - 1]?.optimized_transcript);
         this.conversationType = Array.isArray(this.optimiseTranscriptValue.OptimizedTranscription) ? 2 : 1;
         this.transcriptValue = reversedArray[reversedArray.length - 1]?.transcript;
+        this.fileUrl = reversedArray[reversedArray - 1]?.file_url;
         this.isOptimizeTranscript = false;
         if (reversedArray[reversedArray.length - 1]?.summary) {
           this.isSummaryCreated = true;
@@ -166,6 +169,7 @@ export class DrNewConversationComponent implements OnInit {
             this.transcriptValue = response?.data?.transcript;
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
+            this.fileUrl = response?.data?.file_url;
             if(this.sessionList.length){
               const last_Session_id = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1].id);
               localStorage.setItem('last_session_modal_id',last_Session_id);

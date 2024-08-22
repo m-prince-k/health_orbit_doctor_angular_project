@@ -28,9 +28,13 @@
         </div>
         <div class="transcriptControlWrapper d-flex align-items-center">
             <div class="audioWrapper">
-                <audio controls>
-                    <source src="https://stage-api.healthorbit.ai/api/v1/audio-file/ho_audio_66c433002e922_1724134144_converted.mp3"/>
-                </audio>
+                @if(fileURL){
+                    <ng-container>
+                        <audio controls>
+                            <source [src]="fileURL"/>
+                        </audio>
+                    </ng-container>
+                }
             </div>
             <div class="ctaWrapper">
                 <button class="transcriptBtn" (click)="transcriptType('original')"
@@ -57,7 +61,7 @@
                         <p class="speaker subtitle-medium m-0" [innerHTML]="item.start"></p>
                     }
                     @if(item.text){
-                        <p class="speech subtitle-medium" [innerHTML]="domSanitizer.bypassSecurityTrustHtml(item.text)"></p>
+                        <p class="speech subtitle-medium" [innerHTML]="item.text"></p>
                     }
                 </li>
                 }
@@ -70,7 +74,7 @@
                     <p class="speaker subtitle-medium m-0" [innerHTML]="item.start"></p>
                 }
                 @if(item.text){
-                    <p class="speech subtitle-medium" [innerHTML]="domSanitizer.bypassSecurityTrustHtml(item.text)"></p>
+                    <p class="speech subtitle-medium" [innerHTML]="item.text"></p>
                 }
             </li>
             }

@@ -456,14 +456,14 @@ audio {
 
         .errorText{
             border-radius: 8px;
-            background: $Info_50;
-            margin: 8px;
+            color: #DF3529;
         }
 
         .correctText{
+            
             border-radius: 8px;
-            color: #DF3529;
-
+            background: $Info_50;
+            margin: 8px;
         }
     }
 

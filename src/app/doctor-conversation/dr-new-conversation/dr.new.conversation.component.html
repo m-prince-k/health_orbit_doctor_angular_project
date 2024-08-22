@@ -10,7 +10,7 @@
         <app-dr-transcript [sessionList]="sessionList" [isOptimizeTranscript]="isOptimizeTranscript"
             [optimiseTranscriptValue]="optimiseTranscriptValue" [transcriptValue]="transcriptValue"
             [isSummaryCreated]="isSummaryCreated" [conversationType]="conversationType"
-            [isOptimizeLoading]="isOptimizeLoading" (trascriptPageActive)="trBtnAction($event)"></app-dr-transcript>
+            [isOptimizeLoading]="isOptimizeLoading" (trascriptPageActive)="trBtnAction($event)" [fileURL]="fileUrl"></app-dr-transcript>
         }@else if(summaryView) {
         <app-dr-summary [isGenerating]="isGenerating" [summaryData]="summaryData" [reportUrl]="reportUrl"
             [codeData]="codeData" [summaryValue]="summaryValue" (gotosummary)="backToSummary($event)"></app-dr-summary>

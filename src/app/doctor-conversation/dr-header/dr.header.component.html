@@ -53,7 +53,7 @@
             <div class="d-flex justify-content-center"><mat-spinner [diameter]="25"></mat-spinner></div>
             }@else {
             <mat-select (selectionChange)="getSelectedLang($event)" [value]="selectedLanguage">
-                @for (language of languageLiast; track language) {
+                @for (language of languageLiast; track $index) {
                 <mat-option [value]="language.code">{{language.name}}</mat-option>
                 }
             </mat-select>
