@@ -54,7 +54,7 @@
                                 @if (hasAnyValue()) {
                                     <button class="clear-all" (click)="clearAll()">Clear All</button>
                                 }
-                                <button class="start-consultation" (click)="createFollowUpCard()">
+                                <button class="start-consultation" (click)="createFollowUpCard()" [disabled]="isFollowUpConversation">
                                     @if (followUpForm.valid) {
                                     <img src="../../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go">
                                     }@else {
