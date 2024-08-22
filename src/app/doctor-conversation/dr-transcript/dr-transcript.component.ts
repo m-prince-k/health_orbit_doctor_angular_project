@@ -93,6 +93,7 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
   }
 
   getSelected(event: any): void {
+    this.fileURL = '';
     if (event) {
       this.selectedSession = event;
       this.conversationService.getSessionData({ session_id: event?.session_id, session_model_id: event?.id }).subscribe({
