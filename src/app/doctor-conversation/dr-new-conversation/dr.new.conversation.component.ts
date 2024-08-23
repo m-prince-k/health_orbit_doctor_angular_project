@@ -296,6 +296,7 @@ export class DrNewConversationComponent implements OnInit {
         },
         complete: () => {
           this.optimized_transcrip_value = '';
+          this.twoTranscriptArray = '';
           this.conversationService.optimiseTranscript({
             session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
             transcription_id: this.transcripttion_id
@@ -651,6 +652,7 @@ export class DrNewConversationComponent implements OnInit {
   Start_New_Session() {
     this.isTranscriptGenerated = false;
     this.conversationService.startNewSession$.update((prevValue)=>prevValue = '1');
+    localStorage.setItem('session_type', conversationOptions.Follow_Up_Conversation);
   };
 
   getNotesvalue(event: Event) {
