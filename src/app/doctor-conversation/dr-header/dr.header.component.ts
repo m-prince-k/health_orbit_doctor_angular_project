@@ -21,8 +21,7 @@ export class DrHeaderComponent implements OnInit {
     ) { 
 
         effect(()=>{
-            const isShowTranslate = this.conversationService.isTranslate();
-            isShowTranslate ? this.isTranslate = true : this.isTranslate = false;
+            this.isTranslate = this.conversationService.isTranslate();
         })
     }
     userData: any = '';

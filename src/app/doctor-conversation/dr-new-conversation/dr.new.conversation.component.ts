@@ -306,8 +306,7 @@ export class DrNewConversationComponent implements OnInit {
                 if (response?.data?.optimized_transcript) {
                   const optimized_transcript = JSON.parse(response?.data?.optimized_transcript);
                   this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
-                  if (this.conversationType === 1) {
-                    // this.optimized_transcrip_value = optimized_transcript?.OptimizedTranscription;
+                  if (optimized_transcript && (this.conversationType === 1 || this.conversationType === 2 )) {
                     this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
                       console.log(modifiedTranscript, "modifiedTranscript")
                       this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string, text: string }) => {
@@ -319,18 +318,6 @@ export class DrNewConversationComponent implements OnInit {
                     }).then(() => {
                       this.addErrorEventListeners();
                     });
-                  } else {
-                    this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
-                      console.log(modifiedTranscript, "modifiedTranscript")
-                      this.twoTranscriptArray = modifiedTranscript.map((item: { start: string, text: string }) => {
-                        return {
-                          start: item.start,
-                          text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
-                        }
-                      });
-                    }).then(() => {
-                      this.addErrorEventListeners();
-                    });;
                   }
                 } else {
                   this.optimized_transcrip_value = '';
@@ -694,6 +681,7 @@ export class DrNewConversationComponent implements OnInit {
 
   highlightTranscriptArrayErrors(transcript: any, optimizedTranscript: any): Promise<any> {
     return new Promise((resolve) => {
+      debugger;
       if (!optimizedTranscript) {
         resolve(transcript);
         return;

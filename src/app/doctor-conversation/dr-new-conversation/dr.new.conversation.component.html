@@ -329,22 +329,9 @@
                         <div class="contentbody h-100">
                             @if (transcriptOption==='optimised') {
                             <p class="subtitle-medium title">Optimised Transcript</p>
-                            @if (optimized_transcrip_value && conversationType === 1) {
+                            @if (optimized_transcrip_value && (conversationType === 1 || conversationType === 2)) {
                             <ul class="doctorPatientConversation p-0 custom-scroll">
                                 @for (item of optimized_transcrip_value; track $index) {
-                                <li class="doctor">
-                                    @if(item.start){
-                                    <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
-                                    }
-                                    @if(item.text){
-                                    <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
-                                    }
-                                </li>
-                                }
-                            </ul>
-                            }@else if(twoTranscriptArray && twoTranscriptArray.length && conversationType === 2){
-                            <ul class="doctorPatientConversation p-0 custom-scroll">
-                                @for (item of twoTranscriptArray; track $index) {
                                 <li class="doctor">
                                     @if(item.start){
                                     <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
