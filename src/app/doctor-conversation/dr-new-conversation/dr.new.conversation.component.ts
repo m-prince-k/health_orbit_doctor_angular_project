@@ -256,6 +256,7 @@ export class DrNewConversationComponent implements OnInit {
   checkAudioRecorded(isAudioRecorded: any) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
       const formData = new FormData();
+      this.toggaleSummary();
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
       formData.append('audio_file', isAudioRecorded);
@@ -660,7 +661,7 @@ export class DrNewConversationComponent implements OnInit {
 
   addNotes() {
     if (this.notesValue) {
-      const payload = { id: this.sessionList[this.sessionList.length - 1].transcription_id, text: this.notesValue };
+      const payload = { id: this.transcripttion_id, text: this.notesValue };
       this.patientService.addNotes(payload).subscribe(
         {
           next: (response: any) => {
