@@ -695,18 +695,26 @@ export class DrNewConversationComponent implements OnInit {
 
       let errorData;
       try {
-        errorData = optimizedTranscript['JSONText'];
-        this.totalError = errorData?.factual.length + errorData?.grammatical.length + errorData?.medTerm.length;
+        errorData = optimizedTranscript['JSONText']; 
       } catch (e) {
         resolve(transcript);
         return;
       }
 
-      this.errors = [
-        ...errorData.factual.map((err: any) => ({ ...err, key: 'factual' })),
-        ...errorData.grammatical.map((err: any) => ({ ...err, key: 'grammatical' })),
-        ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
-      ];
+      for(const key in errorData){
+        this.errors.push(...errorData[key].map((err:any)=>({...err, key:key})))
+      }
+
+      // this.errors = [
+      //   ...errorData?.factual?.map((err: any) => ({ ...err, key: 'factual' })),
+      //   ...errorData?.grammatical?.map((err: any) => ({ ...err, key: 'grammatical' })),
+      //   ...errorData?.medTerm?.map((err: any) => ({ ...err, key: 'medTerm' })),
+      // ];
+
+      
+      if(this.errors.length){
+        this.totalError  = this.errors.length;
+      }
 
       console.log(this.errors, "Global errors")
 
