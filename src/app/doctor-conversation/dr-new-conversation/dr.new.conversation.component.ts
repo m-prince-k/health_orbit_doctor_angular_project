@@ -162,10 +162,8 @@ export class DrNewConversationComponent implements OnInit {
 
   update_summary(summary: string) {
     if (summary) {
-      debugger;
       this.summaryDataValue = summary;
       this.is_summary_available = true;
-      this.summaryToggaled  = true;
     } else {
       this.is_summary_available = false;
       this.summaryToggaled = false;
@@ -547,6 +545,9 @@ export class DrNewConversationComponent implements OnInit {
 
   getSelectedSession(data: any) {
     if (data) {
+      const encryptedTranscriptionId = this.encryptionService.encrypt(data?.transcription_id);
+      this.transcripttion_id = data?.transcription_id
+      localStorage.setItem('last_transcription_id', encryptedTranscriptionId);
       this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).subscribe({
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200 && response?.data.length) {
