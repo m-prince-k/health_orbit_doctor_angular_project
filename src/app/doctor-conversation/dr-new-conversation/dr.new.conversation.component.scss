@@ -375,7 +375,7 @@
 
         .upper-heading {
             border-bottom: 1px solid #E3DFE7;
-            padding: 8px;
+            padding: 12px 24px;
             height: 56px;
 
             h1 {
@@ -498,7 +498,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 8px;
+            padding: 12px 24px;
             height: 56px;
             border-bottom: 1px solid #E3DFE7;
 
@@ -589,7 +589,7 @@
         .show-transcript {
             .contentbody {
                 padding: 24px;
-                overflow-y: auto;
+                // overflow-y: auto;
                 height: 100%;
 
                 .title {
@@ -597,8 +597,8 @@
                 }
 
                 .body {
-                    height: 25vh;
-                    overflow-y: auto;
+                    // height: 25vh;
+                    // overflow-y: auto;
                 }
 
                 .add-notes {
@@ -672,8 +672,8 @@
 
                 .doctorPatientConversation {
                     list-style: none;
-                    height: 25vh;
-                    overflow-y: auto;
+                    // height: 25vh;
+                    // overflow-y: auto;
                 }
             }
         }

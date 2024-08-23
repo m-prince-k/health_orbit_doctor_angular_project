@@ -250,123 +250,126 @@
             </div>
             }
 
-            <div class="session-transcript">
-                <div class="upper-heading">
-                    <h1>Transcript</h1>
-                    <button class="action_btn" (click)="toggaleSummary()" [disabled]="!is_summary_available">
+            <div class="session-transcript d-flex flex-column h-100">
+                <header>
+                    <div class="upper-heading">
+                        <h1>Transcript</h1>
+                        <button class="action_btn" (click)="toggaleSummary()" [disabled]="!is_summary_available">
+                            @if (summaryToggaled) {
+                            <img src="assets/icons/dr-summary/summary_active.svg" alt="summary_active">
+                            }@else {
+                            <img src="assets/icons/dr-summary/summary.svg" alt="summary">
+                            }
+                        </button>
+                    </div>
+                    <div class="lower-heading">
+                        <div class="sessionSelectWrapper">
+                            <mat-form-field>
+                                <mat-select (valueChange)="getSelectedSession($event)" [value]="selectedSession">
+                                    @for (session of sessionList; track session) {
+                                    <mat-option [value]="session">
+                                        <span>{{session?.session_id}}</span>
+                                    </mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                            <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint>
+                            <span class="count">{{sessionList.length}}</span>
+                        </div>
                         @if (summaryToggaled) {
-                        <img src="assets/icons/dr-summary/summary_active.svg" alt="summary_active">
-                        }@else {
-                        <img src="assets/icons/dr-summary/summary.svg" alt="summary">
-                        }
-                    </button>
-                </div>
-                <div class="lower-heading">
-                    <div class="sessionSelectWrapper">
-                        <mat-form-field>
-                            <mat-select (valueChange)="getSelectedSession($event)" [value]="selectedSession">
-                                @for (session of sessionList; track session) {
-                                <mat-option [value]="session">
-                                    <span>{{session?.session_id}}</span>
-                                </mat-option>
-                                }
-                            </mat-select>
-                        </mat-form-field>
-                        <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint>
-                        <span class="count">{{sessionList.length}}</span>
-                    </div>
-                    @if (summaryToggaled) {
-                    <div class="play-pause">
-                        @if (!isPlaying) {
-                        <button class="btn" (click)="playCitation('play')">
-                            <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle" width="30px"
-                                height="30px">
-                        </button>
-                        }@else {
-                        <button class="btn" (click)="playCitation('pause')">
-                            <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle" width="24px"
-                                height="24px">
-                        </button>
-                        }
-                        <audio controls hidden #audioPlayer>
-                            <source [src]="file_url">
-                        </audio>
-                    </div>
-                    }@else {
-                    <div class="transcriptControlWrapper d-flex align-items-center">
-                        <div class="audioWrapper">
-                            <audio controls>
-                                <source [src]="file_url" />
+                        <div class="play-pause">
+                            @if (!isPlaying) {
+                            <button class="btn" (click)="playCitation('play')">
+                                <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle" width="30px"
+                                    height="30px">
+                            </button>
+                            }@else {
+                            <button class="btn" (click)="playCitation('pause')">
+                                <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle" width="24px"
+                                    height="24px">
+                            </button>
+                            }
+                            <audio controls hidden #audioPlayer>
+                                <source [src]="file_url">
                             </audio>
                         </div>
-                        <div class="ctaWrapper">
-                            <button class="transcriptBtn" (click)="transcriptType('original')"
-                                [ngClass]="transcriptOption==='original'?'active':''">
-                                <p class="subtitle-medium m-0 transcript">Original</p>
-                            </button>
-                            <button class="transcriptBtn" (click)="transcriptType('optimised')"
-                                [ngClass]="transcriptOption==='optimised'?'active':''">
-                                <p class="subtitle-medium m-0">
-                                    Optimised with AI
-                                </p>
-                            </button>
+                        }@else {
+                        <div class="transcriptControlWrapper d-flex align-items-center">
+                            <div class="audioWrapper">
+                                <audio controls>
+                                    <source [src]="file_url" />
+                                </audio>
+                            </div>
+                            <div class="ctaWrapper">
+                                <button class="transcriptBtn" (click)="transcriptType('original')"
+                                    [ngClass]="transcriptOption==='original'?'active':''">
+                                    <p class="subtitle-medium m-0 transcript">Original</p>
+                                </button>
+                                <button class="transcriptBtn" (click)="transcriptType('optimised')"
+                                    [ngClass]="transcriptOption==='optimised'?'active':''">
+                                    <p class="subtitle-medium m-0">
+                                        Optimised with AI
+                                    </p>
+                                </button>
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </header>
+                <main class="h-100 overflow-auto custom-scroll">
+                    <div class="show-transcript h-100">
+                        <div class="contentbody h-100">
+                            @if (transcriptOption==='optimised') {
+                            <p class="subtitle-medium title">Optimised Transcript</p>
+                            @if (optimized_transcrip_value && conversationType === 1) {
+                            <ul class="doctorPatientConversation p-0 custom-scroll">
+                                @for (item of optimized_transcrip_value; track $index) {
+                                <li class="doctor">
+                                    @if(item.start){
+                                    <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
+                                    }
+                                    @if(item.text){
+                                    <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
+                                    }
+                                </li>
+                                }
+                            </ul>
+                            }@else if(twoTranscriptArray && twoTranscriptArray.length && conversationType === 2){
+                            <ul class="doctorPatientConversation p-0 custom-scroll">
+                                @for (item of twoTranscriptArray; track $index) {
+                                <li class="doctor">
+                                    @if(item.start){
+                                    <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
+                                    }
+                                    @if(item.text){
+                                    <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
+                                    }
+                                </li>
+                                }
+                            </ul>
+                            }
+                            }@else {
+                            <p class="subtitle-medium title">Transcript</p>
+                            <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}</p>
+                            }
                         </div>
                     </div>
-                    }
-                </div>
-                <div class="show-transcript">
-                    <div class="contentbody">
-                        @if (transcriptOption==='optimised') {
-                        <p class="subtitle-medium title">Optimised Transcript</p>
-                        @if (optimized_transcrip_value && conversationType === 1) {
-                        <ul class="doctorPatientConversation p-0 custom-scroll">
-                            @for (item of optimized_transcrip_value; track $index) {
-                            <li class="doctor">
-                                @if(item.start){
-                                <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
-                                }
-                                @if(item.text){
-                                <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
-                                }
-                            </li>
+                </main>
+                <footer class="mt-auto p-2">
+                    <ul class="optionList p-0">
+                        <li class="optionlistItem">
+                            @if (is_summary_available) {
+                            @if (summaryToggaled) {
+                            <button class="optioncta" (click)="Re_Generate_Summary()">Re-Generate Summary</button>
+                            }@else {
+                            <button class="optioncta" (click)="Show_Summary()">Show Summary</button>
                             }
-                        </ul>
-                        }@else if(twoTranscriptArray && twoTranscriptArray.length && conversationType === 2){
-                        <ul class="doctorPatientConversation p-0 custom-scroll">
-                            @for (item of twoTranscriptArray; track $index) {
-                            <li class="doctor">
-                                @if(item.start){
-                                <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
-                                }
-                                @if(item.text){
-                                <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
-                                }
-                            </li>
+                            }@else {
+                            <button class="optioncta" (click)="Generate_Summary()">Generate Summary</button>
                             }
-                        </ul>
-                        }
-                        }@else {
-                        <p class="subtitle-medium title">Transcript</p>
-                        <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}</p>
-                        }
-                    </div>
-                </div>
-                <ul class="optionList p-0">
-                    <li class="optionlistItem">
-                        @if (is_summary_available) {
-                        @if (summaryToggaled) {
-                        <button class="optioncta" (click)="Re_Generate_Summary()">Re-Generate Summary</button>
-                        }@else {
-                        <button class="optioncta" (click)="Show_Summary()">Show Summary</button>
-                        }
-                        }@else {
-                        <button class="optioncta" (click)="Generate_Summary()">Generate Summary</button>
-                        }
-                    </li>
-                    <li class="optionlistItem">
-                        <button class="optioncta" (click)="Start_New_Session()">Start New Session</button>
-                    </li>
-                </ul>
+                        </li>
+                    </ul>
+                </footer>
             </div>
         </div>
         }
@@ -443,3 +446,27 @@
         </div>
     </div>
 </ng-template>
+
+<div #highlightboxWrapper class="highlightboxWrapper">
+    <div class="toolBar d-flex align-items-center justify-content-between">
+      <span class="errorTag caption-bold">Clarity</span>
+      <div class="paginationControl d-flex align-items-center">
+        <div class="count">{{this.currentErrorIndex}}<span class="highlightedCount">/{{totalError}}</span></div>
+        <div class="control">
+          <button class="controlBtn" (click)="prevError()"><</button>
+          <button class="controlBtn" (click)="nextError()">></button>
+        </div>
+      </div>
+    </div>
+    <div class="errorBody">
+        <p class="body-medium errorText m-0"></p>
+        <p class="body-medium correctText m-0"></p>
+    </div>
+    <div class="actionWrapper">
+        <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl"
+            placeholder="Change the sentence">
+        <button class="changeCta" (click)="updateTranscriptWithCorrection()">
+            <img src="../../../assets/icons/dr-home/patient-session/Vector.svg" alt="">
+        </button>
+    </div>
+</div>
