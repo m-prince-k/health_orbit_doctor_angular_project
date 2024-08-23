@@ -356,7 +356,7 @@ export class DrNewConversationComponent implements OnInit {
     const payload = {
       prompt_id: this.templateList.filter(data => data?.selected)[0]?.id,
       session_model_id: this.sessionList[this.sessionList.length - 1].id,
-      transcription_id:  this.transcripttion_id,
+      transcription_id:  this.transcripttion_id?this.transcripttion_id:this.selectedSession?.transcription_id,
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
     this.conversationService.createSummary(payload).subscribe({
