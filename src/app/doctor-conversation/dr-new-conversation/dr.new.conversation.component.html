@@ -307,11 +307,9 @@
                         }@else {
                         <div class="transcriptControlWrapper d-flex align-items-center">
                             <div class="audioWrapper">
-                                @if (file_url) {
-                                <audio controls>
+                                <audio controls *ngIf="file_url">
                                     <source [src]="file_url" />
                                 </audio>
-                                }
                             </div>
                             <div class="ctaWrapper">
                                 <button class="transcriptBtn" (click)="transcriptType('original')"
@@ -334,7 +332,7 @@
                         <div class="contentbody h-100">
                             @if (transcriptOption==='optimised') {
                             <p class="subtitle-medium title">Optimised Transcript</p>
-                            @if (optimized_transcrip_value && (conversationType === 1 || conversationType === 2)) {
+                            @if (optimized_transcrip_value) {
                             <ul class="doctorPatientConversation p-0 custom-scroll">
                                 @for (item of optimized_transcrip_value; track $index) {
                                 <li class="doctor">

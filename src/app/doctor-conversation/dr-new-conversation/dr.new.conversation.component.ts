@@ -17,6 +17,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { NgIf } from '@angular/common';
 
 export interface uppendValue {
   summary: string,
@@ -36,7 +37,8 @@ export interface uppendValue {
     DrPatientProfileComponent,
     DrTranscriptComponent,
     DrToolbarComponent,
-    DrSummaryComponent
+    DrSummaryComponent,
+    NgIf
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -167,20 +169,9 @@ export class DrNewConversationComponent implements OnInit {
     if (optimized_transcript_input) {
       const optimized_transcript = JSON.parse(optimized_transcript_input);
       this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
-      if (this.conversationType === 1) {
+      if (this.conversationType === 1 || this.conversationType === 2) {
         this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
           this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string, text: string }) => {
-            return {
-              start: item.start,
-              text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
-            }
-          });
-        }).then(() => {
-          this.addErrorEventListeners();
-        });
-      } else {
-        this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
-          this.twoTranscriptArray = modifiedTranscript.map((item: { start: string, text: string }) => {
             return {
               start: item.start,
               text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
@@ -483,6 +474,7 @@ export class DrNewConversationComponent implements OnInit {
 
   getSelectedSession(data: any) {
     if (data) {
+      this.file_url = ''
       this.selectedSession = data; 
       this.transcripttion_id = data?.transcription_id;
       const encryptedTranscriptionId = this.encryptionService.encrypt(data?.transcription_id);
@@ -491,6 +483,7 @@ export class DrNewConversationComponent implements OnInit {
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200 && response?.data.length) {
             const data = response?.data[0];
+            this.file_url = response?.data[0].file_url;
             if (data?.transcription) {
               this.transcript_value = data?.transcription;
             } else {
@@ -499,24 +492,11 @@ export class DrNewConversationComponent implements OnInit {
             if (data?.optimized_transcript) {
               const optimized_transcript = JSON.parse(data?.optimized_transcript);
               this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
-              if (this.conversationType === 1) {
+              if (this.conversationType === 1 || this.conversationType === 2) {
                 // this.optimized_transcrip_value = optimized_transcript?.OptimizedTranscription;
                 this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
                   console.log(modifiedTranscript, "modifiedTranscript")
                   this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string, text: string }) => {
-                    return {
-                      start: item.start,
-                      text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
-                    }
-                  });
-                }).then(() => {
-                  this.addErrorEventListeners();
-                });
-              } else {
-                // this.twoTranscriptArray = optimized_transcript?.OptimizedTranscription;
-                this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
-                  console.log(modifiedTranscript, "modifiedTranscript")
-                  this.twoTranscriptArray = modifiedTranscript.map((item: { start: string, text: string }) => {
                     return {
                       start: item.start,
                       text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
@@ -626,7 +606,6 @@ export class DrNewConversationComponent implements OnInit {
 
   highlightTranscriptArrayErrors(transcript: any, optimizedTranscript: any): Promise<any> {
     return new Promise((resolve) => {
-      debugger;
       if (!optimizedTranscript) {
         resolve(transcript);
         return;
@@ -647,7 +626,10 @@ export class DrNewConversationComponent implements OnInit {
       }
 
       for(const key in errorData){
-        this.errors.push(...errorData[key].map((err:any)=>({...err, key:key})))
+        console.log(key)
+        if(key.toLowerCase() !== 'prescription'){
+          this.errors.push(...errorData[key].map((err:any)=>({...err, key:key})))
+        }
       }
 
       // this.errors = [
