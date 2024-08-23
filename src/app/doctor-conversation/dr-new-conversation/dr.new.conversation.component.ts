@@ -93,49 +93,9 @@ export class DrNewConversationComponent implements OnInit {
   ngOnInit(): void {
     this.callOnInit();
     this.fetchTemplate();
-    // this.fetchSession();
   }
 
-  // backToSummary(event: boolean) {
-  //   this.summaryValue = '';
-  //   this.summaryView = !event;
-  //   this.transcriptView = event;
-  //   this.currentTab = 'transcript';
-  // }
-
-  // trBtnAction(event: any) {
-  // if (event === 'show_summary') {
-  //   this.isTranscriptGenerated = true;
-  //   this.summaryView = true;
-  //   this.currentTab = 'summary';
-  //   this.transcriptView = false;
-  //   if (this.is_data_from_model) {
-  //     this.summaryData = this.summaryFromModel;
-  //     this.summaryValue = this.summaryFromModel?.summary;
-  //     this.codeData = JSON.parse(this.summaryFromModel?.codes);
-  //     this.reportUrl = this.summaryFromModel?.report_url;
-  //   } else {
-  //     this.summaryData = this.summaryFromCreated?.data;
-  //     this.summaryValue = this.summaryFromCreated?.data?.summary;
-  //     this.codeData = this.codeData;
-  //     this.reportUrl = this.summaryFromModel?.report_url;
-  //   }
-  // }
-  // if (event === 'create_summary') {
-  //   this.showModelCrts = true;
-  //   this.showModel(this.showModelCrts);
-  // }
-  // if (event === 'start_new_session') {
-  //   this.isTranscriptGenerated = false;
-  //   this.summaryFromModel = null;
-  //   this.summaryFromCreated = null;
-  // }
-
-  // }
-
   showDetail(event: any) {
-    //===============================================
-
     if (event?.length) {
       this.sessionList = event;
       this.selectedSession = this.sessionList[0];
@@ -144,7 +104,6 @@ export class DrNewConversationComponent implements OnInit {
       this.is_summary_available = false;
       this.isTranscriptGenerated = false;
     }
-
   }
 
   uppendData(data: uppendValue) {
@@ -462,32 +421,12 @@ export class DrNewConversationComponent implements OnInit {
     });
   }
 
-  fetchSession() {
-    const payload = { consultation_model_id: +this.encryptionService.getDecryptedData('last_consultation_id') };
-    this.conversationService.patientSession(payload).subscribe({
-      next: (res: any) => {
-        if (res) {
-          this.sessionList = res?.data?.map((el: any) => { return { ...el, selected: false } });
-          this.selectedSession = this.sessionList[0];
-          const encryptedSessioModalId = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1]?.id);
-          localStorage.setItem('last_session_modal_id', encryptedSessioModalId)
-        }
-      }
-    });
-  }
-
   seletedData() {
     if (this.sessionList?.length) {
       this.selectedSessionList = this.sessionList.filter((el: any) => el.selected);
-      const last_session_modal_id = this.encryptionService.encrypt(this.selectedSessionList[0]?.id);
-      localStorage.setItem('last_session_modal_id', last_session_modal_id);
-      const last_transcription_id = this.encryptionService.encrypt(this.selectedSessionList[0]?.transcription_id);
-      localStorage.setItem('last_transcription_id', last_transcription_id);
     }
     if (this.templateList?.length) {
       this.selectedTemplateList = this.templateList.filter((el: any) => el.selected);
-      const selected_template_list = this.encryptionService.encrypt(this.selectedTemplateList);
-      localStorage.setItem('selected_template_list', selected_template_list);
     }
 
   }
@@ -550,10 +489,15 @@ export class DrNewConversationComponent implements OnInit {
     this.selectedSummary = event;
   }
 
+  compareObjects(o1: any, o2: any): boolean {
+    return o1.id === o2.id;
+  }
+
   getSelectedSession(data: any) {
     if (data) {
+      this.selectedSession = data; 
+      this.transcripttion_id = data?.transcription_id;
       const encryptedTranscriptionId = this.encryptionService.encrypt(data?.transcription_id);
-      this.transcripttion_id = data?.transcription_id
       localStorage.setItem('last_transcription_id', encryptedTranscriptionId);
       this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).subscribe({
         next: (response: get_session_dataRespone) => {
@@ -647,12 +591,17 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   Generate_Summary() {
-
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
       width: '550px',
       disableClose: true
     });
-    this.dialogRef.afterClosed().subscribe(()=>localStorage.setItem('last_transcription_id', this.sessionList[this.sessionList.length - 1].transcription_id));
+    this.dialogRef.afterClosed().subscribe((res: any) => {
+      if (res) {
+        const encryptedTranscriptionId = this.encryptionService.encrypt(this.sessionList[this.sessionList.length - 1].transcription_id);
+        localStorage.setItem('last_transcription_id', encryptedTranscriptionId);
+      }
+    }
+    );
   };
 
   Start_New_Session() {

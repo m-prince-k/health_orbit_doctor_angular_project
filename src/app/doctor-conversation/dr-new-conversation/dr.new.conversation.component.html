@@ -273,7 +273,7 @@
                     <div class="lower-heading">
                         <div class="sessionSelectWrapper">
                             <mat-form-field>
-                                <mat-select (valueChange)="getSelectedSession($event)" [value]="selectedSession">
+                                <mat-select (valueChange)="getSelectedSession($event)" [compareWith]="compareObjects" [(ngModel)]="selectedSession">
                                     @for (session of sessionList; track session) {
                                     <mat-option [value]="session">
                                         <span>{{session?.session_id}}</span>

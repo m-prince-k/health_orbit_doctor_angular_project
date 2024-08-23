@@ -369,7 +369,7 @@ export class CreateConversationComponent implements OnInit {
               height:existingPatientDetail?.height,
               weight:existingPatientDetail?.weight,
               blood:existingPatientDetail?.blood,
-              symptoms:existingPatientDetail?.symptoms && existingPatientDetail?.symptoms.split(','),
+              symptoms:existingPatientDetail?.symptoms && existingPatientDetail?.symptoms?.split(','),
               lastvisit:existingPatientDetail?.lastvisit,
               followUp:true,
               profileOption: ["Show Consultation History","Start Followup Consultation"]
