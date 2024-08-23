@@ -1,0 +1,135 @@
+<div *ngFor="let message of messages">
+  <ng-container [ngTemplateOutlet]="getTemplate(message.type)"
+    [ngTemplateOutletContext]="{ $implicit: message }"></ng-container>
+</div>
+<!-- User Tempalate -->
+
+<ng-template #defaultTemplate let-message>
+  <div class="user-message">
+    <p class="body m-0">{{message.message}}</p>
+  </div>
+</ng-template>
+<!-- Template for message with patient details prompt -->
+
+<ng-template #patientDetailsPrompt let-message>
+  <div class="aiChatWrapper" id="step2">
+    <p>Sure! It seems like there is no patient registered with this ID <span
+        class="body-bold">{{message.patientId}}</span>.
+      To “<span class="body-bold"> Add New Patient</span>”, please enter the patient details. </p>
+
+    <ul class="optionList">
+      <li class="optionlistItem" *ngFor="let option of message.optionList">
+        <button class="optioncta body-medium" (click)="emitUserOption(option)">{{option}}</button>
+      </li>
+    </ul>
+  </div>
+</ng-template>
+
+<!-- Template for patient profile message -->
+<ng-template #patientProfile let-message>
+  <div class="aiChatWrapper profile">
+    <div class="patientProfile">
+      <div class="d-flex">
+        <div class="patientProfileImg">
+          <span class="body-medium">{{message.patientName | initials}}</span>
+        </div>
+        <div class="patientDetails">
+          <p class="patientName headline-medium m-0">{{message.patientName}}</p>
+          <p class="subtitle m-0">{{message.gender}}, {{message.age?message.age:'--'}} Yrs, {{message.location}}</p>
+          <p class="subtitle m-0">ID : {{message.patientId}}</p>
+        </div>
+      </div>
+      <div class="meta-data">
+        <div class="meta">
+          <div class="meta-name"><span>Blood</span></div>
+          <div class="meta-value"><span>{{message?.blood?message?.blood:'--'}}</span></div>
+        </div>
+        <div class="meta">
+          <div class="meta-name"><span>Height</span></div>
+          <div class="meta-value"><span>{{message?.height?message?.height:'-- '}}cm</span></div>
+        </div>
+        <div class="meta">
+          <div class="meta-name"><span>Weight</span></div>
+          <div class="meta-value"><span>{{message?.weight?message?.weight:'-- '}}kg</span></div>
+        </div>
+      </div>
+
+      @if(message.doctorName){
+      <div class="d-flex doctorCard">
+        <div class="row align-items-center w-100">
+          <div [ngClass]="message?.lastvisit ? 'col-6' : 'col-12'">
+            <div class="patientDetails d-flex">
+              <div class="patientProfileImg">
+                <span class="body-medium">{{message.doctorName | initials}}</span>
+              </div>
+              <div class="w-100">
+                <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
+                @if(message?.doctorSpel){
+                  <p class="patientSymptoms m-0" [matTooltip]="message?.doctorSpel.join(', ')">
+                    @for (item of message?.doctorSpel; track $index;let last = $last) {
+                      <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
+                      }
+                  </p>                   
+                }
+              </div>
+            </div>
+          </div>
+
+          @if(message?.lastvisit){
+            <div class="col-6 d-flex align-items-center flex-column">
+              <p class="subtitle-medium m-0">Last Visit</p>
+              <p class="subtitle m-0">
+                {{message?.lastvisit ? (message?.lastvisit | date:'MMMM d, y'):'---' }}
+              </p>
+            </div>
+          }
+        </div>
+
+      </div>
+      <div class="row">
+        
+      </div>
+      <p class="subtitle-medium m-0">Patient-Type</p>
+      <span class="patientTypePill subtitle-medium">{{message.patientType === 1 ? 'In-Patient' : 'Out-Patient'}}</span>
+
+      @if(message.symptoms && message.symptoms.length){
+      <div class="symptomsWrapper">
+        <p class="subtitle-medium">Symptoms</p>
+        <div class="symptomsPillWrapper">
+          @for (item of message.symptoms; track $index;) {
+          <span class="symptomspil subtitle-medium">{{item}}</span>
+          }
+        </div>
+      </div>
+      }
+      }
+    </div>
+    <ul class="optionList">
+      @if(message.profileOption && message.profileOption.length){
+      <li class="optionlistItem mb-0" *ngFor="let option of message.profileOption">
+        <button class="optioncta body-medium" (click)="emitUserOption(option)" [disabled]="conversationService.disableControl$()">{{option}}</button>
+      </li>
+      }
+    </ul>
+    @if(message.doctorName && message.symptoms && message.symptoms.length && !message.followUp){
+    <button class="optioncta" (click)="emitUserOption('Set an Appointment')">Start new consultation</button>
+    }
+    @if(message.doctorName && message.symptoms && message.symptoms.length && message.submitFollowUp){
+    <button class="optioncta" (click)="emitUserOption('submit followup')">Start Followup consultation</button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #successTemplate let-message>
+  <div class="successTemaplate">
+    <div class="d-flex">
+      <div class="successIcon">
+        <img src="../../../../assets/icons/tick-circle.svg" alt="success">
+      </div>
+      <div>
+        <p class="body-medium m-0">Success!</p>
+        <p class="subtitle m-0">Appointment for {{message.patientName}} has been saved.</p>
+      </div>
+    </div>
+  </div>
+</ng-template>
