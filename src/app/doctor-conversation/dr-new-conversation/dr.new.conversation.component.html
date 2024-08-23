@@ -273,7 +273,8 @@
                     <div class="lower-heading">
                         <div class="sessionSelectWrapper">
                             <mat-form-field>
-                                <mat-select (valueChange)="getSelectedSession($event)" [value]="selectedSession">
+                                <mat-select (valueChange)="getSelectedSession($event)" [compareWith]="compareObjects"
+                                    [(ngModel)]="selectedSession">
                                     @for (session of sessionList; track session) {
                                     <mat-option [value]="session">
                                         <span>{{session?.session_id}}</span>
@@ -297,16 +298,20 @@
                                     height="24px">
                             </button>
                             }
+                            @if (file_url) {
                             <audio controls hidden #audioPlayer>
                                 <source [src]="file_url">
                             </audio>
+                            }
                         </div>
                         }@else {
                         <div class="transcriptControlWrapper d-flex align-items-center">
                             <div class="audioWrapper">
+                                @if (file_url) {
                                 <audio controls>
                                     <source [src]="file_url" />
                                 </audio>
+                                }
                             </div>
                             <div class="ctaWrapper">
                                 <button class="transcriptBtn" (click)="transcriptType('original')"
@@ -447,14 +452,14 @@
 
 <div #highlightboxWrapper class="highlightboxWrapper">
     <div class="toolBar d-flex align-items-center justify-content-between">
-      <span class="errorTag caption-bold">Clarity</span>
-      <div class="paginationControl d-flex align-items-center">
-        <div class="count">{{this.currentErrorIndex}}<span class="highlightedCount">/{{totalError}}</span></div>
-        <div class="control">
-          <button class="controlBtn" (click)="prevError()"><</button>
-          <button class="controlBtn" (click)="nextError()">></button>
+        <span class="errorTag caption-bold">Clarity</span>
+        <div class="paginationControl d-flex align-items-center">
+            <div class="count">{{this.currentErrorIndex}}<span class="highlightedCount">/{{totalError}}</span></div>
+            <div class="control">
+                <button class="controlBtn" (click)="prevError()">&lt;</button>
+                <button class="controlBtn" (click)="nextError()">&gt;</button>
+            </div>
         </div>
-      </div>
     </div>
     <div class="errorBody">
         <p class="body-medium errorText m-0"></p>
