@@ -205,6 +205,7 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   update_file_url(file_url: string) {
+    this.file_url = '';
     if (file_url) {
       this.file_url = file_url;
     } else {
@@ -542,12 +543,7 @@ export class DrNewConversationComponent implements OnInit {
               this.optimized_transcrip_value = '';
               this.twoTranscriptArray = [];
             }
-            if (data?.file_url) {
-              this.file_url = data?.file_url;
-            } else {
-              this.file_url = '';
-            }
-
+            this.update_file_url(data?.file_url);
           }
         }
       })
