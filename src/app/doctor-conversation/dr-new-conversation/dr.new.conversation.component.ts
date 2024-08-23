@@ -86,7 +86,7 @@ export class DrNewConversationComponent implements OnInit {
 
   ngOnInit(): void {
     this.callOnInit();
-    // this.fetchTemplate();
+    this.fetchTemplate();
     // this.fetchSession();
   }
 
@@ -306,7 +306,6 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-
   // checkAudioRecorded(isAudioRecorded: any) {
   //   if (isAudioRecorded && isAudioRecorded instanceof File) {
   //     const formData = new FormData();
@@ -441,47 +440,108 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
+    // const payload = {
+    //   prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
+    //   session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
+    //   transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id')
+    // }
+    // this.summaryValue = '';
+    // this.summaryData = null;
+    // this.isGenerating = true;
+    // this.showModelCrts = false;
+    // this.showModel(this.showModelCrts);
+    // this.reportUrl = '';
+    // this.conversationService.createSummary(payload).subscribe({
+    //   next: (response: Generate_Summary_Response) => {
+    //     if (response) {
+    //       if (response && response?.status === 200) {
+    //         this.currentSummary = response?.data?.summary;
+    //         this.summaryValue = response?.data?.summary;
+    //         this.summaryData = response?.data;
+    //         this.reportUrl = response?.data?.report_url;
+    //         this.isGenerating = false;
+    //         this.isTranscriptGenerated = true;
+    //         this.summaryView = true;
+    //         this.currentTab = 'summary';
+    //         this.transcriptView = false;
+    //         this.isSummaryCreated = true;
+    //         this.is_data_from_model = false;
+    //         this.summaryFromCreated = response;
+    //         this.dialogRef.close(true);
+    //       }
+    //     }
+    //   },
+    //   complete: () => {
+    //     const payload = {
+    //       transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id'),
+    //       summary: this.currentSummary
+    //     }
+    //     this.codeData = {};
+    //     this.conversationService.generateCodes(payload).subscribe({
+    //       next: (res: any) => {
+    //         if (res?.status === 200) {
+    //           this.codeData = JSON.parse(res?.data?.raw_response);
+    //         }
+    //       }
+    //     });
+    //   }
+    // });
+
     const payload = {
-      prompt_id: this.templateList.filter((data) => data.selected)[0]?.id,
-      session_model_id: +this.encryptionService.getDecryptedData('last_session_modal_id'),
-      transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id')
+      prompt_id: this.templateList.filter(data => data?.selected)[0]?.id,
+      session_model_id: this.sessionList[this.sessionList.length - 1].id,
+      transcription_id: this.sessionList[this.sessionList.length - 1].transcription_id,
+      selected_sessions:this.selectedSessionList.map(el=>el?.id).join()
     }
-    this.summaryValue = '';
-    this.summaryData = null;
-    this.isGenerating = true;
-    this.showModelCrts = false;
-    this.showModel(this.showModelCrts);
-    this.reportUrl = '';
+
     this.conversationService.createSummary(payload).subscribe({
-      next: (response: Generate_Summary_Response) => {
-        if (response) {
-          if (response && response?.status === 200) {
-            this.currentSummary = response?.data?.summary;
-            this.summaryValue = response?.data?.summary;
-            this.summaryData = response?.data;
-            this.reportUrl = response?.data?.report_url;
-            this.isGenerating = false;
-            this.isTranscriptGenerated = true;
-            this.summaryView = true;
-            this.currentTab = 'summary';
-            this.transcriptView = false;
-            this.isSummaryCreated = true;
-            this.is_data_from_model = false;
-            this.summaryFromCreated = response;
+      next: (res: Generate_Summary_Response) => {
+        if (res) {
+          if (res && res?.status === 200) {
+            this.currentSummary = res?.data?.summary;
+            if(res?.data?.summary){
+              this.summaryDataValue = res?.data?.summary;
+              this.is_summary_available = true;
+            }else {
+              this.is_summary_available = false;
+            }
+            this.toggaleSummary();
+            if (res?.data?.report_url) {
+              this.report_url = res?.data?.report_url;
+            } else {
+              this.report_url = '';
+            }
+            if (res?.data?.file_url) {
+              this.file_url = res?.data?.file_url;
+            } else {
+              this.file_url = '';
+            }
             this.dialogRef.close(true);
           }
         }
       },
       complete: () => {
         const payload = {
-          transcription_id: +this.encryptionService.getDecryptedData('last_transcription_id'),
+          transcription_id: this.sessionList[this.sessionList.length - 1].transcription_id,
           summary: this.currentSummary
         }
-        this.codeData = {};
         this.conversationService.generateCodes(payload).subscribe({
           next: (res: any) => {
             if (res?.status === 200) {
-              this.codeData = JSON.parse(res?.data?.raw_response);
+              if (res?.data?.raw_response) {
+                const icd = JSON.parse(res?.data?.raw_response)?.icd;
+                const cpt = JSON.parse(res?.data?.raw_response)?.cpt;
+                if (icd) {
+                  this.ICDCodes = icd;
+                } else {
+                  this.ICDCodes = [];
+                }
+                if (cpt) {
+                  this.CPTCodes = cpt;
+                } else {
+                  this.CPTCodes = [];
+                }
+              }
             }
           }
         });
@@ -667,7 +727,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Re_Generate_Summary() {
-
+    this.Generate_Summary();
   };
 
   Show_Summary() {
@@ -675,7 +735,10 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   Generate_Summary() {
-
+    this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
+      width: '550px',
+      disableClose: true
+    });
   };
 
   Add_note() {
@@ -683,7 +746,7 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   Start_New_Session() {
-
+    this.isTranscriptGenerated = false;
   };
 
   getNotesvalue(event: Event) {
