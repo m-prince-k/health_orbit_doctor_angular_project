@@ -53,9 +53,11 @@
                     <div class="value">{{ patient?.patient_type?patient?.patient_type:'---' }}</div>
                 </div>
             </div>
-            <div class="start-new-consultation">
-                <button type="button" (click)="startNewConsultation(patient)">Start New Sessioin</button>
-            </div>
+            @if(consultationId){
+                <div class="start-new-consultation">
+                    <button type="button" (click)="startNewConsultation(patient)">Start New Sessioin</button>
+                </div>
+            }
         </div>
         }
         }@else{

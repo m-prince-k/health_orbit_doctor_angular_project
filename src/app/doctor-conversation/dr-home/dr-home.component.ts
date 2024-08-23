@@ -21,6 +21,7 @@ import { conversationOptions } from '../../shared/constant/options.modal';
 export class DrHomeComponent implements OnInit {
   patientListData: any[] = [];
   searchForm!: FormGroup;
+  consultationId!:number;
   constructor(
     private modalService: MatDialog,
     private router: Router,
@@ -59,6 +60,9 @@ export class DrHomeComponent implements OnInit {
     this.router.navigate([`/doctor/new-conversation/${patientId}`]);
   }
 
+  startNewConsulation(){
+    this.router.navigateByUrl('/doctor/new-conversation')
+  }
   getPatientList(search_key: string) {
     const payload = {
       search_key: search_key
@@ -67,6 +71,7 @@ export class DrHomeComponent implements OnInit {
       next: (res) => {
         if (res?.data) {
           this.patientListData = res.data;
+          this.consultationId = res?.data?.last_consultation_id;
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
             this.toasterService.error('You do not have any patient yet!');

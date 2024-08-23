@@ -28,9 +28,13 @@
         </div>
         <div class="transcriptControlWrapper d-flex align-items-center">
             <div class="audioWrapper">
-                <audio controls>
-                    <source src="https://stage-api.healthorbit.ai/api/v1/audio-file/ho_audio_66c433002e922_1724134144_converted.mp3"/>
-                </audio>
+                @if(fileURL){
+                    <ng-container>
+                        <audio controls>
+                            <source [src]="fileURL"/>
+                        </audio>
+                    </ng-container>
+                }
             </div>
             <div class="ctaWrapper">
                 <button class="transcriptBtn" (click)="transcriptType('original')"
@@ -49,19 +53,28 @@
     <div class="contentbody">
         @if (transcriptOption==='optimised') {
         <p class="subtitle-medium title">Optimised Transcript</p>
-        @if (optimizedTranscriptValue && conversationType === 1) {
-        <p class="body optmizedTranscript" [innerHTML]="optimizedTranscriptValue">
-            <!--  @if(isOptimizeLoading){} -->
-        </p>
+        @if (twoTranscriptArray && twoTranscriptArray.length  && conversationType === 1) {
+            <ul class="doctorPatientConversation p-0">
+                @for (item of twoTranscriptArray; track $index) {
+                <li class="doctor">
+                    @if(item.start){
+                        <p class="speaker subtitle-medium m-0" [innerHTML]="item.start"></p>
+                    }
+                    @if(item.text){
+                        <p class="speech subtitle-medium" [innerHTML]="item.text"></p>
+                    }
+                </li>
+                }
+            </ul>
         }@else if(twoTranscriptArray && twoTranscriptArray.length && conversationType === 2){
         <ul class="doctorPatientConversation p-0">
             @for (item of twoTranscriptArray; track $index) {
             <li class="doctor">
-                @if(item.Doctor){
-                    <p><span class="speaker subtitle-medium title">Doctor: </span> <span class="speech subtitle-medium" [innerHTML]="item.Doctor"></span></p>
+                @if(item.start){
+                    <p class="speaker subtitle-medium m-0" [innerHTML]="item.start"></p>
                 }
-                @if(item.Patient){
-                    <p><span class="speaker subtitle-medium title">Patient: </span> <span class="speech subtitle-medium" [innerHTML]="item.Patient"></span></p>
+                @if(item.text){
+                    <p class="speech subtitle-medium" [innerHTML]="item.text"></p>
                 }
             </li>
             }
@@ -147,7 +160,7 @@
 
 
 <div #highlightboxWrapper class="highlightboxWrapper">
-    <!-- <div class="toolBar d-flex align-items-center justify-content-between">
+    <div class="toolBar d-flex align-items-center justify-content-between">
       <span class="errorTag caption-bold">Clarity</span>
       <div class="paginationControl d-flex align-items-center">
         <div class="count">{{this.currentErrorIndex}}<span class="highlightedCount">/{{totalError}}</span></div>
@@ -156,7 +169,7 @@
           <button class="controlBtn" (click)="nextError()">></button>
         </div>
       </div>
-    </div> -->
+    </div>
     <div class="errorBody">
         <p class="body-medium errorText m-0"></p>
         <p class="body-medium correctText m-0"></p>

@@ -48,6 +48,7 @@ export class DrHeaderComponent implements OnInit {
     }
 
     getSelectedLang(event: MatSelectChange) {
+        
         if (event.value) {
             this.conversationService.selectedLangugae.update((prevValue) => prevValue = event.value);
             this.languageModel = false;
