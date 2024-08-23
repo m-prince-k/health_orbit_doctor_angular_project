@@ -23,6 +23,7 @@ export class DrConsultationComponent implements OnInit {
     notesValue: string = '';
     currentTime: string = '';
     modelDataValue: any;
+    show_details_disabled = false;
 
     constructor(
         private conversationService: ConversationService,
@@ -109,9 +110,11 @@ export class DrConsultationComponent implements OnInit {
             this.CPTCodes = [];
             const last_consultation_id = this.encryptionService.encrypt(data?.id);
             localStorage.setItem('last_consultation_id', last_consultation_id);
+            this.show_details_disabled = true;
             this.conversationService.getAllConsultationDetail(data?.id).subscribe({
                 next: (res: any) => {
                     if (res && res.status === 200) {
+                        this.show_details_disabled = false;
                         this.patientData.name = res?.data?.patient_name;
                         this.patientData.patient_id = res?.data?.patient_id;
                         this.patientData.gender = res?.data?.gender;
@@ -137,6 +140,12 @@ export class DrConsultationComponent implements OnInit {
                             this.CPTCodes = code?.cpt;
                         }
                     }
+                },
+                error:(err)=>{
+                    this.show_details_disabled = false;
+                },
+                complete:()=>{
+                    this.show_details_disabled = false;
                 }
             });
         }

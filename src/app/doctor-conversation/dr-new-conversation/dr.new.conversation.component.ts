@@ -408,6 +408,12 @@ export class DrNewConversationComponent implements OnInit {
     this.seletedData();
   }
 
+  disabled_create():boolean{
+    const selectedTemplateId = this.selectedTemplateList.length;
+    const lastSessionId = this.selectedSessionList.length;
+    return !!selectedTemplateId && !!lastSessionId;
+  }
+
   Create() {
     const payload = {
       prompt_id: this.templateList.filter(data => data?.selected)[0]?.id,

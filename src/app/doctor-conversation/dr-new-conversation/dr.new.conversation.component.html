@@ -452,7 +452,7 @@
         <div class="footer">
             <button class="cancel" type="button" (click)="clearAll()">Clear All</button>
             <button class="create d-flex align-items-center" type="button" (click)="Create()"
-                [disabled]="!templateList.length">
+                [disabled]="!disabled_create()">
                 <img src="../../../assets/icons/generatebtnstar.svg" alt="">Go</button>
         </div>
     </div>
