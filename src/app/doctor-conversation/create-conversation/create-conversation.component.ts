@@ -349,7 +349,6 @@ export class CreateConversationComponent implements OnInit {
   }
   
   followConversation(){
-    debugger;
     const existingPatientDetail = this.conversationService.existingPatientDetails$();
     if(existingPatientDetail){
       switch(this.conversationService.startstep()){
