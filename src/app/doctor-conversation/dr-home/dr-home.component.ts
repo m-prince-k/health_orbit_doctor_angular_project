@@ -32,6 +32,7 @@ export class DrHomeComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.conversationService.isTranslate.set(true);
     this.searchForm = new FormGroup({
       search: new FormControl('')
     });

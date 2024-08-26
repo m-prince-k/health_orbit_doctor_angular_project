@@ -148,8 +148,8 @@
                 </header>
                 <main class="h-100 overflow-auto custom-scroll">
                     @if (selectedSummary==='Summary') {
-                        <div class="summary-value">
-                            <textarea class="summary_data w-100 custom-scroll" [value]="summaryDataValue" disabled></textarea>
+                        <div class="summary-value h-100 overflow-hidden">
+                            <textarea class="summary_data w-100 custom-scroll h-100" [value]="summaryDataValue" disabled></textarea>
                         </div>
                         }
                         @if (selectedSummary==='ICD Code') {

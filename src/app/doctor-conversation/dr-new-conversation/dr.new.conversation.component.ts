@@ -221,6 +221,7 @@ export class DrNewConversationComponent implements OnInit {
 
   checkAudioRecorded(isAudioRecorded: any) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
+      this.transcriptOption = 'original'
       const formData = new FormData();
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));

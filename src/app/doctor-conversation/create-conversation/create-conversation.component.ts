@@ -409,6 +409,7 @@ export class CreateConversationComponent implements OnInit {
     this.conversationService.selectedLangugae.set('en');
     this.conversationService.selectConversation$.set(1);
     this.conversationService.isTranslate.set(false);
+    this.conversationService.isTranslate.set(true);
     localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
   }
 
