@@ -1,3 +1,5 @@
+import { DoctorDetails } from "./payload.modal"
+
 export interface ADD_PATIENT {
     patient_id: string,
     name: string,
@@ -391,3 +393,14 @@ export interface Login_Response {
     "Record Audio": number
   }
   
+
+  // resolver modal 
+
+  export interface FetchDetailsResolverData{
+    patientData:PatientDetail;
+    doctorData:DoctorDetails;
+    consultationData:[];
+
+  }
+
+

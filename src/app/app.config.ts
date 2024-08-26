@@ -12,6 +12,6 @@ export const appConfig: ApplicationConfig = {
   providers: [provideRouter(routes, withRouterConfig({
     onSameUrlNavigation:'reload'
   })), provideAnimationsAsync('animations'), provideHttpClient(withInterceptors([sharedInterceptor, AuthTokenInterceptor])), provideToastr({
-    timeOut:1000
+    timeOut:2000
   }), provideNativeDateAdapter()]
 };

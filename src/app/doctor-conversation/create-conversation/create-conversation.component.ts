@@ -184,6 +184,7 @@ export class CreateConversationComponent implements OnInit {
           
         }).then(()=>this.scrollToBottom());        
       }else if (userSelectedOption === userOptions.Set_Appointment) {
+        this.conversationService.disableControl$();
         this.delayBotResponse().then(() => {
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData');
           const p_detail = this.conversationService.patientDetails$();
@@ -213,6 +214,7 @@ export class CreateConversationComponent implements OnInit {
             const encryptedSessionType  = this.encryptionService.encrypt(this.conversationService.conversationType());
             localStorage.setItem('session_type',encryptedSessionType)
             this.submitPatientWithDetails(this.submitPatient);
+            return;
           }
         });
 
@@ -245,6 +247,7 @@ export class CreateConversationComponent implements OnInit {
             const encryptedSessionType  = this.encryptionService.encrypt(this.conversationService.conversationType());
             localStorage.setItem('session_type',encryptedSessionType)
             this.submitPatientWithDetails(this.submitPatient);
+            return;
           }
         });
       }
@@ -384,12 +387,28 @@ export class CreateConversationComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.resetConversation();
     this.doctorName = this.encryptionService.getDecryptedData('userData')?.full_name;
-    this.conversationService.startstep.set(1);
-    this.dummyMessages = [];
     this.isFollowUpForm = false;
     this.initFollowUpForm();
-    this.conversationService.startNewSession$.update((prevValue)=>prevValue ='0');
+
+  }
+
+
+  resetConversation(){
+    this.conversationService.startstep.set(1);
+    this.isFollowUpForm = false;
+    this.dummyMessages = [];
+    this.conversationService.startNewSession$.set('0');
+    this.conversationService.disableControl$.set(false);
+    this.conversationService.patientDetails$.set({});
+    this.conversationService.conversationMessage$.set([]);
+    this.conversationService.conversationType.set('');
+    this.conversationService.showSummary$.set(false);
+    this.conversationService.createSummary$.set(false);
+    this.conversationService.selectedLangugae.set('en');
+    this.conversationService.selectConversation$.set(1);
+    this.conversationService.isTranslate.set(false);
     localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
   }
 

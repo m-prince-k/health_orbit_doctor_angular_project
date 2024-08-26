@@ -1,29 +1,29 @@
 <div class="dr-patient-profile">
-    @if(pateintData){
+    @if(patientData){
     <div class="patient-profile">
         <div class="pic">
-            <!-- <img [src]="pateintData?.avtar?pateintData?.avtar:'assets/image/profile/ptprofile.jpg'"
-                [alt]="pateintData?.name"> -->
-            <span class="font24-500">{{pateintData?.name | initials}}</span>
+            <!-- <img [src]="patientData?.avtar?patientData?.avtar:'assets/image/profile/ptprofile.jpg'"
+                [alt]="patientData?.name"> -->
+            <span class="font24-500">{{patientData?.name | initials}}</span>
         </div>
-        <div class="name"><span>{{pateintData?.name?pateintData?.name:'Patient name'}}</span></div>
+        <div class="name"><span>{{patientData?.name?patientData?.name:'Patient name'}}</span></div>
         <div class="p-id">
-            <p class="gender">{{pateintData?.gender?pateintData?.gender:'gender' | titlecase}}, {{pateintData?.age?pateintData?.age:'--'}} Years, {{pateintData?.state}}
+            <p class="gender">{{patientData?.gender?patientData?.gender:'gender' | titlecase}}, {{patientData?.age?patientData?.age:'--'}} Years, {{patientData?.state}}
             </p>
-            <p class="ids">ID: {{pateintData?.patient_id?pateintData?.patient_id:'Patient Id'}}</p>
+            <p class="ids">ID: {{patientData?.patient_id?patientData?.patient_id:'Patient Id'}}</p>
         </div>
         <div class="meta-data">
             <div class="meta">
                 <div class="meta-name"><span>Blood</span></div>
-                <div class="meta-value"><span>{{pateintData?.blood?pateintData?.blood:'--'}}</span></div>
+                <div class="meta-value"><span>{{patientData?.blood?patientData?.blood:'--'}}</span></div>
             </div>
             <div class="meta">
                 <div class="meta-name"><span>Height</span></div>
-                <div class="meta-value"><span>{{pateintData?.height?pateintData?.height:'-- '}}cm</span></div>
+                <div class="meta-value"><span>{{patientData?.height?patientData?.height:'-- '}}cm</span></div>
             </div>
             <div class="meta">
                 <div class="meta-name"><span>Weight</span></div>
-                <div class="meta-value"><span>{{pateintData?.weight?pateintData?.weight:'-- '}}kg</span></div>
+                <div class="meta-value"><span>{{patientData?.weight?patientData?.weight:'-- '}}kg</span></div>
             </div>
 
         </div>

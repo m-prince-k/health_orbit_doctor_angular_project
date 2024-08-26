@@ -111,7 +111,7 @@
 
 <div class="dr-home">
     <div class="dr-patient-profile">
-        <dr-patient-profile (showDetail)="showDetail($event)"></dr-patient-profile>
+            <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData" [doctorData]="doctorData" [consultationData]="consultationData"></dr-patient-profile>
     </div>
     <div class="dr-patient-session">
         @if(!isTranscriptGenerated){

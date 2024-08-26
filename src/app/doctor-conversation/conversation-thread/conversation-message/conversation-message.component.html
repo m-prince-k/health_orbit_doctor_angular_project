@@ -112,7 +112,7 @@
       }
     </ul>
     @if(message.doctorName && message.symptoms && message.symptoms.length && !message.followUp){
-    <button class="optioncta" (click)="emitUserOption('Set an Appointment')">Start new consultation</button>
+    <button class="optioncta" (click)="emitUserOption('Set an Appointment')" [disabled]="conversationService.disableControl$()">Start new consultation</button>
     }
     @if(message.doctorName && message.symptoms && message.symptoms.length && message.submitFollowUp){
     <button class="optioncta" (click)="emitUserOption('submit followup')">Start Followup consultation</button>

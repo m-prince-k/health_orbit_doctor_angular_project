@@ -11,11 +11,11 @@ export class ConversationService {
 
   patientRegTotalSteps: WritableSignal<number> = signal(10);
   startstep: WritableSignal<number> = signal(1);
-  userResponse$: WritableSignal<any> = signal('');
-  botResponse$: WritableSignal<any> = signal('');
-  userChoice$: WritableSignal<string> = signal('');
-  conversationMessage$: WritableSignal<any[]> = signal([]);
-  patientId$: WritableSignal<string> = signal('');
+  userResponse$: WritableSignal<any | null> = signal('');
+  botResponse$: WritableSignal<any | null> = signal('');
+  userChoice$: WritableSignal<string | null> = signal('');
+  conversationMessage$: WritableSignal<any[] | null> = signal([]);
+  patientId$: WritableSignal<string | null> = signal('');
   conversationType : WritableSignal<string>  = signal('');
   existingPatientDetails$:WritableSignal<any> = signal({});
   patientDetails$:WritableSignal<any> = signal({});
