@@ -434,18 +434,21 @@ export class DrNewConversationComponent implements OnInit {
         console.error(error)
       },
       complete:()=>{
-        this.conversationService.getAllConsultationDetail(this.consultationData[0]?.id).subscribe({
-          next:(response:any)=>{
-            if(response && response.status === 200){
-              const sessionData = response?.data?.sessions;
-              if(sessionData.length){
-                this.uppendData(sessionData[0]);
-                this.sessionList = sessionData;
-                this.selectedSession = sessionData[0];
+        console.log(this.conversationService.startNewSession$());
+        if(this.conversationService.startNewSession$()  !== '1'){
+          this.conversationService.getAllConsultationDetail(this.consultationData[0]?.id).subscribe({
+            next:(response:any)=>{
+              if(response && response.status === 200){
+                const sessionData = response?.data?.sessions;
+                if(sessionData.length){
+                  this.uppendData(sessionData[0]);
+                  this.sessionList = sessionData;
+                  this.selectedSession = sessionData[0];
+                }
               }
             }
-          }
-        })
+          })
+        }
       }
       })
     });
