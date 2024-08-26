@@ -65,7 +65,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     this.fileURL = this.fileURL;
     if (this.optimiseTranscriptValue && (this.conversationType === 1 || this.conversationType === 2)) {
       this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
-        console.log(modifiedTranscript, "modifiedTranscript")
         this.twoTranscriptArray = modifiedTranscript.map((item: { start: string, text: string }) => {
           return {
             start: item.start,
@@ -80,7 +79,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
 
     if (this.sessionList && this.sessionList.length) {
       this.selectedSession = this.sessionList[this.sessionList.length - 1];
-      console.log(this.selectedSession, "this.selectedSession")
       this.fileURL  = this.selectedSession?.file_url;
     }
   }
@@ -105,7 +103,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
             const parsedJson = JSON.parse(response?.data[0]?.optimized_transcript);
             if (parsedJson) {
               this.highlightTranscriptArrayErrors(this.transcriptValue, parsedJson).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
-                console.log(modifiedTranscript, "modifiedTranscript")
                 this.twoTranscriptArray = modifiedTranscript.map((item: { start: string, text: string }) => {
                   return {
                     start: item.start,
@@ -129,7 +126,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     this.transcriptOption = type;
     if (this.transcriptOption === 'optimised') {
       this.highlightTranscriptArrayErrors(this.transcriptValue, this.optimiseTranscriptValue).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
-        console.log(modifiedTranscript, "modifiedTranscript")
         this.twoTranscriptArray = modifiedTranscript.map((item: { start: string, text: string }) => {
           return {
             start: item.start,
@@ -192,8 +188,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
         ...errorData.medTerm.map((err: any) => ({ ...err, key: 'medTerm' })),
       ];
 
-      console.log(this.errors,"Global errors")
-
       const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
         // Regex to match both the error and the correction
         const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'gi');
@@ -217,12 +211,9 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
     this.transcriptOption = 'optimised';
     setTimeout(() => {
       const errorElements = document.querySelectorAll('.error-highlight');
-      console.log(errorElements, "errorElements");
       errorElements.forEach((element: any) => {
-        console.log("error elements", element)
         const target = (element as HTMLSpanElement)!;
         target.addEventListener('mouseover', (event: MouseEvent) => {
-          console.log("click working", event)
           const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
           if (errorIndex !== null) {
             this.showSuggestionBox(event, +errorIndex);
@@ -230,7 +221,6 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
         });
 
         element.addEventListener('mouseout', (event: MouseEvent) => {
-          console.log("mouseout working")
           if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
             this.hideSuggestionBox();
           }

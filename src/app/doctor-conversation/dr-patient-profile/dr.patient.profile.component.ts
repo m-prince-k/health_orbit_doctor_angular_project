@@ -55,9 +55,8 @@ export class DrPatientProfileComponent implements OnInit {
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
 
     ngOnChanges(changes:SimpleChanges){
-        console.log(this.patientData, this.doctorData, this.consultationData, changes);
-        if(this.consultationData.length){
-            this.activeConsultation = this.consultationData[0].id;
+        if(this.consultationData?.length){
+            this.activeConsultation = this.consultationData[0]?.id;
         }
     }
 

@@ -115,7 +115,7 @@ export class DrNewConversationComponent implements OnInit {
     if (data) {
       this.update_summary(data?.summary);
       this.update_codes(data?.codes);
-      this.update_note(data?.transcript);
+      this.update_note(data?.note);
       this.update_transcript(data?.transcript);
       this.update_optimized_transcript(data?.optimized_transcript);
       this.update_report_url(data?.report_url);
@@ -220,7 +220,8 @@ export class DrNewConversationComponent implements OnInit {
       if (this.encryptionService.getDecryptedData('last_consultation_id')) {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }
-      formData.append('conversation_type', this.conversationService.selectConversation$().toString())
+      formData.append('conversation_type', this.conversationService.selectConversation$().toString());
+      
       this.conversationService.generateTranscript(formData).subscribe({
         next: (response: Generate_transcript_Response) => {
           if (response.status === 200) {
@@ -453,9 +454,6 @@ export class DrNewConversationComponent implements OnInit {
       })
     });
 
-    
-    
-
   }
 
   closeModel(value: any) {
@@ -495,11 +493,8 @@ export class DrNewConversationComponent implements OnInit {
       this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).subscribe({
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200 && response?.data.length) {
-            const data = response?.data[0];
-            this.update_file_url(response?.data[0].file_url);
-            this.update_transcript(data?.transcription);
-            this.update_optimized_transcript(data?.optimized_transcript);
-            this.update_file_url(data?.file_url);
+            const data:any = response?.data[0];
+            this.uppendData(data);
           }
         }
       })

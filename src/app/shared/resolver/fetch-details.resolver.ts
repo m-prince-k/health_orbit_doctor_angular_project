@@ -41,7 +41,7 @@ export const fetchDetailsResolver: ResolveFn<boolean> = (route, state) => {
       localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
       const consultation_id = encryptionService.getDecryptedData('last_consultation_id');
       if (!consultation_id) {
-        let last_consultation_id = encryptionService.encrypt(consultationData[0].id);
+        let last_consultation_id = encryptionService.encrypt(consultationData[0]?.id);
         localStorage.setItem('last_consultation_id', last_consultation_id);
 
       }
