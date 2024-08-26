@@ -311,16 +311,21 @@
                                     <source [src]="file_url" />
                                 </audio>
                             </div>
-                            <div class="ctaWrapper">
+                            <div class="ctaWrapper d-flex items-center">
                                 <button class="transcriptBtn" (click)="transcriptType('original')"
                                     [ngClass]="transcriptOption==='original'?'active':''">
                                     <p class="subtitle-medium m-0 transcript">Original</p>
                                 </button>
                                 <button class="transcriptBtn" (click)="transcriptType('optimised')"
-                                    [ngClass]="transcriptOption==='optimised'?'active':''">
-                                    <p class="subtitle-medium m-0">
-                                        Optimised with AI
-                                    </p>
+                                    [ngClass]="transcriptOption==='optimised'?'active':''" [disabled]="!optimized_transcrip_value">
+                                   
+                                    @if(!optimized_transcrip_value){
+                                        <mat-spinner diameter="20"></mat-spinner>
+                                    }@else {
+                                        <p class="subtitle-medium m-0">
+                                            Optimised with AI
+                                        </p>
+                                    }
                                 </button>
                             </div>
                         </div>
