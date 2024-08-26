@@ -143,7 +143,7 @@ export class CreateConversationComponent implements OnInit {
   ];
 
   constructor() {
-
+    this.resetConversation();
     // effect added to handle user option choice;
     effect(() => {
       const userSelectedOption = this.conversationService.userChoice$();
@@ -387,7 +387,6 @@ export class CreateConversationComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.resetConversation();
     this.doctorName = this.encryptionService.getDecryptedData('userData')?.full_name;
     this.isFollowUpForm = false;
     this.initFollowUpForm();
@@ -410,6 +409,7 @@ export class CreateConversationComponent implements OnInit {
     this.conversationService.selectConversation$.set(1);
     this.conversationService.isTranslate.set(false);
     this.conversationService.isTranslate.set(true);
+    this.conversationService.userChoice$.set(null);
     localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
   }
 
