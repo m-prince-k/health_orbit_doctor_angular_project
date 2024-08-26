@@ -3,8 +3,8 @@
         <span>{{headerTitle}}</span>
     </div>
     <div class="info">
-
-        @if(isTranslate){
+        {{conversationService.isTranslate()}}
+        @if(conversationService.isTranslate()){
             <div class="translate">
                 @if (languageModel) {
                 <img src="../../../assets/icons/tranlate_active.svg" alt="translate" (click)="ShowLanguageSideBar()">

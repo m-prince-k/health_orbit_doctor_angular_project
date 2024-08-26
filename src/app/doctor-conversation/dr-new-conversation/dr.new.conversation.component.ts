@@ -165,6 +165,7 @@ export class DrNewConversationComponent implements OnInit {
   update_note(note: string) {
     if (note) {
       this.notesValue = note;
+      this.conversationService.isTranslate.update(prevValue=>prevValue= false);
     } else {
       this.notesValue = '';
     }
@@ -642,6 +643,7 @@ export class DrNewConversationComponent implements OnInit {
     this.isTranscriptGenerated = false;
     this.conversationService.startNewSession$.update((prevValue)=>prevValue = '1');
     localStorage.setItem('session_type', conversationOptions.Follow_Up_Conversation);
+    this.conversationService.isTranslate.update((prevValue)=>prevValue = true);
   };
 
   getNotesvalue(event: Event) {
