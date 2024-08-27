@@ -264,7 +264,7 @@
                                     }
                                 </li>
                                 <li class="optionlistItem">
-                                    <button class="optioncta" (click)="Start_New_Session()">Start New Session</button>
+                                    <button class="optioncta" (click)="Start_New_Session()"  [disabled]="!optimized_transcrip_value">Start New Session</button>
                                 </li>
                             </ul>
                         </footer>

@@ -694,6 +694,10 @@
                     text-align: left;
                     border: none;
                     background: transparent;
+
+                    &:disabled{
+                        color: #c4c4c4;
+                    }
                 }
             }
         }
