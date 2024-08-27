@@ -321,6 +321,7 @@ export interface get_session_dataRespone {
     type: any
     transcription: string
     optimized_transcript: string,
+    transcription_id:number
     file_url:string,
     citation: string
     codes: any

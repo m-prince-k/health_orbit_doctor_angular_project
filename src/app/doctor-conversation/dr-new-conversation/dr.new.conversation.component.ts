@@ -373,6 +373,7 @@ export class DrNewConversationComponent implements OnInit {
             }
           }   
         });
+       this.summaryToggaled = true;
       }
     });
 
@@ -499,17 +500,18 @@ export class DrNewConversationComponent implements OnInit {
   getSelectedSession(data: any) {
     if (data) {
       this.selectedSession = data; 
-        console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
-
-      this.transcripttion_id = data?.transcription_id;
+      console.log(data)
+      
       this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).subscribe({
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200 && response?.data.length) {
             const data:any = response?.data[0];
+            this.transcripttion_id = response?.data[0].transcription_id;
             this.uppendData(data);
           }
         }
       })
+      console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
     }
 
   }
