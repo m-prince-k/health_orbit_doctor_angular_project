@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
@@ -85,6 +85,7 @@ export class DrNewConversationComponent implements OnInit {
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
   domSanitizer = inject(DomSanitizer);
+  changeDetectionRef = inject(ChangeDetectorRef)
 
   constructor(
     private modalService: MatDialog,
@@ -174,6 +175,7 @@ export class DrNewConversationComponent implements OnInit {
       const optimized_transcript = JSON.parse(optimized_transcript_input);
       this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
       if (this.conversationType === 1 || this.conversationType === 2) {
+        this.transcriptOption = 'optimised';
         this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
           this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string, text: string }) => {
             return {
@@ -184,6 +186,8 @@ export class DrNewConversationComponent implements OnInit {
 
           console.log("optimized_transcrip_value", this.optimized_transcrip_value);
         }).then(() => {
+          this.transcriptOption = 'optimised';
+          this.changeDetectionRef.detectChanges();
           this.addErrorEventListeners();
         });
       }
@@ -270,10 +274,14 @@ export class DrNewConversationComponent implements OnInit {
             },
             error: (error: HttpErrorResponse) => {
               this.optimized_transcrip_value = this.transcript_value;
+              this.transcriptOption = 'optimised';
+              this.changeDetectionRef.detectChanges();
               this.toasterService.error(error?.message);
             },
             complete: () => {
               this.transcriptOption = 'optimised';
+              this.changeDetectionRef.detectChanges();
+
             }
           })
         }
@@ -677,6 +685,7 @@ export class DrNewConversationComponent implements OnInit {
 
   addErrorEventListeners() {
     this.transcriptOption = 'optimised';
+    this.changeDetectionRef.detectChanges();
     setTimeout(() => {
       const errorElements = document.querySelectorAll('.error-highlight');
       errorElements.forEach((element: any) => {
