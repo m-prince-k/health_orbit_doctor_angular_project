@@ -2,13 +2,12 @@
     @if(patientData){
     <div class="patient-profile">
         <div class="pic">
-            <!-- <img [src]="patientData?.avtar?patientData?.avtar:'assets/image/profile/ptprofile.jpg'"
-                [alt]="patientData?.name"> -->
-            <span class="font24-500">{{patientData?.name | initials}}</span>
+            <span class="font24-500">{{(patientData?.name?patientData?.name:'N A') | initials}}</span>
         </div>
-        <div class="name"><span>{{patientData?.name?patientData?.name:'Patient name'}}</span></div>
+        <div class="name"><span>{{patientData?.name?patientData?.name:'Patient Name'}}</span></div>
         <div class="p-id">
-            <p class="gender">{{patientData?.gender?patientData?.gender:'gender' | titlecase}}, {{patientData?.age?patientData?.age:'--'}} Years, {{patientData?.state}}
+            <p class="gender">{{patientData?.gender?patientData?.gender:'Gender' | titlecase}},
+                {{patientData?.age?patientData?.age:'--'}} Years, {{patientData?.state}}
             </p>
             <p class="ids">ID: {{patientData?.patient_id?patientData?.patient_id:'Patient Id'}}</p>
         </div>
@@ -29,7 +28,7 @@
         </div>
     </div>
     }
-    @if(consultationData?.length){
+
     <div class="consultation">
         <div class="heading">
             <div class="co-title">Consultation(s)</div>
@@ -38,18 +37,8 @@
             }
         </div>
         <div class="consultation-list">
+            @if (consultationData.length) {
             @for (consultation of consultationData; track consultation; let i = $index;) {
-            <!-- <div class="co-list" [ngClass]="consultation?.status?'co-active':''"
-                (click)="getConsultation(consultation)">
-                <div class="co-date">
-                    <span class="date">{{consultation?.date}}</span>
-                    @if (consultation?.status) {
-                    <span class="status-icon"></span>
-                    }
-                </div>
-                <div class="co-name">{{consultation?.name}}</div>
-                <div class="co-value">{{consultation?.value}}</div> 
-            </div> -->
             <div class="co-list" [ngClass]="consultation.id===activeConsultation?'co-active':''"
                 (click)="getConsultation(consultation, i)">
                 <div class="co-date">
@@ -61,40 +50,55 @@
                 <div class="co-name">{{consultation?.title}}</div>
             </div>
             }
+            }@else {
+            <div class="co-list co-active">
+                <div class="co-date">
+                    <span class="date">Date</span>
+                </div>
+                <div class="co-name">Consultation</div>
+            </div>
+            }
+
         </div>
     </div>
-    }
-    @if(doctorData){
+
     <div class="doctor-profile custom-scroll">
-        @if (doctorData?.name) {
+
         <div class="profile-pic">
             <div class="pic">
-                <span class="body-medium">{{doctorData?.name | initials}}</span>
+                <span class="body-medium">{{(doctorData?.name?doctorData?.name:'N A') | initials}}</span>
             </div>
             <div class="profile">
-                <p class="dr-name">{{doctorData?.name}}</p>
+                <p class="dr-name">{{doctorData?.name?doctorData?.name:'Doctor Name'}}</p>
                 <p class="dr-spaciality">
+                    @if (doctorData?.spaciality?.length) {
                     @for (spaciality of doctorData?.spaciality; track $index;let last = $last) {
-                    <span>{{spaciality?.name}}{{last?'':','}} </span>
+                    <span>{{spaciality?.name?spaciality?.name:'spacialities...'}}{{last?'':','}} </span>
+                    }
+                    }@else {
+                    <span>spacialities...</span>
                     }
                 </p>
             </div>
         </div>
-        }
-        @if (doctorData?.patient_type) {
-            <p class="patient-type">Patient type</p>
-            <div class="patient-type-list type-list-data">
-                <span class="type-list chip-style">{{doctorData?.patient_type?doctorData?.patient_type:'---'}}</span>
-            </div>
-        }
-        @if (doctorData?.symptoms?.length) {
+
+        <p class="patient-type">Patient type</p>
+        <div class="patient-type-list type-list-data">
+            <span class="type-list chip-style">{{doctorData?.patient_type?doctorData?.patient_type:'---'}}</span>
+        </div>
+
+
         <p class="symptoms-type">Symptoms</p>
         <div class="symptoms-type-list type-list-data">
+            @if (doctorData?.symptoms?.length) {
             @for (item of doctorData?.symptoms; track $index) {
             <span class="type-list chip-style">{{item?.name}}</span>
             }
+            }@else {
+            <span class="type-list chip-style">---</span>
+            }
         </div>
-        }
+
         @if (doctorData?.current_medication?.length) {
         <p class="medication-type">Current Medication</p>
         <div class="medication-type-list type-list-data">
@@ -105,6 +109,7 @@
             }
         </div>
         }
+
     </div>
     <!-- @if(policyEnrolledData){
     <div class="policy-enrolled">
@@ -122,5 +127,4 @@
         </div>
     </div>
     } -->
-    }
 </div>
