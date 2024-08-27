@@ -37,6 +37,7 @@ export class DrHomeComponent implements OnInit {
       search: new FormControl('')
     });
     this.getPatientList('');
+    this.conversationService.startNewSession$.update((prevValue)=>prevValue = '0');
   }
 
   showConsulatation(data: any) {

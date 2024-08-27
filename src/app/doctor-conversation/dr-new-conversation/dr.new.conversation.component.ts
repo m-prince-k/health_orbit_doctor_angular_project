@@ -227,6 +227,8 @@ export class DrNewConversationComponent implements OnInit {
           if (response.status === 200) {
             this.update_transcript(response?.data?.transcript);
             this.update_file_url(response?.data?.file_url);
+        console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
+
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
             if (this.sessionList.length) {
@@ -247,6 +249,8 @@ export class DrNewConversationComponent implements OnInit {
           }
         },
         complete: () => {
+        console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
+
           this.optimized_transcrip_value = '';
           this.conversationService.optimiseTranscript({
             session_model_id: +this.selectedSession?.id,
@@ -332,10 +336,15 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
+    if(this.selectedSessionList.length >= 5){
+      this.toasterService.error("You can  not select more than 5 session in single attempt");
+      return;
+    }
+    console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
     const payload = {
       prompt_id: this.templateList.filter(data => data?.selected)[0]?.id,
       session_model_id: this.sessionList[this.sessionList.length - 1].id,
-      transcription_id:  this.transcripttion_id?this.transcripttion_id:this.selectedSession?.transcription_id,
+      transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
     this.conversationService.createSummary(payload).subscribe({
@@ -352,8 +361,10 @@ export class DrNewConversationComponent implements OnInit {
         }
       },
       complete: () => {
+        console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
+
         const payload = {
-          transcription_id:  this.transcripttion_id,
+          transcription_id:  this.transcripttion_id || this.selectedSession?.transcription_id,
           summary: this.currentSummary
         }
         this.conversationService.generateCodes(payload).subscribe({
@@ -361,7 +372,7 @@ export class DrNewConversationComponent implements OnInit {
             if (res?.status === 200) {
               this.update_codes(res?.data?.raw_response);
             }
-          }
+          }   
         });
       }
     });
@@ -489,6 +500,8 @@ export class DrNewConversationComponent implements OnInit {
   getSelectedSession(data: any) {
     if (data) {
       this.selectedSession = data; 
+        console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
+
       this.transcripttion_id = data?.transcription_id;
       this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).subscribe({
         next: (response: get_session_dataRespone) => {
@@ -557,6 +570,8 @@ export class DrNewConversationComponent implements OnInit {
 
   addNotes() {
     if (this.notesValue) {
+        console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
+
       const payload = { id: this.transcripttion_id, text: this.notesValue };
       this.patientService.addNotes(payload).subscribe(
         {

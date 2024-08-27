@@ -324,12 +324,14 @@
                     <mat-checkbox color="primary" [disableRipple]="true" [indeterminate]="isIndeterminate()"
                         [checked]="isAllChecked()" (change)="toggleAll($event)"></mat-checkbox>
                 </div>
-                @for (session of sessionList; track session; let index = $index) {
-                <button mat-menu-item (click)="$event.stopPropagation()">
-                    <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
-                        color="primary">{{ session.session_id }}</mat-checkbox>
-                </button>
-                }
+                <div style="max-height: 200px;overflow-y: auto;">
+                    @for (session of sessionList; track session; let index = $index) {
+                    <button mat-menu-item (click)="$event.stopPropagation()">
+                        <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
+                            color="primary">{{ session.session_id }}</mat-checkbox>
+                    </button>
+                    }
+                </div>
             </mat-menu>
         </div>
         <div class="footer">
