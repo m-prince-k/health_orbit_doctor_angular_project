@@ -209,7 +209,11 @@ export class DrNewConversationComponent implements OnInit {
 
   checkAudioRecorded(isAudioRecorded: any) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
-      this.transcriptOption = 'original'
+      this.transcriptOption = 'original';
+      if(this.summaryToggaled){
+        this.summaryToggaled = false;
+        this.summaryDataValue = '';
+      }
       const formData = new FormData();
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
@@ -402,71 +406,87 @@ export class DrNewConversationComponent implements OnInit {
   //============================= add or create summary model end ========================================
 
   callOnInit() {
-    this.fetchTemplate();
-    this.route.paramMap.subscribe((params: any) => {
-      const patient_id = params.get('id');
-      const encryptedPatientId = this.encryptionService.encrypt(patient_id);
-      localStorage.setItem('patientId', encryptedPatientId);
-      const payload = {
-        patient_id:params.get('id'),
-        session_type:this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
-    }
-      this.conversationService.fetchConversation(payload).subscribe({
-        next: (response: Fetch_Conversation_Response) => {
-          this.consultationData = response?.data?.consultations;
-          this.patientData.name = response?.data?.name;
-          this.patientData.avtar = response?.data?.avtar;
-          this.patientData.city = response?.data?.city;
-          this.patientData.country = response?.data?.country;
-          this.patientData.blood = response?.data?.blood;
-          this.patientData.height = response?.data?.height;
-          this.patientData.weight = response?.data?.weight;
-          this.patientData.age = response?.data?.age;
-          this.patientData.gender = response?.data?.gender;
-          this.patientData.state = response?.data?.location;
-          this.patientData.patient_id = response?.data?.patient_id;
-
-          this.doctorData.name = response?.data?.doctor_name;
-          this.doctorData.avtar = response?.data?.avtar;
-          this.doctorData.patient_type = response?.data?.patient_type;
-          this.doctorData.spaciality = response?.data?.specialization.map((data) => { return { name: data } });
-          this.doctorData.symptoms = response?.data?.symptoms && response?.data?.symptoms.split(',').map((data) => { return { name: data } });
-          const encryptedSessioModalId = this.encryptionService.encrypt(response?.data?.last_session_id);
-          localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
-          const consultation_id = this.encryptionService.getDecryptedData('last_consultation_id');
-          if (!consultation_id) {
-              let last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
-              localStorage.setItem('last_consultation_id', last_consultation_id);
-
-          }
-          const patient_model_id = this.encryptionService.encrypt(response?.data?.id);
-          localStorage.setItem('patient_model_id', patient_model_id);
-        },
-      error:(error)=>{
-        console.error(error)
-      },
-      complete:()=>{
-        console.log(this.conversationService.startNewSession$());
-        if(this.conversationService.startNewSession$()  !== '1'){
-          this.conversationService.getAllConsultationDetail(this.consultationData[0]?.id).subscribe({
-            next:(response:any)=>{
-              if(response && response.status === 200){
-                const sessionData = response?.data?.sessions;
-                if(sessionData.length){
-                  this.uppendData(sessionData[0]);
-                  this.sessionList = sessionData;
-                  this.selectedSession = sessionData[0];
-                }
+      this.fetchTemplate();
+      this.route.paramMap.subscribe((params: any) => {
+          const patient_id = params.get('id');
+          const encryptedPatientId = this.encryptionService.encrypt(patient_id);
+          localStorage.setItem('patientId', encryptedPatientId);
+  
+          const payload = {
+              patient_id: patient_id,
+              session_type: this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
+          };
+  
+          this.conversationService.fetchConversation(payload).subscribe({
+              next: (response: Fetch_Conversation_Response) => {
+                  this.setPatientData(response?.data);
+                  this.setDoctorData(response?.data);
+                  this.handleLocalStorage(response?.data);
+              },
+              error: (error) => {
+                  console.error(error);
+              },
+              complete: () => {
+                  this.handleComplete();
               }
-            }
-          })
-        }
-      }
-      })
-    });
-
+          });
+      });
   }
-
+  
+  private setPatientData(data: any) {
+      this.consultationData = data?.consultations;
+      this.patientData.name = data?.name;
+      this.patientData.avtar = data?.avtar;
+      this.patientData.city = data?.city;
+      this.patientData.country = data?.country;
+      this.patientData.blood = data?.blood;
+      this.patientData.height = data?.height;
+      this.patientData.weight = data?.weight;
+      this.patientData.age = data?.age;
+      this.patientData.gender = data?.gender;
+      this.patientData.state = data?.location;
+      this.patientData.patient_id = data?.patient_id;
+  }
+  
+  private setDoctorData(data: any) {
+      this.doctorData.name = data?.doctor_name;
+      this.doctorData.avtar = data?.avtar;
+      this.doctorData.patient_type = data?.patient_type;
+      this.doctorData.spaciality = data?.specialization.map((specialization:any) => ({ name: specialization }));
+      this.doctorData.symptoms = data?.symptoms?.split(',').map((symptom:any) => ({ name: symptom }));
+  }
+  
+  private handleLocalStorage(data: any) {
+      const encryptedSessioModalId = this.encryptionService.encrypt(data?.last_session_id);
+      localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
+  
+      const consultation_id = this.encryptionService.getDecryptedData('last_consultation_id');
+      if (!consultation_id) {
+          const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
+          localStorage.setItem('last_consultation_id', last_consultation_id);
+      }
+  
+      const patient_model_id = this.encryptionService.encrypt(data?.id);
+      localStorage.setItem('patient_model_id', patient_model_id);
+  }
+  
+  private handleComplete() {
+      console.log(this.conversationService.startNewSession$());
+      if (this.conversationService.startNewSession$() !== '1') {
+          this.conversationService.getAllConsultationDetail(this.consultationData[0]?.id).subscribe({
+              next: (response: any) => {
+                  if (response && response.status === 200) {
+                      const sessionData = response?.data?.sessions;
+                      if (sessionData.length) {
+                          this.uppendData(sessionData[0]);
+                          this.sessionList = sessionData;
+                          this.selectedSession = sessionData[0];
+                      }
+                  }
+              }
+          });
+      }
+  }
   closeModel(value: any) {
     this.dialogRef.close(value);
   }
