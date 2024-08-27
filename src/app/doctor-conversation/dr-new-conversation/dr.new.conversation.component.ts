@@ -171,7 +171,7 @@ export class DrNewConversationComponent implements OnInit {
 
   update_optimized_transcript(optimized_transcript_input: string) {
     if (optimized_transcript_input) {
-      const optimized_transcript = JSON.parse(optimized_transcript_input);
+      const optimized_transcript = JSON.parse(`${optimized_transcript_input}`);
       this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
       if (this.conversationType === 1 || this.conversationType === 2) {
         this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
