@@ -171,7 +171,7 @@ export class DrNewConversationComponent implements OnInit {
 
   update_optimized_transcript(optimized_transcript_input: string) {
     if (optimized_transcript_input) {
-      const optimized_transcript = JSON.parse(`${optimized_transcript_input}`);
+      const optimized_transcript = JSON.parse(optimized_transcript_input);
       this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
       if (this.conversationType === 1 || this.conversationType === 2) {
         this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
@@ -181,6 +181,8 @@ export class DrNewConversationComponent implements OnInit {
               text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
             }
           });
+
+          console.log("optimized_transcrip_value", this.optimized_transcrip_value);
         }).then(() => {
           this.addErrorEventListeners();
         });
@@ -262,6 +264,7 @@ export class DrNewConversationComponent implements OnInit {
           }).subscribe({
             next: (response: Optimize_Transcript_Response) => {
               if (response && response?.status === 200) {
+                console.log(response?.data?.optimized_transcript,"response?.data?.optimized_transcript");
                 this.update_optimized_transcript(response?.data?.optimized_transcript);
               }
             },
@@ -632,7 +635,7 @@ export class DrNewConversationComponent implements OnInit {
       try {
         errorData = optimizedTranscript['JSONText']; 
       } catch (e) {
-        resolve(transcript);
+        resolve(jsonTextIndex);
         return;
       }
 
