@@ -32,11 +32,11 @@ export class CreateConversationComponent implements OnInit {
   patientId!: string;
   patientDetails: any = {};
   submitPatient!: ADD_PATIENT;
-  activeIndex!:number | null;
-  isFollowUpForm:boolean = false;
-  followUpForm!:FormGroup;
-  isHighlightOption:boolean = false;
-  isFollowUpConversation:boolean = false;
+  activeIndex!: number | null;
+  isFollowUpForm: boolean = false;
+  followUpForm!: FormGroup;
+  isHighlightOption: boolean = false;
+  isFollowUpConversation: boolean = false;
 
   symtomsArray = [
     "Acid and chemical burns",
@@ -117,7 +117,7 @@ export class CreateConversationComponent implements OnInit {
     "Warts and verrucas",
     "Warts and verrucas",
     "Wrist, hand and finger problems"
-]
+  ]
 
 
   // services 
@@ -145,129 +145,151 @@ export class CreateConversationComponent implements OnInit {
   constructor() {
     this.resetConversation();
     // effect added to handle user option choice;
-    effect(() => {
-      const userSelectedOption = this.conversationService.userChoice$();
-      if (userSelectedOption === userOptions.Add_Patient) {
-        const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
-        textAreaElement.innerHTML = optionValue.Add_Patient_value;
-        this.adjustHeight(textAreaElement);
-      } else if (userSelectedOption === userOptions.Add_Symptoms) {
-        const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
-        textAreaElement.innerHTML = optionValue.Add_Symtomps;
-        this.adjustHeight(textAreaElement);
-      } else if (userSelectedOption === userOptions.Add_Appointment) {
-        const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
-        textAreaElement.innerHTML = optionValue.Add_Appointment;
-        this.adjustHeight(textAreaElement);
-      }else if(userSelectedOption === userOptions.Show_HIstory){
-        const dialogRef = this.modalService.open(DrConsultationComponent, {
-          width: '80vw',
-          height: '80vh',
-          disableClose: true,
-          data: { type: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
-        });
-        dialogRef.afterClosed().subscribe((res: any) => {
-          this.conversationService.disableControl$.update(prevValue=>prevValue = false)
-          const patientId = this.conversationService.existingPatientDetails$()?.patient_id;
-          this.conversationService.userChoice$.update((prevValue)=>prevValue = '');
-          if (res) {
-            this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
-          }
-        });
-      } else if(userSelectedOption === userOptions.Follow_UP){
-        this.delayUserResponse().then(()=>{
-          this.dummyMessages.push({
-            sender:'user',
-            type:'',
-            message:'Start Followup Consultation for ' + this.conversationService.existingPatientDetails$()?.name 
-          });
-          this.isFollowUpForm = true;
-          
-        }).then(()=>this.scrollToBottom());        
-      }else if (userSelectedOption === userOptions.Set_Appointment) {
-        this.conversationService.disableControl$();
-        this.delayBotResponse().then(() => {
-          const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData');
-          const p_detail = this.conversationService.patientDetails$();
-          const patientId   = p_detail?.patientId;
-          this.submitPatient = {
-            patient_id: patientId,
-            name: p_detail?.patientName,
-            gender: p_detail?.gender,
-            age: p_detail?.age,
-            location: '',
-            symptoms: p_detail?.symptoms.join(','),
-            patient_type: p_detail?.patientType,
-            doctor_id: decryptDoctorDetails?.id,
-            time_slot: '',
-            height: p_detail?.height,
-            weight: p_detail?.weight,
-            blood: p_detail?.bloodGroup,
-            avatar: null,
-            current_medication: null,
-            policy_enrolled: false,
-            assign_to: null,
-            session_type : this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
-          }
-          if(patientId){
-            const encryptedPatientId =   this.encryptionService.encrypt(patientId);
-            localStorage.setItem('patientId',encryptedPatientId)
-            const encryptedSessionType  = this.encryptionService.encrypt(this.conversationService.conversationType());
-            localStorage.setItem('session_type',encryptedSessionType)
-            this.submitPatientWithDetails(this.submitPatient);
-            return;
-          }
-        });
-
-      }else if(userSelectedOption === userOptions.submit_Followup){
-        this.delayBotResponse().then(() => {
-          const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
-          const patientId   = this.conversationService.existingPatientDetails$()?.patientId;
-          this.submitPatient = {
-            patient_id: patientId,
-            name: this.conversationService.existingPatientDetails$()?.patientName,
-            gender: this.conversationService.existingPatientDetails$()?.gender,
-            age: this.conversationService.existingPatientDetails$()?.age,
-            location: '',
-            symptoms: this.conversationService.existingPatientDetails$()?.symptoms.join(','),
-            patient_type: this.conversationService.existingPatientDetails$()?.patientType,
-            doctor_id: decryptDoctorDetails?.id,
-            time_slot: '',
-            height: this.conversationService.existingPatientDetails$()?.height,
-            weight: this.conversationService.existingPatientDetails$()?.weight,
-            blood: this.conversationService.existingPatientDetails$()?.bloodGroup,
-            avatar: null,
-            current_medication: null,
-            policy_enrolled: false,
-            assign_to: null,
-            session_type : this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
-          }
-          if(patientId){
-            const encryptedPatientId =   this.encryptionService.encrypt(patientId);
-            localStorage.setItem('patientId',encryptedPatientId)
-            const encryptedSessionType  = this.encryptionService.encrypt(this.conversationService.conversationType());
-            localStorage.setItem('session_type',encryptedSessionType)
-            this.submitPatientWithDetails(this.submitPatient);
-            return;
-          }
-        });
-      }
-    });
-
+    this.setupUserOptionEffect();
     // effect to handle Conversation
-    effect(() => {
-      if (this.conversationService.startstep() && this.conversationService.conversationType() === conversationOptions.Start_New_Conversation) {
-        this.startNewConversation();
-      }else if (this.conversationService.startstep() && this.conversationService.conversationType() === conversationOptions.Follow_Up_Conversation){
-        this.followConversation();
-      }
-    });
-
+    this.setupConversationEffect();
     this.conversationService.existingPatientDetails$.set(null);
   }
 
 
-  startNewConversation(){
+  setupUserOptionEffect() {
+    effect(() => {
+      const userSelectedOption = this.conversationService.userChoice$();
+      if (!userSelectedOption) return;
+      const textAreaElement = (document.querySelector('.promptinput') as HTMLDivElement);
+      switch (userSelectedOption) {
+        case userOptions.Add_Patient:
+        case userOptions.Add_Symptoms:
+        case userOptions.Add_Appointment:
+          const optionValueMap = {
+            [userOptions.Add_Patient]: optionValue.Add_Patient_value,
+            [userOptions.Add_Symptoms]: optionValue.Add_Symtomps,
+            [userOptions.Add_Appointment]: optionValue.Add_Appointment
+          };
+          if (textAreaElement) {
+            textAreaElement.innerHTML = optionValueMap[userSelectedOption];
+            this.adjustHeight(textAreaElement);
+          }
+          break;
+        case userOptions.Show_HIstory:
+          this.handleShowHistory();
+          break;
+        case userOptions.Follow_UP:
+          this.delayUserResponse().then(() => {
+            this.dummyMessages.push({
+              sender: 'user',
+              type: '',
+              message: 'Start Followup Consultation for ' + this.conversationService.existingPatientDetails$()?.name
+            });
+            this.isFollowUpForm = true;
+
+          }).then(() => this.scrollToBottom());
+          break;
+        case userOptions.Set_Appointment:
+          this.conversationService.disableControl$();
+          this.delayBotResponse().then(() => {
+            const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData');
+            const p_detail = this.conversationService.patientDetails$();
+            const patientId = p_detail?.patientId;
+            this.submitPatient = {
+              patient_id: patientId,
+              name: p_detail?.patientName,
+              gender: p_detail?.gender,
+              age: p_detail?.age,
+              location: '',
+              symptoms: p_detail?.symptoms.join(','),
+              patient_type: p_detail?.patientType,
+              doctor_id: decryptDoctorDetails?.id,
+              time_slot: '',
+              height: p_detail?.height,
+              weight: p_detail?.weight,
+              blood: p_detail?.bloodGroup,
+              avatar: null,
+              current_medication: null,
+              policy_enrolled: false,
+              assign_to: null,
+              session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
+            }
+            if (patientId) {
+              this.savePatientDetails(patientId);
+              this.submitPatientWithDetails(this.submitPatient);
+              return;
+            }
+          });
+          break;
+        case userOptions.submit_Followup:
+          this.delayBotResponse().then(() => {
+            const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData')
+            const patientId = this.conversationService.existingPatientDetails$()?.patientId;
+            this.submitPatient = {
+              patient_id: patientId,
+              name: this.conversationService.existingPatientDetails$()?.patientName,
+              gender: this.conversationService.existingPatientDetails$()?.gender,
+              age: this.conversationService.existingPatientDetails$()?.age,
+              location: '',
+              symptoms: this.conversationService.existingPatientDetails$()?.symptoms.join(','),
+              patient_type: this.conversationService.existingPatientDetails$()?.patientType,
+              doctor_id: decryptDoctorDetails?.id,
+              time_slot: '',
+              height: this.conversationService.existingPatientDetails$()?.height,
+              weight: this.conversationService.existingPatientDetails$()?.weight,
+              blood: this.conversationService.existingPatientDetails$()?.bloodGroup,
+              avatar: null,
+              current_medication: null,
+              policy_enrolled: false,
+              assign_to: null,
+              session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
+            }
+            if (patientId) {
+              this.savePatientDetails(patientId);
+              this.submitPatientWithDetails(this.submitPatient);
+              return;
+            }
+          });
+          break;
+        default:
+          console.warn("Unexpected Error")
+          break;
+      }
+    });
+  }
+
+  setupConversationEffect() {
+    effect(() => {
+      if (this.conversationService.startstep() && this.conversationService.conversationType() === conversationOptions.Start_New_Conversation) {
+        this.startNewConversation();
+      } else if (this.conversationService.startstep() && this.conversationService.conversationType() === conversationOptions.Follow_Up_Conversation) {
+        this.followConversation();
+      }
+    });
+  }
+
+
+  savePatientDetails(patientId: number) {
+    const encryptedPatientId = this.encryptionService.encrypt(patientId);
+    localStorage.setItem('patientId', encryptedPatientId)
+    const encryptedSessionType = this.encryptionService.encrypt(this.conversationService.conversationType());
+    localStorage.setItem('session_type', encryptedSessionType)
+  }
+
+  handleShowHistory() {
+    const dialogRef = this.modalService.open(DrConsultationComponent, {
+      width: '80vw',
+      height: '80vh',
+      disableClose: true,
+      data: { type: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
+    });
+    dialogRef.afterClosed().subscribe((res: any) => {
+      this.conversationService.disableControl$.update(prevValue => prevValue = false)
+      const patientId = this.conversationService.existingPatientDetails$()?.patient_id;
+      this.conversationService.userChoice$.update((prevValue) => prevValue = '');
+      if (res) {
+        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+      }
+    });
+  }
+
+  startNewConversation() {
     switch (this.conversationService.startstep()) {
       case 2:
         this.delayBotResponse().then(() => {
@@ -277,17 +299,17 @@ export class CreateConversationComponent implements OnInit {
             sender: 'bot',
             type: 'patientProfile',
             patientId: p_detail?.patientId,
-            patientName:p_detail?.patientName,
-            gender:p_detail?.gender,
-            age:p_detail?.age,
-            height:p_detail?.height,
-            weight:p_detail?.weight,
-            patientType:p_detail?.patientType,
-            blood:p_detail?.bloodGroup,
-            symptoms:p_detail?.symptoms,
-            doctorName:decryptDoctorDetails?.full_name && decryptDoctorDetails?.full_name,
-            doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data:any)=>data?.name) ,
-            followUp:false,
+            patientName: p_detail?.patientName,
+            gender: p_detail?.gender,
+            age: p_detail?.age,
+            height: p_detail?.height,
+            weight: p_detail?.weight,
+            patientType: p_detail?.patientType,
+            blood: p_detail?.bloodGroup,
+            symptoms: p_detail?.symptoms,
+            doctorName: decryptDoctorDetails?.full_name && decryptDoctorDetails?.full_name,
+            doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data: any) => data?.name),
+            followUp: false,
           });
         })
         break;
@@ -351,11 +373,11 @@ export class CreateConversationComponent implements OnInit {
         return;
     }
   }
-  
-  followConversation(){
+
+  followConversation() {
     const existingPatientDetail = this.conversationService.existingPatientDetails$();
-    if(existingPatientDetail){
-      switch(this.conversationService.startstep()){
+    if (existingPatientDetail) {
+      switch (this.conversationService.startstep()) {
         case 2:
           this.delayBotResponse().then(() => {
             this.dummyMessages.push({
@@ -370,20 +392,20 @@ export class CreateConversationComponent implements OnInit {
               doctorName: existingPatientDetail?.doctor_name,
               patientType: existingPatientDetail?.patient_type,
               doctorSpel: existingPatientDetail?.specialization,
-              height:existingPatientDetail?.height,
-              weight:existingPatientDetail?.weight,
-              blood:existingPatientDetail?.blood,
-              symptoms:existingPatientDetail?.symptoms && existingPatientDetail?.symptoms?.split(','),
-              lastvisit:existingPatientDetail?.lastvisit,
-              followUp:true,
-              profileOption: ["Show Consultation History","Start Followup Consultation"]
+              height: existingPatientDetail?.height,
+              weight: existingPatientDetail?.weight,
+              blood: existingPatientDetail?.blood,
+              symptoms: existingPatientDetail?.symptoms && existingPatientDetail?.symptoms?.split(','),
+              lastvisit: existingPatientDetail?.lastvisit,
+              followUp: true,
+              profileOption: ["Show Consultation History", "Start Followup Consultation"]
             });
-          }).then(()=>this.scrollToBottom());;
+          }).then(() => this.scrollToBottom());;
           break;
         case 3:
           break;
-        
-    }
+
+      }
     }
   }
 
@@ -395,7 +417,7 @@ export class CreateConversationComponent implements OnInit {
   }
 
 
-  resetConversation(){
+  resetConversation() {
     this.conversationService.startstep.set(1);
     this.isFollowUpForm = false;
     this.dummyMessages = [];
@@ -415,20 +437,20 @@ export class CreateConversationComponent implements OnInit {
   }
 
 
-  initFollowUpForm(){
+  initFollowUpForm() {
     this.followUpForm = new FormGroup({
-      patientType:new FormControl('',[Validators.required]),
-      symptoms:new FormControl('',[Validators.required])
+      patientType: new FormControl('', [Validators.required]),
+      symptoms: new FormControl('', [Validators.required])
     })
   }
-  startSession(index:number) {
+  startSession(index: number) {
     this.activeIndex = index;
     this.isSessionStart = true;
     this.isHighlightOption = false;
   }
-  
 
-  closeSession(isClose:boolean){
+
+  closeSession(isClose: boolean) {
     this.isSessionStart = isClose;
     this.activeIndex = null;
   }
@@ -442,16 +464,16 @@ export class CreateConversationComponent implements OnInit {
         this.dummyMessages.push({ sender: 'user', message: `Add patient Detail & Start New Consultation for Patient ID : ${this.conversationService.patientDetails$()?.patientId}`, type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
-    }else if(option === conversationOptions.Follow_Up_Conversation){
+    } else if (option === conversationOptions.Follow_Up_Conversation) {
       this.conversationService.userChoice$.set(option);
       this.isSessionStart = false;
       this.isThreadStart = true;
       this.delayUserResponse().then(() => {
-        this.dummyMessages.push({ sender: 'user', message: `Start New Consultation for ${this.conversationService.existingPatientDetails$()?.name}` , type: '' });
+        this.dummyMessages.push({ sender: 'user', message: `Start New Consultation for ${this.conversationService.existingPatientDetails$()?.name}`, type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
-    }else if(option === userOptions.Show_HIstory){
-    
+    } else if (option === userOptions.Show_HIstory) {
+
     }
   }
 
@@ -554,12 +576,12 @@ export class CreateConversationComponent implements OnInit {
   // Submit Patient 
 
 
-  submitPatientWithDetails(submitPatientPayload:ADD_PATIENT) {
+  submitPatientWithDetails(submitPatientPayload: ADD_PATIENT) {
     const patientId = this.encryptionService.getDecryptedData('patientId');
     this.conversationService.addPatient(this.submitPatient).subscribe({
-      next:(response:any)=>{
-        if(response){
-          if(response?.status === 200){
+      next: (response: any) => {
+        if (response) {
+          if (response?.status === 200) {
             localStorage.removeItem('last_consultation_id');
             const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
             localStorage.setItem('last_consultation_id', last_consultation_id);
@@ -567,15 +589,15 @@ export class CreateConversationComponent implements OnInit {
           }
         }
       },
-      error:(error)=>{
+      error: (error) => {
         console.error(error)
       },
-      complete:()=>{
+      complete: () => {
         this.dummyMessages.push({
           sender: 'bot',
           type: 'success',
           message: '',
-          patientName:this.patientDetails.patientName
+          patientName: this.patientDetails.patientName
         });
         // this.router.navigateByUrl('/doctor/home');
         this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
@@ -591,32 +613,32 @@ export class CreateConversationComponent implements OnInit {
     return Object.values(this.followUpForm.controls).some(control => control.value);
   }
 
-  clearAll(){
+  clearAll() {
     this.followUpForm.reset();
   }
 
 
-  scrollToBottom(){
-    this.ngZone.runOutsideAngular(()=>{
-      setTimeout(()=>{
+  scrollToBottom() {
+    this.ngZone.runOutsideAngular(() => {
+      setTimeout(() => {
         const scrollWrapperHeight = (document.querySelector('.startWrapper') as HTMLDivElement)?.scrollHeight;
         const scrollWrapper = (document.querySelector('.startWrapper') as HTMLDivElement);
-        if(scrollWrapperHeight && scrollWrapper){
+        if (scrollWrapperHeight && scrollWrapper) {
           scrollWrapper.scrollTop = scrollWrapperHeight;
-          this.ngZone.run(()=>{});
+          this.ngZone.run(() => { });
         }
-      },1000);
+      }, 1000);
     })
   }
 
 
-  createFollowUpCard(){
-    if(this.followUpForm.valid){
+  createFollowUpCard() {
+    if (this.followUpForm.valid) {
       this.isFollowUpConversation = true;
-      this.conversationService.conversationType.update((prevValue)=>prevValue = conversationOptions.Follow_Up_Conversation);
+      this.conversationService.conversationType.update((prevValue) => prevValue = conversationOptions.Follow_Up_Conversation);
       const existingPatientDetails = this.conversationService.existingPatientDetails$();
-      if(existingPatientDetails){
-        this.delayBotResponse().then(()=>{
+      if (existingPatientDetails) {
+        this.delayBotResponse().then(() => {
           const existingPatientCard = {
             sender: 'bot',
             type: 'patientProfile',
@@ -629,20 +651,20 @@ export class CreateConversationComponent implements OnInit {
             doctorName: existingPatientDetails?.doctor_name,
             patientType: this.followUpForm.get('patientType')?.value,
             doctorSpel: existingPatientDetails?.specialization,
-            height:existingPatientDetails?.height,
-            weight:existingPatientDetails?.weight,
-            blood:existingPatientDetails?.blood,
-            symptoms:this.followUpForm.get('symptoms')?.value,
-            followUp:true,
-            submitFollowUp:true
+            height: existingPatientDetails?.height,
+            weight: existingPatientDetails?.weight,
+            blood: existingPatientDetails?.blood,
+            symptoms: this.followUpForm.get('symptoms')?.value,
+            followUp: true,
+            submitFollowUp: true
           }
           this.dummyMessages.push(existingPatientCard);
-          this.conversationService.existingPatientDetails$.update((prevValue)=>prevValue = existingPatientCard)
+          this.conversationService.existingPatientDetails$.update((prevValue) => prevValue = existingPatientCard)
           this.isFollowUpForm = false;
           this.scrollToBottom();
         });
-      } 
+      }
     }
   }
-  
+
 }

@@ -46,7 +46,7 @@ export const routes: Routes = [
         path:'doctor',
         loadChildren:()=> import('./doctor-conversation/doctor.module.route').then(m=>m.DoctorRoutes),
         title:'doctor',
-        canActivate:[roleGuard]
+        canActivate:[roleGuard, authGuard]
     },
     {
         path: 'profile',

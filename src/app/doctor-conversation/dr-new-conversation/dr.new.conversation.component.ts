@@ -362,7 +362,6 @@ export class DrNewConversationComponent implements OnInit {
       },
       complete: () => {
         console.log(this.transcripttion_id, "this.transcripttion_id", this.selectedSession?.transcription_id, " this.selectedSession?.transcription_id")
-
         const payload = {
           transcription_id:  this.transcripttion_id || this.selectedSession?.transcription_id,
           summary: this.currentSummary
