@@ -62,7 +62,6 @@ export class DrPatientProfileComponent implements OnInit {
 
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
-        // this.fetchConversation();
     }
     
 

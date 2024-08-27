@@ -3,15 +3,15 @@
 
 .dr-home {
     background-color: #fff;
-    display: flex;
+    // display: flex;
 
     .dr-patient-profile {
-        flex: 0 0 400px;
-        padding-right: 24px;
+        // flex: 0 0 400px;
+        // padding-right: 24px;
     }
 
     .dr-patient-session {
-        flex: 1;
+        // flex: 1;
         border-radius: $cartRaduis;
         padding: $cartPadding;
         background-color: $Neutral_200;

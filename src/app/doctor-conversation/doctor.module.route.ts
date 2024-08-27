@@ -22,9 +22,6 @@ export const DoctorRoutes: Routes = [
                 path: 'new-conversation/:id',
                 loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
                 title: 'New-conversation',
-                resolve:{
-                    data:fetchDetailsResolver
-                }
             },
             {
                 path: 'home',

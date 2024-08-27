@@ -1,11 +1,19 @@
 <div class="doctorWrapper">
-    <div class="sidebar-doctor-cotent">
-        <div class="sidebar">
-            <app-dr-sidebar></app-dr-sidebar>
+    
+</div>
+
+<div class="doctorWrapper">
+    <div class="row">
+        <div class="col-1">
+                <div class="sidebar h-100">
+                    <app-dr-sidebar></app-dr-sidebar>
+                </div>
         </div>
-        <div class="doctor-cotent-header">
-            <div class="header"><app-dr-header></app-dr-header></div>
-            <div class="doctor-cotent"><router-outlet></router-outlet></div>
+        <div class="col-11">
+            <div class="doctor-cotent-header">
+                <div class="header"><app-dr-header></app-dr-header></div>
+                <div class="doctor-cotent"><router-outlet></router-outlet></div>
+            </div>
         </div>
     </div>
 </div>
