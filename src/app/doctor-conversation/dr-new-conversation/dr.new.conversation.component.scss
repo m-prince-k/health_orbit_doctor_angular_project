@@ -3,15 +3,8 @@
 
 .dr-home {
     background-color: #fff;
-    // display: flex;
-
-    .dr-patient-profile {
-        // flex: 0 0 400px;
-        // padding-right: 24px;
-    }
 
     .dr-patient-session {
-        // flex: 1;
         border-radius: $cartRaduis;
         padding: $cartPadding;
         background-color: $Neutral_200;
@@ -362,7 +355,6 @@
     }
 }
 
-
 .patient-session-summary {
     background-color: #fff;
     height: 100%;
@@ -461,13 +453,13 @@
         }
 
         .summary-value {
+            height: 50vh;
             .summary_data {
                 border: none;
                 resize: none;
                 padding: 16px;
                 border-radius: 8px;
                 background-color: #fff;
-                height: 40vh;
                 font-size: 14px;
                 font-weight: 400;
             }
@@ -477,15 +469,9 @@
             padding: 16px;
             border-radius: 8px;
             background-color: #fff;
-            height: 40vh;
-            overflow-y: auto;
         }
 
         .cpt-code-value {
-            @extend .icd-code-value;
-        }
-
-        .note-value {
             @extend .icd-code-value;
         }
 
@@ -590,16 +576,10 @@
         .show-transcript {
             .contentbody {
                 padding: 24px;
-                // overflow-y: auto;
                 height: 100%;
 
                 .title {
                     color: $Secondary_500;
-                }
-
-                .body {
-                    // height: 25vh;
-                    // overflow-y: auto;
                 }
 
                 .add-notes {
@@ -696,7 +676,7 @@
                     border: none;
                     background: transparent;
 
-                    &:disabled{
+                    &:disabled {
                         color: #c4c4c4;
                     }
                 }
@@ -723,95 +703,120 @@
     }
 }
 
-.add-notes {
-    border: 1px solid #EAE7EE;
+.note-value {
+    padding: 0px 16px;
     border-radius: 8px;
-    padding: 12px;
-    background-color: #FAF9FB;
-    margin: 16px 0px;
+    background-color: #fff;
 
-    .header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-
-        .doctor {
-            display: flex;
-            margin-bottom: 12px;
-            gap: 8px;
-
-            img {
-                width: 24px;
-                height: 24px;
-                border-radius: 50%;
-                object-fit: fill;
-            }
-
-            .name {
-                font-family: Poppins;
-                font-size: 12px;
-                font-weight: 500;
-                line-height: 18px;
-                letter-spacing: 0.5px;
-                text-align: left;
-                color: #A5666C;
-            }
-        }
-
-        .delete {
-            img {
-                cursor: pointer;
-            }
-        }
-
-        .copy {
-            img {
-                cursor: pointer;
-            }
-        }
-
-        .edit {
-            img {
-                cursor: pointer;
-            }
-        }
-    }
-
-    textarea {
-        width: 100%;
-        font-family: Poppins;
-        font-size: 14px;
-        font-weight: 400;
-        line-height: 23.8px;
-        text-align: left;
-        color: #2B2532;
-        padding: 8px;
+    .add-notes {
         border: 1px solid #EAE7EE;
-        border-radius: 4px;
-        background-color: #FAF9FB;
-        outline: none;
-        min-height: 100px;
-    }
-
-    .time {
-        font-family: Poppins;
-        font-size: 10px;
-        font-weight: 400;
-        line-height: 15px;
-        letter-spacing: 0.5px;
-        text-align: left;
-        color: #554864;
-        margin: 0px;
-    }
-    
-    .savebtn{
-        border: none;
-        background-color: $primary_blue_700;
-        color: #fff;
         border-radius: 8px;
-        margin-top: 4px;
-        display: block;
-        margin-left: auto;
-        @extend .body-medium
+        padding: 12px;
+        background-color: #FAF9FB;
+        margin: 16px 0px;
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .doctor {
+                display: flex;
+                margin-bottom: 12px;
+                gap: 8px;
+
+                img {
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    object-fit: fill;
+                }
+
+                .name {
+                    font-family: Poppins;
+                    font-size: 12px;
+                    font-weight: 500;
+                    line-height: 18px;
+                    letter-spacing: 0.5px;
+                    text-align: left;
+                    color: #A5666C;
+                }
+            }
+
+            .delete {
+                img {
+                    cursor: pointer;
+                }
+            }
+
+            .copy {
+                img {
+                    cursor: pointer;
+                }
+            }
+
+            .edit {
+                img {
+                    cursor: pointer;
+                }
+            }
+        }
+
+        textarea {
+            width: 100%;
+            font-family: Poppins;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 23.8px;
+            text-align: left;
+            color: #2B2532;
+            padding: 8px;
+            border: 1px solid #EAE7EE;
+            border-radius: 4px;
+            background-color: #FAF9FB;
+            outline: none;
+            min-height: 100px;
+        }
+
+        .time {
+            font-family: Poppins;
+            font-size: 10px;
+            font-weight: 400;
+            line-height: 15px;
+            letter-spacing: 0.5px;
+            text-align: left;
+            color: #554864;
+            margin: 0px;
+        }
+
+        .savebtn {
+            border: none;
+            background-color: $primary_blue_700;
+            color: #fff;
+            border-radius: 8px;
+            margin-top: 4px;
+            display: block;
+            margin-left: auto;
+            @extend .body-medium
+        }
     }
+}
+
+.collapse_btn{
+    position: absolute;
+    right: -15px;
+    top: 50%;
+    transform: translate(-50%);
+    background-color: #4121B3;
+    color: #fff;
+    height: 54px;
+    width: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 600;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    border: none;
 }

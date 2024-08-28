@@ -1,19 +1,28 @@
-
 <div class="dr-home">
     <div class="row">
-        <div class="col-12 col-sm-12 col-md-3 col-lg-3">
-            <div class="dr-patient-profile">
-                <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData" [doctorData]="doctorData" [consultationData]="consultationData"></dr-patient-profile>
+        <div class="col-12 col-sm-12 col-md-3 col-lg-3 position-relative" [ngStyle]="{'width':collapse_btn?'0px':'400px'}">
+            @if (!collapse_btn) {
+                <div class="dr-patient-profile">
+                    <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
+                        [doctorData]="doctorData" [consultationData]="consultationData"></dr-patient-profile>
+                </div>
+            }
+            <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">
+                @if (collapse_btn) {
+                <span>&#10096;</span>
+                }@else {
+                <span>&#10097;</span>
+                }
+            </button>
         </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-9 col-lg-9">
+        <div class="col-12 col-sm-12 col-md-9 col-lg-9" [ngStyle]="{'width':collapse_btn?'98%':'calc(100% - 400px)'}">
             <div class="dr-patient-session">
                 @if(!isTranscriptGenerated){
                 <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event)"></dr-patient-session>
                 }@else {
-        
+
                 <div class="patient-session-summary">
-        
+
                     @if (summaryToggaled) {
                     <div class="session-summary  d-flex flex-column h-100 ">
                         <header>
@@ -23,7 +32,8 @@
                             <div class="lower-heading">
                                 <div class="summarySelectWrapper">
                                     <mat-form-field>
-                                        <mat-select (valueChange)="getSelectedSummary($event)" [value]="selectedSummary">
+                                        <mat-select (valueChange)="getSelectedSummary($event)"
+                                            [value]="selectedSummary">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
                                                 <span>{{items}}</span>
@@ -37,17 +47,23 @@
                                 <div class="summary-btn">
                                     <a [href]="report_url || null" download class="action-btn"><img
                                             src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                    @if (selectedSummary==='Summary') {
+                                    <button class="action-btn" (click)="copyToClipboard()"><img src="assets/copy.svg"
+                                            alt="copy"></button>
+                                    }
                                 </div>
                             </div>
                         </header>
-                        <main class="h-100 overflow-auto custom-scroll">
-                            @if (selectedSummary==='Summary') {
-                                <div class="summary-value h-100 overflow-hidden">
-                                    <textarea class="summary_data w-100 custom-scroll h-100" [value]="summaryDataValue" disabled></textarea>
+                        <div class="custom-scroll h-100 overflow-auto" id="scroll_top_for_note">
+                            <main>
+                                @if (selectedSummary==='Summary') {
+                                <div class="summary-value">
+                                    <textarea class="summary_data w-100 custom-scroll h-100" [value]="summaryDataValue"
+                                        disabled></textarea>
                                 </div>
                                 }
                                 @if (selectedSummary==='ICD Code') {
-                                <div class="icd-code-value custom-scroll">
+                                <div class="icd-code-value">
                                     @if (ICDCodes && ICDCodes.length) {
                                     <div class="tableWrapper my-3 p-3">
                                         <table mat-table [dataSource]="ICDCodes" matSort class="cptCodeTable">
@@ -68,12 +84,14 @@
                                         </table>
                                     </div>
                                     }@else {
-                                    <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
+                                    <div class="d-flex justify-content-center"><mat-spinner
+                                            [diameter]="50"></mat-spinner>
+                                    </div>
                                     }
                                 </div>
                                 }
                                 @if (selectedSummary==='CPT Code') {
-                                <div class="cpt-code-value custom-scroll">
+                                <div class="cpt-code-value">
                                     @if(CPTCodes && CPTCodes.length){
                                     <div class="tableWrapper my-3 p-3">
                                         <table mat-table [dataSource]="CPTCodes" matSort class="cptCodeTable">
@@ -96,54 +114,57 @@
                                         </table>
                                     </div>
                                     }@else {
-                                    <div class="d-flex justify-content-center"><mat-spinner [diameter]="50"></mat-spinner></div>
-                                    }
-                                </div>
-                                }
-                                @if (selectedSummary==='Note') {
-                                <div class="note-value custom-scroll">
-                                    @if (is_addNote) {
-                                    <div class="add-notes">
-                                        <div class="header">
-                                            <div class="doctor">
-                                                <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
-                                                <div class="name"><span>Doctor’s Note</span></div>
-                                            </div>
-                                            <div style="display: flex; gap: 16px; margin-bottom: 12px;">
-                                                <div class="delete">
-                                                    <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                                                        (click)="is_addNote=false; notesValue ='';" matTooltip="Remove Notes">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
-                                        <p class="time">{{currentTime|date:'shortTime'}}</p>
-                                        <button class="savebtn" (click)="addNotes()">Save</button>
-                                    </div>
-                                    }@else {
-                                    <div class="add-notes">
-                                        <div class="header">
-                                            <div class="doctor">
-                                                <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
-                                                <div class="name"><span>Doctor’s Note</span></div>
-                                            </div>
-                                        </div>
-                                        <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                        <p class="time">{{currentTime|date:'shortTime'}}</p>
+                                    <div class="d-flex justify-content-center"><mat-spinner
+                                            [diameter]="50"></mat-spinner>
                                     </div>
                                     }
                                 </div>
                                 }
-                        </main>
+                            </main>
+                            <div class="note-value">
+                                @if (is_addNote) {
+                                <div class="add-notes">
+                                    <div class="header">
+                                        <div class="doctor">
+                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
+                                            <div class="name"><span>Doctor’s Note</span></div>
+                                        </div>
+                                        <div style="display: flex; gap: 16px; margin-bottom: 12px;">
+                                            <div class="delete">
+                                                <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
+                                                    (click)="is_addNote=false; notesValue ='';"
+                                                    matTooltip="Remove Notes">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
+                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
+                                    <button class="savebtn" (click)="addNotes()">Save</button>
+                                </div>
+                                }@else {
+                                <div class="add-notes">
+                                    <div class="header">
+                                        <div class="doctor">
+                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
+                                            <div class="name"><span>Doctor’s Note</span></div>
+                                        </div>
+                                    </div>
+                                    <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
+                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
+                                </div>
+                                }
+                            </div>
+                        </div>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
-                                @if ((!is_addNote && selectedSummary==='Note')) {
+                                @if (!is_addNote) {
                                 <li class="optionlistItem">
-                                    <button class="optioncta" (click)="is_addNote=true">Add note</button>
+                                    <button class="optioncta" (click)="scroll_top()">Add note</button>
                                 </li>
                                 }
                                 <li class="optionlistItem">
-                                    <button class="optioncta" (click)="Start_New_Session()">Start New Session</button>
+                                    <button class="optioncta" (click)="Start_New_Session()">Start New
+                                        Session</button>
                                 </li>
                             </ul>
                         </footer>
@@ -282,8 +303,8 @@
             </div>
         </div>
     </div>
-    
-    
+
+
 </div>
 
 <ng-template #CreateSummaryToolbarModel let-message>
@@ -382,4 +403,3 @@
         </button>
     </div>
 </div>
-
