@@ -9,9 +9,9 @@
             }
             <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">
                 @if (collapse_btn) {
-                <span>&#10096;</span>
-                }@else {
                 <span>&#10097;</span>
+                }@else {
+                <span>&#10096;</span>
                 }
             </button>
         </div>
@@ -132,7 +132,7 @@
                                         <div style="display: flex; gap: 16px; margin-bottom: 12px;">
                                             <div class="delete">
                                                 <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                                                    (click)="is_addNote=false; notesValue ='';"
+                                                    (click)="is_addNote=false;"
                                                     matTooltip="Remove Notes">
                                             </div>
                                         </div>
@@ -142,16 +142,18 @@
                                     <button class="savebtn" (click)="addNotes()">Save</button>
                                 </div>
                                 }@else {
-                                <div class="add-notes">
-                                    <div class="header">
-                                        <div class="doctor">
-                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
-                                            <div class="name"><span>Doctor’s Note</span></div>
+                                    @if (notesValue) {
+                                        <div class="add-notes">
+                                            <div class="header">
+                                                <div class="doctor">
+                                                    <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
+                                                    <div class="name"><span>Doctor’s Note</span></div>
+                                                </div>
+                                            </div>
+                                            <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
+                                            <p class="time">{{currentTime|date:'shortTime'}}</p>
                                         </div>
-                                    </div>
-                                    <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
-                                </div>
+                                    }
                                 }
                             </div>
                         </div>

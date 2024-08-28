@@ -68,6 +68,7 @@ export class DrNewConversationComponent implements OnInit {
   transcriptValue: string = '';
   summaryDataValue: string = '';
   notesValue: string = '';
+  notesInputValue: string = '';
   currentTime: string = new Date().toISOString();
   report_url: string = '';
   file_url: string = '';
@@ -586,16 +587,17 @@ export class DrNewConversationComponent implements OnInit {
 
   getNotesvalue(event: Event) {
     const inputElement = event.target as HTMLTextAreaElement;
-    this.notesValue = inputElement.value;
+    this.notesInputValue = inputElement.value;
   }
 
   addNotes() {
-    if (this.notesValue) {
-      const payload = { id: this.transcripttion_id, text: this.notesValue };
+    if (this.notesInputValue) {
+      const payload = { id:this.transcripttion_id || this.selectedSession?.transcription_id, text: this.notesInputValue };
       this.patientService.addNotes(payload).subscribe(
         {
           next: (response: any) => {
             if (response?.status === 200) {
+              this.update_note(response?.data);
               this.toasterService.success(response?.message);
               this.is_addNote = false;
             }
