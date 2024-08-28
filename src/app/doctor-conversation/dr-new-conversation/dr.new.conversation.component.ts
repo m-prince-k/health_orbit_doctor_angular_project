@@ -250,9 +250,10 @@ export class DrNewConversationComponent implements OnInit {
             localStorage.setItem('last_consultation_id', last_consultation_id);
           }
         },
-        error: (error: HttpErrorResponse) => {
-          if (error) {
-            this.toasterService.error(error?.message);
+        error:(error:HttpErrorResponse)=>{
+          if(error){
+            console.log(error);
+            this.toasterService.error(error?.error?.message);
           }
         },
         complete: () => {
@@ -270,7 +271,7 @@ export class DrNewConversationComponent implements OnInit {
               this.optimized_transcrip_value = this.transcript_value;
               this.transcriptOption = 'optimised';
               this.changeDetectionRef.detectChanges();
-              this.toasterService.error(error?.message);
+              this.toasterService.error(error?.error?.message);
             },
             complete: () => {
               this.transcriptOption = 'optimised';
@@ -367,6 +368,12 @@ export class DrNewConversationComponent implements OnInit {
             this.update_file_url(res?.data?.file_url);
             this.dialogRef.close(true);
           }
+        }
+      },
+      error:(error:HttpErrorResponse)=>{
+        if(error){
+          console.log(error);
+          this.toasterService.error(error?.error?.message);
         }
       },
       complete: () => {
