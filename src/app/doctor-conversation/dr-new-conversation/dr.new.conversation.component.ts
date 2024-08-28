@@ -529,6 +529,7 @@ export class DrNewConversationComponent implements OnInit {
 
   getSelectedSession(data: any) {
     if (data) {
+      console.log(data,"aaaa")
       this.selectedSession = data;
       this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).subscribe({
         next: (response: get_session_dataRespone) => {

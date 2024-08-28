@@ -217,7 +217,7 @@
                                         </button>
                                         }
                                         @if (file_url) {
-                                        <audio controls hidden #audioPlayer>
+                                        <audio controls hidden #audioPlayer *ngIf="file_url">
                                             <source [src]="file_url">
                                         </audio>
                                         }
