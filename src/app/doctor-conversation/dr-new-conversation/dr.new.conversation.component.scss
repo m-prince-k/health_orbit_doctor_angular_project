@@ -495,9 +495,9 @@
         flex: 1 0 50%;
 
         .upper-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            // display: flex;
+            // align-items: center;
+            // justify-content: space-between;
             padding: 12px 24px;
             height: 56px;
             border-bottom: 1px solid #E3DFE7;
@@ -521,6 +521,7 @@
         .lower-heading {
             border-bottom: 1px solid #E3DFE7;
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             padding: 12px 8px;
             align-items: center;

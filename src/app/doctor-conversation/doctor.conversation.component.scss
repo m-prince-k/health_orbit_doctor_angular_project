@@ -22,4 +22,12 @@
     //         }
     //     }
     // }
+
+    @media screen and (max-width:768px) {
+        .row{
+            .sidebarWrapper{
+                display: none;
+            }
+        }
+    }
 }
