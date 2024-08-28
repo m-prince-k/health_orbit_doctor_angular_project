@@ -369,6 +369,7 @@ export class DrNewConversationComponent implements OnInit {
             this.currentSummary = res?.data?.summary;
             this.update_summary(res?.data?.summary);
             this.toggaleSummary();
+            this.transcriptOption = 'optimised';
             this.update_report_url(res?.data?.report_url);
             this.update_file_url(res?.data?.file_url);
             this.dialogRef.close(true);
