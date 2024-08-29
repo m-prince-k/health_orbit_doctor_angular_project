@@ -75,6 +75,18 @@
                                             placeholder="e.g. Rochelle Peterson *" formControlName="patientName"
                                             matInput>
                                     </mat-form-field>
+                                    @if(isInvalidInput('patientName', 'required')){
+                                    <mat-error class="error-msg">Patient name is required</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientName', 'invalidName')){
+                                        <mat-error class="error-msg">Invalid patient name</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientName', 'maxlength')){
+                                        <mat-error class="error-msg">Patient name is too long</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientName', 'minlength')){
+                                        <mat-error class="error-msg">Patient name is too short</mat-error>
+                                    }
                                 </div>
                             </div>
                             <div class="col-12">
@@ -83,8 +95,18 @@
                                     <input type="text" name="patientId" id="patientId" class="formControl patientId"
                                         placeholder="GP-0103-HPRSC" formControlName="patientId" matInput>
                                 </mat-form-field>
-                                <!-- <input type="text" name="patientId" id="patientId" class="formControl patientId"
-                                    placeholder="GP-0103-HPRSC" formControlName="patientId"> -->
+                                @if(isInvalidInput('patientId', 'required')){
+                                    <mat-error class="error-msg">Patient id is required</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientId', 'invalidId')){
+                                        <mat-error class="error-msg">Invalid patient id</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientId', 'maxlength')){
+                                        <mat-error class="error-msg">Patient id is too long</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientId', 'minlength')){
+                                        <mat-error class="error-msg">Patient id is too short</mat-error>
+                                    }
                             </div>
                             <div class="col-12">
                                 <div class="form-group">

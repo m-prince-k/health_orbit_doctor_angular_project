@@ -15,11 +15,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 import { MaxLengthDirective } from '../../directives/max-length.directive';
 import { InitialsPipe } from '../../pipe/initials.pipe';
+import { idValidator, nameValidatorWithSpace } from '../../Validators/Validators';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [CommonModule , ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective, InitialsPipe],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective, InitialsPipe],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -211,7 +212,22 @@ export class SuggestionBoxComponent {
           this.fetchPatient(searchValue)
         }
       }
-    })
+    });
+  }
+
+  isSearchingForName(value: string): void {
+    const namePattern = /^[a-zA-Z\s]*$/;
+    if (namePattern.test(value)) {
+      this.addPatientForm.get('patientName')?.setValue(value);
+      this.addPatientForm.get('patientId')?.setValue('');
+    } else {
+      this.addPatientForm.get('patientName')?.setValue('');
+      this.addPatientForm.get('patientId')?.setValue(value);
+    }
+  }
+
+  isInvalidInput(control: string, validby:string): boolean {
+    return !!(this.addPatientForm.get(control)?.hasError(validby) && this.addPatientForm.get(control)?.touched)
   }
 
   initForm() {
@@ -219,9 +235,9 @@ export class SuggestionBoxComponent {
       searchControl: new FormControl('')
     });
     this.addPatientForm = new FormGroup({
-      patientName: new FormControl('', [Validators.required]),
-      patientId: new FormControl('',[Validators.required]),
-      gender: new FormControl('',[Validators.required]),
+      patientName: new FormControl('', [Validators.required, nameValidatorWithSpace(), Validators.minLength(3), Validators.maxLength(25)]),
+      patientId: new FormControl('', [Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]),
+      gender: new FormControl('', [Validators.required]),
       age: new FormControl({ value: '', disabled: true }, [Validators.required]),
       height: new FormControl('',[Validators.required]),
       weight: new FormControl('',[Validators.required]),
@@ -276,13 +292,15 @@ export class SuggestionBoxComponent {
             this.filteredResult = response?.data;
             this.isShowResult = true;
           }
+        } else {
+          this.isSearchingForName(searchValue);
         }
       },
       error: (error: HttpErrorResponse) => {
         if (error) {
           this.filteredResult = [];
-          (this.filteredResult, "filteredResult")
           this.isShowResult = true;
+          this.isSearchingForName(searchValue);
         }
       }
     })
