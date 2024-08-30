@@ -55,6 +55,7 @@ export class DrNewConversationComponent implements OnInit {
   tableColumn = ['Code', 'Description'];
   isTranscriptGenerated: boolean = false;
   summaryToggaled: boolean = false;
+  transcriptToggaled: boolean = false;
   is_summary_available: boolean = false;
   is_addNote: boolean = false;
   isPlaying: boolean = false;
@@ -66,7 +67,7 @@ export class DrNewConversationComponent implements OnInit {
   selectedSummary: string = 'Summary';
   transcript_value: string = '';
   transcriptValue: string = '';
-  summaryDataValue: string = '';
+  summaryDataValue: Array<{primary_key:string, value:string}> = [];
   notesValue: string = '';
   notesInputValue: string = '';
   currentTime: string = new Date().toISOString();
@@ -127,12 +128,28 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
-  update_summary(summary: string) {
+  update_summary(summary: any) {
     if (summary) {
-      this.summaryDataValue = summary;
+      console.log(summary, "summary")
+      const parsedSummary = JSON.parse(summary);
+      try {
+        if (parsedSummary) {
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan']];
+          console.log(summayNewFormat, "summayNewFormat");
+          this.summaryDataValue = summayNewFormat;
+          
       this.is_summary_available = true;
+      this.summaryToggaled = true;
+        }
+
+      } catch (error) {
+        console.log(error)
+      }
+
+
     } else {
       this.is_summary_available = false;
+      this.summaryToggaled = false;
       this.summaryToggaled = false;
     }
   };
@@ -167,6 +184,7 @@ export class DrNewConversationComponent implements OnInit {
     if (transcript) {
       this.transcript_value = transcript;
       this.isTranscriptGenerated = true;
+      this.transcriptToggaled = false;
     } else {
       this.transcript_value = '';
     }
@@ -218,7 +236,7 @@ export class DrNewConversationComponent implements OnInit {
       this.transcriptOption = 'original';
       if (this.summaryToggaled) {
         this.summaryToggaled = false;
-        this.summaryDataValue = '';
+        this.summaryDataValue = [];
       }
       const formData = new FormData();
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
@@ -251,8 +269,8 @@ export class DrNewConversationComponent implements OnInit {
             localStorage.setItem('last_consultation_id', last_consultation_id);
           }
         },
-        error:(error:HttpErrorResponse)=>{
-          if(error){
+        error: (error: HttpErrorResponse) => {
+          if (error) {
             console.log(error);
             this.toasterService.error(error?.error?.message);
           }
@@ -371,8 +389,8 @@ export class DrNewConversationComponent implements OnInit {
           }
         }
       },
-      error:(error:HttpErrorResponse)=>{
-        if(error){
+      error: (error: HttpErrorResponse) => {
+        if (error) {
           console.log(error);
           this.toasterService.error(error?.error?.message);
         }
@@ -530,7 +548,7 @@ export class DrNewConversationComponent implements OnInit {
 
   getSelectedSession(data: any) {
     if (data) {
-      console.log(data,"aaaa")
+      console.log(data, "aaaa")
       this.selectedSession = data;
       this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).subscribe({
         next: (response: get_session_dataRespone) => {
@@ -600,7 +618,7 @@ export class DrNewConversationComponent implements OnInit {
 
   addNotes() {
     if (this.notesInputValue) {
-      const payload = { id:this.transcripttion_id || this.selectedSession?.transcription_id, text: this.notesInputValue };
+      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: this.notesInputValue };
       this.patientService.addNotes(payload).subscribe(
         {
           next: (response: any) => {

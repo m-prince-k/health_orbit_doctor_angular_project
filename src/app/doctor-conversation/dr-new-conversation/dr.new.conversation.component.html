@@ -1,11 +1,12 @@
 <div class="dr-home">
     <div class="row">
-        <div class="col-12 col-sm-12 col-md-3 col-lg-3 position-relative" [ngStyle]="{'width':collapse_btn?'0px':'400px'}">
+        <div class="col-12 col-sm-12 col-md-3 col-lg-3 position-relative"
+            [ngStyle]="{'width':collapse_btn?'0px':'400px'}">
             @if (!collapse_btn) {
-                <div class="dr-patient-profile">
-                    <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
-                        [doctorData]="doctorData" [consultationData]="consultationData"></dr-patient-profile>
-                </div>
+            <div class="dr-patient-profile">
+                <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
+                    [doctorData]="doctorData" [consultationData]="consultationData"></dr-patient-profile>
+            </div>
             }
             <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">
                 @if (collapse_btn) {
@@ -26,8 +27,14 @@
                     @if (summaryToggaled) {
                     <div class="session-summary  d-flex flex-column h-100 ">
                         <header>
-                            <div class="upper-heading">
+                            <div class="upper-heading d-flex align-items-center justify-content-between">
                                 <h1>Output</h1>
+                                @if(transcriptToggaled){
+                                    <button class="btn" (click)="transcriptToggaled = false"
+                                [disabled]="!is_summary_available">
+                                <img src="assets/icons/dr-summary/summary.svg" alt="summary">
+                            </button>
+                                }
                             </div>
                             <div class="lower-heading">
                                 <div class="summarySelectWrapper">
@@ -42,7 +49,7 @@
                                         </mat-select>
                                     </mat-form-field>
                                     <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint>
-                                    <span class="count">{{summaryDataList.length}}</span>
+                                    <!-- <span class="count">{{summaryDataList.length}}</span> -->
                                 </div>
                                 <div class="summary-btn">
                                     <a [href]="report_url || null" download class="action-btn"><img
@@ -57,9 +64,20 @@
                         <div class="custom-scroll h-100 overflow-auto" id="scroll_top_for_note">
                             <main>
                                 @if (selectedSummary==='Summary') {
-                                <div class="summary-value">
-                                    <textarea class="summary_data w-100 custom-scroll h-100" [value]="summaryDataValue"
-                                        disabled></textarea>
+                                <div class="p-3">
+                                    @for (item of summaryDataValue; track $index) {
+                                    @if(item.primary_key){
+                                    <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
+                                    }
+                                    @if(item.value){
+                                    <ul>
+                                        @for (subItem of item.value; track $index) {
+                                        <li class="body">{{subItem}}</li>
+                                        }
+                                    </ul>
+                                    }
+
+                                    }
                                 </div>
                                 }
                                 @if (selectedSummary==='ICD Code') {
@@ -132,8 +150,7 @@
                                         <div style="display: flex; gap: 16px; margin-bottom: 12px;">
                                             <div class="delete">
                                                 <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                                                    (click)="is_addNote=false;"
-                                                    matTooltip="Remove Notes">
+                                                    (click)="is_addNote=false;" matTooltip="Remove Notes">
                                             </div>
                                         </div>
                                     </div>
@@ -142,18 +159,18 @@
                                     <button class="savebtn" (click)="addNotes()">Save</button>
                                 </div>
                                 }@else {
-                                    @if (notesValue) {
-                                        <div class="add-notes">
-                                            <div class="header">
-                                                <div class="doctor">
-                                                    <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
-                                                    <div class="name"><span>Doctor’s Note</span></div>
-                                                </div>
-                                            </div>
-                                            <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                            <p class="time">{{currentTime|date:'shortTime'}}</p>
+                                @if (notesValue) {
+                                <div class="add-notes">
+                                    <div class="header">
+                                        <div class="doctor">
+                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
+                                            <div class="name"><span>Doctor’s Note</span></div>
                                         </div>
-                                    }
+                                    </div>
+                                    <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
+                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
+                                </div>
+                                }
                                 }
                             </div>
                         </div>
@@ -172,6 +189,8 @@
                         </footer>
                     </div>
                     }
+
+                    @if(!transcriptToggaled){
                         <div class="session-transcript d-flex flex-column h-100">
                             <header>
                                 <div class="upper-heading">
@@ -180,7 +199,8 @@
                                             <h1>Transcript</h1>
                                         </div>
                                         <div class="col-1">
-                                            <button class="action_btn" (click)="toggaleSummary()" [disabled]="!is_summary_available">
+                                            <button class="action_btn" (click)="transcriptToggaled = true"
+                                                [disabled]="!is_summary_available">
                                                 @if (summaryToggaled) {
                                                 <img src="assets/icons/dr-summary/summary_active.svg" alt="summary_active">
                                                 }@else {
@@ -193,8 +213,8 @@
                                 <div class="lower-heading">
                                     <div class="sessionSelectWrapper">
                                         <mat-form-field>
-                                            <mat-select (valueChange)="getSelectedSession($event)" [compareWith]="compareObjects"
-                                                [(ngModel)]="selectedSession">
+                                            <mat-select (valueChange)="getSelectedSession($event)"
+                                                [compareWith]="compareObjects" [(ngModel)]="selectedSession">
                                                 @for (session of sessionList; track session) {
                                                 <mat-option [value]="session">
                                                     <span>{{session?.session_id}}</span>
@@ -209,13 +229,13 @@
                                     <div class="play-pause">
                                         @if (!isPlaying) {
                                         <button class="btn" (click)="playCitation('play')">
-                                            <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle" width="30px"
-                                                height="30px">
+                                            <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle"
+                                                width="30px" height="30px">
                                         </button>
                                         }@else {
                                         <button class="btn" (click)="playCitation('pause')">
-                                            <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle" width="24px"
-                                                height="24px">
+                                            <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle"
+                                                width="24px" height="24px">
                                         </button>
                                         }
                                         @if (file_url) {
@@ -237,14 +257,15 @@
                                                 <p class="subtitle-medium m-0 transcript">Original</p>
                                             </button>
                                             <button class="transcriptBtn" (click)="transcriptType('optimised')"
-                                                [ngClass]="transcriptOption==='optimised'?'active':''" [disabled]="!optimized_transcrip_value">
-                                               
+                                                [ngClass]="transcriptOption==='optimised'?'active':''"
+                                                [disabled]="!optimized_transcrip_value">
+    
                                                 @if(!optimized_transcrip_value){
-                                                    <mat-spinner diameter="20"></mat-spinner>
+                                                <mat-spinner diameter="20"></mat-spinner>
                                                 }@else {
-                                                    <p class="subtitle-medium m-0">
-                                                        Optimised with AI
-                                                    </p>
+                                                <p class="subtitle-medium m-0">
+                                                    Optimised with AI
+                                                </p>
                                                 }
                                             </button>
                                         </div>
@@ -283,23 +304,27 @@
                                     <li class="optionlistItem">
                                         @if (is_summary_available) {
                                         @if (summaryToggaled) {
-                                        <button class="optioncta" (click)="Re_Generate_Summary()">Re-Generate Summary</button>
+                                        <button class="optioncta" (click)="Re_Generate_Summary()">Re-Generate
+                                            Summary</button>
                                         }@else {
                                         <button class="optioncta" (click)="Show_Summary()">Show Summary</button>
                                         }
                                         }@else {
-                                        <button class="optioncta" (click)="Generate_Summary()" [disabled]="!optimized_transcrip_value">Generate Summary</button>
+                                        <button class="optioncta" (click)="Generate_Summary()"
+                                            [disabled]="!optimized_transcrip_value">Generate Summary</button>
                                         }
                                     </li>
                                     <li class="optionlistItem">
-                                        <button class="optioncta" (click)="Start_New_Session()"  [disabled]="!optimized_transcrip_value">Start New Session</button>
+                                        <button class="optioncta" (click)="Start_New_Session()"
+                                            [disabled]="!optimized_transcrip_value">Start New Session</button>
                                     </li>
                                 </ul>
                             </footer>
                         </div>
-                    
-        
-                 
+                    }
+
+
+
                 </div>
                 }
             </div>
