@@ -131,7 +131,16 @@ export class DrConsultationComponent implements OnInit {
                         this.doctorData.patient_type = [{ name: this.modelDataValue?.patient_type }];
                         this.doctorData.symptoms = sessionData?.symptoms?.split(',').map((el: any) => { return { name: el } });
 
-                        this.summaryData = sessionData?.summary;
+                        console.log(sessionData?.summary);
+
+                        try{
+                            const parsedSummary = JSON.parse(sessionData?.summary);;
+                            const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan']];
+                            this.summaryData = summayNewFormat;
+                        }catch(e){
+                            this.summaryData = sessionData?.summary;
+                        }
+
                         this.notesValue = sessionData?.note;
 
                         if (sessionData?.codes) {

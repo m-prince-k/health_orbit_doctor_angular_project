@@ -124,9 +124,24 @@
                             <!-- <p class="body">
                                 {{summaryData}}
                             </p> -->
-                            <textarea class="body summary w-100" [value]="summaryData"
+                            <!-- <textarea class="body summary w-100" [value]="summaryData"
                                 style="border: none; resize: none; padding: 16px; border-radius: 8px;" rows="15"
-                                disabled></textarea>
+                                disabled></textarea> -->
+                                <div class="p-3">
+                                    @for (item of summaryData; track $index) {
+                                    @if(item.primary_key){
+                                    <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
+                                    }
+                                    @if(item.value){
+                                    <ul>
+                                        @for (subItem of item.value; track $index) {
+                                        <li class="body">{{subItem}}</li>
+                                        }
+                                    </ul>
+                                    }
+
+                                    }
+                                </div>
 
                         </mat-expansion-panel>
                         }
