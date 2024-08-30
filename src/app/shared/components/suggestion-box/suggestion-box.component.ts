@@ -280,6 +280,7 @@ export class SuggestionBoxComponent {
 
 
   fetchPatient(searchValue: string) {
+    this.isSearchingForName(searchValue);
     this.conversationService.searchPatient({ search_key: searchValue }).subscribe({
       next: (response: any) => {
         if (response) {
@@ -292,15 +293,13 @@ export class SuggestionBoxComponent {
             this.filteredResult = response?.data;
             this.isShowResult = true;
           }
-        } else {
-          this.isSearchingForName(searchValue);
-        }
+        } 
       },
       error: (error: HttpErrorResponse) => {
         if (error) {
           this.filteredResult = [];
           this.isShowResult = true;
-          this.isSearchingForName(searchValue);
+
         }
       }
     })
