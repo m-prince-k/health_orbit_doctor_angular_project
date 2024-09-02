@@ -39,7 +39,7 @@
                                     </mat-form-field>
                                 </div>
                                 <div class="form-group">
-                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                    <!-- <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                                         <mat-label>Symptoms (enter as comma separated values)</mat-label>
                                         <mat-select placeholder="e.g. Fever, Cold, Cough..." multiple="true"
                                             class="selectSymptomes" formControlName="symptoms">
@@ -47,7 +47,8 @@
                                             <mat-option [value]="option">{{option}}</mat-option>
                                             }
                                         </mat-select>
-                                    </mat-form-field>
+                                    </mat-form-field> -->
+                                    <app-search-dropdown [formgroup]="followUpForm" [formcontrolname]="'symptoms'"></app-search-dropdown>
                                 </div>
                             </form>
                             <div class="clear-all-inputs">

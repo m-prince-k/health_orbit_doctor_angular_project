@@ -1,12 +1,12 @@
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { Component, computed, EventEmitter, inject, model, Output, Signal, signal } from '@angular/core';
 import { userOptions, optionValue, conversationOptions } from '../../constant/options.modal';
 import { ConversationService } from '../../services/conversation.service';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
 import { debounceTime } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SharedModule } from '../../shared.module';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { AsyncPipe, CommonModule, TitleCasePipe } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
@@ -16,11 +16,14 @@ import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/
 import { MaxLengthDirective } from '../../directives/max-length.directive';
 import { InitialsPipe } from '../../pipe/initials.pipe';
 import { idValidator, nameValidatorWithSpace } from '../../Validators/Validators';
+import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { SearchDropdownComponent } from '../search-dropdown/search-dropdown.component';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective, InitialsPipe],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective, InitialsPipe, MatChipsModule, SearchDropdownComponent],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -34,10 +37,10 @@ export class SuggestionBoxComponent {
   searchForm!: FormGroup;
   userFoundDetails: any;
   existingPatient!: any;
-  age!:number;
+  age!: number;
 
   minDate!: Date | null;
-  maxDate!: Date|null;
+  maxDate!: Date | null;
   bloodGroup = [
     "A+",
     "A-",
@@ -128,7 +131,7 @@ export class SuggestionBoxComponent {
     "Warts and verrucas",
     "Warts and verrucas",
     "Wrist, hand and finger problems"
-]
+  ]
   @Output() emitoption: EventEmitter<string | null> = new EventEmitter();
   @Output() close: EventEmitter<boolean> = new EventEmitter(false);
 
@@ -197,11 +200,11 @@ export class SuggestionBoxComponent {
   conversationService = inject(ConversationService);
   router = inject(Router);
   encryptionService = inject(EncryptionService);
-
-  constructor(){
-  this.minDate = new Date(1900, 0, 1); 
-  this.maxDate = new Date()
+  constructor() {
+    this.minDate = new Date(1900, 0, 1);
+    this.maxDate = new Date()
   }
+
 
   ngOnInit() {
     this.initForm();
@@ -226,7 +229,7 @@ export class SuggestionBoxComponent {
     }
   }
 
-  isInvalidInput(control: string, validby:string): boolean {
+  isInvalidInput(control: string, validby: string): boolean {
     return !!(this.addPatientForm.get(control)?.hasError(validby) && this.addPatientForm.get(control)?.touched)
   }
 
@@ -239,13 +242,13 @@ export class SuggestionBoxComponent {
       patientId: new FormControl('', [Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]),
       gender: new FormControl('', [Validators.required]),
       age: new FormControl({ value: '', disabled: true }, [Validators.required]),
-      height: new FormControl('',[Validators.required]),
-      weight: new FormControl('',[Validators.required]),
-      dob:new FormControl('',[Validators.required]),
-      patientType:new FormControl('',[Validators.required]),
-      bloodGroup: new FormControl('',[Validators.required]),
-      symptoms: new FormControl('',[Validators.required]),
-      searchSymptoms:new FormControl(''),
+      height: new FormControl('', [Validators.required]),
+      weight: new FormControl('', [Validators.required]),
+      dob: new FormControl('', [Validators.required]),
+      patientType: new FormControl('', [Validators.required]),
+      bloodGroup: new FormControl('', [Validators.required]),
+      symptoms: new FormControl('', [Validators.required]),
+      searchSymptoms: new FormControl(''),
     })
   }
 
@@ -265,14 +268,14 @@ export class SuggestionBoxComponent {
     }
     return age;
   }
- 
 
-  submitPatientDetails(){
-    if(this.addPatientForm.valid){
+
+  submitPatientDetails() {
+    if (this.addPatientForm.valid) {
       this.emitoption.emit(conversationOptions.Start_New_Conversation);
       this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation);
-      this.conversationService.patientDetails$.set({...this.addPatientForm.value, age:this.addPatientForm.get('age')?.value});
-    }else{
+      this.conversationService.patientDetails$.set({ ...this.addPatientForm.value, age: this.addPatientForm.get('age')?.value });
+    } else {
       this.addPatientForm.markAsDirty();
       this.addPatientForm.markAllAsTouched();
     }
@@ -293,7 +296,7 @@ export class SuggestionBoxComponent {
             this.filteredResult = response?.data;
             this.isShowResult = true;
           }
-        } 
+        }
       },
       error: (error: HttpErrorResponse) => {
         if (error) {
@@ -315,7 +318,7 @@ export class SuggestionBoxComponent {
     this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
   }
 
-  
+
 
   searchPatient(event: any) {
     const patientId: string = event.target.value;
@@ -355,7 +358,7 @@ export class SuggestionBoxComponent {
 
   closeSuggestionBox() {
     this.close.emit(false);
-    
+
   }
 
   backtoSearch() {
@@ -363,12 +366,12 @@ export class SuggestionBoxComponent {
     this.isShowResult = true;
   }
 
-  clearAll(){
+  clearAll() {
     this.addPatientForm.reset();
   }
-  
 
-  showAddForm(){
+
+  showAddForm() {
     this.isShowForm = true;
     this.isUserFound = false;
   }
@@ -377,9 +380,9 @@ export class SuggestionBoxComponent {
     return Object.values(this.addPatientForm.controls).some(control => control.value);
   }
 
-  checkHeight(event:any){
-    
+  checkHeight(event: any) {
+
   }
 }
-  
- 
+
+

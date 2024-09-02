@@ -13,11 +13,12 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
+import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 
 @Component({
   selector: 'app-create-conversation',
   standalone: true,
-  imports: [SharedModule, SuggestionBoxComponent, DrHistoryComponent, ConversationThreadComponent, ConversationMessageComponent],
+  imports: [SharedModule, SuggestionBoxComponent, DrHistoryComponent, ConversationThreadComponent, ConversationMessageComponent, SearchDropdownComponent],
   templateUrl: './create-conversation.component.html',
   styleUrl: './create-conversation.component.scss'
 })

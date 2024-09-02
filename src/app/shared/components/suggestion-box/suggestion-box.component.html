@@ -26,7 +26,7 @@
                     <li class="resultListItem" (click)="showExistingPatient(patient)">
                         <div class="d-flex align-items-center">
                             <div class="userAvatar">
-                                {{patient.name | initials}}
+                                <p class="m-0 body-bold">{{patient.name | initials}}</p>
                             </div>
                             <div class="userInfo">
                                 <p class="patientName m-0 body-medium">{{patient.name}}</p>
@@ -43,16 +43,13 @@
                     }
                     @if (filteredResult && filteredResult.length) {
                     <hr class="hr-text" data-content="OR">
-                    }
                     <div class="container">
                         <div class="addNewPatientWrapper">
                             <!-- <p class="body w-75">Sure! It seems like there is no patient registered with this ID or Name <span
                                     class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
                                     class="body-bold">Add New
                                     Patient</span>", please enter the patient details.</p> -->
-                            <p class="body w-100">No patient found with the ID or name <span
-                                    class="patientId body-bold">{{conversationService.patientId$()}}.</span> Please
-                                enter details to add a new patient.</p>
+                            <p class="body w-100">A patient with the same name already exists. If you want to create new patient, click on "Add patient details".</p>
                             <ul class="optionList">
                                 <li class="optionlistItem">
                                     <button class="optioncta body-medium" (click)="showAddForm()">Add patient
@@ -62,20 +59,23 @@
                         </div>
                     </div>
                     }@else {
-                    <!-- <div class="container">
-                        <div class="addNewPatientWrapper">
-                            <p class="body w-75">Sure! It seems like there is no patient registered with this ID 09876543<span
-                                    class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
-                                    class="body-bold">Add New
-                                    Patient</span>", please enter the patient details.</p>
-                            <ul class="optionList">
-                                <li class="optionlistItem">
-                                    <button class="optioncta body-medium" (click)="showAddForm()">Add patient
-                                        details</button>
-                                </li>
-                            </ul>
+                        <div class="container">
+                            <div class="addNewPatientWrapper">
+                                <p class="body w-75">Sure! It seems like there is no patient registered with this ID <span
+                                        class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
+                                        class="body-bold">Add New
+                                        Patient</span>", please enter the patient details.</p>
+                                <ul class="optionList">
+                                    <li class="optionlistItem">
+                                        <button class="optioncta body-medium" (click)="showAddForm()">Add patient
+                                            details</button>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
-                    </div> -->
+                    }
+                    
+                    }@else {
                     <!-- }@else { -->
                     <form [formGroup]="addPatientForm">
                         <div class="row">
@@ -208,7 +208,36 @@
                             </div>
                             <div class="col-12">
                                 <div class="form-group">
-                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+<!-- 
+                                    <mat-form-field class="custom-form-field w-100 p-0">
+                                        <mat-label>Symptoms (enter as comma separated values)</mat-label>
+                                        <mat-chip-grid #chipGrid aria-label="Fruit selection" formControlName="symptoms">
+                                          @for (fruit of symptomsArrayselected(); track $index) {
+                                            @if(fruit){
+                                                <mat-chip-row (removed)="remove($index)">
+                                                    {{fruit}}
+                                                    <button matChipRemove [attr.aria-label]="'remove ' + fruit">
+                                                      X
+                                                    </button>
+                                                  </mat-chip-row>
+                                            }
+                                            
+                                          }
+                                        <input
+                                            placeholder="e.g. Fever, Cold, Cough..."
+                                            [matChipInputFor]="chipGrid"
+                                            [matAutocomplete]="auto"
+                                            (matChipInputTokenEnd)="add($event)"
+                                            (input)="onInputChange($event.target)"
+                                        />
+                                        </mat-chip-grid>
+                                        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">
+                                          @for (item of filteredSymptoms; track item) {
+                                            <mat-option [value]="item">{{item}}</mat-option>
+                                          }
+                                        </mat-autocomplete>
+                                      </mat-form-field> -->
+                                    <!-- <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                                         <mat-label>Symptoms (enter as comma separated values)</mat-label>
 
                                         <mat-select placeholder="e.g. Fever, Cold, Cough..." multiple="true"
@@ -217,8 +246,8 @@
                                             <mat-option [value]="option">{{option}}</mat-option>
                                             }
                                         </mat-select>
-                                    </mat-form-field>
-                                    <!-- <app-search-dropdown [formGroup]="addPatientForm" [formControlName]="'symptoms'" [placeholder]="'e.g. Fever, Cold, Cough...'" [label]="'Symptoms (enter as comma separated values)'" [options]="symtomsArray"></app-search-dropdown> -->
+                                    </mat-form-field> -->
+                                    <app-search-dropdown [formgroup]="addPatientForm" [formcontrolname]="'symptoms'"></app-search-dropdown>
                                 </div>
                             </div>
                         </div>

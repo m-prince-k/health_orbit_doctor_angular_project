@@ -367,7 +367,7 @@ export class DrNewConversationComponent implements OnInit {
 
   Create() {
     if (this.selectedSessionList.length >= 5) {
-      this.toasterService.error("You can  not select more than 5 session in single attempt");
+      this.toasterService.error("Please select fewer sessions to generate the summary.");
       return;
     }
     const payload = {

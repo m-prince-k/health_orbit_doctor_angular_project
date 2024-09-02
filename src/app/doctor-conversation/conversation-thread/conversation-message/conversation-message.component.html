@@ -65,29 +65,29 @@
               <div class="w-100">
                 <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
                 @if(message?.doctorSpel){
-                  <p class="patientSymptoms m-0" [matTooltip]="message?.doctorSpel.join(', ')">
-                    @for (item of message?.doctorSpel; track $index;let last = $last) {
-                      <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
-                      }
-                  </p>                   
+                <p class="patientSymptoms m-0" [matTooltip]="message?.doctorSpel.join(', ')">
+                  @for (item of message?.doctorSpel; track $index;let last = $last) {
+                  <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
+                  }
+                </p>
                 }
               </div>
             </div>
           </div>
 
           @if(message?.lastvisit){
-            <div class="col-6 d-flex align-items-center flex-column">
-              <p class="subtitle-medium m-0">Last Visit</p>
-              <p class="subtitle m-0">
-                {{message?.lastvisit ? (message?.lastvisit | date:'MMMM d, y'):'---' }}
-              </p>
-            </div>
+          <div class="col-6 d-flex align-items-center flex-column">
+            <p class="subtitle-medium m-0">Last Visit</p>
+            <p class="subtitle m-0">
+              {{message?.lastvisit ? (message?.lastvisit | date:'MMMM d, y'):'---' }}
+            </p>
+          </div>
           }
         </div>
 
       </div>
       <div class="row">
-        
+
       </div>
       <p class="subtitle-medium m-0">Patient-Type</p>
       <span class="patientTypePill subtitle-medium">{{message.patientType === 1 ? 'In-Patient' : 'Out-Patient'}}</span>
@@ -107,15 +107,17 @@
     <ul class="optionList">
       @if(message.profileOption && message.profileOption.length){
       <li class="optionlistItem mb-0" *ngFor="let option of message.profileOption">
-        <button class="optioncta body-medium" (click)="emitUserOption(option)" [disabled]="conversationService.disableControl$()">{{option}}</button>
+        <button class="optioncta body-medium" (click)="emitUserOption(option)"
+          [disabled]="conversationService.disableControl$()">{{option}}</button>
       </li>
       }
     </ul>
     @if(message.doctorName && message.symptoms && message.symptoms.length && !message.followUp){
-    <button class="optioncta" (click)="emitUserOption('Set an Appointment')" [disabled]="conversationService.disableControl$()">Start new consultation</button>
+    <button class="optioncta body-medium" (click)="emitUserOption('Set an Appointment')"
+      [disabled]="conversationService.disableControl$()">Start new consultation</button>
     }
     @if(message.doctorName && message.symptoms && message.symptoms.length && message.submitFollowUp){
-    <button class="optioncta" (click)="emitUserOption('submit followup')">Start Followup consultation</button>
+    <button class="optioncta body-medium" (click)="emitUserOption('submit followup')">Start Followup consultation</button>
     }
   </div>
 </ng-template>
