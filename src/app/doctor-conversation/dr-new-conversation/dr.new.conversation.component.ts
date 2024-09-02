@@ -67,7 +67,7 @@ export class DrNewConversationComponent implements OnInit {
   selectedSummary: string = 'Summary';
   transcript_value: string = '';
   transcriptValue: string = '';
-  summaryDataValue: Array<{primary_key:string, value:string}> = [];
+  summaryDataValue: Array<{ primary_key: string, value: string }> = [];
   notesValue: string = '';
   notesInputValue: string = '';
   currentTime: string = new Date().toISOString();
@@ -137,13 +137,14 @@ export class DrNewConversationComponent implements OnInit {
           const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan']];
           console.log(summayNewFormat, "summayNewFormat");
           this.summaryDataValue = summayNewFormat;
-          
-      this.is_summary_available = true;
-      this.summaryToggaled = true;
+
+          this.is_summary_available = true;
+          this.summaryToggaled = true;
+          this.collapse_btn = true;
         }
 
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
 
 
@@ -530,9 +531,9 @@ export class DrNewConversationComponent implements OnInit {
   //================================================================================================
 
   copyToClipboard() {
-    const textarea: HTMLTextAreaElement = document.querySelector('.summary_data')!;
+    const textarea: HTMLDivElement = document.querySelector('main div')!;
     if (textarea) {
-      navigator.clipboard.writeText(textarea.value).then(() => {
+      navigator.clipboard.writeText(textarea.textContent!).then(() => {
         this.toasterService.success("Copied");
       });
     }

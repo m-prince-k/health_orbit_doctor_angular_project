@@ -4,7 +4,7 @@
             @if (patientListData&&patientListData.length) {
             @for (patient of patientListData; track patient;let i = $index)
             {
-                <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3">
+                <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 mb-3">
                     <div class="list-item my-2 my-sm-2 my-md-2 my-lg-2 my-xl-0">
                         <div class="header">
                             <div class="profile">
@@ -75,7 +75,8 @@
             <img (click)="searchPatient()" src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go" class="go">
             <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai" class="ai">
             <form [formGroup]="searchForm">
-                <input type="search" formControlName="search"
+                <input type="search" formControlName="search" 
+                    class="body"
                     placeholder="Search for anything (eg : list of patients I consulted last week, list of female patients)">
             </form>
         </div>
