@@ -130,28 +130,27 @@ export class DrNewConversationComponent implements OnInit {
 
   update_summary(summary: any) {
     if (summary) {
-      console.log(summary, "summary")
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
           const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan']];
-          console.log(summayNewFormat, "summayNewFormat");
           this.summaryDataValue = summayNewFormat;
 
           this.is_summary_available = true;
           this.summaryToggaled = true;
           this.collapse_btn = true;
+          this.transcriptToggaled = true;
         }
-
+        
       } catch (error) {
         console.log(error);
       }
-
+      
 
     } else {
       this.is_summary_available = false;
       this.summaryToggaled = false;
-      this.summaryToggaled = false;
+      this.transcriptToggaled = false;
     }
   };
 
@@ -188,6 +187,7 @@ export class DrNewConversationComponent implements OnInit {
       this.transcriptToggaled = false;
     } else {
       this.transcript_value = '';
+      this.transcriptToggaled = true;
     }
   };
 
