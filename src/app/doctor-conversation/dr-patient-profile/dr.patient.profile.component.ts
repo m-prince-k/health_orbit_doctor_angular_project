@@ -7,6 +7,7 @@ import { DrConsultationComponent } from '../dr-consultation/dr-consultation.comp
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { CommonService } from '../../shared/services/common.service';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -47,6 +48,9 @@ export class DrPatientProfileComponent implements OnInit {
     activeConsultation!: number;
     sessionType!: number;
 
+    private destroy$:Subject<void> = new Subject<void>();
+
+
     @Input() patientData!: any;
     @Input() consultationData: any = [];
     @Input() doctorData!: any
@@ -76,11 +80,16 @@ export class DrPatientProfileComponent implements OnInit {
             disableClose: true,
             data: data
         });
-        dialogRef.afterClosed().subscribe((res: any) => {
+        dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             if (res) {
                 this.showDetail.emit(res?.data);
             }
         });
+    }
+
+    ngOnDestroy(){      
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
 }

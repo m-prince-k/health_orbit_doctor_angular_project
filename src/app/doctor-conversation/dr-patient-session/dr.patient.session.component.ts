@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'dr-patient-session',
@@ -30,7 +31,9 @@ export class DrPatientSessionComponent implements OnInit {
     isRecording:boolean = false;
     conversationService = inject(ConversationService)
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false);
-    isPatientInConversation:boolean = false;;
+    isPatientInConversation:boolean = false;
+    private destroy$:Subject<void> = new Subject<void>();
+
     constructor(
         private modalService: MatDialog,
         private toasterService: ToastrService
@@ -47,7 +50,7 @@ export class DrPatientSessionComponent implements OnInit {
                 width: '550px',
                 disableClose: true
             });
-            this.dialogRef.afterClosed().subscribe((res: boolean) => {
+            this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: boolean) => {
                 if (res) {
                     this.startRecord = false;
                     this.recordingService.startRecording();
@@ -153,7 +156,7 @@ export class DrPatientSessionComponent implements OnInit {
             width: '550px',
             disableClose: false
         })
-        this.dialogRef.afterClosed().subscribe((res:boolean)=>{
+        this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res:boolean)=>{
             if(res){
                 if(this.audioControl.nativeElement){
                     const targetElement = (this.audioControl.nativeElement as HTMLInputElement);
@@ -162,6 +165,12 @@ export class DrPatientSessionComponent implements OnInit {
                 }
             }
         })
+    }
+
+
+    ngOnDestroy(){
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
 }

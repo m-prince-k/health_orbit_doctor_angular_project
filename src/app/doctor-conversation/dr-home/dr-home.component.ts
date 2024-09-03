@@ -7,7 +7,7 @@ import { DrConsultationComponent } from '../dr-consultation/dr-consultation.comp
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup } from '@angular/forms';
-import { debounceTime } from 'rxjs';
+import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { conversationOptions } from '../../shared/constant/options.modal';
 
@@ -22,6 +22,8 @@ export class DrHomeComponent implements OnInit {
   patientListData: any[] = [];
   searchForm!: FormGroup;
   consultationId!:number;
+  private destroy$:Subject<void> = new Subject<void>();
+
   constructor(
     private modalService: MatDialog,
     private router: Router,
@@ -47,7 +49,7 @@ export class DrHomeComponent implements OnInit {
       disableClose: true,
       data: { type: 'dr-home', id: data?.id }
     });
-    dialogRef.afterClosed().subscribe((res: any) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       const patientId = data?.patient_id ? data?.patient_id : this.encryptionService.getDecryptedData('patientId');
       if (res) {
         this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
@@ -69,7 +71,7 @@ export class DrHomeComponent implements OnInit {
     const payload = {
       search_key: search_key
     };
-    this.conversationService.getAllPatient(payload).subscribe({
+    this.conversationService.getAllPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         if (res?.data) {
           this.patientListData = res.data;
@@ -96,5 +98,11 @@ export class DrHomeComponent implements OnInit {
       this.getPatientList(value);
     }
   }
+
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  } 
 
 }

@@ -14,6 +14,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-create-conversation',
@@ -142,6 +143,9 @@ export class CreateConversationComponent implements OnInit {
     //   description: 'Get AI recommendations for follow-up actions after consultations.'
     // }
   ];
+
+  private destroy$:Subject<void> = new Subject<void>();
+
 
   constructor() {
     this.resetConversation();
@@ -280,7 +284,7 @@ export class CreateConversationComponent implements OnInit {
       disableClose: true,
       data: { type: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
     });
-    dialogRef.afterClosed().subscribe((res: any) => {
+    dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       this.conversationService.disableControl$.update(prevValue => prevValue = false)
       const patientId = this.conversationService.existingPatientDetails$()?.patient_id;
       this.conversationService.userChoice$.update((prevValue) => prevValue = '');
@@ -579,7 +583,7 @@ export class CreateConversationComponent implements OnInit {
 
   submitPatientWithDetails(submitPatientPayload: ADD_PATIENT) {
     const patientId = this.encryptionService.getDecryptedData('patientId');
-    this.conversationService.addPatient(this.submitPatient).subscribe({
+    this.conversationService.addPatient(this.submitPatient).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: any) => {
         if (response) {
           if (response?.status === 200) {
@@ -666,6 +670,13 @@ export class CreateConversationComponent implements OnInit {
         });
       }
     }
+  }
+
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.destroy$.unsubscribe();
   }
 
 }

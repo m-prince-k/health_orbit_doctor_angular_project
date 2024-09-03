@@ -89,6 +89,9 @@ export class DrNewConversationComponent implements OnInit {
   domSanitizer = inject(DomSanitizer);
   changeDetectionRef = inject(ChangeDetectorRef)
   collapse_btn: boolean = false;
+  private destroy$:Subject<void> = new Subject<void>();
+
+
 
   constructor(
     private modalService: MatDialog,
@@ -251,7 +254,7 @@ export class DrNewConversationComponent implements OnInit {
       }
       formData.append('conversation_type', this.conversationService.selectConversation$().toString());
 
-      this.conversationService.generateTranscript(formData).subscribe({
+      this.conversationService.generateTranscript(formData).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Generate_transcript_Response) => {
           if (response.status === 200) {
             this.update_transcript(response?.data?.transcript);
@@ -376,7 +379,7 @@ export class DrNewConversationComponent implements OnInit {
       transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
-    this.conversationService.createSummary(payload).subscribe({
+    this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: Generate_Summary_Response) => {
         if (res) {
           if (res && res?.status === 200) {
@@ -401,7 +404,7 @@ export class DrNewConversationComponent implements OnInit {
           transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
           summary: this.currentSummary
         }
-        this.conversationService.generateCodes(payload).subscribe({
+        this.conversationService.generateCodes(payload).pipe(takeUntil(this.destroy$)).subscribe({
           next: (res: any) => {
             if (res?.status === 200) {
               this.update_codes(res?.data?.raw_response);
@@ -448,7 +451,7 @@ export class DrNewConversationComponent implements OnInit {
         session_type: this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
       };
 
-      this.conversationService.fetchConversation(payload).subscribe({
+      this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
@@ -503,7 +506,7 @@ export class DrNewConversationComponent implements OnInit {
 
   private handleComplete() {
     if (this.conversationService.startNewSession$() !== '1') {
-      this.conversationService.getAllConsultationDetail(this.consultationData[0]?.id).subscribe({
+      this.conversationService.getAllConsultationDetail(this.consultationData[0]?.id).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: any) => {
           if (response && response.status === 200) {
             const sessionData = response?.data?.sessions;
@@ -551,7 +554,7 @@ export class DrNewConversationComponent implements OnInit {
     if (data) {
       console.log(data, "aaaa")
       this.selectedSession = data;
-      this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).subscribe({
+      this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: get_session_dataRespone) => {
           if (response?.status === 200 && response?.data.length) {
             const data: any = response?.data[0];
@@ -620,7 +623,7 @@ export class DrNewConversationComponent implements OnInit {
   addNotes() {
     if (this.notesInputValue) {
       const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: this.notesInputValue };
-      this.patientService.addNotes(payload).subscribe(
+      this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
         {
           next: (response: any) => {
             if (response?.status === 200) {
@@ -913,5 +916,11 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   // highlight transcript response end
+
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
 }

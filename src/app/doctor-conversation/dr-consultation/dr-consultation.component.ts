@@ -4,6 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-dr-consultation',
@@ -24,6 +25,8 @@ export class DrConsultationComponent implements OnInit {
     currentTime: string = '';
     modelDataValue: any;
     show_details_disabled = false;
+    private destroy$:Subject<void> = new Subject<void>();
+
 
     constructor(
         private conversationService: ConversationService,
@@ -72,28 +75,29 @@ export class DrConsultationComponent implements OnInit {
             const payload = {
                 patient_model_id: patient_model_id
             }
-            this.conversationService.getAllConsultation(payload).subscribe({
+            this.conversationService.getAllConsultation(payload).pipe(takeUntil(this.destroy$)).subscribe({
                 next: (res: any) => {
                     if (res && res.status === 200) {
                         this.consultationData = res.data;
+                        if (this.modelData && this.modelData !== 'show_all') {
+                            const data = this.consultationData.find((el: any) => el.id === this.modelData.id);
+                            if (data) {
+                                this.getConsultationData(data);
+                            } else {
+                                if (this.modelData?.type === 'dr-home') {
+                                    this.getConsultationData(this.consultationData[0]);
+                                }
+                                if (this.modelData?.type === 'follow-up') {
+                                    this.getConsultationData(this.consultationData[0]);
+                                }
+                            }
+                        } else {
+                            this.getConsultationData({ id: +this.encryptionService.getDecryptedData('last_consultation_id') });
+                        }
                     }
                 },
                 complete: () => {
-                    if (this.modelData && this.modelData !== 'show_all') {
-                        const data = this.consultationData.find((el: any) => el.id === this.modelData.id);
-                        if (data) {
-                            this.getConsultationData(data);
-                        } else {
-                            if (this.modelData?.type === 'dr-home') {
-                                this.getConsultationData(this.consultationData[0]);
-                            }
-                            if (this.modelData?.type === 'follow-up') {
-                                this.getConsultationData(this.consultationData[0]);
-                            }
-                        }
-                    } else {
-                        this.getConsultationData({ id: +this.encryptionService.getDecryptedData('last_consultation_id') });
-                    }
+                    
                 }
             });
         }
@@ -111,53 +115,51 @@ export class DrConsultationComponent implements OnInit {
             const last_consultation_id = this.encryptionService.encrypt(data?.id);
             localStorage.setItem('last_consultation_id', last_consultation_id);
             this.show_details_disabled = true;
-            this.conversationService.getAllConsultationDetail(data?.id).subscribe({
+            this.conversationService.getAllConsultationDetail(data?.id).pipe(takeUntil(this.destroy$)).subscribe({
                 next: (res: any) => {
                     if (res && res.status === 200) {
                         this.show_details_disabled = false;
-                        this.patientData.name = res?.data?.patient_name;
-                        this.patientData.patient_id = res?.data?.patient_id;
-                        this.patientData.gender = res?.data?.gender;
-                        this.patientData.age = res?.data?.age;
-                        this.patientData.blood = res?.data?.blood;
-                        this.patientData.height = res?.data?.height;
-                        this.patientData.weight = res?.data?.weight;
-                        this.patientData.lastvisit = res?.data?.lastvisit;
-                        this.patientData.patient_type = res?.data?.patient_type;
-
+                        const { patient_name, patient_id, gender, age, blood, height, weight, lastvisit, patient_type, created_by, sessions } = res.data;
+                        this.patientData = { name: patient_name, patient_id, gender, age, blood, height, weight, lastvisit, patient_type };
                         this.modelDataValue = res.data;
-                        const sessionData = this.modelDataValue?.sessions[0];
-                        this.doctorData = this.modelDataValue?.created_by;
-                        this.doctorData.patient_type = [{ name: this.modelDataValue?.patient_type }];
-                        this.doctorData.symptoms = sessionData?.symptoms?.split(',').map((el: any) => { return { name: el } });
+                        const sessionData = sessions[0];
+                        this.doctorData = created_by;
+                        this.doctorData.patient_type = [{ name: patient_type }];
+                        this.doctorData.symptoms = sessionData.symptoms.split(',').map((el: any) => ({ name: el }));
 
-                        console.log(sessionData?.summary);
+                        console.log(sessionData.summary);
 
-                        try{
-                            const parsedSummary = JSON.parse(sessionData?.summary);;
+                        try {
+                            const parsedSummary = JSON.parse(sessionData.summary);
                             const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan']];
                             this.summaryData = summayNewFormat;
-                        }catch(e){
-                            this.summaryData = sessionData?.summary;
+                        } catch (e) {
+                            this.summaryData = sessionData.summary;
                         }
 
-                        this.notesValue = sessionData?.note;
+                        this.notesValue = sessionData.note;
 
-                        if (sessionData?.codes) {
-                            const code = JSON.parse(sessionData?.codes);
-                            this.ICDCodes = code?.icd;
-                            this.CPTCodes = code?.cpt;
+                        if (sessionData.codes) {
+                            const code = JSON.parse(sessionData.codes);
+                            this.ICDCodes = code.icd;
+                            this.CPTCodes = code.cpt;
                         }
                     }
                 },
-                error:(err)=>{
+                error: (err) => {
                     this.show_details_disabled = false;
                 },
-                complete:()=>{
+                complete: () => {
                     this.show_details_disabled = false;
                 }
             });
         }
+    }
+
+
+    ngOnDestroy(){
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
 

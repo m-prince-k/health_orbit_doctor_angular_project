@@ -6,6 +6,7 @@ import { TranslationService } from '../../shared/services/translation.service';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-dr-header',
@@ -39,6 +40,9 @@ export class DrHeaderComponent implements OnInit {
     conversationService = inject(ConversationService);
     router = inject(Router);
 
+    private destroy$:Subject<void> = new Subject<void>();
+
+
 
     ngOnInit(): void {
         this.userData = this.encryptionService.getDecryptedData('userData');
@@ -62,7 +66,7 @@ export class DrHeaderComponent implements OnInit {
         this.languageModel = !this.languageModel;
         if ((this.languageModel) && (this.languageLiast?.length <= 0)) {
             this.isgettingLeng = true;
-            this.translationService.getSupportedLangugae().subscribe({
+            this.translationService.getSupportedLangugae().pipe(takeUntil(this.destroy$)).subscribe({
                 next: (response: any) => {
                     if (response) {
                         this.languageLiast = response?.data;
@@ -82,6 +86,11 @@ export class DrHeaderComponent implements OnInit {
         };
 
         this.headerTitle = routeTitles[lastSegment];
+    }
+
+    ngOnDestroy() { 
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
 }
