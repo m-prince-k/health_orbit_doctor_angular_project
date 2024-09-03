@@ -37,13 +37,13 @@ export class AuthService {
   clearSessionData() {
     sessionStorage.clear();
   }
-  
+
   clearLocalStorage() {
     localStorage.clear();
   }
-  
 
-  
+
+
   loginUser(payload: LoginPayload): Observable<Login_Response> {
     return this.http.post<Login_Response>(`${environment.url}${this.LOGIN_URL}`, payload);
   }
@@ -53,7 +53,7 @@ export class AuthService {
   }
 
   get getAuthToken(): any {
-    return  this.encryptionService.getDecryptedData('token')
+    return this.encryptionService.getDecryptedData('token')
   }
 
   get loginRole(): any {

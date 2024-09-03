@@ -200,7 +200,7 @@
                             <div class="upper-heading">
                                 <div class="row">
                                     <div class="col-11">
-                                        <h1>Transcript {{transcriptToggaled}}</h1>
+                                        <h1>Transcript</h1>
                                     </div>
                                     <div class="col-1">
                                         <button class="action_btn" (click)="transcriptToggaled = true"
@@ -415,10 +415,14 @@
     <div class="toolBar d-flex align-items-center justify-content-between">
         <span class="errorTag caption-bold">Clarity</span>
         <div class="paginationControl d-flex align-items-center">
-            <div class="count">{{this.currentErrorIndex}}<span class="highlightedCount">/{{totalError}}</span></div>
+            <div class="count body">{{this.currentErrorIndex}}<span class="highlightedCount body">/{{totalError}}</span></div>
             <div class="control">
-                <button class="controlBtn" (click)="prevError()">&lt;</button>
-                <button class="controlBtn" (click)="nextError()">&gt;</button>
+                <button class="controlBtn" (click)="prevError()">
+                    <p class="body mb-0">&lt;</p>
+                </button>
+                <button class="controlBtn" (click)="nextError()">
+                    <p class="body mb-0">&gt;</p>
+                </button>
             </div>
         </div>
     </div>
