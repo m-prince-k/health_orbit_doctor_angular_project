@@ -1,0 +1,1 @@
+import{a}from"./chunk-X5BMTH7R.js";import"./chunk-BHMSGQ5O.js";import"./chunk-O4YX4DS4.js";import"./chunk-BGLS5ETS.js";import"./chunk-ZY3BNH4H.js";import"./chunk-IKPWUART.js";import"./chunk-RGNDWIHZ.js";import"./chunk-QMWZQGQO.js";import"./chunk-2LQYIMTT.js";import"./chunk-BO4CVDC6.js";import"./chunk-DM275RSA.js";export{a as DoctorListComponent};
