@@ -20,6 +20,7 @@
                 [matAutocomplete]="auto"
                 (matChipInputTokenEnd)="add($event)"
                 (input)="onInputChange($event.target)"
+                #symptomInput
             />
             </mat-chip-grid>
             <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">

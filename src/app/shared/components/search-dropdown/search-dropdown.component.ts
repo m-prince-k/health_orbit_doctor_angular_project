@@ -1,6 +1,6 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, Input, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, model, signal, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
@@ -28,6 +28,10 @@ export class SearchDropdownComponent {
 
   @Input() formgroup!:FormGroup;
   @Input() formcontrolname!:string;
+
+  changedetectionRef = inject(  ChangeDetectorRef);
+
+  @ViewChild('symptomInput') symptomInput!: any;
 
   symtomsArray = [
     "Acid and chemical burns",
@@ -114,12 +118,8 @@ export class SearchDropdownComponent {
   readonly symptomsArrayselected: any = signal(['']);
 
   filteredSymptoms: any[] = [];
-
-
-  readonly announcer = inject(LiveAnnouncer);
-
   constructor() {
-    this.inputChangeSubject.pipe(debounceTime(200)).subscribe(value => this.filterSymptoms(value));
+    this.inputChangeSubject.pipe(debounceTime(300)).subscribe(value => this.filterSymptoms(value));
 }
 
 onInputChange(target: any) {
@@ -134,8 +134,10 @@ filterSymptoms(searchValue: string) {
       this.filteredSymptoms = this.symtomsArray.filter((symptom) =>
           symptom.toLowerCase().includes(lastEnteredValue)
       );
+      this.changedetectionRef.detectChanges();
   } else {
       this.filteredSymptoms = [...this.symtomsArray];
+      this.changedetectionRef.detectChanges();
   }
 }
 
@@ -153,20 +155,27 @@ filterSymptoms(searchValue: string) {
     // Add our fruit
     if (value) {
       this.symptomsArrayselected.update((symptom: string) => [...symptom, value]);
+      this.changedetectionRef.detectChanges();
     }
 
     // Clear the input value
     this.selectedSymptoms.set('');
+    this.symptomInput.nativeElement.value = '';
+    this.changedetectionRef.detectChanges();
   }
 
   remove(symptom: number): void {
     this.symptomsArrayselected().splice(symptom, 1);
+    this.changedetectionRef.detectChanges();
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
     this.symptomsArrayselected.update((symptom: string) => [...symptom, event.option.viewValue]);
     this.selectedSymptoms.set('');
     event.option.deselect();
+    this.changedetectionRef.detectChanges();
+    this.symptomInput.nativeElement.value = '';
+    this.changedetectionRef.detectChanges();
 
   }
 
