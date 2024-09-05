@@ -23,11 +23,15 @@
     //     }
     // }
 
-    @media screen and (max-width:768px) {
-        .row{
-            .sidebarWrapper{
-                display: none;
-            }
-        }
+    // @media screen and (max-width:768px) {
+    //     .row{
+    //         .sidebarWrapper{
+    //             display: none;
+    //         }
+    //     }
+    // }
+    .doctor-cotent-header{
+        width: calc(100% - 100px);
     }
+    display: flex;
 }

@@ -4,6 +4,7 @@
 @import "./theme/color.scss";
 @import "./theme/typography.scss";
 @import "./theme/font.scss";
+@import "./theme/css/media.scss";
 
 html,
 body {
@@ -243,6 +244,17 @@ body {
         color: #442BC6;
     }
 
+}
+
+.submit-button {
+    width: 100%;
+    border-radius: 10px;
+    font-size: 16px;
+    background: #442BC6;
+    padding: 16px;
+    border: none;
+    color: #fff;
+    cursor: pointer;
 }
 
 .control-label {
