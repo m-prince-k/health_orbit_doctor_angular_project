@@ -134,18 +134,16 @@ filterSymptoms(searchValue: string) {
       this.filteredSymptoms = this.symtomsArray.filter((symptom) =>
           symptom.toLowerCase().includes(lastEnteredValue)
       );
-      this.changedetectionRef.detectChanges();
   } else {
       this.filteredSymptoms = [...this.symtomsArray];
-      this.changedetectionRef.detectChanges();
-  }
+    }
+    this.changedetectionRef.detectChanges();
 }
 
   ngOnInit(){
-    this.symptomsform = new FormGroup({
-      symptoms: new FormControl('', [Validators.required])
-    });
     this.filteredSymptoms  = [...this.symtomsArray];
+
+    this.getControl();
   }
 
   add(event: MatChipInputEvent): void {
@@ -155,7 +153,6 @@ filterSymptoms(searchValue: string) {
     // Add our fruit
     if (value) {
       this.symptomsArrayselected.update((symptom: string) => [...symptom, value]);
-      this.changedetectionRef.detectChanges();
     }
 
     // Clear the input value
@@ -171,10 +168,10 @@ filterSymptoms(searchValue: string) {
 
   selected(event: MatAutocompleteSelectedEvent): void {
     this.symptomsArrayselected.update((symptom: string) => [...symptom, event.option.viewValue]);
-    this.selectedSymptoms.set('');
+    // this.selectedSymptoms.set('');
     event.option.deselect();
-    this.changedetectionRef.detectChanges();
     this.symptomInput.nativeElement.value = '';
+    console.log(this.control,"control");
     this.changedetectionRef.detectChanges();
 
   }

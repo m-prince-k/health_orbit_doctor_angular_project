@@ -30,7 +30,7 @@
                             <div class="upper-heading d-flex align-items-center justify-content-between">
                                 <h1>Output</h1>
                                 @if(transcriptToggaled){
-                                <button class="btn" (click)="transcriptToggaled = false"
+                                <button class="btn" (click)="ShowTranscript()"
                                     [disabled]="!is_summary_available">
                                     <img src="assets/icons/dr-summary/summary.svg" alt="summary">
                                 </button>
@@ -54,8 +54,8 @@
                                 <div class="summary-btn">
 
                                     @if (selectedSummary==='Summary') {
-                                    <button class="action-btn"><img
-                                            src="assets/icons/rotate-left.svg" (click)="Re_Generate_Summary()" alt="copy"></button>
+                                    <button class="action-btn"><img src="assets/icons/rotate-left.svg"
+                                            (click)="Re_Generate_Summary()" alt="copy"></button>
                                     <button class="action-btn" (click)="copyToClipboard()"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
 
@@ -203,7 +203,7 @@
                                         <h1>Transcript</h1>
                                     </div>
                                     <div class="col-1">
-                                        <button class="action_btn" (click)="transcriptToggaled = true"
+                                        <button class="action_btn" (click)="hideTranscript()"
                                             [disabled]="!is_summary_available">
                                             @if (summaryToggaled) {
                                             <img src="assets/icons/dr-summary/summary_active.svg" alt="summary_active">
@@ -277,7 +277,7 @@
                                 }
                             </div>
                         </header>
-                        <main class="h-100 overflow-auto custom-scroll">
+                        <main class="h-100 overflow-auto custom-scroll output-container">
                             <div class="show-transcript h-100">
                                 <div class="contentbody h-100">
                                     @if (transcriptOption==='optimised') {
@@ -381,8 +381,8 @@
             <div class="selected-session">
                 @for (item of sessionList; track $index) {
                 @if(item?.selected){
-                <div class="item"><span class="body">{{item?.session_id}}</span><img src="../../../assets/icons/close.svg"
-                        (click)="remove(item, 'session')"></div>
+                <div class="item"><span class="body">{{item?.session_id}}</span><img
+                        src="../../../assets/icons/close.svg" (click)="remove(item, 'session')"></div>
                 }
                 }
             </div>
@@ -396,7 +396,9 @@
                     @for (session of sessionList; track session; let index = $index) {
                     <button mat-menu-item (click)="$event.stopPropagation()">
                         <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
-                            color="primary"><p class="body m-0">{{ session.session_id }}</p></mat-checkbox>
+                            color="primary">
+                            <p class="body m-0">{{ session.session_id }}</p>
+                        </mat-checkbox>
                     </button>
                     }
                 </div>
@@ -415,13 +417,14 @@
     <div class="toolBar d-flex align-items-center justify-content-between">
         <span class="errorTag caption-bold">Clarity</span>
         <div class="paginationControl d-flex align-items-center">
-            <div class="count body">{{this.currentErrorIndex}}<span class="highlightedCount body">/{{totalError}}</span></div>
+            <div class="count body">{{this.currentErrorIndex}}<span class="highlightedCount body">/{{totalError -
+                    1}}</span></div>
             <div class="control">
                 <button class="controlBtn" (click)="prevError()">
-                    <p class="body mb-0">&lt;</p>
+                    <img src="../../../assets/icons/arrow-square-left.svg" />
                 </button>
                 <button class="controlBtn" (click)="nextError()">
-                    <p class="body mb-0">&gt;</p>
+                    <img src="../../../assets/icons/arrow-square-right.svg" />
                 </button>
             </div>
         </div>
@@ -430,8 +433,12 @@
         <p class="body-medium errorText m-0"></p>
         <p class="body-medium correctText m-0"></p>
     </div>
+    <button class="btn d-flex align-items-center" (click)="hideSuggestionBox()">
+        <img src="../../../assets/icons/close-circle.svg" class="me-2" />
+        <p class="dismiss-text body m-0">Dismiss</p>
+    </button>
     <div class="actionWrapper">
-        <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl"
+        <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl body"
             placeholder="Change the sentence">
         <button class="changeCta" (click)="updateTranscriptWithCorrection()">
             <img src="../../../assets/icons/dr-home/patient-session/Vector.svg" alt="">

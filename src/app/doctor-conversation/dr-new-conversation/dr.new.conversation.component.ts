@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
@@ -89,7 +89,7 @@ export class DrNewConversationComponent implements OnInit {
   domSanitizer = inject(DomSanitizer);
   changeDetectionRef = inject(ChangeDetectorRef)
   collapse_btn: boolean = false;
-  private destroy$:Subject<void> = new Subject<void>();
+  private destroy$: Subject<void> = new Subject<void>();
 
 
 
@@ -138,17 +138,18 @@ export class DrNewConversationComponent implements OnInit {
         if (parsedSummary) {
           const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan']];
           this.summaryDataValue = summayNewFormat;
-
           this.is_summary_available = true;
           this.summaryToggaled = true;
           this.collapse_btn = true;
           this.transcriptToggaled = true;
+          this.changeDetectionRef.detectChanges();
+          this.removeHighlightAfterSummary();
         }
-        
+
       } catch (error) {
         console.log(error);
       }
-      
+
 
     } else {
       this.is_summary_available = false;
@@ -412,9 +413,30 @@ export class DrNewConversationComponent implements OnInit {
           }
         });
         this.summaryToggaled = true;
+        this.removeHighlightAfterSummary();
+
       }
     });
 
+  }
+
+
+
+  removeHighlightAfterSummary() {
+    if(this.summaryDataValue){
+      setTimeout(() => {
+        const elementArray = Array.from(document.querySelectorAll('.error-highlight'));
+        if (elementArray.length) {
+          elementArray.forEach((el: any) => {
+            console.log(el);
+            const targetEL = (el as HTMLSpanElement);
+            targetEL.classList.replace('error-highlight', 'highlight-remove');
+            targetEL.removeEventListener('mouseover', () => { });
+            targetEL.removeEventListener('mouseout', () => { });
+          })
+        }
+      },0)
+    }
   }
 
   fetchTemplate() {
@@ -683,33 +705,33 @@ export class DrNewConversationComponent implements OnInit {
         }
       }
 
-      // this.errors = [
-      //   ...errorData?.factual?.map((err: any) => ({ ...err, key: 'factual' })),
-      //   ...errorData?.grammatical?.map((err: any) => ({ ...err, key: 'grammatical' })),
-      //   ...errorData?.medTerm?.map((err: any) => ({ ...err, key: 'medTerm' })),
-      // ];
-
-
       if (this.errors.length) {
         this.totalError = this.errors.length;
       }
 
       const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
-        // Regex to match both the error and the correction
-        const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'gi');
-
+        // Error Regex: Matches the exact error text
+        const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
+        // Correction Regex: Matches the exact correction text
+        const correctionRegex = new RegExp(`\\b(${error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
+      
         return acc.map((sentence: any) => {
           if (sentence.text) {
-            sentence.text = sentence.text.replace(errorRegex, (match: string) => {
-              const isCorrection = match.toLowerCase() === error.correction.toLowerCase();
-              return `<span class="${isCorrection ? 'error-highlight' : 'error-highlight'}" data-id="${index}" data-key="${error.key}">${match}</span>`;
-            });
+            // Apply both regex for errors and corrections
+            sentence.text = sentence.text
+              .replace(errorRegex, (match: string) => {
+                return `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${match}</span>`;
+              })
+              .replace(correctionRegex, (match: string) => {
+                return `<span class="error-highlight correction" data-id="${index}" data-key="${error.key}">${match}</span>`;
+              });
           }
           return sentence;
         });
       }, [...jsonTextIndex]);
-
+      
       resolve(highlightedTranscript);
+      
     });
   }
 
@@ -720,29 +742,29 @@ export class DrNewConversationComponent implements OnInit {
       const errorElements = document.querySelectorAll('.error-highlight');
       errorElements.forEach((element: any) => {
         const target = (element as HTMLSpanElement)!;
-        target.addEventListener('mouseover', (event: MouseEvent) => {
+        target.addEventListener('click', (event: MouseEvent) => {
           const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
           if (errorIndex !== null) {
             this.showSuggestionBox(event, +errorIndex);
           }
         });
 
-        element.addEventListener('mouseout', (event: MouseEvent) => {
-          if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
-            this.hideSuggestionBox();
-          }
-        });
+        // element.addEventListener('mouseout', (event: MouseEvent) => {
+        //   if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
+        //     this.hideSuggestionBox();
+        //   }
+        // });
       });
 
-      this.highlightboxWrapper.nativeElement.addEventListener('mouseout', (event: MouseEvent) => {
-        if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
-          this.hideSuggestionBox();
-        }
-      });
+      // // this.highlightboxWrapper.nativeElement.addEventListener('mouseout', (event: MouseEvent) => {
+      // //   if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
+      // //     this.hideSuggestionBox();
+      // //   }
+      // // });
 
-      this.highlightboxWrapper.nativeElement.addEventListener('mouseover', () => {
-        this.highlightboxWrapper.nativeElement.style.display = 'block';
-      });
+      // this.highlightboxWrapper.nativeElement.addEventListener('mouseover', () => {
+      //   this.highlightboxWrapper.nativeElement.style.display = 'block';
+      // });
     }
       , 1000)
   }
@@ -764,8 +786,11 @@ export class DrNewConversationComponent implements OnInit {
     const errorKey = this.errors[errorIndex]?.key;
     this.updateHighlightboxContent(error, errorKey);
 
-    const highlightbox = this.highlightboxWrapper.nativeElement;
-    highlightbox.style.display = 'block';
+    const highlightbox = (this.highlightboxWrapper.nativeElement as HTMLDivElement);
+    highlightbox.classList.add('show');
+    // console.log(document.querySelector('.output-container'))
+    (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-auto','overflow-hidden')
+    document.body.style.overflowY='hidden';
 
     // Calculate position to avoid overflow
     const boxRect = highlightbox.getBoundingClientRect();
@@ -786,9 +811,13 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   hideSuggestionBox() {
-    const highlightbox = this.highlightboxWrapper.nativeElement;
-    highlightbox.style.display = 'none';
-  }
+    const highlightbox = (this.highlightboxWrapper.nativeElement as HTMLDivElement);
+    highlightbox.classList.remove('show');
+    (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-hidden','overflow-auto')
+    document.body.style.overflowY='auto';
+
+
+  } 
 
   updateHighlightboxContent(error: any, errorKey: string) {
     const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
@@ -803,18 +832,24 @@ export class DrNewConversationComponent implements OnInit {
 
       // Add click event listener to correctText to replace error in optimized transcript
       correctTextElement.addEventListener('click', () => {
-        this.replaceErrorWithCorrection(error);
+        this.replaceErrorWithCorrection(error, correctTextElement);
+      });
+
+      errorTextElement.addEventListener('click', () => {  
+        this.replaceCorrectionWithError(error, errorTextElement);
       });
     }
   }
 
-  replaceErrorWithCorrection(error: any) {
+  replaceErrorWithCorrection(error: any, correctTextElement: any) {
+    console.log(error,"error");
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
       if (newSentence) {
         // Update the DOM
         const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
+        console.log(errorElements,"errorElements")
         errorElements.forEach((element) => {
           element.textContent = newSentence;
         });
@@ -824,6 +859,33 @@ export class DrNewConversationComponent implements OnInit {
           const errorCategory = error.key;
           const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
           const errorObj = errorList.find((err: any) => err.error === error.error);
+          if (errorObj) {
+            errorObj.error = newSentence;
+          }
+        }
+
+        this.hideSuggestionBox();
+      }
+    }
+  }
+
+  replaceCorrectionWithError(correction:any, errorTextElement:any) {
+    console.log(correction,"correction")
+    const errorIndex = this.errors.indexOf(correction);
+    if (errorIndex !== -1) {
+      const newSentence = correction.error || correction.corrected;
+      if (newSentence) {
+        // Update the DOM
+        const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
+        errorElements.forEach((element) => {
+          element.textContent = newSentence;
+        });
+
+        // Update the optimized transcript
+        if (this.optimiseTranscriptValue) {
+          const errorCategory = correction.key;
+          const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
+          const errorObj = errorList.find((err: any) => err.error === correction.error);
           if (errorObj) {
             errorObj.error = newSentence;
           }
@@ -913,6 +975,16 @@ export class DrNewConversationComponent implements OnInit {
       // Show the suggestion box (assuming it's initially hidden)
       highlightbox.style.display = 'block';
     }
+  }
+
+
+  ShowTranscript(){
+    this.transcriptToggaled = false;
+    this.removeHighlightAfterSummary();
+  }
+
+  hideTranscript(){
+    this.transcriptToggaled = true;
   }
 
   // highlight transcript response end
