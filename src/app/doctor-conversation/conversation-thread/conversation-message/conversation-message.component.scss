@@ -2,7 +2,7 @@
 @import "../../../../theme/typography.scss";
 
 
-.aiChatWrapper{
+.aiChatWrapper {
     text-align: left;
     width: 75%;
     background: #fff;
@@ -11,7 +11,7 @@
     position: relative;
     margin: 24px 0;
 
-    &::before{
+    &::before {
         content: '';
         display: block;
         background: url(../../../../assets/icons/aibotlogo.svg) no-repeat;
@@ -22,44 +22,47 @@
         left: -52px;
         bottom: 0;
     }
-    
-    &.profile{
+
+    &.profile {
         width: 55%;
         margin-bottom: 24px;
-        .patientProfile{
+
+        .patientProfile {
             padding: 20px 24px;
             background: $Neutral_200;
             border-top-left-radius: 12px;
             border-top-right-radius: 12px;
             border: 1px solid $Neutral_300;
-            .patientProfileImg{
+
+            .patientProfileImg {
                 margin-right: 8px;
-               width: 50px;
-               height: 50px;
-               flex: 0 0 50px;
-               border-radius: 50%;
-               background: linear-gradient(
-                163deg,
-                rgb(215, 166, 227) 0%,
-                rgb(164, 148, 242) 23%,
-                #592DE8 94%);
+                width: 50px;
+                height: 50px;
+                flex: 0 0 50px;
+                border-radius: 50%;
+                background: linear-gradient(163deg,
+                        rgb(215, 166, 227) 0%,
+                        rgb(164, 148, 242) 23%,
+                        #592DE8 94%);
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 color: #ffff;
-               border: 2px solid $Neutral_50;
+                border: 2px solid $Neutral_50;
             }
 
-            .symptomsWrapper{
+            .symptomsWrapper {
 
                 padding-top: 18px;
                 border-top: 1px solid $Neutral_400;
-                .symptomsPillWrapper{
+
+                .symptomsPillWrapper {
                     display: flex;
                     flex-wrap: wrap;
                     gap: 12px;
                     margin-bottom: 18px;
-                    .symptomspil{
+
+                    .symptomspil {
                         background: $Error_100;
                         border: 1px solid $Error_200;
                         flex: 0 0 70px;
@@ -70,18 +73,18 @@
                 }
             }
 
-            .patientDetails{
+            .patientDetails {
                 word-break: break-all;
 
-                .patientSymptoms{
+                .patientSymptoms {
                     overflow: hidden;
-                    width: 100%;
+                    width: 80%;
                     white-space: nowrap;
                     text-overflow: ellipsis;
                 }
             }
 
-            .patientTypePill{
+            .patientTypePill {
                 border: 1px solid $warning_600;
                 flex: 0 0 70px;
                 padding: 8px 18px;
@@ -92,7 +95,7 @@
                 display: inline-block;
             }
 
-            .doctorCard{
+            .doctorCard {
                 margin: 18px 0;
             }
 
@@ -101,20 +104,20 @@
                 gap: 10px;
                 margin-top: 12px;
                 justify-content: center;
-    
+
                 .meta {
                     padding: 10px;
                     width: 110px;
                     border-radius: $cartRaduis;
                     background-color: #fff;
-    
+
                     .meta-name {
                         font-size: 12px;
                         font-weight: 500;
                         letter-spacing: 0.5px;
                         line-height: 18px;
                     }
-    
+
                     .meta-value {
                         font-size: 18px;
                         font-weight: 500;
@@ -123,34 +126,36 @@
                 }
             }
 
-    
+
         }
-        .appoitnmentOption{
+
+        .appoitnmentOption {
             border-top: 1px solid $Neutral_400;
             padding: 12px;
             background: $Neutral_200;
             border-bottom-left-radius: 12px;
             border-bottom-right-radius: 12px;
             text-align: right;
-    
+
         }
     }
-    
+
 }
 
-.successTemaplate{
+.successTemaplate {
     background: $Success_100;
-    border:1px solid $Success_300;
+    border: 1px solid $Success_300;
     border-radius: 12px;
     width: 50%;
     padding: 6px 10px;
     margin: 24px 0;
-    .successIcon{
+
+    .successIcon {
         margin-right: 8px;
     }
 }
 
-.user-message{
+.user-message {
     text-align: right;
     padding: 24px;
     border-radius: 12px;
@@ -162,18 +167,18 @@
 }
 
 
-.optionList{
+.optionList {
     padding: 0;
     list-style: none;
-    .optionlistItem{
+
+    .optionlistItem {
         margin: 9px 0;
     }
 }
-.optioncta{
+
+.optioncta {
     border: none;
-    outline: none;    
+    outline: none;
     background: none;
     color: $primary_blue_600;
 }
-
-

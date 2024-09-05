@@ -34,7 +34,7 @@ export class SearchDropdownComponent {
   @ViewChild('symptomInput') symptomInput!: any;
 
   symtomsArray = [
-    "Acid and chemical burns",
+    "Aid and chemical burns",
     "Allergies",
     "Animal and human bites",
     "Ankle problems",
@@ -69,7 +69,7 @@ export class SearchDropdownComponent {
     "Foot problems",
     "Genital symptoms",
     "Hair loss and cancer",
-    "Hay fever",
+    "High fever",
     "Headaches",
     "Hearing loss",
     "Hip problems",

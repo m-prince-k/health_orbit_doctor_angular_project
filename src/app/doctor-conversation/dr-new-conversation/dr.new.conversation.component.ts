@@ -191,7 +191,7 @@ export class DrNewConversationComponent implements OnInit {
       this.transcriptToggaled = false;
     } else {
       this.transcript_value = '';
-      this.transcriptToggaled = true;
+      this.transcriptToggaled = false;
     }
   };
 
