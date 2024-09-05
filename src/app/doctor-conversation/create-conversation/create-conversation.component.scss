@@ -21,6 +21,11 @@
             align-items: center;
             flex-direction: column;
             height: 100%;
+
+            @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
+                max-width: 100%;
+                padding: 0 100px;
+            }  
         }
 
         .welcomeMsg {
@@ -49,6 +54,7 @@
                 max-width: 273px;
                 transition: all 0.3s ease-in-out;
                 border: 3px solid transparent;
+                color: #000;
 
                 &.active{
                     background-color: $primary_blue_500;
