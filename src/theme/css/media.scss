@@ -24,10 +24,25 @@
       }
     }
   }
+
+  .doctorWrapper{
+    .sidebarWrapper{
+
+    }
+    .doctor-cotent-header{
+      .header{}
+      .doctor-cotent{
+        .dr-home{
+          
+        }
+      }
+    }
+  }
+
 }
 
 @media (min-width: 451px) and (max-width: 600px) {
-  
+
   .loginFormWrapper {
     padding: 6px !important;
 
@@ -50,10 +65,25 @@
   }
 }
 
-/* For widths from 601px to 750px */
 @media (min-width: 601px) and (max-width: 750px) {
-  body {
-    /* Styles for widths 601px to 750px */
+  .loginFormWrapper {
+    padding: 6px !important;
+
+    .loginForm {
+      width: auto !important;
+    }
+
+    .formWrapper {
+
+      .font42-500 {
+        font-size: 3.2rem !important;
+      }
+
+      .do-not-have {
+        width: 100%;
+        text-align: center !important;
+      }
+    }
   }
 }
 
