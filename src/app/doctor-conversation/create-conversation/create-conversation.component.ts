@@ -418,7 +418,6 @@ export class CreateConversationComponent implements OnInit {
     this.doctorName = this.encryptionService.getDecryptedData('userData')?.full_name;
     this.isFollowUpForm = false;
     this.initFollowUpForm();
-
   }
 
 

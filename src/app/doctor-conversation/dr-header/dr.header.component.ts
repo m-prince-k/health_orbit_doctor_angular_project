@@ -7,11 +7,12 @@ import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
+import { OutsideClickDirective } from '../../shared/directives/outside-click.directive';
 
 @Component({
     selector: 'app-dr-header',
     standalone: true,
-    imports: [SharedModule, InitialsPipe],
+    imports: [SharedModule, InitialsPipe, OutsideClickDirective],
     templateUrl: './dr.header.component.html',
     styleUrl: './dr.header.component.scss',
 })
@@ -86,6 +87,11 @@ export class DrHeaderComponent implements OnInit {
         };
 
         this.headerTitle = routeTitles[lastSegment];
+    }
+
+
+    hanldeOutsideClick(event:any){
+        console.log(event);
     }
 
     ngOnDestroy() { 

@@ -153,9 +153,13 @@
     background: $Success_100;
     border: 1px solid $Success_300;
     border-radius: 12px;
-    width: 50%;
+    width: 300px;
     padding: 6px 10px;
     margin: 24px 0;
+    position: fixed;
+    right: 24px;
+    top: 60px;
+    z-index: 999;
 
     .successIcon {
         margin-right: 8px;
