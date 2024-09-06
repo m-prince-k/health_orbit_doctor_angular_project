@@ -24,7 +24,7 @@
             </mat-chip-grid>
             <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">
               @for (item of filteredSymptoms; track item) {
-                <mat-option [value]="item">{{item}}</mat-option>
+                <mat-option [value]="item" [disabled]="symptomsArrayselected().includes(item)">{{item}}</mat-option>
               }
             </mat-autocomplete>
           </mat-form-field>

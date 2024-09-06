@@ -115,7 +115,7 @@ export class SearchDropdownComponent {
   ]
 
   readonly selectedSymptoms = model('');
-  readonly symptomsArrayselected: any = signal(['']);
+   symptomsArrayselected: any = signal(['']);
 
   filteredSymptoms: any[] = [];
   constructor() {
@@ -165,7 +165,7 @@ filterSymptoms(searchValue: string) {
 
   selected(event: MatAutocompleteSelectedEvent): void {
     this.symptomsArrayselected.update((symptom: string) => [...symptom, event.option.viewValue]);
-    // event.option.deselect();
+    event.option.deselect();
     this.symptomInput.nativeElement.value = '';
     this.control.updateValueAndValidity();
     console.log(this.control,"control");

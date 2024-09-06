@@ -189,9 +189,12 @@ export class DrNewConversationComponent implements OnInit {
       this.transcript_value = transcript;
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
+      this.collapse_btn = true;
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
+      this.collapse_btn = false;
+
     }
   };
 
