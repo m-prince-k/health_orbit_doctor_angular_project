@@ -79,6 +79,7 @@ export class DrNewConversationComponent implements OnInit {
   patientData: any = {};
   doctorData: any = {};
   consultationData: any = [];
+  currentConsultation: any;
   pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
@@ -108,10 +109,15 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDetail(event: any) {
-    if (event?.length) {
-      this.sessionList = event;
+    console.log(event?.created_by);
+    this.doctorData.name = event?.created_by?.full_name;
+    this.doctorData.spaciality = event?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
+
+
+    if (event?.sessions?.length) {
+      this.sessionList = event?.sessions;
       this.selectedSession = this.sessionList[0];
-      this.uppendData(event[0]);
+      this.uppendData(event?.sessions[0]);
     } else {
       this.is_summary_available = false;
       this.isTranscriptGenerated = false;
@@ -494,6 +500,7 @@ export class DrNewConversationComponent implements OnInit {
 
   private setPatientData(data: any) {
     this.consultationData = data?.consultations;
+    this.currentConsultation = data?.myConsultation;
     this.patientData.name = data?.name;
     this.patientData.avtar = data?.avtar;
     this.patientData.city = data?.city;
@@ -508,10 +515,11 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private setDoctorData(data: any) {
-    this.doctorData.name = data?.doctor_name;
+    console.log(data,"doctor data ")
+    this.doctorData.name = data?.myConsultation?.created_by?.full_name;
     this.doctorData.avtar = data?.avtar;
     this.doctorData.patient_type = data?.patient_type;
-    this.doctorData.spaciality = data?.specialization.map((specialization: any) => ({ name: specialization }));
+    this.doctorData.spaciality = data?.myConsultation?.created_by?.specialization.map((specialization: any) => ({ name: specialization }));
     this.doctorData.symptoms = data?.symptoms?.split(',').map((symptom: any) => ({ name: symptom }));
   }
 
@@ -521,7 +529,7 @@ export class DrNewConversationComponent implements OnInit {
 
     const consultation_id = this.encryptionService.getDecryptedData('last_consultation_id');
     if (!consultation_id) {
-      const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0].id);
+      const last_consultation_id = this.encryptionService.encrypt(this.currentConsultation?.id);
       localStorage.setItem('last_consultation_id', last_consultation_id);
     }
 
@@ -531,7 +539,7 @@ export class DrNewConversationComponent implements OnInit {
 
   private handleComplete() {
     if (this.conversationService.startNewSession$() !== '1') {
-      this.conversationService.getAllConsultationDetail(this.consultationData[0]?.id).pipe(takeUntil(this.destroy$)).subscribe({
+      this.conversationService.getAllConsultationDetail(this.currentConsultation?.id).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: any) => {
           if (response && response.status === 200) {
             const sessionData = response?.data?.sessions;

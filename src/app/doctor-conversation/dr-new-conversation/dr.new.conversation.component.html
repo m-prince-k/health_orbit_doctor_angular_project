@@ -43,7 +43,7 @@
                                             [value]="selectedSummary">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
-                                                <span>{{items}}</span>
+                                                <span>{{items  === 'Summary' ? (items + ' (SOAP) ') : items}}</span>
                                             </mat-option>
                                             }
                                         </mat-select>

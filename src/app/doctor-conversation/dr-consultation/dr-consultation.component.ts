@@ -77,7 +77,8 @@ export class DrConsultationComponent implements OnInit {
     }
 
     showDetail() {
-        this.close({ data: this.modelDataValue?.sessions, consultation: this.modelData });
+        console.log(this.modelDataValue, this.modelData)
+        this.close({ data: this.modelDataValue, consultation: this.modelData});
     }
 
     callOnInit() {

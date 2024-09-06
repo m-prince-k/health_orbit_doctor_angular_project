@@ -43,7 +43,7 @@
                                         <mat-label>Symptoms (enter as comma separated values)</mat-label>
                                         <mat-select placeholder="e.g. Fever, Cold, Cough..." multiple="true"
                                             class="selectSymptomes" formControlName="symptoms">
-                                            @for (option of symtomsArray; track option) {
+                                        @for (option of symtomsArray; track option) {
                                             <mat-option [value]="option">{{option}}</mat-option>
                                             }
                                         </mat-select>
