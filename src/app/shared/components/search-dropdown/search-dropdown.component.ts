@@ -13,7 +13,7 @@ import { debounceTime, Subject } from 'rxjs';
   imports: [ReactiveFormsModule, CommonModule, MatAutocompleteModule, MatChipsModule, MatFormFieldModule],
   templateUrl: './search-dropdown.component.html',
   styleUrl: './search-dropdown.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.Default
 })
 export class SearchDropdownComponent {
 
@@ -137,13 +137,12 @@ filterSymptoms(searchValue: string) {
   } else {
       this.filteredSymptoms = [...this.symtomsArray];
     }
-    this.changedetectionRef.detectChanges();
 }
 
   ngOnInit(){
+    this.getControl();
     this.filteredSymptoms  = [...this.symtomsArray];
 
-    this.getControl();
   }
 
   add(event: MatChipInputEvent): void {
@@ -158,21 +157,18 @@ filterSymptoms(searchValue: string) {
     // Clear the input value
     this.selectedSymptoms.set('');
     this.symptomInput.nativeElement.value = '';
-    this.changedetectionRef.detectChanges();
   }
 
   remove(symptom: number): void {
     this.symptomsArrayselected().splice(symptom, 1);
-    this.changedetectionRef.detectChanges();
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
     this.symptomsArrayselected.update((symptom: string) => [...symptom, event.option.viewValue]);
-    // this.selectedSymptoms.set('');
-    event.option.deselect();
+    // event.option.deselect();
     this.symptomInput.nativeElement.value = '';
+    this.control.updateValueAndValidity();
     console.log(this.control,"control");
-    this.changedetectionRef.detectChanges();
 
   }
 

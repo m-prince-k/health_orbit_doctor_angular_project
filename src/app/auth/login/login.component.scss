@@ -10,6 +10,12 @@
         padding: 20px;
     }
 
+
+    /* General iPad Query */
+    @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
+        /* Styles for iPads */
+    }
+
     .background {
         position: fixed;
         width: 100%;
@@ -30,6 +36,9 @@
             max-width: 430px;
             width: 100%;
             margin: 90px auto 0 auto;
+            @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
+                margin: 40px auto 0 auto;
+            }   
 
             .dont-have-an-account {
                 a {
@@ -55,7 +64,8 @@
                     text-align: left;
                     color: #554864;
                 }
-                span{
+
+                span {
                     font-family: Poppins;
                     font-size: 14px;
                     font-weight: 500;
@@ -158,7 +168,7 @@
                 color: #592DE8;
                 text-decoration: none;
             }
-           
+
         }
     }
 }
@@ -225,9 +235,13 @@ mat-form-field.form-field {
     color: #2B2532;
 }
 
-.do-not-have{
+.do-not-have {
     position: absolute;
     bottom: 16px;
     left: 50%;
     transform: translate(-50%);
+    @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
+        bottom: unset;
+        margin-top: 10px;
+    }  
 }
