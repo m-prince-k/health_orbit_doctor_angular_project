@@ -709,6 +709,8 @@ export class DrNewConversationComponent implements OnInit {
         this.totalError = this.errors.length;
       }
 
+      
+
       const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
         // Error Regex: Matches the exact error text
         const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
@@ -929,21 +931,29 @@ export class DrNewConversationComponent implements OnInit {
   nextError() {
     if (this.currentErrorIndex < this.totalError - 1) {
       this.currentErrorIndex++;
-      const nextError = this.errors[this.currentErrorIndex];
-      const errorKey = this.errors[this.currentErrorIndex]?.key;
-      this.updateHighlightboxContent(nextError, errorKey);
-      this.moveSuggestionBoxToError(this.currentErrorIndex);
+    } else {
+      // If it's the last error, loop back to the first one
+      this.currentErrorIndex = 0;
     }
+    
+    const nextError = this.errors[this.currentErrorIndex];
+    const errorKey = this.errors[this.currentErrorIndex]?.key;
+    this.updateHighlightboxContent(nextError, errorKey);
+    this.moveSuggestionBoxToError(this.currentErrorIndex);
   }
 
   prevError() {
     if (this.currentErrorIndex > 0) {
       this.currentErrorIndex--;
-      const prevError = this.errors[this.currentErrorIndex];
-      const errorKey = this.errors[this.currentErrorIndex]?.key;
-      this.updateHighlightboxContent(prevError, errorKey);
-      this.moveSuggestionBoxToError(this.currentErrorIndex);
+    } else {
+      // If it's the first error, loop to the last one
+      this.currentErrorIndex = this.totalError - 1;
     }
+    
+    const prevError = this.errors[this.currentErrorIndex];
+    const errorKey = this.errors[this.currentErrorIndex]?.key;
+    this.updateHighlightboxContent(prevError, errorKey);
+    this.moveSuggestionBoxToError(this.currentErrorIndex);
   }
 
   moveSuggestionBoxToError(errorIndex: number) {

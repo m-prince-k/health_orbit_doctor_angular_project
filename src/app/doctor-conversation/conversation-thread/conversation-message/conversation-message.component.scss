@@ -69,7 +69,7 @@
                     .symptomspil {
                         background: $Error_100;
                         border: 1px solid $Error_200;
-                        flex: 0 0 70px;
+                        flex: 0 0 auto;
                         padding: 8px 18px;
                         border-radius: 64px;
                         text-wrap: nowrap;
@@ -119,16 +119,13 @@
                     background-color: #fff;
 
                     .meta-name {
-                        font-size: 12px;
+                        font-size: 1.2rem;
                         font-weight: 500;
-                        letter-spacing: 0.5px;
-                        line-height: 18px;
                     }
 
                     .meta-value {
-                        font-size: 18px;
+                        font-size: 1.8rem;
                         font-weight: 500;
-                        line-height: 27px;
                     }
                 }
             }
