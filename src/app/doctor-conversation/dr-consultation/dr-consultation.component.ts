@@ -5,6 +5,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { Subject, takeUntil } from 'rxjs';
+import { CommonService } from '../../shared/services/common.service';
 
 @Component({
     selector: 'app-dr-consultation',
@@ -26,6 +27,16 @@ export class DrConsultationComponent implements OnInit {
     modelDataValue: any;
     show_details_disabled = false;
     private destroy$:Subject<void> = new Subject<void>();
+    commonService = inject(CommonService)
+    dateOptions = {
+        weekday: 'short',   
+        year: 'numeric',    
+        month: 'short',     
+        day: 'numeric',     
+        hour: 'numeric',    
+        minute: 'numeric',  
+        hour12: true        
+    }
 
 
     constructor(

@@ -42,7 +42,7 @@
             <div class="co-list" [ngClass]="consultation.id===activeConsultation?'co-active':''"
                 (click)="getConsultation(consultation, i)">
                 <div class="co-date">
-                    <span class="date">{{consultation?.created_at|date:'EEE, MMM d, y'}}</span>
+                    <span class="date">{{commonService.getLocaleDateFormat(consultation?.created_at,dateOptions)}}</span>
                     @if (i===0) {
                     <span class="status-icon"></span>
                     }

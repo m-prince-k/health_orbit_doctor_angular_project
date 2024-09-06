@@ -401,17 +401,17 @@ export class DrNewConversationComponent implements OnInit {
         }
       },
       complete: () => {
-        const payload = {
-          transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
-          summary: this.currentSummary
-        }
-        this.conversationService.generateCodes(payload).pipe(takeUntil(this.destroy$)).subscribe({
-          next: (res: any) => {
-            if (res?.status === 200) {
-              this.update_codes(res?.data?.raw_response);
-            }
-          }
-        });
+        // const payload = {
+        //   transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
+        //   summary: this.currentSummary
+        // }
+        // this.conversationService.generateCodes(payload).pipe(takeUntil(this.destroy$)).subscribe({
+        //   next: (res: any) => {
+        //     if (res?.status === 200) {
+        //       this.update_codes(res?.data?.raw_response);
+        //     }
+        //   }
+        // });
         this.summaryToggaled = true;
         this.removeHighlightAfterSummary();
 
@@ -973,7 +973,9 @@ export class DrNewConversationComponent implements OnInit {
       highlightbox.style.top = `${top}px`;
 
       // Show the suggestion box (assuming it's initially hidden)
-      highlightbox.style.display = 'block';
+        highlightbox.classList.add('show');
+
+      
     }
   }
 

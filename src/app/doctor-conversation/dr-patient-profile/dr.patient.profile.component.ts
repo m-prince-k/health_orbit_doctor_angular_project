@@ -50,6 +50,13 @@ export class DrPatientProfileComponent implements OnInit {
 
     private destroy$:Subject<void> = new Subject<void>();
 
+    dateOptions = {
+        weekday: 'short',  
+        year: 'numeric',    
+        month: 'short',     
+        day: 'numeric',     
+    }
+
 
     @Input() patientData!: any;
     @Input() consultationData: any = [];

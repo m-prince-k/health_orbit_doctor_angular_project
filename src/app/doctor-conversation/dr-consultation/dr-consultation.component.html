@@ -13,7 +13,7 @@
                     <li [ngClass]="(consultation?.id===modelDataValue?.id)?'active':''"
                         (click)="getConsultation(consultation)">
                         <div class="name">{{consultation?.title}}</div>
-                        <div class="time">{{consultation?.created_at|date:'EEE, MMM d, y, h:mm a'}}</div>
+                        <div class="time">{{commonService.getLocaleDateFormat(consultation?.created_at, dateOptions)}}</div>
                     </li>
                     }
                     }@else {
@@ -146,7 +146,7 @@
                         </mat-expansion-panel>
                         }
                         @if (ICDCodes && ICDCodes.length) {
-                        <mat-expansion-panel>
+                        <!-- <mat-expansion-panel>
                             <mat-expansion-panel-header>
                                 <mat-panel-title>ICD-10 Code</mat-panel-title>
                             </mat-expansion-panel-header>
@@ -170,10 +170,10 @@
                                     </table>
                                 </div>
                             </div>
-                        </mat-expansion-panel>
+                        </mat-expansion-panel> -->
                         }
                         @if(CPTCodes && CPTCodes.length){
-                        <mat-expansion-panel>
+                        <!-- <mat-expansion-panel>
                             <mat-expansion-panel-header>
                                 <mat-panel-title>CPT Code</mat-panel-title>
                             </mat-expansion-panel-header>
@@ -200,7 +200,7 @@
                                     </table>
                                 </div>
                             </div>
-                        </mat-expansion-panel>
+                        </mat-expansion-panel> -->
                         }
                     </mat-accordion>
                     @if (!summaryData&&!ICDCodes.length&&!CPTCodes.length) {
