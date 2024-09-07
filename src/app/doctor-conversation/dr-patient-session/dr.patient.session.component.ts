@@ -34,6 +34,19 @@ export class DrPatientSessionComponent implements OnInit {
     isPatientInConversation:boolean = false;
     private destroy$:Subject<void> = new Subject<void>();
 
+    supportedFileExtensions = [
+        "mp3",   // MP3
+        "aac",   // AAC
+        "m4a",   // AAC, ALAC
+        "ogg",   // Ogg Vorbis
+        "wav",   // WAV
+        "flac",  // FLAC
+        "opus",  // Opus
+        "aiff",  // AIFF
+        "aif" ,   // AIFF (alternative extension)
+        "mpeg"
+      ];
+
     constructor(
         private modalService: MatDialog,
         private toasterService: ToastrService
@@ -126,19 +139,27 @@ export class DrPatientSessionComponent implements OnInit {
         this.uploadedFile = null;
         this.uploadProgress = 0;
         this.uploadedSize = 0;
-        const file = event.target.files[0];
-        const maxSizeInBytes = 25 * 1024 * 1024;
-        const fileReader = new FileReader();
-        if (file.size > maxSizeInBytes) {
-            this.toasterService.error("File size exceeds 25 MB");
-        } else {
-            this.uploadedFile = file;
-            fileReader.readAsDataURL(file);
-            fileReader.onload = (event) => {
-                this.uploadProgress = Math.round((100 * event.loaded) / event.total);
-                this.uploadedSize = event.loaded;
+        const file:File = event.target.files[0];
+        console.log(file,"file");
+        const fileExtension = file.type.split('/')[1];
+        if(this.supportedFileExtensions.indexOf(fileExtension) === -1){
+            this.toasterService.error("Unsupported file format");
+            return
+        }else{
+            const maxSizeInBytes = 25 * 1024 * 1024;
+            const fileReader = new FileReader();
+            if (file.size > maxSizeInBytes) {
+                this.toasterService.error("File size exceeds 25 MB");
+            } else {
+                this.uploadedFile = file;
+                fileReader.readAsDataURL(file);
+                fileReader.onload = (event) => {
+                    this.uploadProgress = Math.round((100 * event.loaded) / event.total);
+                    this.uploadedSize = event.loaded;
+                }
             }
         }
+
     }
 
     deleteFile() {
