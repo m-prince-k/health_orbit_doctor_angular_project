@@ -44,7 +44,8 @@ export class DrPatientSessionComponent implements OnInit {
         "opus",  // Opus
         "aiff",  // AIFF
         "aif" ,   // AIFF (alternative extension)
-        "mpeg"
+        "mpeg",
+        "x-m4a"
       ];
 
     constructor(
