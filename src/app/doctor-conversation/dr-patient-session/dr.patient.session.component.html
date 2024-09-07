@@ -45,7 +45,7 @@
     <div class="dr-record-btn"><img src="assets/icons/dr-home/patient-session/Frame.svg" alt="Frame"
             (click)="startRecording()"></div>
     <div class="dr-file" (click)="showConsenModal()">
-        <input type="file" id="recorded_file" accept="audio/*" #audioControl (change)="onFileSelected($event)">
+        <input type="file" id="recorded_file"  #audioControl (change)="onFileSelected($event)">
         <label>
             <img src="assets/icons/dr-home/patient-session/paperclip.svg" alt="paperclip">
             <span>Upload File</span>

@@ -208,45 +208,6 @@
                             </div>
                             <div class="col-12">
                                 <div class="form-group">
-<!-- 
-                                    <mat-form-field class="custom-form-field w-100 p-0">
-                                        <mat-label>Symptoms (enter as comma separated values)</mat-label>
-                                        <mat-chip-grid #chipGrid aria-label="Fruit selection" formControlName="symptoms">
-                                          @for (fruit of symptomsArrayselected(); track $index) {
-                                            @if(fruit){
-                                                <mat-chip-row (removed)="remove($index)">
-                                                    {{fruit}}
-                                                    <button matChipRemove [attr.aria-label]="'remove ' + fruit">
-                                                      X
-                                                    </button>
-                                                  </mat-chip-row>
-                                            }
-                                            
-                                          }
-                                        <input
-                                            placeholder="e.g. Fever, Cold, Cough..."
-                                            [matChipInputFor]="chipGrid"
-                                            [matAutocomplete]="auto"
-                                            (matChipInputTokenEnd)="add($event)"
-                                            (input)="onInputChange($event.target)"
-                                        />
-                                        </mat-chip-grid>
-                                        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">
-                                          @for (item of filteredSymptoms; track item) {
-                                            <mat-option [value]="item">{{item}}</mat-option>
-                                          }
-                                        </mat-autocomplete>
-                                      </mat-form-field> -->
-                                    <!-- <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                                        <mat-label>Symptoms (enter as comma separated values)</mat-label>
-
-                                        <mat-select placeholder="e.g. Fever, Cold, Cough..." multiple="true"
-                                            class="selectSymptomes" formControlName="symptoms">
-                                            @for (option of symtomsArray; track option) {
-                                            <mat-option [value]="option">{{option}}</mat-option>
-                                            }
-                                        </mat-select>
-                                    </mat-form-field> -->
                                     <app-search-dropdown [formgroup]="addPatientForm" [formcontrolname]="'symptoms'"></app-search-dropdown>
                                 </div>
                             </div>

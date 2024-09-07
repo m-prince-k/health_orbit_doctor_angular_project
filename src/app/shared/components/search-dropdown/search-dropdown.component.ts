@@ -13,7 +13,6 @@ import { debounceTime, Subject } from 'rxjs';
   imports: [ReactiveFormsModule, CommonModule, MatAutocompleteModule, MatChipsModule, MatFormFieldModule],
   templateUrl: './search-dropdown.component.html',
   styleUrl: './search-dropdown.component.scss',
-  changeDetection: ChangeDetectionStrategy.Default
 })
 export class SearchDropdownComponent {
 
@@ -21,15 +20,15 @@ export class SearchDropdownComponent {
 
   private inputChangeSubject = new Subject<string>();
 
-  symptomsform!:FormGroup;
+  symptomsform!: FormGroup;
 
-  control!:FormControl;
+  control!: FormControl;
 
 
-  @Input() formgroup!:FormGroup;
-  @Input() formcontrolname!:string;
+  @Input() formgroup!: FormGroup;
+  @Input() formcontrolname!: string;
 
-  changedetectionRef = inject(  ChangeDetectorRef);
+  changedetectionRef = inject(ChangeDetectorRef);
 
   @ViewChild('symptomInput') symptomInput!: any;
 
@@ -115,33 +114,33 @@ export class SearchDropdownComponent {
   ]
 
   readonly selectedSymptoms = model('');
-   symptomsArrayselected: any = signal(['']);
+  symptomsArrayselected: any = signal(['']);
 
   filteredSymptoms: any[] = [];
   constructor() {
     this.inputChangeSubject.pipe(debounceTime(300)).subscribe(value => this.filterSymptoms(value));
-}
+  }
 
-onInputChange(target: any) {
-  const searchValue = target?.value || '';
-  this.inputChangeSubject.next(searchValue);
-}
+  onInputChange(target: any) {
+    const searchValue = target?.value || '';
+    this.inputChangeSubject.next(searchValue);
+  }
 
-filterSymptoms(searchValue: string) {
-  const lastEnteredValue = searchValue.split(',').pop()?.trim().toLowerCase();
+  filterSymptoms(searchValue: string) {
+    const lastEnteredValue = searchValue.split(',').pop()?.trim().toLowerCase();
 
-  if (lastEnteredValue) {
+    if (lastEnteredValue) {
       this.filteredSymptoms = this.symtomsArray.filter((symptom) =>
-          symptom.toLowerCase().includes(lastEnteredValue)
+        symptom.toLowerCase().includes(lastEnteredValue)
       );
-  } else {
+    } else {
       this.filteredSymptoms = [...this.symtomsArray];
     }
-}
+  }
 
-  ngOnInit(){
+  ngOnInit() {
     this.getControl();
-    this.filteredSymptoms  = [...this.symtomsArray];
+    this.filteredSymptoms = [...this.symtomsArray];
 
   }
 
@@ -167,13 +166,12 @@ filterSymptoms(searchValue: string) {
     this.symptomsArrayselected.update((symptom: string) => [...symptom, event.option.viewValue]);
     event.option.deselect();
     this.symptomInput.nativeElement.value = '';
-    this.control.updateValueAndValidity();
-    console.log(this.control,"control");
+    console.log(this.control, "control");
 
   }
 
-  getControl(){
-    this.control = this.formgroup.get(this.formcontrolname) as FormControl; 
+  getControl() {
+    this.control = this.formgroup.get(this.formcontrolname) as FormControl;
   }
 
 }
