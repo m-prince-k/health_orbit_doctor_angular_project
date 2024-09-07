@@ -324,6 +324,7 @@ export interface get_session_dataRespone {
     transcription_id:number
     file_url:string,
     citation: string
+    prompt:string;
     codes: any
     note: any
   }

@@ -596,6 +596,7 @@ export class DrNewConversationComponent implements OnInit {
           if (response?.status === 200 && response?.data.length) {
             const data: any = response?.data[0];
             this.transcripttion_id = response?.data[0].transcription_id;
+            this.selectedPrompt = response?.data[0]?.prompt;
             this.uppendData(data);
           }
         }
