@@ -201,7 +201,7 @@ export class DrNewConversationComponent implements OnInit {
       this.transcript_value = '';
       this.transcriptToggaled = false;
       this.collapse_btn = false;
-      this.isTranscriptGenerated = true;
+      this.isTranscriptGenerated = false;
 
     }
   };
@@ -279,6 +279,7 @@ export class DrNewConversationComponent implements OnInit {
             this.is_summary_available = false;
             this.ngZone.run(() => {
               this.isTranscriptGenerated = true;
+
               this.conversationService.isTranslate.set(false);
             });
             const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
