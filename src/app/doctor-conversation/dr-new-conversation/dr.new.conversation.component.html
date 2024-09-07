@@ -30,10 +30,13 @@
                             <div class="upper-heading d-flex align-items-center justify-content-between">
                                 <h1>Output</h1>
                                 @if(transcriptToggaled){
-                                <button class="btn" (click)="ShowTranscript()"
-                                    [disabled]="!is_summary_available">
-                                    <img src="assets/icons/dr-summary/summary.svg" alt="summary">
-                                </button>
+                                    <div class="transcriptActionWrapper">
+                                        <button class="btn" (click)="ShowTranscript()"
+                                        [disabled]="!is_summary_available">
+                                        <p class="headline-medium mb-0">Transcript</p>
+                                            <img src="assets/icons/dr-summary/summary.svg" alt="summary">
+                                        </button>
+                                    </div>
                                 }
                             </div>
                             <div class="lower-heading">
@@ -43,7 +46,7 @@
                                             [value]="selectedSummary">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
-                                                <span>{{items  === 'Summary' ? (items + ' (SOAP) ') : items}}</span>
+                                                <span>{{items  === 'Summary' && selectedPrompt ? (items + (' ('+selectedPrompt+') ')) : items}}</span>
                                             </mat-option>
                                             }
                                         </mat-select>

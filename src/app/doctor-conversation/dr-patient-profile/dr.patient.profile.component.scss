@@ -31,14 +31,14 @@
         .name {
             text-align: center;
             margin-top: 16px;
-            font-size: 18px;
+            font-size: 1.8rem;
             font-weight: 500;
             color: #000000;
         }
 
         .p-id {
             color: $Neutral_800;
-            font-size: 12px;
+            font-size:1.2rem;
             font-weight: 400;
             text-align: center;
 
@@ -64,14 +64,14 @@
                 background-color: #fff;
 
                 .meta-name {
-                    font-size: 12px;
+                    font-size:1.2rem;
                     font-weight: 500;
                     letter-spacing: 0.5px;
                     line-height: 18px;
                 }
 
                 .meta-value {
-                    font-size: 18px;
+                    font-size: 1.8rem;
                     font-weight: 500;
                     line-height: 27px;
                 }
@@ -90,7 +90,7 @@
 
             .co-title {
                 color: $Secondary_500;
-                font-size: 12px;
+                font-size:1.2rem;
                 font-weight: 700;
                 line-height: 18px;
                 letter-spacing: 0.5px;
@@ -98,7 +98,7 @@
 
             .co-title1 {
                 font-family: Poppins;
-                font-size: 12px;
+                font-size:1.2rem;
                 font-weight: 500;
                 line-height: 18px;
                 letter-spacing: 0.5px;
@@ -151,7 +151,7 @@
                     justify-content: space-between;
 
                     .date {
-                        font-size: 12px;
+                        font-size:1.2rem;
                         font-weight: 400;
                         letter-spacing: 0.5px;
                         line-height: 18px;
@@ -168,13 +168,13 @@
                 }
 
                 .co-name {
-                    font-size: 14px;
+                    font-size: 1.4rem;
                     font-weight: 500;
                     line-height: 24px;
                 }
 
                 .co-value {
-                    font-size: 12px;
+                    font-size:1.2rem;
                     font-weight: 500;
                     line-height: 18px;
                     letter-spacing: 0.5px;
@@ -226,13 +226,13 @@
             .profile {
                 .dr-name {
                     margin: 0px;
-                    font-size: 14px;
+                    font-size: 1.4rem;
                     font-weight: 500;
                 }
 
                 .dr-spaciality {
                     margin: 0px;
-                    font-size: 12px;
+                    font-size:1.2rem;
                     font-weight: 400;
                     line-height: 24px;
                     letter-spacing: 0.5px;
@@ -241,7 +241,7 @@
         }
 
         .patient-type {
-            font-size: 12px;
+            font-size:1.2rem;
             font-weight: 500;
             line-height: 18px;
             letter-spacing: 0.5px;
@@ -289,7 +289,7 @@
 
             .en-title {
                 color: $Secondary_500;
-                font-size: 12px;
+                font-size:1.2rem;
                 font-weight: 700;
                 line-height: 18px;
                 letter-spacing: 0.5px;
@@ -324,7 +324,7 @@
                         text-overflow: ellipsis;
                         margin-right: 8px;
                         white-space: nowrap;
-                        font-size: 14px;
+                        font-size: 1.4rem;;
                         font-weight: 500;
                         max-width: 220px;
                         color: #000000;
@@ -332,7 +332,7 @@
                 }
 
                 .type {
-                    font-size: 12px;
+                    font-size:1.2rem;
                     font-weight: 400;
                     line-height: 18px;
                     letter-spacing: 0.5px;
@@ -340,7 +340,7 @@
                 }
 
                 .validity {
-                    font-size: 12px;
+                    font-size:1.2rem;
                     font-weight: 400;
                     line-height: 18px;
                     letter-spacing: 0.5px;
@@ -348,7 +348,7 @@
             }
 
             .price {
-                font-size: 18px;
+                font-size: 1.8rem;
                 font-weight: 700;
                 line-height: 27px;
                 text-align: right;
@@ -361,7 +361,7 @@
     border: 1px solid;
     border-radius: 64px;
     padding: 8px 18px;
-    font-size: 12px;
+    font-size:1.2rem;
 
     span {
         font-weight: 500;

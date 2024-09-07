@@ -256,7 +256,7 @@ export interface Generate_Summary_Response {
     selected_language: string
     transcript: string
     state_id: string
-    count: any
+    count: any,
     optimize_response_json: string
     created_by_id: number
     report_url:string

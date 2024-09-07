@@ -80,6 +80,7 @@ export class DrNewConversationComponent implements OnInit {
   doctorData: any = {};
   consultationData: any = [];
   currentConsultation: any;
+  selectedPrompt:string = '';
   pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
@@ -394,6 +395,7 @@ export class DrNewConversationComponent implements OnInit {
         if (res) {
           if (res && res?.status === 200) {
             this.currentSummary = res?.data?.summary;
+            this.selectedPrompt = res?.data?.prompt;
             this.update_summary(res?.data?.summary);
             this.toggaleSummary();
             this.transcriptOption = 'optimised';
@@ -547,6 +549,8 @@ export class DrNewConversationComponent implements OnInit {
               this.uppendData(sessionData[0]);
               this.sessionList = sessionData;
               this.selectedSession = sessionData[0];
+              console.log(sessionData)
+              this.selectedPrompt = sessionData[0]?.prompt;
             }
           }
         }
