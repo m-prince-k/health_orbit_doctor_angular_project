@@ -50,6 +50,16 @@ export class DrNewConversationComponent implements OnInit {
   selectedTemplateList: any[] = [];
   errors: any[] = [];
   summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
+  grammarWords: string[] = [
+    "a", "an", "the", "and", "but", "or", "so", "yet", "for", "nor", "with", "on", "in", 
+    "at", "to", "from", "by", "as", "of", "if", "is", "are", "was", "were", "be", "being", 
+    "been", "do", "does", "did", "have", "has", "had", "i", "you", "he", "she", "it", "we", 
+    "they", "my", "your", "his", "her", "its", "our", "their", "this", "that", "these", "those",
+    "there", "here", "who", "whom", "which", "what", "where", "when", "why", "how", "not", "can",
+    "could", "should", "would", "will", "shall", "may", "might", "must", "about", "because", 
+    "during", "while", "before", "after", "over", "under", "into", "upon", "out", "through", 
+    "across", "up", "down", "off", "against", "around", "among", "between", "like", "since", "than"
+  ];
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   tableColumn = ['Code', 'Description'];
@@ -67,7 +77,7 @@ export class DrNewConversationComponent implements OnInit {
   selectedSummary: string = 'Summary';
   transcript_value: string = '';
   transcriptValue: string = '';
-  summaryDataValue: Array<{ primary_key: string, value: string }> = [];
+  summaryDataValue: Array<{ primary_key: string, value: string[] }> = [];
   notesValue: string = '';
   notesInputValue: string = '';
   currentTime: string = new Date().toISOString();
@@ -80,7 +90,7 @@ export class DrNewConversationComponent implements OnInit {
   doctorData: any = {};
   consultationData: any = [];
   currentConsultation: any;
-  selectedPrompt:string = '';
+  selectedPrompt: string = '';
   pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
@@ -151,6 +161,7 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptToggaled = true;
           this.changeDetectionRef.detectChanges();
           this.removeHighlightAfterSummary();
+          // setTimeout(() => this.highlightSummary(), 2000)
         }
 
       } catch (error) {
@@ -436,7 +447,7 @@ export class DrNewConversationComponent implements OnInit {
 
 
   removeHighlightAfterSummary() {
-    if(this.summaryDataValue){
+    if (this.summaryDataValue) {
       setTimeout(() => {
         const elementArray = Array.from(document.querySelectorAll('.error-highlight'));
         if (elementArray.length) {
@@ -448,7 +459,7 @@ export class DrNewConversationComponent implements OnInit {
             targetEL.removeEventListener('mouseout', () => { });
           })
         }
-      },0)
+      }, 0)
     }
   }
 
@@ -519,7 +530,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private setDoctorData(data: any) {
-    console.log(data,"doctor data ")
+    console.log(data, "doctor data ")
     this.doctorData.name = data?.myConsultation?.created_by?.full_name;
     this.doctorData.avtar = data?.avtar;
     this.doctorData.patient_type = data?.patient_type;
@@ -727,14 +738,14 @@ export class DrNewConversationComponent implements OnInit {
         this.totalError = this.errors.length;
       }
 
-      
+
 
       const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
         // Error Regex: Matches the exact error text
         const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
         // Correction Regex: Matches the exact correction text
         const correctionRegex = new RegExp(`\\b(${error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
-      
+
         return acc.map((sentence: any) => {
           if (sentence.text) {
             // Apply both regex for errors and corrections
@@ -749,9 +760,9 @@ export class DrNewConversationComponent implements OnInit {
           return sentence;
         });
       }, [...jsonTextIndex]);
-      
+
       resolve(highlightedTranscript);
-      
+
     });
   }
 
@@ -809,8 +820,8 @@ export class DrNewConversationComponent implements OnInit {
     const highlightbox = (this.highlightboxWrapper.nativeElement as HTMLDivElement);
     highlightbox.classList.add('show');
     // console.log(document.querySelector('.output-container'))
-    (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-auto','overflow-hidden')
-    document.body.style.overflowY='hidden';
+    (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-auto', 'overflow-hidden')
+    document.body.style.overflowY = 'hidden';
 
     // Calculate position to avoid overflow
     const boxRect = highlightbox.getBoundingClientRect();
@@ -833,11 +844,11 @@ export class DrNewConversationComponent implements OnInit {
   hideSuggestionBox() {
     const highlightbox = (this.highlightboxWrapper.nativeElement as HTMLDivElement);
     highlightbox.classList.remove('show');
-    (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-hidden','overflow-auto')
-    document.body.style.overflowY='auto';
+    (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-hidden', 'overflow-auto')
+    document.body.style.overflowY = 'auto';
 
 
-  } 
+  }
 
   updateHighlightboxContent(error: any, errorKey: string) {
     const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
@@ -855,21 +866,21 @@ export class DrNewConversationComponent implements OnInit {
         this.replaceErrorWithCorrection(error, correctTextElement);
       });
 
-      errorTextElement.addEventListener('click', () => {  
+      errorTextElement.addEventListener('click', () => {
         this.replaceCorrectionWithError(error, errorTextElement);
       });
     }
   }
 
   replaceErrorWithCorrection(error: any, correctTextElement: any) {
-    console.log(error,"error");
+    console.log(error, "error");
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
       if (newSentence) {
         // Update the DOM
         const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
-        console.log(errorElements,"errorElements")
+        console.log(errorElements, "errorElements")
         errorElements.forEach((element) => {
           element.textContent = newSentence;
         });
@@ -889,8 +900,8 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  replaceCorrectionWithError(correction:any, errorTextElement:any) {
-    console.log(correction,"correction")
+  replaceCorrectionWithError(correction: any, errorTextElement: any) {
+    console.log(correction, "correction")
     const errorIndex = this.errors.indexOf(correction);
     if (errorIndex !== -1) {
       const newSentence = correction.error || correction.corrected;
@@ -953,7 +964,7 @@ export class DrNewConversationComponent implements OnInit {
       // If it's the last error, loop back to the first one
       this.currentErrorIndex = 0;
     }
-    
+
     const nextError = this.errors[this.currentErrorIndex];
     const errorKey = this.errors[this.currentErrorIndex]?.key;
     this.updateHighlightboxContent(nextError, errorKey);
@@ -967,7 +978,7 @@ export class DrNewConversationComponent implements OnInit {
       // If it's the first error, loop to the last one
       this.currentErrorIndex = this.totalError - 1;
     }
-    
+
     const prevError = this.errors[this.currentErrorIndex];
     const errorKey = this.errors[this.currentErrorIndex]?.key;
     this.updateHighlightboxContent(prevError, errorKey);
@@ -1001,19 +1012,81 @@ export class DrNewConversationComponent implements OnInit {
       highlightbox.style.top = `${top}px`;
 
       // Show the suggestion box (assuming it's initially hidden)
-        highlightbox.classList.add('show');
+      highlightbox.classList.add('show');
 
-      
+
     }
   }
 
 
-  ShowTranscript(){
+  highlightSummary() {
+    console.log(this.summaryDataValue, this.optimized_transcrip_value);
+    this.summaryDataValue.forEach((summary, index) => {
+      const value = summary?.value;
+      // console.log(value);
+      if (value.length) {
+        value.forEach((sentence, sentenceIndex) => {
+          // console.log(sentence);
+          const sentenceWord = sentence.split(' ');
+          if (sentenceWord.length) {
+            sentenceWord.forEach((word, index) => {
+              for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
+                const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
+                console.log(transcriptSentenc, sentence, "before matched");
+                if(transcriptSentenc){
+                  if (transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
+                    this.optimized_transcrip_value[i].text = this.wrapWithSpan(transcriptSentenc, 'highlight');
+                    summary.value[sentenceIndex] = this.wrapWithSpan(sentence, 'highlight');
+                  }
+                }
+              }
+
+            })
+          }
+
+        })
+
+      }
+    })
+  }
+
+  // Helper function to wrap a string in a span with a class
+  wrapWithSpan(text: string, className: string): string {
+    return `<span class="${className}">${text}</span>`;
+  }
+
+  highlightfromSummary(event:any){
+    const target = (event?.target as HTMLLIElement);
+    const value = target.textContent;
+    if(value){
+      console.log(value);
+      const clickedValue  = value.split(' ');
+      if(clickedValue.length){
+        clickedValue.forEach((word, index) => {
+          if(!this.grammarWords.includes(word)){
+            for(let i = 0; i < this.optimized_transcrip_value.length ; i++){
+              const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
+              console.log(transcriptSentenc, "transcriptSentenc");
+              if(transcriptSentenc && transcriptSentenc.toLowerCase().includes(word.toLowerCase())){
+                this.optimized_transcrip_value[i].text = this.wrapWithSpan(transcriptSentenc, 'highlight');
+                target.classList.add('highlight');
+              }else{
+                console.log("Match not found");
+              }
+            }
+          }
+        })
+      }
+    }
+  }
+
+
+  ShowTranscript() {
     this.transcriptToggaled = false;
     this.removeHighlightAfterSummary();
   }
 
-  hideTranscript(){
+  hideTranscript() {
     this.transcriptToggaled = true;
   }
 

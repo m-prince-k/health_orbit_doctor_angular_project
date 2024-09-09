@@ -83,6 +83,8 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatProgressSpinnerModule,
     MatProgressBarModule,
     MatExpansionModule,
+    ReactiveFormsModule,
+    FormsModule
   ],
   exports: [
     CommonModule,
@@ -128,7 +130,9 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatDatepickerModule,
     MatProgressSpinnerModule,
     MatProgressBarModule,
-    MatExpansionModule
+    MatExpansionModule,
+    ReactiveFormsModule,
+    FormsModule
   ]
 })
 export class SharedModule { }

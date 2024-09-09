@@ -79,7 +79,7 @@
                                     @if(item.value){
                                     <ul>
                                         @for (subItem of item.value; track $index) {
-                                        <li class="body">{{subItem}}</li>
+                                        <li class="body" [innerHTML]="subItem" (click)="highlightfromSummary($event)"></li>
                                         }
                                     </ul>
                                     }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { MatDialog } from '@angular/material/dialog';
@@ -6,23 +6,30 @@ import { Router } from '@angular/router';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { conversationOptions } from '../../shared/constant/options.modal';
+import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
+import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
 
 @Component({
   selector: 'dr-home',
   standalone: true,
-  imports: [SharedModule, InitialsPipe],
+  imports: [SharedModule, InitialsPipe, SearchDropdownComponent],
   templateUrl: './dr-home.component.html',
   styleUrls: ['./dr-home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrHomeComponent implements OnInit {
   patientListData: any[] = [];
   searchForm!: FormGroup;
-  consultationId!:number;
-  private destroy$:Subject<void> = new Subject<void>();
+  consultationId!: number;
+  chnageDetc = inject(ChangeDetectorRef);
+  consultationForm!: FormGroup;
+  isShowForm: boolean = false;
+  consultationPayload!: ADD_PATIENT;
+  private destroy$: Subject<void> = new Subject<void>();
 
   constructor(
     private modalService: MatDialog,
@@ -34,12 +41,21 @@ export class DrHomeComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.newConsultationForm();
     this.conversationService.isTranslate.set(true);
     this.searchForm = new FormGroup({
       search: new FormControl('')
     });
     this.getPatientList('');
-    this.conversationService.startNewSession$.update((prevValue)=>prevValue = '0');
+    this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
+  }
+
+
+  newConsultationForm() {
+    this.consultationForm = new FormGroup({
+      patient_type: new FormControl('', [Validators.required]),
+      symptoms: new FormControl('', [Validators.required]),
+    })
   }
 
   showConsulatation(data: any) {
@@ -57,15 +73,45 @@ export class DrHomeComponent implements OnInit {
     });
   }
 
-  startNewConsultation(patient:any) {
+  startNewSession(patient: any) {
     const patientId = patient?.patient_id ? patient?.patient_id : this.encryptionService.getDecryptedData('patientId');
-    this.conversationService.startNewSession$.update((prevValue)=>prevValue = '1');
-    localStorage.setItem('session_type',conversationOptions.Follow_Up_Conversation);
+    this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
+    localStorage.setItem('session_type', conversationOptions.Follow_Up_Conversation);
     this.router.navigate([`/doctor/new-conversation/${patientId}`]);
   }
 
-  startNewConsulation(){
-    this.router.navigateByUrl('/doctor/new-conversation')
+  startNewConsulation(patient: any) {
+    this.isShowForm = true;
+    console.log(this.consultationForm)
+    console.log(patient, "aaaa")
+    this.consultationPayload = {
+      patient_id: patient?.patient_id,
+      name: patient?.name,
+      gender: patient?.gender,
+      age: patient?.age,
+      location: '',
+      doctor_id: +localStorage.getItem('doctorId')!,
+      time_slot: '',
+      height: patient?.height,
+      weight: patient?.weight,
+      symptoms: '',
+      patient_type: '',
+      blood: patient?.bloodGroup,
+      avatar: null,
+      current_medication: null,
+      policy_enrolled: false,
+      assign_to: null,
+      session_type: 1,
+    }
+    // this.router.navigateByUrl('/doctor/new-conversation');
+  }
+
+  hasAnyValue(): boolean {
+    return Object.values(this.consultationForm.controls).some(control => control.value);
+  }
+
+  clearAll() {
+    this.consultationForm.reset();
   }
   getPatientList(search_key: string) {
     const payload = {
@@ -80,6 +126,7 @@ export class DrHomeComponent implements OnInit {
             this.router.navigate([`/doctor/new-conversation`]);
             this.toasterService.error('You do not have any patient yet!');
           }
+          this.chnageDetc.detectChanges();
         }
       },
       error: (err) => {
@@ -88,21 +135,50 @@ export class DrHomeComponent implements OnInit {
           this.router.navigate([`/doctor/new-conversation`]);
           this.toasterService.error('You do not have any patient yet!');
         }
-      }
+      },
     });
   }
 
-  searchPatient(){
+  searchPatient() {
     const value = this.searchForm.get('search')?.value?.trim();
-    if(value){
+    if (value) {
       this.getPatientList(value);
     }
   }
 
 
+
+  submitConsultationPatient() {
+    if (this.consultationForm.valid && this.consultationForm) {
+      const payload = { ...this.consultationPayload, symptoms: (this.consultationForm.get('symptoms')?.value as Array<string>).join(""), patient_type: this.consultationForm.get('patient_type')?.value };
+      this.conversationService.addPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+            localStorage.removeItem('last_consultation_id');
+            const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+            localStorage.setItem('last_consultation_id', last_consultation_id);
+            console.log(response, "response")
+            const patientId = this.consultationPayload?.patient_id ? this.consultationPayload?.patient_id : this.encryptionService.getDecryptedData('patientId');
+            this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
+            localStorage.setItem('session_type', conversationOptions.Follow_Up_Conversation);
+            this.router.navigate([`/doctor/new-conversation/${patientId}`]);
+
+          }
+        },
+        error: (error) => {
+          this.toasterService.error(error?.error?.message);
+        },
+        complete: () => {
+          this.consultationForm.reset();
+
+        }
+      });
+    }
+  }
+
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
-  } 
+  }
 
 }
