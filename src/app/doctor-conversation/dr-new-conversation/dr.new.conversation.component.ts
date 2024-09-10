@@ -219,6 +219,7 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   update_optimized_transcript(optimized_transcript_input: string) {
+    console.log(optimized_transcript_input, "optimized_transcript_input")
     if (optimized_transcript_input) {
       this.optimizeTranscriptBackup = optimized_transcript_input;
       const optimized_transcript = JSON.parse(optimized_transcript_input);
@@ -308,34 +309,38 @@ export class DrNewConversationComponent implements OnInit {
         },
         complete: () => {
           this.optimized_transcrip_value = '';
-          if(+this.selectedSession?.id  && this.transcripttion_id){
-            this.conversationService.optimiseTranscript({
-              session_model_id: +this.selectedSession?.id,
-              transcription_id: this.transcripttion_id
-            }).subscribe({
-              next: (response: Optimize_Transcript_Response) => {
-                if (response && response?.status === 200) {
-                  this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
-                  this.update_optimized_transcript(response?.data?.optimized_transcript);
-                }
-              },
-              error: (error: HttpErrorResponse) => {
-                this.optimized_transcrip_value = this.transcript_value;
-                this.transcriptOption = 'optimised';
-                this.changeDetectionRef.detectChanges();
-                this.toasterService.error(error?.error?.message);
-              },
-              complete: () => {
-                this.transcriptOption = 'optimised';
-                this.changeDetectionRef.detectChanges();
-  
-              }
-            })
-          }else{
-            this.toasterService.error("Session model id and transcription id is required to optimize transcript");
-          }
+          this.handleOptimizeTranscript();
         }
       })
+    }
+  }
+
+  handleOptimizeTranscript() {
+    if(+this.selectedSession?.id  && this.transcripttion_id){
+      this.conversationService.optimiseTranscript({
+        session_model_id: +this.selectedSession?.id,
+        transcription_id: this.transcripttion_id
+      }).subscribe({
+        next: (response: Optimize_Transcript_Response) => {
+          if (response && response?.status === 200) {
+            this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
+            this.update_optimized_transcript(response?.data?.optimized_transcript);
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          this.optimized_transcrip_value = this.transcript_value;
+          this.transcriptOption = 'optimised';
+          this.changeDetectionRef.detectChanges();
+          this.toasterService.error(error?.error?.message);
+        },
+        complete: () => {
+          this.transcriptOption = 'optimised';
+          this.changeDetectionRef.detectChanges();
+
+        }
+      })
+    }else{
+      this.toasterService.error("Session model id and transcription id is required to optimize transcript");
     }
   }
 
@@ -579,6 +584,8 @@ export class DrNewConversationComponent implements OnInit {
               this.selectedSession = sessionData[0];
               console.log(sessionData)
               this.selectedPrompt = sessionData[0]?.prompt;
+              this.transcripttion_id = sessionData[0]?.transcription_id;
+              this.selectedSession.id = sessionData[0]?.id;
             }
           }
         }
