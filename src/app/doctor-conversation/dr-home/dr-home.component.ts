@@ -81,6 +81,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   startNewConsulation(patient: any) {
+    localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
     this.isShowForm = true;
     console.log(this.consultationForm)
     console.log(patient, "aaaa")
@@ -160,7 +161,7 @@ export class DrHomeComponent implements OnInit {
             console.log(response, "response")
             const patientId = this.consultationPayload?.patient_id ? this.consultationPayload?.patient_id : this.encryptionService.getDecryptedData('patientId');
             this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
-            localStorage.setItem('session_type', conversationOptions.Follow_Up_Conversation);
+            localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
             this.router.navigate([`/doctor/new-conversation/${patientId}`]);
 
           }

@@ -51,13 +51,13 @@ export class DrNewConversationComponent implements OnInit {
   errors: any[] = [];
   summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
   grammarWords: string[] = [
-    "a", "an", "the", "and", "but", "or", "so", "yet", "for", "nor", "with", "on", "in", 
-    "at", "to", "from", "by", "as", "of", "if", "is", "are", "was", "were", "be", "being", 
-    "been", "do", "does", "did", "have", "has", "had", "i", "you", "he", "she", "it", "we", 
+    "a", "an", "the", "and", "but", "or", "so", "yet", "for", "nor", "with", "on", "in",
+    "at", "to", "from", "by", "as", "of", "if", "is", "are", "was", "were", "be", "being",
+    "been", "do", "does", "did", "have", "has", "had", "i", "you", "he", "she", "it", "we",
     "they", "my", "your", "his", "her", "its", "our", "their", "this", "that", "these", "those",
     "there", "here", "who", "whom", "which", "what", "where", "when", "why", "how", "not", "can",
-    "could", "should", "would", "will", "shall", "may", "might", "must", "about", "because", 
-    "during", "while", "before", "after", "over", "under", "into", "upon", "out", "through", 
+    "could", "should", "would", "will", "shall", "may", "might", "must", "about", "because",
+    "during", "while", "before", "after", "over", "under", "into", "upon", "out", "through",
     "across", "up", "down", "off", "against", "around", "among", "between", "like", "since", "than"
   ];
   CPTCodes: [] = [];
@@ -265,6 +265,7 @@ export class DrNewConversationComponent implements OnInit {
         this.summaryToggaled = false;
         this.summaryDataValue = [];
       }
+      console.log(this.encryptionService.getDecryptedData('session_type'))
       const formData = new FormData();
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
@@ -1020,20 +1021,17 @@ export class DrNewConversationComponent implements OnInit {
 
 
   highlightSummary() {
-    console.log(this.summaryDataValue, this.optimized_transcrip_value);
+    console.log(document.querySelectorAll('.highlight'), "highlight")
     this.summaryDataValue.forEach((summary, index) => {
       const value = summary?.value;
-      // console.log(value);
       if (value.length) {
         value.forEach((sentence, sentenceIndex) => {
-          // console.log(sentence);
           const sentenceWord = sentence.split(' ');
           if (sentenceWord.length) {
             sentenceWord.forEach((word, index) => {
               for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
                 const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
-                console.log(transcriptSentenc, sentence, "before matched");
-                if(transcriptSentenc){
+                if (transcriptSentenc) {
                   if (transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
                     this.optimized_transcrip_value[i].text = this.wrapWithSpan(transcriptSentenc, 'highlight');
                     summary.value[sentenceIndex] = this.wrapWithSpan(sentence, 'highlight');
@@ -1055,22 +1053,28 @@ export class DrNewConversationComponent implements OnInit {
     return `<span class="${className}">${text}</span>`;
   }
 
-  highlightfromSummary(event:any){
+  highlightfromSummary(event: any) {
     const target = (event?.target as HTMLLIElement);
     const value = target.textContent;
-    if(value){
-      console.log(value);
-      const clickedValue  = value.split(' ');
-      if(clickedValue.length){
+    console.log(document.querySelectorAll('.highlight'), "highlight")
+    const highlightContent = Array.from(document.querySelectorAll('.highlight'));
+    if (highlightContent.length) {
+      highlightContent.forEach((el: any) => {
+        const element = (el as HTMLSpanElement);
+        element.style.backgroundColor = 'transparent';
+      })
+    }
+    if (value) {
+      const clickedValue = value.split(' ');
+      if (clickedValue.length) {
         clickedValue.forEach((word, index) => {
-          if(!this.grammarWords.includes(word)){
-            for(let i = 0; i < this.optimized_transcrip_value.length ; i++){
+          if (!this.grammarWords.includes(word)) {
+            for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
               const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
-              console.log(transcriptSentenc, "transcriptSentenc");
-              if(transcriptSentenc && transcriptSentenc.toLowerCase().includes(word.toLowerCase())){
+              if (transcriptSentenc && transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
                 this.optimized_transcrip_value[i].text = this.wrapWithSpan(transcriptSentenc, 'highlight');
                 target.classList.add('highlight');
-              }else{
+              } else {
                 console.log("Match not found");
               }
             }
