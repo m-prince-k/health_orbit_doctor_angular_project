@@ -642,6 +642,8 @@ export class DrNewConversationComponent implements OnInit {
       this.transcriptOption = 'optimised';
     } else {
       this.transcriptOption = 'original';
+      this.hideSuggestionBox();
+      
     }
   }
 
@@ -1062,7 +1064,7 @@ export class DrNewConversationComponent implements OnInit {
     if (highlightContent.length) {
       highlightContent.forEach((el: any) => {
         const element = (el as HTMLSpanElement);
-        element.style.backgroundColor = 'red';
+        element.style.backgroundColor = 'transparent';
       })
     }
     if (value) {
