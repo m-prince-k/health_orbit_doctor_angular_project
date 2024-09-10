@@ -153,30 +153,31 @@ export class DrHomeComponent implements OnInit {
 
   submitConsultationPatient() {
     if (this.consultationForm.valid && this.consultationForm) {
-      const payload = { ...this.consultationPayload, symptoms: (this.consultationForm.get('symptoms')?.value as Array<string>).join(""), patient_type: this.consultationForm.get('patient_type')?.value };
-      this.conversationService.addPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
-        next: (response: any) => {
-          if (response && response?.status === 200) {
-            localStorage.removeItem('last_consultation_id');
-            const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
-            localStorage.setItem('last_consultation_id', last_consultation_id);
-            console.log(response, "response")
-            const patientId = this.consultationPayload?.patient_id ? this.consultationPayload?.patient_id : this.encryptionService.getDecryptedData('patientId');
-            const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
-            localStorage.setItem('session_type', encryptSession);
-            this.conversationService.selectedLangugae.set('en');
-            this.router.navigate([`/doctor/new-conversation/${patientId}`]);
+      console.log(this.consultationForm)
+      // const payload = { ...this.consultationPayload, symptoms: (this.consultationForm.get('symptoms')?.value as Array<string>).join(""), patient_type: this.consultationForm.get('patient_type')?.value };
+      // this.conversationService.addPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
+      //   next: (response: any) => {
+      //     if (response && response?.status === 200) {
+      //       localStorage.removeItem('last_consultation_id');
+      //       const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+      //       localStorage.setItem('last_consultation_id', last_consultation_id);
+      //       console.log(response, "response")
+      //       const patientId = this.consultationPayload?.patient_id ? this.consultationPayload?.patient_id : this.encryptionService.getDecryptedData('patientId');
+      //       const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+      //       localStorage.setItem('session_type', encryptSession);
+      //       this.conversationService.selectedLangugae.set('en');
+      //       this.router.navigate([`/doctor/new-conversation/${patientId}`]);
 
-          }
-        },
-        error: (error) => {
-          this.toasterService.error(error?.error?.message);
-        },
-        complete: () => {
-          this.consultationForm.reset();
+      //     }
+      //   },
+      //   error: (error) => {
+      //     this.toasterService.error(error?.error?.message);
+      //   },
+      //   complete: () => {
+      //     this.consultationForm.reset();
 
-        }
-      });
+      //   }
+      // });
     }
   }
 

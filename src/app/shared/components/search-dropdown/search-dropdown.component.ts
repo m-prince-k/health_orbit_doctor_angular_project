@@ -114,7 +114,7 @@ export class SearchDropdownComponent {
   ]
 
   readonly selectedSymptoms = model('');
-  symptomsArrayselected: any = signal(['']);
+  symptomsArrayselected: any = signal([]);
 
   filteredSymptoms: any[] = [];
   constructor() {
@@ -159,13 +159,19 @@ export class SearchDropdownComponent {
   }
 
   remove(symptom: number): void {
+    console.log(this.control, "remobe")
     this.symptomsArrayselected().splice(symptom, 1);
+    if(!this.symptomsArrayselected().length) {
+      this.control.setValue(null);
+    }
+
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
     this.symptomsArrayselected.update((symptom: string) => [...symptom, event.option.viewValue]);
     event.option.deselect();
     this.symptomInput.nativeElement.value = '';
+    this.control.setValue(this.symptomsArrayselected());
     console.log(this.control, "control");
 
   }
