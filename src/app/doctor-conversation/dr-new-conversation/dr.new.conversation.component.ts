@@ -1056,12 +1056,13 @@ export class DrNewConversationComponent implements OnInit {
   highlightfromSummary(event: any) {
     const target = (event?.target as HTMLLIElement);
     const value = target.textContent;
+    console.log(value)
     console.log(document.querySelectorAll('.highlight'), "highlight")
     const highlightContent = Array.from(document.querySelectorAll('.highlight'));
     if (highlightContent.length) {
       highlightContent.forEach((el: any) => {
         const element = (el as HTMLSpanElement);
-        element.style.backgroundColor = 'transparent';
+        element.style.backgroundColor = 'red';
       })
     }
     if (value) {

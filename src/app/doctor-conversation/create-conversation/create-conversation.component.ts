@@ -217,6 +217,7 @@ export class CreateConversationComponent implements OnInit {
             }
             if (patientId) {
               this.savePatientDetails(patientId);
+            this.conversationService.selectedLangugae.update(prevValue => prevValue = 'en');
               this.submitPatientWithDetails(this.submitPatient);
               return;
             }
