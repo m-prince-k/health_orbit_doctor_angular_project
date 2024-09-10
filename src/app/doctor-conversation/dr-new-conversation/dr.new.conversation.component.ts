@@ -433,6 +433,7 @@ export class DrNewConversationComponent implements OnInit {
         }
       },
       complete: () => {
+        this.hideSuggestionBox();
         // const payload = {
         //   transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
         //   summary: this.currentSummary
