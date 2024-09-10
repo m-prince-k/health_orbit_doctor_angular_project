@@ -306,27 +306,31 @@ export class DrNewConversationComponent implements OnInit {
         },
         complete: () => {
           this.optimized_transcrip_value = '';
-          this.conversationService.optimiseTranscript({
-            session_model_id: +this.selectedSession?.id,
-            transcription_id: this.transcripttion_id
-          }).subscribe({
-            next: (response: Optimize_Transcript_Response) => {
-              if (response && response?.status === 200) {
-                this.update_optimized_transcript(response?.data?.optimized_transcript);
+          if(+this.selectedSession?.id  && this.transcripttion_id){
+            this.conversationService.optimiseTranscript({
+              session_model_id: +this.selectedSession?.id,
+              transcription_id: this.transcripttion_id
+            }).subscribe({
+              next: (response: Optimize_Transcript_Response) => {
+                if (response && response?.status === 200) {
+                  this.update_optimized_transcript(response?.data?.optimized_transcript);
+                }
+              },
+              error: (error: HttpErrorResponse) => {
+                this.optimized_transcrip_value = this.transcript_value;
+                this.transcriptOption = 'optimised';
+                this.changeDetectionRef.detectChanges();
+                this.toasterService.error(error?.error?.message);
+              },
+              complete: () => {
+                this.transcriptOption = 'optimised';
+                this.changeDetectionRef.detectChanges();
+  
               }
-            },
-            error: (error: HttpErrorResponse) => {
-              this.optimized_transcrip_value = this.transcript_value;
-              this.transcriptOption = 'optimised';
-              this.changeDetectionRef.detectChanges();
-              this.toasterService.error(error?.error?.message);
-            },
-            complete: () => {
-              this.transcriptOption = 'optimised';
-              this.changeDetectionRef.detectChanges();
-
-            }
-          })
+            })
+          }else{
+            this.toasterService.error("Session model id and transcription id is required to optimize transcript");
+          }
         }
       })
     }
@@ -621,6 +625,11 @@ export class DrNewConversationComponent implements OnInit {
 
   transcriptType(item: string) {
     this.transcriptOption = item;
+    if(item === 'original'){
+      const highlightBox  = document.querySelector('.highlightboxWrapper');
+      console.log(highlightBox)
+      if (highlightBox && highlightBox?.classList.contains('show')) highlightBox.classList.remove('show');
+    }
   }
 
   playCitation(type: string) {
@@ -642,8 +651,6 @@ export class DrNewConversationComponent implements OnInit {
       this.transcriptOption = 'optimised';
     } else {
       this.transcriptOption = 'original';
-      this.hideSuggestionBox();
-      
     }
   }
 
@@ -665,7 +672,8 @@ export class DrNewConversationComponent implements OnInit {
   Start_New_Session() {
     this.isTranscriptGenerated = false;
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
-    localStorage.setItem('session_type', conversationOptions.Follow_Up_Conversation);
+    const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
+    localStorage.setItem('session_type', encryptSession);
     this.conversationService.isTranslate.update((prevValue) => prevValue = true);
   };
 
@@ -846,9 +854,11 @@ export class DrNewConversationComponent implements OnInit {
 
   hideSuggestionBox() {
     const highlightbox = (this.highlightboxWrapper.nativeElement as HTMLDivElement);
-    highlightbox.classList.remove('show');
-    (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-hidden', 'overflow-auto')
-    document.body.style.overflowY = 'auto';
+    if(highlightbox.classList.contains('show')) {
+      highlightbox.classList.remove('show');
+      (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-hidden', 'overflow-auto')
+      document.body.style.overflowY = 'auto';
+    }
 
 
   }

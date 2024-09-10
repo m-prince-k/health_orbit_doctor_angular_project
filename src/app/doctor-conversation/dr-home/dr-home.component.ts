@@ -76,12 +76,14 @@ export class DrHomeComponent implements OnInit {
   startNewSession(patient: any) {
     const patientId = patient?.patient_id ? patient?.patient_id : this.encryptionService.getDecryptedData('patientId');
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
-    localStorage.setItem('session_type', conversationOptions.Follow_Up_Conversation);
+    const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
+    localStorage.setItem('session_type', encryptSession);
     this.router.navigate([`/doctor/new-conversation/${patientId}`]);
   }
 
   startNewConsulation(patient: any) {
-    localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
+    const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+    localStorage.setItem('session_type', encryptSession);
     this.isShowForm = true;
     console.log(this.consultationForm)
     console.log(patient, "aaaa")
@@ -160,8 +162,9 @@ export class DrHomeComponent implements OnInit {
             localStorage.setItem('last_consultation_id', last_consultation_id);
             console.log(response, "response")
             const patientId = this.consultationPayload?.patient_id ? this.consultationPayload?.patient_id : this.encryptionService.getDecryptedData('patientId');
-            this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
-            localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
+            const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+            localStorage.setItem('session_type', encryptSession);
+            this.conversationService.selectedLangugae.set('en');
             this.router.navigate([`/doctor/new-conversation/${patientId}`]);
 
           }
