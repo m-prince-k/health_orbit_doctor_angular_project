@@ -84,6 +84,7 @@ export class DrNewConversationComponent implements OnInit {
   report_url: string = '';
   file_url: string = '';
   optimiseTranscriptValue: any;
+  optimizeTranscriptBackup:any;
   selectedSession: any;
   currentSummary: any;
   patientData: any = {};
@@ -219,6 +220,7 @@ export class DrNewConversationComponent implements OnInit {
 
   update_optimized_transcript(optimized_transcript_input: string) {
     if (optimized_transcript_input) {
+      this.optimizeTranscriptBackup = optimized_transcript_input;
       const optimized_transcript = JSON.parse(optimized_transcript_input);
       this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
       if (this.conversationType === 1 || this.conversationType === 2) {
@@ -313,6 +315,7 @@ export class DrNewConversationComponent implements OnInit {
             }).subscribe({
               next: (response: Optimize_Transcript_Response) => {
                 if (response && response?.status === 200) {
+                  this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
                   this.update_optimized_transcript(response?.data?.optimized_transcript);
                 }
               },
@@ -629,6 +632,9 @@ export class DrNewConversationComponent implements OnInit {
       const highlightBox  = document.querySelector('.highlightboxWrapper');
       console.log(highlightBox)
       if (highlightBox && highlightBox?.classList.contains('show')) highlightBox.classList.remove('show');
+    }else{
+
+      this.update_optimized_transcript(this.optimizeTranscriptBackup)
     }
   }
 
