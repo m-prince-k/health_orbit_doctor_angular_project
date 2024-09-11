@@ -22,7 +22,7 @@
     }
 
     .loginForm {
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255);
         width: 100%;
         max-width: 500px;
         height: 100%;
@@ -30,6 +30,7 @@
         padding: 24px;
         display: flex;
         flex-direction: column;
+        z-index: 999;
 
         .formWrapper {
             max-width: 430px;

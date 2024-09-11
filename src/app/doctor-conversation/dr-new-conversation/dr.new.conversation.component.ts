@@ -105,6 +105,7 @@ export class DrNewConversationComponent implements OnInit {
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
   retryCount = 1;
+  showIndex!:number;
 
 
 
@@ -264,7 +265,6 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   checkAudioRecorded(isAudioRecorded: any) {
-    alert(JSON.stringify(isAudioRecorded))
     if (isAudioRecorded && isAudioRecorded instanceof File) {
       this.transcriptOption = 'original';
       if (this.summaryToggaled) {
@@ -843,7 +843,8 @@ export class DrNewConversationComponent implements OnInit {
     //   })
     // }
     
-    this.currentErrorIndex = showIndex;
+    this.currentErrorIndex = errorIndex;
+    this.showIndex = showIndex;
     const error = this.errors[errorIndex];
     const errorKey = this.errors[errorIndex]?.key;
     this.updateHighlightboxContent(error, errorKey);
@@ -968,7 +969,7 @@ export class DrNewConversationComponent implements OnInit {
       const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
 
       // Update the error correction in the errors array and optimized transcript
-      this.errors[this.currentErrorIndex].correction = newSentence;
+      // this.errors[this.currentErrorIndex].correction = newSentence;
 
       // Update the DOM
       const errorElements = document.querySelectorAll(`.error-highlight[data-id="${this.currentErrorIndex}"]`);

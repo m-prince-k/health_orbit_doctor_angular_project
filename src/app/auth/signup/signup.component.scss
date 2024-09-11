@@ -3,7 +3,7 @@
 .signupFormWrapper {
     display: flex;
     align-items: center;
-    background-color: #d6dfdf;
+    background-color: #f5f7fb;
     padding: 24px;
     height: 100%;
 
@@ -17,12 +17,13 @@
     }
 
     .signupForm {
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255);
         border-radius: 12px;
         padding: 24px;
         height: 100%;
         display: flex;
         flex-direction: column;
+        z-index: 999;
 
         @media screen and (max-width:768px) {
             margin-left: 0;
