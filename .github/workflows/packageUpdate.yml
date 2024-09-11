@@ -1,0 +1,17 @@
+trigger: none
+
+stages:
+  - stage: CheckDependencies
+    displayName: 'Check Dependencies'
+    jobs:
+      - job: Dependabot
+        displayName: 'Run Dependabot'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - task: dependabot@1
+            displayName: 'Run Dependabot'
+            inputs:
+              packageManager: 'npm'
+              targetBranch: 'develop'
+              openPullRequestsLimit: 10
