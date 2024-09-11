@@ -1,4 +1,8 @@
-trigger: none
+name: Update Dependencies 
+trigger:
+  branches:
+    exclude:
+      - '*'
 
 stages:
   - stage: CheckDependencies
