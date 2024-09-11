@@ -130,6 +130,7 @@ export class DrPatientSessionComponent implements OnInit {
         this.recordingService.audioBlob$.subscribe({
             next:(recordedAudio:any)=>{
                 if(recordedAudio){
+                    alert(recordedAudio)
                     this.isTranscriptGenerated.emit(recordedAudio);
                     this.recordingService.audioBlob$.next(null);
                 }
