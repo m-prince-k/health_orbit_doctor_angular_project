@@ -312,7 +312,7 @@
                             <ul class="optionList p-0">
                                 @if(optimizeTranscriptFailed){
                                     <li class="optionlistItem">
-                                        <button class="optioncta" (click)="handleOptimizeTranscript()">Retry</button>
+                                        <button class="optioncta" (click)="handleOptimizeTranscript()" [disabled]="retryCount > 1">Retry {{optimizeTranscriptFailed}}</button>
                                     </li>
                                 }
                                 <li class="optionlistItem">
