@@ -737,3 +737,22 @@ input::-webkit-inner-spin-button {
 input[type=number] {
   -moz-appearance: textfield;
 }
+
+
+
+.highlight{
+    background-color:#ddb0359c;
+
+        .error-highlight{
+            background-color: transparent;
+            border-bottom: none;
+        }
+}
+
+.removeHighlight{
+    background-color: transparent;
+    .error-highlight{
+        background-color: transparent;
+        border-bottom: none;
+    }
+}

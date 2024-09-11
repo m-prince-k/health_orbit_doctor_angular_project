@@ -217,6 +217,7 @@ export class CreateConversationComponent implements OnInit {
             }
             if (patientId) {
               this.savePatientDetails(patientId);
+            this.conversationService.selectedLangugae.update(prevValue => prevValue = 'en');
               this.submitPatientWithDetails(this.submitPatient);
               return;
             }
@@ -437,7 +438,8 @@ export class CreateConversationComponent implements OnInit {
     this.conversationService.isTranslate.set(false);
     this.conversationService.isTranslate.set(true);
     this.conversationService.userChoice$.set(null);
-    localStorage.setItem('session_type', conversationOptions.Start_New_Conversation);
+    const encryptedSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation)
+    localStorage.setItem('session_type', encryptedSession);
   }
 
 

@@ -31,7 +31,7 @@
                                 <h1>Output</h1>
                                 @if(transcriptToggaled){
                                     <div class="transcriptActionWrapper">
-                                        <button class="btn" (click)="ShowTranscript()"
+                                        <button class="btn"j (click)="ShowTranscript()"
                                         [disabled]="!is_summary_available">
                                         <p class="headline-medium mb-0">Transcript</p>
                                             <img src="assets/icons/dr-summary/summary.svg" alt="summary">
@@ -79,7 +79,7 @@
                                     @if(item.value){
                                     <ul>
                                         @for (subItem of item.value; track $index) {
-                                        <li class="body">{{subItem}}</li>
+                                        <li class="body" [innerHTML]="subItem" (click)="highlightfromSummary($event)"></li>
                                         }
                                     </ul>
                                     }
@@ -310,6 +310,11 @@
                         </main>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
+                                @if(optimizeTranscriptFailed){
+                                    <li class="optionlistItem">
+                                        <button class="optioncta" (click)="handleOptimizeTranscript()">Retry</button>
+                                    </li>
+                                }
                                 <li class="optionlistItem">
                                     @if (is_summary_available) {
                                     @if (summaryToggaled) {
@@ -323,6 +328,7 @@
                                         [disabled]="!optimized_transcrip_value">Generate Summary</button>
                                     }
                                 </li>
+                                
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="Start_New_Session()"
                                         [disabled]="!optimized_transcrip_value">Start New Session</button>
@@ -331,9 +337,6 @@
                         </footer>
                     </div>
                     }
-
-
-
                 </div>
                 }
             </div>

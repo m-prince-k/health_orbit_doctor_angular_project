@@ -63,7 +63,7 @@ export class LoginComponent implements AfterViewChecked {
       new_password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
       c_new_assword: new FormControl('', [Validators.required])
     }, {
-      validators: mustMatch('password', 'c_new_assword')
+      validators: mustMatch('new_password', 'c_new_assword')
     }
     );
   }

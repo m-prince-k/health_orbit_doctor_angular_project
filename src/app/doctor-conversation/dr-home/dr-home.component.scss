@@ -159,13 +159,17 @@
     }
 
     .search-term {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px 0px;
+       
+        position: fixed;
+        width: 850px;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 24px;
+        z-index: 99;
+
 
         .input-field {
-            width: 850px;
+            width: 100%;
             position: relative;
 
             .go {
@@ -191,6 +195,29 @@
                 outline: none;
             }
 
+        }
+
+        .consultationFormWrapper{
+            border: 2px solid #827198;
+            border-radius: 8px;
+            padding: 8px;
+            background-color: #fff;
+
+            form{
+                background-color: #FCFCFD;
+                padding: 12px;
+            }
+
+            .ctaWrapper{
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                justify-content: flex-end;
+                .clearAll{
+                    color: #4121B3;
+                    padding: 10px 24px;
+                }
+            }
         }
         
     }

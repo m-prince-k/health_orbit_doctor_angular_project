@@ -12,6 +12,7 @@ import { get_session_dataRespone } from '../../shared/modal/newPayload.modal';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { ToastrService } from 'ngx-toastr';
 import { NgIf } from '@angular/common';
+import { conversationOptions } from '../../shared/constant/options.modal';
 
 @Component({
   selector: 'app-dr-transcript',
@@ -148,7 +149,8 @@ export class DrTranscriptComponent implements OnInit, OnChanges {
       this.optimizedTranscriptValue = '';
       // this.setOptimizedTranscript();
       this.optimiseTranscriptValue = '';
-      localStorage.setItem('session_type', '2');
+      const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
+      localStorage.setItem('session_type', encryptSession);
       this.conversationService.selectConversation$.set(1);
       this.conversationService.startNewSession$.update(() => '1');
       this.conversationService.isTranslate.update(() => false);

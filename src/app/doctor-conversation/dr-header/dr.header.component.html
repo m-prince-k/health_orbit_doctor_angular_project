@@ -4,9 +4,10 @@
     </div>
     <div class="info">
         @if(conversationService.isTranslate()){
-            <div class="translate">
-                <img [src]="languageModel ? '../../../assets/icons/tranlate_active.svg': '../../../assets/icons/translateIcon.svg'" alt="translate" (click)="ShowLanguageSideBar()">
-            </div>
+        <div class="translate">
+            <img [src]="languageModel ? '../../../assets/icons/tranlate_active.svg': '../../../assets/icons/translateIcon.svg'"
+                alt="translate" (click)="ShowLanguageSideBar()">
+        </div>
         }
         <!-- <div class="note">
             <img src="assets/icons/header/notification.svg" alt="notification">
@@ -39,7 +40,8 @@
     </div>
 </div>
 
-<div class="language-model" [ngClass]="languageModel?'active':''"  appOutsideClick (outsideClick)="languageModel = false">
+<div class="language-model" [ngClass]="languageModel?'active':''" appOutsideClick
+    (outsideClick)="languageModel = false">
     <p class="title-1">Choose your preferred language</p>
     <div class="choose-language">
         <p class="title body m-0"><span>Select language : </span></p>
