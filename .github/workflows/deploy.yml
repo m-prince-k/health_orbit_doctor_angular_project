@@ -3,7 +3,7 @@ name: Build and Deploy Angular to EC2
 on:
   push:
     branches:
-    - development-v2
+    - development-v2 
 
 jobs:
   build-and-deploy:
@@ -14,22 +14,28 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v3
 
-    - name: Set up Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '18.19.0'  
-
-    - name: Install dependencies
-      run: npm install
-
-    - name: Build Angular Application
-      run: npm run build   
-
     - name: Set up SSH Agent
       uses: webfactory/ssh-agent@v0.5.3
       with:
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-    - name: Copy build files to EC2
+    - name: Deploy code and build on EC2
       run: |
-        scp -r -o StrictHostKeyChecking=no ./dist ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:${{ secrets.EC2_DEPLOY_PATH }}
+        ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+          cd ${{ secrets.EC2_DEPLOY_PATH }}
+          git pull origin development-v2
+          # Set up Node.js environment
+          source ~/.nvm/nvm.sh
+          nvm install 18.19.0
+          nvm use 18.19.0
+          # Install dependencies and build the project
+          npm install
+          npm run build
+          echo "Build and Deployment successful!"
+        EOF
+    - name: Verify deployment
+      run: |
+        ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+          echo "Verifying deployment..."
+          curl -I http://localhost
+        EOF
