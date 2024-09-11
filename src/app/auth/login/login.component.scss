@@ -25,17 +25,19 @@
         background: rgba(255, 255, 255, 0.9);
         width: 100%;
         max-width: 500px;
-        height: calc(100vh - 50px);
+        height: 100%;
         border-radius: 12px;
         padding: 24px;
-        position: fixed;
-        inset: 24px;
-        z-index: 5;
+        display: flex;
+        flex-direction: column;
 
         .formWrapper {
             max-width: 430px;
             width: 100%;
-            margin: 90px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            height: 100%;
             @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
                 margin: 40px auto 0 auto;
             }   
@@ -227,10 +229,12 @@ mat-form-field.form-field {
 }
 
 .do-not-have {
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
-    transform: translate(-50%);
+    // position: absolute;
+    // bottom: 16px;
+    // left: 50%;
+    // transform: translate(-50%);
+    margin-top: auto;
+    text-align: center;
     @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
         bottom: unset;
         margin-top: 10px;
