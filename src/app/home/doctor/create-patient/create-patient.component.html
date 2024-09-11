@@ -38,7 +38,7 @@
                                 patientDetailsForm.get('patientId')?.touched){
                                 <mat-error class="error-msg">Maximum 100 characters allowed!</mat-error>
                                 }
-                                @if(patientDetailsForm.get('patientId')?.hasError('speChar') &&
+                                @if(patientDetailsForm.get('patientId')?.hasError('speCharwithoutDash') &&
                                 patientDetailsForm.get('patientId')?.touched){
                                 <mat-error class="error-msg">Special characters not allowed</mat-error>
                                 }

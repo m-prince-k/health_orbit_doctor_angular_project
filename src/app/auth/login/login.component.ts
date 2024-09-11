@@ -231,6 +231,7 @@ export class LoginComponent implements AfterViewChecked {
       const payload = {
         email: this.forgotPassForm.get('email')?.value,
         password: this.forgotPassForm.get('new_password')?.value,
+        password_confirmation:this.forgotPassForm.get('c_new_assword')?.value
       }
       this.authService.resetPass(payload).subscribe({
         next: (res: any) => {
