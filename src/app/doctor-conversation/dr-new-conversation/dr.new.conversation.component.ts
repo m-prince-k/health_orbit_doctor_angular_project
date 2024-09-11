@@ -1107,6 +1107,8 @@ export class DrNewConversationComponent implements OnInit {
                 console.log("match found")
                 this.optimized_transcrip_value[i].text = this.domSanitizer.bypassSecurityTrustHtml(this.wrapWithSpan(transcriptSentenc, 'highlight'));
                 target.classList.add('highlight');
+                this.transcriptToggaled = false;
+
               } else {
                 console.log("Match not found");
               }
