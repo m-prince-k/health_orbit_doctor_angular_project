@@ -1,21 +1,21 @@
 name: Update Dependencies 
-trigger:
-  branches:
-    exclude:
-      - '*'
+name: Package Update
 
-stages:
-  - stage: CheckDependencies
-    displayName: 'Check Dependencies'
-    jobs:
-      - job: Dependabot
-        displayName: 'Run Dependabot'
-        pool:
-          vmImage: 'ubuntu-latest'
-        steps:
-          - task: dependabot@1
-            displayName: 'Run Dependabot'
-            inputs:
-              packageManager: 'npm'
-              targetBranch: 'develop'
-              openPullRequestsLimit: 10
+on:
+  push:
+    branches:
+      - development-v2
+
+jobs:
+  CheckDependencies:
+    name: Check Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run Dependabot
+        uses: dependabot/dependabot-core@v0.160.0
+        with:
+          package-manager: 'npm'
+          directory: './'
+          target-branch: 'develop'
+          open-pull-requests-limit: 10
