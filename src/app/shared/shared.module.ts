@@ -30,6 +30,10 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { SuggestionBoxComponent } from './components/suggestion-box/suggestion-box.component';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatExpansionModule} from '@angular/material/expansion';
 @NgModule({
   declarations: [
 
@@ -55,6 +59,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
     MatDrawerContainer,
     MatDialogModule,
     TranscriptDialogeComponent,
+    SuggestionBoxComponent,
     MatSnackBarModule,
     MatSlideToggleModule,
     MatRadioModule,
@@ -74,7 +79,12 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
     MatChipsModule,
     MatAutocompleteModule,
     MatCheckboxModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    MatProgressSpinnerModule,
+    MatProgressBarModule,
+    MatExpansionModule,
+    ReactiveFormsModule,
+    FormsModule
   ],
   exports: [
     CommonModule,
@@ -97,6 +107,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
     MatDrawerContainer,
     MatDialogModule,
     TranscriptDialogeComponent,
+    SuggestionBoxComponent,
     MatSnackBarModule,
     MatRadioModule,
     MatRadioGroup,
@@ -116,8 +127,12 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
     MatChipsModule,
     MatAutocompleteModule,
     MatCheckboxModule,
-    MatDatepickerModule
-
+    MatDatepickerModule,
+    MatProgressSpinnerModule,
+    MatProgressBarModule,
+    MatExpansionModule,
+    ReactiveFormsModule,
+    FormsModule
   ]
 })
 export class SharedModule { }

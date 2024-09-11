@@ -1,28 +1,57 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { finalize } from 'rxjs';
+import { catchError, finalize, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { CommonService } from '../services/common.service';
+import { Router } from '@angular/router';
 
 export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
   const loaderService = inject(CommonService);
-  if(req.url.includes('optimize-transcript')){
+  const hideLoaderUrl = ['get-language', 'optimize-transcript', 'generate-codes', 'fetch-patient-session', 'get-prompt-data'];
+  if (hideLoaderUrl.some(url => req.url.includes(url))) {
     loaderService.hideLoader();
-  }else{
-  loaderService.showLoader();
+  } else {
+    loaderService.showLoader();
   }
-  return next(req).pipe(finalize(()=>loaderService.hideLoader()));
+  return next(req).pipe(finalize(() => loaderService.hideLoader()));
 };
 
 
-export const AuthTokenInterceptor:HttpInterceptorFn = (req,next)=>{
+export const AuthTokenInterceptor: HttpInterceptorFn = (req, next) => {
   const authToken = inject(AuthService).getAuthToken;
-  if(authToken){
-    const cloneReq = req.clone({
-      headers:req.headers.append('Authorization',`Bearer ${authToken}`)
-    })
-    return next(cloneReq);
-  }else{
+  if (authToken) {
+    let cloneReq;
+    if (req.url !== "https://translation.googleapis.com/language/translate/v2") {
+      cloneReq = req.clone({
+        headers: req.headers.append('Authorization', `Bearer ${authToken}`)
+      })
+      return next(cloneReq);
+    }
+    return next(req)
+  } else {
     return next(req)
   }
 }
+
+
+export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  return next(req).pipe(
+    catchError((error: any) => {
+      console.log(error, "error")
+      if (error.status === 401) {
+        authService.logoutUser();
+        authService.clearLocalStorage();
+        router.navigate(['/login']);
+
+      }
+      // Instead of just throwing the error, return it using throwError
+      return throwError(() => error);
+    })
+  );
+};
+
+
+

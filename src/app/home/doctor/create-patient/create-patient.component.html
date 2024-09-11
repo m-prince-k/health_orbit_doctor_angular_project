@@ -28,7 +28,7 @@
                             <div class="form-group">
                                 <mat-label class="control-label">Patient Id</mat-label>
                                 <mat-form-field appearance="outline" class="form-field">
-                                    <input matInput placeholder="Enter Patient Id" formControlName="patientId" />
+                                    <input matInput placeholder="Enter Patient Id" formControlName="patientId" (input)="onPatientIdInput($event)"/>
                                 </mat-form-field>
                                 @if(patientDetailsForm.get('patientId')?.hasError('required') &&
                                 patientDetailsForm.get('patientId')?.touched){
@@ -36,7 +36,7 @@
                                 }
                                 @if(patientDetailsForm.get('patientId')?.hasError('maxlength') &&
                                 patientDetailsForm.get('patientId')?.touched){
-                                <mat-error class="error-msg">Maximum 10 characters allowed!</mat-error>
+                                <mat-error class="error-msg">Maximum 100 characters allowed!</mat-error>
                                 }
                                 @if(patientDetailsForm.get('patientId')?.hasError('speCharwithoutDash') &&
                                 patientDetailsForm.get('patientId')?.touched){
@@ -71,15 +71,78 @@
                         </div>
                     </div>
                     <div class="row">
+                        <div class="col-12 col-sm-12 col md-3 col-lg-3">
+                            <div class="outputLanguageSelector">
+                                <mat-label class="control-label">Output Language</mat-label>
+                                <mat-form-field appearance="outline" class="form-field">
+                                    <mat-select formControlName="language" placeholder="Select your Language">
+                                        @if(translateLangugae && translateLangugae.length){
+                                        @for (item of translateLangugae; track $index) {
+                                        <mat-option [value]="item.code">{{item.name}}</mat-option>
+                                        }
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col md-3 col-lg-3">
+                            <div class="outputLanguageSelector">
+                                <mat-label class="control-label">Session Type</mat-label>
+                                <mat-form-field appearance="outline" class="form-field">
+                                    <mat-select formControlName="sessionType" placeholder="Select your session">
+                                        @if(sessionType && sessionType.length){
+                                        @for (item of sessionType; track $index) {
+                                        <mat-option [value]="item.id">{{item.label}}</mat-option>
+                                        }
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col md-3 col-lg-3">
+                            <div class="outputLanguageSelector">
+                                <mat-label class="control-label">Conversion Type</mat-label>
+                                <mat-form-field appearance="outline" class="form-field">
+                                    <mat-select formControlName="conversationType"
+                                        placeholder="Select conversation type">
+                                        @if(conversationType && conversationType.length){
+                                        @for (item of conversationType; track $index) {
+                                        <mat-option [value]="item.id">{{item.label}}</mat-option>
+                                        }
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                        <div class="col-12 col-ms-12 col-md-3 col-lg-3">
+                            <mat-label class="control-label">Translate</mat-label>
+                            <mat-form-field appearance="outline" class="form-field">
+                                <mat-select placeholder="Select your Language"
+                                    (valueChange)="translate(uploaded_data,$event)">
+                                    @if(translateLangugae && translateLangugae.length){
+                                    @for (item of translateLangugae; track $index) {
+                                    <mat-option [value]="item.code">{{item.name}}</mat-option>
+                                    }
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                    <ng-container *ngFor="let uploades of uploaded_data.slice().reverse(); trackBy: trackByFn">
+                        <transcript-thred [optimizedTranscriptValue]="uploades?.translatedOptimizedTranscript || uploades?.optimized_transcript"
+                            [transcriptValue]="uploades?.translatedTranscript || uploades?.transcript" [isContentEditable]="isContentEditable"
+                            [isLoading]="uploades?.loader" (copyToClipBoard)="copyToClipBoard($event, uploades?.index)"
+                            (showCitations)="showCitations(uploades?.translatedCitation || uploades?.citation)" [citation]="uploades?.citation"
+                            [transcriptData]="uploades"></transcript-thred>
+                    </ng-container>
+                    <div class="row">
                         <div class="col-12">
                             @if(isUploadFile){
                             <div class="uploadFileControl my-3">
                                 <mat-label class="control-label">Upload Audio File</mat-label>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <input type="file" formControlName="audioFile" class="uploadFileControl"
-                                        (change)="onFileSelected($event)" #uploadControl
-                                        [attr.disabled]="isGenerateTranscript" />
-
+                                        (change)="onFileSelected($event)" accept="audio/*" />
                                     @if(uploadedFileUrl){
                                     <audio controls>
                                         <source [src]="uploadedFileUrl" />
@@ -93,33 +156,33 @@
                             </div>
                             }@else {
                             <div class="recordAudioWrapper my-3">
-                                @if(isRecording || isPaused){
-                                <p>{{formatTime(elapsedTime)}}</p>
+                                @if(recordingService.isRecording || recordingService.isPaused){
+                                <p>{{recordingService.formatTime(recordingService.elapsedTime)}}</p>
 
                                 }
-                                @if(audioURL){
+                                @if(recordingService.audioURL){
                                 <div class="audioPlay">
                                     <audio controls>
-                                        <source [src]="audioURL">
+                                        <source [src]="recordingService.audioURL">
                                     </audio>
                                 </div>
                                 }
                                 <div class="record-control">
-                                    <button (click)="isRecording ? stopRecording() : startRecording()"
-                                        class="microphone-btn btn" [ngClass]="isRecording && !isPaused ? 'animate':''"
-                                        [disabled]="isStop" [matTooltip]="isRecording ? 'Stop':'Record'">
+                                    <button (click)="recordingService.isRecording ? stopRecording() : recordingService.startRecording()"
+                                        class="microphone-btn btn" [ngClass]="recordingService.isRecording && !recordingService.isPaused ? 'animate':''"
+                                        [disabled]="recordingService.isStop" [matTooltip]="recordingService.isRecording ? 'Stop':'Record'">
                                         <img class="img-fluid"
-                                            [src]="isRecording ? '../../../assets/stopRecording.svg':'../../../assets/microphone.svg'"
+                                            [src]="recordingService.isRecording ? '../../../assets/stopRecording.svg':'../../../assets/microphone.svg'"
                                             alt="play" />
                                     </button>
                                     <button class="microphone-btn btn"
-                                        (click)="isPaused ? resumeRecording() : pauseRecording()"
-                                        [disabled]="!isRecording" [matTooltip]="isPaused ? 'Resume':'Pause'">
+                                        (click)="recordingService.isPaused ? recordingService.resumeRecording() : recordingService.pauseRecording()"
+                                        [disabled]="!recordingService.isRecording" [matTooltip]="recordingService.isPaused ? 'Resume':'Pause'">
                                         <img class="img-fluid"
-                                            [src]="isPaused ? '../../../assets/playRecording.svg':'../../../assets/pauseRecording.svg'"
+                                            [src]="recordingService.isPaused ? '../../../assets/playRecording.svg':'../../../assets/pauseRecording.svg'"
                                             alt="pause" />
                                     </button>
-                                    <button (click)="deleteRecording()" [disabled]="!audioURL ? true : null"
+                                    <button (click)="deleteRecording()" [disabled]="!recordingService.audioURL ? true : null"
                                         class="delete-btn btn" [ngClass]="isDelete ?  'd-none':'d-block'"
                                         matTooltip="Delete">
                                         <img class="img-fluid" src="../../../assets/delete.svg" alt="delete" />
@@ -132,157 +195,41 @@
                             <mat-error class="error-msg">Audio file is required</mat-error>
                             }
                         </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="row">
                         <div class="col-12 my-3">
-                            <button class="rounded-btn btn d-flex align-items-center" type="button"
-                                (click)="submitPatientDetails()" [disabled]="isGenerate"><mat-icon
-                                    class="me-3">settings</mat-icon>Generate
-                                Transcript</button>
+                            <button class="rounded-btn btn d-flex align-items-center me-4" type="button"
+                            (click)="submitPatientDetails()" [disabled]="isGenerate"><mat-icon
+                                class="me-3">settings</mat-icon>Generate
+                            Transcript</button>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-12 col-md-6 col-lg-6">
-                        <div class="transcriptWrapper">
-                            <div class="row">
-                                <div class="col-6">
-                                    <mat-label class="control-label">Transcript</mat-label>
-                                </div>
-                                <div class="col-6 d-flex align-items-center justify-content-end">
-                                    @if(citation && citation.length){
-                                    <a class="btn" type="button" (click)="showCitations()">View
-                                        Citations</a>
-                                    }
-                                    <button class="btn copy-btn p-0 mb-1" (click)="copyToClipBoard('transcript')"
-                                        matTooltip="copy">
-                                        <img src="../../../../assets/copy.svg" alt="copy">
-                                    </button>
-                                </div>
-                            </div>
-                            <div [innerHTML]="transcriptValue" class="original-transcript"
-                                [contentEditable]="isContentEditable"></div>
+                </div>
 
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-12 col-md-6 col-lg-6">
-                        <div class="optimizedtranscriptWrapper h-100">
-                            <div class="row">
-                                <div class="col-6">
-                                    <mat-label class="control-label d-flex align-items-center">Optimized Transcript
-                                        <!-- <mat-icon class="ms-1" style="font-size: 16px;" matTooltip="">info_outline</mat-icon> -->
-                                    </mat-label>
-                                </div>
-                            </div>
-                            <!-- <div class="suggestionBox">
-                                <ul>
-                                    @for (item of factualError; track $index) {
-                                    <li>
-                                        <div class="row align-items-center">
-                                            <div class="col-9">
-                                                <p class="mb-0">Error: {{ item.error }}</p>
-                                                <p class="mb-0">Correction: {{ item.correction }}</p>
-                                            </div>
-                                            <div class="col-3">
-                                                <button class="btn"
-                                                (click)="toggleCorrection($index, 'factualError')" [matTooltip]="factualErrorStates[$index] ? 'undo':'apply changes'">
-                                                    <mat-icon>{{factualErrorStates[$index] ? 'undo':'check'}}</mat-icon>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    }
-                                    @for (item of grammaticalError; track $index) {
-                                    <li class="mt-2">
-                                        <div class="row align-items-center">
-                                            <div class="col-9">
-                                                <p class="mb-0">Error: {{ item.error }}</p>
-                                                <p class="mb-0">Correction: {{ item.correction }}</p>
-                                            </div>
-                                            <div class="col-3">
-                                                <button class="btn"
-                                                (click)="toggleCorrection($index, 'grammaticalError')"  [matTooltip]="grammaticalErrorStates[$index] ? 'undo':'apply changes'">
-                                                    <mat-icon>{{grammaticalErrorStates[$index] ? 'undo':'check'}}</mat-icon>
-                                                </button>
-                                            </div>
-                                        </div>
-
-
-                                    </li>
-                                    }
-                                    @for (item of medTermError; track $index) {
-                                    <li class="mt-2">
-                                        <div class="row align-items-center">
-                                            <div class="col-9">
-                                                <p class="mb-0">Error: {{ item.error }}</p>
-                                                <p class="mb-0">Correction: {{ item.correction }}</p>
-                                            </div>
-                                            <div class="col-3">
-                                                <button class="btn"
-                                                (click)="toggleCorrection($index, 'medTermError')"   [matTooltip]="medTermErrorStates[$index] ? 'undo':'apply changes'">
-                                                <mat-icon>{{medTermErrorStates[$index] ? 'undo':'check'}}</mat-icon>
-                                            </button>
-                                            </div>
-                                        </div>
-
-
-                                    </li>
-                                    }
-                                </ul>
-                            </div> -->
-                            <div class="loaderWrapper">
-                                <div class="optimized-transcript suggestionBox" [innerHTML]="optimizedTranscriptValue"
-                                    [contentEditable]="isContentEditable">
-                                </div>
-                                @if(isLoading){
-                                    <div class="loader"></div>
+                <div class="row">
+                    <div class="col-12 col-sm-12 col md-3 col-lg-3">
+                        <mat-label class="control-label">Template</mat-label>
+                        <mat-form-field appearance="outline" class="form-field">
+                            <mat-select formControlName="promptId" placeholder="Select your template">
+                                @if(promptTemplate && promptTemplate.length){
+                                @for (item of promptTemplate; track $index) {
+                                <mat-option [value]="item.id">{{item.key}}</mat-option>
                                 }
-                            </div>
-                            <!-- <mat-form-field appearance="outline" class="form-field optimizedtranscriptControl">
-                                <textarea matInput placeholder="" rows="10" formControlName="optimizedtranscript"
-                                    (keydown)="isEditable = true;" [readonly]="isTranscriptDisable"></textarea>
-                                <div class="loader" [ngClass]="isLoading ? 'd-block':'d-none'"></div>
-                            </mat-form-field> -->
-                        </div>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                        @if(patientDetailsForm.get('promptId')?.hasError('required') &&
+                        patientDetailsForm.get('promptId')?.touched){
+                        <mat-error class="error-msg">Prompt is required</mat-error>
+                        }
                     </div>
-                </div>
-                <div class="row my-3">
-                    <div
-                        class="col-12 col-sm-12 col-md-4 col-lg-4 d-flex align-items-start flex-column justify-content-center">
-                        <p class="record-label ps-3">Select Transcript</p>
-                        <mat-radio-group aria-label="Select an option" color="primary"
-                            formControlName="chooseTranscript" (change)="selectTranscript($event)">
-                            <mat-radio-button value="1">Transcript</mat-radio-button>
-                            <mat-radio-button value="2">Optimized Transcript</mat-radio-button>
-                        </mat-radio-group>
-                    </div>
-                    <div class="col-12 col-sm-12 col-md-4 col-lg-4">
-                        <div class="audioControl">
-                            <mat-label class="control-label">Template</mat-label>
-                            <mat-form-field appearance="outline" class="form-field">
-                                <mat-select formControlName="promptId" placeholder="Select your template">
-                                    @if(promptTemplate && promptTemplate.length){
-                                    @for (item of promptTemplate; track $index) {
-                                    <mat-option [value]="item.id">{{item.key}}</mat-option>
-                                    }
-                                    }
-                                </mat-select>
-                            </mat-form-field>
-                            @if(patientDetailsForm.get('promptId')?.hasError('required') &&
-                            patientDetailsForm.get('promptId')?.touched){
-                            <mat-error class="error-msg">Prompt is required</mat-error>
+                    <div class="col-12 col-sm-12 col-md-9 col-lg-9 d-flex justify-content-end align-items-end">
+                            @if(!patientDetailsForm.get('summary')?.value){
+                            <button class="rounded-btn btn m-0 d-flex align-items-center " (click)="generateSummary()"
+                                [disabled]="isGenerateSummary"><mat-icon class="me-3">settings</mat-icon>Generate
+                                Summary</button>
                             }
-                        </div>
                     </div>
-                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 d-flex justify-content-end align-items-end">
-                        <button class="rounded-btn btn m-0 d-flex align-items-center" (click)="generateSummary()"
-                            [disabled]="isGenerateSummary"><mat-icon class="me-3">settings</mat-icon>Generate
-                            Summary</button>
-                    </div>
-
-
                 </div>
-                <div class="summeryWrapper">
+                <div class="summeryWrapper my-5">
                     <div class="row">
                         <div class="col-6">
                             <mat-label class="control-label">Summary</mat-label>
@@ -296,13 +243,22 @@
                     <mat-form-field appearance="outline" class="form-field">
                         <textarea matInput placeholder="" rows="10" formControlName="summary" readonly></textarea>
                     </mat-form-field>
-                    <!-- <div class="summaryControl" #summaryControl></div> -->
-
-
-                    
                 </div>
-                <!-- @if(accessibleFeature && accessibleFeature['Summary'] === 1){
-                } -->
+                <div>
+                    <div class="row">
+                        <div class="col-12">
+                            @if(patientDetailsForm.get('summary')?.value){
+                                    <div class="d-flex">
+                                        <button class="btn rounded-btn d-flex align-items-center" (click)="openAddnotes()"><mat-icon
+                                                class="me-2">add</mat-icon>Add Notes</button>
+                                        <button class="btn rounded-btn d-flex align-items-center"
+                                            (click)="reGenerateSummary()"><mat-icon class="me-2">settings</mat-icon>Re-Generate
+                                            Summary</button>
+                                    </div>
+                            }
+                        </div>
+                    </div>
+                </div>
                 <div>
                     @if(CPTCodes && CPTCodes.length){
                     <div class="tableWrapper my-3 p-3">
@@ -414,15 +370,26 @@
                         </table>
                     </div>
                     }
+                    @if(codesGeneratig){
+                    <div class="codes-are-generating">
+                        <div>Your codes are generating please wait</div>
+                        <div class="dotsloader"></div>
+                    </div>
+                    }
+                    <!-- @if(CPTCodes && CPTCodes.length){
+                        <div class="d-flex">
+                            <button class="btn rounded-btn d-flex align-items-center"
+                                (click)="openAddnotes()"><mat-icon class="me-2">add</mat-icon>Add Notes</button>
+                            <button class="btn rounded-btn d-flex align-items-center"
+                                (click)="reGenerateSummary()"><mat-icon class="me-2">settings</mat-icon>Generate Summary</button>
+                        </div>
+                        } -->
                 </div>
-                <!-- @if(accessibleFeature && accessibleFeature['Codes'] === 1){
-
-                } -->
-
             </form>
         </div>
     </div>
 </div>
+
 <ng-template #citationsModal>
     <h2 mat-dialog-title>Citations</h2>
     <mat-dialog-content>
@@ -440,5 +407,18 @@
     </mat-dialog-content>
     <mat-dialog-actions align="end">
         <button mat-button mat-dialog-close color="primary">Close</button>
+    </mat-dialog-actions>
+</ng-template>
+
+<ng-template #addNotesModal>
+    <h2 mat-dialog-title class="mt-2">Add Notes</h2>
+    <mat-dialog-content>
+        <mat-form-field appearance="outline" class="form-field">
+            <textarea matInput placeholder="Enter Notes" rows="6" #addNotesValue></textarea>
+        </mat-form-field>
+    </mat-dialog-content>
+    <mat-dialog-actions class="d-flex justify-content-between">
+        <button mat-button mat-dialog-close color="primary">Close</button>
+        <button mat-button color="primary" (click)="addNewNotes(addNotesValue?.value)">Add</button>
     </mat-dialog-actions>
 </ng-template>

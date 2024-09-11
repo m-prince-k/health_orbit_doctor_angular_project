@@ -1,26 +1,32 @@
 import { Injectable } from '@angular/core';
-import * as CryptoJS from 'crypto-js';
+import CryptoJS from 'crypto-js';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class EncryptionService {
-  private secretKey: string = 'YOUR_SECRET_KEY'; 
+  private secretKey: string = environment?.CRYPTO_SECRET_KEY; 
 
   encrypt(data: any): string {
     return CryptoJS.AES.encrypt(JSON.stringify(data), this.secretKey).toString();
   }
 
   decrypt(data: string): any {
-    const bytes = CryptoJS.AES.decrypt(data, this.secretKey);
-    if (bytes.toString()) {
-      return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
+    try {
+      const bytes = CryptoJS.AES.decrypt(data, this.secretKey);
+      const decryptedData = bytes.toString(CryptoJS.enc.Utf8);
+      if (!decryptedData) {
+        throw new Error('Decryption failed: Malformed UTF-8 data');
+      }
+      return JSON.parse(decryptedData);
+    } catch (error) {
+      return null;
     }
-    return null;
   }
 
   getDecryptedData(key: string): any {
-    const encryptedData = sessionStorage.getItem(key);
+    const encryptedData = localStorage.getItem(key);
     if (encryptedData) {
       return this.decrypt(encryptedData);
     }

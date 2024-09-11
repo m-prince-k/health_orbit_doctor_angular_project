@@ -1,0 +1,194 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+.dr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+
+
+    .name {
+        span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+    }
+
+    .info {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+
+        .translate {
+            img {
+                cursor: pointer;
+            }
+        }
+
+        .note {
+            position: relative;
+
+            .badges {
+                position: absolute;
+                background-color: #DF3529;
+                font-size: 10px;
+                font-weight: 700;
+                color: #fff;
+                padding: 1px 5px 0px 5px;
+                border-radius: 50%;
+                top: -7px;
+                right: -9px;
+            }
+        }
+
+        .profile {
+            span {
+                width: 44px;
+                height: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 4px;
+                overflow: hidden;
+                object-fit: fill;
+                background: linear-gradient(163deg, rgba(215, 166, 227, 1) 0%, rgba(164, 148, 242, 1) 23%, $primary_blue_500 94%);
+                color: #fff;
+            }
+        }
+
+        .name {
+            h2 {
+                font-size: 1.2rem;                letter-spacing: 0.5px;
+                font-weight: 500;
+                margin: 0px;
+            }
+
+            span {
+                font-size: 1rem;
+                letter-spacing: 0.5px;
+                font-weight: 400;
+            }
+        }
+
+        .menu {
+            width: 12px;
+            height: 8px;
+            overflow: hidden;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            border-radius: 2px;
+
+            img {
+                width: 30px;
+                height: 30px;
+                cursor: pointer;
+                margin: -11px 0px 0px 0px;
+            }
+        }
+
+    }
+}
+
+.language-model {
+    position: fixed;
+    right: -400px;
+    top: 68px;
+    width: 400px;
+    height: 100%;
+    background-color: #fff;
+    transition: all 0.3s ease-in-out;
+    padding: 20px;
+    box-shadow: 0px 25px 40px -10px #00000029;
+    z-index: 999;
+
+    .choose-language {
+        display: flex;
+        align-items: center;
+        gap: 6%;
+
+        .title {
+            span {
+                white-space: nowrap;
+            }
+        }
+
+        .select-language {
+            width: 100%;
+
+            mat-select {
+                color: #2B2532;
+                font-size: 1.4rem;
+                font-weight: 700;
+                line-height: 23.8px;
+                text-align: left;
+            }
+        }
+
+    }
+
+    .language-for {
+        border-top: 1px solid #E3DFE7;
+        padding: 12px 0px;
+        border-bottom: 1px solid #E3DFE7;
+
+        .items {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .name {
+                font-family: Poppins;
+                font-size: 1.4rem;
+                font-weight: 500;
+                line-height: 23.8px;
+                text-align: left;
+                color: #554864;
+            }
+
+        }
+    }
+
+    .smart-transcript {
+        .items {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .name {
+                font-family: Poppins;
+                font-size: 1.4rem;
+                font-weight: 500;
+                line-height: 23.8px;
+                text-align: left;
+                color: #554864;
+            }
+
+        }
+    }
+
+    .description {
+        font-family: Poppins;
+        font-size: 1.2rem;
+        font-weight: 400;
+        line-height: 18px;
+        letter-spacing: 0.5px;
+        text-align: left;
+        color: #827198;
+    }
+}
+
+.language-model.active {
+    right: 0;
+}
+
+.title-1 {
+    font-family: Poppins;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.5px;
+    text-align: left;
+    color: #A5666C;
+}

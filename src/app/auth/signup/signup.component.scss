@@ -1,21 +1,25 @@
 .signupFormWrapper {
-    background: url(../../../assets/Login_Bg.jpg) no-repeat;
-    background-size: cover;
     height: 100%;
     display: flex;
     align-items: center;
+    background-color: #d6dfdf;
+    padding: 24px;
 
     @media screen and (max-width:768px) {
         padding: 20px;
     }
 
+    .background {
+        position: fixed;
+        width: 100%;
+    }
+
     .signupForm {
         background: rgba(255, 255, 255, 0.9);
-        width: 100%;
-        max-width: 480px;
-        border-radius: 50px;
-        padding: 50px;
-        margin-left: 100px;
+        border-radius: 12px;
+        padding: 24px;
+        inset: 24px;
+        z-index: 5;
 
         @media screen and (max-width:768px) {
             margin-left: 0;
@@ -68,38 +72,48 @@
                 gap: 20px;
 
                 a {
-                    border: 1px solid rgba(68, 43, 198, 0.2705882353);
-                    box-shadow: 15px 18px 15px -3px rgba(68, 43, 198, 0.1019607843);
-                    border-radius: 20px;
-                    width: 8rem;
-                    height: 8rem;
-                    cursor: pointer;
-                    padding: 16px;
-                    justify-content: center;
-                    color: #442BC6;
-                    transition: all ease 0.3s;
                     display: flex;
-                    align-items: center;
-                    flex-direction: column;
-                    gap: 10px;
+                    gap: 8px;
+                    width: 178px;
+                    border: 1px solid #EAE7EE;
+                    background-color: #FCFCFD;
+                    height: 72px;
+                    padding: 18px;
+                    border-radius: 12px;
+                    transition: all ease 0.5s;
                     text-decoration: none;
 
-                    &:hover {
-                        box-shadow: 0px 4px 19px 0px #442BC6;
+                    span {
+                        font-size: 12px;
+                        font-weight: 500;
+                        line-height: 18px;
+                        letter-spacing: 0.5px;
+                        text-align: left;
+                        color: #2B2532;
+                    }
+
+                }
+
+                img {
+                    padding: 6px;
+                    border-radius: 8px;
+                }
+
+                .active {
+                    background-color: #4B26D2;
+
+                    span {
+                        color: #fff;
+                    }
+
+                    img {
+                        background-color: #6d4fdb;
+                        padding: 6px;
+                        border-radius: 8px;
                     }
                 }
 
-                mat-icon {
-                    height: 42px;
-                    width: 42px;
-                    font-size: 42px;
-                }
 
-                span {
-                    font-size: 16px;
-                    color: #442BC6;
-                    font-weight: 600;
-                }
             }
         }
     }
@@ -112,17 +126,68 @@
 mat-form-field.small {
     --mat-form-field-container-height: 40px;
     --mat-form-field-container-vertical-padding: 8px;
-  }
+}
 
-  .goBack {
+.goBack {
     top: 20px;
     left: 20px;
     border-radius: 4px;
     cursor: pointer;
     color: #673ab7;
     transition: all ease 0.4s;
+
     &:hover {
         color: #fff;
         background: #673ab7;
     }
+}
+
+.terms-conditions {
+    mat-checkbox {
+        font-family: Poppins;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 23.8px;
+        text-align: left;
+
+        a {
+            font-family: Poppins;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 23.8px;
+            text-align: left;
+            color: #592DE8;
+            text-decoration: none;
+        }
+    }
+}
+
+.already-have {
+    p {
+        font-family: Poppins;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 23.8px;
+        text-align: left;
+        color: #554864;
+
+        a {
+            font-family: Poppins;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 23.8px;
+            text-align: left;
+            color: #592DE8;
+            text-decoration: none;
+        }
+    }
+}
+
+.control-label1 {
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 23.8px;
+    text-align: left;
+    color: #2B2532;
 }

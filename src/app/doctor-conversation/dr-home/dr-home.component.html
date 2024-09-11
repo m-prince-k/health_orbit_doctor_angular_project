@@ -1,0 +1,123 @@
+<div class="home-patient-listing">
+    <div class="patient-listing custom-scroll container-fluid">
+        <div class="row">
+            @if (patientListData&&patientListData.length) {
+            @for (patient of patientListData; track patient;let i = $index)
+            {
+            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 mb-3">
+                <div class="list-item my-2 my-sm-2 my-md-2 my-lg-2 my-xl-0">
+                    <div class="header">
+                        <div class="profile">
+                            <div class="pic" ngClass="profile-circule-{{i}}">
+                                <span>{{ patient?.name | initials}}</span>
+                            </div>
+                            <div class="detail">
+                                <p class="name">{{ patient?.name?patient?.name:'Patient name' }}</p>
+                                <p class="id-gender-age">
+                                    <span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'Patient Id'
+                                        }}</span> |
+                                    <span class="gender">{{ (patient?.gender?patient?.gender:'gender') | titlecase
+                                        }}</span> ,
+                                    <span class="age">{{ patient?.age?patient?.age:'--' }} Years</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="more">
+                            <img src="assets/icons/sidebar/more.svg" alt="more" [matMenuTriggerFor]="showDetailMenu">
+                            <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="before">
+                                <button mat-menu-item (click)="showConsulatation(patient)">
+                                    <span>Show Consultation History</span>
+                                </button>
+                            </mat-menu>
+                        </div>
+                    </div>
+                    <div class="blood-height-weight">
+                        <div class="blood">
+                            <div class="title">Blood</div>
+                            <div class="value">{{ patient?.blood?patient?.blood:'--' }}</div>
+                        </div>
+                        <div class="height">
+                            <div class="title">Height</div>
+                            <div class="value">{{ patient?.height?patient?.height:'-- ' }}cm</div>
+                        </div>
+                        <div class="weight">
+                            <div class="title">Weight</div>
+                            <div class="value">{{ patient?.weight?patient?.weight:'-- ' }}kg</div>
+                        </div>
+                    </div>
+                    <div class="visit-type">
+                        <div class="visit">
+                            <div class="title">Last Visit:</div>
+                            <div class="value">
+                                {{patient?.lastvisit ? (patient?.lastvisit | date:'dd/MM/yyyy'):'---' }}
+                            </div>
+                        </div>
+                        <div class="type">
+                            <div class="title">Patient Type:</div>
+                            <div class="value">{{ patient?.patient_type?patient?.patient_type:'---' }}</div>
+                        </div>
+                    </div>
+                    <div class="start-new-consultation">
+                        @if(patient?.is_today){
+                        <button type="button" (click)="startNewSession(patient)">Start New Sessioin</button>
+                        }@else if(!patient?.is_today){
+                        <button type="button" (click)="startNewConsulation(patient)" class="new-consultationBtn">Start New Consultation</button>
+                        }
+                    </div>
+                </div>
+            </div>
+            }
+            }@else{
+            <!-- <div class="no-record-found">
+                    <h1>Oops!</h1>
+                    <p>No record found. Please search for something else.</p>
+                </div> -->
+            }
+        </div>
+    </div>
+
+    <div class="search-term">
+        @if(!isShowForm){
+        <div class="input-field">
+            <img (click)="searchPatient()" src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go"
+                class="go">
+            <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai" class="ai">
+            <form [formGroup]="searchForm">
+                <input type="search" formControlName="search" class="body"
+                    placeholder="Search for anything (eg : list of patients I consulted last week, list of female patients)">
+            </form>
+        </div>
+        }@else {
+        <ng-container>
+            <div class="consultationFormWrapper">
+                <form [formGroup]="consultationForm">
+                    <div class="form-group">
+                        <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                            <mat-label>Patient Type</mat-label>
+                            <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
+                                formControlName="patient_type">
+                                <mat-option [value]="1">In-Patient</mat-option>
+                                <mat-option [value]="2">Out-Patient</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="form-group">
+                        <app-search-dropdown [formgroup]="consultationForm"
+                            [formcontrolname]="'symptoms'"></app-search-dropdown>
+                    </div>
+                </form>
+                <div class="ctaWrapper">
+                    <button class="clearAll body btn">Clear All</button>
+                    <button class="btn" (click)="submitConsultationPatient()">
+                        <img
+                            [src]="consultationForm.valid ? '../../../../assets/icons/dr-home/patient-session/go-active.svg':'../../../../assets/icons/dr-home/patient-session/go.svg'" />
+                    </button>
+                </div>
+            </div>
+        </ng-container>
+        }
+
+
+
+    </div>
+</div>

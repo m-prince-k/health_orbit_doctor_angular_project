@@ -5,27 +5,47 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 import { EncryptionService } from './encryption-service';
+import { Login_Response } from '../modal/newPayload.modal';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  private LOGIN_URL = '/api/login';
-  private LOGOUT_URL = '/api/logout';
-  private SIGNUP_ORG_DOC = '/api/user/sign-up';
-  private VERIFYOTP = '/api/verify-otp';
-  private RESENDOTP = '/api/resend-otp';
-  private FORGOT_PASSWORD = '/api/forgot-password';
-  private RESET_PASSWORD = '/api/reset-password';
+  private LOGIN_URL = 'login';
+  private LOGOUT_URL = 'logout';
+  private SIGNUP_ORG_DOC = 'user/sign-up';
+  private VERIFYOTP = 'verify-otp';
+  private RESENDOTP = 'resend-otp';
+  private FORGOT_PASSWORD = 'forgot-password';
+  private RESET_PASSWORD = 'reset-password';
 
   routerService = inject(Router);
   http = inject(HttpClient);
   encryptionService = inject(EncryptionService)
   constructor() { }
 
-  loginUser(payload: LoginPayload): Observable<any> {
-    return this.http.post(`${environment.url}${this.LOGIN_URL}`, payload);
+  clearAllCookies() {
+    const cookies = document.cookie.split(";");
+    for (const cookie of cookies) {
+      const eqPos = cookie.indexOf("=");
+      const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
+      document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+    }
+  }
+
+  clearSessionData() {
+    sessionStorage.clear();
+  }
+
+  clearLocalStorage() {
+    localStorage.clear();
+  }
+
+
+
+  loginUser(payload: LoginPayload): Observable<Login_Response> {
+    return this.http.post<Login_Response>(`${environment.url}${this.LOGIN_URL}`, payload);
   }
 
   logoutUser() {
@@ -33,11 +53,11 @@ export class AuthService {
   }
 
   get getAuthToken(): any {
-    return  this.encryptionService.getDecryptedData('token')
+    return this.encryptionService.getDecryptedData('token')
   }
 
   get loginRole(): any {
-    return sessionStorage.getItem('role');
+    return localStorage.getItem('role');
   }
 
   createOrgnDoc(payload: any): Observable<any> {

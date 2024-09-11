@@ -82,14 +82,19 @@ export class HeaderComponent {
     this.authService.logoutUser().subscribe({
       next: (response: any) => {
         if (response) {
-          sessionStorage.removeItem('token');
-          sessionStorage.removeItem('role');
-          sessionStorage.removeItem('roleId');
-          sessionStorage.removeItem('userData');
+          localStorage.removeItem('token');
+          localStorage.removeItem('role');
+          localStorage.removeItem('roleId');
+          localStorage.removeItem('userData');
           this.routerService.navigateByUrl('/')
         }
       }
     });
+
+    this.authService.clearAllCookies();
+    this.authService.clearSessionData();
+    this.authService.clearLocalStorage();
+    this.routerService.navigate(['/login']);
   }
 
   gotoRoute(link: any) {

@@ -11,19 +11,22 @@ import { Observable } from 'rxjs';
 export class PatientService {
 
 
-  private CREATE_PATIENT_URL = '/api/patient/add';
-  private GENERATE_TRANSCRIPT_URL = '/api/patient/generate-transcript';
-  private PATIENT_LIST = '/api/patients';
-  private PROMPTS_LIST = '/api/prompts';
-  private PROMPTS_DATA = '/api/get-prompt-data';
-  private GENERATE_SUMMARY_URL = '/api/user/generateSummary';
-  private GET_TOTAL = '/api/get-total';
-  private OPTIMISE_TRANSCRIPT = '/api/optimize-transcript';
-  private GENERATE_CODES  = '/api/generate-codes';
-  private REVIEW_CODE = '/api/review-save';
-  private DOWNLOAD_REPORT = '/api/get-report';
-  private ADD_CODES = '/api/save-new-codes';
-  private GET_FEATURES_LIST = '/api/user-feature'
+  private CREATE_PATIENT_URL = 'patient/add';
+  private GENERATE_TRANSCRIPT_URL = 'patient/generate-transcript';
+  private PATIENT_LIST = 'patients';
+  private PROMPTS_LIST = 'prompts';
+  private PROMPTS_DATA = 'get-prompt-data';
+  private GENERATE_SUMMARY_URL = 'user/generateSummary';
+  private GET_TOTAL = 'get-total';
+  private OPTIMISE_TRANSCRIPT = 'optimize-transcript';
+  private GENERATE_CODES  = 'generate-codes';
+  private REVIEW_CODE = 'review-save';
+  private DOWNLOAD_REPORT = 'get-report';
+  private ADD_CODES = 'save-new-codes';
+  private GET_FEATURES_LIST = 'user-feature';
+  private PATIENT_ADD_NOTES = 'patient/add-notes';
+  private PATIENT_FETCH = 'patient/fetch';
+
 
   http = inject(HttpClient);
   loaderService = inject(CommonService)
@@ -47,6 +50,9 @@ export class PatientService {
     formData.append('audio_file', payload.audioFile)
     formData.append('type_id', payload.type_id)
     formData.append('prompt_id', payload.promptId)
+    formData.append('language',payload.language)
+    formData.append('session_type',payload.session_type)
+    formData.append('conversation_type',payload.conversation_type)
     this.loaderService.loaderMessage.set('Generating Transcript')
     return this.http.post(`${environment.url}${this.CREATE_PATIENT_URL}`, formData);
   }
@@ -99,4 +105,13 @@ export class PatientService {
   getPromptData(payload:HistoryPayload) {
     return this.http.post<GenericResponse>(`${environment.url}${this.PROMPTS_DATA}`,payload);
   }
+
+  addNotes(payload: any) {
+    return this.http.post(`${environment.url}${this.PATIENT_ADD_NOTES}`, payload);
+  }
+
+  fetchPatientData(payload: any) {
+    return this.http.post(`${environment.url}${this.PATIENT_FETCH}`, payload);
+  }
+  
 }

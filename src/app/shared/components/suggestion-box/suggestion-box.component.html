@@ -1,0 +1,289 @@
+<ng-container>
+    <div class="suggestionBoxBorderWrapper">
+        <div class="suggestionBoxWrapper" [ngStyle]="{'height': (isShowForm)?'440px':'100%'}">
+
+            @if(!isShowForm){
+            <form [formGroup]="searchForm">
+                <div class="searchWrapper">
+                    <img src="../../../../assets/icons/search.svg" alt="search">
+                    <input type="text" name="search" id="search" class="search body"
+                        placeholder="Search patient by ID Or Name" formControlName="searchControl">
+                    <img src="../../../../assets/icons/close.svg" alt="search" (click)="closeSuggestionBox()">
+                </div>
+            </form>
+            }
+            @if(isShowResult && !isUserFound){
+            @if (isShowForm) {
+            <div class="d-flex align-items-center justify-content-end">
+                <img src="../../../../assets/icons/close.svg" alt="backbtn" (click)="closeSuggestionBox()">
+            </div>
+            }
+            <div class="resultWrapper custom-scroll">
+                <ul class="resultList">
+                    @if(!isShowForm){
+                    <!-- @if (filteredResult && filteredResult.length) { -->
+                    @for (patient of filteredResult; track $index) {
+                    <li class="resultListItem" (click)="showExistingPatient(patient)">
+                        <div class="d-flex align-items-center">
+                            <div class="userAvatar">
+                                <p class="m-0 body-bold">{{patient.name | initials}}</p>
+                            </div>
+                            <div class="userInfo">
+                                <p class="patientName m-0 body-medium">{{patient.name}}</p>
+                                <p class="patientInfo m-0 subtitle">
+                                    <span class="patientId">{{patient.patient_id}}<span
+                                            class="divider px-2">|</span><span
+                                            class="patientDetails">{{patient.gender}}, {{patient.age}} Yrs,
+                                            {{patient.location}}</span></span>
+                                </p>
+                            </div>
+                        </div>
+                        <img src="assets/icons/rightArrow.svg" alt="goright" class="arrowIcon" />
+                    </li>
+                    }
+                    @if (filteredResult && filteredResult.length) {
+                    <hr class="hr-text" data-content="OR">
+                    <div class="container">
+                        <div class="addNewPatientWrapper">
+                            <!-- <p class="body w-75">Sure! It seems like there is no patient registered with this ID or Name <span
+                                    class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
+                                    class="body-bold">Add New
+                                    Patient</span>", please enter the patient details.</p> -->
+                            <p class="body w-100">A patient with the same detail already exists. If you want to create new patient, click on "Add patient details".</p>
+                            <ul class="optionList">
+                                <li class="optionlistItem">
+                                    <button class="optioncta body-medium" (click)="showAddForm()">Add patient
+                                        details</button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    }@else {
+                        <div class="container">
+                            <div class="addNewPatientWrapper">
+                                <p class="body w-75">Sure! It seems like there is no patient registered with this ID <span
+                                        class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
+                                        class="body-bold">Add New
+                                        Patient</span>", please enter the patient details.</p>
+                                <ul class="optionList">
+                                    <li class="optionlistItem">
+                                        <button class="optioncta body-medium" (click)="showAddForm()">Add patient
+                                            details</button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                    
+                    }@else {
+                    <!-- }@else { -->
+                    <form [formGroup]="addPatientForm">
+                        <div class="row">
+                            <div class="col-12">
+                                <!-- <div class="form-floating">
+                                    <input type="text" class="form-control custom-form-input" id="floatingInput"
+                                    placeholder="Patient name, e.g. Rochelle Peterson *" formControlName="patientName">
+                                    <label for="floatingInput custom-form-label">Patient Name</label>
+                                </div> -->
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label> Patient Name</mat-label>
+                                        <input type="text" name="patientName" id="patientName" class="formControl"
+                                            placeholder="e.g. Rochelle Peterson *" formControlName="patientName"
+                                            matInput>
+                                    </mat-form-field>
+                                    @if(isInvalidInput('patientName', 'required')){
+                                    <mat-error class="error-msg">Patient name is required</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientName', 'invalidName')){
+                                    <mat-error class="error-msg">Invalid patient name</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientName', 'maxlength')){
+                                    <mat-error class="error-msg">Patient name is too long</mat-error>
+                                    }
+                                    @if(isInvalidInput('patientName', 'minlength')){
+                                    <mat-error class="error-msg">Patient name is too short</mat-error>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                    <mat-label> Patient Id</mat-label>
+                                    <input type="text" name="patientId" id="patientId" class="formControl patientId"
+                                        placeholder="GP-0103-HPRSC" formControlName="patientId" matInput>
+                                </mat-form-field>
+                                @if(isInvalidInput('patientId', 'required')){
+                                <mat-error class="error-msg">Patient id is required</mat-error>
+                                }
+                                @if(isInvalidInput('patientId', 'invalidId')){
+                                <mat-error class="error-msg">Invalid patient id</mat-error>
+                                }
+                                @if(isInvalidInput('patientId', 'maxlength')){
+                                <mat-error class="error-msg">Patient id is too long</mat-error>
+                                }
+                                @if(isInvalidInput('patientId', 'minlength')){
+                                <mat-error class="error-msg">Patient id is too short</mat-error>
+                                }
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label> Gender</mat-label>
+                                        <mat-select placeholder="e.g Female *" class="selectSymptomes"
+                                            formControlName="gender">
+                                            <mat-option [value]="'Male'">Male</mat-option>
+                                            <mat-option [value]="'Female'">Female</mat-option>
+                                            <mat-option [value]="'Other'">Other</mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label>Patient Type</mat-label>
+                                        <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
+                                            formControlName="patientType">
+                                            <mat-option [value]="1">In-Patient</mat-option>
+                                            <mat-option [value]="2">Out-Patient</mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label>Date of birth</mat-label>
+                                        <input matInput [matDatepicker]="picker" formControlName="dob"
+                                            (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate"
+                                            (focus)="picker.open()">
+                                        <mat-hint>MM/DD/YYYY</mat-hint>
+                                        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                                        <mat-datepicker #picker></mat-datepicker>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label>Age (Yrs)</mat-label>
+                                        <input type="number" name="age" id="age
+                                                " class="formControl patientId" placeholder="e.g. 42 *"
+                                            formControlName="age" matInput [(ngModel)]="age">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label>Height (cm)</mat-label>
+                                        <input type="number" name="height" id="height
+                                            " class="formControl patientId" placeholder="e.g. 170 * "
+                                            formControlName="height" matInput [appMaxLength]="3">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label>Weight (kg)</mat-label>
+                                        <input type="number" name="weight" id="weight
+                                        " class="formControl patientId" placeholder="e.g. 70  *"
+                                            formControlName="weight" matInput [appMaxLength]="3">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label>Blood Group</mat-label>
+                                        <mat-select placeholder="e.g. O+" class="selectSymptomes"
+                                            formControlName="bloodGroup">
+                                            @for (blood of bloodGroup; track $index) {
+                                            <mat-option [value]="blood">{{blood}}</mat-option>
+                                            }
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <app-search-dropdown [formgroup]="addPatientForm" [formcontrolname]="'symptoms'"></app-search-dropdown>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <!-- } -->
+                    }
+                </ul>
+            </div>
+            <div class="clear-all-inputs">
+                @if (hasAnyValue()) {
+                <button class="clear-all" (click)="clearAll()">Clear All</button>
+                }
+                <button class="start-consultation" (click)="submitPatientDetails()">
+                    @if (addPatientForm.valid) {
+                    <img src="../../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go">
+                    }@else {
+                    <img src="../../../../assets/icons/dr-home/patient-session/go.svg" alt="go">
+                    }
+                </button>
+            </div>
+            }@else if(isUserFound && !isShowResult) {
+            <ng-container>
+                <div class="d-flex align-items-center justify-content-between">
+                    <img src="../../../../assets/icons/backbtn.svg" alt="backbtn" (click)="backtoSearch()">
+                    <img src="../../../../assets/icons/close.svg" alt="backbtn">
+                </div>
+                @if(existingPatient){
+                <div class="patientFoundWrapper">
+                    <div class="resultCard">
+                        <div class="patientCard d-flex align-items-start">
+                            <div class="profileImg">
+
+                            </div>
+                            <div class="details">
+                                <p class="headline-medium m-0">{{existingPatient?.name}}</p>
+                                <p class="subtitle m-0">{{existingPatient?.gender | titlecase }},
+                                    {{existingPatient?.age}} Yrs,
+                                    {{existingPatient?.location}}</p>
+                                <p class="subtitle m-0">ID : {{existingPatient?.patient_id}}</p>
+                            </div>
+                        </div>
+                        <div class="doctorCard d-flex align-items-center">
+                            <div class="profileImg">
+
+                            </div>
+                            <div class="details">
+                                <p class="body-medium m-0">{{existingPatient?.doctor_name}}</p>
+                                <p class="subtitle m-0">Physical Medicine and Rehabilitation</p>
+                            </div>
+                        </div>
+
+                    </div>
+                    <p class="body">Well, <span class="body-bold">{{existingPatient?.name}}</span> has a followup
+                        session with <span class="body-bold">{{existingPatient?.doctor_name}}</span>. Would like start
+                        the followup session?</p>
+
+                    <ul class="optionList">
+                        @if (existingUserOptionsList && existingUserOptionsList.length) {
+                        @for (option of existingUserOptionsList; track $index) {
+                        <li class="optionlistItem">
+                            <button class="optioncta body-medium"
+                                (click)="chooseOption(option.value)">{{option.label}}</button>
+                        </li>
+                        }
+                        }
+                    </ul>
+                </div>
+                }
+            </ng-container>
+            }@else if(!isUserFound && !isShowResult) {
+            <div class="noResultWrapper">
+                <img src="../../../../assets/icons/noResult.svg" alt="no result">
+            </div>
+            }
+
+        </div>
+    </div>
+</ng-container>

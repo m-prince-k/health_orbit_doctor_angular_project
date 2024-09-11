@@ -2,6 +2,29 @@ import {AbstractControl, FormControl, FormGroup, ValidationErrors,  ValidatorFn 
 import { EMAIL_REGEX, UPLOW, UP, LOW, NUM, SPECHAR, SPECHARWITHOUTDASH } from "../regex-pattern";
 
 
+export function nameValidatorWithSpace(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const namePattern = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
+    const value = control.value;
+    if (!value) {
+      return null;
+    }
+    const isValid = namePattern.test(value);
+    return isValid ? null : { invalidName: true };
+  };
+}
+
+export function idValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const idPattern = /^[a-zA-Z0-9]+([\-._]?[a-zA-Z0-9]+)*$/;
+    const value = control.value;
+    if (!value) {
+      return null;
+    }
+    const isValid = idPattern.test(value);
+    return isValid ? null : { invalidId: true };
+  };
+}
 
 export function nameValidator():ValidatorFn{
     return (control:AbstractControl):ValidationErrors | null =>{

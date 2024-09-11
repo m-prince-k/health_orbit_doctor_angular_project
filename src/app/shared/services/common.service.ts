@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ConfirmComponent } from '../components/confirm/confirm.component';
+import { TranslationService } from './translation.service';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -27,6 +28,7 @@ export class CommonService {
   mediaRecorder!: MediaRecorder;
   audioURL: any;
   modalService = inject(MatDialog);
+  translationService = inject(TranslationService)
 
   showLoader() {
     return this.isLoading.next(true);
@@ -38,6 +40,49 @@ export class CommonService {
 
   get AudioFile() {
     return this.audioURL;
+  }
+
+
+
+  translateLanguage(objectsArray: any[], targetLanguage: string, summaryBackup: string): Promise<any>[] {
+    let collectionOfPromises = objectsArray.map(obj => {
+      const payload = {
+        target: targetLanguage,
+        q: ['']
+      };
+
+      // Extract values to translate
+      const valuesToPush = [
+        obj.transcript,
+        obj.optimized_transcript,
+        summaryBackup,
+        ...obj.citation.map((citation: any) => citation.text)
+      ];
+      // Push non-empty values into the payload.q array
+      payload.q = valuesToPush;
+
+      // Return a promise for the translation service
+      return this.translationService.translate(payload).toPromise().then((response: any) => {
+        if (response) {
+          const translations = response?.data?.translations;
+          if (translations) {
+            obj.translatedTranscript = translations[0]?.translatedText || null;
+            obj.translatedOptimizedTranscript = translations[1]?.translatedText || null;
+            obj.transaltedSummary = translations[2]?.translatedText || "No Data Available";
+
+            // Update the citations with their translations
+            obj.translatedCitation = obj.citation.map((citation: any, index: number) => {
+              return { start: citation.start, text: translations[3 + index]?.translatedText || null }
+            });
+          }
+        }
+        return obj;
+      }).catch(error => {
+        console.error("Translation error:", error);
+        return obj;
+      });
+    });
+    return collectionOfPromises;
   }
 
   openAlert(data: cnfModelData) {
@@ -52,6 +97,51 @@ export class CommonService {
         this.$onCloseConfirm.next({ type: data?.type, confirmed: result });
       }
     });
+  }
+
+  padToTwoDigits(number: number) {
+    return number.toString().padStart(2, '0');
+  }
+
+  getFormattedDateTime(date: string) {
+    const now = new Date(date);
+
+    const year = now.getFullYear();
+    const month = this.padToTwoDigits(now.getMonth() + 1); // Months are zero-based
+    const day = this.padToTwoDigits(now.getDate());
+    const hours = this.padToTwoDigits(now.getHours());
+    const minutes = this.padToTwoDigits(now.getMinutes());
+    const seconds = this.padToTwoDigits(now.getSeconds());
+
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
+
+
+
+  getLocaleDateFormat(date: string, options:any) {
+    const convertedDate = new Date(date);
+    return convertedDate.toLocaleString('en-US',options);
+  }
+  parseSOAPNoteDynamic(summaryNote: string) {
+    const obj = {};
+    const regex = /\*\*(.*?)\*\*/g;
+    let currentKey = '';
+    let currentObj: any = obj;
+
+    const parts = summaryNote.split(/(\*\*.*?\*\*)/).filter(Boolean);
+
+    parts.forEach(part => {
+      if (part.match(regex)) {
+        currentKey = part.replace(/\*\*/g, '').trim();
+        currentObj[currentKey] = '';
+      } else {
+        if (currentKey) {
+          currentObj[currentKey] += part.trim();
+        }
+      }
+    });
+
+    return obj;
   }
 
 

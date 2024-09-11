@@ -1,0 +1,78 @@
+<div class="dr-header">
+    <div class="name">
+        <span>{{headerTitle}}</span>
+    </div>
+    <div class="info">
+        @if(conversationService.isTranslate()){
+        <div class="translate">
+            <img [src]="languageModel ? '../../../assets/icons/tranlate_active.svg': '../../../assets/icons/translateIcon.svg'"
+                alt="translate" (click)="ShowLanguageSideBar()">
+        </div>
+        }
+        <!-- <div class="note">
+            <img src="assets/icons/header/notification.svg" alt="notification">
+            <span class="badges">3</span>
+        </div> -->
+        <div class="profile">
+            <span class="body-medium">{{userData?.full_name | initials}}</span>
+        </div>
+        <div class="name">
+            <h2>{{userData?.full_name}}</h2>
+            <span>{{userData?.role}}</span>
+        </div>
+        <div class="menu">
+            <!-- <img src="assets/icons/header/arrow-down.svg" alt="arrow-down" [matMenuTriggerFor]="menu"> -->
+            <mat-menu #menu="matMenu">
+                <!-- <button mat-menu-item>
+                    <mat-icon>dialpad</mat-icon>
+                    <span>Redial</span>
+                </button>
+                <button mat-menu-item disabled>
+                    <mat-icon>voicemail</mat-icon>
+                    <span>Check voice mail</span>
+                </button>
+                <button mat-menu-item>
+                    <mat-icon>notifications_off</mat-icon>
+                    <span>Disable alerts</span>
+                </button> -->
+            </mat-menu>
+        </div>
+    </div>
+</div>
+
+<div class="language-model" [ngClass]="languageModel?'active':''" appOutsideClick
+    (outsideClick)="languageModel = false">
+    <p class="title-1">Choose your preferred language</p>
+    <div class="choose-language">
+        <p class="title body m-0"><span>Select language : </span></p>
+        <div class="select-language">
+            @if (isgettingLeng) {
+            <div class="d-flex justify-content-center"><mat-spinner [diameter]="25"></mat-spinner></div>
+            }@else {
+            <mat-select (selectionChange)="getSelectedLang($event)" [value]="selectedLanguage">
+                @for (language of languageLiast; track $index) {
+                <mat-option [value]="language.code">{{language.name}}</mat-option>
+                }
+            </mat-select>
+            }
+        </div>
+    </div>
+    <p class="title-1 mt-4">Set this as default language for:</p>
+    <!-- <div class="language-for">
+        @for (item of languageFor; track item;let i = $index) {
+        <div class="items">
+            <div class="name">{{item.name}}</div>
+            <mat-checkbox color="primary" [checked]="item.checked"
+                (change)="updateData($event.checked, i)"></mat-checkbox>
+        </div>
+        }
+    </div> -->
+    <div class="smart-transcript mt-2">
+        <div class="items">
+            <div class="name">Smart transcript</div>
+            <mat-checkbox color="primary" [checked]="true" [disabled]="true"></mat-checkbox>
+        </div>
+    </div>
+    <p class="description">HO.AI is capable of understanding multilingual conversations between doctors and patients,
+        even when the discussion involves mixed languages or refers to someone else's medical condition.</p>
+</div>

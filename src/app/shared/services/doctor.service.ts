@@ -8,23 +8,23 @@ import { CreateDoctorPayload, CreatePromptPayload, GenericResponse, HistoryPaylo
 })
 export class DoctorService {
 
-  private CREATE_DOCTOR_URL = '/api/user/add';
-  private UPDATE_DOCTOR_URL = '/api/user/update';
-  private USER_LIST_URL = '/api/users';
-  private SPECIALIZATION_URL = '/api/specializations';
-  private PROMPT_LIST = '/api/prompts';
-  private PROMPT_LIST_ORG = '/api/get-prompt-data';
-  private ADD_PROMPT = '/api/prompts/add';
-  private GETSTATS = '/api/get-stats';
-  private CREATESPECIALIZATION = '/api/specialization/add';
-  private UPDATESPECIALIZATION = '/api/specialization/update';
-  private DELETESPECIALIZATION = '/api/specialization/delete';
-  private UPDATE_PROMPT = '/api/prompts/update';
-  private PROMPT_TYPE = '/api/prompt-type';
-  private ENABLEDISABLE = '/api/prompts/toggle';
-  private SPECIALIZATION_ENABLE_DISABLE = '/api/specialization/toggle';
-  private ORGANIZATION_ENABLE_DISABLE = '/api/organization/toggle';
-  private FEATURE_LIST = '/api/features';
+  private CREATE_DOCTOR_URL = 'user/add';
+  private UPDATE_DOCTOR_URL = 'user/update';
+  private USER_LIST_URL = 'users';
+  private SPECIALIZATION_URL = 'specializations';
+  private PROMPT_LIST = 'prompts';
+  private PROMPT_LIST_ORG = 'get-prompt-data';
+  private ADD_PROMPT = 'prompts/add';
+  private GETSTATS = 'get-stats';
+  private CREATESPECIALIZATION = 'specialization/add';
+  private UPDATESPECIALIZATION = 'specialization/update';
+  private DELETESPECIALIZATION = 'specialization/delete';
+  private UPDATE_PROMPT = 'prompts/update';
+  private PROMPT_TYPE = 'prompt-type';
+  private ENABLEDISABLE = 'prompts/toggle';
+  private SPECIALIZATION_ENABLE_DISABLE = 'specialization/toggle';
+  private ORGANIZATION_ENABLE_DISABLE = 'organization/toggle';
+  private FEATURE_LIST = 'features';
  
 
   httpClient = inject(HttpClient)

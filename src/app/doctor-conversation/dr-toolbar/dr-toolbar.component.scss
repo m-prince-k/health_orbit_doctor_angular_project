@@ -1,0 +1,202 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+
+.dr-toolbar {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translate(-50%);
+
+    .footerToolbar {
+        padding: 4px 8px;
+        border-radius: 8px;
+        background-color: #fff;
+        box-shadow: 0px 6px 12px 0px #00000021;
+        border: 1px solid #E3DFE7;
+        gap: 6px;
+        display: flex;
+
+        .toolbarButton {
+            all: unset;
+            padding: 6px 8px;
+            cursor: pointer;
+            transition: all ease 0.5s;
+            border-radius: 4px;
+
+            &:hover {
+                background-color: #b9b9b94d;
+            }
+        }
+
+        .active {
+            background-color: #592DE8;
+
+            &:hover {
+                background-color: #4b1ce6;
+            }
+        }
+    }
+
+    .create-summary {
+        box-shadow: 0px 17px 33px -2px #00000024;
+        border: 2px solid #827198;
+        padding: 8px;
+        border-radius: 8px;
+        background-color: #fff;
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            .name {
+                font-family: Poppins;
+                font-size: 18px;
+                font-weight: 400;
+                line-height: 27px;
+                text-align: left;
+                color: #A5666C;
+            }
+
+            .cancel {
+                padding: 0px;
+                border-radius: 4px;
+                border: none;
+                transition: all ease 0.5s;
+
+                &:hover {
+                    background: #8080801c;
+                }
+            }
+        }
+
+        .sure {
+            p {
+                font-family: Poppins;
+                font-size: 14px;
+                font-weight: 400;
+                line-height: 23.8px;
+                text-align: left;
+                color: #2B2532;
+                margin: 16px 0px;
+            }
+        }
+
+        .template-selection {
+            .session {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+
+                .name {
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: #4B26D2;
+                }
+
+                .add-btn {
+                    font-size: 12px;
+                    font-weight: 500;
+                    line-height: 18px;
+                    letter-spacing: 0.5px;
+                    border-radius: 8px;
+                    padding: 6px 10px;
+                    display: flex;
+                    background-color: #F2F0F4;
+                    border: none;
+                    transition: all ease 0.5s;
+
+                    &:hover {
+                        background-color: #592DE8;
+                        color: #fff;
+                    }
+
+                }
+            }
+
+            .template {
+                margin-bottom: 8px;
+                @extend .session;
+            }
+
+            .selected-templete {
+                gap: 4px;
+                display: flex;
+                margin: 8px 0px;
+                flex-wrap: wrap;
+
+                .item {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    white-space: nowrap;
+                    background-color: #FCFCFD;
+                    border: 1px solid #DBD6E1;
+                    padding: 4px 12px;
+                    border-radius: 64px;
+                    width: fit-content;
+
+                    img {
+                        cursor: pointer;
+                    }
+                }
+            }
+
+            .selected-session {
+                @extend .selected-templete;
+            }
+        }
+
+        .footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 8px;
+
+            .cancel {
+                background: transparent;
+                padding: 8px 20px;
+                border-radius: 8px;
+                border: none;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 23.8px;
+                color: #4121B3;
+
+            }
+
+            .create {
+                background: #4121B3;
+                padding: 8px 20px;
+                border-radius: 8px;
+                border: none;
+                color: #fff;
+            }
+        }
+
+    }
+}
+
+::ng-deep {
+    .session-menu {
+        .header {
+            padding: 0px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            span {
+                font-size: 12px;
+                font-weight: 500;
+                color: #A5666C;
+            }
+        }
+    }
+}
+
+
+.templeteList {
+    height: 200px;
+    overflow-y: auto;
+}

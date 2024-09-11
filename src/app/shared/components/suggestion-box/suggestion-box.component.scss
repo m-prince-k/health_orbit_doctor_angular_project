@@ -1,0 +1,231 @@
+@import "../../../../theme/color.scss";
+@import "../../../../theme/typography.scss";
+
+.suggestionBoxBorderWrapper {
+    border: 2px solid $Neutral_700;
+    padding: 8px;
+    border-radius: 8px;
+    background: #fff;
+    width: 100%;
+    height: 100%;
+
+    .suggestionBoxWrapper {
+        background: $Neutral_50;
+        width: 100%;
+        // height: 100%;
+        // height: 470px;
+        padding: 12px;
+        border-radius: 8px;
+        overflow: hidden;
+
+        .clear-all-inputs {
+            display: flex;
+            gap: 20px;
+            justify-content: flex-end;
+            margin-top: 16px;
+
+            button {
+                padding: 0px;
+                border: none;
+                background: transparent;
+            }
+
+            .clear-all {
+                font-family: Poppins;
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 23.8px;
+                color: #4121B3;
+                text-align: left;
+            }
+
+        }
+    }
+
+    .searchWrapper,
+    .search {
+        width: 100%;
+
+    }
+
+    .searchWrapper {
+        display: flex;
+        align-items: center;
+    }
+
+    .search {
+        padding: 9px;
+        border: none;
+        background: $Neutral_50;
+
+        &:focus,
+        &:focus-visible {
+            outline: none;
+            border: none;
+        }
+    }
+
+    .resultWrapper {
+        height: calc(100% - 90px);
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .noResultWrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: calc(100% - 45px);
+    }
+
+    .resultList {
+        padding: 0;
+
+        .resultListItem {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px;
+            margin: 12px 0;
+            border: 1px solid transparent;
+            cursor: pointer;
+
+            .arrowIcon {
+                display: none;
+            }
+
+            &:hover {
+                background: $primary_blue_50;
+                border-radius: 12px;
+                border: 1px solid $primary_blue_200;
+
+                .arrowIcon {
+                    display: block;
+                }
+            }
+        }
+
+        .userAvatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid $Neutral_300;
+            background: #40AADF33;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(
+                163deg,
+                rgb(215, 166, 227) 0%,
+                rgb(164, 148, 242) 23%,
+                #592DE8 94%);
+            color: #fff;
+
+            margin-right: 10px;
+        }
+
+        .userInfo {
+            .patientInfo {
+                color: $Neutral_800;
+
+                .divider {
+                    color: $Neutral_600;
+                }
+            }
+        }
+
+    }
+
+    .patientFoundWrapper {
+        .resultCard {
+            background: $Neutral_200;
+            border: 1px solid $Neutral_300;
+            width: 50%;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            margin-top: 24px;
+
+            .patientCard,
+            .doctorCard {
+                padding: 20px 24px;
+
+                .profileImg {
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 50%;
+                    background: red;
+                    margin-right: 8px;
+                }
+            }
+
+            .patientCard {
+                border-bottom: 1px solid $Neutral_300;
+            }
+        }
+    }
+
+}
+
+.optionList {
+    padding: 0;
+    list-style: none;
+
+    .optionlistItem {
+        margin: 9px 0;
+    }
+
+    .optioncta {
+        background: none;
+        border: none;
+        padding: 0;
+        color: $primary_blue_600;
+    }
+}
+
+.formControl {
+    all: unset;
+    width: 100%;
+
+    &::placeholder {
+        color: $Neutral_600;
+    }
+}
+
+.submitCta {
+    all: unset;
+}
+
+.error-msg{
+    font-size: 12px;
+}
+
+.hr-text {
+    line-height: 1em;
+    position: relative;
+    outline: 0;
+    border: 0;
+    color: black;
+    text-align: center;
+    height: 1.5em;
+    opacity: .5;
+    &:before {
+      content: '';
+      background: linear-gradient(to right, transparent, #818078, transparent);
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 1px;
+    }
+    &:after {
+      content: attr(data-content);
+      position: relative;
+      display: inline-block;
+      color: black;
+      padding: 0 .5em;
+      line-height: 1.5em;
+      color: #818078;
+      background-color: #fcfcfa;
+    }
+  }

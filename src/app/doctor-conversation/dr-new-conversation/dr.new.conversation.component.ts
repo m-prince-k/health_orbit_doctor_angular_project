@@ -1,0 +1,1140 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { SharedModule } from '../../shared/shared.module';
+import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
+import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
+import { DrTranscriptComponent } from '../dr-transcript/dr-transcript.component';
+import { DrToolbarComponent } from '../dr-toolbar/dr-toolbar.component';
+import { DrSummaryComponent } from '../dr-summary/dr-summary.component';
+import { ConversationService } from '../../shared/services/conversation.service';
+import { EncryptionService } from '../../shared/services/encryption-service';
+import { Fetch_Conversation_Response, FetchDetailsResolverData, Generate_Summary_Response, Generate_transcript_Response, get_session_dataRespone, Optimize_Transcript_Response } from '../../shared/modal/newPayload.modal';
+import { conversationOptions } from '../../shared/constant/options.modal';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
+import { ActivatedRoute } from '@angular/router';
+import { PatientService } from '../../shared/services/patient.service';
+import { Subject, takeUntil } from 'rxjs';
+import { MatCheckboxChange } from '@angular/material/checkbox';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { NgIf } from '@angular/common';
+
+export interface uppendValue {
+  summary: string,
+  codes: string,
+  note: string,
+  transcript: string,
+  optimized_transcript: string,
+  report_url: string,
+  file_url: string
+};
+@Component({
+  selector: 'app-dr-home',
+  standalone: true,
+  imports: [
+    SharedModule,
+    DrPatientSessionComponent,
+    DrPatientProfileComponent,
+    DrTranscriptComponent,
+    DrToolbarComponent,
+    DrSummaryComponent,
+    NgIf
+  ],
+  templateUrl: './dr.new.conversation.component.html',
+  styleUrl: './dr.new.conversation.component.scss',
+})
+export class DrNewConversationComponent implements OnInit {
+  sessionList: any[] = [];
+  templateList: any[] = [];
+  selectedSessionList: any[] = [];
+  selectedTemplateList: any[] = [];
+  errors: any[] = [];
+  summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
+  grammarWords: string[] = [
+    "a", "an", "the", "and", "but", "or", "so", "yet", "for", "nor", "with", "on", "in",
+    "at", "to", "from", "by", "as", "of", "if", "is", "are", "was", "were", "be", "being",
+    "been", "do", "does", "did", "have", "has", "had", "i", "you", "he", "she", "it", "we",
+    "they", "my", "your", "his", "her", "its", "our", "their", "this", "that", "these", "those",
+    "there", "here", "who", "whom", "which", "what", "where", "when", "why", "how", "not", "can",
+    "could", "should", "would", "will", "shall", "may", "might", "must", "about", "because",
+    "during", "while", "before", "after", "over", "under", "into", "upon", "out", "through",
+    "across", "up", "down", "off", "against", "around", "among", "between", "like", "since", "than"
+  ];
+  CPTCodes: [] = [];
+  ICDCodes: [] = [];
+  tableColumn = ['Code', 'Description'];
+  isTranscriptGenerated: boolean = false;
+  summaryToggaled: boolean = false;
+  transcriptToggaled: boolean = false;
+  is_summary_available: boolean = false;
+  is_addNote: boolean = false;
+  isPlaying: boolean = false;
+  currentErrorIndex: number = 0;
+  transcripttion_id!: number;
+  conversationType!: number;
+  totalError!: number;
+  transcriptOption: string = 'original';
+  selectedSummary: string = 'Summary';
+  transcript_value: string = '';
+  transcriptValue: string = '';
+  summaryDataValue: Array<{ primary_key: string, value: string[] }> = [];
+  notesValue: string = '';
+  notesInputValue: string = '';
+  currentTime: string = new Date().toISOString();
+  report_url: string = '';
+  file_url: string = '';
+  optimiseTranscriptValue: any;
+  optimizeTranscriptBackup:any;
+  selectedSession: any;
+  currentSummary: any;
+  patientData: any = {};
+  doctorData: any = {};
+  consultationData: any = [];
+  currentConsultation: any;
+  selectedPrompt: string = '';
+  pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
+  @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
+  @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
+  @ViewChild('audioPlayer') audioPlayer!: ElementRef;
+  private $destroy = new Subject<void>();
+  dialogRef!: MatDialogRef<TemplateRef<any>>;
+  optimized_transcrip_value: SafeHtml | any;
+  domSanitizer = inject(DomSanitizer);
+  changeDetectionRef = inject(ChangeDetectorRef)
+  collapse_btn: boolean = false;
+  private destroy$: Subject<void> = new Subject<void>();
+  optimizeTranscriptFailed = false;
+
+
+
+  constructor(
+    private modalService: MatDialog,
+    private patientService: PatientService,
+    private conversationService: ConversationService,
+    private toasterService: ToastrService,
+    private encryptionService: EncryptionService,
+    private ngZone: NgZone,
+    private route: ActivatedRoute,
+  ) { };
+
+  ngOnInit(): void {
+    this.callOnInit();
+  }
+
+  showDetail(event: any) {
+    console.log(event?.created_by);
+    this.doctorData.name = event?.created_by?.full_name;
+    this.doctorData.spaciality = event?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
+
+
+    if (event?.sessions?.length) {
+      this.sessionList = event?.sessions;
+      this.selectedSession = this.sessionList[0];
+      this.appendData(event?.sessions[0]);
+    } else {
+      this.is_summary_available = false;
+      this.isTranscriptGenerated = false;
+    }
+  }
+
+  appendData(data: uppendValue) {
+    if (data) {
+      this.update_summary(data?.summary);
+      this.update_codes(data?.codes);
+      this.update_note(data?.note);
+      this.update_transcript(data?.transcript);
+      this.update_optimized_transcript(data?.optimized_transcript);
+      this.update_report_url(data?.report_url);
+      this.update_file_url(data?.file_url);
+    }
+
+  }
+
+  update_summary(summary: any) {
+    if (summary) {
+      const parsedSummary = JSON.parse(summary);
+      try {
+        if (parsedSummary) {
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan']];
+          this.summaryDataValue = summayNewFormat;
+          this.is_summary_available = true;
+          this.summaryToggaled = true;
+          this.collapse_btn = true;
+          this.transcriptToggaled = true;
+          this.changeDetectionRef.detectChanges();
+          this.removeHighlightAfterSummary();
+          // setTimeout(() => this.highlightSummary(), 2000)
+        }
+
+      } catch (error) {
+        console.log(error);
+      }
+
+
+    } else {
+      this.is_summary_available = false;
+      this.summaryToggaled = false;
+      this.transcriptToggaled = false;
+    }
+  };
+
+  update_codes(codes: string) {
+    if (codes) {
+      const icd = JSON.parse(codes)?.icd;
+      const cpt = JSON.parse(codes)?.cpt;
+      if (icd) {
+        this.ICDCodes = icd;
+      } else {
+        this.ICDCodes = [];
+      }
+      if (cpt) {
+        this.CPTCodes = cpt;
+      } else {
+        this.CPTCodes = [];
+      }
+    }
+  };
+
+  update_note(note: string) {
+    if (note) {
+      this.notesValue = note;
+      this.conversationService.isTranslate.update(prevValue => prevValue = false);
+    } else {
+      this.notesValue = '';
+    }
+  };
+
+  update_transcript(transcript: string) {
+    if (transcript) {
+      this.transcript_value = transcript;
+      this.isTranscriptGenerated = true;
+      this.transcriptToggaled = false;
+      this.collapse_btn = true;
+    } else {
+      this.transcript_value = '';
+      this.transcriptToggaled = false;
+      this.collapse_btn = false;
+      this.isTranscriptGenerated = false;
+
+    }
+  };
+
+  update_optimized_transcript(optimized_transcript_input: string) {
+    console.log(optimized_transcript_input, "optimized_transcript_input")
+    if (optimized_transcript_input) {
+      this.optimizeTranscriptBackup = optimized_transcript_input;
+      const optimized_transcript = JSON.parse(optimized_transcript_input);
+      this.conversationType = Array.isArray(optimized_transcript?.OptimizedTranscription) ? 2 : 1;
+      if (this.conversationType === 1 || this.conversationType === 2) {
+        this.transcriptOption = 'optimised';
+        this.highlightTranscriptArrayErrors(this.transcriptValue, optimized_transcript).then((modifiedTranscript: Array<{ start: string, text: string }>) => {
+          this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string, text: string }) => {
+            return {
+              start: item.start,
+              text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
+            }
+          });
+        }).then(() => {
+          this.transcriptOption = 'optimised';
+          this.changeDetectionRef.detectChanges();
+          this.addErrorEventListeners();
+        });
+      }
+    } else {
+      this.optimized_transcrip_value = '';
+      this.optimizeTranscriptFailed = true;
+    }
+  };
+
+  update_report_url(report_url: string) {
+    if (report_url) {
+      this.report_url = report_url;
+    } else {
+      this.report_url = '';
+    }
+  };
+
+  update_file_url(file_url: string) {
+    this.file_url = '';
+    if (file_url) {
+      this.file_url = file_url;
+    } else {
+      this.file_url = '';
+    }
+  };
+
+  checkAudioRecorded(isAudioRecorded: any) {
+    if (isAudioRecorded && isAudioRecorded instanceof File) {
+      this.transcriptOption = 'original';
+      if (this.summaryToggaled) {
+        this.summaryToggaled = false;
+        this.summaryDataValue = [];
+      }
+      console.log(this.encryptionService.getDecryptedData('session_type'))
+      const formData = new FormData();
+      formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
+      formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
+      formData.append('audio_file', isAudioRecorded);
+      formData.append('type_id', '1');
+      formData.append('language', this.conversationService.selectedLangugae());
+      formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
+      if (this.encryptionService.getDecryptedData('last_consultation_id')) {
+        formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
+      }
+      formData.append('conversation_type', this.conversationService.selectConversation$().toString());
+
+      this.conversationService.generateTranscript(formData).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (response: Generate_transcript_Response) => {
+          if (response.status === 200) {
+            this.update_transcript(response?.data?.transcript);
+            this.update_file_url(response?.data?.file_url);
+            this.transcripttion_id = response?.data?.id;
+            this.sessionList = response?.data?.sessions;
+            if (this.sessionList.length) {
+              this.selectedSession = this.sessionList[this.sessionList.length - 1];
+            }
+            this.is_summary_available = false;
+            this.ngZone.run(() => {
+              this.isTranscriptGenerated = true;
+
+              this.conversationService.isTranslate.set(false);
+            });
+            const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
+            localStorage.setItem('last_consultation_id', last_consultation_id);
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          if (error) {
+            console.log(error);
+            this.toasterService.error(error?.error?.message);
+          }
+        },
+        complete: () => {
+          this.optimized_transcrip_value = '';
+          this.handleOptimizeTranscript();
+        }
+      })
+    }
+  }
+
+  handleOptimizeTranscript() {
+    if(+this.selectedSession?.id  && this.transcripttion_id){
+      this.conversationService.optimiseTranscript({
+        session_model_id: +this.selectedSession?.id,
+        transcription_id: this.transcripttion_id
+      }).subscribe({
+        next: (response: Optimize_Transcript_Response) => {
+          if (response && response?.status === 200) {
+            if(response?.data?.optimized_transcript){
+              this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
+               this.update_optimized_transcript(response?.data?.optimized_transcript);
+            }else{
+              this.optimizeTranscriptFailed = true;
+            }
+            
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          this.optimized_transcrip_value = '';
+          this.optimizeTranscriptFailed = true;
+          this.transcriptOption = 'optimised';
+          this.changeDetectionRef.detectChanges();
+          this.toasterService.error(error?.error?.message);
+        },
+        complete: () => {
+          this.transcriptOption = 'optimised';
+          this.changeDetectionRef.detectChanges();
+
+        }
+      })
+    }else{
+      this.toasterService.error("Session model id and transcription id is required to optimize transcript");
+    }
+  }
+
+  //============================= add or create summary model start ========================================
+
+  cancelSummary() {
+    this.closeModel(false);
+    this.templateList = this.templateList?.map((data: any) => { return { ...data, selected: false } });
+    this.sessionList = this.sessionList?.map((data: any) => { return { ...data, selected: false } });
+  }
+
+  isIndeterminate(): boolean {
+    this.seletedData();
+    if (this.sessionList.every(session => session.selected)) {
+      return false;
+    } else {
+      return this.sessionList.some(session => session.selected);
+    }
+  }
+
+  isAllChecked(): boolean {
+    this.seletedData();
+    return this.sessionList.every(session => session.selected);
+  }
+
+  toggleAll(event: MatCheckboxChange) {
+    this.sessionList.map((el: any) => { el.selected = event?.checked; });
+    this.seletedData();
+  }
+
+  getSelectedTemp(item: any) {
+    const index = this.templateList.indexOf(item);
+    this.templateList.forEach((el: any, i: number) => {
+      if (index === i) {
+        el.selected = true;
+      } else {
+        el.selected = false;
+      }
+    });
+    this.seletedData();
+  }
+
+  getSelectedSess(event: MatCheckboxChange, index: number) {
+    this.sessionList[index].selected = event?.checked;
+    this.seletedData();
+  }
+
+  remove(item: any, type: string) {
+    if (type === 'session') {
+      const index = this.sessionList.indexOf(item);
+      this.sessionList[index].selected = false;
+    }
+    if (type === 'templete') {
+      this.templateList.map((el: any) => { el.selected = false; });
+    }
+    this.seletedData();
+  }
+
+  disabled_create(): boolean {
+    const selectedTemplateId = this.selectedTemplateList.length;
+    const lastSessionId = this.selectedSessionList.length;
+    return !!selectedTemplateId && !!lastSessionId;
+  }
+
+  Create() {
+    if (this.selectedSessionList.length >= 5) {
+      this.toasterService.error("Please select fewer sessions to generate the summary.");
+      return;
+    }
+    const payload = {
+      prompt_id: this.templateList.filter(data => data?.selected)[0]?.id,
+      session_model_id: this.sessionList[this.sessionList.length - 1].id,
+      transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
+      selected_sessions: this.selectedSessionList.map(el => el?.id).join()
+    }
+    this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: Generate_Summary_Response) => {
+        if (res) {
+          if (res && res?.status === 200) {
+            this.currentSummary = res?.data?.summary;
+            this.selectedPrompt = res?.data?.prompt;
+            this.update_summary(res?.data?.summary);
+            this.toggaleSummary();
+            this.transcriptOption = 'optimised';
+            this.update_report_url(res?.data?.report_url);
+            this.update_file_url(res?.data?.file_url);
+            this.dialogRef.close(true);
+          }
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        if (error) {
+          console.log(error);
+          this.toasterService.error(error?.error?.message);
+        }
+      },
+      complete: () => {
+        this.hideSuggestionBox();
+        // const payload = {
+        //   transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
+        //   summary: this.currentSummary
+        // }
+        // this.conversationService.generateCodes(payload).pipe(takeUntil(this.destroy$)).subscribe({
+        //   next: (res: any) => {
+        //     if (res?.status === 200) {
+        //       this.update_codes(res?.data?.raw_response);
+        //     }
+        //   }
+        // });
+        this.summaryToggaled = true;
+        this.removeHighlightAfterSummary();
+
+      }
+    });
+
+  }
+
+
+
+  removeHighlightAfterSummary() {
+    if (this.summaryDataValue) {
+      setTimeout(() => {
+        const elementArray = Array.from(document.querySelectorAll('.error-highlight'));
+        if (elementArray.length) {
+          elementArray.forEach((el: any) => {
+            console.log(el);
+            const targetEL = (el as HTMLSpanElement);
+            targetEL.classList.replace('error-highlight', 'highlight-remove');
+            targetEL.removeEventListener('mouseover', () => { });
+            targetEL.removeEventListener('mouseout', () => { });
+          })
+        }
+      }, 0)
+    }
+  }
+
+  fetchTemplate() {
+    const payload = { ...this.pagination, type: 1 }
+    this.patientService.getPromptData(payload).pipe(takeUntil(this.$destroy)).subscribe({
+      next: (res: any) => {
+        if (res) {
+          this.templateList = res?.data?.map((data: any) => { return { ...data, selected: false } });
+        }
+      }
+    });
+  }
+
+  seletedData() {
+    if (this.sessionList?.length) {
+      this.selectedSessionList = this.sessionList.filter((el: any) => el.selected);
+    }
+    if (this.templateList?.length) {
+      this.selectedTemplateList = this.templateList.filter((el: any) => el.selected);
+    }
+
+  }
+  //============================= add or create summary model end ========================================
+
+  callOnInit() {
+    this.fetchTemplate();
+    this.route.paramMap.subscribe((params: any) => {
+      const patient_id = params.get('id');
+      const encryptedPatientId = this.encryptionService.encrypt(patient_id);
+      localStorage.setItem('patientId', encryptedPatientId);
+
+      const payload = {
+        patient_id: patient_id,
+        session_type: this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
+      };
+
+      this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (response: Fetch_Conversation_Response) => {
+          this.setPatientData(response?.data);
+          this.setDoctorData(response?.data);
+          this.handleLocalStorage(response?.data);
+        },
+        error: (error) => {
+          console.error(error);
+        },
+        complete: () => {
+          this.handleComplete();
+        }
+      });
+    });
+  }
+
+  private setPatientData(data: any) {
+    this.consultationData = data?.consultations;
+    this.currentConsultation = data?.myConsultation;
+    this.patientData.name = data?.name;
+    this.patientData.avtar = data?.avtar;
+    this.patientData.city = data?.city;
+    this.patientData.country = data?.country;
+    this.patientData.blood = data?.blood;
+    this.patientData.height = data?.height;
+    this.patientData.weight = data?.weight;
+    this.patientData.age = data?.age;
+    this.patientData.gender = data?.gender;
+    this.patientData.state = data?.location;
+    this.patientData.patient_id = data?.patient_id;
+  }
+
+  private setDoctorData(data: any) {
+    console.log(data, "doctor data ")
+    this.doctorData.name = data?.myConsultation?.created_by?.full_name;
+    this.doctorData.avtar = data?.avtar;
+    this.doctorData.patient_type = data?.patient_type;
+    this.doctorData.spaciality = data?.myConsultation?.created_by?.specialization.map((specialization: any) => ({ name: specialization }));
+    this.doctorData.symptoms = data?.symptoms?.split(',').map((symptom: any) => ({ name: symptom }));
+  }
+
+  private handleLocalStorage(data: any) {
+    const encryptedSessioModalId = this.encryptionService.encrypt(data?.last_session_id);
+    localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
+
+    const consultation_id = this.encryptionService.getDecryptedData('last_consultation_id');
+    if (!consultation_id) {
+      const last_consultation_id = this.encryptionService.encrypt(this.currentConsultation?.id);
+      localStorage.setItem('last_consultation_id', last_consultation_id);
+    }
+
+    const patient_model_id = this.encryptionService.encrypt(data?.id);
+    localStorage.setItem('patient_model_id', patient_model_id);
+  }
+
+  private handleComplete() {
+    if (this.conversationService.startNewSession$() !== '1') {
+      let id;
+      if(this.currentConsultation?.id){
+        id = this.currentConsultation?.id;
+      }else{
+        id = this.encryptionService.getDecryptedData('last_consultation_id');
+      }
+      this.conversationService.getAllConsultationDetail(id).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (response: any) => {
+          if (response && response.status === 200) {
+            const sessionData = response?.data?.sessions;
+            if (sessionData.length) {
+              this.appendData(sessionData[0]);
+              this.sessionList = sessionData;
+              this.selectedSession = sessionData[0];
+              console.log(sessionData)
+              this.selectedPrompt = sessionData[0]?.prompt;
+              this.transcripttion_id = sessionData[0]?.transcription_id;
+              this.selectedSession.id = sessionData[0]?.id;
+            }
+          }
+        }
+      });
+    }
+  }
+  closeModel(value: any) {
+    this.dialogRef.close(value);
+  }
+
+  clearAll() {
+    this.templateList = this.templateList?.map((data: any) => { return { ...data, selected: false } });
+    this.sessionList = this.sessionList?.map((data: any) => { return { ...data, selected: false } });
+    this.selectedSessionList = [];
+    this.selectedTemplateList = [];
+  }
+
+  //================================================================================================
+
+  copyToClipboard() {
+    const textarea: HTMLDivElement = document.querySelector('main div')!;
+    if (textarea) {
+      navigator.clipboard.writeText(textarea.textContent!).then(() => {
+        this.toasterService.success("Copied");
+      });
+    }
+  }
+
+  getSelectedSummary(event: any) {
+    this.selectedSummary = event;
+  }
+
+  compareObjects(o1: any, o2: any): boolean {
+    return o1.id === o2.id;
+  }
+
+  getSelectedSession(data: any) {
+    if (data) {
+      console.log(data, "aaaa")
+      this.selectedSession = data;
+      this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (response: get_session_dataRespone) => {
+          if (response?.status === 200 && response?.data.length) {
+            const data: any = response?.data[0];
+            this.transcripttion_id = response?.data[0].transcription_id;
+            this.selectedPrompt = response?.data[0]?.prompt;
+            this.appendData(data);
+          }
+        }
+      })
+    }
+
+  }
+
+  transcriptType(item: string) {
+    this.transcriptOption = item;
+    if(item === 'original'){
+      const highlightBox  = document.querySelector('.highlightboxWrapper');
+      console.log(highlightBox)
+      if (highlightBox && highlightBox?.classList.contains('show')) highlightBox.classList.remove('show');
+    }else{
+
+      this.update_optimized_transcript(this.optimizeTranscriptBackup)
+    }
+  }
+
+  playCitation(type: string) {
+    const audioPlayer = (this.audioPlayer.nativeElement as HTMLAudioElement);
+    if (type === 'play' && audioPlayer.paused) {
+      audioPlayer.play().catch(error => {
+        console.error("Audio playback failed:", error);
+      });
+    } else if (type === 'pause' && !audioPlayer.paused) {
+      audioPlayer.pause();
+    }
+
+    this.isPlaying = !this.isPlaying;
+  }
+
+  toggaleSummary() {
+    this.summaryToggaled = !this.summaryToggaled;
+    if (this.summaryToggaled) {
+      this.transcriptOption = 'optimised';
+    } else {
+      this.transcriptOption = 'original';
+    }
+  }
+
+  Re_Generate_Summary() {
+    this.Generate_Summary();
+  };
+
+  Show_Summary() {
+    this.toggaleSummary();
+  };
+
+  Generate_Summary() {
+    this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
+      width: '550px',
+      disableClose: true
+    });
+  };
+
+  Start_New_Session() {
+    this.isTranscriptGenerated = false;
+    this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
+    const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
+    localStorage.setItem('session_type', encryptSession);
+    this.conversationService.isTranslate.update((prevValue) => prevValue = true);
+  };
+
+  getNotesvalue(event: Event) {
+    const inputElement = event.target as HTMLTextAreaElement;
+    this.notesInputValue = inputElement.value;
+  }
+
+  addNotes() {
+    if (this.notesInputValue) {
+      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: this.notesInputValue };
+      this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
+        {
+          next: (response: any) => {
+            if (response?.status === 200) {
+              this.update_note(response?.data);
+              this.toasterService.success(response?.message);
+              this.is_addNote = false;
+            }
+          },
+          error: (err) => {
+            this.toasterService.error(err?.error?.message);
+            this.is_addNote = false;
+          }
+        });
+    } else {
+      this.toasterService.error('Please give some notes first!');
+    }
+
+  }
+
+  scroll_top() {
+    this.is_addNote = true;
+    const scroll_top_for_note: HTMLElement | any = document.getElementById('scroll_top_for_note');
+    if (scroll_top_for_note) {
+      scroll_top_for_note.scrollTo({
+        top: scroll_top_for_note.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+  }
+
+  // highlight transcript response start
+
+  highlightTranscriptArrayErrors(transcript: any, optimizedTranscript: any): Promise<any> {
+    return new Promise((resolve) => {
+      if (!optimizedTranscript) {
+        resolve(transcript);
+        return;
+      }
+
+      const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
+      if (!jsonTextIndex) {
+        resolve(transcript);
+        return;
+      }
+
+      let errorData;
+      try {
+        errorData = optimizedTranscript['JSONText'];
+      } catch (e) {
+        resolve(jsonTextIndex);
+        return;
+      }
+
+      for (const key in errorData) {
+        if (key.toLowerCase() !== 'prescription') {
+          this.errors.push(...errorData[key].map((err: any) => ({ ...err, key: key })))
+        }
+      }
+      console.log(this.errors, "this.errors")
+      const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
+        // Error Regex: Matches the exact error text
+        const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
+        // Correction Regex: Matches the exact correction text
+        const correctionRegex = new RegExp(`\\b(${error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
+
+        return acc.map((sentence: any) => {
+          if (sentence.text) {
+            // Apply both regex for errors and corrections
+            sentence.text = sentence.text
+              .replace(errorRegex, (match: string) => {
+                return `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${match}</span>`;
+              })
+              .replace(correctionRegex, (match: string) => {
+                return `<span class="error-highlight correction" data-id="${index}" data-key="${error.key}">${match}</span>`;
+              });
+          }
+          return sentence;
+        });
+      }, [...jsonTextIndex]);
+
+      resolve(highlightedTranscript);
+
+    });
+  }
+
+  addErrorEventListeners() {
+    this.transcriptOption = 'optimised';
+    this.changeDetectionRef.detectChanges();
+    setTimeout(() => {
+      const errorElements = document.querySelectorAll('.error-highlight');
+      this.totalError = errorElements.length;
+      errorElements.forEach((element: any, index:number) => {
+        const target = (element as HTMLSpanElement)!;
+        target.addEventListener('click', (event: MouseEvent) => {
+          const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
+          if (errorIndex !== null) {
+            this.showSuggestionBox(event, +errorIndex, index);
+          }
+        });
+      });
+    }
+      , 1000)
+  }
+
+  handleHighlightBoxMouseOut(event: MouseEvent): void {
+    const errorElements = document.querySelectorAll('.error-highlight');
+    if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
+      this.hideSuggestionBox();
+    }
+  }
+
+  handleHighlightBoxMouseOver(): void {
+    this.highlightboxWrapper.nativeElement.style.display = 'block';
+  }
+
+  showSuggestionBox(event: MouseEvent, errorIndex: number, showIndex:number) {
+    // this.totalError  = Array.from(document.querySelectorAll('.error-highlight')).length;
+    // const errorElements = Array.from(document.querySelectorAll('.error-highlight'));
+    // if(errorElements.length){
+    //   this.totalError = errorElements.length;
+    //   errorElements.forEach((element: any, index:number) => {
+    //     const targetElement = element as HTMLSpanElement;
+    //     targetElement.setAttribute('id', (index + 1).toString())
+    //   })
+    // }
+    
+    this.currentErrorIndex = showIndex;
+    const error = this.errors[errorIndex];
+    const errorKey = this.errors[errorIndex]?.key;
+    this.updateHighlightboxContent(error, errorKey);
+
+    const highlightbox = (this.highlightboxWrapper.nativeElement as HTMLDivElement);
+    highlightbox.classList.add('show');
+    // console.log(document.querySelector('.output-container'))
+    (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-auto', 'overflow-hidden')
+    document.body.style.overflowY = 'hidden';
+
+    // Calculate position to avoid overflow
+    const boxRect = highlightbox.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    let left = event.pageX;
+    let top = event.pageY;
+
+    if (left + boxRect.width > viewportWidth) {
+      left = viewportWidth - boxRect.width - 10; // Adjust to fit within viewport
+    }
+    if (top + boxRect.height > viewportHeight) {
+      top = viewportHeight - boxRect.height - 10; // Adjust to fit within viewport
+    }
+
+    highlightbox.style.left = `${left}px`;
+    highlightbox.style.top = `${top}px`;
+  }
+
+  hideSuggestionBox() {
+    const highlightbox = (this.highlightboxWrapper.nativeElement as HTMLDivElement);
+    if(highlightbox.classList.contains('show')) {
+      highlightbox.classList.remove('show');
+      (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-hidden', 'overflow-auto')
+      document.body.style.overflowY = 'auto';
+    }
+
+
+  }
+
+  updateHighlightboxContent(error: any, errorKey: string) {
+    const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
+    const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
+    const errorTag = this.highlightboxWrapper.nativeElement.querySelector('.errorTag')!;
+    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
+    if (errorTextElement && correctTextElement && inputElement && errorTag) {
+      errorTextElement.textContent = error.error;
+      correctTextElement.textContent = error.correction;
+      inputElement.value = '';
+      errorTag.textContent = errorKey;
+
+      // Add click event listener to correctText to replace error in optimized transcript
+      correctTextElement.addEventListener('click', () => {
+        this.replaceErrorWithCorrection(error, correctTextElement);
+      });
+
+      errorTextElement.addEventListener('click', () => {
+        this.replaceCorrectionWithError(error, errorTextElement);
+      });
+    }
+  }
+
+  replaceErrorWithCorrection(error: any, correctTextElement: any) {
+    console.log(error, "error");
+    const errorIndex = this.errors.indexOf(error);
+    if (errorIndex !== -1) {
+      const newSentence = error.correction || error.corrected;
+      if (newSentence) {
+        // Update the DOM
+        const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
+        console.log(errorElements, "errorElements")
+        errorElements.forEach((element) => {
+          element.textContent = newSentence;
+        });
+
+        // Update the optimized transcript
+        if (this.optimiseTranscriptValue) {
+          const errorCategory = error.key;
+          const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
+          const errorObj = errorList.find((err: any) => err.error === error.error);
+          if (errorObj) {
+            errorObj.error = newSentence;
+          }
+        }
+
+        this.hideSuggestionBox();
+      }
+    }
+  }
+
+  replaceCorrectionWithError(correction: any, errorTextElement: any) {
+    console.log(correction, "correction")
+    const errorIndex = this.errors.indexOf(correction);
+    if (errorIndex !== -1) {
+      const newSentence = correction.error || correction.corrected;
+      if (newSentence) {
+        // Update the DOM
+        const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
+        errorElements.forEach((element) => {
+          element.textContent = newSentence;
+        });
+
+        // Update the optimized transcript
+        if (this.optimiseTranscriptValue) {
+          const errorCategory = correction.key;
+          const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
+          const errorObj = errorList.find((err: any) => err.error === correction.error);
+          if (errorObj) {
+            errorObj.error = newSentence;
+          }
+        }
+
+        this.hideSuggestionBox();
+      }
+    }
+  }
+
+  updateTranscriptWithCorrection() {
+    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
+    const newSentence = inputElement.value;
+    if (newSentence) {
+      const error = this.errors[this.currentErrorIndex];
+      const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+
+      // Update the error correction in the errors array and optimized transcript
+      this.errors[this.currentErrorIndex].correction = newSentence;
+
+      // Update the DOM
+      const errorElements = document.querySelectorAll(`.error-highlight[data-id="${this.currentErrorIndex}"]`);
+      errorElements.forEach((element) => {
+        element.textContent = newSentence;
+      });
+
+      // Update the optimized transcript
+      if (this.optimiseTranscriptValue) {
+        const errorCategory = this.errors[this.currentErrorIndex].key;
+        const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
+        const errorObj = errorList.find((err: any) => err.error === error.error);
+        if (errorObj) {
+          errorObj.error = newSentence;
+        }
+      }
+
+      this.hideSuggestionBox();
+    }
+  }
+
+  nextError() {
+    if (this.currentErrorIndex < this.totalError - 1) {
+      this.currentErrorIndex++;
+    } else {
+      // If it's the last error, loop back to the first one
+      this.currentErrorIndex = 0;
+    }
+
+    const nextError = this.errors[this.currentErrorIndex];
+    const errorKey = this.errors[this.currentErrorIndex]?.key;
+    this.updateHighlightboxContent(nextError, errorKey);
+    this.moveSuggestionBoxToError(this.currentErrorIndex);
+  }
+
+  prevError() {
+    if (this.currentErrorIndex > 0) {
+      this.currentErrorIndex--;
+    } else {
+      // If it's the first error, loop to the last one
+      this.currentErrorIndex = this.totalError - 1;
+    }
+
+    const prevError = this.errors[this.currentErrorIndex];
+    const errorKey = this.errors[this.currentErrorIndex]?.key;
+    this.updateHighlightboxContent(prevError, errorKey);
+    this.moveSuggestionBoxToError(this.currentErrorIndex);
+  }
+
+  moveSuggestionBoxToError(errorIndex: number) {
+    const errorElement = document.querySelector(`.error-highlight[data-id="${errorIndex}"]`);
+    if (errorElement) {
+      // Scroll the error element into view
+      errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const rect = errorElement.getBoundingClientRect();
+      const highlightbox = this.highlightboxWrapper.nativeElement;
+
+      // Calculate position to avoid overflow
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      let left = rect.left + window.scrollX;
+      let top = rect.bottom + window.scrollY;
+
+      if (left + highlightbox.offsetWidth > viewportWidth) {
+        left = viewportWidth - highlightbox.offsetWidth - 10; // Adjust to fit within viewport
+      }
+      if (top + highlightbox.offsetHeight > viewportHeight) {
+        top = viewportHeight - highlightbox.offsetHeight - 10; // Adjust to fit within viewport
+      }
+
+      // Set the position of the highlight box
+      highlightbox.style.left = `${left}px`;
+      highlightbox.style.top = `${top}px`;
+
+      // Show the suggestion box (assuming it's initially hidden)
+      highlightbox.classList.add('show');
+
+
+    }
+  }
+
+
+  highlightSummary() {
+    console.log(document.querySelectorAll('.highlight'), "highlight")
+    this.summaryDataValue.forEach((summary, index) => {
+      const value = summary?.value;
+      if (value.length) {
+        value.forEach((sentence, sentenceIndex) => {
+          const sentenceWord = sentence.split(' ');
+          if (sentenceWord.length) {
+            sentenceWord.forEach((word, index) => {
+              for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
+                const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
+                if (transcriptSentenc) {
+                  if (transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
+                    this.optimized_transcrip_value[i].text = this.wrapWithSpan(transcriptSentenc, 'highlight');
+                    summary.value[sentenceIndex] = this.wrapWithSpan(sentence, 'highlight');
+                  }
+                }
+              }
+
+            })
+          }
+
+        })
+
+      }
+    })
+  }
+
+  // Helper function to wrap a string in a span with a class
+  wrapWithSpan(text: string, className: string): string {
+    return `<span class="${className}">${text}</span>`;
+  }
+
+  highlightfromSummary(event: any) {
+    
+    const target = (event?.target as HTMLLIElement);
+    const value = target.textContent;
+    console.log(value)
+    console.log(document.querySelectorAll('.highlight'), "highlight")
+    const highlightContent = Array.from(document.querySelectorAll('.highlight'));
+    if (highlightContent.length) {
+      highlightContent.forEach((el: any) => {
+        const element = (el as HTMLSpanElement);
+        element.classList.remove('highlight');
+        element.querySelector('span')?.classList.remove('error-highlight')
+      })
+    }
+    if (value) {
+      const clickedValue = value.split(' ');
+      if (clickedValue.length) {
+        clickedValue.forEach((word, index) => {
+          if (!this.grammarWords.includes(word)) {
+            for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
+              const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
+              if (transcriptSentenc && transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
+                console.log("match found")
+                this.optimized_transcrip_value[i].text = this.domSanitizer.bypassSecurityTrustHtml(this.wrapWithSpan(transcriptSentenc, 'highlight'));
+                target.classList.add('highlight');
+                this.transcriptToggaled = false;
+
+              } else {
+                console.log("Match not found");
+              }
+            }
+          }
+        })
+      }
+    }
+  }
+
+
+  ShowTranscript() {
+    this.transcriptToggaled = false;
+    this.removeHighlightAfterSummary();
+  }
+
+  hideTranscript() {
+    this.transcriptToggaled = true;
+  }
+
+  // highlight transcript response end
+
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+}

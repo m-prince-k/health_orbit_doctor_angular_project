@@ -1,13 +1,16 @@
-import { AfterViewChecked, ChangeDetectorRef, Component } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { emailValidator, mustMatch, passStrenValidator, spaceNotAllowed } from '../../shared/Validators/Validators';
 import { AuthService } from '../../shared/services/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { RoleCode } from '../../shared/enum/role';
+import { Role, RoleCode } from '../../shared/enum/role';
 import { CommonModule } from '@angular/common';
 import { EncryptionService } from '../../shared/services/encryption-service';
+import { MatCheckboxChange } from '@angular/material/checkbox';
+import { ConversationService } from '../../shared/services/conversation.service';
+import { Login_Response } from '../../shared/modal/newPayload.modal';
 
 @Component({
   selector: 'app-login',
@@ -28,6 +31,9 @@ export class LoginComponent implements AfterViewChecked {
   otpBox: string[] = new Array(6).fill('');
   loginOTP: boolean = false;
   validateForgPass: boolean = false;
+  remember_Me:boolean = false;
+
+  conversationService = inject(ConversationService)
 
   constructor(
     private authService: AuthService,
@@ -57,7 +63,7 @@ export class LoginComponent implements AfterViewChecked {
       new_password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
       c_new_assword: new FormControl('', [Validators.required])
     }, {
-      validators: mustMatch('password', 'c_new_assword')
+      validators: mustMatch('new_password', 'c_new_assword')
     }
     );
   }
@@ -67,26 +73,35 @@ export class LoginComponent implements AfterViewChecked {
       const payload = {
         email: this.loginForm.get('email')?.value,
         password: this.loginForm.get('password')?.value,
+        remember: this.remember_Me,
       }
       this.authService.loginUser(payload).subscribe({
-        next: (res: any) => {
-          if (res && res.status === 200) {
-            console.log(res)
-            if (res.message === 'Login successfully' && res.token) {
-              const encryptedToken = this.encryptionService.encrypt(res.data.token);
-              sessionStorage.setItem('token', encryptedToken);
-              sessionStorage.setItem('role', res.data.role);
-              sessionStorage.setItem('roleId', res.data.role_id.toString());
-              const encryptedData = this.encryptionService.encrypt(res.data);
-              sessionStorage.setItem('userData', encryptedData);
-              this.routerService.navigateByUrl('/home/organisation/dashboard');
-            } else {
-              this.loginOTP = true;
-            }
-            this.toasterService.success(res.message);
-          }else{
+        next: (res: Login_Response) => {
+          if (res) {
+            if( res && res.status === 200){
+              if (res.message === 'Login successfully' && res.status === 200) {
+                const encryptedToken = this.encryptionService.encrypt(res.data.token);
+                localStorage.setItem('token', encryptedToken);
+                localStorage.setItem('role', res.data.role);
+                localStorage.setItem('roleId', res.data.role_id.toString());
+                const encryptedData = this.encryptionService.encrypt(res.data);
+                localStorage.setItem('userData', encryptedData);
+                if(res?.data?.role === Role.admin){
+                  this.routerService.navigateByUrl('/home/organisation/dashboard');
+                }else if(res?.data?.role === Role.organisation){
+                this.routerService.navigateByUrl('/home/doctor/dashboard');
+                }else{
+                  localStorage.setItem('doctorId', res.data.id.toString());
+                  this.routerService.navigateByUrl('/doctor/home');
+                }
+              }
+            }else{
             this.toasterService.error(res.message);
+            }
           }
+          // else{
+          //   this.toasterService.error(res.message);
+          // }
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);
@@ -114,18 +129,20 @@ export class LoginComponent implements AfterViewChecked {
           }
           if (res?.status === 200) {
             const encryptedToken = this.encryptionService.encrypt(res.data.token);
-            sessionStorage.setItem('token', encryptedToken);
-            sessionStorage.setItem('role', res.data.role);
-            sessionStorage.setItem('roleId', res.data.role_id.toString());
+            localStorage.setItem('token', encryptedToken);
+            localStorage.setItem('role', res.data.role);
+            localStorage.setItem('roleId', res.data.role_id.toString());
             const encryptedData = this.encryptionService.encrypt(res.data);
-            sessionStorage.setItem('userData', encryptedData);
+            localStorage.setItem('userData', encryptedData);
             if (res.data.role_id === RoleCode.Organisation) {
               this.routerService.navigateByUrl('/home/doctor/dashboard');
             } else {
-              sessionStorage.setItem('doctorId',res.data.id);
-              this.routerService.navigateByUrl('/home/patient/dashboard');
+              localStorage.setItem('doctorId',res.data.id);
+              this.routerService.navigateByUrl('/doctor/home');
             }
             this.toasterService.success("Logged in successfully");
+          }else{
+            this.toasterService.error(res?.message);
           }
         },
         error: (err) => {
@@ -303,5 +320,9 @@ export class LoginComponent implements AfterViewChecked {
     }
     const nextInputIndex = Math.min(index + numericData.length, otpInputs.length - 1);
     otpInputs[nextInputIndex].focus();
+  }
+
+  rememberMe(event:MatCheckboxChange){
+    this.remember_Me = event.checked;
   }
 }
