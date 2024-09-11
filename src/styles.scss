@@ -748,3 +748,11 @@ input[type=number] {
             border-bottom: none;
         }
 }
+
+.removeHighlight{
+    background-color: transparent;
+    .error-highlight{
+        background-color: transparent;
+        border-bottom: none;
+    }
+}

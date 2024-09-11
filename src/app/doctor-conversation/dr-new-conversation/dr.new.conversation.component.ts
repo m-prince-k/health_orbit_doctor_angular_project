@@ -1104,6 +1104,7 @@ export class DrNewConversationComponent implements OnInit {
       highlightContent.forEach((el: any) => {
         const element = (el as HTMLSpanElement);
         element.classList.remove('highlight');
+        element.querySelector('span')?.classList.remove('error-highlight')
       })
     }
     if (value) {
