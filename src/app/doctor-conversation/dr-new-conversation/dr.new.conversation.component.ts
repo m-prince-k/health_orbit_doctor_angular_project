@@ -772,13 +772,7 @@ export class DrNewConversationComponent implements OnInit {
           this.errors.push(...errorData[key].map((err: any) => ({ ...err, key: key })))
         }
       }
-
-      if (this.errors.length) {
-        this.totalError = this.errors.length;
-      }
-
-
-
+      console.log(this.errors, "this.errors")
       const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
         // Error Regex: Matches the exact error text
         const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
@@ -810,31 +804,16 @@ export class DrNewConversationComponent implements OnInit {
     this.changeDetectionRef.detectChanges();
     setTimeout(() => {
       const errorElements = document.querySelectorAll('.error-highlight');
-      errorElements.forEach((element: any) => {
+      this.totalError = errorElements.length;
+      errorElements.forEach((element: any, index:number) => {
         const target = (element as HTMLSpanElement)!;
         target.addEventListener('click', (event: MouseEvent) => {
           const errorIndex = (event.target as HTMLElement).getAttribute('data-id');
           if (errorIndex !== null) {
-            this.showSuggestionBox(event, +errorIndex);
+            this.showSuggestionBox(event, +errorIndex, index);
           }
         });
-
-        // element.addEventListener('mouseout', (event: MouseEvent) => {
-        //   if (!this.highlightboxWrapper.nativeElement.contains(event.relatedTarget)) {
-        //     this.hideSuggestionBox();
-        //   }
-        // });
       });
-
-      // // this.highlightboxWrapper.nativeElement.addEventListener('mouseout', (event: MouseEvent) => {
-      // //   if (!Array.from(errorElements).some(el => el.contains(event.relatedTarget as Node))) {
-      // //     this.hideSuggestionBox();
-      // //   }
-      // // });
-
-      // this.highlightboxWrapper.nativeElement.addEventListener('mouseover', () => {
-      //   this.highlightboxWrapper.nativeElement.style.display = 'block';
-      // });
     }
       , 1000)
   }
@@ -850,8 +829,18 @@ export class DrNewConversationComponent implements OnInit {
     this.highlightboxWrapper.nativeElement.style.display = 'block';
   }
 
-  showSuggestionBox(event: MouseEvent, errorIndex: number) {
-    this.currentErrorIndex = errorIndex;
+  showSuggestionBox(event: MouseEvent, errorIndex: number, showIndex:number) {
+    // this.totalError  = Array.from(document.querySelectorAll('.error-highlight')).length;
+    // const errorElements = Array.from(document.querySelectorAll('.error-highlight'));
+    // if(errorElements.length){
+    //   this.totalError = errorElements.length;
+    //   errorElements.forEach((element: any, index:number) => {
+    //     const targetElement = element as HTMLSpanElement;
+    //     targetElement.setAttribute('id', (index + 1).toString())
+    //   })
+    // }
+    
+    this.currentErrorIndex = showIndex;
     const error = this.errors[errorIndex];
     const errorKey = this.errors[errorIndex]?.key;
     this.updateHighlightboxContent(error, errorKey);
