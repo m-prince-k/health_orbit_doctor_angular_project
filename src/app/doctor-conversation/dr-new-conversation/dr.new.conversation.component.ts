@@ -103,6 +103,7 @@ export class DrNewConversationComponent implements OnInit {
   changeDetectionRef = inject(ChangeDetectorRef)
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
+  optimizeTranscriptFailed = false;
 
 
 
@@ -129,14 +130,14 @@ export class DrNewConversationComponent implements OnInit {
     if (event?.sessions?.length) {
       this.sessionList = event?.sessions;
       this.selectedSession = this.sessionList[0];
-      this.uppendData(event?.sessions[0]);
+      this.appendData(event?.sessions[0]);
     } else {
       this.is_summary_available = false;
       this.isTranscriptGenerated = false;
     }
   }
 
-  uppendData(data: uppendValue) {
+  appendData(data: uppendValue) {
     if (data) {
       this.update_summary(data?.summary);
       this.update_codes(data?.codes);
@@ -241,6 +242,7 @@ export class DrNewConversationComponent implements OnInit {
       }
     } else {
       this.optimized_transcrip_value = '';
+      this.optimizeTranscriptFailed = true;
     }
   };
 
@@ -323,12 +325,18 @@ export class DrNewConversationComponent implements OnInit {
       }).subscribe({
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
-            this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
-            this.update_optimized_transcript(response?.data?.optimized_transcript);
+            if(response?.data?.optimized_transcript){
+              this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
+               this.update_optimized_transcript(response?.data?.optimized_transcript);
+            }else{
+              this.optimizeTranscriptFailed = true;
+            }
+            
           }
         },
         error: (error: HttpErrorResponse) => {
-          this.optimized_transcrip_value = this.transcript_value;
+          this.optimized_transcrip_value = '';
+          this.optimizeTranscriptFailed = true;
           this.transcriptOption = 'optimised';
           this.changeDetectionRef.detectChanges();
           this.toasterService.error(error?.error?.message);
@@ -579,7 +587,7 @@ export class DrNewConversationComponent implements OnInit {
           if (response && response.status === 200) {
             const sessionData = response?.data?.sessions;
             if (sessionData.length) {
-              this.uppendData(sessionData[0]);
+              this.appendData(sessionData[0]);
               this.sessionList = sessionData;
               this.selectedSession = sessionData[0];
               console.log(sessionData)
@@ -632,7 +640,7 @@ export class DrNewConversationComponent implements OnInit {
             const data: any = response?.data[0];
             this.transcripttion_id = response?.data[0].transcription_id;
             this.selectedPrompt = response?.data[0]?.prompt;
-            this.uppendData(data);
+            this.appendData(data);
           }
         }
       })
@@ -1086,6 +1094,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   highlightfromSummary(event: any) {
+    
     const target = (event?.target as HTMLLIElement);
     const value = target.textContent;
     console.log(value)
@@ -1094,7 +1103,7 @@ export class DrNewConversationComponent implements OnInit {
     if (highlightContent.length) {
       highlightContent.forEach((el: any) => {
         const element = (el as HTMLSpanElement);
-        element.style.backgroundColor = 'transparent';
+        element.classList.remove('highlight');
       })
     }
     if (value) {
@@ -1105,7 +1114,8 @@ export class DrNewConversationComponent implements OnInit {
             for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
               const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
               if (transcriptSentenc && transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
-                this.optimized_transcrip_value[i].text = this.wrapWithSpan(transcriptSentenc, 'highlight');
+                console.log("match found")
+                this.optimized_transcrip_value[i].text = this.domSanitizer.bypassSecurityTrustHtml(this.wrapWithSpan(transcriptSentenc, 'highlight'));
                 target.classList.add('highlight');
               } else {
                 console.log("Match not found");

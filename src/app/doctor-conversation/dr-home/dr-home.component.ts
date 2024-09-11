@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { MatDialog } from '@angular/material/dialog';
@@ -39,6 +39,17 @@ export class DrHomeComponent implements OnInit {
     private toasterService: ToastrService
 
   ) { }
+
+
+  @HostListener('document:click', ['$event'])
+
+  onClick(event: any) {
+    console.log(event.target)
+    const target  = (event.target as HTMLElement);
+   if(target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper')  || target.closest('.cdk-overlay-container')) return;
+   this.isShowForm = false
+
+  }
 
   ngOnInit(): void {
     this.newConsultationForm();
