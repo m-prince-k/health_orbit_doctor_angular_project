@@ -264,6 +264,7 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   checkAudioRecorded(isAudioRecorded: any) {
+    alert(JSON.stringify(isAudioRecorded))
     if (isAudioRecorded && isAudioRecorded instanceof File) {
       this.transcriptOption = 'original';
       if (this.summaryToggaled) {
