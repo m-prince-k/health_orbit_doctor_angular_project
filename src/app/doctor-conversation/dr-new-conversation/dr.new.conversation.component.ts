@@ -104,6 +104,7 @@ export class DrNewConversationComponent implements OnInit {
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
+  retryCount = 1;
 
 
 
@@ -242,7 +243,6 @@ export class DrNewConversationComponent implements OnInit {
       }
     } else {
       this.optimized_transcrip_value = '';
-      this.optimizeTranscriptFailed = true;
     }
   };
 
@@ -319,6 +319,7 @@ export class DrNewConversationComponent implements OnInit {
 
   handleOptimizeTranscript() {
     if(+this.selectedSession?.id  && this.transcripttion_id){
+      this.retryCount++;
       this.conversationService.optimiseTranscript({
         session_model_id: +this.selectedSession?.id,
         transcription_id: this.transcripttion_id
@@ -343,6 +344,7 @@ export class DrNewConversationComponent implements OnInit {
         },
         complete: () => {
           this.transcriptOption = 'optimised';
+          this.retryCount = 1;
           this.changeDetectionRef.detectChanges();
 
         }
