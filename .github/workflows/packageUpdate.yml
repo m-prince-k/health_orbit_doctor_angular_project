@@ -1,5 +1,4 @@
 name: Update Dependencies 
-name: Package Update
 
 on:
   push:
