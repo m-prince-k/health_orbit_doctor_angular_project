@@ -156,7 +156,7 @@ export class DrNewConversationComponent implements OnInit {
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
-          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan'], parsedSummary['plan']['sections']['medications'],parsedSummary['plan']['sections']['monitoring_and_follow_up'],parsedSummary['plan']['sections']['medications']['additional_recommendations']];
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan'], parsedSummary['plan']['sections']['medications'],parsedSummary['plan']['sections']['monitoring_and_follow_up'],parsedSummary['plan']['sections']['additional_recommendations']];
           console.log(summayNewFormat, "summayNewFormat")
 
           
