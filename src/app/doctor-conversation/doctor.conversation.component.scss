@@ -2,6 +2,17 @@
 @import "../../theme/typography.scss";
 
 .doctorWrapper {
+
+    .mainLayoutWrapper{
+        display: flex;
+        height: calc(100% - 80px);
+        .sidebar{
+            
+        }
+        .routerWrapper{
+            flex: 1 1 100%;
+        }
+    }
     // .sidebar-doctor-cotent {
     //     display: flex;
 
@@ -30,8 +41,8 @@
     //         }
     //     }
     // }
-    .doctor-cotent-header{
-        width: calc(100% - 100px);
-    }
-    display: flex;
+    // .doctor-cotent-header{
+    //     width: calc(100% - 100px);
+    // }
+    // display: flex;
 }
