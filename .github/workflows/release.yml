@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches:
-      - development-v2
+      - main
       
   workflow_dispatch:
 
