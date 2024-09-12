@@ -73,18 +73,20 @@
                                 @if (selectedSummary==='Summary') {
                                 <div class="p-3">
                                     @for (item of summaryDataValue; track $index) {
-                                    @if(item.primary_key){
-                                    <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
-                                    }
-                                    @if(item.value){
-                                    <ul>
-                                        @for (subItem of item.value; track $index) {
-                                        <li class="body" [innerHTML]="subItem" (click)="highlightfromSummary($event)"></li>
+                                        @if(item){
+                                            @if(item.primary_key){
+                                            <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
+                                            }
+                                            @if(item.value){
+                                            <ul>
+                                                @for (subItem of item.value; track $index) {
+                                                <li class="body" [innerHTML]="subItem" (click)="highlightfromSummary($event)"></li>
+                                                }
+                                            </ul>
+                                            }
+        
+                                            }
                                         }
-                                    </ul>
-                                    }
-
-                                    }
                                 </div>
                                 }
                                 @if (selectedSummary==='ICD Code') {
