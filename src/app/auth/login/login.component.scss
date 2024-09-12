@@ -1,10 +1,11 @@
 .loginFormWrapper {
-
     height: 100%;
     display: flex;
     align-items: center;
-    background-color: #f5f7fb;
+    // background-color: #f5f7fb;
     padding: 24px;
+    background: url(../../../assets/background.gif) no-repeat center center fixed;
+    background-size: cover;
 
     @media screen and (max-width:768px) {
         padding: 20px;
@@ -22,7 +23,7 @@
     }
 
     .loginForm {
-        background: rgba(255, 255, 255);
+        background: rgba(255, 255, 255, 0.9);
         width: 100%;
         max-width: 500px;
         height: 100%;
@@ -30,7 +31,6 @@
         padding: 24px;
         display: flex;
         flex-direction: column;
-        z-index: 999;
 
         .formWrapper {
             max-width: 430px;
