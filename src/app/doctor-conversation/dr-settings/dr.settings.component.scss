@@ -2,5 +2,131 @@
 @import "../../../theme/typography.scss";
 
 .dr-settings {
+
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+
     
+    .settingoptionsWrapper {
+        margin-top: 18px;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        .title {
+            color: #A5666C;
+            margin-top: 18px;
+        }
+
+        .settingBtn {
+            width: 100%;
+            border: 1px solid #EAE7EE;
+            background: transparent;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+
+
+
+
+            &.active {
+                background-color: $primary_blue_100;
+                border: 1px solid $primary_blue_400;
+
+                .btn-text {
+                    color: $primary_blue_500;
+                }
+
+                .btn-description {
+                    color: #554864;
+                }
+            }
+        }
+    }
+
+
+    .settingPanelWrapper {
+        margin-top: 18px;
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    mat-expansion-panel {
+        margin-bottom: 12px;
+        box-shadow: none;
+        border: 1px solid #E3DFE7;
+        border-radius: 12px;
+
+        mat-expansion-panel-header {
+            border-bottom: 1px solid #E3DFE7;
+            border-bottom-right-radius: 0px;
+            border-bottom-left-radius: 0px;
+
+            mat-panel-title {
+                @extend .headline-medium;
+                color: #A5666C;
+            }
+        }
+
+        .expension-panel-body {
+            padding: 24px;
+            font-family: 'Poppins', sans-serif;
+
+            .profileInfo {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .profileImage {
+                width: 75px;
+                height: 75px;
+                background: linear-gradient(135.63deg, #271465 28.7%, #BCA1F4 119.11%);
+                border: 2px solid var(--Neutral-50, #FCFCFD);
+                box-shadow: 0px 25px 40px -10px #00000029;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+
+            }
+
+            .profileDetails {
+                padding-top: 2px;
+            }
+
+            .profileForm {
+                margin-top: 32px;
+
+                .form-group {
+                    margin-bottom: 12px;
+                }
+
+                .form-label {
+                    margin-bottom: 4px;
+                    display: block;
+                }
+
+                .form-field {
+                    font-family: 'Poppins', sans-serif;
+
+                }
+            }
+        }
+    }
+
+    .action-btn{
+        background-color: $primary_blue_700;
+        color: #ffff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 12px;
+        height: 44px;
+    }
 }
