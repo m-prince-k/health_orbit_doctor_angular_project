@@ -81,7 +81,7 @@
                                         }}</span> |
                                     <span class="gender">{{ patientData?.gender?patientData?.gender:'gender' | titlecase
                                         }}</span> ,
-                                    <span class="age">{{ patientData?.age?patientData?.age:'--' }} Years</span>
+                                    <span class="age">{{ patientData?.age?patientData?.age:'0' }} Years</span>
                                 </p>
                             </div>
                         </div>
@@ -129,18 +129,20 @@
                                 disabled></textarea> -->
                                 <div class="p-3">
                                     @for (item of summaryData; track $index) {
-                                    @if(item.primary_key){
-                                    <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
-                                    }
-                                    @if(item.value){
-                                    <ul>
-                                        @for (subItem of item.value; track $index) {
-                                        <li class="body">{{subItem}}</li>
+                                        @if(item){
+                                            @if(item.primary_key){
+                                            <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
+                                            }
+                                            @if(item.value){
+                                            <ul>
+                                                @for (subItem of item.value; track $index) {
+                                                <li class="body">{{subItem}}</li>
+                                                }
+                                            </ul>
+                                            }
+        
+                                            }
                                         }
-                                    </ul>
-                                    }
-
-                                    }
                                 </div>
 
                         </mat-expansion-panel>
