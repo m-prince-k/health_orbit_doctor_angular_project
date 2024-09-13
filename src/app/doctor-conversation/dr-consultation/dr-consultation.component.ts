@@ -144,7 +144,7 @@ export class DrConsultationComponent implements OnInit {
 
                         try {
                             const parsedSummary = JSON.parse(sessionData.summary);
-                            const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan'], (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sectionsadditional_recommendations || null)]
+                            const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan'], (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null)]
                             this.summaryData = summayNewFormat;
                             console.log(this.summaryData)
                         } catch (e) {

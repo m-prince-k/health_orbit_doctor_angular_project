@@ -157,7 +157,7 @@ export class DrNewConversationComponent implements OnInit {
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
-          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan'], (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sectionsadditional_recommendations || null)];
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan'], (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null)];
           console.log(summayNewFormat, "this.summaryDataList")
           this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
@@ -272,6 +272,8 @@ export class DrNewConversationComponent implements OnInit {
         this.summaryToggaled = false;
         this.summaryDataValue = [];
       }
+      this.is_addNote = false;
+      this.notesValue = '';
       console.log(this.encryptionService.getDecryptedData('session_type'))
       const formData = new FormData();
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
@@ -1140,15 +1142,19 @@ export class DrNewConversationComponent implements OnInit {
         }
       })
     }
-    setTimeout(() => this.transcriptToggaled = !this.transcriptToggaled, 0);
-    
-     
+        
   }
 
 
   ShowTranscript() {
-    this.removeHighlighedSummary();
-    // this.removeHighlightAfterSummary();
+    setTimeout(()=>{
+      this.transcriptToggaled  = !this.transcriptToggaled;
+      this.removeHighlighedSummary();
+      if(!this.transcriptToggaled){
+        this.removeHighlightAfterSummary();
+      }
+    },0)
+
   }
   // highlight transcript response end
 
