@@ -11,4 +11,20 @@ import { SharedModule } from '../../shared/shared.module';
 export class DrSettingsComponent {
 
 
+    protected settingOptions =[
+        {
+            label:'Account Details',
+            description:'Info about you and your preferences.'
+        },
+        {
+            label:'Clinical Notes',
+            description:'Info about you and your preferences.'
+        },
+        {
+            label:'Pricing & Plans',
+            description:'Upgrade to get more out of HO subscription '
+        }
+    ]
+
+
 }
