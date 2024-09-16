@@ -51,9 +51,9 @@
 
 
     .settingPanelWrapper {
-        margin-top: 18px;
         max-width: 720px;
         margin: 0 auto;
+        padding-top: 43px;
     }
 
     mat-expansion-panel {
@@ -72,9 +72,8 @@
                 color: #A5666C;
             }
         }
-
         .expension-panel-body {
-            padding: 24px;
+            padding: 24px 0;
             font-family: 'Poppins', sans-serif;
 
             .profileInfo {
@@ -101,7 +100,7 @@
                 padding-top: 2px;
             }
 
-            .profileForm {
+            .profileForm, .changePasswordForm{
                 margin-top: 32px;
 
                 .form-group {
@@ -117,6 +116,33 @@
                     font-family: 'Poppins', sans-serif;
 
                 }
+
+               
+            }
+
+            .activPlanWrapper{
+                .planCard{
+                    padding: 24px;
+                    display: flex;
+                    align-items: center;
+                    background-color: $primary_blue_100;
+                    border: 1px solid $primary_blue_400;
+                    border-radius: 12px;
+                    justify-content: space-between;
+                }
+            }
+
+            .languageWrapper{
+                .instructionWrapper{
+
+                    .instructionTitle{
+                        color: #A5666C;
+                    }
+
+                    .instructionDescription{
+                        color:#827198 ;
+                    }
+                }
             }
         }
     }
@@ -128,5 +154,21 @@
         padding: 10px 20px;
         border-radius: 12px;
         height: 44px;
+    }
+
+    .passwordValidationWrapper{
+        padding: 12px 0;
+        .passwordValidationList{
+            list-style: none;
+            padding: 0;
+        }
+
+        .passwordValidationListItem{
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
     }
 }

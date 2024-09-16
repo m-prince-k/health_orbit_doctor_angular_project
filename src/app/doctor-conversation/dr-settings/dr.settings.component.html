@@ -19,7 +19,8 @@
             <div class="col-9">
 
                 <div class="settingPanelWrapper">
-                    <ng-container>
+                    @if(activeIndex === 0){
+                    <ng-container>  
                         <div class="profileInfoWrapper">
                             <mat-expansion-panel [expanded]="true">
                                 <mat-expansion-panel-header>
@@ -37,17 +38,18 @@
                                         </div>
                                     </div>
 
-                                    <form class="profileForm">
+                                    <form class="profileForm" [formGroup]="profileForm">
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Name</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="text" matInput class="w-100" value="Aman Roy">
+                                                <input type="text" matInput class="w-100" value="Aman Roy"
+                                                    formControlName="name">
                                             </mat-form-field>
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Role</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <mat-select value="Doctor">
+                                                <mat-select value="Doctor" formControlName="role">
                                                     <mat-option value="Doctor">Doctor</mat-option>
                                                 </mat-select>
                                             </mat-form-field>
@@ -55,7 +57,8 @@
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Specialization</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <mat-select value="Physical Medicine, Rehabilitation">
+                                                <mat-select value="Physical Medicine, Rehabilitation"
+                                                    formControlName="specialization">
                                                     <mat-option value="Physical Medicine, Rehabilitation">Physical
                                                         Medicine, Rehabilitation</mat-option>
                                                 </mat-select>
@@ -65,7 +68,8 @@
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Email</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="email" matInput class="w-100" value="amanroy@gmail.com">
+                                                <input type="email" matInput class="w-100" value="amanroy@gmail.com"
+                                                    formControlName="email">
                                             </mat-form-field>
                                         </div>
 
@@ -80,46 +84,132 @@
                                     <mat-panel-title>Change Password</mat-panel-title>
                                 </mat-expansion-panel-header>
                                 <div class="expension-panel-body">
-                                    <form class="changePasswordForm">
+                                    <form class="changePasswordForm" [formGroup]="changePasswordForm">
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Current Password</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="password" matInput class="w-100" value="Aman Roy">
+                                            <mat-form-field appearance="outline" class="form-field">
+                                                <input matInput placeholder="Enter password"
+                                                    [type]="!isPasswordVisible ? 'password' : 'text'"
+                                                    class="input-control" formControlName="current_password">
+                                                <mat-icon matSuffix
+                                                    (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
+                                                    'visibility':'visibility_off'}} </mat-icon>
                                             </mat-form-field>
                                         </div>
+
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">New Password</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <mat-select value="Doctor">
-                                                    <mat-option value="Doctor">Doctor</mat-option>
-                                                </mat-select>
+                                            <mat-form-field appearance="outline" class="form-field">
+                                                <input matInput placeholder="Enter password"
+                                                    [type]="!isPasswordVisible ? 'password' : 'text'"
+                                                    class="input-control" formControlName="new_password"
+                                                    (input)="checkPasswordValidation($event)">
+                                                <mat-icon matSuffix
+                                                    (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
+                                                    'visibility':'visibility_off'}} </mat-icon>
                                             </mat-form-field>
+                                        </div>
+                                        <div class="passwordValidationWrapper">
+                                            <ul class="passwordValidationList">
+                                                @for (validation of passwordValidationRule; track $index) {
+                                                <li class="passwordValidationListItem">
+                                                    <img [src]="validation.isValid ? '../../../assets/icons/tick-circle.svg' :'../../../assets/icons/validation.svg'"
+                                                        alt="password validation" />
+                                                    <p class="subtitle mb-0">{{validation.rule}}</p>
+                                                </li>
+                                                }
+                                            </ul>
                                         </div>
                                         <div class="form-group">
-                                            <mat-label class="body-medium form-label">Specialization</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <mat-select value="Physical Medicine, Rehabilitation">
-                                                    <mat-option value="Physical Medicine, Rehabilitation">Physical
-                                                        Medicine, Rehabilitation</mat-option>
-                                                </mat-select>
+                                            <mat-label class="body-medium form-label">Confirm Password</mat-label>
+                                            <mat-form-field appearance="outline" class="form-field">
+                                                <input matInput placeholder="Enter password"
+                                                    [type]="!isPasswordVisible ? 'password' : 'text'"
+                                                    class="input-control" formControlName="confirm_password">
+                                                <mat-icon matSuffix
+                                                    (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
+                                                    'visibility':'visibility_off'}} </mat-icon>
                                             </mat-form-field>
                                         </div>
-
-                                        <div class="form-group">
-                                            <mat-label class="body-medium form-label">Email</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="email" matInput class="w-100" value="amanroy@gmail.com">
-                                            </mat-form-field>
+                                        <div class="passwordValidationWrapper">
+                                            <ul class="passwordValidationList">
+                                                <li class="passwordValidationListItem">
+                                                    <img src='../../../assets/icons/validation.svg'
+                                                        alt="password validation" />
+                                                    <p class="subtitle mb-0">Matches with confirm new password</p>
+                                                </li>
+                                            </ul>
                                         </div>
-
                                         <button type="button" class="action-btn">
                                             <p class="body-medium mb-0">Update</p>
                                         </button>
                                     </form>
                                 </div>
                             </mat-expansion-panel>
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Active Plan</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <div class="activPlanWrapper">
+                                        <div class="planCard">
+                                            <div class="planInfo">
+                                                <p class="planTitle headline-medium mb-0">Essentials</p>
+                                                <p class="plandescription subtitle mb-0">Your Al assistant that will
+                                                    give you valuable time to focus on patient hyper-care</p>
+                                            </div>
+                                            <p class="planType headline-bold mb-0">Free</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </mat-expansion-panel>
                         </div>
                     </ng-container>
+                    }@else if(activeIndex === 1){
+                    <ng-container>
+                        <div class="clinicalNotesWrapper">
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Clinical Note Preferences</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <div class="d-flex gap-4 mb-3 justify-content-between align-items-center">
+                                        <mat-label class="body-medium">Do you want to set a default
+                                            template?</mat-label>
+                                        <div class="button r m-0" id="button-1">
+                                            <input type="checkbox" class="checkbox" />
+                                            <div class="knobs"></div>
+                                            <div class="layer"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </mat-expansion-panel>
+
+                              <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Language</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                   <div class="languageWrapper">
+                                    <form>
+                                        <div class="instructionWrapper">
+                                            <p class="instructionTitle mb-0 subtitle-medium">Choose your preferred input language(s)</p>
+                                            <p class="instructionDescription subtitle ">HO.AI is capable of understanding multilingual conversations between doctors and patients, even when the discussion involves mixed languages or refers to someone else's medical condition.</p>
+                                        </div>
+                                        
+    
+                                        <div class="instructionWrapper">
+                                            <p class="instructionTitle mb-0 subtitle-medium">Choose your preferred output language</p>
+                                            <p class="instructionDescription subtitle ">Select the preferred language for the output generated by AI</p>
+                                        </div>
+
+                                    </form>
+                                   </div>
+                                </div>
+                            </mat-expansion-panel>
+                        </div>
+                    </ng-container>
+                    }
                 </div>
             </div>
         </div>
