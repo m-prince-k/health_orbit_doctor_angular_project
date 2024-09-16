@@ -49,7 +49,13 @@ export class DrSettingsComponent {
             rule: "Must contain at least 1 uppercase alpha character (A-Z) and Must contain at least 1 lowercase alpha character (a-z)",
             isValid: false,
         }
-    ]
+    ];
+
+    protected templates = [
+        "SOAP","CHAP"
+    ];
+
+    selectedTemplate:string = "SOAP";
 
     profileForm!: FormGroup;
     changePasswordForm!: FormGroup;

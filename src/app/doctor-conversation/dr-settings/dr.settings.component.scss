@@ -172,3 +172,19 @@
 
     }
 }
+
+
+.clinicalNotesWrapper{
+
+    .select-group{
+        margin: 10px 0;
+        mat-select{
+            font-size: 1.4rem;
+            font-weight: 600;
+            font-family: 'popins', sans-serif;
+        }
+        .controlDescription{
+            color: #827198;
+        }
+    }
+}
