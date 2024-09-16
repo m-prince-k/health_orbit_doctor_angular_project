@@ -6,7 +6,7 @@
 @import "./theme/font.scss";
 @import "./theme/css/media.scss";
 
-html{
+html{   
     font-size: 10px;
 }
 
@@ -17,6 +17,7 @@ body {
     scroll-behavior: smooth;
     font-family: 'Poppins', sans-serif !important;
     height: 100vh;
+    scroll-behavior: smooth;
     width: 100vw;
     background-color: #fff;
     position: relative;

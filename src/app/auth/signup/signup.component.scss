@@ -1,21 +1,14 @@
 @import "../../../theme/typography.scss";
 
 .signupFormWrapper {
-    display: flex;
-    align-items: center;
     padding: 24px;
-    background: url(../../../assets/background.gif) no-repeat center center fixed;
+    background: url(../../../assets/background.gif) no-repeat;
     background-size: cover;
+    height: 100%;
 
     @media screen and (max-width:768px) {
         padding: 20px;
     }
-
-    .background {
-        position: fixed;
-        width: 100%;
-    }
-
     .signupForm {
         background: rgba(255, 255, 255, 0.9);
         border-radius: 12px;
@@ -164,6 +157,7 @@ mat-form-field.small {
 }
 
 .already-have {
+    margin-top: auto;
     p {
 
         text-align: center;

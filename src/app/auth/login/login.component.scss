@@ -1,8 +1,5 @@
 .loginFormWrapper {
-
     height: 100%;
-    display: flex;
-    align-items: center;
     // background-color: #f5f7fb;
     padding: 24px;
     background: url(../../../assets/background.gif) no-repeat center center fixed;
@@ -16,11 +13,6 @@
     /* General iPad Query */
     @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
         /* Styles for iPads */
-    }
-
-    .background {
-        position: fixed;
-        width: 100%;
     }
 
     .loginForm {
