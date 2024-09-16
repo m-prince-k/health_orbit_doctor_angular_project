@@ -73,7 +73,7 @@
                                             </mat-form-field>
                                         </div>
 
-                                        <button type="button" class="action-btn">
+                                        <button type="button" class="action-btn" (click)="openConfrmationDialog()">
                                             <p class="body-medium mb-0">Update</p>
                                         </button>
                                     </form>
@@ -101,11 +101,11 @@
                                             <mat-label class="body-medium form-label">New Password</mat-label>
                                             <mat-form-field appearance="outline" class="form-field">
                                                 <input matInput placeholder="Enter password"
-                                                    [type]="!isPasswordVisible ? 'password' : 'text'"
+                                                    [type]="!isNPasswordVisible ? 'password' : 'text'"
                                                     class="input-control" formControlName="new_password"
                                                     (input)="checkPasswordValidation($event)">
                                                 <mat-icon matSuffix
-                                                    (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
+                                                    (click)="isNPasswordVisible = !isNPasswordVisible">{{isNPasswordVisible?
                                                     'visibility':'visibility_off'}} </mat-icon>
                                             </mat-form-field>
                                         </div>
@@ -124,10 +124,10 @@
                                             <mat-label class="body-medium form-label">Confirm Password</mat-label>
                                             <mat-form-field appearance="outline" class="form-field">
                                                 <input matInput placeholder="Enter password"
-                                                    [type]="!isPasswordVisible ? 'password' : 'text'"
+                                                    [type]="!isCPasswordVisible ? 'password' : 'text'"
                                                     class="input-control" formControlName="confirm_password">
                                                 <mat-icon matSuffix
-                                                    (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
+                                                    (click)="isCPasswordVisible = !isCPasswordVisible">{{isCPasswordVisible?
                                                     'visibility':'visibility_off'}} </mat-icon>
                                             </mat-form-field>
                                         </div>
@@ -222,7 +222,8 @@
                                                     <div class="col-10">
                                                         <mat-label>
                                                             <p class="body-medium mb-0">Primary input language</p>
-                                                            <p class="controlDescription">Select the langauage that you primarily use for conversing with patients</p>
+                                                            <p class="controlDescription">Select the langauage that you
+                                                                primarily use for conversing with patients</p>
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-2">
@@ -239,7 +240,8 @@
                                                     <div class="col-10">
                                                         <mat-label>
                                                             <p class="body-medium mb-0">Secondary input language</p>
-                                                            <p class="controlDescription">Select the language that you may converse in while interacting with patients</p>
+                                                            <p class="controlDescription">Select the language that you
+                                                                may converse in while interacting with patients</p>
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-2">
@@ -265,7 +267,8 @@
                                                     <div class="col-10">
                                                         <mat-label>
                                                             <p class="body-medium mb-0">Output language</p>
-                                                            <p class="controlDescription">Choose your preferred language for generating clinical notes</p>
+                                                            <p class="controlDescription">Choose your preferred language
+                                                                for generating clinical notes</p>
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-2">
@@ -290,3 +293,34 @@
         </div>
     </div>
 </div>
+
+
+
+<ng-template #changeConfirmationModal>
+    <div class="changeConfirmationModal">
+        <div class="modalHeader d-flex justify-content-between align-items-center">
+            <p class="headline-medium">Change Email Confirmation </p>
+            <button class="btn" (click)="modalRef.close()"><img src="../../../assets/icons/close.svg"/></button>
+        </div>
+        <div class="modalBody">
+            <div class="form-group">
+                <mat-label class="body-medium form-label">Enter HO password</mat-label>
+                <mat-form-field appearance="outline" class="form-field">
+                    <input matInput placeholder="Enter password"
+                        [type]="!isCPasswordVisible ? 'password' : 'text'"
+                        class="input-control">
+                    <mat-icon matSuffix
+                        (click)="isCPasswordVisible = !isCPasswordVisible">{{isCPasswordVisible?
+                        'visibility':'visibility_off'}} </mat-icon>
+                </mat-form-field>
+            </div>
+            <p class="subtitle changeInstruction">To change your email address, please confirm your HealthOrbit password.</p>
+        </div>
+        <div class="modalFooter">
+            <div class="ctaWrapper">
+                <button class="cancelBtn btn" (click)="modalRef.close()"> <p class="body-medium mb-0">Cancel</p></button>
+                <button class="updateBtn btn"><p class="body-medium mb-0">Update Email</p></button>
+            </div>
+        </div>
+    </div>
+</ng-template>

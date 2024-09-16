@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { NgClass } from '@angular/common';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
     selector: 'app-dr-settings',
@@ -15,6 +17,9 @@ export class DrSettingsComponent {
 
     activeIndex!: number;
     isPasswordVisible: boolean = false;
+    isNPasswordVisible: boolean = false;
+    isCPasswordVisible: boolean = false;
+    modalRef!:MatDialogRef<any>;
 
     protected settingOptions = [
         {
@@ -60,9 +65,15 @@ export class DrSettingsComponent {
     profileForm!: FormGroup;
     changePasswordForm!: FormGroup;
 
+
+    @ViewChild('changeConfirmationModal', {static:true}) changeConfirmationModal!:TemplateRef<any>;
+
+    modalService = inject(MatDialog);
+    authService = inject(AuthService);
     ngOnInit() {
         this.activeIndex = 1;
         this.initForm();
+        console.log(this.authService.userDetails())
     }
 
 
@@ -109,6 +120,12 @@ export class DrSettingsComponent {
                 }
             });
         }
+    }
+
+
+
+    openConfrmationDialog(){
+       this.modalRef =  this.modalService.open(this.changeConfirmationModal)
     }
 
 
