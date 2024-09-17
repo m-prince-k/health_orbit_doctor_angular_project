@@ -208,7 +208,7 @@
                             </div>
                             <div class="col-12">
                                 <div class="form-group">
-                                    <app-search-dropdown [formgroup]="addPatientForm" [formcontrolname]="'symptoms'"></app-search-dropdown>
+                                    <app-search-dropdown [formgroup]="addPatientForm" [formcontrolname]="'symptoms'" [dataSource]="symtomsArray" [type]="'symptoms'" [placeholderText]="'e.g. Fever, Cold, Cough...'" [labelText]="'Symptoms (enter as comma separated values)'"></app-search-dropdown>
                                 </div>
                             </div>
                         </div>
