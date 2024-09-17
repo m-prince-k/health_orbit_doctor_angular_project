@@ -1125,8 +1125,8 @@ export class DrNewConversationComponent implements OnInit {
 
 
   removeHighlighedSummary() {
-    this.optimized_transcrip_value.forEach((data:any, index:number)=>{
-      if(data && data?.text?.changingThisBreaksApplicationSecurity){
+    this.optimized_transcrip_value.forEach((data: any, index: number) => {
+      if (data && data?.text?.changingThisBreaksApplicationSecurity) {
         const text = (data?.text?.changingThisBreaksApplicationSecurity as string);
         const textAfterReplace = text.replace(/<span class="highlight">|<\/span>/g, '');
         this.optimized_transcrip_value[index].text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
@@ -1142,18 +1142,18 @@ export class DrNewConversationComponent implements OnInit {
         }
       })
     }
-        
+
   }
 
 
   ShowTranscript() {
-    setTimeout(()=>{
-      this.transcriptToggaled  = !this.transcriptToggaled;
+    setTimeout(() => {
+      this.transcriptToggaled = !this.transcriptToggaled;
       this.removeHighlighedSummary();
-      if(!this.transcriptToggaled){
+      if (!this.transcriptToggaled) {
         this.removeHighlightAfterSummary();
       }
-    },0)
+    }, 0)
 
   }
   // highlight transcript response end
