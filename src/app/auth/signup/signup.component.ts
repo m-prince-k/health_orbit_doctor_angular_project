@@ -71,7 +71,7 @@ export class SignupComponent {
   }
 
   specializationList() {
-    const payload = { search_key: "", search_column: "", page: 1, per_page: 10 };
+    const payload = { search_key: "", search_column: "", page: 1, per_page: 9999 };
     this.doctorService.retrieveSpecialization(payload).subscribe({
       next: (response: any) => {
         if (response) {
