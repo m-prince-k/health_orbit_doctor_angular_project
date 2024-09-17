@@ -48,7 +48,10 @@ export class ConversationService {
   private session_data = 'sessions';
   private fetch_all_patient = 'fetch-all-patient';
   private update_details = 'profile/update';
-  private process_highlight = 'https://ai-healthorbit732905550271.openai.azure.com/openai/deployments/ho-summary-gpt-4o-mini/chat/completions?api-version=2024-02-15-preview'
+  private update_password_Details = 'profile/update-password';
+  private language_setting = 'profile/other-setting';
+  private process_highlight = 'https://ai-healthorbit732905550271.openai.azure.com/openai/deployments/ho-summary-gpt-4o-mini/chat/completions?api-version=2024-02-15-preview';
+  private fetch_setting_details = 'profile';
 
   constructor() { }
 
@@ -103,6 +106,19 @@ export class ConversationService {
 
   updateDetails(payload: any) {
     return this.httpClient.post(`${environment.url}${this.update_details}`, payload);
+  }
+
+  updatePasswordDetails(payload:any){
+    return this.httpClient.post(`${environment.url}${this.update_password_Details}`, payload)
+  }
+
+  updateLanguageSetting(payload:any){
+    return this.httpClient.post( `${environment.url}${this.language_setting}`,payload)
+  }
+
+
+  fetchSettingDetails(){
+    return this.httpClient.get(`${environment.url}${this.fetch_setting_details}`);
   }
 
   processForHighlighting(optimizeTranscript: any, summary: any) {

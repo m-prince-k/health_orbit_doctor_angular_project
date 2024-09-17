@@ -14,6 +14,8 @@ import { SearchDropdownComponent } from '../../shared/components/search-dropdown
 import { doctorSpecializations } from '../../shared/util/appConstant';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { ToastrService } from 'ngx-toastr';
+import { MatSelectChange } from '@angular/material/select';
+import { DoctorService } from '../../shared/services/doctor.service';
 
 @Component({
     selector: 'app-dr-settings',
@@ -29,7 +31,22 @@ export class DrSettingsComponent {
     isNPasswordVisible: boolean = false;
     isCPasswordVisible: boolean = false;
     modalRef!: MatDialogRef<any>;
-    specializations = doctorSpecializations;
+    specializations:any = [];
+
+    settingDetails = {
+        userDetails:{
+            name:null,
+            email:null,
+            role:null,
+            specialization:null,
+        },
+        languageDetails:{
+            default_template:"SOAP",
+            primary_language: "en",
+            secondary_language: "en",
+            output_language: "en",
+        },
+        }
 
     protected settingOptions = [
         {
@@ -91,26 +108,45 @@ export class DrSettingsComponent {
     encryptionService = inject(EncryptionService);
     conversationService = inject(ConversationService);
     toasterService = inject(ToastrService);
+    doctorService = inject(DoctorService);
     ngOnInit() {
+        this.fetchSpecialization();
+        this.fetchSettingDetails();
         this.activeIndex = 0;
         this.initForm();
-        const userData = this.encryptionService.getDecryptedData('userData');
-        console.log(userData)
-        if (userData) {
-            this.profileForm.patchValue({
-                name: userData?.full_name,
-                role: userData?.role,
-                email: userData?.email
-            });
-            this.selectedSpecialization = userData?.specialities.map((item: any) => item?.name);
-
-        }
         this.getSupportedLanguages();
+    }
+
+
+    fetchSettingDetails() {
+        firstValueFrom(this.conversationService.fetchSettingDetails()).then((data: any) => {
+            if (data && data?.data) {
+                console.log(data);
+                this.settingDetails.userDetails.name = data?.data?.full_name;
+                this.settingDetails.userDetails.email = data?.data?.email;
+                this.settingDetails.userDetails.role = data?.data?.role;
+                this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item:any)=>item?.specialization_id);
+                console.log(this.settingDetails.userDetails)
+                this.profileForm.patchValue(this.settingDetails.userDetails);
+            }
+        }).catch((error: HttpErrorResponse) => {
+            console.log(error);
+        }); 
     }
 
 
     enableActive(index: number) {
         this.activeIndex = index;
+    }
+
+
+    fetchSpecialization() {
+        firstValueFrom(this.doctorService.retrieveSpecialization({ search_key: "", search_column: "", page: 1, per_page: 9999 })).then((data: any) => {
+            if (data && data?.data) {
+                this.specializations = data.data;
+            }}).catch((error: HttpErrorResponse) => {
+                console.log(error);
+            });
     }
 
 
@@ -132,7 +168,7 @@ export class DrSettingsComponent {
         });
         this.changePasswordForm = new FormGroup({
             current_password: new FormControl('', [Validators.required]),
-            new_password: new FormControl('', [Validators.required]),
+            new_password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]),
             confirm_password: new FormControl('', [Validators.required]),
         }, { validators: mustMatch('new_password', 'confirm_password') });
 
@@ -181,9 +217,36 @@ export class DrSettingsComponent {
     updateChanges() {
         const confirmatonPassword = this.confirmationPassword.nativeElement.value;
         if (confirmatonPassword && this.profileForm.valid) {
+            console.log(this.profileForm.value.specialization);
             const payload = { ...this.profileForm.value, current_password: confirmatonPassword, specialization: this.profileForm.value.specialization.join(",") };
             console.log(payload);
             firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
+                if (data && data?.status === 200) {
+                    console.log(data);
+                    this.fetchSettingDetails();
+                    this.toasterService.success(data?.message);
+                    this.modalRef.close();
+
+                }
+            }).catch((error: HttpErrorResponse) => {
+                console.log(error);
+                if (error) {
+                    this.modalRef.close();
+                    this.toasterService.error(error?.error?.message);
+                }
+            })
+        }
+    }
+
+    updatePassword() {
+        if (this.changePasswordForm.valid) {
+            const payload = {
+                current_password: this.changePasswordForm.value.current_password,
+                password: this.changePasswordForm.value.new_password,
+                password_confirmation: this.changePasswordForm.value.current_password
+            }
+
+            firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
                     console.log(data);
                     this.toasterService.success(data?.message);
@@ -191,10 +254,30 @@ export class DrSettingsComponent {
 
                 }
             }).catch((error: HttpErrorResponse) => {
-                console.log(error);
-                if(error){
+                if (error) {
+                    console.log(error);
+                }
+            })
+        }
+    }
+
+    updateSetting(payloadKey: string, event: MatSelectChange) {
+        const value = event?.value;
+        if (value) {
+            const payload = {
+                name:payloadKey,
+                value:value
+            }
+            firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
+                if (data && data?.status === 200) {
+                    console.log(data);
+                    this.toasterService.success(data?.message);
                     this.modalRef.close();
-                    this.toasterService.error(error?.error?.message);
+
+                }
+            }).catch((error: HttpErrorResponse) => {
+                if (error) {
+                    console.log(error);
                 }
             })
         }

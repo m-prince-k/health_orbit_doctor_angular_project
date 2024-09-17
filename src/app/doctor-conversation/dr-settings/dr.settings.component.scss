@@ -159,6 +159,10 @@
         padding: 10px 20px;
         border-radius: 12px;
         height: 44px;
+
+        &:disabled{
+            background-color: #E3DFE7;
+        }
     }
 
     .passwordValidationWrapper{
@@ -228,6 +232,8 @@
                 color: $primary_blue_700;
                 padding: 8px 20px;
                 margin-right: 20px;
+
+               
 
             }
 

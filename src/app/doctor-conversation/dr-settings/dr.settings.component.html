@@ -45,9 +45,6 @@
                                                 <input type="text" matInput class="w-100" value="Aman Roy"
                                                     formControlName="name">
                                             </mat-form-field>
-                                            @if(profileForm?.get('name')?.invalid && profileForm?.get('name')?.touched){
-                                                <p class="body-medium error-text">Name is required</p>
-                                            }
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Role</mat-label>
@@ -58,15 +55,16 @@
                                             </mat-form-field>
                                         </div>
                                         <div class="form-group">
-                                            <!-- <mat-label class="body-medium form-label">Specialization</mat-label>
+                                            <mat-label class="body-medium form-label">Specialization</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <mat-select value="Physical Medicine, Rehabilitation"
-                                                    formControlName="specialization">
-                                                    <mat-option value="Physical Medicine, Rehabilitation">Physical
-                                                        Medicine, Rehabilitation</mat-option>
+                                                    formControlName="specialization" multiple>
+                                                    @for (item of specializations; track $index) {
+                                                        <mat-option [value]="item?.id">{{item?.name}}</mat-option>
+                                                    }
                                                 </mat-select>
-                                            </mat-form-field> -->
-                                            <app-search-dropdown [formgroup]="profileForm" [formcontrolname]="'specialization'" [dataSource]="specializations" [type]="'specialization'" [labelText]="'Specialization'" [placeholderText]="''" [selectedValues]="selectedSpecialization"></app-search-dropdown>
+                                            </mat-form-field>
+                                            <!-- <app-search-dropdown [formgroup]="profileForm" [formcontrolname]="'specialization'" [dataSource]="specializations" [type]="'specialization'" [labelText]="'Specialization'" [placeholderText]="''" [selectedValues]="selectedSpecialization"></app-search-dropdown> -->
                                         </div>
 
                                         <div class="form-group">
@@ -144,7 +142,7 @@
                                                 </li>
                                             </ul>
                                         </div>
-                                        <button type="button" class="action-btn">
+                                        <button type="button" class="action-btn" [disabled]="changePasswordForm.invalid" (click)="updatePassword()">
                                             <p class="body-medium mb-0">Update</p>
                                         </button>
                                     </form>
@@ -195,7 +193,7 @@
                                                 </mat-label>
                                             </div>
                                             <div class="col-3">
-                                                <mat-select [value]="selectedTemplate">
+                                                <mat-select [value]="selectedTemplate" (selectionChange)="updateSetting('default_template',$event)">
                                                     @for (template of templates; track $index) {
                                                     <mat-option [value]="template">{{template}}</mat-option>
                                                     }
@@ -237,7 +235,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="selectedPrimaryLanguage">
+                                                        <mat-select [value]="selectedPrimaryLanguage" (selectionChange)="updateSetting('primary_language', $event)">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>
@@ -256,7 +254,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="selectedSecondaryLanguage">
+                                                        <mat-select [value]="selectedSecondaryLanguage" (selectionChange)="updateSetting('secondary_language', $event)">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>
@@ -284,7 +282,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="selectedOutputLanguage">
+                                                        <mat-select [value]="selectedOutputLanguage" (selectionChange)="updateSetting('output_language', $event)">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>
