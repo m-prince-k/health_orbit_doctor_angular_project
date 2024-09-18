@@ -26,6 +26,8 @@ export class SignupComponent {
     { name: 'USA', code: '+1' },
     { name: 'UAE', code: '+971' },
     { name: 'UK', code: '+44' },
+    { name: 'Singapore', code: '+65' },
+    { name: 'Indonesia', code: '+62' },
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
@@ -69,7 +71,7 @@ export class SignupComponent {
   }
 
   specializationList() {
-    const payload = { search_key: "", search_column: "", page: 1, per_page: 10 };
+    const payload = { search_key: "", search_column: "", page: 1, per_page: 9999 };
     this.doctorService.retrieveSpecialization(payload).subscribe({
       next: (response: any) => {
         if (response) {
@@ -101,7 +103,7 @@ export class SignupComponent {
       country_code: country_code,
       role_id: RoleCode.Organisation
     };
-    if(this.org_terms_condition){
+    if (this.org_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
         next: (res: any) => {
           if (res.status === 200) {
@@ -115,7 +117,7 @@ export class SignupComponent {
           this.toasterService.error(err?.error?.message);
         },
       });
-    }else{
+    } else {
       this.toasterService.error('Please check Terms & Conditions');
     }
   }
@@ -138,7 +140,7 @@ export class SignupComponent {
       specialization: this.createDoctorForm.get('specialization')?.value?.join(','),
       role_id: RoleCode.Doctor
     };
-    if(this.dr_terms_condition){
+    if (this.dr_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
         next: (res: any) => {
           if (res.status === 200) {
@@ -152,7 +154,7 @@ export class SignupComponent {
           this.toasterService.error(err?.error?.message);
         },
       });
-    }else{
+    } else {
       this.toasterService.error('Please check Terms & Conditions');
     }
   }
