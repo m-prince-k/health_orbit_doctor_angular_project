@@ -187,13 +187,13 @@ export class PatientDetailsComponent {
   getFeatureList() {
     const doctorId = localStorage.getItem('doctorId')!;
     if (doctorId) {
-      this.patientService.getFeaturesList(doctorId).pipe(takeUntil(this.$destroy)).subscribe({
-        next: (response: any) => {
-          if (response) {
-            this.accessibleFeature = response?.data;
-          }
-        }
-      })
+      // this.patientService.getFeaturesList(doctorId).pipe(takeUntil(this.$destroy)).subscribe({
+      //   next: (response: any) => {
+      //     if (response) {
+      //       this.accessibleFeature = response?.data;
+      //     }
+      //   }
+      // })
     }
   }
 
