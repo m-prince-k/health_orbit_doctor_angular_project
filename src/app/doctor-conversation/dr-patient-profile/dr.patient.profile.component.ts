@@ -74,18 +74,18 @@ export class DrPatientProfileComponent implements OnInit {
     }
     
 
-    getConsultation(data: any, index: number) {
+    getConsultation(data: any, index: number, modalType:string) {
         const last_consultation_id = this.encryptionService.encrypt(data?.id);
         localStorage.setItem('last_consultation_id', last_consultation_id);
-        this.showConsultationModel(data);
+        this.showConsultationModel(data, modalType);
         this.activeConsultation = data.id;
     }
-    showConsultationModel(data: any) {
+    showConsultationModel(data: any, modalType:string) {
         const dialogRef = this.modalService.open(DrConsultationComponent, {
             width: '80vw',
             height: '80vh',
             disableClose: true,
-            data: data
+            data: {modalType:modalType, data:data}
         });
         dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             if (res) {

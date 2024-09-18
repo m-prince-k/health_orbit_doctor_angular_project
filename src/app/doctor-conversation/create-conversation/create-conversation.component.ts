@@ -283,7 +283,7 @@ export class CreateConversationComponent implements OnInit {
       width: '80vw',
       height: '80vh',
       disableClose: true,
-      data: { type: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
+      data: { modalType: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
     });
     dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       this.conversationService.disableControl$.update(prevValue => prevValue = false)

@@ -74,7 +74,7 @@ export class DrHomeComponent implements OnInit {
       width: '80vw',
       height: '80vh',
       disableClose: true,
-      data: { type: 'dr-home', id: data?.id }
+      data: { modalType: 'dr-home', id: data?.id, last_consultation_id: data?.last_consultation_id}
     });
     dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       const patientId = data?.patient_id ? data?.patient_id : this.encryptionService.getDecryptedData('patientId');

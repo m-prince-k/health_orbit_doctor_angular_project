@@ -582,12 +582,8 @@ export class DrNewConversationComponent implements OnInit {
 
   private handleComplete() {
     if (this.conversationService.startNewSession$() !== '1') {
-      let id;
-      if (this.currentConsultation?.id) {
-        id = this.currentConsultation?.id;
-      } else {
-        id = this.encryptionService.getDecryptedData('last_consultation_id');
-      }
+      let id = this.encryptionService.getDecryptedData('last_consultation_id');
+
       this.conversationService.getAllConsultationDetail(id).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: any) => {
           if (response && response.status === 200) {
