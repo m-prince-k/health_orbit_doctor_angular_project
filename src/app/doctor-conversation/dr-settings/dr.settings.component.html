@@ -193,7 +193,7 @@
                                                 </mat-label>
                                             </div>
                                             <div class="col-3">
-                                                <mat-select [value]="selectedTemplate" (selectionChange)="updateSetting('default_template',$event)">
+                                                <mat-select [value]="settingDetails.languageDetails.default_template" (selectionChange)="updateSetting('default_template',$event)">
                                                     @for (template of templates; track $index) {
                                                     <mat-option [value]="template">{{template}}</mat-option>
                                                     }
@@ -235,7 +235,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="selectedPrimaryLanguage" (selectionChange)="updateSetting('primary_language', $event)">
+                                                        <mat-select [value]="settingDetails.languageDetails.primary_language" (selectionChange)="updateSetting('primary_language', $event)">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>
@@ -254,7 +254,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="selectedSecondaryLanguage" (selectionChange)="updateSetting('secondary_language', $event)">
+                                                        <mat-select [value]="settingDetails.languageDetails.secondary_language" (selectionChange)="updateSetting('secondary_language', $event)">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>
@@ -282,7 +282,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="selectedOutputLanguage" (selectionChange)="updateSetting('output_language', $event)">
+                                                        <mat-select [value]="settingDetails.languageDetails.output_language" (selectionChange)="updateSetting('output_language', $event)">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>

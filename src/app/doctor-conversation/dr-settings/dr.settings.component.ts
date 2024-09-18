@@ -126,8 +126,14 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.email = data?.data?.email;
                 this.settingDetails.userDetails.role = data?.data?.role;
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item:any)=>item?.specialization_id);
-                console.log(this.settingDetails.userDetails)
+                const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item)=>Object.assign(obj, {[item.name]:item.value}), {});
+                console.log(languagesetting)
+                this.settingDetails.languageDetails.default_template = languagesetting.default_template;
+                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language;
+                this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language;
+                this.settingDetails.languageDetails.output_language = languagesetting.output_language;
                 this.profileForm.patchValue(this.settingDetails.userDetails);
+                console.log(this.settingDetails)
             }
         }).catch((error: HttpErrorResponse) => {
             console.log(error);
@@ -211,7 +217,9 @@ export class DrSettingsComponent {
 
     setDefaultTemplate(event: Event) {
         const isChecked = (event?.target as HTMLInputElement).checked;
-        isChecked ? this.selectedTemplate = "SOAP" : this.selectedTemplate = '';
+        if(isChecked){
+            this.updateSetting("default_template", { value: "SOAP" } as MatSelectChange);
+        }
     }
 
     updateChanges() {
@@ -279,7 +287,7 @@ export class DrSettingsComponent {
                 if (error) {
                     console.log(error);
                 }
-            })
+            }).finally(()=>this.fetchSettingDetails());
         }
     }
 
