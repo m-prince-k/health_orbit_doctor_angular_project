@@ -8,6 +8,7 @@ import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { CommonService } from '../../shared/services/common.service';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
+import { conversationOptions } from '../../shared/constant/options.modal';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -62,9 +63,17 @@ export class DrPatientProfileComponent implements OnInit {
     @Input() consultationData: any = [];
     @Input() doctorData!: any
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
+
+    ngOnChanges(changes: SimpleChanges) {
+        const session_type  = this.encryptionService.getDecryptedData('session_type');
+        if(session_type === conversationOptions.Follow_Up_Conversation && session_type){
+            this.activeConsultation = this.consultationData[0]?.id;
+        }
+    }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
         console.log(this.activeConsultation);
+        console.log(this.doctorData,"   hhhhhhhh")
     }
     
 

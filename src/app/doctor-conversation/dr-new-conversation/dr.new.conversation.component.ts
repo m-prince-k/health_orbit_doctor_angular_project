@@ -593,6 +593,8 @@ export class DrNewConversationComponent implements OnInit {
               this.sessionList = sessionData;
               this.selectedSession = sessionData[0];
               console.log(sessionData)
+              this.doctorData.name = response?.data?.created_by?.full_name;
+              this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[0]?.prompt;
               this.transcripttion_id = sessionData[0]?.transcription_id;
               this.selectedSession.id = sessionData[0]?.id;
