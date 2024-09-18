@@ -82,7 +82,7 @@ export class DrConsultationComponent implements OnInit {
     }
 
     callOnInit() {
-        const patient_model_id = this.modelData.type === 'dr-home' || this.modelData.type === 'follow-up' ? this.modelData.id : this.encryptionService.getDecryptedData('patient_model_id');
+        const patient_model_id = this.modelData.modalType === 'dr-home' || this.modelData.modalType === 'follow-up' ? this.modelData.id : this.encryptionService.getDecryptedData('patient_model_id');
         if (patient_model_id) {
             const payload = {
                 patient_model_id: patient_model_id
@@ -91,7 +91,6 @@ export class DrConsultationComponent implements OnInit {
                 next: (res: any) => {
                     if (res && res.status === 200) {
                         this.consultationData = res.data;
-                        debugger;
                         if(this.modelData && this.modelData.modalType === 'consultationCard'){
                             console.log(this.modelData.data?.id, "this.modelData.data?.id")
                             // this.getConsultationData(this.modelData.data);
