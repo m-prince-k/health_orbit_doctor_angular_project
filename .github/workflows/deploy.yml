@@ -23,7 +23,7 @@ jobs:
       run: |
         ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ secrets.EC2_USER_STAGE }}@${{ secrets.EC2_HOST_STAGE }} << 'EOF'
           cd ${{ secrets.EC2_DEPLOY_PATH_STAGE }}
-          git pull origin healthorbit_stage
+          git pull origin development-v2
           # Set up Node.js environment
           source ~/.nvm/nvm.sh
           nvm install 18.19.0
