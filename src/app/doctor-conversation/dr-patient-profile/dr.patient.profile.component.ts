@@ -62,15 +62,9 @@ export class DrPatientProfileComponent implements OnInit {
     @Input() consultationData: any = [];
     @Input() doctorData!: any
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
-
-    ngOnChanges(changes:SimpleChanges){
-        if(this.consultationData?.length){
-            this.activeConsultation = this.consultationData[0]?.id;
-        }
-    }
-
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
+        console.log(this.activeConsultation);
     }
     
 
@@ -89,6 +83,8 @@ export class DrPatientProfileComponent implements OnInit {
         });
         dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             if (res) {
+                console.log(res?.data);
+                this.activeConsultation = res?.data?.id;
                 this.showDetail.emit(res?.data);
             }
         });

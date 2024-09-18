@@ -65,6 +65,10 @@ export class DrConsultationComponent implements OnInit {
     ngOnInit(): void {
         this.callOnInit();
         this.currentTime = new Date().toISOString();
+        if(this.modelData && this.modelData.modalType === 'show_all'){
+            const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0]?.id);
+            localStorage.setItem('last_consultation_id', last_consultation_id);
+        }
     }
 
     getNotesvalue(event: Event) {
@@ -118,7 +122,7 @@ export class DrConsultationComponent implements OnInit {
                         //     this.getConsultationData({ id: +this.encryptionService.getDecryptedData('last_consultation_id') });
                         // }
                     }
-                },
+                },  
                 complete: () => {
                     
                 }
@@ -126,12 +130,11 @@ export class DrConsultationComponent implements OnInit {
         }
     }
 
-    getConsultation(data: any) {
+     getConsultation(data: any) {
         this.getConsultationData(data);
     }
 
     getConsultationData(data: any) {
-        debugger;
         if (data) {
             this.modelDataValue = null;
             this.ICDCodes = [];
