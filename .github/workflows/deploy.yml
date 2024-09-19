@@ -2,35 +2,36 @@ name: Build and Deploy Angular to EC2
 
 on:
   push:
-	branches:
-  	- development-v2 # Trigger deployment on push to the main branch
+    branches:
+      - development-v2 # Trigger deployment on push to the development-v2 branch
 
 jobs:
   build-and-deploy:
-	name: Build and Deploy Application to EC2
-	runs-on: ubuntu-latest
+    name: Build and Deploy Application to EC2
+    runs-on: ubuntu-latest
 
-	steps:
-	- name: Checkout code
-  	uses: actions/checkout@v3
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
 
-	- name: Set up Node.js
-  	uses: actions/setup-node@v3
-  	with:
-    	node-version: '18.13.0'  # Use the Node.js version your Angular app requires
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18.13.0'  # Use the Node.js version your Angular app requires
 
-	- name: Install dependencies
-  	run: npm install
+    - name: Install dependencies
+      run: npm install
 
-	- name: Build Angular Application
-  	run: npm run build 
-    run: cp .htaccess /dist/browser # Run the production build
+    - name: Build Angular Application
+      run: |
+        npm run build
+        cp .htaccess /dist/browser # Run the production build and copy .htaccess
 
-	- name: Set up SSH Agent
-  	uses: webfactory/ssh-agent@v0.5.3
-  	with:
-    	ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_DEV }}
+    - name: Set up SSH Agent
+      uses: webfactory/ssh-agent@v0.5.3
+      with:
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_DEV }}
 
-	- name: Copy build files to EC2
-  	run: |
-    	scp -r -o StrictHostKeyChecking=no ./dist ${{ secrets.EC2_USER_DEV }}@${{ secrets.EC2_HOST_DEV }}:${{ secrets.EC2_DEPLOY_PATH_DEV }}
+    - name: Copy build files to EC2
+      run: |
+        scp -r -o StrictHostKeyChecking=no ./dist ${{ secrets.EC2_USER_DEV }}@${{ secrets.EC2_HOST_DEV }}:${{ secrets.EC2_DEPLOY_PATH_DEV }}
