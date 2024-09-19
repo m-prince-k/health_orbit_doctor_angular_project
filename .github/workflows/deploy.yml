@@ -36,7 +36,7 @@ jobs:
   
     - name: Replace existing browser directory on EC2
       run: |
-        ssh -o StrictHostKeyChecking=no ubuntu@18.219.104.40 "sudo rm -rf /var/www/healthorbituae_angular/dist/browser"
+        ssh -o StrictHostKeyChecking=no ubuntu@18.219.104.40 "sudo rm -rf /var/www/healthorbituae_angular/dist"
     
-        ssh -o StrictHostKeyChecking=no ubuntu@18.219.104.40 "sudo mv /home/ubuntu/tmp/browser /var/www/healthorbituae_angular/dist/"
+        ssh -o StrictHostKeyChecking=no ubuntu@18.219.104.40 "sudo mv /home/ubuntu/tmp/dist /var/www/healthorbituae_angular/"
 
