@@ -18,6 +18,7 @@ export interface ADD_PATIENT {
     doctor_id?: number | null
     assign_to: number | null,
     session_type: number | null
+    disableValidation:string
 }
 
 
