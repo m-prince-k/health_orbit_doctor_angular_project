@@ -30,6 +30,8 @@ export class DrConsultationComponent implements OnInit {
     commonService = inject(CommonService)
     dateOptions = {
         weekday: 'short',   
+
+        
         year: 'numeric',    
         month: 'short',     
         day: 'numeric',     
@@ -65,6 +67,10 @@ export class DrConsultationComponent implements OnInit {
     ngOnInit(): void {
         this.callOnInit();
         this.currentTime = new Date().toISOString();
+        if(this.modelData && this.modelData.modalType === 'show_all'){
+            const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0]?.id);
+            localStorage.setItem('last_consultation_id', last_consultation_id);
+        }
     }
 
     getNotesvalue(event: Event) {
@@ -82,7 +88,7 @@ export class DrConsultationComponent implements OnInit {
     }
 
     callOnInit() {
-        const patient_model_id = this.modelData.type === 'dr-home' || this.modelData.type === 'follow-up' ? this.modelData.id : this.encryptionService.getDecryptedData('patient_model_id');
+        const patient_model_id = this.modelData.modalType === 'dr-home' || this.modelData.modalType === 'follow-up' ? this.modelData.id : this.encryptionService.getDecryptedData('patient_model_id');
         if (patient_model_id) {
             const payload = {
                 patient_model_id: patient_model_id
@@ -91,23 +97,34 @@ export class DrConsultationComponent implements OnInit {
                 next: (res: any) => {
                     if (res && res.status === 200) {
                         this.consultationData = res.data;
-                        if (this.modelData && this.modelData !== 'show_all') {
-                            const data = this.consultationData.find((el: any) => el.id === this.modelData.id);
-                            if (data) {
-                                this.getConsultationData(data);
-                            } else {
-                                if (this.modelData?.type === 'dr-home') {
-                                    this.getConsultationData(this.consultationData[0]);
-                                }
-                                if (this.modelData?.type === 'follow-up') {
-                                    this.getConsultationData(this.consultationData[0]);
-                                }
-                            }
-                        } else {
-                            this.getConsultationData({ id: +this.encryptionService.getDecryptedData('last_consultation_id') });
+                        if(this.modelData && this.modelData.modalType === 'consultationCard'){
+                            console.log(this.modelData.data?.id, "this.modelData.data?.id")
+                            // this.getConsultationData(this.modelData.data);
+                            this.getConsultationData(this.modelData.data);
+                        }else if (this.modelData && this.modelData?.modalType === 'show_all'){
+                            this.getConsultationData(this.consultationData[0])
+                        }else if(this.modelData && this.modelData?.modalType === 'dr-home'){
+                            this.getConsultationData(this.modelData?.last_consultation_id)
+                        }else if(this.modelData && this.modelData?.modalType === 'follow-up'){
+                            this.getConsultationData(this.consultationData[0]);
                         }
+                        // if (this.modelData && this.modelData !== 'show_all') {
+                        //     const data = this.consultationData.find((el: any) => el.id === this.modelData.last_consultation_id);
+                        //     if (data) {
+                        //         this.getConsultationData(data);
+                        //     }else {
+                        //         if (this.modelData?.type === 'dr-home') {
+                        //             this.getConsultationData(this.consultationData[0]);
+                        //         }
+                        //         if (this.modelData?.type === 'follow-up') {
+                        //             this.getConsultationData(this.consultationData[0]);
+                        //         }
+                        //     }
+                        // } else {
+                        //     this.getConsultationData({ id: +this.encryptionService.getDecryptedData('last_consultation_id') });
+                        // }
                     }
-                },
+                },  
                 complete: () => {
                     
                 }
@@ -115,7 +132,7 @@ export class DrConsultationComponent implements OnInit {
         }
     }
 
-    getConsultation(data: any) {
+     getConsultation(data: any) {
         this.getConsultationData(data);
     }
 
@@ -124,10 +141,16 @@ export class DrConsultationComponent implements OnInit {
             this.modelDataValue = null;
             this.ICDCodes = [];
             this.CPTCodes = [];
-            const last_consultation_id = this.encryptionService.encrypt(data?.id);
-            localStorage.setItem('last_consultation_id', last_consultation_id);
+            if(typeof data !== 'number'){
+                const last_consultation_id = this.encryptionService.encrypt(data?.id);
+                localStorage.setItem('last_consultation_id', last_consultation_id);
+            }else{
+                const last_consultation_id = this.encryptionService.encrypt(data);
+                localStorage.setItem('last_consultation_id', last_consultation_id);
+            }
+            console.log(this.encryptionService.getDecryptedData('last_consultation_id'))
             this.show_details_disabled = true;
-            this.conversationService.getAllConsultationDetail(data?.id).pipe(takeUntil(this.destroy$)).subscribe({
+            this.conversationService.getAllConsultationDetail(this.encryptionService.getDecryptedData('last_consultation_id')).pipe(takeUntil(this.destroy$)).subscribe({
                 next: (res: any) => {
                     if (res && res.status === 200) {
                         console.log(res,"res");

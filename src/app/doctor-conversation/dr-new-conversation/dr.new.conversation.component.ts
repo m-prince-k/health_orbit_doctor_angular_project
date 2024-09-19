@@ -124,7 +124,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDetail(event: any) {
-    console.log(event?.created_by);
+    console.log(event, "data from consultation card")
     this.doctorData.name = event?.created_by?.full_name;
     this.doctorData.spaciality = event?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
 
@@ -133,6 +133,13 @@ export class DrNewConversationComponent implements OnInit {
       this.sessionList = event?.sessions;
       this.selectedSession = this.sessionList[0];
       this.appendData(event?.sessions[0]);
+      console.log(this.selectedSession, "this.selectedSession")
+      if (this.selectedSession?.optimized_transcript) {
+        this.optimizeTranscriptFailed = false;
+      }else{
+        this.optimizeTranscriptFailed = true;
+      }
+
     } else {
       this.is_summary_available = false;
       this.isTranscriptGenerated = false;
@@ -333,6 +340,7 @@ export class DrNewConversationComponent implements OnInit {
             if (response?.data?.optimized_transcript) {
               this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
               this.update_optimized_transcript(response?.data?.optimized_transcript);
+              this.optimizeTranscriptFailed = false;
             } else {
               this.optimizeTranscriptFailed = true;
             }
@@ -582,12 +590,8 @@ export class DrNewConversationComponent implements OnInit {
 
   private handleComplete() {
     if (this.conversationService.startNewSession$() !== '1') {
-      let id;
-      if (this.currentConsultation?.id) {
-        id = this.currentConsultation?.id;
-      } else {
-        id = this.encryptionService.getDecryptedData('last_consultation_id');
-      }
+      let id = this.encryptionService.getDecryptedData('last_consultation_id');
+
       this.conversationService.getAllConsultationDetail(id).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: any) => {
           if (response && response.status === 200) {
@@ -596,10 +600,15 @@ export class DrNewConversationComponent implements OnInit {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData;
               this.selectedSession = sessionData[0];
-              console.log(sessionData)
+              console.log(sessionData, "On Init Session Data");
+              this.doctorData.name = response?.data?.created_by?.full_name;
+              this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[0]?.prompt;
               this.transcripttion_id = sessionData[0]?.transcription_id;
               this.selectedSession.id = sessionData[0]?.id;
+              if (!this.selectedSession?.optimized_transcript) {
+                this.optimizeTranscriptFailed = true;
+              }
             }
           }
         }
@@ -1125,8 +1134,8 @@ export class DrNewConversationComponent implements OnInit {
 
 
   removeHighlighedSummary() {
-    this.optimized_transcrip_value.forEach((data:any, index:number)=>{
-      if(data && data?.text?.changingThisBreaksApplicationSecurity){
+    this.optimized_transcrip_value.forEach((data: any, index: number) => {
+      if (data && data?.text?.changingThisBreaksApplicationSecurity) {
         const text = (data?.text?.changingThisBreaksApplicationSecurity as string);
         const textAfterReplace = text.replace(/<span class="highlight">|<\/span>/g, '');
         this.optimized_transcrip_value[index].text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
@@ -1142,18 +1151,18 @@ export class DrNewConversationComponent implements OnInit {
         }
       })
     }
-        
+
   }
 
 
   ShowTranscript() {
-    setTimeout(()=>{
-      this.transcriptToggaled  = !this.transcriptToggaled;
+    setTimeout(() => {
+      this.transcriptToggaled = !this.transcriptToggaled;
       this.removeHighlighedSummary();
-      if(!this.transcriptToggaled){
+      if (!this.transcriptToggaled) {
         this.removeHighlightAfterSummary();
       }
-    },0)
+    }, 0)
 
   }
   // highlight transcript response end
