@@ -65,7 +65,6 @@ export class DrPatientProfileComponent implements OnInit {
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
 
     ngOnChanges(changes: SimpleChanges) {
-        debugger
         const session_type = this.encryptionService.getDecryptedData('session_type');
         if (session_type === conversationOptions.Follow_Up_Conversation && session_type) {
             this.activeConsultation = this.consultationData[0]?.id;
