@@ -25,7 +25,7 @@ jobs:
     - name: Build Angular Application
       run: |
         npm run build
-        cp .htaccess /dist/browser # Run the production build and copy .htaccess
+        cp .htaccess ./dist/browser # Run the production build and copy .htaccess
 
     - name: Set up SSH Agent
       uses: webfactory/ssh-agent@v0.5.3
