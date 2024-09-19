@@ -21,21 +21,30 @@ jobs:
 
     - name: Deploy code and build on EC2
       run: |
-        ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ secrets.EC2_USER_STAGE }}@${{ secrets.EC2_HOST_STAGE }} << 'EOF'
+        ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER_STAGE }}@${{ secrets.EC2_HOST_STAGE }} << 'EOF'
           cd ${{ secrets.EC2_DEPLOY_PATH_STAGE }}
+
+          # Ensure the working directory is correct
+          echo "Current directory: $(pwd)"
+
+          # Pull the latest code
           git pull origin development-v2
+
           # Set up Node.js environment
           source ~/.nvm/nvm.sh
           nvm install 18.19.0
           nvm use 18.19.0
+
           # Install dependencies and build the project
           npm install
           npm run build
+
           echo "Build and Deployment successful!"
         EOF
+
     - name: Verify deployment
       run: |
-        ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+        ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER_STAGE }}@${{ secrets.EC2_HOST_STAGE }} << 'EOF'
           echo "Verifying deployment..."
           curl -I http://localhost
         EOF
