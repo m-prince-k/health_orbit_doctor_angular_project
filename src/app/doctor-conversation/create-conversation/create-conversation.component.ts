@@ -15,6 +15,7 @@ import { DrConsultationComponent } from '../dr-consultation/dr-consultation.comp
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 import { Subject, takeUntil } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-create-conversation',
@@ -129,6 +130,7 @@ export class CreateConversationComponent implements OnInit {
   router = inject(Router);
   modalService = inject(MatDialog);
   ngZone = inject(NgZone);
+  toasterService = inject(ToastrService)
 
   dummyMessages: any[] = [];
   userSymtopms: any[] = [];
@@ -213,7 +215,8 @@ export class CreateConversationComponent implements OnInit {
               current_medication: null,
               policy_enrolled: false,
               assign_to: null,
-              session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
+              session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2,
+              disableValidation:1
             }
             if (patientId) {
               this.savePatientDetails(patientId);
@@ -244,7 +247,8 @@ export class CreateConversationComponent implements OnInit {
               current_medication: null,
               policy_enrolled: false,
               assign_to: null,
-              session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2
+              session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2,
+              disableValidation:1
             }
             if (patientId) {
               this.savePatientDetails(patientId);
@@ -283,7 +287,7 @@ export class CreateConversationComponent implements OnInit {
       width: '80vw',
       height: '80vh',
       disableClose: true,
-      data: { type: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
+      data: { modalType: 'follow-up', id: this.conversationService.existingPatientDetails$()?.id }
     });
     dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       this.conversationService.disableControl$.update(prevValue => prevValue = false)
@@ -597,6 +601,8 @@ export class CreateConversationComponent implements OnInit {
       },
       error: (error) => {
         console.error(error)
+        this.toasterService.error(error?.error?.message)
+        window.location.reload();
       },
       complete: () => {
         this.dummyMessages.push({
