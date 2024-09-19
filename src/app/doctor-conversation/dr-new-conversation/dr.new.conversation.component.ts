@@ -133,6 +133,7 @@ export class DrNewConversationComponent implements OnInit {
       this.sessionList = event?.sessions;
       this.selectedSession = this.sessionList[0];
       this.appendData(event?.sessions[0]);
+      console.log(this.selectedSession, "this.selectedSession")
     } else {
       this.is_summary_available = false;
       this.isTranscriptGenerated = false;
@@ -333,6 +334,7 @@ export class DrNewConversationComponent implements OnInit {
             if (response?.data?.optimized_transcript) {
               this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
               this.update_optimized_transcript(response?.data?.optimized_transcript);
+              this.optimizeTranscriptFailed = false;
             } else {
               this.optimizeTranscriptFailed = true;
             }
@@ -592,12 +594,15 @@ export class DrNewConversationComponent implements OnInit {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData;
               this.selectedSession = sessionData[0];
-              console.log(sessionData)
+              console.log(sessionData, "On Init Session Data");
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[0]?.prompt;
               this.transcripttion_id = sessionData[0]?.transcription_id;
               this.selectedSession.id = sessionData[0]?.id;
+            if(!this.selectedSession?.optimized_transcript){
+                this.optimizeTranscriptFailed = true;
+            }
             }
           }
         }
