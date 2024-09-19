@@ -31,7 +31,9 @@ jobs:
       uses: webfactory/ssh-agent@v0.5.3
       with:
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_DEV }}
-
+    - name: Debug SSH Key
+      run: ssh-add -l  
+      
     - name: Copy build files to EC2
       run: |
         scp -r -o StrictHostKeyChecking=no ./dist ${{ secrets.EC2_USER_DEV }}@${{ secrets.EC2_HOST_DEV }}:${{ secrets.EC2_DEPLOY_PATH_DEV }}
