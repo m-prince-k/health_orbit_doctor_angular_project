@@ -31,6 +31,11 @@ jobs:
     - name: Debug SSH Key
       run: ssh-add -l  
       
-    - name: Copy build files to EC2
+    - name: Copy build files to EC2 (temporary)
       run: |
-        scp -r -o StrictHostKeyChecking=no ./dist ubuntu@18.219.104.40:/var/www/healthorbituae_angular
+         scp -r -o StrictHostKeyChecking=no ./dist ubuntu@18.219.104.40:/home/ubuntu/tmp
+
+    - name: Move files to target directory on EC2
+      run: |
+         ssh -o StrictHostKeyChecking=no ubuntu@18.219.104.40 "sudo mv /home/ubuntu/tmp/dist /var/www/healthorbituae_angular"
+
