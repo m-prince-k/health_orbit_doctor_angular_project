@@ -33,14 +33,14 @@
         <div class="heading">
             <div class="co-title">Consultation(s)</div>
             @if (consultationData?.length>3) {
-            <div class="co-title1" (click)="showConsultationModel('show_all')">Show all</div>
+            <div class="co-title1" (click)="showConsultationModel('show_all', 'show_all')">Show all</div>
             }
         </div>
         <div class="consultation-list">
             @if (consultationData.length) {
             @for (consultation of consultationData; track consultation; let i = $index;) {
             <div class="co-list" [ngClass]="consultation.id===activeConsultation?'co-active':''"
-                (click)="getConsultation(consultation, i)">
+                (click)="getConsultation(consultation, i, 'consultationCard')">
                 <div class="co-date">
                     <span class="date">{{consultation?.created_at}}</span>
                     @if (i===0) {
