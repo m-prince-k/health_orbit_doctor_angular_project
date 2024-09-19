@@ -3,7 +3,7 @@ name: Build and Deploy Angular to EC2
 on:
   push:
     branches:
-    - development-v2
+      - development-v2 # Trigger deployment on push to the development-v2 branch
 
 jobs:
   build-and-deploy:
@@ -14,46 +14,26 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v3
 
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18.19.0'  # Use the Node.js version your Angular app requires
+
+    - name: Install dependencies
+      run: npm install
+
+    - name: Build Angular Application
+      run: |
+        npm run build
+        cp .htaccess ./dist/browser # Run the production build and copy .htaccess
+
     - name: Set up SSH Agent
       uses: webfactory/ssh-agent@v0.5.3
       with:
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_STAGE }}
-
-    - name: Deploy code and build on EC2
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_DEV }}
+    - name: Debug SSH Key
+      run: ssh-add -l  
+      
+    - name: Copy build files to EC2
       run: |
-        ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER_STAGE }}@${{ secrets.EC2_HOST_STAGE }} << 'EOF'
-          cd ${{ secrets.EC2_DEPLOY_PATH_STAGE }}
-
-          # Ensure the working directory is correct
-          echo "Current directory: $(pwd)"
-
-          # Pull the latest code
-          git config --global credential.helper store
-          git pull origin development-v2
-
-          # Check if NVM is installed and source it
-          if [ -f "$HOME/.nvm/nvm.sh" ]; then
-            source ~/.nvm/nvm.sh
-          else
-            echo "NVM not found. Installing NVM..."
-            curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
-            source ~/.nvm/nvm.sh
-          fi
-
-          # Ensure the correct Node.js version is installed
-          nvm install 18.19.0
-          nvm use 18.19.0
-
-          # Install dependencies and build the project
-          npm install
-          npm run build
-
-          echo "Build and Deployment successful!"
-        EOF
-
-    - name: Verify deployment
-      run: |
-        ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER_STAGE }}@${{ secrets.EC2_HOST_STAGE }} << 'EOF'
-          echo "Verifying deployment..."
-          curl -I http://localhost
-        EOF
+        scp -r -o StrictHostKeyChecking=no ./dist ${{ secrets.EC2_USER_DEV }}@${{ secrets.EC2_HOST_DEV }}:${{ secrets.EC2_DEPLOY_PATH_DEV }}
