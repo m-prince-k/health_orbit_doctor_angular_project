@@ -28,10 +28,19 @@ jobs:
           echo "Current directory: $(pwd)"
 
           # Pull the latest code
+          git config --global credential.helper store
           git pull origin development-v2
 
-          # Set up Node.js environment
-          source ~/.nvm/nvm.sh
+          # Check if NVM is installed and source it
+          if [ -f "$HOME/.nvm/nvm.sh" ]; then
+            source ~/.nvm/nvm.sh
+          else
+            echo "NVM not found. Installing NVM..."
+            curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
+            source ~/.nvm/nvm.sh
+          fi
+
+          # Ensure the correct Node.js version is installed
           nvm install 18.19.0
           nvm use 18.19.0
 
