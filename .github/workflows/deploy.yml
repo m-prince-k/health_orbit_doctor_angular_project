@@ -2,8 +2,8 @@ name: Build and Deploy Angular to EC2
 
 on:
   push:
-    branches:
-    - healthorbit_stage
+ #   branches:
+   # - healthorbit_stage
 
 jobs:
   build-and-deploy:
