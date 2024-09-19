@@ -134,6 +134,12 @@ export class DrNewConversationComponent implements OnInit {
       this.selectedSession = this.sessionList[0];
       this.appendData(event?.sessions[0]);
       console.log(this.selectedSession, "this.selectedSession")
+      if (this.selectedSession?.optimized_transcript) {
+        this.optimizeTranscriptFailed = false;
+      }else{
+        this.optimizeTranscriptFailed = true;
+      }
+
     } else {
       this.is_summary_available = false;
       this.isTranscriptGenerated = false;
@@ -600,9 +606,9 @@ export class DrNewConversationComponent implements OnInit {
               this.selectedPrompt = sessionData[0]?.prompt;
               this.transcripttion_id = sessionData[0]?.transcription_id;
               this.selectedSession.id = sessionData[0]?.id;
-            if(!this.selectedSession?.optimized_transcript){
+              if (!this.selectedSession?.optimized_transcript) {
                 this.optimizeTranscriptFailed = true;
-            }
+              }
             }
           }
         }
@@ -1128,8 +1134,8 @@ export class DrNewConversationComponent implements OnInit {
 
 
   removeHighlighedSummary() {
-    this.optimized_transcrip_value.forEach((data:any, index:number)=>{
-      if(data && data?.text?.changingThisBreaksApplicationSecurity){
+    this.optimized_transcrip_value.forEach((data: any, index: number) => {
+      if (data && data?.text?.changingThisBreaksApplicationSecurity) {
         const text = (data?.text?.changingThisBreaksApplicationSecurity as string);
         const textAfterReplace = text.replace(/<span class="highlight">|<\/span>/g, '');
         this.optimized_transcrip_value[index].text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
@@ -1145,18 +1151,18 @@ export class DrNewConversationComponent implements OnInit {
         }
       })
     }
-        
+
   }
 
 
   ShowTranscript() {
-    setTimeout(()=>{
-      this.transcriptToggaled  = !this.transcriptToggaled;
+    setTimeout(() => {
+      this.transcriptToggaled = !this.transcriptToggaled;
       this.removeHighlighedSummary();
-      if(!this.transcriptToggaled){
+      if (!this.transcriptToggaled) {
         this.removeHighlightAfterSummary();
       }
-    },0)
+    }, 0)
 
   }
   // highlight transcript response end
