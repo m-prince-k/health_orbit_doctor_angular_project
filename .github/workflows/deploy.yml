@@ -28,14 +28,14 @@ jobs:
       uses: webfactory/ssh-agent@v0.5.3
       with:
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_DEV }}
-    - name: Debug SSH Key
-      run: ssh-add -l  
       
     - name: Copy build files to EC2 (temporary)
       run: |
           scp -r -o StrictHostKeyChecking=no ./dist ubuntu@18.219.104.40:/home/ubuntu/tmp
   
-    - name: Move files to target directory on EC2
+    - name: Replace existing browser directory on EC2
       run: |
-         ssh -o StrictHostKeyChecking=no ubuntu@18.219.104.40 "sudo mv /home/ubuntu/tmp/browser /var/www/healthorbituae_angular/dist"
+        ssh -o StrictHostKeyChecking=no ubuntu@18.219.104.40 "sudo rm -rf /var/www/healthorbituae_angular/dist/browser"
+    
+        ssh -o StrictHostKeyChecking=no ubuntu@18.219.104.40 "sudo mv /home/ubuntu/tmp/browser /var/www/healthorbituae_angular/dist/"
 
