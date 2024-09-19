@@ -49,13 +49,13 @@ export class DrPatientProfileComponent implements OnInit {
     activeConsultation!: number;
     sessionType!: number;
 
-    private destroy$:Subject<void> = new Subject<void>();
+    private destroy$: Subject<void> = new Subject<void>();
 
     dateOptions = {
-        weekday: 'short',  
-        year: 'numeric',    
-        month: 'short',     
-        day: 'numeric',     
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
     }
 
 
@@ -65,30 +65,37 @@ export class DrPatientProfileComponent implements OnInit {
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
 
     ngOnChanges(changes: SimpleChanges) {
-        const session_type  = this.encryptionService.getDecryptedData('session_type');
-        if(session_type === conversationOptions.Follow_Up_Conversation && session_type){
+        const session_type = this.encryptionService.getDecryptedData('session_type');
+        if (session_type === conversationOptions.Follow_Up_Conversation && session_type) {
             this.activeConsultation = this.consultationData[0]?.id;
         }
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
         console.log(this.activeConsultation);
-        console.log(this.doctorData,"   hhhhhhhh")
+        console.log(this.doctorData, "   hhhhhhhh")
     }
-    
 
-    getConsultation(data: any, index: number, modalType:string) {
+
+    getConsultation(data: any, index: number, modalType: string) {
+        console.log(data, "profile consulatation data", this.encryptionService.getDecryptedData('patient_model_id'))
         const last_consultation_id = this.encryptionService.encrypt(data?.id);
         localStorage.setItem('last_consultation_id', last_consultation_id);
-        this.showConsultationModel(data, modalType);
         this.activeConsultation = data.id;
+        this.conversationService.getAllConsultationDetail(data.id).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+            if (res && res.status === 200) {
+                console.log(res?.data);
+                this.showDetail.emit(res?.data);
+            }
+        });
+        // this.showConsultationModel(data, modalType);
     }
-    showConsultationModel(data: any, modalType:string) {
+    showConsultationModel(data: any, modalType: string) {
         const dialogRef = this.modalService.open(DrConsultationComponent, {
             width: '80vw',
             height: '80vh',
             disableClose: true,
-            data: {modalType:modalType, data:data}
+            data: { modalType: modalType, data: data }
         });
         dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             if (res) {
@@ -99,7 +106,7 @@ export class DrPatientProfileComponent implements OnInit {
         });
     }
 
-    ngOnDestroy(){      
+    ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
     }

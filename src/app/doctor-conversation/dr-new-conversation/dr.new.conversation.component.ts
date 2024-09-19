@@ -124,7 +124,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDetail(event: any) {
-    console.log(event?.created_by);
+    console.log(event, "data from consultation card")
     this.doctorData.name = event?.created_by?.full_name;
     this.doctorData.spaciality = event?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
 

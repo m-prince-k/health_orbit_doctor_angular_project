@@ -30,6 +30,8 @@ export class DrConsultationComponent implements OnInit {
     commonService = inject(CommonService)
     dateOptions = {
         weekday: 'short',   
+
+        
         year: 'numeric',    
         month: 'short',     
         day: 'numeric',     
