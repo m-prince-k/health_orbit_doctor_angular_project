@@ -3,7 +3,7 @@ name: Build and Deploy Angular to EC2
 on:
   push:
     branches:
-    - development-v2
+    - development-v2 
 
 jobs:
   build-and-deploy:
@@ -17,43 +17,25 @@ jobs:
     - name: Set up SSH Agent
       uses: webfactory/ssh-agent@v0.5.3
       with:
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_STAGE }}
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
     - name: Deploy code and build on EC2
       run: |
-        ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER_STAGE }}@${{ secrets.EC2_HOST_STAGE }} << 'EOF'
-          cd ${{ secrets.EC2_DEPLOY_PATH_STAGE }}
-
-          # Ensure the working directory is correct
-          echo "Current directory: $(pwd)"
-
-          # Pull the latest code
-          git config --global credential.helper store
+        ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+          cd ${{ secrets.EC2_DEPLOY_PATH }}
           git pull origin development-v2
-
-          # Check if NVM is installed and source it
-          if [ -f "$HOME/.nvm/nvm.sh" ]; then
-            source ~/.nvm/nvm.sh
-          else
-            echo "NVM not found. Installing NVM..."
-            curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh | bash
-            source ~/.nvm/nvm.sh
-          fi
-
-          # Ensure the correct Node.js version is installed
+          # Set up Node.js environment
+          source ~/.nvm/nvm.sh
           nvm install 18.19.0
           nvm use 18.19.0
-
           # Install dependencies and build the project
           npm install
           npm run build
-
           echo "Build and Deployment successful!"
         EOF
-
     - name: Verify deployment
       run: |
-        ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER_STAGE }}@${{ secrets.EC2_HOST_STAGE }} << 'EOF'
+        ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
           echo "Verifying deployment..."
           curl -I http://localhost
         EOF
