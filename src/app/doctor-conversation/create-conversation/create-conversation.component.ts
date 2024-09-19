@@ -216,7 +216,7 @@ export class CreateConversationComponent implements OnInit {
               policy_enrolled: false,
               assign_to: null,
               session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2,
-              disableValidation:'enable'
+              disableValidation:1
             }
             if (patientId) {
               this.savePatientDetails(patientId);
@@ -248,7 +248,7 @@ export class CreateConversationComponent implements OnInit {
               policy_enrolled: false,
               assign_to: null,
               session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2,
-              disableValidation:'enable'
+              disableValidation:1
             }
             if (patientId) {
               this.savePatientDetails(patientId);
