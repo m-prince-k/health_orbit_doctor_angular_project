@@ -50,7 +50,7 @@ export class ConversationService {
   private update_details = 'profile/update';
   private update_password_Details = 'profile/update-password';
   private language_setting = 'profile/other-setting';
-  private process_highlight = 'https://ai-healthorbit732905550271.openai.azure.com/openai/deployments/ho-summary-gpt-4o-mini/chat/completions?api-version=2024-02-15-preview';
+  private process_highlight = 'process-highlight';
   private fetch_setting_details = 'profile';
 
   constructor() { }
@@ -108,26 +108,26 @@ export class ConversationService {
     return this.httpClient.post(`${environment.url}${this.update_details}`, payload);
   }
 
-  updatePasswordDetails(payload:any){
+  updatePasswordDetails(payload: any) {
     return this.httpClient.post(`${environment.url}${this.update_password_Details}`, payload)
   }
 
-  updateLanguageSetting(payload:any){
-    return this.httpClient.post( `${environment.url}${this.language_setting}`,payload)
+  updateLanguageSetting(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.language_setting}`, payload)
   }
 
 
-  fetchSettingDetails(){
+  fetchSettingDetails() {
     return this.httpClient.get(`${environment.url}${this.fetch_setting_details}`);
   }
 
   processForHighlighting(optimizeTranscript: any, summary: any) {
+    const payload = {
+      content: `Given an optimized transcript and a summary generated from this transcript, your task is to match each section of the summary with its corresponding part in the optimized transcript.
 
-    let prompt = `Given an optimized transcript and a summary generated from this transcript, your task is to match each section of the summary with its corresponding part in the optimized transcript.
-
-    Transcription: ${optimizeTranscript}
+    Transcription: ${JSON.stringify(optimizeTranscript)}
  
-    Summary: ${summary}
+    Summary: ${JSON.stringify(summary)}
 
 Instructions:
 
@@ -150,23 +150,9 @@ output Format:
     "optimizeTranscript": ""
   }
   ]
-Repeat this process for all sections of the summary.`
-    return this.httpClient.post(this.process_highlight, {
-      headers: {
-        'Content-Type': 'application/json',
-        'api-key': environment.summary_model_key
-      },
-      messages: {
-        role: "sysmtem",
-        content: prompt
-      },
-      max_tokens: 100,
-      temperature: 0.1,
-      top_p: 1,
-      frequency_penalty: 0,
-      presence_penalty: 0,
-      stop: ["\n"]
-    })
+Repeat this process for all sections of the summary and format should be same as provided output example don't add anything.`
+    };
+    return this.httpClient.post(this.process_highlight, payload);
   }
 
 
