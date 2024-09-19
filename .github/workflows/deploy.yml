@@ -33,4 +33,4 @@ jobs:
       
     - name: Copy build files to EC2
       run: |
-        scp -r -o StrictHostKeyChecking=no ./dist ${{ secrets.EC2_USER_DEV }}@${{ secrets.EC2_HOST_DEV }}:${{ secrets.EC2_DEPLOY_PATH_DEV }}
+        scp -r -o StrictHostKeyChecking=no ./dist ubuntu@18.219.104.40:/var/www/healthorbituae_angular
