@@ -152,7 +152,7 @@ export class PatientDetailsComponent {
     this.initForm();
     this.retrievePromptList();
     this.generateCodes();
-    // this.getFeatureList();
+    this.getFeatureList();
     this.fetchSupportedLangugae();
   }
 

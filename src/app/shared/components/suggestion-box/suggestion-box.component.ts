@@ -19,7 +19,6 @@ import { idValidator, nameValidatorWithSpace } from '../../Validators/Validators
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { SearchDropdownComponent } from '../search-dropdown/search-dropdown.component';
-import { symtomsArray } from '../../util/appConstant';
 
 @Component({
   selector: 'app-suggestion-box',
@@ -53,7 +52,86 @@ export class SuggestionBoxComponent {
     "O-",
   ]
 
-  symtomsArray = symtomsArray;
+  symtomsArray = [
+    "Acid and chemical burns",
+    "Allergies",
+    "Animal and human bites",
+    "Ankle problems",
+    "Back problems",
+    "Blisters",
+    "Bowel incontinence",
+    "Breast pain",
+    "Breast swelling in men",
+    "Breathlessness and cancer",
+    "Burns and scalds",
+    "Calf problems",
+    "Cancer related fatigue",
+    "Catarrh",
+    "Chronic pain",
+    "Constipation",
+    "Cold sore",
+    "Cough",
+    "Cuts and grazes",
+    "Chest pain",
+    "Dehydration",
+    "Diarrhoea",
+    "Dizziness (lightheadedness)",
+    "Dry mouth",
+    "Earache",
+    "Eating and digestion with cancer",
+    "Elbow problems",
+    "Farting",
+    "Feeling of something in your throat (Globus)",
+    "Fever in adults",
+    "Fever in children",
+    "Flu",
+    "Foot problems",
+    "Genital symptoms",
+    "Hair loss and cancer",
+    "Hay fever",
+    "Headaches",
+    "Hearing loss",
+    "Hip problems",
+    "Indigestion",
+    "Insect bites and stings",
+    "Itchy bottom",
+    "Itching",
+    "Knee problems",
+    "Living well with COPD",
+    "Living with chronic pain",
+    "Migraine",
+    "Mouth ulcer",
+    "Neck problems",
+    "Nipple discharge",
+    "Nipple inversion (inside out nipple)",
+    "Nosebleed",
+    "Pain and cancer",
+    "Skin rashes in children",
+    "Shortness of breath",
+    "Shoulder problems",
+    "Skin rashes in children",
+    "Soft tissue injury advice",
+    "Sore throat",
+    "Stomach ache and abdominal pain",
+    "Sunburn",
+    "Swollen glands",
+    "Testicular lumps and swellings",
+    "Thigh problems",
+    "Tick bites",
+    "Tinnitus",
+    "Toothache",
+    "Urinary incontinence",
+    "Urinary incontinence in women",
+    "Urinary tract infection (UTI)",
+    "Urinary tract infection (UTI) in children",
+    "Vaginal discharge",
+    "Vertigo",
+    "Vomiting in adults",
+    "Vomiting in children and babies",
+    "Warts and verrucas",
+    "Warts and verrucas",
+    "Wrist, hand and finger problems"
+  ]
   @Output() emitoption: EventEmitter<string | null> = new EventEmitter();
   @Output() close: EventEmitter<boolean> = new EventEmitter(false);
 
@@ -89,6 +167,17 @@ export class SuggestionBoxComponent {
       label: 'Start New Consultation',
       value: 'Start New Consultation'
     },
+    // {
+    //   label: 'Add symptoms',
+    //   value: 'Add symptoms'
+    // }, {
+    //   label: 'Add appointment detail',
+    //   value: 'Add appointment detail'
+    // },
+    // {
+    //   label:'Add Insurance policy',
+    //   value:'Add Insurance policy'
+    // }
   ];
 
   existingUserOptionsList = [
@@ -97,6 +186,11 @@ export class SuggestionBoxComponent {
       label: 'No! Start New Consultation',
       value: 'Start New Consultation',
     },
+    // {
+    //   label: 'Yes! Start the Followup Session',
+    //   value: 'Follow up Conversation'
+    // },
+
   ];
 
 
@@ -198,7 +292,7 @@ export class SuggestionBoxComponent {
           if (!response?.data?.length) {
             this.isAddNewPatient = true;
             this.isShowResult = true;
-            this.filteredResult  = [];
+            this.filteredResult = [];
           } else {
             this.filteredResult = response?.data;
             this.isShowResult = true;

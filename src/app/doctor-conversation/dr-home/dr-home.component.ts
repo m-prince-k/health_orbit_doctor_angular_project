@@ -12,7 +12,6 @@ import { ToastrService } from 'ngx-toastr';
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
-import { symtomsArray } from '../../shared/util/appConstant';
 
 @Component({
   selector: 'dr-home',
@@ -30,7 +29,6 @@ export class DrHomeComponent implements OnInit {
   consultationForm!: FormGroup;
   isShowForm: boolean = false;
   consultationPayload!: ADD_PATIENT;
-  symptomsArray = symtomsArray;
   private destroy$: Subject<void> = new Subject<void>();
 
   constructor(

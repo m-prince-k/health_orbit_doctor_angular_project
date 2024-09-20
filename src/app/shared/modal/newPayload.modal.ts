@@ -406,13 +406,4 @@ export interface Login_Response {
 
   }
 
-  export interface LogggedInUserDetails{
-    name:string|null,
-    email:string|null,
-    role:string|null,
-    specialization:string[]|null,
-    id:number|null,
-    
-  }
-
 
