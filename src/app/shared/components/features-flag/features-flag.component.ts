@@ -22,7 +22,7 @@ export class FeaturesFlagComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadDoctorsList({ search_key: '' });
-    this.loadFeaturesList();
+    // this.loadFeaturesList();
   }
 
   remove(doctor: string, feature: any): void {
