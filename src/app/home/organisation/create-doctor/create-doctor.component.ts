@@ -31,7 +31,7 @@ export class CreateDoctorComponent {
     search_key: "",
     search_column: "",
     page: 1,
-    per_page: 10,
+    per_page: 9999,
   }
   pagination: any = {
     search_key: '',
