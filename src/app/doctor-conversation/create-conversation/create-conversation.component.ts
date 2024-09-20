@@ -15,6 +15,7 @@ import { DrConsultationComponent } from '../dr-consultation/dr-consultation.comp
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 import { Subject, takeUntil } from 'rxjs';
+import { symtomsArray } from '../../shared/util/appConstant';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
@@ -41,87 +42,7 @@ export class CreateConversationComponent implements OnInit {
   isHighlightOption: boolean = false;
   isFollowUpConversation: boolean = false;
 
-  symtomsArray = [
-    "Acid and chemical burns",
-    "Allergies",
-    "Animal and human bites",
-    "Ankle problems",
-    "Back problems",
-    "Blisters",
-    "Bowel incontinence",
-    "Breast pain",
-    "Breast swelling in men",
-    "Breathlessness and cancer",
-    "Burns and scalds",
-    "Calf problems",
-    "Cancer-related fatigue",
-    "Catarrh",
-    "Chronic pain",
-    "Constipation",
-    "Cold sore",
-    "Cough",
-    "Cuts and grazes",
-    "Chest pain",
-    "Dehydration",
-    "Diarrhoea",
-    "Dizziness (lightheadedness)",
-    "Dry mouth",
-    "Earache",
-    "Eating and digestion with cancer",
-    "Elbow problems",
-    "Farting",
-    "Feeling of something in your throat (Globus)",
-    "Fever in adults",
-    "Fever in children",
-    "Flu",
-    "Foot problems",
-    "Genital symptoms",
-    "Hair loss and cancer",
-    "Hay fever",
-    "Headaches",
-    "Hearing loss",
-    "Hip problems",
-    "Indigestion",
-    "Insect bites and stings",
-    "Itchy bottom",
-    "Itching",
-    "Knee problems",
-    "Living well with COPD",
-    "Living with chronic pain",
-    "Migraine",
-    "Mouth ulcer",
-    "Neck problems",
-    "Nipple discharge",
-    "Nipple inversion (inside out nipple)",
-    "Nosebleed",
-    "Pain and cancer",
-    "Skin rashes in children",
-    "Shortness of breath",
-    "Shoulder problems",
-    "Skin rashes in children",
-    "Soft tissue injury advice",
-    "Sore throat",
-    "Stomach ache and abdominal pain",
-    "Sunburn",
-    "Swollen glands",
-    "Testicular lumps and swellings",
-    "Thigh problems",
-    "Tick bites",
-    "Tinnitus",
-    "Toothache",
-    "Urinary incontinence",
-    "Urinary incontinence in women",
-    "Urinary tract infection (UTI)",
-    "Urinary tract infection (UTI) in children",
-    "Vaginal discharge",
-    "Vertigo",
-    "Vomiting in adults",
-    "Vomiting in children and babies",
-    "Warts and verrucas",
-    "Warts and verrucas",
-    "Wrist, hand and finger problems"
-  ]
-
+  symtomsArray = symtomsArray;
 
   // services 
 

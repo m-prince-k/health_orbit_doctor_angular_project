@@ -48,7 +48,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field> -->
-                                    <app-search-dropdown [formgroup]="followUpForm" [formcontrolname]="'symptoms'"></app-search-dropdown>
+                                    <app-search-dropdown [formgroup]="followUpForm" [formcontrolname]="'symptoms'" [type]="'symptoms'" [dataSource]="symtomsArray" [placeholderText]="'e.g. Fever, Cold, Cough...'" [labelText]="'Symptoms (enter as comma separated values)'"></app-search-dropdown>
                                 </div>
                             </form>
                             <div class="clear-all-inputs">

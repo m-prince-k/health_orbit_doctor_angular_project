@@ -1,11 +1,11 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LoginPayload } from '../modal/payload.modal';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 import { EncryptionService } from './encryption-service';
-import { Login_Response } from '../modal/newPayload.modal';
+import { LogggedInUserDetails, Login_Response } from '../modal/newPayload.modal';
 
 @Injectable({
   providedIn: 'root'
@@ -19,6 +19,14 @@ export class AuthService {
   private RESENDOTP = 'resend-otp';
   private FORGOT_PASSWORD = 'forgot-password';
   private RESET_PASSWORD = 'reset-password';
+
+  userDetails = signal<LogggedInUserDetails>({
+    name:null,
+    role:null,
+    email:null,
+    id:null,
+    specialization:null
+  });
 
   routerService = inject(Router);
   http = inject(HttpClient);
