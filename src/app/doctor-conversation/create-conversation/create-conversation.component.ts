@@ -248,7 +248,7 @@ export class CreateConversationComponent implements OnInit {
               policy_enrolled: false,
               assign_to: null,
               session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2,
-              disableValidation:1
+              disableValidation:0
             }
             if (patientId) {
               this.savePatientDetails(patientId);
