@@ -61,7 +61,7 @@ export class CreateDoctorComponent {
   ngOnInit() {
     this.initForm();
     this.retrieveSpecialization();
-    this.loadFeaturesList();
+    // this.loadFeaturesList();
     this.loadOrganization(this.pagination);
     if (this.idEditForm) {
       this.patchValue();
