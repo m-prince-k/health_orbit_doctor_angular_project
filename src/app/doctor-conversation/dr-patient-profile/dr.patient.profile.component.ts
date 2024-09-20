@@ -68,11 +68,13 @@ export class DrPatientProfileComponent implements OnInit {
         const session_type = this.encryptionService.getDecryptedData('session_type');
         if (session_type === conversationOptions.Follow_Up_Conversation && session_type) {
             this.activeConsultation = this.consultationData[0]?.id;
+        }else{
+            this.activeConsultation = this.consultationData[0]?.id;
         }
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
-        console.log(this.activeConsultation);
+        console.log(this.activeConsultation, "activeConsultation");
         console.log(this.doctorData, "   hhhhhhhh")
     }
 

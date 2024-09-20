@@ -3,14 +3,14 @@ on:
     branches:
       - development-v2 # Trigger deployment on push to the development-v2 branch
 
-jobs:
-  build-and-deploy:
-    name: Build and Deploy Application to EC2
-    runs-on: ubuntu-latest
+# jobs:
+#   build-and-deploy:
+#     name: Build and Deploy Application to EC2
+#     runs-on: ubuntu-latest
 
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+#     steps:
+#     - name: Checkout code
+#       uses: actions/checkout@v3
 
     - name: Set up Node.js
       uses: actions/setup-node@v3

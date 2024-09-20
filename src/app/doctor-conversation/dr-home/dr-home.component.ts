@@ -118,6 +118,7 @@ export class DrHomeComponent implements OnInit {
       policy_enrolled: false,
       assign_to: null,
       session_type: 1,
+      disableValidation:0
     }
     // this.router.navigateByUrl('/doctor/new-conversation');
   }
