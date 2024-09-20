@@ -94,7 +94,7 @@ export class SpecializationListComponent implements AfterViewChecked{
       next: (response: any) => {
         if (response) {
           this.stats_id = '';
-          this.loadSpecialization({ per_page: 10 });
+          this.loadSpecialization({ per_page: 9999 });
           this.toasterService.success(response.message);
         }
       },
