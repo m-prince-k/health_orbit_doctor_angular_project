@@ -109,7 +109,7 @@ export class ConversationService {
                   Instructions:
                   1. For each key point in the summary, locate the exact matching text in the optimized transcript.
                   2. Retain all original wording from both "Patient:" and "Doctor:" labels Do not modify or rephrase any text.
-                  3. Keep the whole citation content same as provided.
+                  3. Keep the entire citation content with respect to each corresponding summary point.
                   4. If a summary point refers to multiple sections of the transcript, include each corresponding section in an array without altering the structure.
                   5. Do not include timestamps—only include the text.
                   6. Ensure the output format is consistent and strictly adheres to the following structure.
