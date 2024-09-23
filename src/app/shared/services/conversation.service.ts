@@ -16,90 +16,124 @@ export class ConversationService {
   userChoice$: WritableSignal<string | null> = signal('');
   conversationMessage$: WritableSignal<any[] | null> = signal([]);
   patientId$: WritableSignal<string | null> = signal('');
-  conversationType : WritableSignal<string>  = signal('');
-  existingPatientDetails$:WritableSignal<any> = signal({});
-  patientDetails$:WritableSignal<any> = signal({});
-  doctorDetails$:WritableSignal<any> = signal({});
-  showSummary$:WritableSignal<boolean> = signal(false);
-  createSummary$:WritableSignal<boolean> = signal(false);
-  selectedLangugae:WritableSignal<string> = signal('');
-  selectConversation$:WritableSignal<number> = signal(1);
-  currentActiveTab$:BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
-  isTranslate:WritableSignal<boolean> = signal(true);
-  isSummaryCreated:WritableSignal<boolean> = signal(false);
-  summaryCreatedData$:WritableSignal<any> = signal(null);
-  disableControl$:WritableSignal<boolean> = signal(false);
-  startNewSession$:WritableSignal<string> = signal('0');
+  conversationType: WritableSignal<string> = signal('');
+  existingPatientDetails$: WritableSignal<any> = signal({});
+  patientDetails$: WritableSignal<any> = signal({});
+  doctorDetails$: WritableSignal<any> = signal({});
+  showSummary$: WritableSignal<boolean> = signal(false);
+  createSummary$: WritableSignal<boolean> = signal(false);
+  selectedLangugae: WritableSignal<string> = signal('');
+  selectConversation$: WritableSignal<number> = signal(1);
+  currentActiveTab$: BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
+  isTranslate: WritableSignal<boolean> = signal(true);
+  isSummaryCreated: WritableSignal<boolean> = signal(false);
+  summaryCreatedData$: WritableSignal<any> = signal(null);
+  disableControl$: WritableSignal<boolean> = signal(false);
+  startNewSession$: WritableSignal<string> = signal('0');
 
   httpClient = inject(HttpClient);
 
 
   // API EndPoints
-  private ADD_Patient_URL ='add-patient-detail';
+  private ADD_Patient_URL = 'add-patient-detail';
   private Fetch_Patient = 'fetch-patient';
   private Fetch_Conversation = 'fetch-conversation';
   private Generate_Transcript = 'generate-transcript';
   private OPTIMISE_TRANSCRIPT = 'optimize-transcript';
   private Generate_Summary = 'generate-summary';
-  private patient_session  = 'fetch-patient-session';
-  private generate_codes  = 'generate-codes';
-  private all_consultations  = 'consultations';
-  private all_consultations_detail  = 'get-consultation';
+  private patient_session = 'fetch-patient-session';
+  private generate_codes = 'generate-codes';
+  private all_consultations = 'consultations';
+  private all_consultations_detail = 'get-consultation';
   private session_data = 'sessions';
   private fetch_all_patient = 'fetch-all-patient';
+  private process_highlight = 'process-highlight';
 
   constructor() { }
 
 
-  addPatient(payload:ADD_PATIENT){
-    return this.httpClient.post(`${environment.url}${this.ADD_Patient_URL}`,payload)
+  addPatient(payload: ADD_PATIENT) {
+    return this.httpClient.post(`${environment.url}${this.ADD_Patient_URL}`, payload)
   }
 
-  searchPatient(payload:Fetch_Patient_Payload){
-    return this.httpClient.post(`${environment.url}${this.Fetch_Patient}`,payload);
+  searchPatient(payload: Fetch_Patient_Payload) {
+    return this.httpClient.post(`${environment.url}${this.Fetch_Patient}`, payload);
   }
 
-  fetchConversation(payload:Fetch_Conversation):Observable<Fetch_Conversation_Response>{
-    return this.httpClient.post<Fetch_Conversation_Response>(`${environment.url}${this.Fetch_Conversation}`,payload);
-  }
-   
-  generateTranscript(payload:any):Observable<Generate_transcript_Response>{
-    return this.httpClient.post<Generate_transcript_Response>(`${environment.url}${this.Generate_Transcript}`,payload);
+  fetchConversation(payload: Fetch_Conversation): Observable<Fetch_Conversation_Response> {
+    return this.httpClient.post<Fetch_Conversation_Response>(`${environment.url}${this.Fetch_Conversation}`, payload);
   }
 
-  optimiseTranscript(payload:Optimize_Transcript ):Observable<Optimize_Transcript_Response> {
+  generateTranscript(payload: any): Observable<Generate_transcript_Response> {
+    return this.httpClient.post<Generate_transcript_Response>(`${environment.url}${this.Generate_Transcript}`, payload);
+  }
+
+  optimiseTranscript(payload: Optimize_Transcript): Observable<Optimize_Transcript_Response> {
     return this.httpClient.post<Optimize_Transcript_Response>(`${environment.url}${this.OPTIMISE_TRANSCRIPT}`, payload)
   }
 
-  createSummary(payload:Create_summary):Observable<Generate_Summary_Response>{
-    return this.httpClient.post<Generate_Summary_Response>(`${environment.url}${this.Generate_Summary}`,payload);
+  createSummary(payload: Create_summary): Observable<Generate_Summary_Response> {
+    return this.httpClient.post<Generate_Summary_Response>(`${environment.url}${this.Generate_Summary}`, payload);
   }
 
-  patientSession(payload:any):Observable<any>{
-    return this.httpClient.post<any>(`${environment.url}${this.patient_session}`,payload);
+  patientSession(payload: any): Observable<any> {
+    return this.httpClient.post<any>(`${environment.url}${this.patient_session}`, payload);
   }
 
-  generateCodes(payload:any):Observable<any>{
-    return this.httpClient.post<any>(`${environment.url}${this.generate_codes}`,payload);
+  generateCodes(payload: any): Observable<any> {
+    return this.httpClient.post<any>(`${environment.url}${this.generate_codes}`, payload);
   }
 
-  getAllConsultation(payload:any):Observable<any>{
-    return this.httpClient.post<any>(`${environment.url}${this.all_consultations}`,payload);
+  getAllConsultation(payload: any): Observable<any> {
+    return this.httpClient.post<any>(`${environment.url}${this.all_consultations}`, payload);
   }
-  
-  getAllConsultationDetail(id:any):Observable<any>{
+
+  getAllConsultationDetail(id: any): Observable<any> {
     return this.httpClient.get<any>(`${environment.url}${this.all_consultations_detail}/${id}`);
   }
 
-  getSessionData(payload:get_session_data):Observable<get_session_dataRespone>{
+  getSessionData(payload: get_session_data): Observable<get_session_dataRespone> {
     return this.httpClient.post<get_session_dataRespone>(`${environment.url}${this.session_data}`, payload)
   }
 
-  getAllPatient(payload:any):Observable<any>{
+  getAllPatient(payload: any): Observable<any> {
     return this.httpClient.post<any>(`${environment.url}${this.fetch_all_patient}`, payload)
   }
-  
-  
+
+  processHighlightCitation(optimizeTranscript: any, summary: any) {
+    
+    let prompt = `Task: Match each section of the summary with its corresponding part in the optimized transcript.
+                  Data:
+                  - Transcript: ${JSON.stringify(optimizeTranscript)}
+                  - Summary: ${JSON.stringify(summary)} 
+                  Instructions:
+                  1. For each key point in the summary, locate the exact matching text in the optimized transcript.
+                  2. Retain all original wording from both "Patient:" and "Doctor:" labels Do not modify or rephrase any text.
+                  3. Keep the whole citation content same as provided.
+                  4. If a summary point refers to multiple sections of the transcript, include each corresponding section in an array without altering the structure.
+                  5. Do not include timestamps—only include the text.
+                  6. Ensure the output format is consistent and strictly adheres to the following structure.
+
+                  Output format:
+                  [
+                    {
+                      'summary': '<summary text>',
+                      'optimizeTranscript': ['<matched transcript section 1>', '<matched transcript section 2>']
+                    }, 
+                    {
+                      'summary': '<summary text>',
+                      'optimizeTranscript': ['<matched transcript section>']
+                    }
+                  ]`;
+
+    const payload = {
+      content:prompt
+    }
+
+    return this.httpClient.post(`${environment.url}${this.process_highlight}`, payload)
+  }
+
+
 
 }
 
