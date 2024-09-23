@@ -1,8 +1,8 @@
 <div [formGroup]="formgroup">
   <mat-form-field class="custom-form-field w-100 p-0">
-    <mat-label>Symptoms (enter as comma separated values)</mat-label>
+    <mat-label>Symptoms (Please press Enter after typing your symptom or select one from the provided list)</mat-label>
     <mat-chip-grid #chipGrid aria-label="Fruit selection" [formControlName]="formcontrolname">
-      @for (symptom of symptomsArrayselected(); track symptom) {
+      @for (symptom of symptomsArrayselected(); track $index) {
       @if(symptom){
       <mat-chip-row (removed)="remove($index)">
         {{symptom}}
@@ -13,11 +13,11 @@
       }
 
       }
-      <input placeholder="e.g. Fever, Cold, Cough..." [matChipInputFor]="chipGrid" [matAutocomplete]="auto"
-        (matChipInputTokenEnd)="add($event)" (input)="onInputChange($event.target)" #symptomInput />
+      <input placeholder="Fever, Cold" [matChipInputFor]="chipGrid" [matAutocomplete]="auto"
+        (matChipInputTokenEnd)="add($event)" (input)="onInputChange($event.target)" #symptomInput  />
     </mat-chip-grid>
     <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">
-      @for (item of filteredSymptoms; track item) {
+      @for (item of filteredSymptoms; track $index) {
       <mat-option [value]="item" [disabled]="symptomsArrayselected().includes(item)">{{item}}</mat-option>
       }
     </mat-autocomplete>

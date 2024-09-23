@@ -158,6 +158,8 @@ export class SearchDropdownComponent {
     this.symptomInput.nativeElement.value = '';
   }
 
+
+
   remove(symptom: number): void {
     console.log(this.control, "remobe")
     this.symptomsArrayselected().splice(symptom, 1);
