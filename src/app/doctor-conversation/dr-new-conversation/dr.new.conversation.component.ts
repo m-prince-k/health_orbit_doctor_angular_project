@@ -106,6 +106,7 @@ export class DrNewConversationComponent implements OnInit {
   optimizeTranscriptFailed = false;
   retryCount = 1;
   showIndex!: number;
+  citaitonHighlightArray:Array<{summary:string, optimizeTranscript:string[]}> = [];
 
 
 
@@ -172,7 +173,9 @@ export class DrNewConversationComponent implements OnInit {
           this.collapse_btn = true;
           this.transcriptToggaled = true;
           this.changeDetectionRef.detectChanges();
+          this.processHighlightCitations();
           this.removeHighlightAfterSummary();
+
           // setTimeout(() => this.highlightSummary(), 2000)
         }
 
@@ -473,11 +476,36 @@ export class DrNewConversationComponent implements OnInit {
         //   }
         // });
         this.summaryToggaled = true;
+        this.processHighlightCitations();
         this.removeHighlightAfterSummary();
 
       }
     });
 
+  }
+
+
+  /* ********************** Process Citation for highlighting matching content ************************** ******* */
+
+
+  processHighlightCitations(){
+    setTimeout(()=>{
+      console.log(this.summaryDataValue, JSON.parse(this.optimizeTranscriptBackup), "process summary")
+      this.conversationService.processHighlightCitation(JSON.parse(this.optimizeTranscriptBackup), this.summaryDataValue).pipe(takeUntil(this.destroy$)).subscribe({
+        next:(response)=>{
+          if(response){
+            console.log(response, "response");
+            this.citaitonHighlightArray = (response as Array<{summary:string, optimizeTranscript:string[]}>);
+          }
+        },
+        error:(error)=>{
+          console.log(error)
+        },
+        complete:()=>{
+
+        }
+      })
+    },0)
   }
 
 
@@ -1064,72 +1092,71 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-
-  highlightSummary() {
-    console.log(document.querySelectorAll('.highlight'), "highlight")
-    this.summaryDataValue.forEach((summary, index) => {
-      const value = summary?.value;
-      if (value.length) {
-        value.forEach((sentence, sentenceIndex) => {
-          const sentenceWord = sentence.split(' ');
-          if (sentenceWord.length) {
-            sentenceWord.forEach((word, index) => {
-              for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
-                const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
-                if (transcriptSentenc) {
-                  if (transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
-                    this.optimized_transcrip_value[i].text = this.wrapWithSpan(transcriptSentenc, 'highlight');
-                    summary.value[sentenceIndex] = this.wrapWithSpan(sentence, 'highlight');
-                  }
-                }
-              }
-
-            })
-          }
-
-        })
-
-      }
-    })
-  }
-
   // Helper function to wrap a string in a span with a class
   wrapWithSpan(text: string, className: string): string {
     return `<span class="${className}">${text}</span>`;
   }
 
   highlightfromSummary(event: any) {
-
+    const highlighted = document.querySelector('.highlight');
+    if(highlighted){
+      highlighted.classList.remove('highlight');
+    }
+    // Remove existing highlights from both summary and transcript
+    this.removeExistingHighlights();
+  
     const target = (event?.target as HTMLLIElement);
     const value = target.textContent;
-    const highlightContent = Array.from(document.querySelectorAll('.highlight'));
-    if (highlightContent.length) {
-      highlightContent.forEach((el: any) => {
-        const element = (el as HTMLSpanElement);
-        element.classList.remove('highlight');
-        element.querySelector('span')?.classList.remove('error-highlight')
-      })
+  
+    // Highlight the clicked summary text
+    if (target) {
+      target.innerHTML = `<span class="highlight">${value}</span>`;
     }
-    if (value) {
-      const clickedValue = value.split(' ');
-      if (clickedValue.length) {
-        clickedValue.forEach((word, index) => {
-          if (!this.grammarWords.includes(word)) {
-            for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
-              const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
-              if (transcriptSentenc && transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
-                this.optimized_transcrip_value[i].text = this.domSanitizer.bypassSecurityTrustHtml(this.wrapWithSpan(transcriptSentenc, 'highlight'));
-                target.classList.add('highlight');
-                this.transcriptToggaled = false;
+  
+    if (this.citaitonHighlightArray.length) {
+      console.log(this.citaitonHighlightArray);
+      const data = this.citaitonHighlightArray.find((item) => 
+        item.summary.trim().toLowerCase() === value?.trim().toLocaleLowerCase()
+      );
+  
+      const matchingText = data?.optimizeTranscript;
+      if (matchingText) {
+        matchingText.forEach((text: string) => {
+          this.optimized_transcrip_value.forEach((citaitonText: any) => {
+            if (citaitonText) {
+              const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
+                .trim()
+                .toLowerCase()
+                .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+  
+              const textWithSingleComma = text.replace('"', "'").trim().toLowerCase();
+              console.table({ 1: innerText, 2: textWithSingleComma });
+  
+              if (innerText.includes(textWithSingleComma)) {
+                const textAfterReplace = this.wrapWithSpan(innerText,'highlight');
 
-              } else {
-                console.log("Match not found");
+                citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
+                const elementToScrollTo = document.querySelector('.highlight');
+                if (elementToScrollTo) {
+                  elementToScrollTo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
               }
             }
-          }
-        })
+          });
+        });
       }
     }
+  }
+  
+  removeExistingHighlights() {
+    // Remove highlights from transcript
+    this.optimized_transcrip_value.forEach((citaitonText: any) => {
+      if (citaitonText?.text) {
+        const innerText: string = citaitonText.text.changingThisBreaksApplicationSecurity
+          .replace(/<span[^>]*>(.*?)<\/span>/g, '$1'); // Remove highlight tags
+        citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText); // Restore original content
+      }
+    });
   }
 
 
