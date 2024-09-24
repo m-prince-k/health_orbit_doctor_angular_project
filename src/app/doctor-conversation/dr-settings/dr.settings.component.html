@@ -136,8 +136,9 @@
                                         <div class="passwordValidationWrapper">
                                             <ul class="passwordValidationList">
                                                 <li class="passwordValidationListItem">
-                                                    <img src='../../../assets/icons/validation.svg'
+                                                    <img [src]="changePasswordForm.get('confirm_password')?.invalid ? '../../../assets/icons/validation.svg' : '../../../assets/icons/tick-circle.svg'"
                                                         alt="password validation" />
+                                                        {{changePasswordForm.get('confirm_password')?.hasError('mustMatch') ? 'Passwords do not match' : 'Passwords match'}}
                                                     <p class="subtitle mb-0">Matches with confirm new password</p>
                                                 </li>
                                             </ul>
