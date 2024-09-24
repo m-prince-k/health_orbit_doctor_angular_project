@@ -239,7 +239,7 @@
                                 </div>
                                 @if (summaryToggaled) {
                                 <div class="play-pause">
-                                    @if (!isPlaying) {
+                                    <!-- @if (!isPlaying) {
                                     <button class="btn" (click)="playCitation('play')">
                                         <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle"
                                             width="30px" height="30px">
@@ -249,9 +249,9 @@
                                         <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle"
                                             width="24px" height="24px">
                                     </button>
-                                    }
+                                    } -->
                                     @if (file_url) {
-                                    <audio controls hidden #audioPlayer *ngIf="file_url">
+                                    <audio controls  #audioPlayer *ngIf="file_url">
                                         <source [src]="file_url">
                                     </audio>
                                     }

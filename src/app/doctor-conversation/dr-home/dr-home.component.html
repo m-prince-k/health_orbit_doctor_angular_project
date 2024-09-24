@@ -5,7 +5,7 @@
             @for (patient of patientListData; track patient;let i = $index)
             {
             <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 mb-3">
-                <div class="list-item my-2 my-sm-2 my-md-2 my-lg-2 my-xl-0">
+                <div class="list-item my-2 my-sm-2 my-md-2 my-lg-2 my-xl-0 h-100">
                     <div class="header">
                         <div class="profile">
                             <div class="pic" ngClass="profile-circule-{{i}}">
@@ -28,6 +28,13 @@
                                 <button mat-menu-item (click)="showConsulatation(patient)">
                                     <span>Show Consultation History</span>
                                 </button>
+                                @if(patient?.is_today){
+                                <button type="button" (click)="startNewSession(patient)" mat-menu-item>Start New
+                                    Sessioin</button>
+                                }@else if(!patient?.is_today){
+                                <button type="button" (click)="startNewConsulation(patient)"
+                                    class="new-consultationBtn btn" mat-menu-item>Start New Consultation</button>
+                                }
                             </mat-menu>
                         </div>
                     </div>
@@ -57,13 +64,13 @@
                             <div class="value">{{ patient?.patient_type?patient?.patient_type:'---' }}</div>
                         </div>
                     </div>
-                    <div class="start-new-consultation">
+                    <!-- <div class="start-new-consultation">
                         @if(patient?.is_today){
                         <button type="button" (click)="startNewSession(patient)">Start New Sessioin</button>
                         }@else if(!patient?.is_today){
                         <button type="button" (click)="startNewConsulation(patient)" class="new-consultationBtn">Start New Consultation</button>
                         }
-                    </div>
+                    </div> -->
                 </div>
             </div>
             }
