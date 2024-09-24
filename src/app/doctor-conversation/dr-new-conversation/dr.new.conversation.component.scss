@@ -493,20 +493,13 @@
         flex: 1 0 50%;
 
         .upper-heading {
-            // display: flex;
-            // align-items: center;
-            // justify-content: space-between;
-            padding: 12px 24px;
-            height: 56px;
             border-bottom: 1px solid #E3DFE7;
-
             h1 {
-                font-family: Poppins;
                 font-size: 1.8rem;
                 font-weight: 500;
-                line-height: 27px;
                 text-align: left;
                 color: #A5666C;
+                padding: 12px 24px;
             }
 
             .action_btn {

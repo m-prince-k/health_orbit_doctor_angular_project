@@ -210,7 +210,7 @@
                                     <div class="col-11">
                                         <h1>Transcript</h1>
                                     </div>
-                                    <div class="col-1">
+                                    <div class="col-1 d-flex align-items-center justify-content-center">
                                         <button class="action_btn" (click)="ShowTranscript()"
                                             [disabled]="!is_summary_available">
                                             @if (summaryToggaled) {
@@ -293,12 +293,12 @@
                                     @if (optimized_transcrip_value) {
                                     <ul class="doctorPatientConversation p-0 custom-scroll">
                                         @for (item of optimized_transcrip_value; track $index) {
-                                        <li class="doctor">
+                                        <li class="doctor body">
                                             @if(item.start){
-                                            <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
+                                            <p class="speaker" [innerHTML]="item.start"></p>
                                             }
                                             @if(item.text){
-                                            <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
+                                            <p class="speaker" [innerHTML]="item.text"></p>
                                             }
                                         </li>
                                         }
@@ -440,15 +440,16 @@
                 </button>
             </div>
         </div>
+        <button class="dismissbtn btn d-flex align-items-center" (click)="hideSuggestionBox()">
+            <img src="../../../assets/icons/close-circle.svg" class="me-2" />
+            <!-- <p class="dismiss-text body m-0">Dismiss</p> -->
+        </button>
     </div>
     <div class="errorBody">
         <p class="body-medium errorText m-0"></p>
         <p class="body-medium correctText m-0"></p>
     </div>
-    <button class="btn d-flex align-items-center" (click)="hideSuggestionBox()">
-        <img src="../../../assets/icons/close-circle.svg" class="me-2" />
-        <p class="dismiss-text body m-0">Dismiss</p>
-    </button>
+   
     <div class="actionWrapper">
         <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl body"
             placeholder="Change the sentence">

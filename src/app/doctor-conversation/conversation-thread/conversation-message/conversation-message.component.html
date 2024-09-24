@@ -76,7 +76,7 @@
           </div>
 
           @if(message?.lastvisit){
-          <div class="col-6 d-flex align-items-center flex-column">
+          <div class="col-6 d-flex align-items-end flex-column">
             <p class="subtitle-medium m-0">Last Visit</p>
             <p class="subtitle m-0">
               {{message?.lastvisit ? (message?.lastvisit | date:'MMMM d, y'):'---' }}
