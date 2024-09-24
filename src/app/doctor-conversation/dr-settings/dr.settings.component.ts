@@ -28,22 +28,22 @@ export class DrSettingsComponent {
     isNPasswordVisible: boolean = false;
     isCPasswordVisible: boolean = false;
     modalRef!: MatDialogRef<any>;
-    specializations:any = [];
+    specializations: any = [];
 
     settingDetails = {
-        userDetails:{
-            name:null,
-            email:null,
-            role:null,
-            specialization:null,
+        userDetails: {
+            name: null,
+            email: null,
+            role: null,
+            specialization: null,
         },
-        languageDetails:{
-            default_template:"SOAP",
+        languageDetails: {
+            default_template: "SOAP",
             primary_language: "en",
             secondary_language: "en",
             output_language: "en",
         },
-        }
+    }
 
     protected settingOptions = [
         {
@@ -118,7 +118,33 @@ export class DrSettingsComponent {
     onUndoClick(event: MouseEvent): void {
         event.stopPropagation();
         console.log('Undo clicked');
-      }
+
+        const payload = {
+            default_template: "SOAP",
+            primary_language: "en",
+            secondary_language: "en",
+            output_language: "en",
+        }
+
+        try {
+            firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
+                if (data && data?.status === 200) {
+                    console.log(data);
+                    this.toasterService.success(data?.message);
+                    this.modalRef.close();
+
+                }
+            }).catch((error: HttpErrorResponse) => {
+                if (error) {
+                    throw error;
+                }
+            }).finally(() => this.fetchSettingDetails());
+        } catch (error: any) {
+            this.toasterService.error(error?.error?.message);
+        }
+
+
+    }
 
 
     fetchSettingDetails() {
@@ -128,8 +154,8 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.name = data?.data?.full_name;
                 this.settingDetails.userDetails.email = data?.data?.email;
                 this.settingDetails.userDetails.role = data?.data?.role;
-                this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item:any)=>item?.specialization_id);
-                const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item)=>Object.assign(obj, {[item.name]:item.value}), {});
+                this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
+                const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 console.log(languagesetting)
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
                 this.settingDetails.languageDetails.primary_language = languagesetting.primary_language || 'en';
@@ -140,7 +166,7 @@ export class DrSettingsComponent {
             }
         }).catch((error: HttpErrorResponse) => {
             console.log(error);
-        }); 
+        });
     }
 
 
@@ -153,9 +179,10 @@ export class DrSettingsComponent {
         firstValueFrom(this.doctorService.retrieveSpecialization({ search_key: "", search_column: "", page: 1, per_page: 9999 })).then((data: any) => {
             if (data && data?.data) {
                 this.specializations = data.data;
-            }}).catch((error: HttpErrorResponse) => {
-                console.log(error);
-            });
+            }
+        }).catch((error: HttpErrorResponse) => {
+            console.log(error);
+        });
     }
 
 
@@ -220,7 +247,7 @@ export class DrSettingsComponent {
 
     setDefaultTemplate(event: Event) {
         const isChecked = (event?.target as HTMLInputElement).checked;
-        if(isChecked){
+        if (isChecked) {
             this.updateSetting("default_template", { value: "SOAP" } as MatSelectChange);
         }
     }
@@ -277,8 +304,7 @@ export class DrSettingsComponent {
         const value = event?.value;
         if (value) {
             const payload = {
-                name:payloadKey,
-                value:value
+                [payloadKey]: value
             }
             try {
                 firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
@@ -286,17 +312,17 @@ export class DrSettingsComponent {
                         console.log(data);
                         this.toasterService.success(data?.message);
                         this.modalRef.close();
-    
+
                     }
                 }).catch((error: HttpErrorResponse) => {
                     if (error) {
                         throw error;
                     }
-                }).finally(()=>this.fetchSettingDetails()); 
-            } catch (error:any) {
-                    this.toasterService.error(error?.error?.message);
+                }).finally(() => this.fetchSettingDetails());
+            } catch (error: any) {
+                this.toasterService.error(error?.error?.message);
             }
-           
+
         }
     }
 
