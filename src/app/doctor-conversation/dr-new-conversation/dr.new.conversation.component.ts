@@ -512,16 +512,12 @@ export class DrNewConversationComponent implements OnInit {
   removeHighlightAfterSummary() {
     if (this.summaryDataValue) {
       setTimeout(() => {
-        const elementArray = Array.from(document.querySelectorAll('.error-highlight'));
-        if (elementArray.length) {
-          elementArray.forEach((el: any) => {
-            console.log(el);
-            const targetEL = (el as HTMLSpanElement);
-            targetEL.classList.replace('error-highlight', 'highlight-remove');
-            targetEL.removeEventListener('mouseover', () => { });
-            targetEL.removeEventListener('mouseout', () => { });
-          })
-        }
+        this.optimized_transcrip_value.forEach((citaitonText: any) => {
+          if (citaitonText) {
+            const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
+              .trim().replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+              citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText);
+          }});
       }, 0)
     }
   }
@@ -1127,7 +1123,6 @@ export class DrNewConversationComponent implements OnInit {
                 .trim()
                 .toLowerCase()
                 .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-  
               const textWithSingleComma = text.replace('"', "'").trim().toLowerCase();
               console.table({ 1: innerText, 2: textWithSingleComma });
   

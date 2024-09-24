@@ -27,16 +27,24 @@
                                     <mat-panel-title>Profile Info</mat-panel-title>
                                 </mat-expansion-panel-header>
                                 <div class="expension-panel-body">
-                                    <div class="profileInfo">
-                                        <div class="profileImage">
-                                            <p class="heading-medium mb-0">{{'AMAN ROY' | initials}}</p>
+                                    @if(settingDetails.userDetails.name){
+                                        <div class="profileInfo">
+                                            <div class="profileImage">
+                                                <p class="heading-medium mb-0">{{settingDetails.userDetails.name! | initials}}</p>
+                                            </div>
+                                            <div class="profileDetails">
+                                                <p class="headline-bold mb-0">{{settingDetails.userDetails.name}}</p>
+                                                <p class="subtitle mb-0">{{settingDetails.userDetails.role}},HealthOrbit</p>
+                                                @if(settingDetails.userDetails.profileSpecialization){
+                                                    <p class="patientSymptoms m-0" [matTooltip]="settingDetails.userDetails.profileSpecialization.join(',')">
+                                                      @for (item of settingDetails.userDetails.profileSpecialization; track $index;let last = $last) {
+                                                      <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
+                                                      }
+                                                    </p>
+                                                    }
+                                            </div>
                                         </div>
-                                        <div class="profileDetails">
-                                            <p class="headline-bold mb-0">Dr. Esther Howard</p>
-                                            <p class="subtitle mb-0">Doctor, HealthOrbit</p>
-                                            <p class="subtitle mb-0">Physical Medicine and Rehabilitation</p>
-                                        </div>
-                                    </div>
+                                    }
 
                                     <form class="profileForm" [formGroup]="profileForm">
                                         <div class="form-group">
