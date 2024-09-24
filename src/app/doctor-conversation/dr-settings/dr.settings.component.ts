@@ -35,7 +35,8 @@ export class DrSettingsComponent {
             name: null,
             email: null,
             role: null,
-            specialization: null,
+            specialization: [],
+            profileSpecialization:[]
         },
         languageDetails: {
             default_template: "SOAP",
@@ -155,6 +156,7 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.email = data?.data?.email;
                 this.settingDetails.userDetails.role = data?.data?.role;
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
+                this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 console.log(languagesetting)
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
