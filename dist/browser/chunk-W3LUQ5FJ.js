@@ -1,2 +1,0 @@
-import"./chunk-CS7K6LXP.js";var o=[{path:"",loadComponent:()=>import("./chunk-FXWSOCMM.js").then(t=>t.HomeComponent),children:[{path:"",redirectTo:"patient-create",pathMatch:"full"},{path:"patient",loadChildren:()=>import("./chunk-7XALMZHX.js").then(t=>t.routes)},{path:"doctor",loadChildren:()=>import("./chunk-WBPQZ4NK.js").then(t=>t.routes)},{path:"organisation",loadChildren:()=>import("./chunk-TJV2WYD2.js").then(t=>t.routes)}]}];export{o as routes};
-//# sourceMappingURL=chunk-W3LUQ5FJ.js.map

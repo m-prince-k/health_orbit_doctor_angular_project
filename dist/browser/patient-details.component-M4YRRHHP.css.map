@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/home/doctor/patient-details/patient-details.component.scss"],
-  "sourcesContent": ["\n.patientDetailsWrapper{\n    max-width: 1800px;\n    margin: 0 auto;\n    .form-field {\n        width: 100%;\n    }\n    \n    .control-label {\n        font-size: 16px;\n        font-weight: 500;\n        margin-bottom: 8px;\n        display: inline-block;\n    }\n\n    .citationView{\n        height: 350px;\n        overflow-y: auto;\n        border: 1px solid #ddd;\n        padding: 12px;\n    }\n}\n"],
-  "mappings": "AACA,CAAA,sBACI,UAAA,OADJ,OAEI,EAAA,KACA,CAHJ,sBAGI,CAAA,WACI,MAAA,KAGJ,CAPJ,sBAOI,CAAA,cACI,UAAA,KACA,YAAA,IACA,cAAA,IACA,QAAA,aAGJ,CAdJ,sBAcI,CAAA,aACI,OAAA,MACA,WAAA,KACA,OAAA,IAAA,MAAA,KAjBR,QAkBQ",
-  "names": []
-}

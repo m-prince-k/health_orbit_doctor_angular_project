@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/home/admin/specialization-list/specialization-list.component.scss"],
-  "sourcesContent": [".specializationWrapper{\n    max-width: 1800px;\n    margin: 0 auto;\n}\n\n.specializationForm{\n    padding: 24px;\n}"],
-  "mappings": "AAAA,CAAA,sBACI,UAAA,OADJ,OAEI,EAAA,KAGJ,CAAA,mBALA,QAMI",
-  "names": []
-}

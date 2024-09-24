@@ -77,7 +77,7 @@
             },
             "staging":{
               "optimization": true,
-              "sourceMap": true,
+              "sourceMap": false,
               "extractLicenses": false,
               "namedChunks": false,
               "aot": true,
