@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/home/organisation/dashboard/dashboard.component.scss"],
+  "sourcesContent": [".organisationDashboard{\n    max-width: 1800px;\n    margin: 0 auto;\n}"],
+  "mappings": ";AAAA,CAAA;AACI,aAAA;AACA,UAAA,EAAA;;",
+  "names": []
+}

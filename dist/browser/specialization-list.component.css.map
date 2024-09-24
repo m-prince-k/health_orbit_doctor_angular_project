@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/home/admin/specialization-list/specialization-list.component.scss"],
+  "sourcesContent": [".specializationWrapper{\n    max-width: 1800px;\n    margin: 0 auto;\n}\n\n.specializationForm{\n    padding: 24px;\n}"],
+  "mappings": ";AAAA,CAAA;AACI,aAAA;AACA,UAAA,EAAA;;AAGJ,CAAA;AACI,WAAA;;",
+  "names": []
+}

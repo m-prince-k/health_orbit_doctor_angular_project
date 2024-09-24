@@ -1,0 +1,34 @@
+import {
+  ɵsetClassDebugInfo,
+  ɵɵStandaloneFeature,
+  ɵɵdefineComponent,
+  ɵɵelementEnd,
+  ɵɵelementStart,
+  ɵɵtext
+} from "./chunk-IAZ5COUM.js";
+import "./chunk-KBUIKKCC.js";
+
+// src/app/home/admin/create-specialization/create-specialization.component.ts
+var CreateSpecializationComponent = class _CreateSpecializationComponent {
+  static {
+    this.\u0275fac = function CreateSpecializationComponent_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _CreateSpecializationComponent)();
+    };
+  }
+  static {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CreateSpecializationComponent, selectors: [["app-create-specialization"]], standalone: true, features: [\u0275\u0275StandaloneFeature], decls: 2, vars: 0, template: function CreateSpecializationComponent_Template(rf, ctx) {
+      if (rf & 1) {
+        \u0275\u0275elementStart(0, "p");
+        \u0275\u0275text(1, "create-specialization works!");
+        \u0275\u0275elementEnd();
+      }
+    } });
+  }
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CreateSpecializationComponent, { className: "CreateSpecializationComponent", filePath: "src\\app\\home\\admin\\create-specialization\\create-specialization.component.ts", lineNumber: 10 });
+})();
+export {
+  CreateSpecializationComponent
+};
+//# sourceMappingURL=chunk-SKDLN2O4.js.map

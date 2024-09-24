@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/home/organisation/doctor-list/doctor-list.component.scss"],
+  "sourcesContent": [".doctorListWrapper{\n    max-width: 1800px;\n    margin: 0 auto;\n}"],
+  "mappings": ";AAAA,CAAA;AACI,aAAA;AACA,UAAA,EAAA;;",
+  "names": []
+}

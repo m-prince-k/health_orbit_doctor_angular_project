@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/enum/role.ts"],
+  "sourcesContent": ["export enum Role {\n    superAdmin = 'Super Admin',\n    doctor = 'Doctor',\n    admin = 'Admin',\n    organisation = 'Organization'\n}\n\nexport enum RoleCode {\n    superAdmin = 0,\n    Organisation = 1,\n    Doctor = 2\n}\n\n\nexport enum PendingStatusCode {\n    patient = 0,\n    transcript = 1,\n    optimize = 2,\n    summary = 3,\n    codes = 4\n}"],
+  "mappings": ";AAAA,IAAY;CAAZ,SAAYA,OAAI;AACZ,EAAAA,MAAA,YAAA,IAAA;AACA,EAAAA,MAAA,QAAA,IAAA;AACA,EAAAA,MAAA,OAAA,IAAA;AACA,EAAAA,MAAA,cAAA,IAAA;AACJ,GALY,SAAA,OAAI,CAAA,EAAA;AAOhB,IAAY;CAAZ,SAAYC,WAAQ;AAChB,EAAAA,UAAAA,UAAA,YAAA,IAAA,CAAA,IAAA;AACA,EAAAA,UAAAA,UAAA,cAAA,IAAA,CAAA,IAAA;AACA,EAAAA,UAAAA,UAAA,QAAA,IAAA,CAAA,IAAA;AACJ,GAJY,aAAA,WAAQ,CAAA,EAAA;AAOpB,IAAY;CAAZ,SAAYC,oBAAiB;AACzB,EAAAA,mBAAAA,mBAAA,SAAA,IAAA,CAAA,IAAA;AACA,EAAAA,mBAAAA,mBAAA,YAAA,IAAA,CAAA,IAAA;AACA,EAAAA,mBAAAA,mBAAA,UAAA,IAAA,CAAA,IAAA;AACA,EAAAA,mBAAAA,mBAAA,SAAA,IAAA,CAAA,IAAA;AACA,EAAAA,mBAAAA,mBAAA,OAAA,IAAA,CAAA,IAAA;AACJ,GANY,sBAAA,oBAAiB,CAAA,EAAA;",
+  "names": ["Role", "RoleCode", "PendingStatusCode"]
+}

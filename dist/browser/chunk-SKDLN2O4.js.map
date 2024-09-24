@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/home/admin/create-specialization/create-specialization.component.ts", "src/app/home/admin/create-specialization/create-specialization.component.html"],
+  "sourcesContent": ["import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-create-specialization',\n  standalone: true,\n  imports: [],\n  templateUrl: './create-specialization.component.html',\n  styleUrl: './create-specialization.component.scss'\n})\nexport class CreateSpecializationComponent {\n\n}\n", "<p>create-specialization works!</p>\n"],
+  "mappings": ";;;;;;;;;;;AASM,IAAO,gCAAP,MAAO,+BAA6B;;;uCAA7B,gCAA6B;IAAA;EAAA;;yEAA7B,gCAA6B,WAAA,CAAA,CAAA,2BAAA,CAAA,GAAA,YAAA,MAAA,UAAA,CAAA,6BAAA,GAAA,OAAA,GAAA,MAAA,GAAA,UAAA,SAAA,uCAAA,IAAA,KAAA;AAAA,UAAA,KAAA,GAAA;ACT1C,QAAA,yBAAA,GAAA,GAAA;AAAG,QAAA,iBAAA,GAAA,8BAAA;AAA4B,QAAA,uBAAA;;;;;;6EDSlB,+BAA6B,EAAA,WAAA,iCAAA,UAAA,oFAAA,YAAA,GAAA,CAAA;AAAA,GAAA;",
+  "names": []
+}

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/home/doctor/patient-history/patient-history.component.scss"],
+  "sourcesContent": [".patientHistoryWrapper {\n    max-width: 1800px;\n    margin: 0 auto;\n    .patientListWrapper {\n        background: #a799f170;\n        height: 100%;\n    }\n\n    .tableWrapper {\n        margin: 10px 0;\n        border: 1px solid #ddd;\n        overflow-x: auto;\n    }\n\n    .viewBtn {\n        background: #4B49AC;\n        color: #fff;\n    }\n\n    .noData {\n        text-align: center;\n        margin: 30px 0;\n    }\n\n    .completionTag{\n        padding: 4px;\n        text-align: center;\n        color: #fff;\n        border-radius: 50px;\n    }\n}\n\n\n"],
+  "mappings": ";AAAA,CAAA;AACI,aAAA;AACA,UAAA,EAAA;;AACA,CAHJ,sBAGI,CAAA;AACI,cAAA,KAAA,GAAA,EAAA,GAAA,EAAA,GAAA,EAAA;AACA,UAAA;;AAGJ,CARJ,sBAQI,CAAA;AACI,UAAA,KAAA;AACA,UAAA,IAAA,MAAA;AACA,cAAA;;AAGJ,CAdJ,sBAcI,CAAA;AACI,cAAA;AACA,SAAA;;AAGJ,CAnBJ,sBAmBI,CAAA;AACI,cAAA;AACA,UAAA,KAAA;;AAGJ,CAxBJ,sBAwBI,CAAA;AACI,WAAA;AACA,cAAA;AACA,SAAA;AACA,iBAAA;;",
+  "names": []
+}

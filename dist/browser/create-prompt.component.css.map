@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/home/admin/create-prompt/create-prompt.component.scss"],
+  "sourcesContent": [".createPromptWrapper{\n    padding: 24px;\n    .promptForm{\n        \n    }\n}"],
+  "mappings": ";AAAA,CAAA;AACI,WAAA;;",
+  "names": []
+}
