@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/home/home.routes.ts"],
-  "sourcesContent": ["import { Routes } from '@angular/router';\nexport const routes: Routes = [\n\n    {\n        path: '',\n        loadComponent: () => import('./home.component').then(m => m.HomeComponent),\n        children: [\n            {\n                path: '',\n                redirectTo: 'patient-create',\n                pathMatch: 'full',\n            },\n            {\n                path: 'patient',\n                loadChildren: () => import('./doctor/patient.routes').then(m => m.routes)\n            },\n            {\n                path: 'doctor',\n                loadChildren: () => import('./organisation/doctor.routes').then(m => m.routes)\n            },\n            {\n                path: 'organisation',\n                loadChildren: () => import('./admin/organisation.routes').then(m => m.routes),\n            }\n        ]\n    },\n]"],
-  "mappings": ";;;AACO,IAAM,SAAiB;EAE1B;IACI,MAAM;IACN,eAAe,MAAM,OAAO,qBAAkB,EAAE,KAAK,OAAK,EAAE,aAAa;IACzE,UAAU;MACN;QACI,MAAM;QACN,YAAY;QACZ,WAAW;;MAEf;QACI,MAAM;QACN,cAAc,MAAM,OAAO,qBAAyB,EAAE,KAAK,OAAK,EAAE,MAAM;;MAE5E;QACI,MAAM;QACN,cAAc,MAAM,OAAO,qBAA8B,EAAE,KAAK,OAAK,EAAE,MAAM;;MAEjF;QACI,MAAM;QACN,cAAc,MAAM,OAAO,qBAA6B,EAAE,KAAK,OAAK,EAAE,MAAM;;;;;",
-  "names": []
-}

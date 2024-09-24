@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/home/admin/create-organisation/create-organisation.component.scss"],
-  "sourcesContent": [".organisationWrapper{\n    padding: 24px;\n\n    position: relative;\n\n    .close-btn{\n        position: absolute;\n        background-color: #442BC6;\n        z-index: 99;\n        right: 0;\n        border-radius: 50%;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n\n    }\n    .organisationForm{\n        display: flex;\n        justify-content: center;\n        margin-top: 20px;\n        flex-direction: column;\n        form{\n            flex: 0 0 50%;\n        }\n    }\n    .patientCard{\n        margin-bottom: 12px;\n    }\n    .form-field{\n        width: 100%;\n    }\n    .control-label{\n        font-size: 16px;\n        font-weight: 500;\n        margin-bottom: 8px;\n        display: inline-block;\n    }\n    \n}"],
-  "mappings": ";AAAA,CAAA;AACI,WAAA;AAEA,YAAA;;AAEA,CALJ,oBAKI,CAAA;AACI,YAAA;AACA,oBAAA;AACA,WAAA;AACA,SAAA;AACA,iBAAA;AACA,WAAA;AACA,eAAA;AACA,mBAAA;;AAGJ,CAhBJ,oBAgBI,CAAA;AACI,WAAA;AACA,mBAAA;AACA,cAAA;AACA,kBAAA;;AACA,CArBR,oBAqBQ,CALJ,iBAKI;AACI,QAAA,EAAA,EAAA;;AAGR,CAzBJ,oBAyBI,CAAA;AACI,iBAAA;;AAEJ,CA5BJ,oBA4BI,CAAA;AACI,SAAA;;AAEJ,CA/BJ,oBA+BI,CAAA;AACI,aAAA;AACA,eAAA;AACA,iBAAA;AACA,WAAA;;",
-  "names": []
-}
