@@ -11,6 +11,7 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Login_Response } from '../../shared/modal/newPayload.modal';
+import { PendoService } from '../../shared/services/pendo.service';
 
 @Component({
   selector: 'app-login',
@@ -33,7 +34,8 @@ export class LoginComponent implements AfterViewChecked {
   validateForgPass: boolean = false;
   remember_Me:boolean = false;
 
-  conversationService = inject(ConversationService)
+  conversationService = inject(ConversationService);
+  pendoService = inject(PendoService);
 
   constructor(
     private authService: AuthService,
@@ -102,6 +104,7 @@ export class LoginComponent implements AfterViewChecked {
           // else{
           //   this.toasterService.error(res.message);
           // }
+          this.pendoService.initializePendo(res?.data)
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);
