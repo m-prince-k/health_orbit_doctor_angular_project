@@ -23,6 +23,7 @@ import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
 })
 export class DrHomeComponent implements OnInit {
   patientListData: any[] = [];
+  backupPatientData:any[] = []
   searchForm!: FormGroup;
   consultationId!: number;
   chnageDetc = inject(ChangeDetectorRef);
@@ -136,6 +137,7 @@ export class DrHomeComponent implements OnInit {
       next: (res) => {
         if (res?.data) {
           this.patientListData = res.data;
+          this.backupPatientData = this.patientListData;
           this.consultationId = res?.data?.last_consultation_id;
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
@@ -147,7 +149,8 @@ export class DrHomeComponent implements OnInit {
       error: (err) => {
         this.patientListData = err?.error?.data;
         if (!this.patientListData.length) {
-          this.router.navigate([`/doctor/new-conversation`]);
+          // this.router.navigate([`/doctor/new-conversation`]);
+          this.patientListData  = this.backupPatientData;
           this.toasterService.error('You do not have any patient yet!');
         }
       },
@@ -158,6 +161,8 @@ export class DrHomeComponent implements OnInit {
     const value = this.searchForm.get('search')?.value?.trim();
     if (value) {
       this.getPatientList(value);
+    }else{
+      this.getPatientList('');
     }
   }
 

@@ -164,7 +164,7 @@ export class DrNewConversationComponent implements OnInit {
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
-          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness']), parsedSummary['assessment'], parsedSummary['plan'], (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null)];
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null),(parsedSummary['iCD_10_diagnosis'] || null),(parsedSummary['plan_of_care']||null)];
           console.log(summayNewFormat, "this.summaryDataList")
           this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;

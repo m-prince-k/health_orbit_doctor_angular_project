@@ -292,6 +292,7 @@ export class SuggestionBoxComponent {
           if (!response?.data?.length) {
             this.isAddNewPatient = true;
             this.isShowResult = true;
+            this.filteredResult = [];
           } else {
             this.filteredResult = response?.data;
             this.isShowResult = true;
