@@ -76,24 +76,9 @@
               ]
             },
             "staging":{
-              "optimization": true,
-              "sourceMap": false,
+              "optimization": false,
+              "sourceMap": true,
               "extractLicenses": false,
-              "namedChunks": false,
-              "aot": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "1mb",
-                  "maximumError": "4mb"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "1mb",
-                  "maximumError": "2mb"
-                }
-              ],
-              "outputHashing": "all",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
