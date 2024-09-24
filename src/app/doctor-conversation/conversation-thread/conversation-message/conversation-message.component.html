@@ -62,8 +62,8 @@
               <div class="patientProfileImg">
                 <span class="body-medium">{{message.doctorName | initials}}</span>
               </div>
-              <div class="w-100">
-                <p class="patientName headline-medium m-0">{{message.doctorName}}</p>
+              <div class="w-100 overflow-hidden">
+                <p class="patientName truncate headline-medium m-0">{{message.doctorName}}</p>
                 @if(message?.doctorSpel){
                 <p class="patientSymptoms m-0" [matTooltip]="message?.doctorSpel.join(', ')">
                   @for (item of message?.doctorSpel; track $index;let last = $last) {

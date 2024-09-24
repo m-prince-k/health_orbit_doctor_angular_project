@@ -190,3 +190,9 @@
     background: none;
     color: $primary_blue_600;
 }
+
+.truncate{
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}

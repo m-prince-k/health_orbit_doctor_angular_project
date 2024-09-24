@@ -476,7 +476,6 @@ export class DrNewConversationComponent implements OnInit {
         //   }
         // });
         this.summaryToggaled = true;
-        this.processHighlightCitations();
         this.removeHighlightAfterSummary();
 
       }
