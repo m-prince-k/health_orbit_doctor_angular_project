@@ -48,6 +48,10 @@ export class ConversationService {
   private session_data = 'sessions';
   private fetch_all_patient = 'fetch-all-patient';
   private process_highlight = 'process-highlight';
+  private update_details = 'profile/update';
+  private update_password_Details = 'profile/update-password';
+  private language_setting = 'profile/other-setting';
+  private fetch_setting_details = 'profile';
 
   constructor() { }
 
@@ -98,6 +102,23 @@ export class ConversationService {
 
   getAllPatient(payload: any): Observable<any> {
     return this.httpClient.post<any>(`${environment.url}${this.fetch_all_patient}`, payload)
+  }
+
+  updateDetails(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.update_details}`, payload);
+  }
+
+  updatePasswordDetails(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.update_password_Details}`, payload)
+  }
+
+  updateLanguageSetting(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.language_setting}`, payload)
+  }
+
+
+  fetchSettingDetails() {
+    return this.httpClient.get(`${environment.url}${this.fetch_setting_details}`);
   }
 
   processHighlightCitation(optimizeTranscript: any, summary: any) {

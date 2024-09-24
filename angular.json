@@ -74,6 +74,32 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "staging":{
+              "optimization": true,
+              "sourceMap": true,
+              "extractLicenses": false,
+              "namedChunks": false,
+              "aot": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1mb",
+                  "maximumError": "4mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "1mb",
+                  "maximumError": "2mb"
+                }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.staging.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -86,6 +112,9 @@
             },
             "development": {
               "buildTarget": "HealtOrbit-UAE:build:development"
+            },
+            "staging": {
+              "buildTarget": "HealtOrbit-UAE:build:staging"
             }
           },
           "defaultConfiguration": "development"
