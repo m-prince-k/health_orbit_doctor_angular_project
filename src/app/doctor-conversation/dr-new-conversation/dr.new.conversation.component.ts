@@ -107,6 +107,7 @@ export class DrNewConversationComponent implements OnInit {
   retryCount = 1;
   showIndex!: number;
   citaitonHighlightArray:Array<{summary:string, optimizeTranscript:string[]}> = [];
+  isCitaionHighlightReady:boolean = false;
 
 
 
@@ -172,11 +173,11 @@ export class DrNewConversationComponent implements OnInit {
           this.summaryToggaled = true;
           this.collapse_btn = true;
           this.transcriptToggaled = true;
-          this.changeDetectionRef.detectChanges();
           this.processHighlightCitations();
           this.removeHighlightAfterSummary();
-
-          // setTimeout(() => this.highlightSummary(), 2000)
+          
+          setTimeout(() => this.removeExistingHighlights(),0)
+          this.changeDetectionRef.detectChanges();
         }
 
       } catch (error) {
@@ -495,13 +496,15 @@ export class DrNewConversationComponent implements OnInit {
           if(response){
             console.log(response, "response");
             this.citaitonHighlightArray = (response as Array<{summary:string, optimizeTranscript:string[]}>);
+            this.isCitaionHighlightReady = true;
+            
           }
         },
         error:(error)=>{
-          console.log(error)
+          console.log(error);
+          this.isCitaionHighlightReady = false;
         },
         complete:()=>{
-
         }
       })
     },0)
@@ -1093,51 +1096,54 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   highlightfromSummary(event: any) {
-    const highlighted = document.querySelector('.highlight');
-    if(highlighted){
-      highlighted.classList.remove('highlight');
-    }
-    // Remove existing highlights from both summary and transcript
-    this.removeExistingHighlights();
-  
-    const target = (event?.target as HTMLLIElement);
-    const value = target.textContent;
-  
-    // Highlight the clicked summary text
-    if (target) {
-      target.innerHTML = `<span class="highlight">${value}</span>`;
-    }
-  
-    if (this.citaitonHighlightArray.length) {
-      console.log(this.citaitonHighlightArray);
-      const data = this.citaitonHighlightArray.find((item) => 
-        item.summary.trim().toLowerCase() === value?.trim().toLocaleLowerCase()
-      );
-  
-      const matchingText = data?.optimizeTranscript;
-      if (matchingText) {
-        matchingText.forEach((text: string) => {
-          this.optimized_transcrip_value.forEach((citaitonText: any) => {
-            if (citaitonText) {
-              const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
-                .trim()
-                .toLowerCase()
-                .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-              const textWithSingleComma = text.replace('"', "'").trim().toLowerCase();
-              console.table({ 1: innerText, 2: textWithSingleComma });
-  
-              if (innerText.includes(textWithSingleComma)) {
-                const textAfterReplace = this.wrapWithSpan(innerText,'highlight');
+    if(this.isCitaionHighlightReady){
 
-                citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
-                const elementToScrollTo = document.querySelector('.highlight');
-                if (elementToScrollTo) {
-                  elementToScrollTo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const highlighted = document.querySelector('.highlight');
+      if(highlighted){
+        highlighted.classList.remove('highlight');
+      }
+      // Remove existing highlights from both summary and transcript
+      this.removeExistingHighlights();
+    
+      const target = (event?.target as HTMLLIElement);
+      const value = target.textContent;
+    
+      // Highlight the clicked summary text
+      if (target) {
+        target.innerHTML = `<span class="highlight">${value}</span>`;
+      }
+    
+      if (this.citaitonHighlightArray.length) {
+        console.log(this.citaitonHighlightArray);
+        const data = this.citaitonHighlightArray.find((item) => 
+          item.summary.trim().toLowerCase() === value?.trim().toLocaleLowerCase()
+        );
+    
+        const matchingText = data?.optimizeTranscript;
+        if (matchingText) {
+          matchingText.forEach((text: string) => {
+            this.optimized_transcrip_value.forEach((citaitonText: any) => {
+              if (citaitonText) {
+                const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
+                  .trim()
+                  .toLowerCase()
+                  .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+                const textWithSingleComma = text.replaceAll('"', "'").trim().toLowerCase();
+                console.table({ 1: innerText, 2: textWithSingleComma });
+    
+                if (innerText.includes(textWithSingleComma)) {
+                  const textAfterReplace = this.wrapWithSpan(innerText,'highlight');
+  
+                  citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
+                  const elementToScrollTo = document.querySelector('.highlight');
+                  if (elementToScrollTo) {
+                    elementToScrollTo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }
                 }
               }
-            }
+            });
           });
-        });
+        }
       }
     }
   }
