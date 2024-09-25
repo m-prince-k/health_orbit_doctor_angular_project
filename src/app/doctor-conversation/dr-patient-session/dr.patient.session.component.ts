@@ -142,7 +142,6 @@ export class DrPatientSessionComponent implements OnInit {
         this.uploadProgress = 0;
         this.uploadedSize = 0;
         const file:File = event.target.files[0];
-        console.log(file,"file");
         const fileExtension = file.type.split('/')[1];
         if(this.supportedFileExtensions.indexOf(fileExtension) === -1){
             this.toasterService.error("Unsupported file format");

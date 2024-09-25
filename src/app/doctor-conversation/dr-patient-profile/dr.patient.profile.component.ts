@@ -74,19 +74,15 @@ export class DrPatientProfileComponent implements OnInit {
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
-        console.log(this.activeConsultation, "activeConsultation");
-        console.log(this.doctorData, "   hhhhhhhh")
     }
 
 
     getConsultation(data: any, index: number, modalType: string) {
-        console.log(data, "profile consulatation data", this.encryptionService.getDecryptedData('patient_model_id'))
         const last_consultation_id = this.encryptionService.encrypt(data?.id);
         localStorage.setItem('last_consultation_id', last_consultation_id);
         this.activeConsultation = data.id;
         this.conversationService.getAllConsultationDetail(data.id).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             if (res && res.status === 200) {
-                console.log(res?.data);
                 this.showDetail.emit(res?.data);
             }
         });
@@ -101,7 +97,6 @@ export class DrPatientProfileComponent implements OnInit {
         });
         dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             if (res) {
-                console.log(res?.data);
                 this.activeConsultation = res?.data?.id;
                 this.showDetail.emit(res?.data);
             }

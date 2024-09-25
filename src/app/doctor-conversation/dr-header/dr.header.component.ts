@@ -89,12 +89,6 @@ export class DrHeaderComponent implements OnInit {
 
         this.headerTitle = routeTitles[lastSegment];
     }
-
-
-    hanldeOutsideClick(event:any){
-        console.log(event);
-    }
-
     ngOnDestroy() { 
         this.destroy$.next();
         this.destroy$.complete();

@@ -124,7 +124,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDetail(event: any) {
-    console.log(event, "data from consultation card")
     this.doctorData.name = event?.created_by?.full_name;
     this.doctorData.spaciality = event?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
 
@@ -133,7 +132,6 @@ export class DrNewConversationComponent implements OnInit {
       this.sessionList = event?.sessions;
       this.selectedSession = this.sessionList[0];
       this.appendData(event?.sessions[0]);
-      console.log(this.selectedSession, "this.selectedSession")
       if (this.selectedSession?.optimized_transcript) {
         this.optimizeTranscriptFailed = false;
       }else{
@@ -165,7 +163,6 @@ export class DrNewConversationComponent implements OnInit {
       try {
         if (parsedSummary) {
           const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null),(parsedSummary['iCD_10_diagnosis'] || null),(parsedSummary['plan_of_care']||null)];
-          console.log(summayNewFormat, "this.summaryDataList")
           this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
           this.summaryToggaled = true;
@@ -177,7 +174,6 @@ export class DrNewConversationComponent implements OnInit {
         }
 
       } catch (error) {
-        console.log(error);
       }
 
 
@@ -230,7 +226,6 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   update_optimized_transcript(optimized_transcript_input: string) {
-    console.log(optimized_transcript_input, "optimized_transcript_input")
     if (optimized_transcript_input) {
       this.optimizeTranscriptBackup = optimized_transcript_input;
       const optimized_transcript = JSON.parse(optimized_transcript_input);
@@ -281,7 +276,6 @@ export class DrNewConversationComponent implements OnInit {
       }
       this.is_addNote = false;
       this.notesValue = '';
-      console.log(this.encryptionService.getDecryptedData('session_type'))
       const formData = new FormData();
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
@@ -316,7 +310,6 @@ export class DrNewConversationComponent implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           if (error) {
-            console.log(error);
             this.toasterService.error(error?.error?.message);
           }
         },
@@ -455,7 +448,6 @@ export class DrNewConversationComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         if (error) {
-          console.log(error);
           this.toasterService.error(error?.error?.message);
         }
       },
@@ -488,7 +480,6 @@ export class DrNewConversationComponent implements OnInit {
         const elementArray = Array.from(document.querySelectorAll('.error-highlight'));
         if (elementArray.length) {
           elementArray.forEach((el: any) => {
-            console.log(el);
             const targetEL = (el as HTMLSpanElement);
             targetEL.classList.replace('error-highlight', 'highlight-remove');
             targetEL.removeEventListener('mouseover', () => { });
@@ -566,7 +557,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private setDoctorData(data: any) {
-    console.log(data, "doctor data ")
     this.doctorData.name = data?.myConsultation?.created_by?.full_name;
     this.doctorData.avtar = data?.avtar;
     this.doctorData.patient_type = data?.patient_type;
@@ -600,7 +590,6 @@ export class DrNewConversationComponent implements OnInit {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData;
               this.selectedSession = sessionData[0];
-              console.log(sessionData, "On Init Session Data");
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[0]?.prompt;
@@ -647,7 +636,6 @@ export class DrNewConversationComponent implements OnInit {
 
   getSelectedSession(data: any) {
     if (data) {
-      console.log(data, "aaaa")
       this.selectedSession = data;
       this.conversationService.getSessionData({ session_id: data?.session_id, session_model_id: data?.id }).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: get_session_dataRespone) => {
@@ -667,7 +655,6 @@ export class DrNewConversationComponent implements OnInit {
     this.transcriptOption = item;
     if (item === 'original') {
       const highlightBox = document.querySelector('.highlightboxWrapper');
-      console.log(highlightBox)
       if (highlightBox && highlightBox?.classList.contains('show')) highlightBox.classList.remove('show');
     } else {
 
@@ -787,7 +774,6 @@ export class DrNewConversationComponent implements OnInit {
           this.errors.push(...errorData[key].map((err: any) => ({ ...err, key: key })))
         }
       }
-      console.log(this.errors, "this.errors")
       const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
         // Error Regex: Matches the exact error text
         const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
@@ -863,7 +849,6 @@ export class DrNewConversationComponent implements OnInit {
 
     const highlightbox = (this.highlightboxWrapper.nativeElement as HTMLDivElement);
     highlightbox.classList.add('show');
-    // console.log(document.querySelector('.output-container'))
     (document.querySelector('.output-container')! as HTMLDivElement).classList.replace('overflow-auto', 'overflow-hidden')
     document.body.style.overflowY = 'hidden';
 
@@ -919,14 +904,12 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   replaceErrorWithCorrection(error: any, correctTextElement: any) {
-    console.log(error, "error");
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
       if (newSentence) {
         // Update the DOM
         const errorElements = document.querySelectorAll(`.error-highlight[data-id="${errorIndex}"]`);
-        console.log(errorElements, "errorElements")
         errorElements.forEach((element) => {
           element.textContent = newSentence;
         });
@@ -947,7 +930,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   replaceCorrectionWithError(correction: any, errorTextElement: any) {
-    console.log(correction, "correction")
     const errorIndex = this.errors.indexOf(correction);
     if (errorIndex !== -1) {
       const newSentence = correction.error || correction.corrected;
@@ -1066,7 +1048,6 @@ export class DrNewConversationComponent implements OnInit {
 
 
   highlightSummary() {
-    console.log(document.querySelectorAll('.highlight'), "highlight")
     this.summaryDataValue.forEach((summary, index) => {
       const value = summary?.value;
       if (value.length) {
@@ -1122,8 +1103,6 @@ export class DrNewConversationComponent implements OnInit {
                 target.classList.add('highlight');
                 this.transcriptToggaled = false;
 
-              } else {
-                console.log("Match not found");
               }
             }
           }
@@ -1141,7 +1120,6 @@ export class DrNewConversationComponent implements OnInit {
         this.optimized_transcrip_value[index].text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
       }
     });
-    console.log(this.optimized_transcrip_value, "this.optimized_transcrip_value")
     const highlightedArray = Array.from(document.querySelectorAll('.highlight'))!;
     if (highlightedArray.length) {
       highlightedArray.forEach((el: any) => {

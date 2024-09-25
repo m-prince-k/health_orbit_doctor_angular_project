@@ -11,7 +11,6 @@ export class OutsideClickDirective {
 
   @HostListener('document:click', ['$event.target'])
   public onClick(targetElement: HTMLElement): void {
-    console.log()
     const clickedInside = targetElement.closest('.language-model');
     if ((!clickedInside && document.querySelector('.language-model')!.classList.contains('active') && !targetElement.closest('.translate'))) {
       this.outsideClick.emit();
