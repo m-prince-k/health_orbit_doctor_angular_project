@@ -36,7 +36,7 @@ export class DrSettingsComponent {
             email: null,
             role: null,
             specialization: [],
-            profileSpecialization:[]
+            profileSpecialization: []
         },
         languageDetails: {
             default_template: "SOAP",
@@ -94,6 +94,7 @@ export class DrSettingsComponent {
 
     profileForm!: FormGroup;
     changePasswordForm!: FormGroup;
+    langugageForm!: FormGroup;
     selectedSpecialization: string[] = [];
 
 
@@ -139,7 +140,9 @@ export class DrSettingsComponent {
                 if (error) {
                     throw error;
                 }
-            }).finally(() => this.fetchSettingDetails());
+            }).finally(() => {
+                this.fetchSettingDetails();
+            });
         } catch (error: any) {
             this.toasterService.error(error?.error?.message);
         }
@@ -157,14 +160,14 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.role = data?.data?.role;
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
                 this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
+                this.profileForm.patchValue(this.settingDetails.userDetails);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 console.log(languagesetting)
-                this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
-                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language || 'en';
-                this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language || 'en';
-                this.settingDetails.languageDetails.output_language = languagesetting.output_language || 'en';
-                this.profileForm.patchValue(this.settingDetails.userDetails);
-                console.log(this.settingDetails)
+                this.settingDetails.languageDetails.default_template = languagesetting.default_template;
+                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language;
+                this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language;
+                this.settingDetails.languageDetails.output_language = languagesetting.output_language;
+                this.langugageForm.patchValue(this.settingDetails.languageDetails);
             }
         }).catch((error: HttpErrorResponse) => {
             console.log(error);
@@ -209,6 +212,12 @@ export class DrSettingsComponent {
             new_password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]),
             confirm_password: new FormControl('', [Validators.required]),
         }, { validators: mustMatch('new_password', 'confirm_password') });
+        this.langugageForm = new FormGroup({
+            default_template: new FormControl('SOAP', [Validators.required]),
+            primary_language: new FormControl('en', [Validators.required]),
+            secondary_language: new FormControl('en', [Validators.required]),
+            output_language: new FormControl('en', [Validators.required]),
+        })
     }
 
 
@@ -300,7 +309,7 @@ export class DrSettingsComponent {
     }
 
     updateSetting(payloadKey: string, event: MatSelectChange) {
-        const value = event?.value;
+        const value = event;
         if (value) {
             const payload = {
                 [payloadKey]: value

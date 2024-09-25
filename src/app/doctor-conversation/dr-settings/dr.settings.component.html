@@ -224,7 +224,7 @@
                                 </mat-expansion-panel-header>
                                 <div class="expension-panel-body">
                                     <div class="languageWrapper">
-                                        <form>
+                                        <form [formGroup]="langugageForm">
                                             <div class="instructionWrapper">
                                                 <p class="instructionTitle mb-0 subtitle-medium">Choose your preferred
                                                     input language(s)</p>
@@ -244,7 +244,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="settingDetails.languageDetails.primary_language" (selectionChange)="updateSetting('primary_language', $event)">
+                                                        <mat-select (valueChange)="updateSetting('primary_language', $event)" formControlName="primary_language">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>
@@ -263,7 +263,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="settingDetails.languageDetails.secondary_language" (selectionChange)="updateSetting('secondary_language', $event)">
+                                                        <mat-select (valueChange)="updateSetting('secondary_language', $event)" formControlName="secondary_language">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>
@@ -291,7 +291,7 @@
                                                         </mat-label>
                                                     </div>
                                                     <div class="col-3">
-                                                        <mat-select [value]="settingDetails.languageDetails.output_language" (selectionChange)="updateSetting('output_language', $event)">
+                                                        <mat-select (valueChange)="updateSetting('output_language', $event)" formControlName="output_language">
                                                             @for (language of languageList; track $index) {
                                                             <mat-option
                                                                 [value]="language?.code">{{language?.name}}</mat-option>
