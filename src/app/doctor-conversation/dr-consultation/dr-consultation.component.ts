@@ -83,7 +83,6 @@ export class DrConsultationComponent implements OnInit {
     }
 
     showDetail() {
-        console.log(this.modelDataValue, this.modelData)
         this.close({ data: this.modelDataValue, consultation: this.modelData});
     }
 
@@ -98,7 +97,6 @@ export class DrConsultationComponent implements OnInit {
                     if (res && res.status === 200) {
                         this.consultationData = res.data;
                         if(this.modelData && this.modelData.modalType === 'consultationCard'){
-                            console.log(this.modelData.data?.id, "this.modelData.data?.id")
                             // this.getConsultationData(this.modelData.data);
                             this.getConsultationData(this.modelData.data);
                         }else if (this.modelData && this.modelData?.modalType === 'show_all'){
@@ -148,12 +146,10 @@ export class DrConsultationComponent implements OnInit {
                 const last_consultation_id = this.encryptionService.encrypt(data);
                 localStorage.setItem('last_consultation_id', last_consultation_id);
             }
-            console.log(this.encryptionService.getDecryptedData('last_consultation_id'))
             this.show_details_disabled = true;
             this.conversationService.getAllConsultationDetail(this.encryptionService.getDecryptedData('last_consultation_id')).pipe(takeUntil(this.destroy$)).subscribe({
                 next: (res: any) => {
                     if (res && res.status === 200) {
-                        console.log(res,"res");
                         this.show_details_disabled = false;
                         const { patient_name, patient_id, gender, age, blood, height, weight, lastvisit, patient_type, created_by, sessions } = res.data;
                         this.patientData = { name: patient_name, patient_id, gender, age, blood, height, weight, lastvisit, patient_type };
@@ -163,13 +159,11 @@ export class DrConsultationComponent implements OnInit {
                         this.doctorData.patient_type = [{ name: patient_type }];
                         this.doctorData.symptoms = sessionData.symptoms  &&  sessionData.symptoms.split(',').map((el: any) => ({ name: el }));
 
-                        console.log(sessionData.summary);
 
                         try {
                             const parsedSummary = JSON.parse(sessionData.summary);
                             const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null),(parsedSummary['iCD_10_diagnosis'] || null),(parsedSummary['plan_of_care']||null)];
                             this.summaryData = summayNewFormat;
-                            console.log(this.summaryData)
                         } catch (e) {
                             this.summaryData = sessionData.summary;
                         }
