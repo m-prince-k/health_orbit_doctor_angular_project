@@ -76,7 +76,6 @@
               ]
             },
             "staging":{
-              "sourceMap": true,
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
