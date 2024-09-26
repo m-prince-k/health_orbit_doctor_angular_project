@@ -106,8 +106,8 @@ export class DrNewConversationComponent implements OnInit {
   optimizeTranscriptFailed = false;
   retryCount = 1;
   showIndex!: number;
-  citaitonHighlightArray:Array<{summary:string, optimizeTranscript:string[]}> = [];
-  isCitaionHighlightReady:boolean = false;
+  citaitonHighlightArray: Array<{ summary: string, optimizeTranscript: string[] }> = [];
+  isCitaionHighlightReady: boolean = false;
 
 
 
@@ -138,7 +138,7 @@ export class DrNewConversationComponent implements OnInit {
       console.log(this.selectedSession, "this.selectedSession")
       if (this.selectedSession?.optimized_transcript) {
         this.optimizeTranscriptFailed = false;
-      }else{
+      } else {
         this.optimizeTranscriptFailed = true;
       }
 
@@ -166,7 +166,7 @@ export class DrNewConversationComponent implements OnInit {
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
-          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null),(parsedSummary['iCD_10_diagnosis'] || null),(parsedSummary['plan_of_care']||null)];
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null)];
           console.log(summayNewFormat, "this.summaryDataList")
           this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
@@ -175,8 +175,8 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptToggaled = true;
           this.processHighlightCitations();
           this.removeHighlightAfterSummary();
-          
-          setTimeout(() => this.removeExistingHighlights(),0)
+
+          setTimeout(() => this.removeExistingHighlights(), 0)
           this.changeDetectionRef.detectChanges();
         }
 
@@ -488,26 +488,35 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
 
-  processHighlightCitations(){
-    setTimeout(()=>{
+  processHighlightCitations() {
+    setTimeout(() => {
       console.log(this.summaryDataValue, JSON.parse(this.optimizeTranscriptBackup), "process summary")
       this.conversationService.processHighlightCitation(JSON.parse(this.optimizeTranscriptBackup), this.summaryDataValue).pipe(takeUntil(this.destroy$)).subscribe({
-        next:(response)=>{
-          if(response){
+        next: (response) => {
+          if (response) {
             console.log(response, "response");
-            this.citaitonHighlightArray = (response as Array<{summary:string, optimizeTranscript:string[]}>);
-            this.isCitaionHighlightReady = true;
-            
+            try {
+              const parsedResponse = JSON.parse(`${response}`);
+            console.log(parsedResponse, "response");
+              if (parsedResponse.length) {
+                this.citaitonHighlightArray = (parsedResponse as Array<{ summary: string, optimizeTranscript: string[] }>);
+                this.isCitaionHighlightReady = true;
+                
+              }
+            } catch (error) {
+              this.isCitaionHighlightReady = false;
+            }
+
           }
         },
-        error:(error)=>{
+        error: (error) => {
           console.log(error);
           this.isCitaionHighlightReady = false;
         },
-        complete:()=>{
+        complete: () => {
         }
       })
-    },0)
+    }, 0)
   }
 
 
@@ -519,8 +528,9 @@ export class DrNewConversationComponent implements OnInit {
           if (citaitonText) {
             const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
               .trim().replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-              citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText);
-          }});
+            citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText);
+          }
+        });
       }, 0)
     }
   }
@@ -1096,58 +1106,61 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   highlightfromSummary(event: any) {
-    if(this.isCitaionHighlightReady){
+    if (this.isCitaionHighlightReady) {
 
       const highlighted = document.querySelector('.highlight');
-      if(highlighted){
+      if (highlighted) {
         highlighted.classList.remove('highlight');
       }
       // Remove existing highlights from both summary and transcript
       this.removeExistingHighlights();
-    
+
       const target = (event?.target as HTMLLIElement);
       const value = target.textContent;
-    
+
       // Highlight the clicked summary text
       if (target) {
         target.innerHTML = `<span class="highlight">${value}</span>`;
       }
-    
+
       if (this.citaitonHighlightArray.length) {
         console.log(this.citaitonHighlightArray);
-        const data = this.citaitonHighlightArray.find((item) => 
-          item.summary.trim().toLowerCase() === value?.trim().toLocaleLowerCase()
+        const data = this.citaitonHighlightArray.find((item) =>
+          item.summary.trim().toLowerCase() === value?.trim().toLowerCase()
         );
-    
-        const matchingText = data?.optimizeTranscript;
-        if (matchingText) {
-          matchingText.forEach((text: string) => {
-            this.optimized_transcrip_value.forEach((citaitonText: any) => {
-              if (citaitonText) {
-                const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
-                  .trim()
-                  .toLowerCase()
-                  .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-                const textWithSingleComma = text.replaceAll('"', "'").trim().toLowerCase();
-                console.table({ 1: innerText, 2: textWithSingleComma });
-    
-                if (innerText.includes(textWithSingleComma)) {
-                  const textAfterReplace = this.wrapWithSpan(innerText,'highlight');
+        if(data){
+          console.log(data,"dataaaa")
+          const matchingText = data?.optimizeTranscript;
+          if (matchingText) {
+            matchingText.forEach((text: string) => {
+              this.optimized_transcrip_value.forEach((citaitonText: any) => {
+                if (citaitonText) {
+                  const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
+                    .trim()
+                    .toLowerCase()
+                    .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+                  const textWithSingleComma = text.replaceAll('"', "'").trim().toLowerCase();
+                  console.table({ 1: innerText, 2: textWithSingleComma });
   
-                  citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
-                  const elementToScrollTo = document.querySelector('.highlight');
-                  if (elementToScrollTo) {
-                    elementToScrollTo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  if (innerText.includes(textWithSingleComma)) {
+                    const textAfterReplace = this.wrapWithSpan(innerText, 'highlight');
+  
+                    citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
+                    const elementToScrollTo = document.querySelector('.highlight');
+                    if (elementToScrollTo) {
+                      elementToScrollTo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
                   }
                 }
-              }
+              });
             });
-          });
+          }
         }
+
       }
     }
   }
-  
+
   removeExistingHighlights() {
     // Remove highlights from transcript
     this.optimized_transcrip_value.forEach((citaitonText: any) => {

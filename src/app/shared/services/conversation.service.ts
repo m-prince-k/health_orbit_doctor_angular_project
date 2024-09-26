@@ -130,7 +130,7 @@ export class ConversationService {
                   Instructions:
                   1. For each key point in the summary, locate the exact matching text in the optimized transcript.
                   2. Retain all original wording from both "Patient:" and "Doctor:" labels Do not modify or rephrase any text.
-                  3. Keep the entire citation content with respect to each corresponding summary point.
+                  3. Keep the whole citation content.
                   4. If a summary point refers to multiple sections of the transcript, include each corresponding section in an array without altering the structure.
                   5. Do not include timestamps—only include the text.
                   6. Ensure the output format is consistent and strictly adheres to the following structure.
@@ -145,7 +145,32 @@ export class ConversationService {
                       'summary': '<summary text>',
                       'optimizeTranscript': ['<matched transcript section>']
                     }
-                  ]`;
+                  ]
+                  
+                  example output:
+                  [
+                    {
+                      "summary": "Patient has been experiencing persistent headaches and occasional dizziness for the past couple of weeks, interfering with daily activities.",
+                      "optimizeTranscript": [
+                        "Diksha, a 27-year-old female patient, explained that she had been experiencing persistent",
+                        "headaches and occasional dizziness for the past couple of weeks, which was starting to",
+                        "interfere with her daily activities."
+                      ]
+                    },
+                    {
+                      "summary": "Headaches are described as throbbing pains around the temples and behind the eyes, often worse in the morning and sometimes lasting the entire day.",
+                      "optimizeTranscript": [
+                        "The patient described them",
+                        "as throbbing pains around the temples and behind the eyes, often worse in the morning",
+                        "and sometimes lasting the entire day."
+                      ]
+                    },
+                    {
+                      "summary": "Accompanying symptoms include nausea and sensitivity to bright light.",
+                      "optimizeTranscript": [
+                        "The patient also mentioned accompanying symptoms such as nausea and sensitivity to bright light."
+                      ]
+                    }]`;
 
     const payload = {
       content:prompt
