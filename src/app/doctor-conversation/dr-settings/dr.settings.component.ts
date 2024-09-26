@@ -119,9 +119,10 @@ export class DrSettingsComponent {
     ngOnInit() {
         this.fetchSpecialization();
         this.fetchSettingDetails();
-        this.activeIndex = 0;
         this.initForm();
         this.getSupportedLanguages();
+        this.fetchTemplateList();
+        this.activeIndex = 0;
     }
 
 
@@ -186,10 +187,10 @@ export class DrSettingsComponent {
                 this.profileForm.patchValue(this.settingDetails.userDetails);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 console.log(languagesetting)
-                this.settingDetails.languageDetails.default_template = languagesetting.default_template;
-                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language;
-                this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language;
-                this.settingDetails.languageDetails.output_language = languagesetting.output_language;
+                this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
+                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language|| 'en';
+                this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language || 'en';
+                this.settingDetails.languageDetails.output_language = languagesetting.output_language || 'en';
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
             }
         }).catch((error: HttpErrorResponse) => {
@@ -200,11 +201,6 @@ export class DrSettingsComponent {
 
     enableActive(index: number) {
         this.activeIndex = index;
-        if(this.activeIndex === 1){
-            this.fetchTemplateList();
-        }else{
-            this.isDefaultChecked = false;
-        }
     }
 
 
