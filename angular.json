@@ -94,6 +94,9 @@
             },
             "development": {
               "buildTarget": "HealtOrbit-UAE:build:development"
+            },
+            "staging": {
+              "buildTarget": "HealtOrbit-UAE:build:staging"
             }
           },
           "defaultConfiguration": "development"

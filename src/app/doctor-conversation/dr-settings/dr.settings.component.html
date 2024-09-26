@@ -185,24 +185,23 @@
                                 </mat-expansion-panel-header>
                                 <div class="expension-panel-body">
                                     <div class="d-flex gap-4 mb-3 justify-content-between align-items-center">
-                                        <mat-label class="body-medium">Do you want to set a default
-                                            template?</mat-label>
+                                        <mat-label class="body-medium">Do you want to set a default template?</mat-label>
                                         <div class="button r m-0" id="button-1">
                                             <input type="checkbox" class="checkbox"
-                                                (change)="setDefaultTemplate($event)" checked />
+                                                (change)="setDefaultTemplate($event)"/>
                                             <div class="knobs"></div>
                                             <div class="layer"></div>
                                         </div>
                                     </div>
                                     <div class="select-group">
                                         <div class="row">
-                                            <div class="col-9">
+                                            <div class="col-7">
                                                 <mat-label>
                                                     <p class="body-medium mb-0">Select template </p>
                                                 </mat-label>
                                             </div>
-                                            <div class="col-3">
-                                                <mat-select [value]="settingDetails.languageDetails.default_template" (selectionChange)="updateSetting('default_template',$event)">
+                                            <div class="col-5">
+                                                <mat-select [value]="settingDetails.languageDetails.default_template" (valueChange)="updateSetting('default_template',$event)" [disabled]="!isDefaultChecked">
                                                     @for (template of templates; track $index) {
                                                     <mat-option [value]="template">{{template}}</mat-option>
                                                     }

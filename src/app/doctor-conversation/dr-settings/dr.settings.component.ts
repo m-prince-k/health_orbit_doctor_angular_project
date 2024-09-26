@@ -13,6 +13,7 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { TranslationService } from '../../shared/services/translation.service';
 import { mustMatch } from '../../shared/Validators/Validators';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
+import { PatientService } from '../../shared/services/patient.service';
 
 @Component({
     selector: 'app-dr-settings',
@@ -81,9 +82,8 @@ export class DrSettingsComponent {
         }
     ];
 
-    protected templates = [
-        "SOAP", "CHAP"
-    ];
+    
+   
 
     selectedTemplate: string = "SOAP";
     selectedPrimaryLanguage: string = "en";
@@ -96,6 +96,13 @@ export class DrSettingsComponent {
     changePasswordForm!: FormGroup;
     langugageForm!: FormGroup;
     selectedSpecialization: string[] = [];
+    pagination: any = { search_key: '', search_column: '', page: 1, per_page: 999, };
+    templates = [
+        "SOAP", "CHAP"
+    ];
+
+    isDefaultChecked:boolean = false;
+
 
 
     @ViewChild('changeConfirmationModal', { static: true }) changeConfirmationModal!: TemplateRef<any>;
@@ -108,12 +115,28 @@ export class DrSettingsComponent {
     conversationService = inject(ConversationService);
     toasterService = inject(ToastrService);
     doctorService = inject(DoctorService);
+    patientService = inject(PatientService);
     ngOnInit() {
         this.fetchSpecialization();
         this.fetchSettingDetails();
         this.activeIndex = 0;
         this.initForm();
         this.getSupportedLanguages();
+    }
+
+
+    fetchTemplateList(){
+    const payload = { ...this.pagination, type: 1 } 
+        this.patientService.getPromptData(payload).subscribe({
+            next:(response:any)=>{
+                if(response && response?.status === 200){
+                    this.templates = response?.data.map((templates:any)=>templates?.key);
+                }
+            },
+            error:(error:HttpErrorResponse)=>{
+                this.toasterService.error(error?.error?.message);
+            }
+        })
     }
 
 
@@ -177,6 +200,11 @@ export class DrSettingsComponent {
 
     enableActive(index: number) {
         this.activeIndex = index;
+        if(this.activeIndex === 1){
+            this.fetchTemplateList();
+        }else{
+            this.isDefaultChecked = false;
+        }
     }
 
 
@@ -254,10 +282,7 @@ export class DrSettingsComponent {
 
 
     setDefaultTemplate(event: Event) {
-        const isChecked = (event?.target as HTMLInputElement).checked;
-        if (isChecked) {
-            this.updateSetting("default_template", { value: "SOAP" } as MatSelectChange);
-        }
+        this.isDefaultChecked = (event?.target as HTMLInputElement).checked;
     }
 
     updateChanges() {
@@ -289,22 +314,23 @@ export class DrSettingsComponent {
             const payload = {
                 current_password: this.changePasswordForm.value.current_password,
                 password: this.changePasswordForm.value.new_password,
-                password_confirmation: this.changePasswordForm.value.current_password
+                password_confirmation: this.changePasswordForm.value.confirm_password
             }
-
-            firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
-                if (data && data?.status === 200) {
-                    console.log(data);
-                    this.toasterService.success(data?.message);
-                    this.modalRef.close();
-
-                }
-            }).catch((error: HttpErrorResponse) => {
-                if (error) {
-                    console.log(error);
-                    this.toasterService.error(error?.error?.message);
-                }
-            })
+            try {
+                firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
+                    if (data && data?.status === 200) {
+                        console.log(data);
+                        this.toasterService.success(data?.message);
+                        this.modalRef.close();
+                    }
+                }).catch((error: HttpErrorResponse) => {
+                    if (error) {
+                        throw error;
+                    }
+                });
+            } catch (error: any) {
+                this.toasterService.error(error?.error?.message)
+            }
         }
     }
 
