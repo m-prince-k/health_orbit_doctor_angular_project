@@ -233,7 +233,7 @@ export class DrSettingsComponent {
         });
         this.changePasswordForm = new FormGroup({
             current_password: new FormControl('', [Validators.required]),
-            new_password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]),
+            new_password: new FormControl('', [Validators.required, Validators.pattern(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/)]),
             confirm_password: new FormControl('', [Validators.required]),
         }, { validators: mustMatch('new_password', 'confirm_password') });
         this.langugageForm = new FormGroup({
