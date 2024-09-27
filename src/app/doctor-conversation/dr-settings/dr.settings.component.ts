@@ -201,6 +201,9 @@ export class DrSettingsComponent {
 
     enableActive(index: number) {
         this.activeIndex = index;
+        if(this.activeIndex === 1){
+            this.isDefaultChecked = false;
+        }
     }
 
 
