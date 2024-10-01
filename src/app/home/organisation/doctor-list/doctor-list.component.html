@@ -11,11 +11,17 @@
           </form>
         </div>
         @if(!isDashboard){
-        <button class="submit-btn1 btn d-flex align-items-center justify-content-center" style="width: auto;"
-          (click)="createDoctor()"><mat-icon class="me-2">add</mat-icon>Create Doctor</button>
-          <!-- <button class="btn submit-btn1 d-flex align-items-center justify-content-center" style="width: auto;"
+        <button class="add-doctor btn d-flex align-items-center justify-content-center" style="width: auto;"
+          (click)="createDoctor()"><mat-icon class="me-2">add</mat-icon><p class="body mb-0">Create Doctor</p></button>
+         @if(authService.loginRole === 'Admin'){
+          <button class="btn exportToCSV  d-flex align-items-center justify-content-center" (click)="exportToCSV()">
+            <mat-icon> import_export</mat-icon>
+            <p class="mb-0 body">Export to CSV</p>
+          </button>
+         }
+        <!-- <button class="btn submit-btn1 d-flex align-items-center justify-content-center" style="width: auto;"
             (click)="giveFeatures()" matTooltipPosition="above" matTooltip="Features and Flag"><mat-icon>settings</mat-icon></button> -->
-          }
+        }
       </div>
     </div>
 
@@ -72,7 +78,7 @@
               <mat-icon>edit</mat-icon>
             </button>
             }
-            @if(commonService.loginRole !== 'Admin'){
+            @if(authService.loginRole !== 'Admin'){
             <a [routerLink]="'/home/patient/patient-history/'+ element.id" class="btn">
               <mat-icon>visibility</mat-icon>
             </a>
@@ -89,7 +95,7 @@
       </table>
     </div>
     <mat-paginator [pageSizeOptions]="[10, 20, 30]" [pageSize]="pagination.per_page" [length]="totalCount"
-        showFirstLastButtons="true" (page)="handlePagination($event)" aria-label="Select page of periodic elements">
-      </mat-paginator>
+      showFirstLastButtons="true" (page)="handlePagination($event)" aria-label="Select page of periodic elements">
+    </mat-paginator>
   </div>
 </div>

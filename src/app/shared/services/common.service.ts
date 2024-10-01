@@ -145,4 +145,40 @@ export class CommonService {
   }
 
 
+  // Function to convert JSON data to CSV format
+  convertToCSV(data: any[]): string {
+    const headers = Object.keys(data[0]);  // Get the keys (column names)
+    const csvRows = [headers.join(',')];   // Create CSV header
+
+    // Loop over the data and format it as CSV
+    for (const row of data) {
+      const values = headers.map(header => {
+        const value = row[header];
+        return `"${value}"`;   // Add double quotes to handle commas in values
+      });
+      csvRows.push(values.join(','));
+    }
+
+    return csvRows.join('\n');  // Join each row with a newline character
+  }
+
+  // Function to trigger CSV download
+  downloadCSV(csvData: string, fileName: string) {
+    const blob = new Blob([csvData], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', `${fileName}.csv`);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);  // Cleanup
+  }
+
+  // Function to be called when you want to export data
+  exportDataToCSV(data: any[], fileName: string) {
+    const csvData = this.convertToCSV(data);
+    this.downloadCSV(csvData, fileName);
+  }
+
+
 }
