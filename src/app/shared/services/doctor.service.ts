@@ -25,6 +25,8 @@ export class DoctorService {
   private SPECIALIZATION_ENABLE_DISABLE = 'specialization/toggle';
   private ORGANIZATION_ENABLE_DISABLE = 'organization/toggle';
   private FEATURE_LIST = 'features';
+  private DOCTOR_REPORT = 'doctor-report';
+
  
 
   httpClient = inject(HttpClient)
@@ -99,5 +101,10 @@ export class DoctorService {
   organizationEnableDisable(id: string | number, payload: any) {
     return this.httpClient.patch<any>(`${environment.url}${this.ORGANIZATION_ENABLE_DISABLE}/${id}`, payload);
   }
+
+  downloadDoctorReport(){
+    return this.httpClient.get(`${environment.url}${this.DOCTOR_REPORT}`);
+  }
+
 
 }
