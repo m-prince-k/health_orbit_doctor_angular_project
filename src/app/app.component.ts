@@ -2,11 +2,12 @@ import { HttpClientModule } from '@angular/common/http';
 import { Component, HostListener } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SharedModule } from './shared/shared.module';
+import { CookieComponent } from './shared/components/cookie/cookie.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SharedModule],
+  imports: [RouterOutlet, SharedModule, CookieComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
