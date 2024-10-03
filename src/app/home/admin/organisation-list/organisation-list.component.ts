@@ -121,7 +121,8 @@ export class OrganisationListComponent implements AfterViewChecked {
     const paginationPayload = {
       ...this.pagination,
       page: event.pageIndex + 1,
-      per_page: event.pageSize
+      per_page: event.pageSize,
+      search_key:this.searchForm.get('search')!.value
     }
     this.loadDoctorList(paginationPayload)
   }

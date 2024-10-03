@@ -188,6 +188,8 @@ export class DrSettingsComponent {
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 console.log(languagesetting)
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
+                const encryptedDefaultTemplate  = this.encryptionService.encrypt(this.settingDetails.languageDetails.default_template);
+                localStorage.setItem('defaultTemplate', encryptedDefaultTemplate);
                 this.settingDetails.languageDetails.primary_language = languagesetting.primary_language|| 'en';
                 this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language || 'en';
                 this.settingDetails.languageDetails.output_language = languagesetting.output_language || 'en';
