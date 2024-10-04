@@ -121,7 +121,6 @@ export class DrSettingsComponent {
         this.fetchSettingDetails();
         this.initForm();
         this.getSupportedLanguages();
-        this.fetchTemplateList();
         this.activeIndex = 0;
     }
 
@@ -205,6 +204,7 @@ export class DrSettingsComponent {
         this.activeIndex = index;
         if(this.activeIndex === 1){
             this.isDefaultChecked = false;
+            this.fetchTemplateList();
         }
     }
 
