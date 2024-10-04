@@ -104,12 +104,15 @@ export class DoctorListComponent {
   }
 
   handlePagination(event: PageEvent) {
-    const paginationPayload = {
-      ...this.pagination,
-      page: event.pageIndex + 1,
-      per_page: event.pageSize
-    }
-    this.loadPatientHIstory(paginationPayload);
+ 
+      const paginationPayload = {
+        ...this.pagination,
+        page: event.pageIndex + 1,
+        per_page: event.pageSize,
+        search_key:this.searchForm.get('search')!.value
+      }
+      this.loadPatientHIstory(paginationPayload);
+    
   }
 
   sortFunction(sortColumn: Sort) {

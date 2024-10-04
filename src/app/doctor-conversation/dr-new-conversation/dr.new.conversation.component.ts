@@ -254,6 +254,16 @@ export class DrNewConversationComponent implements OnInit {
           this.addErrorEventListeners();
         });
       }
+      const defaultTemplate = this.encryptionService.getDecryptedData('defaultTemplate');
+      if(defaultTemplate){
+        this.templateList  = this.templateList.map((template:any)=>{
+          if(template?.key === defaultTemplate){
+            return {...template, selected:true};
+          }
+          return{...template}
+        })
+        console.log("defaultTemplate", defaultTemplate, this.templateList)
+      }
     } else {
       this.optimized_transcrip_value = '';
     }
@@ -665,9 +675,9 @@ export class DrNewConversationComponent implements OnInit {
   //================================================================================================
 
   copyToClipboard() {
-    const textarea: HTMLDivElement = document.querySelector('main div')!;
-    if (textarea) {
-      navigator.clipboard.writeText(textarea.textContent!).then(() => {
+    const summaryElement: HTMLDivElement = document.querySelector('main .summary-wrapper')!;
+    if (summaryElement) {
+      navigator.clipboard.writeText(summaryElement.textContent!).then(() => {
         this.toasterService.success("Copied");
       });
     }

@@ -105,7 +105,7 @@ export class LoginComponent implements AfterViewChecked {
           // else{
           //   this.toasterService.error(res.message);
           // }
-          this.pendoService.initializePendo(res?.data)
+          this.pendoService.sendMetaData(res?.data)
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);

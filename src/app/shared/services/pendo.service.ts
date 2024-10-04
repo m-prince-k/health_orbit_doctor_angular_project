@@ -8,10 +8,23 @@ declare var pendo: any;
 export class PendoService {
 
   constructor() { }
-  initializePendo(user: any) {
-    if (typeof pendo !== 'undefined' && user) {
-      console.log('Pendo is defined', user, pendo);
-      pendo.initialize({
+
+
+  checkPendo(){
+    return typeof pendo !== undefined || typeof pendo !== null;
+  }
+  initializePendo() {
+    if (this.checkPendo()) {
+      pendo.initialize();
+      console.log('Pendo is initialize successfully ', pendo);
+      
+    }
+  }
+
+
+  sendMetaData(user:any){
+    if(this.checkPendo() && user){
+      pendo.updateOptions({
         visitor: {
           id: user.id,        // Required: id of the logged-in user
           email: user.email,  // Optional: email of the logged-in user
@@ -24,6 +37,11 @@ export class PendoService {
           name: user.organization_name || 'Individual' , // Optional: name of the account
         }
       });
+      console.log("pendo is sending meta data to agent")
     }
+  }
+
+  clearSession(){
+    pendo.clearSession();
   }
 }
