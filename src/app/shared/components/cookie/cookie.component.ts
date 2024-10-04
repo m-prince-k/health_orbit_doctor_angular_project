@@ -1,12 +1,66 @@
 import { Component } from '@angular/core';
+import { SharedModule } from '../../shared.module';
+import { FormControl, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-cookie',
   standalone: true,
-  imports: [],
+  imports: [SharedModule],
   templateUrl: './cookie.component.html',
   styleUrl: './cookie.component.scss'
 })
 export class CookieComponent {
+
+
+  isManageCookies:boolean = true;
+
+  cookiesPreferenceForm!:FormGroup;
+
+
+
+  ngOnInit(){
+    this.initForm();
+    this.cookiesPreferenceForm.get('essentialCookies')?.disable();
+  }
+
+  initForm(){
+    this.cookiesPreferenceForm = new FormGroup({
+      essentialCookies: new FormControl(true,[]),
+      performanceCookies:new FormControl(true,[]),
+      functionalCookies:new FormControl(true,[]),
+      advertisingCookies:new FormControl(true,[]),
+    });
+  }
+
+  setCookies(name:string, value:unknown, days:number){
+    const date = new Date();
+    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000)); // Convert days to milliseconds
+    let expires = "expires=" + date.toUTCString();
+    document.cookie = `${name}=${value};${expires};path=/;SameSite=Strict`;
+  }
+
+
+  acceptAllCookies(){
+    const acceptAllCookie = {
+      consentGiven:true,
+      
+    }
+  }
+
+
+  rejectNonEssentialCookies(){
+
+  }
+
+
+  saveCookies(){
+    console.log(this.cookiesPreferenceForm.get('essentialCookies')?.value)
+    console.log(this.cookiesPreferenceForm.value)
+    const cookiesValue = {
+      ...this.cookiesPreferenceForm.value, 
+      essentialCookies:this.cookiesPreferenceForm.get('essentialCookies')?.value
+    }
+    console.log(cookiesValue,"cookieValue");
+  }
 
 }
