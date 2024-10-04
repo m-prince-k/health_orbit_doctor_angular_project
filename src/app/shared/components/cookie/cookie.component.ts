@@ -12,55 +12,59 @@ import { FormControl, FormGroup } from '@angular/forms';
 export class CookieComponent {
 
 
-  isManageCookies:boolean = true;
+  isManageCookies: boolean = true;
 
-  cookiesPreferenceForm!:FormGroup;
+  cookiesPreferenceForm!: FormGroup;
 
 
 
-  ngOnInit(){
+  ngOnInit() {
     this.initForm();
     this.cookiesPreferenceForm.get('essentialCookies')?.disable();
   }
 
-  initForm(){
+  initForm() {
     this.cookiesPreferenceForm = new FormGroup({
-      essentialCookies: new FormControl(true,[]),
-      performanceCookies:new FormControl(true,[]),
-      functionalCookies:new FormControl(true,[]),
-      advertisingCookies:new FormControl(true,[]),
+      essentialCookies: new FormControl(true, []),
+      performanceCookies: new FormControl(true, []),
+      functionalCookies: new FormControl(true, []),
+      advertisingCookies: new FormControl(true, []),
     });
   }
 
-  setCookies(name:string, value:unknown, days:number){
+  setCookies(name: string, value: unknown, days: number) {
     const date = new Date();
     date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000)); // Convert days to milliseconds
     let expires = "expires=" + date.toUTCString();
-    document.cookie = `${name}=${value};${expires};path=/;SameSite=Strict`;
+    document.cookie = JSON.stringify(`${name}=${value};${expires};path=/;SameSite=Strict`);
   }
 
 
-  acceptAllCookies(){
-    const acceptAllCookie = {
-      consentGiven:true,
-      
+  acceptAllCookies() {
+    const acceptCookie = {
+      consentGiven: true,
+      categoriesAccepted: this.cookiesPreferenceForm.value,
+      consentTime: new Date().toISOString(),
+      consentDuration: 1,
+      consentMethod: 'cookie-banner'
     }
+    this.setCookies('userConsent', acceptCookie, 1);
   }
 
 
-  rejectNonEssentialCookies(){
+  rejectNonEssentialCookies() {
 
   }
 
 
-  saveCookies(){
+  saveCookies() {
     console.log(this.cookiesPreferenceForm.get('essentialCookies')?.value)
     console.log(this.cookiesPreferenceForm.value)
     const cookiesValue = {
-      ...this.cookiesPreferenceForm.value, 
-      essentialCookies:this.cookiesPreferenceForm.get('essentialCookies')?.value
+      ...this.cookiesPreferenceForm.value,
+      essentialCookies: this.cookiesPreferenceForm.get('essentialCookies')?.value
     }
-    console.log(cookiesValue,"cookieValue");
+    console.log(cookiesValue, "cookieValue");
   }
 
 }
