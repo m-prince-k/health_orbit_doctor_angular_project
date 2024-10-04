@@ -1,7 +1,7 @@
-import { HttpClientModule } from '@angular/common/http';
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SharedModule } from './shared/shared.module';
+import { PendoService } from './shared/services/pendo.service';
 
 @Component({
   selector: 'app-root',
@@ -12,6 +12,8 @@ import { SharedModule } from './shared/shared.module';
 })
 export class AppComponent {
   title = 'HealtOrbit-UAE';
+
+  pendoService = inject(PendoService);
 
   @HostListener('click',['$event.target'])
   closeHighlightBox(event:any){
@@ -24,5 +26,10 @@ export class AppComponent {
       highlightBox.classList.remove('show');
       outputContainer.classList.replace('overflow-hidden', 'overflow-auto')
     }
+  }
+
+
+  ngOnInit(){
+    this.pendoService.initializePendo();
   }
 }
