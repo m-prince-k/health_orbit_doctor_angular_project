@@ -15,6 +15,7 @@ export class AppComponent {
   title = 'HealtOrbit-UAE';
 
   pendoService = inject(PendoService);
+  isShowCookies = false;
 
   @HostListener('click',['$event.target'])
   closeHighlightBox(event:any){
@@ -32,5 +33,17 @@ export class AppComponent {
 
   ngOnInit(){
     this.pendoService.initializePendo();
+    this.showCookies();
+  }
+
+  showCookies(){
+    const consentCookies = document.cookie;
+    if(!consentCookies){
+      setTimeout(()=>this.isShowCookies  = true,1000);
+    }
+  }
+
+  closeCookies(event:boolean){
+    this.isShowCookies = event;
   }
 }

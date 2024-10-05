@@ -6,11 +6,10 @@
             <div class="cookieContent">
                 <h3 class="title headline-medium">We value your privacy!</h3>
                 <p class="description body">We use cookies to enhance your experience, improve site performance, and
-                    provide personalized content. By clicking 'Accept All', you consent to our use of cookies. You can
-                    also manage your preferences by clicking 'Cookie Settings'. </p>
-                <p class="description body">By clicking "I Agree" below, you confirm that you understand and accept the
+                    provide personalized content.</p>
+                <p class="description body">By clicking "Accept all below, you confirm that you understand and accept the
                     terms of this GDPR compliance notice and consent to the collection and use of your personal health
-                    data in accordance with GDPR guidelines.
+                    data in accordance with GDPR guidelines.You can also manage your preferences by clicking 'Cookie Settings'.
                     <a class="cookiepolicyLink body-medium" href=""> Cookie Policy</a>
                 </p>
 
@@ -18,7 +17,7 @@
             <button class="acceptbtn" (click)="acceptAllCookies()">
                 <p class="body-medium mb-0">Accept all cookies</p>
             </button>
-            <button class="rejecttbtn">
+            <button class="rejecttbtn" (click)="rejectNonEssentialCookies()">
                 <p class="body-medium mb-0">Reject non-essential cookies</p>
             </button>
             <button class="cookiesSetting" (click)="isManageCookies = true">

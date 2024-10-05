@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { ADD_PATIENT, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
+import { ADD_PATIENT, cookiesPayload, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -52,6 +52,7 @@ export class ConversationService {
   private update_password_Details = 'profile/update-password';
   private language_setting = 'profile/other-setting';
   private fetch_setting_details = 'profile';
+  private save_cookies = 'save-cookie';
 
   constructor() { }
 
@@ -119,6 +120,11 @@ export class ConversationService {
 
   fetchSettingDetails() {
     return this.httpClient.get(`${environment.url}${this.fetch_setting_details}`);
+  }
+
+
+  saveCookies(payload:cookiesPayload){
+    return this.httpClient.post(`${environment.url}${this.save_cookies}`, payload)
   }
 
   processHighlightCitation(optimizeTranscript: any, summary: any) {

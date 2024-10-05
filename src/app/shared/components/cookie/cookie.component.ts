@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { SharedModule } from '../../shared.module';
 import { FormControl, FormGroup } from '@angular/forms';
+import { ConversationService } from '../../services/conversation.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
+import { cookiesPayload } from '../../modal/newPayload.modal';
 
 @Component({
   selector: 'app-cookie',
@@ -12,9 +16,13 @@ import { FormControl, FormGroup } from '@angular/forms';
 export class CookieComponent {
 
 
-  isManageCookies: boolean = true;
+  isManageCookies: boolean = false;
 
   cookiesPreferenceForm!: FormGroup;
+  conversationService = inject(ConversationService);
+  toasterService = inject(ToastrService);
+
+  @Output() closeCookiesModal:EventEmitter<boolean> = new EventEmitter<boolean>();
 
 
 
@@ -36,35 +44,65 @@ export class CookieComponent {
     const date = new Date();
     date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000)); // Convert days to milliseconds
     let expires = "expires=" + date.toUTCString();
-    document.cookie = JSON.stringify(`${name}=${value};${expires};path=/;SameSite=Strict`);
+    document.cookie = `${name}=${JSON.stringify(value)};${expires};path=/;SameSite=Strict`;
+    this.closeCookiesModal.emit(false);
   }
 
 
   acceptAllCookies() {
     const acceptCookie = {
       consentGiven: true,
-      categoriesAccepted: this.cookiesPreferenceForm.value,
+      categoriesAccepted: {...this.cookiesPreferenceForm.value, essentialCookies:this.cookiesPreferenceForm.get('essentialCookies')?.value },
       consentTime: new Date().toISOString(),
       consentDuration: 1,
       consentMethod: 'cookie-banner'
     }
+    this.sendCookies(acceptCookie);
     this.setCookies('userConsent', acceptCookie, 1);
   }
 
 
-  rejectNonEssentialCookies() {
+  sendCookies(cookie:cookiesPayload){
+    this.conversationService.saveCookies(cookie).subscribe({
+      next:(response:any)=>{
+        if(response){
+          console.log(response,"conversationService");
+        }
+      },
+      error:(error:HttpErrorResponse)=>{
+        this.toasterService.error(error?.error?.message);
+      }
+    })
+  }
 
+  rejectNonEssentialCookies() {
+    const acceptCookie = {
+      consentGiven: true,
+      categoriesAccepted: {essentialCookies:this.cookiesPreferenceForm.get('essentialCookies')?.value},
+      consentTime: new Date().toISOString(),
+      consentDuration: 1,
+      consentMethod: 'cookie-banner'
+    }
+    console.log(acceptCookie, "acceptCookie")
+   this.sendCookies(acceptCookie);
+    this.setCookies('userConsent', acceptCookie, 1);
   }
 
 
   saveCookies() {
-    console.log(this.cookiesPreferenceForm.get('essentialCookies')?.value)
-    console.log(this.cookiesPreferenceForm.value)
     const cookiesValue = {
       ...this.cookiesPreferenceForm.value,
       essentialCookies: this.cookiesPreferenceForm.get('essentialCookies')?.value
     }
+    const acceptCookie = {
+      consentGiven: true,
+      categoriesAccepted: cookiesValue,
+      consentTime: new Date().toISOString(),
+      consentDuration: 1,
+      consentMethod: 'cookie-banner'
+    }
     console.log(cookiesValue, "cookieValue");
+    this.setCookies('userConsent', acceptCookie, 1);
   }
 
 }

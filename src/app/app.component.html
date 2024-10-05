@@ -2,10 +2,12 @@
 <div class="container-fluid h-100">
     <router-outlet></router-outlet>
     <app-loader></app-loader>
+    <!-- cookie modal  -->
+    
+    @if(isShowCookies){
+        <ng-container>
+            <app-cookie (closeCookiesModal)="closeCookies($event)"></app-cookie>
+        </ng-container>
+    }
 </div>
 
-
-<!-- cookie modal  -->
-<ng-container>
-    <app-cookie></app-cookie>
-</ng-container>

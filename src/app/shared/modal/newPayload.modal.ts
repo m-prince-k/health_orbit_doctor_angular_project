@@ -403,7 +403,22 @@ export interface Login_Response {
     patientData:PatientDetail;
     doctorData:DoctorDetails;
     consultationData:[];
-
   }
 
+
+  export interface cookiesPayload{
+    consentGiven:boolean, 
+    categoriesAccepted:cookiesCategories,
+    consentTime: string,
+    consentDuration:number,
+    consentMethod:string
+  }
+
+
+  export interface cookiesCategories{
+    essentialCookies?:boolean,
+    performanceCookies?:boolean,
+    functionalCookies?:boolean,
+    advertisingCookies?:boolean
+  }
 
