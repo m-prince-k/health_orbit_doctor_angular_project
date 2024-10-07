@@ -20,6 +20,8 @@
             width: 100%;
             transition: all ease 0.5s;
 
+            
+
             &:hover {
                 box-shadow: 0px 4px 25px 0px #00000040;
                 border-color: #9973F0;
@@ -308,4 +310,11 @@
     @extend .profile-circule;
     color: #FCFCFD;
     background: linear-gradient(142.13deg, #D7A6E3 14.78%, #A494F2 33.06%, #592DE8 90.34%);
+}
+
+
+.selected{
+    box-shadow: 0px 4px 25px 0px #00000040;
+    border-color: #9973F0 !important;
+    background: #ffff !important;
 }

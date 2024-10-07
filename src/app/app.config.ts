@@ -6,7 +6,8 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { AuthTokenInterceptor, ErrorInterceptor, sharedInterceptor } from './shared/interpector/shared.interceptor';
 import { provideToastr } from 'ngx-toastr';
-import { provideNativeDateAdapter} from '@angular/material/core';
+import { DateAdapter, provideNativeDateAdapter} from '@angular/material/core';
+import { CustomDateAdapter } from './shared/util/customdateFormat';
 
 export const appConfig: ApplicationConfig = {
   providers: [provideRouter(routes, withRouterConfig({
@@ -14,5 +15,7 @@ export const appConfig: ApplicationConfig = {
   })), provideAnimationsAsync('animations'), provideHttpClient(withInterceptors([sharedInterceptor, AuthTokenInterceptor, ErrorInterceptor])), provideToastr({
     timeOut:2000,
     
-  }), provideNativeDateAdapter()]
+  }), provideNativeDateAdapter(),{
+    provide:DateAdapter, useClass:CustomDateAdapter
+  }]
 };

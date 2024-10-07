@@ -90,7 +90,8 @@
                                         <mat-label> Patient Name</mat-label>
                                         <input type="text" name="patientName" id="patientName" class="formControl"
                                             placeholder="e.g. Rochelle Peterson *" formControlName="patientName"
-                                            matInput>
+                                            id="patientName"
+                                            matInput  (keydown)="onKeydown($event)">
                                     </mat-form-field>
                                     @if(isInvalidInput('patientName', 'required')){
                                     <mat-error class="error-msg">Patient name is required</mat-error>
@@ -110,7 +111,7 @@
                                 <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                                     <mat-label> Patient Id</mat-label>
                                     <input type="text" name="patientId" id="patientId" class="formControl patientId"
-                                        placeholder="GP-0103-HPRSC" formControlName="patientId" matInput>
+                                        placeholder="GP-0103-HPRSC" formControlName="patientId" matInput  id="patientId"  (keydown)="onKeydown($event)">
                                 </mat-form-field>
                                 @if(isInvalidInput('patientId', 'required')){
                                 <mat-error class="error-msg">Patient id is required</mat-error>
@@ -130,7 +131,7 @@
                                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                                         <mat-label> Gender</mat-label>
                                         <mat-select placeholder="e.g Female *" class="selectSymptomes"
-                                            formControlName="gender">
+                                            formControlName="gender"  id="gender" (keydown)="onKeydown($event)">
                                             <mat-option [value]="'Male'">Male</mat-option>
                                             <mat-option [value]="'Female'">Female</mat-option>
                                             <mat-option [value]="'Other'">Other</mat-option>
@@ -143,7 +144,7 @@
                                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                                         <mat-label>Patient Type</mat-label>
                                         <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
-                                            formControlName="patientType">
+                                            formControlName="patientType" id="patientType" (keydown)="onKeydown($event)">
                                             <mat-option [value]="1">In-Patient</mat-option>
                                             <mat-option [value]="2">Out-Patient</mat-option>
                                         </mat-select>
@@ -156,8 +157,8 @@
                                         <mat-label>Date of birth</mat-label>
                                         <input matInput [matDatepicker]="picker" formControlName="dob"
                                             (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate"
-                                            (focus)="picker.open()">
-                                        <mat-hint>MM/DD/YYYY</mat-hint>
+                                            (focus)="picker.open()"  id="dob" (keydown)="onKeydown($event)" placeholder="YYYY/MM/DD" >
+                                        <mat-hint>YYYY/MM/DD</mat-hint >
                                         <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                                         <mat-datepicker #picker></mat-datepicker>
                                     </mat-form-field>
@@ -169,7 +170,7 @@
                                         <mat-label>Age (Yrs)</mat-label>
                                         <input type="number" name="age" id="age
                                                 " class="formControl patientId" placeholder="e.g. 42 *"
-                                            formControlName="age" matInput [(ngModel)]="age">
+                                            formControlName="age" matInput [(ngModel)]="age" (keydown)="onKeydown($event)">
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -179,7 +180,7 @@
                                         <mat-label>Height (cm)</mat-label>
                                         <input type="number" name="height" id="height
                                             " class="formControl patientId" placeholder="e.g. 170 * "
-                                            formControlName="height" matInput [appMaxLength]="3">
+                                            formControlName="height" matInput [appMaxLength]="3" (keydown)="onKeydown($event)">
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -189,7 +190,7 @@
                                         <mat-label>Weight (kg)</mat-label>
                                         <input type="number" name="weight" id="weight
                                         " class="formControl patientId" placeholder="e.g. 70  *"
-                                            formControlName="weight" matInput [appMaxLength]="3">
+                                            formControlName="weight" matInput [appMaxLength]="3" (keydown)="onKeydown($event)">
                                     </mat-form-field>
                                 </div>
                             </div>
@@ -198,7 +199,7 @@
                                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                                         <mat-label>Blood Group</mat-label>
                                         <mat-select placeholder="e.g. O+" class="selectSymptomes"
-                                            formControlName="bloodGroup">
+                                            formControlName="bloodGroup" id="bloodGroup" (keydown)="onKeydown($event)">
                                             @for (blood of bloodGroup; track $index) {
                                             <mat-option [value]="blood">{{blood}}</mat-option>
                                             }
