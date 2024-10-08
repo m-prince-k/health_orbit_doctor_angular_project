@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { AddCodesPayload, CreatePatient, GenericResponse, GenrateSummaryPayload, HistoryPayload, PatientListResponse, TrnascriptPayload } from '../modal/payload.modal';
+import { AddCodesPayload, CreatePatient, GenericResponse, GenrateSummaryPayload, HistoryPayload, TrnascriptPayload } from '../modal/payload.modal';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { CommonService } from './common.service';

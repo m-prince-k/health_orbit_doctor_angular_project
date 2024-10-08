@@ -12,11 +12,12 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Login_Response } from '../../shared/modal/newPayload.modal';
 import { PendoService } from '../../shared/services/pendo.service';
+import { CookieComponent } from "../../shared/components/cookie/cookie.component";
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, CookieComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })

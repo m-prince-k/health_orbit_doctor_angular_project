@@ -1,0 +1,95 @@
+@import '../../../../theme/color.scss';
+.cookieModalOverlay{
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.5);
+    z-index: 999;
+    .cookieModalWrapper{
+        padding: 24px;
+        border-radius: 8px;
+        background-color: #fff;
+        position: fixed;
+        bottom: 12px;
+        right: 12px;
+        width: 650px;
+
+        .title, .description{
+            margin-bottom: 12px;
+        }
+
+        .title{
+            color : $Neutral_800
+        }
+
+        .cookiepolicyLink{
+            color: $primary_blue_500;
+            margin-bottom: 12px;
+            text-decoration: none;
+            display: inline-block;
+        }
+    
+        .acceptbtn,.rejecttbtn,.cookiesSetting{
+            border: none;
+            padding: 8px 24px;
+            border-radius: 64px;
+            border: 1px solid $Neutral_800;
+            background-color: transparent;
+            transition: all 0.1s ease-in;
+            height: 42px;
+    
+            &:hover{
+                background-color: $primary_blue_800;
+                color: #fff;
+                border: 1px solid $primary_blue_800;
+            }
+    
+        }
+
+        .cookiesSetting{
+            &:hover{
+            background-color: transparent;
+            border: 1px solid $Neutral_800;
+            }
+        }
+
+        .rejecttbtn{
+            margin-right: 8px;
+        }
+    
+        .acceptbtn{
+            margin-right: 8px;
+        }
+    }
+
+    .manageCookiePreference{
+        .backBtnWrapper{
+            .backbtn{
+                background: transparent;
+                border: none;
+                padding: 0;
+                margin-bottom: 12px;
+            }
+        }
+
+        .cookiesPreferenceForm{
+
+            .cookiesToggleOption{
+                margin: 12px 0;
+                border-bottom: 1px solid $Neutral_600;
+                padding-bottom: 12px;
+
+                &:last-child{
+                    border-bottom: none;
+                }
+            }
+        }
+
+        .confirmChoiceBtn{
+            background-color: $primary_blue_800;
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+        }
+    }
+}
