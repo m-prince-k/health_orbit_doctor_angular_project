@@ -5,7 +5,7 @@
             @if (!collapse_btn) {
             <div class="dr-patient-profile">
                 <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
-                    [doctorData]="doctorData" [consultationData]="consultationData"></dr-patient-profile>
+                    [doctorData]="doctorData" [consultationData]="consultationData" [symptomsArray]="symptomsArray" ></dr-patient-profile>
             </div>
             }
             <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">

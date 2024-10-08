@@ -109,6 +109,8 @@ export class DrNewConversationComponent implements OnInit {
   citaitonHighlightArray: Array<{ summary: string, optimizeTranscript: string[] }> = [];
   isCitaionHighlightReady: boolean = false;
 
+  symptomsArray:string[] =[];
+
 
 
   constructor(
@@ -132,6 +134,7 @@ export class DrNewConversationComponent implements OnInit {
 
     if (event?.sessions?.length) {
       this.sessionList = event?.sessions;
+      this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
       this.selectedSession = this.sessionList[0];
       this.appendData(event?.sessions[0]);
       if (this.selectedSession?.optimized_transcript) {
@@ -310,6 +313,7 @@ export class DrNewConversationComponent implements OnInit {
             this.update_file_url(response?.data?.file_url);
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
+            this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
             if (this.sessionList.length) {
               this.selectedSession = this.sessionList[this.sessionList.length - 1];
             }
@@ -602,6 +606,7 @@ export class DrNewConversationComponent implements OnInit {
     this.patientData.gender = data?.gender;
     this.patientData.state = data?.location;
     this.patientData.patient_id = data?.patient_id;
+    this.symptomsArray = data?.symptoms && data?.symptoms.split(',')
   }
 
   private setDoctorData(data: any) {
@@ -609,7 +614,6 @@ export class DrNewConversationComponent implements OnInit {
     this.doctorData.avtar = data?.avtar;
     this.doctorData.patient_type = data?.patient_type;
     this.doctorData.spaciality = data?.myConsultation?.created_by?.specialization.map((specialization: any) => ({ name: specialization }));
-    this.doctorData.symptoms = data?.symptoms?.split(',').map((symptom: any) => ({ name: symptom }));
   }
 
   private handleLocalStorage(data: any) {
@@ -637,6 +641,7 @@ export class DrNewConversationComponent implements OnInit {
             if (sessionData.length) {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData;
+              this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[0];
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
