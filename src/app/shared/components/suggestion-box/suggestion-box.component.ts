@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, inject, Input, model, Output, Signal, signal } from '@angular/core';
+import { Component, computed, EventEmitter, Inject, inject, Input, model, Output, Signal, signal } from '@angular/core';
 import { userOptions, optionValue, conversationOptions } from '../../constant/options.modal';
 import { ConversationService } from '../../services/conversation.service';
 import { FormControl, FormGroup, FormsModule, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -19,6 +19,7 @@ import { idValidator, nameValidatorWithSpace } from '../../Validators/Validators
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { SearchDropdownComponent } from '../search-dropdown/search-dropdown.component';
+import { MAT_DATE_LOCALE } from '@angular/material/core';
 
 @Component({
   selector: 'app-suggestion-box',
@@ -195,14 +196,30 @@ export class SuggestionBoxComponent {
 
 
   addPatientForm!: FormGroup;
-
+  dobPlaceHolder!:string;
 
   conversationService = inject(ConversationService);
   router = inject(Router);
   encryptionService = inject(EncryptionService);
-  constructor() {
+  constructor(@Inject(MAT_DATE_LOCALE) private mat_date_locale:string) {
     this.minDate = new Date(1900, 0, 1);
-    this.maxDate = new Date()
+    this.maxDate = new Date();
+    this.switchPlaceholder();
+  }
+
+
+  switchPlaceholder(){
+    switch(this.mat_date_locale){
+      case 'en-US':
+        this.dobPlaceHolder = 'MM/DD/YYYY';
+        return;
+      case 'en-GB':
+        this.dobPlaceHolder  = 'DD/MM/YYYY';
+        return;
+      case 'jp-JP':
+      default:
+        this.dobPlaceHolder = 'YYYY/MM/DD';
+    }
   }
 
 

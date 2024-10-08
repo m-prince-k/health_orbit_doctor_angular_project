@@ -157,7 +157,7 @@
                                         <mat-label>Date of birth</mat-label>
                                         <input matInput [matDatepicker]="picker" formControlName="dob"
                                             (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate"
-                                            (focus)="picker.open()"  id="dob" (keydown)="onKeydown($event)" placeholder="YYYY/MM/DD" >
+                                            (focus)="picker.open()"  id="dob" (keydown)="onKeydown($event)" [placeholder]="dobPlaceHolder" >
                                         <mat-hint>YYYY/MM/DD</mat-hint >
                                         <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                                         <mat-datepicker #picker></mat-datepicker>

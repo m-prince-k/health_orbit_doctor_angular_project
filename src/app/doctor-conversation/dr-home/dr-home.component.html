@@ -32,7 +32,7 @@
                                 <button type="button" (click)="startNewSession(patient)" mat-menu-item>Start New
                                     Sessioin</button>
                                 }@else if(!patient?.is_today){
-                                <button type="button" (click)="startNewConsulation(patient)"
+                                <button type="button" (click)="startNewConsulation(patient,i)"
                                     class="new-consultationBtn btn" mat-menu-item>Start New Consultation</button>
                                 }
                             </mat-menu>
@@ -61,7 +61,7 @@
                         </div>
                         <div class="type">
                             <div class="title">Patient Type:</div>
-                            <div class="value">{{ patient?.patient_type?patient?.patient_type:'---' }}</div>
+                            <div class="value">{{ patient?.patient_type?  patient?.patient_type  :   '---' }}</div>
                         </div>
                     </div>
                     <!-- <div class="start-new-consultation">
