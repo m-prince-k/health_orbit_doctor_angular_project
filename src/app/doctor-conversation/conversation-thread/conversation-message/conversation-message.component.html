@@ -112,8 +112,9 @@
       </li>
       }
     </ul>
-    @if(message.doctorName && message.symptoms && message.symptoms.length && !message.followUp){
-    <button class="optioncta body-medium" (click)="emitUserOption('Set an Appointment')"
+    
+    @if(!message.followUp){
+      <button class="optioncta body-medium" (click)="emitUserOption('Set an Appointment')"
       [disabled]="conversationService.disableControl$()">Start new consultation</button>
     }
     @if(message.doctorName && message.symptoms && message.symptoms.length && message.submitFollowUp){

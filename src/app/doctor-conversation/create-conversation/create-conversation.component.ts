@@ -40,6 +40,8 @@ export class CreateConversationComponent implements OnInit {
   followUpForm!: FormGroup;
   isHighlightOption: boolean = false;
   isFollowUpConversation: boolean = false;
+  isShowForm = false;
+  isShowResult = false;
 
   symtomsArray = [
     "Acid and chemical burns",
@@ -137,6 +139,10 @@ export class CreateConversationComponent implements OnInit {
 
   userOption = [
     {
+      label:"Add New Patient",
+      description:'Get started with daily patient consultations easily while our AI assistant will take notes'
+    },
+    {
       label: 'Start New Consultation?',
       description: 'Get started with daily patient consultations easily while our AI assistant will take notes'
     },
@@ -204,7 +210,7 @@ export class CreateConversationComponent implements OnInit {
               gender: p_detail?.gender,
               age: p_detail?.age,
               location: '',
-              symptoms: p_detail?.symptoms.join(','),
+              symptoms: p_detail?.symptoms ? p_detail?.symptoms.join(',') : null,
               patient_type: p_detail?.patientType,
               doctor_id: decryptDoctorDetails?.id,
               time_slot: '',
@@ -453,10 +459,20 @@ export class CreateConversationComponent implements OnInit {
       symptoms: new FormControl('', [Validators.required])
     })
   }
-  startSession(index: number) {
-    this.activeIndex = index;
-    this.isSessionStart = true;
-    this.isHighlightOption = false;
+  startSession(index: number, optionType:string) {
+    if(optionType === 'Add New Patient'){
+      this.isSessionStart = true;
+      this.isShowForm  = true;
+      this.isShowResult = true;
+      this.isHighlightOption = false;
+
+    }else{
+      this.isSessionStart = true;
+      this.activeIndex = index;
+      this.isShowForm = false;
+      this.isShowResult = false;
+      this.isHighlightOption = false;
+    }
   }
 
 

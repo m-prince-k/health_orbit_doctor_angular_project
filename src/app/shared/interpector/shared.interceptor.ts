@@ -40,7 +40,6 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: any) => {
-      console.log(error, "error")
       if (error.status === 401) {
         authService.logoutUser();
         authService.clearLocalStorage();

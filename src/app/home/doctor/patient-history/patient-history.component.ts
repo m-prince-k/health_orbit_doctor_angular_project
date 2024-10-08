@@ -147,11 +147,11 @@ export class PatientHistoryComponent implements AfterViewInit {
   }
 
   onPlay(index: number) {
-    console.log(Array.from(this.audioControl).forEach((control: ElementRef, i: number) => {
+    Array.from(this.audioControl).forEach((control: ElementRef, i: number) => {
       if (i !== index) {
         control.nativeElement.pause()
       }
-    }))
+    })
   }
 
 }

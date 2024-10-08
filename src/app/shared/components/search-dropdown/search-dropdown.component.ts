@@ -145,7 +145,6 @@ export class SearchDropdownComponent {
   }
 
   add(event: MatChipInputEvent): void {
-    console.log(event);
     const value = (event.value || '').trim();
 
     // Add our fruit
@@ -161,7 +160,6 @@ export class SearchDropdownComponent {
 
 
   remove(symptom: number): void {
-    console.log(this.control, "remobe")
     this.symptomsArrayselected().splice(symptom, 1);
     if(!this.symptomsArrayselected().length) {
       this.control.setValue(null);
@@ -174,7 +172,6 @@ export class SearchDropdownComponent {
     event.option.deselect();
     this.symptomInput.nativeElement.value = '';
     this.control.setValue(this.symptomsArrayselected());
-    console.log(this.control, "control");
 
   }
 

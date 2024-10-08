@@ -30,6 +30,7 @@ export class DrHomeComponent implements OnInit {
   consultationForm!: FormGroup;
   isShowForm: boolean = false;
   consultationPayload!: ADD_PATIENT;
+  selectedIndex!:number | null;
   private destroy$: Subject<void> = new Subject<void>();
 
   constructor(
@@ -39,17 +40,24 @@ export class DrHomeComponent implements OnInit {
     private encryptionService: EncryptionService,
     private toasterService: ToastrService
 
-  ) { }
+  ) {
+    this
+   }
 
 
   @HostListener('document:click', ['$event'])
 
   onClick(event: any) {
-    console.log(event.target)
     const target  = (event.target as HTMLElement);
-   if(target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper')  || target.closest('.cdk-overlay-container')) return;
-   this.isShowForm = false
+    if(target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper')  || target.closest('.cdk-overlay-container')) return;
+    this.isShowForm = false
+    this.selectedIndex = null
+    console.log(this.selectedIndex,"ssssssss")
+  }
 
+
+  resetIndex(){
+    console.log("this.activeindex", this.selectedIndex)
   }
 
   ngOnInit(): void {
@@ -93,12 +101,12 @@ export class DrHomeComponent implements OnInit {
     this.router.navigate([`/doctor/new-conversation/${patientId}`]);
   }
 
-  startNewConsulation(patient: any) {
+  startNewConsulation(patient: any, index:number) {
+    this.selectedIndex = index;
+    console.log(this.selectedIndex)
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
     this.isShowForm = true;
-    console.log(this.consultationForm)
-    console.log(patient, "aaaa")
     this.consultationPayload = {
       patient_id: patient?.patient_id,
       name: patient?.name,
@@ -170,7 +178,6 @@ export class DrHomeComponent implements OnInit {
 
   submitConsultationPatient() {
     if (this.consultationForm.valid && this.consultationForm) {
-      console.log(this.consultationForm)
       const payload = { ...this.consultationPayload, symptoms: (this.consultationForm.get('symptoms')?.value as Array<string>).join(""), patient_type: this.consultationForm.get('patient_type')?.value };
       this.conversationService.addPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: any) => {
@@ -178,7 +185,6 @@ export class DrHomeComponent implements OnInit {
             localStorage.removeItem('last_consultation_id');
             const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
             localStorage.setItem('last_consultation_id', last_consultation_id);
-            console.log(response, "response")
             const patientId = this.consultationPayload?.patient_id ? this.consultationPayload?.patient_id : this.encryptionService.getDecryptedData('patientId');
             const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
             localStorage.setItem('session_type', encryptSession);
