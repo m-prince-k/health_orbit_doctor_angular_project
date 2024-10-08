@@ -22,7 +22,7 @@ export class CookieComponent {
   conversationService = inject(ConversationService);
   toasterService = inject(ToastrService);
 
-  @Output() closeCookiesModal:EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() closeCookiesModal: EventEmitter<boolean> = new EventEmitter<boolean>();
 
 
 
@@ -51,41 +51,42 @@ export class CookieComponent {
 
   acceptAllCookies() {
     const acceptCookie = {
-      consentGiven: true,
-      categoriesAccepted: {...this.cookiesPreferenceForm.value, essentialCookies:this.cookiesPreferenceForm.get('essentialCookies')?.value },
-      consentTime: new Date().toISOString(),
-      consentDuration: 1,
-      consentMethod: 'cookie-banner'
+        consentGiven: true,
+        categoriesAccepted: { ...this.cookiesPreferenceForm.value, essentialCookies: this.cookiesPreferenceForm.get('essentialCookies')?.value },
+        consentTime: new Date().toISOString(),
+        consentDuration: 1,
+        consentMethod: 'cookie-banner'
     }
-    this.sendCookies(acceptCookie);
-    this.setCookies('userConsent', acceptCookie, 1);
+    const payload = {value:acceptCookie};
+    this.sendCookies(payload);
   }
 
 
-  sendCookies(cookie:cookiesPayload){
+  sendCookies(cookie: cookiesPayload) {
     this.conversationService.saveCookies(cookie).subscribe({
-      next:(response:any)=>{
-        if(response){
-          console.log(response,"conversationService");
+      next: (response: any) => {
+        if (response) {
+          console.log(response?.data?.cid, "conversationService");
+          this.setCookies('cookiesConsent', { ...cookie.value, consentId: response?.data?.cid }, 1)
         }
       },
-      error:(error:HttpErrorResponse)=>{
+      error: (error: HttpErrorResponse) => {
         this.toasterService.error(error?.error?.message);
       }
-    })
+    });
   }
 
   rejectNonEssentialCookies() {
     const acceptCookie = {
-      consentGiven: true,
-      categoriesAccepted: {essentialCookies:this.cookiesPreferenceForm.get('essentialCookies')?.value},
-      consentTime: new Date().toISOString(),
-      consentDuration: 1,
-      consentMethod: 'cookie-banner'
+        consentGiven: true,
+        categoriesAccepted: { essentialCookies: this.cookiesPreferenceForm.get('essentialCookies')?.value },
+        consentTime: new Date().toISOString(),
+        consentDuration: 1,
+        consentMethod: 'cookie-banner'
     }
     console.log(acceptCookie, "acceptCookie")
-   this.sendCookies(acceptCookie);
-    this.setCookies('userConsent', acceptCookie, 1);
+    const payload = {value:acceptCookie};
+    this.sendCookies(payload);
   }
 
 
@@ -95,14 +96,16 @@ export class CookieComponent {
       essentialCookies: this.cookiesPreferenceForm.get('essentialCookies')?.value
     }
     const acceptCookie = {
+
       consentGiven: true,
       categoriesAccepted: cookiesValue,
       consentTime: new Date().toISOString(),
       consentDuration: 1,
       consentMethod: 'cookie-banner'
     }
+    const payload = {value:acceptCookie};
     console.log(cookiesValue, "cookieValue");
-    this.setCookies('userConsent', acceptCookie, 1);
+    this.sendCookies(payload);
   }
 
 }

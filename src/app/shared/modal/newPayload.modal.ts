@@ -407,13 +407,19 @@ export interface Login_Response {
 
 
   export interface cookiesPayload{
+    value:cookies
+    
+  }
+
+
+  export interface cookies{
     consentGiven:boolean, 
     categoriesAccepted:cookiesCategories,
     consentTime: string,
     consentDuration:number,
-    consentMethod:string
+    consentMethod:string,
+    consentId?:string
   }
-
 
   export interface cookiesCategories{
     essentialCookies?:boolean,
