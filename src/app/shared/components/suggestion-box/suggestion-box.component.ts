@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, inject, model, Output, Signal, signal } from '@angular/core';
+import { Component, computed, EventEmitter, inject, Input, model, Output, Signal, signal } from '@angular/core';
 import { userOptions, optionValue, conversationOptions } from '../../constant/options.modal';
 import { ConversationService } from '../../services/conversation.service';
 import { FormControl, FormGroup, FormsModule, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -30,10 +30,10 @@ import { SearchDropdownComponent } from '../search-dropdown/search-dropdown.comp
 export class SuggestionBoxComponent {
 
 
-  isShowResult = false;
+  @Input()isShowResult = false;
   isAddNewPatient = false;
-  isUserFound = false;
-  isShowForm = false;
+  @Input() isUserFound = false;
+  @Input() isShowForm = false;
   searchForm!: FormGroup;
   userFoundDetails: any;
   existingPatient!: any;
@@ -218,6 +218,35 @@ export class SuggestionBoxComponent {
     });
   }
 
+
+  onKeydown(event: KeyboardEvent) {
+    // Check if the pressed key is 'Enter'
+    if (event.key === 'Enter') {
+      event.preventDefault();  // Prevent the default 'Enter' behavior (form submission, etc.)
+      
+      // Get all focusable elements in the form (inputs, selects, buttons, etc.)
+      const form = (event.target as HTMLElement).closest('form');
+      const focusableElements = form?.querySelectorAll(
+        'input, select, textarea, button, [tabindex]:not([tabindex="-1"])'
+      );
+  
+      if (focusableElements) {
+        // Convert NodeList to an array
+        const focusable = Array.prototype.slice.call(focusableElements);
+  
+        // Find the current index of the focused element
+        const index = focusable.indexOf(event.target);
+  
+        // Move to the next focusable element, if available
+        const nextElement = focusable[index + 1];
+        if (nextElement) {
+          nextElement.focus();
+        }
+      }
+    }
+  }
+  
+
   isSearchingForName(value: string): void {
     const namePattern = /^[a-zA-Z\s]*$/;
     if (namePattern.test(value)) {
@@ -241,7 +270,7 @@ export class SuggestionBoxComponent {
       patientName: new FormControl('', [Validators.required, nameValidatorWithSpace(), Validators.minLength(3), Validators.maxLength(25)]),
       patientId: new FormControl('', [Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]),
       gender: new FormControl('', [Validators.required]),
-      age: new FormControl({ value: '', disabled: true }, [Validators.required]),
+      age: new FormControl({ value: '', disabled: true }, []),
       height: new FormControl('', [Validators.required]),
       weight: new FormControl('', [Validators.required]),
       dob: new FormControl('', [Validators.required]),

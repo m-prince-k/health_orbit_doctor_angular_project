@@ -30,6 +30,7 @@ export class DrHomeComponent implements OnInit {
   consultationForm!: FormGroup;
   isShowForm: boolean = false;
   consultationPayload!: ADD_PATIENT;
+  selectedIndex!:number | null;
   private destroy$: Subject<void> = new Subject<void>();
 
   constructor(
@@ -39,16 +40,18 @@ export class DrHomeComponent implements OnInit {
     private encryptionService: EncryptionService,
     private toasterService: ToastrService
 
-  ) { }
+  ) {
+    this
+   }
 
 
   @HostListener('document:click', ['$event'])
 
   onClick(event: any) {
     const target  = (event.target as HTMLElement);
-   if(target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper')  || target.closest('.cdk-overlay-container')) return;
-   this.isShowForm = false
-
+    if(target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper')  || target.closest('.cdk-overlay-container')) return;
+    this.isShowForm = false
+    this.selectedIndex = null
   }
 
   ngOnInit(): void {
@@ -92,7 +95,8 @@ export class DrHomeComponent implements OnInit {
     this.router.navigate([`/doctor/new-conversation/${patientId}`]);
   }
 
-  startNewConsulation(patient: any) {
+  startNewConsulation(patient: any, index:number) {
+    this.selectedIndex = index;
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
     this.isShowForm = true;
