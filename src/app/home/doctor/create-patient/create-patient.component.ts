@@ -857,7 +857,7 @@ export class PatientDetailsComponent {
         }
       });
     }, 2000);
-    this.ngZone.run(() => console.log("Back inside to zone"))
+    this.ngZone.run(()=>{})
   }
 
 

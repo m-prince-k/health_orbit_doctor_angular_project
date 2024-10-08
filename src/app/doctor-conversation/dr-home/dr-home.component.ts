@@ -52,12 +52,6 @@ export class DrHomeComponent implements OnInit {
     if(target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper')  || target.closest('.cdk-overlay-container')) return;
     this.isShowForm = false
     this.selectedIndex = null
-    console.log(this.selectedIndex,"ssssssss")
-  }
-
-
-  resetIndex(){
-    console.log("this.activeindex", this.selectedIndex)
   }
 
   ngOnInit(): void {
@@ -103,7 +97,6 @@ export class DrHomeComponent implements OnInit {
 
   startNewConsulation(patient: any, index:number) {
     this.selectedIndex = index;
-    console.log(this.selectedIndex)
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
     this.isShowForm = true;
