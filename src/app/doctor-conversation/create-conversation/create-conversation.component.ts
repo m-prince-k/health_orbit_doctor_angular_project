@@ -138,10 +138,10 @@ export class CreateConversationComponent implements OnInit {
   userSymtopms: any[] = [];
 
   userOption = [
-    {
-      label:"Add New Patient",
-      description:'Get started with daily patient consultations easily while our AI assistant will take notes'
-    },
+    // {
+    //   label:"Add New Patient",
+    //   description:'Get started with daily patient consultations easily while our AI assistant will take notes'
+    // },
     {
       label: 'Start New Consultation?',
       description: 'Get started with daily patient consultations easily while our AI assistant will take notes'
