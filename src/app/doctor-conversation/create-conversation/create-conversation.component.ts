@@ -300,7 +300,7 @@ export class CreateConversationComponent implements OnInit {
       const patientId = this.conversationService.existingPatientDetails$()?.patient_id;
       this.conversationService.userChoice$.update((prevValue) => prevValue = '');
       if (res) {
-        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+        this.router.navigateByUrl(`/doctor/home/${patientId}`);
       }
     });
   }
@@ -327,7 +327,8 @@ export class CreateConversationComponent implements OnInit {
             doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data: any) => data?.name),
             followUp: false,
           });
-        })
+        });
+        this.scrollToBottom();
         break;
       case 3:
         this.delayUserResponse().then(() => {
@@ -628,7 +629,7 @@ export class CreateConversationComponent implements OnInit {
           patientName: this.patientDetails.patientName
         });
         // this.router.navigateByUrl('/doctor/home');
-        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+        this.router.navigateByUrl(`/doctor/home/${patientId}`);
         this.conversationService.startstep.set(1);
         this.conversationService.userChoice$.set('');
         this.conversationService.isTranslate.set(true);
@@ -655,7 +656,7 @@ export class CreateConversationComponent implements OnInit {
           scrollWrapper.scrollTop = scrollWrapperHeight;
           this.ngZone.run(() => { });
         }
-      }, 1000);
+      }, 500);
     })
   }
 

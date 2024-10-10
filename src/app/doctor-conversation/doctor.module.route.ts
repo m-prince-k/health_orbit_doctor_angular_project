@@ -14,19 +14,19 @@ export const DoctorRoutes: Routes = [
                 pathMatch: 'full',
             },
             {
-                path: 'new-conversation',
-                loadComponent: () => import('./create-conversation/create-conversation.component').then(m => m.CreateConversationComponent),
-                title: 'New-conversation',
-            },
-            {
-                path: 'new-conversation/:id',
-                loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
-                title: 'New-conversation',
-            },
-            {
                 path: 'home',
-                loadComponent: () => import('./dr-home/dr-home.component').then(m => m.DrHomeComponent),
+                loadComponent: () => import('./create-conversation/create-conversation.component').then(m => m.CreateConversationComponent),
                 title: 'Home',
+            },
+            {
+                path: 'home/:id',
+                loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
+                title: 'Home',
+            },
+            {
+                path: 'patient-list',
+                loadComponent: () => import('./dr-home/dr-home.component').then(m => m.DrHomeComponent),
+                title: 'Patient List',
             },
             {
                 path: 'settings',

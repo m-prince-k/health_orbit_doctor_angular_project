@@ -13,7 +13,7 @@
       }
 
       }
-      <input placeholder="Fever, Cold" [matChipInputFor]="chipGrid" [matAutocomplete]="auto"
+      <input placeholder="Select or enter symptoms" [matChipInputFor]="chipGrid" [matAutocomplete]="auto"
         (matChipInputTokenEnd)="add($event)" (input)="onInputChange($event.target)" #symptomInput  />
     </mat-chip-grid>
     <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)">
