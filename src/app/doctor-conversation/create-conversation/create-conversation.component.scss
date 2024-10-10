@@ -15,7 +15,7 @@
         scroll-behavior: smooth;
 
         .welcomeScreen {
-            max-width: 873px;
+            max-width: 1000px;
             margin: 0 auto;
             display: flex;
             align-items: center;
@@ -41,8 +41,12 @@
 
         .optionsWrapper {
             display: flex;
-            gap: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
             margin-top: 50px;
+            
+
+            
 
             .optionBtn {
                 border: none;
@@ -51,7 +55,7 @@
                 border-radius: 12px;
                 border: 1px solid $Neutral_300;
                 text-align: left;
-                max-width: 273px;
+                flex: 0 0 320px;
                 transition: all 0.3s ease-in-out;
                 border: 3px solid transparent;
                 color: #000;
@@ -67,6 +71,15 @@
 
                 .optionTitle {
                     margin-bottom: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+
+                    .comingSoon{
+                        padding: 3px 13px;
+                        background-color: $primary_blue_100;
+                        border-radius: 64px;
+                    }
                 }
             }
         }

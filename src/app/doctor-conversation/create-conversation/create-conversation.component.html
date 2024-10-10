@@ -9,7 +9,10 @@
                 <div class="optionsWrapper">
                     @for (option of userOption; track $index) {
                     <button class="optionBtn"  [class.highlight]="isHighlightOption" (click)="startSession($index, option.label)" [class.active]="activeIndex === $index">
-                        <p class="body-medium  optionTitle">{{option.label}}</p>
+                        <p class="body-medium  optionTitle">{{option.label}}  
+                            @if(option.isComingSoon){
+                                <span class="comingSoon subtitle-medium">Coming Soon</span>
+                            }</p>
                         <p class="subtitle m-0">{{option.description}}</p>
                     </button>
                     }
