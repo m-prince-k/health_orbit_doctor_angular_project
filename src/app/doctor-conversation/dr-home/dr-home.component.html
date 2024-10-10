@@ -30,7 +30,7 @@
                                 </button>
                                 @if(patient?.is_today){
                                 <button type="button" (click)="startNewSession(patient)" mat-menu-item>Start New
-                                    Sessioin</button>
+                                    Session</button>
                                 }@else if(!patient?.is_today){
                                 <button type="button" (click)="startNewConsulation(patient,i)"
                                     class="new-consultationBtn btn" mat-menu-item>Start New Consultation</button>
