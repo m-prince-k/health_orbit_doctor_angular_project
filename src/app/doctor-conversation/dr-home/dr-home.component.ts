@@ -52,12 +52,6 @@ export class DrHomeComponent implements OnInit {
     if(target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper')  || target.closest('.cdk-overlay-container')) return;
     this.isShowForm = false
     this.selectedIndex = null
-    console.log(this.selectedIndex,"ssssssss")
-  }
-
-
-  resetIndex(){
-    console.log("this.activeindex", this.selectedIndex)
   }
 
   ngOnInit(): void {
@@ -88,7 +82,7 @@ export class DrHomeComponent implements OnInit {
     dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       const patientId = data?.patient_id ? data?.patient_id : this.encryptionService.getDecryptedData('patientId');
       if (res) {
-        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+        this.router.navigateByUrl(`/doctor/home/${patientId}`);
       }
     });
   }
@@ -98,12 +92,11 @@ export class DrHomeComponent implements OnInit {
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.router.navigate([`/doctor/new-conversation/${patientId}`]);
+    this.router.navigate([`/doctor/home/${patientId}`]);
   }
 
   startNewConsulation(patient: any, index:number) {
     this.selectedIndex = index;
-    console.log(this.selectedIndex)
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
     this.isShowForm = true;
@@ -189,7 +182,7 @@ export class DrHomeComponent implements OnInit {
             const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
             localStorage.setItem('session_type', encryptSession);
             this.conversationService.selectedLangugae.set('en');
-            this.router.navigate([`/doctor/new-conversation/${patientId}`]);
+            this.router.navigate([`/doctor/home/${patientId}`]);
 
           }
         },

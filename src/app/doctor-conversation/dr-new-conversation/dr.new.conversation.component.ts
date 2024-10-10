@@ -313,7 +313,7 @@ export class DrNewConversationComponent implements OnInit {
             this.update_file_url(response?.data?.file_url);
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
-            this.symptomsArray =  this.sessionList.map((session:any)=>session?.symptoms)[0] && this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
+            this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0] && this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
             if (this.sessionList.length) {
               this.selectedSession = this.sessionList[this.sessionList.length - 1];
             }

@@ -50,13 +50,7 @@ body {
 
 }
 
-a{
-    color: #000 !important;
-    text-decoration: none !important;
-}
-
-
-*::before {
+*::before{
     border: none !important;
 
 }
@@ -607,10 +601,10 @@ audio {
             background-color: transparent !important;
         }
 
-        .mat-mdc-form-field-flex {
-            .mat-mdc-form-field-infix {
-                .mdc-floating-label.mat-mdc-floating-label {
-                    color: $Neutral_600;
+        .mat-mdc-form-field-flex{
+            .mat-mdc-form-field-infix{
+                .mdc-floating-label.mat-mdc-floating-label{
+                    color: $Neutral_700;
                     font-family: "Poppins", sans-serif;
                 }
 
