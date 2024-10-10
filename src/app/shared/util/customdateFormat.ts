@@ -25,8 +25,9 @@ export class CustomDateAdapter extends NativeDateAdapter {
     const year = date.getFullYear();
     const month = ('00' + (date.getMonth() + 1)).slice(-2);  // Add leading zero
     const day = ('00' + date.getDate()).slice(-2);  // Add leading zero
+    return `${year}/${month}/${day}`;
 
-    // Define format based on the locale
+    // Define format based on the locale will enable when implementing region based
     switch (this.locale) {
       case 'en-US':  // US Region
         return `${month}/${day}/${year}`;
