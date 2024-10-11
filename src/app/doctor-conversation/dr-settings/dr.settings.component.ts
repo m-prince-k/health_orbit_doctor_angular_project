@@ -52,14 +52,14 @@ export class DrSettingsComponent {
             label: 'Account Details',
             description: 'Info about you and your preferences.'
         },
-        {
-            label: 'Clinical Notes',
-            description: 'Info about you and your preferences.'
-        },
-        {
-            label: 'Pricing & Plans',
-            description: 'Upgrade to get more out of HO subscription '
-        }
+        // {
+        //     label: 'Clinical Notes',
+        //     description: 'Info about you and your preferences.'
+        // },
+        // {
+        //     label: 'Pricing & Plans',
+        //     description: 'Upgrade to get more out of HO subscription '
+        // }
     ];
 
 
