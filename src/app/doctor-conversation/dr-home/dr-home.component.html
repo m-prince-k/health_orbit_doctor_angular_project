@@ -59,7 +59,7 @@
                     </div>
                     <div class="start-new-consultation">
                         @if(patient?.is_today){
-                        <button type="button" (click)="startNewSession(patient)">Start New Sessioin</button>
+                        <button type="button" (click)="startNewSession(patient)">Start New Session</button>
                         }@else if(!patient?.is_today){
                         <button type="button" (click)="startNewConsulation(patient,i)" class="new-consultationBtn">Start New Consultation</button>
                         }
