@@ -68,6 +68,31 @@
         }
     }
 
+    .downaloadAbleLink{
+        border: 1px solid #EAE7EE;
+        background-color: #FCFCFD;
+        border-radius: 64px;
+        padding: 8px 18px;
+        margin-top: 12px;
+
+        img{
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            cursor: pointer;  
+        }
+
+        a{
+            text-decoration: none;
+            color: #000;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 18px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+    }
+
     .dr-file-uploaded {
         display: flex;
         align-items: center;

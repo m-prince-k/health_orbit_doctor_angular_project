@@ -4,7 +4,7 @@
         @if(headerTitle === 'New Conversation' ){
             <a [routerLink]="'/doctor/new-conversation'" class="headerlink"><p class="body-medium mb-0">{{headerTitle}}</p></a>
         }@else {
-            <a [routerLink]="'/doctor/' + headerTitle.toLowerCase()" class="headerlink"><p class="body-medium mb-0">{{headerTitle}}</p></a>
+            <a [routerLink]="'/doctor/' + (headerTitle && headerTitle.toLowerCase())" class="headerlink"><p class="body-medium mb-0">{{headerTitle}}</p></a>
         }
   </div>
     <div class="info">

@@ -582,12 +582,12 @@ audio {
         .mat-mdc-form-field-flex{
             .mat-mdc-form-field-infix{
                 .mdc-floating-label.mat-mdc-floating-label{
-                    color: $Neutral_600;
+                    color: $Neutral_900;
                     font-family: "Poppins", sans-serif;
                 }
                 .mat-mdc-input-element{
                     &::placeholder{
-                        color: $Neutral_600;
+                        color: $Neutral_800;
                     font-family: "Poppins", sans-serif;
                     }
                 }

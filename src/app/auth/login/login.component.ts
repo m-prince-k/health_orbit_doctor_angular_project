@@ -77,23 +77,22 @@ export class LoginComponent implements AfterViewChecked {
       }
       this.authService.loginUser(payload).subscribe({
         next: (res: Login_Response) => {
-          if (res) {
+          if (res.message === 'Login successfully' && res.status === 200 && res) {
             if( res && res.status === 200){
-              if (res.message === 'Login successfully' && res.status === 200) {
-                const encryptedToken = this.encryptionService.encrypt(res.data.token);
-                localStorage.setItem('token', encryptedToken);
-                localStorage.setItem('role', res.data.role);
-                localStorage.setItem('roleId', res.data.role_id.toString());
-                const encryptedData = this.encryptionService.encrypt(res.data);
-                localStorage.setItem('userData', encryptedData);
-                if(res?.data?.role === Role.admin){
-                  this.routerService.navigateByUrl('/home/organisation/dashboard');
-                }else if(res?.data?.role === Role.organisation){
-                this.routerService.navigateByUrl('/home/doctor/dashboard');
-                }else{
-                  localStorage.setItem('doctorId', res.data.id.toString());
-                  this.routerService.navigateByUrl('/doctor/home');
-                }
+              this.toasterService.success(res.message);
+              const encryptedToken = this.encryptionService.encrypt(res.data.token);
+              localStorage.setItem('token', encryptedToken);
+              localStorage.setItem('role', res.data.role);
+              localStorage.setItem('roleId', res.data.role_id.toString());
+              const encryptedData = this.encryptionService.encrypt(res.data);
+              localStorage.setItem('userData', encryptedData);
+              if(res?.data?.role === Role.admin){
+                this.routerService.navigateByUrl('/home/organisation/dashboard');
+              }else if(res?.data?.role === Role.organisation){
+              this.routerService.navigateByUrl('/home/doctor/dashboard');
+              }else{
+                localStorage.setItem('doctorId', res.data.id.toString());
+                this.routerService.navigateByUrl('/doctor/home');
               }
             }else{
             this.toasterService.error(res.message);
