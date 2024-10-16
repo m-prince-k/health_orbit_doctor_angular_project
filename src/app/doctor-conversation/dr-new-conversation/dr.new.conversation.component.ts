@@ -83,6 +83,7 @@ export class DrNewConversationComponent implements OnInit {
   currentTime: string = new Date().toISOString();
   report_url: string = '';
   file_url: string = '';
+  downloadableFileUrl!:any;
   optimiseTranscriptValue: any;
   optimizeTranscriptBackup: any;
   selectedSession: any;
@@ -285,9 +286,16 @@ export class DrNewConversationComponent implements OnInit {
     }
   };
 
+
+  showDownloadAudio(AudioBlob:File){
+    this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
+  }
+
   checkAudioRecorded(isAudioRecorded: any) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
       this.transcriptOption = 'original';
+      const fileReader = new FileReader();
+       fileReader.readAsDataURL(isAudioRecorded);
       if (this.summaryToggaled) {
         this.summaryToggaled = false;
         this.summaryDataValue = [];
@@ -329,6 +337,7 @@ export class DrNewConversationComponent implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           if (error) {
+            this.showDownloadAudio(isAudioRecorded);
             this.toasterService.error(error?.error?.message);
           }
         },
