@@ -3,8 +3,11 @@
     const applyNonce = () => {
         const styleTagArray = Array.from(document.querySelectorAll('style:not([nonce])'));
         const scriptTagArray = Array.from(document.querySelectorAll('script:not([nonce])'));
-        styleTagArray.forEach((styleTag) => styleTag.setAttribute('nonce', 'hostyle'));
+        const link = Array.from(document.querySelectorAll('link:not([nonce]'))
+        styleTagArray.forEach((styleTag) => styleTag.setAttribute('nonce', 'hoscript'));
         scriptTagArray.forEach((scriptTag) => scriptTag.setAttribute('nonce', 'hoscript'));
+        link.forEach((scriptTag) => scriptTag.setAttribute('nonce', 'hoscript'));
+        
     };
 
     // Initial nonce application
@@ -15,9 +18,9 @@
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
                 mutation.addedNodes.forEach((node) => {
-                    if (node.nodeName === 'STYLE' || node.nodeName === 'SCRIPT') {
+                    if (node.nodeName === 'STYLE' || node.nodeName === 'SCRIPT' || node.nodeName === 'LINK') {
                         if (!node.hasAttribute('nonce')) {
-                            node.setAttribute('nonce', node.nodeName === 'STYLE' ? 'hostyle' : 'hoscript');
+                            node.setAttribute('nonce','hoscript');
                         }
                     }
                 });
