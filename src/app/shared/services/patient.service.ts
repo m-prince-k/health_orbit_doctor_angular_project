@@ -26,6 +26,7 @@ export class PatientService {
   private GET_FEATURES_LIST = 'user-feature';
   private PATIENT_ADD_NOTES = 'patient/add-notes';
   private PATIENT_FETCH = 'patient/fetch';
+  private REMOVE_PATIENT = 'remove-patient';
 
 
   http = inject(HttpClient);
@@ -112,6 +113,10 @@ export class PatientService {
 
   fetchPatientData(payload: any) {
     return this.http.post(`${environment.url}${this.PATIENT_FETCH}`, payload);
+  }
+
+  removePatient(payload:{patient_id:string}){
+    return this.http.post(`${environment.url}${this.REMOVE_PATIENT}`, payload)
   }
   
 }
