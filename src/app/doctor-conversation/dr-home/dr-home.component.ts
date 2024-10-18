@@ -82,7 +82,7 @@ export class DrHomeComponent implements OnInit {
     dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       const patientId = data?.patient_id ? data?.patient_id : this.encryptionService.getDecryptedData('patientId');
       if (res) {
-        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+        this.router.navigateByUrl(`/doctor/home/${patientId}`);
       }
     });
   }
@@ -92,7 +92,7 @@ export class DrHomeComponent implements OnInit {
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.router.navigate([`/doctor/new-conversation/${patientId}`]);
+    this.router.navigate([`/doctor/home/${patientId}`]);
   }
 
   startNewConsulation(patient: any, index:number) {
@@ -182,7 +182,7 @@ export class DrHomeComponent implements OnInit {
             const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
             localStorage.setItem('session_type', encryptSession);
             this.conversationService.selectedLangugae.set('en');
-            this.router.navigate([`/doctor/new-conversation/${patientId}`]);
+            this.router.navigate([`/doctor/home/${patientId}`]);
 
           }
         },

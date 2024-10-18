@@ -1,11 +1,7 @@
 <div class="dr-header">
     <div class="logo d-flex align-items-center">
         <a routerLink="home"><img src="../../../assets/icons/logo.svg" alt="logo"></a>
-        @if(headerTitle === 'New Conversation' ){
-            <a [routerLink]="'/doctor/new-conversation'" class="headerlink"><p class="body-medium mb-0">{{headerTitle}}</p></a>
-        }@else {
-            <a [routerLink]="'/doctor/' + headerTitle.toLowerCase()" class="headerlink"><p class="body-medium mb-0">{{headerTitle}}</p></a>
-        }
+        <a [routerLink]="'/doctor/home'" class="headerlink"><p class="body-medium mb-0">Home</p></a>
   </div>
     <div class="info">
         @if(conversationService.isTranslate()){

@@ -90,9 +90,9 @@
 
         <p class="symptoms-type">Symptoms</p>
         <div class="symptoms-type-list type-list-data">
-            @if (doctorData?.symptoms?.length) {
-            @for (item of doctorData?.symptoms; track $index) {
-            <span class="type-list chip-style">{{item?.name}}</span>
+            @if (symptomsArray && symptomsArray.length) {
+            @for (item of symptomsArray; track $index) {
+            <span class="type-list chip-style">{{item}}</span>
             }
             }@else {
             <span class="type-list chip-style">---</span>

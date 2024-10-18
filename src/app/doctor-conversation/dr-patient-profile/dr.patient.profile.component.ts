@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, inject, input, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
@@ -61,16 +61,17 @@ export class DrPatientProfileComponent implements OnInit {
 
     @Input() patientData!: any;
     @Input() consultationData: any = [];
-    @Input() doctorData!: any
+    @Input() doctorData!: any;
+    @Input() symptomsArray:string[] = [];
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
 
     ngOnChanges(changes: SimpleChanges) {
-        const session_type = this.encryptionService.getDecryptedData('session_type');
-        if (session_type === conversationOptions.Follow_Up_Conversation && session_type) {
-            this.activeConsultation = this.consultationData[0]?.id;
-        }else{
-            this.activeConsultation = this.consultationData[0]?.id;
-        }
+        // const session_type = this.encryptionService.getDecryptedData('session_type');
+        // if (session_type === conversationOptions.Follow_Up_Conversation && session_type) {
+        //     this.activeConsultation = this.consultationData[0]?.id;
+        // }else{
+        //     this.activeConsultation = this.consultationData[0]?.id;
+        // }
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');

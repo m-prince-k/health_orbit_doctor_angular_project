@@ -208,7 +208,7 @@ export class SuggestionBoxComponent {
 
   ngOnInit() {
     this.initForm();
-    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(2000)).subscribe({
+    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(1500)).subscribe({
       next: (searchValue: string) => {
         if (searchValue) {
           this.conversationService.patientId$.set(searchValue);
