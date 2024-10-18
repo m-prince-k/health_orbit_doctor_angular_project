@@ -137,7 +137,6 @@ export class PatientFormComponent {
 
   patchDetailsForEdit() {
     if (this.processStatus === this.flowProcessStatus.EDIT_PATIENT && this.patientDetails) {
-      console.log(this.patientDetails, "aaaaaaaaaaa");
       const payload = {
         name: this.patientDetails?.name,
         gender: this.patientDetails?.gender || '',
@@ -147,22 +146,20 @@ export class PatientFormComponent {
         blood: this.patientDetails?.blood || '',
         patient_id: this.patientDetails?.patient_id || '',
         age: this.patientDetails?.age || '',
+        id:this.patientDetails?.id || ''
       }
-      console.log(payload, "Aaaaaaaaa")
       this.addPatientForm.patchValue(payload);
       this.age = this.patientDetails?.age || 0;
     } else if (this.processStatus === ProcessStatus.START_CONSULTATION && this.formStatus === AddPaitent.PATIENT_DETAILS) {
-      console.log(this.conversationService.patientDetails$(), "ddddd");
       this.addPatientForm.get('name')?.setValue(this.conversationService.patientDetails$()?.name);
       this.addPatientForm.get('patient_id')?.setValue(this.conversationService.patientDetails$()?.patient_id);
     }
   }
 
   handlePatientEdit() {
-    this.patientService.updateExistingPatient(this.addPatientForm.value).subscribe({
+    this.patientService.updateExistingPatient({...this.addPatientForm.value, id:this.patientDetails?.id}).subscribe({
       next: (response: any) => {
         if (response && response?.status === 200) {
-          console.log(response, "response");
           this.refereshPatientList.emit(true)
         }
       },
@@ -179,7 +176,6 @@ export class PatientFormComponent {
 
     switch (this.processStatus) {
       case ProcessStatus.START_CONSULTATION:
-        console.log("Start Consultaiton");
         this.handleAddPatientWithThread();
         break;
       case ProcessStatus.ADD_NEW_PATIENT:
@@ -222,7 +218,6 @@ export class PatientFormComponent {
         })
       }
     } else if (this.processStatus === ProcessStatus.START_CONSULTATION && this.formStatus === AddPaitent.CONSULTATION) {
-      console.log(this.conversationService.patientDetails$(), "while starting consultation");
 
       if (this.addPatientForm.valid) {
         const payload = { ...this.conversationService.patientDetails$(), age: this.age || 0, symptoms: (this.addPatientForm.get('symptoms')?.value as Array<string>).join(""), patient_type: this.addPatientForm.get('patient_type')?.value, name: this.conversationService.patientDetails$()?.name, patient_id: this.conversationService.patientDetails$()?.patient_id, session_type: 1 };
@@ -253,7 +248,6 @@ export class PatientFormComponent {
       this.patientService.updateExistingPatient({...this.addPatientForm.value, age:this.age}).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
-            console.log(response, "response");
             // this.refereshPatientList.emit(true)
             this.conversationService.startstep.update((prevValue) => prevValue + 1);
           }
@@ -300,8 +294,6 @@ export class PatientFormComponent {
         })
       }
     } else if (this.formStatus === AddPaitent.CONSULTATION) {
-      console.log("go with consultation");
-      console.log(this.patientDetails)
       if (this.addPatientForm.valid) {
         const payload = { ...this.patientDetails, age: this.age || 0, symptoms: (this.addPatientForm.get('symptoms')?.value as Array<string>).join(""), patient_type: this.addPatientForm.get('patient_type')?.value };
         this.conversationService.addPatient(payload).subscribe({
