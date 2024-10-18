@@ -178,7 +178,7 @@
                                     <mat-form-field appearance="outline" class="form-field small">
                                         <mat-select formControlName="specialization" placeholder="Select specialization"
                                             multiple="true">
-                                            <input matInput placeholder="Search">
+                                            <!-- <input matInput placeholder="Search"> -->
                                             @for (item of specializationData; track $index) {
                                             <mat-option [value]="item.id">{{item.name | titlecase}}</mat-option>
                                             }
