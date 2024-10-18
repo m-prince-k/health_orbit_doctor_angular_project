@@ -143,9 +143,30 @@ export class CreateConversationComponent implements OnInit {
     //   description:'Get started with daily patient consultations easily while our AI assistant will take notes'
     // },
     {
-      label: 'Start New Consultation?',
-      description: 'Get started with daily patient consultations easily while our AI assistant will take notes'
+      label: 'Start Consultation',
+      description: 'Get started with daily patient consultations easily while our AI assistant will take notes',
+      isComingSoon:false
     },
+    {
+      label:'Quick Referral Letter',
+      description:'Our AI agent will help you generate a referral letter tailored to your needs in just about 3 clicks!',
+      isComingSoon:true
+    },
+    {
+      label:'Nurse Copilot',
+      description:'Our AI agent will speak to your new patients and pre-fill all the data required to add a new patient',
+      isComingSoon:true
+    },
+    {
+      label:'Clinical Trials',
+      description:'Get AI recommendations for the most recent research publications & clinical trials in your area',
+      isComingSoon:true
+    },
+    {
+      label:'Summarize',
+      description:'Insights on the trends across patients that have visited you recently.',
+      isComingSoon:true
+    }
     // {
     //   label: 'Follow-Up Recommendations',
     //   description: 'Get AI recommendations for follow-up actions after consultations.'
@@ -300,7 +321,7 @@ export class CreateConversationComponent implements OnInit {
       const patientId = this.conversationService.existingPatientDetails$()?.patient_id;
       this.conversationService.userChoice$.update((prevValue) => prevValue = '');
       if (res) {
-        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+        this.router.navigateByUrl(`/doctor/home/${patientId}`);
       }
     });
   }
@@ -327,7 +348,8 @@ export class CreateConversationComponent implements OnInit {
             doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data: any) => data?.name),
             followUp: false,
           });
-        })
+        });
+        this.scrollToBottom();
         break;
       case 3:
         this.delayUserResponse().then(() => {
@@ -460,6 +482,7 @@ export class CreateConversationComponent implements OnInit {
     })
   }
   startSession(index: number, optionType:string) {
+    if(optionType === 'Quick Referral Letter' || optionType === 'Nurse Copilot' || optionType === 'Clinical Trials' || optionType === 'Summarize') return;
     if(optionType === 'Add New Patient'){
       this.isSessionStart = true;
       this.isShowForm  = true;
@@ -628,7 +651,7 @@ export class CreateConversationComponent implements OnInit {
           patientName: this.patientDetails.patientName
         });
         // this.router.navigateByUrl('/doctor/home');
-        this.router.navigateByUrl(`/doctor/new-conversation/${patientId}`);
+        this.router.navigateByUrl(`/doctor/home/${patientId}`);
         this.conversationService.startstep.set(1);
         this.conversationService.userChoice$.set('');
         this.conversationService.isTranslate.set(true);
@@ -655,7 +678,7 @@ export class CreateConversationComponent implements OnInit {
           scrollWrapper.scrollTop = scrollWrapperHeight;
           this.ngZone.run(() => { });
         }
-      }, 1000);
+      }, 500);
     })
   }
 

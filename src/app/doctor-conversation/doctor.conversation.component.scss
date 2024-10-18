@@ -6,8 +6,8 @@
     .mainLayoutWrapper{
         display: flex;
         height: calc(100% - 80px);
-        .sidebar{
-            
+        .sideBar{
+            flex: 0 0 110px;
         }
         .routerWrapper{
             flex: 1 1 100%;
