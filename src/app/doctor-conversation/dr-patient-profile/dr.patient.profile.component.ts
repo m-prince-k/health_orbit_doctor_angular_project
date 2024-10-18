@@ -72,7 +72,7 @@ export class DrPatientProfileComponent implements OnInit {
         // }else{
         //     this.activeConsultation = this.consultationData[0]?.id;
         // }
-        console.log(this.symptomsArray,"this.symptomsarray");
+        this.activeConsultation = this.consultationData[0]?.id;
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
