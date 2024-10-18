@@ -39,7 +39,7 @@ export class CreateConversationComponent implements OnInit {
   activeIndex!: number | null;
   isFollowUpForm: boolean = false;
   followUpForm!: FormGroup;
-  isHighlightOption: boolean = false;
+  isHighlightOption: number[] = [];
   isFollowUpConversation: boolean = false;
   isShowForm = false;
   isShowResult = false;
@@ -217,7 +217,7 @@ export class CreateConversationComponent implements OnInit {
           this.isSessionStart = true;
           this.isShowForm = true;
           this.isShowResult = true;
-          this.isHighlightOption = false;
+          this.isHighlightOption = [];
           this.patientFormStatus = AddPaitent.PATIENT_DETAILS;
           this.processStatus = ProcessStatus.START_CONSULTATION;
           break;
@@ -528,7 +528,7 @@ export class CreateConversationComponent implements OnInit {
       this.isSessionStart = true;
       this.isShowForm = true;
       this.isShowResult = true;
-      this.isHighlightOption = false;
+      this.isHighlightOption = [];
       this.activeIndex = index;
       this.patientFormStatus = AddPaitent.ADD_PATIENT;
       this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
@@ -538,7 +538,7 @@ export class CreateConversationComponent implements OnInit {
       this.activeIndex = index;
       this.isShowForm = false;
       this.isShowResult = false;
-      this.isHighlightOption = false;
+      this.isHighlightOption = [];
     }
   }
 
@@ -572,7 +572,7 @@ export class CreateConversationComponent implements OnInit {
 
   startConversation() {
     // this.conversationService.startstep.update((prevValue) => prevValue + 1);
-    this.isHighlightOption = true;
+    this.isHighlightOption = [0,1];
 
   }
 

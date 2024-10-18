@@ -251,8 +251,8 @@ export class PatientFormComponent {
         });
       }
     } else if (this.processStatus === ProcessStatus.START_CONSULTATION && this.formStatus === AddPaitent.PATIENT_DETAILS) {
-      this.conversationService.patientDetails$.update((prevavlue) => prevavlue = { ...this.addPatientForm.value, isEdited: true, age: this.age });
-      this.patientService.updateExistingPatient({...this.addPatientForm.value, age:this.age}).subscribe({
+      this.conversationService.patientDetails$.update((prevavlue) => prevavlue = { ...prevavlue,...this.addPatientForm.value, isEdited: true, age: this.age });
+      this.patientService.updateExistingPatient({...this.addPatientForm.value, age:this.age, id:this.conversationService.patientDetails$()?.id}).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
             // this.refereshPatientList.emit(true)
