@@ -573,6 +573,7 @@ audio {
 .selectSymptomes {
     .mat-mdc-select-trigger {
         .mat-mdc-select-value {
+            font-family: "Poppins", sans-serif;
             .mat-mdc-select-placeholder {
                 color: $Neutral_600;
                 font-family: "Poppins", sans-serif;
@@ -617,9 +618,9 @@ audio {
                     font-family: "Poppins", sans-serif;
                 }
                 .mat-mdc-input-element{
-                    &::placeholder{
-                        color: $Neutral_800;
                     font-family: "Poppins", sans-serif;
+                    &::placeholder{
+                    color: $Neutral_800;
                     }
                 }
             }

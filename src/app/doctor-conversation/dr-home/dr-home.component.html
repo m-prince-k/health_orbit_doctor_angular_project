@@ -25,9 +25,11 @@
                         <div class="more">
                             <img src="assets/icons/sidebar/more.svg" alt="more" [matMenuTriggerFor]="showDetailMenu">
                             <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="before">
-                                <button mat-menu-item (click)="showConsulatation(patient)">
-                                    <span>Show Consultation History</span>
-                                </button>
+                                @if(patient?.last_consultation_id){
+                                    <button mat-menu-item (click)="showConsulatation(patient)">
+                                        <span>Show Consultation History</span>
+                                    </button>
+                                }
                                 <button mat-menu-item (click)="editPatientDetails(i, patient)">
                                     <span>Edit Patient Details</span>
                                 </button>
@@ -68,7 +70,7 @@
                         </div>
                         <div class="type">
                             <div class="title">Patient Type:</div>
-                            <div class="value">{{ patient?.patient_type?  patient?.patient_type  :   '---' }}</div>
+                            <div class="value">{{ patient?.patient_type !== 'Not Defined' ?  patient?.patient_type  :   '---' }}</div>
                         </div>
                     </div>
                     <!-- <div class="start-new-consultation">

@@ -206,6 +206,11 @@
                     @if(validateForgPass){
                     <button mat-flat-button color="primary" type="submit" class="loginBtn my-2"
                         (click)="validateforgOTP()">Validate OTP</button>
+                        <div class="mt-3 dont-have-an-account">
+                            @if(currentRoute==='forgot-password'){
+                            <p class="back-to-login"><a routerLink="/login">Back to Login</a></p>
+                            }
+                        </div>
                     }
                     @if(ResetOTP) {
                     <button mat-flat-button color="primary" type="submit" class="loginBtn my-2"
