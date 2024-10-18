@@ -102,7 +102,7 @@
                     <mat-label> Patient Id</mat-label>
                     <input type="text" name="patientId" id="patientId" class="formControl patientId"
                         placeholder="GP-0103-HPRSC" formControlName="patient_id" matInput id="patientId"
-                        (keydown)="onKeydown($event)">
+                        (keydown)="onKeydown($event)" (input)="isExistingPatient = false; responseMessage = '';"> 
                 </mat-form-field>
                 @if(isInvalidInput('patientId', 'required')){
                 <mat-error class="error-msg">Patient id is required</mat-error>
