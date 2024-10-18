@@ -1,0 +1,22 @@
+.clear-all-inputs {
+    display: flex;
+    gap: 20px;
+    justify-content: flex-end;
+    margin-top: 16px;
+
+    button {
+        padding: 0px;
+        border: none;
+        background: transparent;
+    }
+
+    .clear-all {
+        font-family: Poppins;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 23.8px;
+        color: #4121B3;
+        text-align: left;
+    }
+
+}

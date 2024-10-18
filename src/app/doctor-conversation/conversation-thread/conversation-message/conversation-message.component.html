@@ -9,6 +9,13 @@
     <p class="body m-0">{{message.message}}</p>
   </div>
 </ng-template>
+
+<ng-template #botSuccessTemplate let-message>
+  <div class="botSuccess">
+    <p class="successMessage m-0 body"> <span class="body-medium">Success! </span>{{message.message}}</p>
+   
+  </div>
+</ng-template>
 <!-- Template for message with patient details prompt -->
 
 <ng-template #patientDetailsPrompt let-message>
@@ -112,13 +119,23 @@
       </li>
       }
     </ul>
-    
-    @if(message.doctorName && message.symptoms && message.symptoms.length && !message.followUp){
-      <button class="optioncta body-medium" (click)="emitUserOption('Set an Appointment')"
-        [disabled]="conversationService.disableControl$()">Start new consultation</button>
+
+    @if(!message.followUp){
+      @if(!message.isEdited){
+        <div>
+          <button class="optioncta body-medium" (click)="emitUserOption('Add Patient Details')" [disabled]="conversationService.disableControl$()">Add Patient
+            Details {{message.isEdited}}</button>
+        </div>
       }
+      <div>
+        <button class="optioncta body-medium" (click)="emitUserOption('Set an Appointment')">Start new consultation</button>
+      </div>
+    }
+    <!-- @if(message.doctorName && message.symptoms && message.symptoms.length && !message.followUp){
+      } -->
     @if(message.doctorName && message.symptoms && message.symptoms.length && message.submitFollowUp){
-    <button class="optioncta body-medium" (click)="emitUserOption('submit followup')">Start Followup consultation</button>
+    <button class="optioncta body-medium" (click)="emitUserOption('submit followup')">Start Followup
+      consultation</button>
     }
   </div>
 </ng-template>

@@ -1,4 +1,4 @@
-<div class="home-patient-listing">
+<div class="home-patient-listing" (click)="onClick($event)">
     <div class="patient-listing custom-scroll container-fluid">
         <div class="row">
             @if (patientListData&&patientListData.length) {
@@ -8,7 +8,7 @@
                         <div class="list-item my-2 my-sm-2 my-md-2 my-lg-2 my-xl-0 h-100" [class.selected]="selectedIndex === i">
                             <div class="header">
                                 <div class="profile">
-                                    <div class="pic" ngClass="profile-circule-{{i}}">
+                                    <div class="pic" [ngStyle]="{'background': patientGradients[i]}">
                                         <span>{{ patient?.name | initials}}</span>
                                     </div>
                                     <div class="detail">
@@ -16,9 +16,9 @@
                                 <p class="id-gender-age">
                                     <span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'Patient Id'
                                         }}</span> |
-                                    <span class="gender">{{ (patient?.gender?patient?.gender:'gender') | titlecase
+                                    <span class="gender">Gender {{ (patient?.gender?patient?.gender:'--') | titlecase
                                         }}</span> ,
-                                    <span class="age">{{ patient?.age?patient?.age:'0' }} Years</span>
+                                    <span class="age">Age {{ patient?.age?patient?.age:'--' }} Years</span>
                                 </p>
                             </div>
                         </div>
@@ -28,6 +28,10 @@
                                 <button mat-menu-item (click)="showConsulatation(patient)">
                                     <span>Show Consultation History</span>
                                 </button>
+                                <button mat-menu-item (click)="editPatientDetails(i, patient)">
+                                    <span>Edit Patient Details</span>
+                                </button>
+                              
                                 @if(patient?.is_today){
                                 <button type="button" (click)="startNewSession(patient)" mat-menu-item>Start New
                                     Session</button>
@@ -35,6 +39,9 @@
                                 <button type="button" (click)="startNewConsulation(patient,i)"
                                     class="new-consultationBtn btn" mat-menu-item>Start New Consultation</button>
                                 }
+                                <button mat-menu-item (click)="removePatient(patient)">
+                                    <span>Remove</span>
+                                </button>
                             </mat-menu>
                         </div>
                     </div>
@@ -45,11 +52,11 @@
                         </div>
                         <div class="height">
                             <div class="title">Height</div>
-                            <div class="value">{{ patient?.height?patient?.height:'-- ' }}cm</div>
+                            <div class="value">{{ patient?.height?patient?.height + 'cm':'-- ' }}</div>
                         </div>
                         <div class="weight">
                             <div class="title">Weight</div>
-                            <div class="value">{{ patient?.weight?patient?.weight:'-- ' }}kg</div>
+                            <div class="value">{{ patient?.weight?patient?.weight + 'Kg':'-- ' }}</div>
                         </div>
                     </div>
                     <div class="visit-type">
@@ -97,7 +104,7 @@
         }@else {
         <ng-container>
             <div class="consultationFormWrapper">
-                <form [formGroup]="consultationForm">
+                <!-- <form [formGroup]="consultationForm">
                     <div class="form-group">
                         <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                             <mat-label>Patient Type</mat-label>
@@ -112,14 +119,15 @@
                         <app-search-dropdown [formgroup]="consultationForm"
                             [formcontrolname]="'symptoms'"></app-search-dropdown>
                     </div>
-                </form>
-                <div class="ctaWrapper">
+                </form> -->
+                <!-- <div class="ctaWrapper">
                     <button class="clearAll body btn">Clear All</button>
                     <button class="btn" (click)="submitConsultationPatient()">
                         <img
                             [src]="consultationForm.valid ? '../../../../assets/icons/dr-home/patient-session/go-active.svg':'../../../../assets/icons/dr-home/patient-session/go.svg'" />
                     </button>
-                </div>
+                </div> -->
+                <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus" [patientDetails]="patientPayload" (refereshPatientList)="refershList($event)"></app-patient-form>
             </div>
         </ng-container>
         }

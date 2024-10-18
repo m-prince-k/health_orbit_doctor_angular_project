@@ -20,11 +20,13 @@ import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { SearchDropdownComponent } from '../search-dropdown/search-dropdown.component';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
+import { PatientFormComponent } from '../patient-form/patient-form.component';
+import { AddPaitent, ProcessStatus } from '../../enum/addPatient';
 
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective, InitialsPipe, MatChipsModule, SearchDropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective, InitialsPipe, MatChipsModule, SearchDropdownComponent, PatientFormComponent],
   templateUrl: './suggestion-box.component.html',
   styleUrl: './suggestion-box.component.scss'
 })
@@ -197,6 +199,9 @@ export class SuggestionBoxComponent {
 
   addPatientForm!: FormGroup;
   dobPlaceHolder!:string;
+  @Input() patientFormStatus!:string;
+  @Input() processStatus!:string;
+
 
   conversationService = inject(ConversationService);
   router = inject(Router);
@@ -224,8 +229,9 @@ export class SuggestionBoxComponent {
 
 
   ngOnInit() {
+    console.log(this.patientFormStatus, "suggestion box wrapper")
     this.initForm();
-    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(1500)).subscribe({
+    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(1000)).subscribe({
       next: (searchValue: string) => {
         if (searchValue) {
           this.conversationService.patientId$.set(searchValue);
@@ -283,53 +289,51 @@ export class SuggestionBoxComponent {
     this.searchForm = new FormGroup({
       searchControl: new FormControl('')
     });
-    this.addPatientForm = new FormGroup({
-      patientName: new FormControl('', [Validators.required, nameValidatorWithSpace(), Validators.minLength(3), Validators.maxLength(25)]),
-      patientId: new FormControl('', [Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]),
-      gender: new FormControl('', [Validators.required]),
-      age: new FormControl({ value: '', disabled: true }, []),
-      height: new FormControl('', [Validators.required]),
-      weight: new FormControl('', [Validators.required]),
-      dob: new FormControl('', [Validators.required]),
-      patientType: new FormControl('', [Validators.required]),
-      bloodGroup: new FormControl('', [Validators.required]),
-      symptoms: new FormControl('', [Validators.required]),
-      searchSymptoms: new FormControl(''),
-    })
+    // this.addPatientForm = new FormGroup({
+    //   patientName: new FormControl('', [Validators.required, nameValidatorWithSpace(), Validators.minLength(3), Validators.maxLength(25)]),
+    //   patientId: new FormControl('', [Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]),
+    //   gender: new FormControl('', [Validators.required]),
+    //   age: new FormControl({ value: '', disabled: true }, []),
+    //   height: new FormControl('', [Validators.required]),
+    //   weight: new FormControl('', [Validators.required]),
+    //   dob: new FormControl('', [Validators.required]),
+    //   patientType: new FormControl('', [Validators.required]),
+    //   bloodGroup: new FormControl('', [Validators.required]),
+    //   symptoms: new FormControl('', [Validators.required]),
+    //   searchSymptoms: new FormControl(''),
+    // })
   }
 
-  onDateChange(event: MatDatepickerInputEvent<Date>): void {
-    const selectedDate = event.value;
-    if (selectedDate) {
-      this.age = this.calculateAge(selectedDate);
-    }
-  }
+  // onDateChange(event: MatDatepickerInputEvent<Date>): void {
+  //   const selectedDate = event.value;
+  //   if (selectedDate) {
+  //     this.age = this.calculateAge(selectedDate);
+  //   }
+  // }
 
-  calculateAge(birthDate: Date): number {
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDifference = today.getMonth() - birthDate.getMonth();
-    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
-  }
+  // calculateAge(birthDate: Date): number {
+  //   const today = new Date();
+  //   let age = today.getFullYear() - birthDate.getFullYear();
+  //   const monthDifference = today.getMonth() - birthDate.getMonth();
+  //   if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+  //     age--;
+  //   }
+  //   return age;
+  // }
 
 
-  submitPatientDetails() {
-    if (this.addPatientForm.valid) {
+  submitPatientDetails(patientDetails:any) {
+    console.log(patientDetails, "patientDetails")
+    if (patientDetails) {
       this.emitoption.emit(conversationOptions.Start_New_Conversation);
       this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation);
-      this.conversationService.patientDetails$.set({ ...this.addPatientForm.value, age: this.addPatientForm.get('age')?.value });
-    } else {
-      this.addPatientForm.markAsDirty();
-      this.addPatientForm.markAllAsTouched();
+      this.conversationService.patientDetails$.set({...patientDetails });
     }
   }
 
 
   fetchPatient(searchValue: string) {
-    this.isSearchingForName(searchValue);
+    // this.isSearchingForName(searchValue);
     this.conversationService.searchPatient({ search_key: searchValue }).subscribe({
       next: (response: any) => {
         if (response) {
@@ -390,12 +394,13 @@ export class SuggestionBoxComponent {
     }
   }
   chooseOption(option: string) {
+    debugger;
     if (option === conversationOptions.Start_New_Conversation) {
       this.isShowResult = true;
       this.isUserFound = false;
-      this.filteredResult = []
-      // this.emitoption.emit(conversationOptions.Start_New_Conversation);
-      // this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation)
+      this.filteredResult = [];
+      this.emitoption.emit(conversationOptions.Start_New_Conversation);
+      this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation)
     } else {
       this.emitoption.emit(option);
       this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
@@ -421,15 +426,16 @@ export class SuggestionBoxComponent {
   showAddForm() {
     this.isShowForm = true;
     this.isUserFound = false;
+    this.patientFormStatus = AddPaitent.ADD_PATIENT;
+    this.processStatus = ProcessStatus.START_CONSULTATION;
+
   }
 
-  hasAnyValue(): boolean {
-    return Object.values(this.addPatientForm.controls).some(control => control.value);
-  }
+  // hasAnyValue(): boolean {
+  //   return Object.values(this.addPatientForm.controls).some(control => control.value);
+  // }
 
   checkHeight(event: any) {
 
   }
 }
-
-

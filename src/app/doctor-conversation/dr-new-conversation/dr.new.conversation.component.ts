@@ -347,8 +347,7 @@ export class DrNewConversationComponent implements OnInit {
         }
       })
     }
-  }
-
+  }  
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
       this.retryCount++;

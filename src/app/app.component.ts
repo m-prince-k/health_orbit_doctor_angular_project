@@ -3,11 +3,12 @@ import { RouterOutlet } from '@angular/router';
 import { SharedModule } from './shared/shared.module';
 import { CookieComponent } from './shared/components/cookie/cookie.component';
 import { PendoService } from './shared/services/pendo.service';
+import { LoaderComponent } from './shared/loader/loader.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SharedModule, CookieComponent],
+  imports: [RouterOutlet, SharedModule, LoaderComponent, CookieComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
