@@ -33,6 +33,10 @@ export class SignupComponent {
   currentRoute: string = '';
   dr_terms_condition: boolean = false;
   org_terms_condition: boolean = false;
+  registerOtp:boolean = false;
+  resendOtp:boolean = false;
+  otpForm!:FormGroup;
+  otpBox: string[] = new Array(6).fill('');
 
   constructor(
     private doctorService: DoctorService,
@@ -68,6 +72,9 @@ export class SignupComponent {
       organization: new FormControl('', []),
       country: new FormControl('', [Validators.required]),
     });
+    this.otpForm  = new FormGroup({
+      otp:new FormControl('',[Validators.required])
+    })
   }
 
   specializationList() {
@@ -145,7 +152,8 @@ export class SignupComponent {
         next: (res: any) => {
           if (res.status === 200) {
             this.toasterService.success(res.message);
-            this.router.navigate(['/login']);
+            // this.router.navigate(['/login']);
+            this.registerOtp = true;
           } else {
             this.toasterService.error('Failed to retrieve specialization data.');
           }
@@ -159,12 +167,112 @@ export class SignupComponent {
     }
   }
 
+
+  loginValidateOTP(){
+    if(this.otpForm.valid){
+      const otp = (this.otpBox.join(''));
+      console.log(otp);
+      const payload = {
+        email:this.createDoctorForm.get('email')!.value,
+        email_otp:otp
+      }
+      this.authService.validateOtp(payload).subscribe({
+        next: (res) => {
+          if (res?.status === 400) {
+            this.toasterService.error(res?.message);
+          }
+          if (res?.status === 200) {
+              this.toasterService.success(res?.message);
+              this.router.navigateByUrl('login');
+          }else{
+            this.toasterService.error(res?.message);
+          }
+        },
+        error: (err) => {
+          this.toasterService.error(err?.error?.message);
+        }
+      });
+      
+    }
+  }
+
+
+  onKeyDown(event: KeyboardEvent, index: number) {
+    if (event.ctrlKey && event.key === 'v') {
+      return;
+    }
+    if (!((event.key >= '0' && event.key <= '9') || event.key === 'Backspace' || event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+    }
+    if (event.key === 'Backspace' && this.otpBox[index] === '') {
+      if (index > 0) {
+        const prevInput = document.querySelectorAll('.otp_input_fields')[index - 1] as HTMLInputElement;
+        if (prevInput) {
+          prevInput.focus();
+        }
+      }
+    }
+  }
+
+  onInput(event: Event, index: number) {
+    const input = event.target as HTMLInputElement;
+    const value = input.value.replace(/[^0-9]/g, '');
+    if (value.length > 1) {
+      input.value = value.charAt(0);
+    } else {
+      input.value = value;
+    }
+    this.otpBox[index] = input.value;
+    if (input.value.length === 1 && index < this.otpBox.length - 1) {
+      const nextInput = document.querySelectorAll('.otp_input_fields')[index + 1] as HTMLInputElement;
+      if (nextInput) {
+        nextInput.focus();
+      }
+    }
+  }
+
+  
+  onPaste(event: ClipboardEvent, index: number) {
+    event.preventDefault();
+    const pasteData = event.clipboardData?.getData('text') || '';
+    const numericData = pasteData.replace(/[^0-9]/g, '');
+    const otpInputs = document.querySelectorAll('.otp_input_fields') as NodeListOf<HTMLInputElement>;
+    let pasteIndex = index;
+    for (let i = 0; i < numericData.length && pasteIndex < otpInputs.length; i++, pasteIndex++) {
+      const input = otpInputs[pasteIndex];
+      input.value = numericData[i];
+      this.otpBox[pasteIndex] = numericData[i];
+    }
+    const nextInputIndex = Math.min(index + numericData.length, otpInputs.length - 1);
+    otpInputs[nextInputIndex].focus();
+  }
+
   termsCondition(event: MatCheckboxChange, type: string) {
     if (type === 'dr') {
       this.dr_terms_condition = event.checked;
     }
     if (type === 'org') {
       this.org_terms_condition = event.checked;
+    }
+  }
+
+
+  sendOTPAgain(){
+
+    if(this.registerOtp){
+      const payload = {
+        email : this.createDoctorForm.get('email')!.value
+      }
+      this.authService.resendOtp(payload).subscribe({
+        next: (res) => {
+          if (res?.status === 200) {
+            this.toasterService.success(res.message);
+          }
+        },
+        error: (err) => {
+          this.toasterService.error(err?.error?.message);
+        }
+      });
     }
   }
 

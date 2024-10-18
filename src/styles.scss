@@ -261,6 +261,10 @@ body {
     color: #fff;
     margin-top: 14px;
 
+    &:disabled{
+        background-color: #838D99;
+    }
+
     &:hover {
         border: 1px solid #442BC6;
         color: #442BC6;
@@ -277,6 +281,9 @@ body {
     border: none;
     color: #fff;
     cursor: pointer;
+    &:disabled{
+        background-color: #e3e4e6;
+    }
 }
 
 .control-label {
