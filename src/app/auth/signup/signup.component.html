@@ -155,6 +155,9 @@
             </div>
             <button class="submit-button mt-1" (click)="createOrg()">Signup as
                 organization</button>
+                <div class="already-have">
+                    <p class="mb-0 body-medium mt-4">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
+                </div>
             }
     
             @if(currentRoute==='register-doctor'){
@@ -164,7 +167,7 @@
                         <form [formGroup]="createDoctorForm">
                             <div class="patientCard row">
                                 <div class="form-group mt-2 col-12">
-                                    <mat-label class="control-label1">Doctor Name <span class="text-danger">*</span></mat-label>
+                                    <mat-label class="control-label1">Username <span class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
                                         <input matInput placeholder="Enter full name" formControlName="full_name" />
                                     </mat-form-field>
@@ -254,7 +257,7 @@
                         </form>
                         <div class="mt-2 terms-conditions">
                             <mat-checkbox class="mb-0" [checked]="dr_terms_condition" color="primary" (change)="termsCondition($event, 'dr')">I agree with the <a
-                                    href="https://healthorbit.ai/healthorbit-ai-terms-of-use">Terms & Conditions</a> </mat-checkbox>
+                                    href="https://healthorbit.ai/healthorbit-ai-terms-of-use" target="_blank">Terms & Conditions</a> </mat-checkbox>
                         </div>
                         <button class="submit-button mt-1" (click)="createDr()">Signup as doctor</button>
                     </div>
@@ -282,19 +285,12 @@
                 } @else if(resendOtp)      {
 
                 }    
+            <div class="already-have">
+                <p class="mb-0 body-medium mt-4">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
+            </div>
             }
        </div>
-       @if(registerOtp){
-      
-        }
-        <div class="already-have">
-            @if(registerOtp){
-                <p class="mb-0 body">Did not get OTP? <a (click)="sendOTPAgain()"><span class="body-medium">Resend it</span></a>
-                </p>
-            }@else {
-                <p class="mb-0 body">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
-            }
-        </div>
+       
     </div>
     <!-- <video autoplay muted loop class="background">
         <source src="../../../assets/video/loginFormBackground.mp4">
