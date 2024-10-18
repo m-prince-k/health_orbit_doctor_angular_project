@@ -29,7 +29,7 @@ export class PatientFormComponent {
 
   minDate!: Date | null;
   maxDate!: Date | null;
-  dobPlaceHolder!: string;
+  dobPlaceHolder: string = 'YYYY/MM/DD';
   age!: number;
   addPatientForm!: FormGroup;
   bloodGroup = [
@@ -68,7 +68,7 @@ export class PatientFormComponent {
   constructor(@Inject(MAT_DATE_LOCALE) private mat_date_locale: string) {
     this.minDate = new Date(1900, 0, 1);
     this.maxDate = new Date();
-    this.switchPlaceholder();
+    // this.switchPlaceholder();
   }
 
   ngOnInit() {
@@ -251,8 +251,8 @@ export class PatientFormComponent {
         });
       }
     } else if (this.processStatus === ProcessStatus.START_CONSULTATION && this.formStatus === AddPaitent.PATIENT_DETAILS) {
-      this.conversationService.patientDetails$.update((prevavlue) => prevavlue = { ...this.addPatientForm.value, isEdited: true, age: this.age });
-      this.patientService.updateExistingPatient({...this.addPatientForm.value, age:this.age}).subscribe({
+      this.conversationService.patientDetails$.update((prevavlue) => prevavlue = { ...prevavlue, ...this.addPatientForm.value, isEdited: true, age: this.age });
+      this.patientService.updateExistingPatient({...this.addPatientForm.value, age:this.age, id:this.conversationService.patientDetails$()?.id}).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
             // this.refereshPatientList.emit(true)

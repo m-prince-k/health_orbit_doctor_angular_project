@@ -212,7 +212,18 @@ export class DrSettingsComponent {
     fetchSpecialization() {
         firstValueFrom(this.doctorService.retrieveSpecialization({ search_key: "", search_column: "", page: 1, per_page: 9999 })).then((data: any) => {
             if (data && data?.data) {
-                this.specializations = data.data;
+                this.specializations = data.data.sort((a:any,b:any)=> {
+                    const nameA = a.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
+                    const nameB = b.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
+                    
+                    if (nameA < nameB) {
+                        return -1;
+                    }
+                    if (nameA > nameB) {
+                        return 1;
+                    }
+                    return 0;
+                });;
             }
         }).catch((error: HttpErrorResponse) => {
             console.log(error);
