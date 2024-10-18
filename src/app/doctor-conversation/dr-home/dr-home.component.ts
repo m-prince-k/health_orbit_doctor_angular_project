@@ -12,44 +12,57 @@ import { ToastrService } from 'ngx-toastr';
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
+import { PatientFormComponent } from '../../shared/components/patient-form/patient-form.component';
+import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
+import { PatientService } from '../../shared/services/patient.service';
 
 @Component({
   selector: 'dr-home',
   standalone: true,
-  imports: [SharedModule, InitialsPipe, SearchDropdownComponent],
+  imports: [SharedModule, InitialsPipe, SearchDropdownComponent, PatientFormComponent],
   templateUrl: './dr-home.component.html',
   styleUrls: ['./dr-home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrHomeComponent implements OnInit {
   patientListData: any[] = [];
-  backupPatientData:any[] = []
+  backupPatientData: any[] = []
   searchForm!: FormGroup;
   consultationId!: number;
   chnageDetc = inject(ChangeDetectorRef);
   consultationForm!: FormGroup;
   isShowForm: boolean = false;
   consultationPayload!: ADD_PATIENT;
-  selectedIndex!:number | null;
+  patientPayload!: any;
+  selectedIndex!: number | null;
   private destroy$: Subject<void> = new Subject<void>();
+  processStatus!: string;
+  formStatus!: string;
+
+  colorSet: string[] = ['#D7A6E3', '#A494F2', '#592DE8', '#FAE18C', '#B8858A'];
+  // Array to store gradients for each patient
+  patientGradients: string[] = [];
 
   constructor(
     private modalService: MatDialog,
     private router: Router,
     private conversationService: ConversationService,
     private encryptionService: EncryptionService,
-    private toasterService: ToastrService
+    private toasterService: ToastrService,
+    private patientService: PatientService
 
   ) {
     this
-   }
+  }
 
 
-  @HostListener('document:click', ['$event'])
+  // @HostListener('document:click', ['$event'])
 
   onClick(event: any) {
-    const target  = (event.target as HTMLElement);
-    if(target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper')  || target.closest('.cdk-overlay-container')) return;
+    const target = (event.target as HTMLElement);
+    console.log(target, "Clicked Target");
+    console.log(target.closest('.consultationFormWrapper'),"aaaaaaa")
+    if (target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper') || target.closest('.cdk-overlay-container') || target.closest('.consultationFormWrapper')) return;
     this.isShowForm = false
     this.selectedIndex = null
   }
@@ -65,6 +78,18 @@ export class DrHomeComponent implements OnInit {
   }
 
 
+  randomGradient(): string {
+    const color1 = this.getRandomColor();
+    const color2 = this.getRandomColor();
+    return `linear-gradient(45deg, ${color1}, ${color2})`;
+  }
+
+  getRandomColor(): string {
+    const index = Math.floor(Math.random() * this.colorSet.length);
+    return this.colorSet[index];
+  }
+
+
   newConsultationForm() {
     this.consultationForm = new FormGroup({
       patient_type: new FormControl('', [Validators.required]),
@@ -77,7 +102,7 @@ export class DrHomeComponent implements OnInit {
       width: '80vw',
       height: '80vh',
       disableClose: true,
-      data: { modalType: 'dr-home', id: data?.id, last_consultation_id: data?.last_consultation_id}
+      data: { modalType: 'dr-home', id: data?.id, last_consultation_id: data?.last_consultation_id }
     });
     dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       const patientId = data?.patient_id ? data?.patient_id : this.encryptionService.getDecryptedData('patientId');
@@ -95,10 +120,12 @@ export class DrHomeComponent implements OnInit {
     this.router.navigate([`/doctor/home/${patientId}`]);
   }
 
-  startNewConsulation(patient: any, index:number) {
+  startNewConsulation(patient: any, index: number) {
     this.selectedIndex = index;
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
+    this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
+    this.formStatus = AddPaitent.CONSULTATION;
     this.isShowForm = true;
     this.consultationPayload = {
       patient_id: patient?.patient_id,
@@ -118,8 +145,9 @@ export class DrHomeComponent implements OnInit {
       policy_enrolled: false,
       assign_to: null,
       session_type: 1,
-      disableValidation:0
+      disableValidation: 0
     }
+    this.patientPayload = this.consultationPayload;
     // this.router.navigateByUrl('/doctor/new-conversation');
   }
 
@@ -138,6 +166,8 @@ export class DrHomeComponent implements OnInit {
       next: (res) => {
         if (res?.data) {
           this.patientListData = res.data;
+          this.patientListData.forEach(() => this.patientGradients.push(this.randomGradient()));
+          console.log(this.patientGradients)
           this.backupPatientData = this.patientListData;
           this.consultationId = res?.data?.last_consultation_id;
           if (!this.patientListData.length) {
@@ -150,8 +180,8 @@ export class DrHomeComponent implements OnInit {
       error: (err) => {
         this.patientListData = err?.error?.data;
         if (!this.patientListData.length) {
-          // this.router.navigate([`/doctor/new-conversation`]);
-          this.patientListData  = this.backupPatientData;
+          this.router.navigate([`/doctor/new-conversation`]);
+          this.patientListData = this.backupPatientData;
           this.toasterService.error('You do not have any patient yet!');
         }
       },
@@ -162,7 +192,7 @@ export class DrHomeComponent implements OnInit {
     const value = this.searchForm.get('search')?.value?.trim();
     if (value) {
       this.getPatientList(value);
-    }else{
+    } else {
       this.getPatientList('');
     }
   }
@@ -195,6 +225,39 @@ export class DrHomeComponent implements OnInit {
         }
       });
     }
+  }
+
+
+  refershList(event: boolean) {
+    if (event) {
+      this.getPatientList('');
+      this.isShowForm = false;
+    }
+  }
+
+
+  removePatient(patient: any) {
+    if (patient) {
+      const payload = {
+        patient_id: patient?.patient_id
+      }
+      this.patientService.removePatient(payload).subscribe({
+        next: (response: any) => {
+          if (response) {
+            console.log(response);
+            this.refershList(true);
+          }
+        }
+      })
+    }
+  }
+
+
+  editPatientDetails(index: number, patientDetails: any) {
+    this.selectedIndex = index;
+    this.isShowForm = true;
+    this.patientPayload = patientDetails;
+    this.processStatus = ProcessStatus.EDIT_PATIENT;
   }
 
   ngOnDestroy() {

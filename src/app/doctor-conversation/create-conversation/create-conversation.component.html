@@ -2,7 +2,6 @@
     <div class="startWrapper custom-scroll">
         <ng-container>
             <div class="welcomeScreen">
-
                 @if(!isThreadStart){
                 <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span class="doctorName">{{doctorName}}</span></h1>
                 <p class="welcomeDescription font35-500 m-0">How can I help you, today?</p>
@@ -24,7 +23,7 @@
                 }
                 @if(isSessionStart){
                 <div class="suggestionBox">
-                    <app-suggestion-box (emitoption)="selectOption($event)" (close)="closeSession($event)" [isShowForm]="isShowForm" [isShowResult]="isShowResult"></app-suggestion-box>
+                    <app-suggestion-box (emitoption)="selectOption($event)" (close)="closeSession($event)" [isShowForm]="isShowForm" [isShowResult]="isShowResult" [patientFormStatus]="patientFormStatus" [processStatus]="processStatus"></app-suggestion-box>
                 </div>
             }@else {
                 <div class="promptBox" [style.display]="isFollowUpForm ? 'block':'flex'">

@@ -51,6 +51,13 @@
             <span>Upload File</span>
         </label>
     </div>
+    @if(downloadBackupURL){
+        <div class="downaloadAbleLink">
+            <a [href]="downloadBackupURL" download>
+                <img src="../../../assets/icons/Audio-download.svg"/>Download Audio
+            </a>
+        </div>
+    }
     <!--  -->
     }
 </div>
