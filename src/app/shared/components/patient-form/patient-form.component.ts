@@ -200,12 +200,19 @@ export class PatientFormComponent {
         this.patientService.addNewPatient(payload).pipe().subscribe({
           next: (response: any) => {
             if (response) {
-              if (response?.patient_details?.is_existing) {
+              if (response?.data?.is_existing) {
                 this.isExistingPatient = true;
                 this.responseMessage = response?.message;
                 return;
               } else {
-                this.router.navigateByUrl('/doctor/patient-list')
+                // this.router.navigateByUrl('/doctor/patient-list')
+                this.conversationService.patientDetails$.update(({...prevValue})=>{
+                  return {...prevValue, name:this.addPatientForm.get('name')?.value,
+                    patient_id:this.addPatientForm.get('patient_id')?.value,
+                    id:response?.data?.id
+                  }
+                })
+                this.emitThreadOption.emit(conversationOptions.Start_New_Conversation);
               }
             }
           },
@@ -276,7 +283,7 @@ export class PatientFormComponent {
         this.patientService.addNewPatient(payload).pipe().subscribe({
           next: (response: any) => {
             if (response) {
-              if (response?.patient_details?.is_existing) {
+              if (response?.data?.is_existing) {
                 this.isExistingPatient = true;
                 this.responseMessage = response?.message;
                 return;
