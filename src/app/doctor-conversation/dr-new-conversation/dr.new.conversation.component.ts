@@ -85,6 +85,7 @@ export class DrNewConversationComponent implements OnInit {
   file_url: string = '';
   optimiseTranscriptValue: any;
   optimizeTranscriptBackup: any;
+  downloadableFileUrl!:any;
   selectedSession: any;
   currentSummary: any;
   patientData: any = {};
@@ -314,6 +315,7 @@ export class DrNewConversationComponent implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           if (error) {
+            this.showDownloadAudio(isAudioRecorded);
             this.toasterService.error(error?.error?.message);
           }
         },
@@ -325,6 +327,10 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
+  showDownloadAudio(AudioBlob:File){
+    this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
+  }
+  
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
       this.retryCount++;
