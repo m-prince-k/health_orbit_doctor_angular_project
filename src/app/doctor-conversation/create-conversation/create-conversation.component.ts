@@ -558,13 +558,13 @@ export class CreateConversationComponent implements OnInit {
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
     } else if (option === conversationOptions.Follow_Up_Conversation) {
-      this.conversationService.userChoice$.set(option);
-      this.isSessionStart = false;
-      this.isThreadStart = true;
-      this.delayUserResponse().then(() => {
-        this.dummyMessages.push({ sender: 'user', message: `Start New Consultation for ${this.conversationService.existingPatientDetails$()?.name}`, type: '' });
-        this.conversationService.startstep.update((prevValue) => prevValue + 1);
-      })
+      // this.conversationService.userChoice$.set(option);
+      // this.isSessionStart = false;
+      // this.isThreadStart = true;
+      // this.delayUserResponse().then(() => {
+      //   this.dummyMessages.push({ sender: 'user', message: `Start New Consultation for ${this.conversationService.existingPatientDetails$()?.name}`, type: '' });
+      //   this.conversationService.startstep.update((prevValue) => prevValue + 1);
+      // })
     } else if (option === userOptions.Show_HIstory) {
 
     }

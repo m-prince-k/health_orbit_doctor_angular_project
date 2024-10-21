@@ -61,7 +61,7 @@ export class DrHomeComponent implements OnInit {
   onClick(event: any) {
     const target = (event.target as HTMLElement);
     console.log(target, "Clicked Target");
-    console.log(target.closest('.consultationFormWrapper'),"aaaaaaa")
+    console.log(target.closest('.consultationFormWrapper'), "aaaaaaa")
     if (target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper') || target.closest('.cdk-overlay-container') || target.closest('.consultationFormWrapper')) return;
     this.isShowForm = false
     this.selectedIndex = null
@@ -117,38 +117,73 @@ export class DrHomeComponent implements OnInit {
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.router.navigate([`/doctor/home/${patientId}`]);
+    this.handleConsultationOrSession(2,patient);
+    // this.router.navigate([`/doctor/home/${patientId}`]);
   }
 
   startNewConsulation(patient: any, index: number) {
     this.selectedIndex = index;
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
-    this.formStatus = AddPaitent.CONSULTATION;
-    this.isShowForm = true;
+    this.handleConsultationOrSession(1,patient);
+
+    // this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
+    // this.formStatus = AddPaitent.CONSULTATION;
+    // this.isShowForm = true;
+    
+    // this.patientPayload = this.consultationPayload;
+    // this.router.navigateByUrl('/doctor/new-conversation');
+  }
+
+
+
+  handleConsultationOrSession(sessionType:number, patientDetails:any){
+    console.log(patientDetails,"aaaaaaaaa")
     this.consultationPayload = {
-      patient_id: patient?.patient_id,
-      name: patient?.name,
-      gender: patient?.gender,
-      age: patient?.age,
+      patient_id: patientDetails?.patient_id,
+      uuid: patientDetails?.uuid,
+      name: patientDetails?.name,
+      gender: patientDetails?.gender,
+      age: patientDetails?.age,
       location: '',
       doctor_id: +localStorage.getItem('doctorId')!,
       time_slot: '',
-      height: patient?.height,
-      weight: patient?.weight,
+      height: patientDetails?.height,
+      weight: patientDetails?.weight,
       symptoms: '',
       patient_type: '',
-      blood: patient?.bloodGroup,
+      blood: patientDetails?.bloodGroup,
       avatar: null,
       current_medication: null,
       policy_enrolled: false,
       assign_to: null,
-      session_type: 1,
+      session_type: sessionType,
       disableValidation: 0
     }
-    this.patientPayload = this.consultationPayload;
-    // this.router.navigateByUrl('/doctor/new-conversation');
+    this.conversationService.startConsultation(this.consultationPayload).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          localStorage.removeItem('last_consultation_id');
+          const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+          localStorage.setItem('last_consultation_id', last_consultation_id);
+          const patientId = patientDetails?.uuid ? patientDetails?.uuid : this.encryptionService.getDecryptedData('patientId');
+          const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+          localStorage.setItem('session_type', encryptSession);
+          this.conversationService.selectedLangugae.set('en');
+          if(sessionType === 1){
+            this.router.navigate([`/doctor/new-consultation/${patientId}`]);
+          }else{
+            this.router.navigate([`/doctor/home/${patientId}`]);
+          }
+        }
+      },
+      error: (error) => {
+        this.toasterService.error(error?.error?.message);
+      },
+      complete: () => {
+
+      }
+    })
   }
 
   hasAnyValue(): boolean {
@@ -239,7 +274,7 @@ export class DrHomeComponent implements OnInit {
   removePatient(patient: any) {
     if (patient) {
       const payload = {
-        patient_id: patient?.patient_id
+        uuid: patient?.uuid
       }
       this.patientService.removePatient(payload).subscribe({
         next: (response: any) => {

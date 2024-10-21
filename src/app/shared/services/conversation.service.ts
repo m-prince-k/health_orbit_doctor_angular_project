@@ -47,6 +47,7 @@ export class ConversationService {
   private all_consultations_detail  = 'get-consultation';
   private session_data = 'sessions';
   private fetch_all_patient = 'fetch-all-patient';
+  private start_consultation = 'patient/separate-consultation';
 
   constructor() { }
 
@@ -98,6 +99,11 @@ export class ConversationService {
   getAllPatient(payload:any):Observable<any>{
     return this.httpClient.post<any>(`${environment.url}${this.fetch_all_patient}`, payload)
   }
+
+
+  startConsultation(payload:any){
+    return this.httpClient.post(`${environment.url}${this.start_consultation}`, payload);
+}
   
   
 
