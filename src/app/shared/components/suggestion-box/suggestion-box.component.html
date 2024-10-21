@@ -23,17 +23,25 @@
                     <!-- @if (filteredResult && filteredResult.length) { -->
                     @for (patient of filteredResult; track $index) {
                     <li class="resultListItem" (click)="showExistingPatient(patient)">
-                        <div class="d-flex align-items-center">
-                            <div class="userAvatar">
+                        <div class="d-flex align-items-center resultItem">
+                            <div class="userAvatar" [class.skeleton]="isLoading">
+                                @if(!isLoading){
                                 <p class="m-0 body-bold">{{patient.name | initials}}</p>
+                                }
                             </div>
-                            <div class="userInfo">
-                                <p class="patientName m-0 body-medium">{{patient.name}}</p>
-                                <p class="patientInfo m-0 subtitle">
-                                    <span class="patientId">ID: {{patient.patient_id ? patient.patient_id : '--'}}<span
-                                            class="divider px-2">|</span><span
-                                            class="patientDetails">{{patient.gender ? patient.gender : '--'}}, {{patient.age ? patient.age + 'Yrs' : '--'}}
-                                            {{patient.location}}</span></span>
+                            <div class="userInfo" >
+                                <p class="patientName body-medium" [class.skeleton]="isLoading">
+                                    @if(!isLoading){
+                                        {{patient.name}}
+                                    }
+                                    </p>
+                                <p class="patientInfo subtitle" [class.skeleton]="isLoading">
+                                    <span class="patientId">@if(!isLoading){
+                                        ID: {{patient.patient_id ? patient.patient_id : '--'}}<span
+                                            class="divider px-2">|</span><span class="patientDetails">{{patient.gender ?
+                                            patient.gender : '--'}}, {{patient.age ? patient.age + 'Yrs' : '--'}}
+                                            {{patient.location}}</span>
+                                        }</span>
                                 </p>
                             </div>
                         </div>
@@ -78,8 +86,8 @@
                     }@else {
                     <!-- }@else { -->
                     <app-patient-form [formStatus]="patientFormStatus" [processStatus]="processStatus"
-                        (emitPatientDetails)="submitPatientDetails($event)"
-                        (emitThreadOption)="chooseOption($event)" [componentType]="'Form'"></app-patient-form>
+                        (emitPatientDetails)="submitPatientDetails($event)" (emitThreadOption)="chooseOption($event)"
+                        [componentType]="'Form'"></app-patient-form>
                     <!-- } -->
                     }
                 </ul>

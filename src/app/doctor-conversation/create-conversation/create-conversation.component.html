@@ -23,7 +23,7 @@
                 }
                 @if(isSessionStart){
                 <div class="suggestionBox">
-                    <app-suggestion-box (emitoption)="selectOption($event)" (close)="closeSession($event)" [isShowForm]="isShowForm" [isShowResult]="isShowResult" [patientFormStatus]="patientFormStatus" [processStatus]="processStatus"></app-suggestion-box>
+                    <app-suggestion-box (emitoption)="selectOption($event)" (close)="closeSession($event)" [isShowForm]="isShowForm" [isShowResult]="isShowResult" [patientFormStatus]="patientFormStatus" [processStatus]="processStatus" [userOption]="userSelectOption"></app-suggestion-box>
                 </div>
             }@else {
                 <div class="promptBox" [style.display]="isFollowUpForm ? 'block':'flex'">

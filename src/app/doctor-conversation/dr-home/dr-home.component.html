@@ -73,7 +73,7 @@
                         </div>
                         <div class="type">
                             <div class="title">Patient Type:</div>
-                            <div class="value">{{ patient?.patient_type? patient?.patient_type : '---' }}</div>
+                            <div class="value">{{ patient?.patient_type !== 'Not Defined'? patient?.patient_type : '---' }}</div>
                         </div>
                     </div>
                     <!-- <div class="start-new-consultation">

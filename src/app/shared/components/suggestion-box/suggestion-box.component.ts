@@ -2,7 +2,7 @@ import { Component, computed, EventEmitter, Inject, inject, Input, model, Output
 import { userOptions, optionValue, conversationOptions } from '../../constant/options.modal';
 import { ConversationService } from '../../services/conversation.service';
 import { FormControl, FormGroup, FormsModule, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
-import { debounceTime } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, finalize, map, Observable, of, switchMap } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SharedModule } from '../../shared.module';
 import { MatMenuModule } from '@angular/material/menu';
@@ -33,14 +33,17 @@ import { AddPaitent, ProcessStatus } from '../../enum/addPatient';
 export class SuggestionBoxComponent {
 
 
-  @Input()isShowResult = false;
+  @Input() isShowResult = false;
   isAddNewPatient = false;
   @Input() isUserFound = false;
   @Input() isShowForm = false;
+  @Input() userOption!: string;
   searchForm!: FormGroup;
   userFoundDetails: any;
   existingPatient!: any;
   age!: number;
+
+  isLoading: boolean = false;
 
   minDate!: Date | null;
   maxDate!: Date | null;
@@ -198,28 +201,31 @@ export class SuggestionBoxComponent {
 
 
   addPatientForm!: FormGroup;
-  dobPlaceHolder!:string;
-  @Input() patientFormStatus!:string;
-  @Input() processStatus!:string;
+  dobPlaceHolder!: string;
+  @Input() patientFormStatus!: string;
+  @Input() processStatus!: string;
+
+  private patientCache: { [key: string]: any[] } = {};
+  private cachedResults: any[] = [];
 
 
   conversationService = inject(ConversationService);
   router = inject(Router);
   encryptionService = inject(EncryptionService);
-  constructor(@Inject(MAT_DATE_LOCALE) private mat_date_locale:string) {
+  constructor(@Inject(MAT_DATE_LOCALE) private mat_date_locale: string) {
     this.minDate = new Date(1900, 0, 1);
     this.maxDate = new Date();
     this.switchPlaceholder();
   }
 
 
-  switchPlaceholder(){
-    switch(this.mat_date_locale){
+  switchPlaceholder() {
+    switch (this.mat_date_locale) {
       case 'en-US':
         this.dobPlaceHolder = 'MM/DD/YYYY';
         return;
       case 'en-GB':
-        this.dobPlaceHolder  = 'DD/MM/YYYY';
+        this.dobPlaceHolder = 'DD/MM/YYYY';
         return;
       case 'jp-JP':
       default:
@@ -231,14 +237,27 @@ export class SuggestionBoxComponent {
   ngOnInit() {
     console.log(this.patientFormStatus, "suggestion box wrapper")
     this.initForm();
-    this.searchForm.get('searchControl')?.valueChanges.pipe(debounceTime(1000)).subscribe({
-      next: (searchValue: string) => {
+    if (this.userOption === 'Start Consultation') {
+      this.fetchPatient('');
+    }
+    this.searchForm.get('searchControl')?.valueChanges.pipe(
+      debounceTime(100), // Reduced debounce time for faster response
+      distinctUntilChanged(), // Ensure API is only called when the search term changes
+      switchMap((searchValue: string) => {
         if (searchValue) {
-          this.conversationService.patientId$.set(searchValue);
-          this.fetchPatient(searchValue)
+          this.isLoading = true; // Show loader when API call starts
+          return this.searchPatients(searchValue).pipe(
+            finalize(() => this.isLoading = false) // Hide loader after API call
+          );
+        } else {
+          // When input is empty, restore results from cache or backup
+          this.isShowResult = false;
+          this.isAddNewPatient = false;
+          this.filteredResult =  [];
+          return of(this.filteredResult); // No need for an API call
         }
-      }
-    });
+  })
+    ).subscribe();
   }
 
 
@@ -246,20 +265,20 @@ export class SuggestionBoxComponent {
     // Check if the pressed key is 'Enter'
     if (event.key === 'Enter') {
       event.preventDefault();  // Prevent the default 'Enter' behavior (form submission, etc.)
-      
+
       // Get all focusable elements in the form (inputs, selects, buttons, etc.)
       const form = (event.target as HTMLElement).closest('form');
       const focusableElements = form?.querySelectorAll(
         'input, select, textarea, button, [tabindex]:not([tabindex="-1"])'
       );
-  
+
       if (focusableElements) {
         // Convert NodeList to an array
         const focusable = Array.prototype.slice.call(focusableElements);
-  
+
         // Find the current index of the focused element
         const index = focusable.indexOf(event.target);
-  
+
         // Move to the next focusable element, if available
         const nextElement = focusable[index + 1];
         if (nextElement) {
@@ -268,7 +287,7 @@ export class SuggestionBoxComponent {
       }
     }
   }
-  
+
 
   isSearchingForName(value: string): void {
     const namePattern = /^[a-zA-Z\s]*$/;
@@ -322,41 +341,77 @@ export class SuggestionBoxComponent {
   // }
 
 
-  submitPatientDetails(patientDetails:any) {
+  submitPatientDetails(patientDetails: any) {
     console.log(patientDetails, "patientDetails")
     if (patientDetails) {
       this.emitoption.emit(conversationOptions.Start_New_Conversation);
       this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation);
-      this.conversationService.patientDetails$.set({...patientDetails });
+      this.conversationService.patientDetails$.set({ ...patientDetails });
     }
+  }
+
+  searchPatients(searchValue: string) {
+    return new Observable((observer) => {
+      const backupResult = this.filteredResult;
+
+      if (searchValue) {
+        // Check if the result is in the cache
+        if (this.patientCache[searchValue]) {
+          this.filteredResult = this.patientCache[searchValue];
+          observer.next(); // Emit the cached result
+          setTimeout(() => this.isLoading = false, 1000)
+
+        } else {
+          // If not in cache, call the API
+          this.fetchPatient(searchValue).subscribe({
+            next: (response: any) => {
+              // Store the result in the cache
+              this.patientCache[searchValue] = response?.data || [];
+              this.filteredResult = this.patientCache[searchValue];
+              observer.next(); // Emit the new result
+            },
+            error: (error: HttpErrorResponse) => {
+              this.filteredResult = [];
+              observer.error(error);
+            },
+            complete: () => {
+              setTimeout(() => this.isLoading = false, 1000)
+
+            }
+          });
+        }
+      } else {
+        // Reset to the backup result when input is cleared
+        this.filteredResult = backupResult;
+        observer.next();
+        setTimeout(() => this.isLoading = false, 1000)
+      }
+    });
   }
 
 
   fetchPatient(searchValue: string) {
-    // this.isSearchingForName(searchValue);
-    this.conversationService.searchPatient({ search_key: searchValue }).subscribe({
-      next: (response: any) => {
+    return this.conversationService.searchPatient({ search_key: searchValue }).pipe(
+      map((response: any) => {
         if (response) {
-          const last_consultation_id = this.encryptionService.encrypt(response?.data?.lastconsultation_id);
-          localStorage.setItem('last_consultation_id', last_consultation_id);
+          const lastConsultationId = this.encryptionService.encrypt(response?.data?.lastconsultation_id);
+          localStorage.setItem('last_consultation_id', lastConsultationId);
+
           if (!response?.data?.length) {
             this.isAddNewPatient = true;
             this.isShowResult = true;
-            this.filteredResult = [];
           } else {
-            this.filteredResult = response?.data;
             this.isShowResult = true;
           }
         }
-      },
-      error: (error: HttpErrorResponse) => {
-        if (error) {
-          this.filteredResult = [];
-          this.isShowResult = true;
-
-        }
-      }
-    })
+        setTimeout(() => this.isLoading = false, 1000)
+        return response;
+      }),
+      catchError((error: HttpErrorResponse) => {
+        this.isShowResult = true;
+        return of({ data: [] }); // Return an empty result on error
+      })
+    );
   }
 
   showExistingPatient(patientDetails: any) {
