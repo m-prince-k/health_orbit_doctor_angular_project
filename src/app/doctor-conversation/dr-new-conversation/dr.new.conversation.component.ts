@@ -1223,7 +1223,8 @@ export class DrNewConversationComponent implements OnInit {
   showEditForm(isShowForm:Boolean){
     if(isShowForm){
       const modelRef =   this.modalService.open(this.editForm,{
-        panelClass:'editPatientForm'
+        panelClass:'editPatientForm',
+        width:'720px',
       });
     }
   }

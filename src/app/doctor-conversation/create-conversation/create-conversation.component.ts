@@ -43,6 +43,7 @@ export class CreateConversationComponent implements OnInit {
   isFollowUpConversation: boolean = false;
   isShowForm = false;
   isShowResult = false;
+  userSelectOption!:string;
 
   symtomsArray = [
     "Acid and chemical burns",
@@ -523,6 +524,7 @@ export class CreateConversationComponent implements OnInit {
     })
   }
   startSession(index: number, optionType: string) {
+    this.userSelectOption = optionType;
     if (optionType === 'Quick Referral Letter' || optionType === 'Nurse Copilot' || optionType === 'Clinical Trials' || optionType === 'Summarize') return;
     if (optionType === 'Add New Patient') {
       this.isSessionStart = true;

@@ -35,6 +35,7 @@ export class PatientFormComponent {
   dobPlaceHolder: string = 'YYYY/MM/DD';
   age!: number;
   addPatientForm!: FormGroup;
+  editForm!:FormGroup;
   bloodGroup = [
     "A+",
     "A-",
@@ -358,18 +359,24 @@ export class PatientFormComponent {
 
 
   initForm() {
-    this.addPatientForm = new FormGroup({
-      name: new FormControl(),
-      patient_id: new FormControl(),
-      gender: new FormControl(),
-      age: new FormControl({ value: '', disabled: true }),
-      height: new FormControl(),
-      weight: new FormControl(),
-      date: new FormControl(),
-      patient_type: new FormControl(),
-      blood: new FormControl(),
-      symptoms: new FormControl(),
-    })
+    if(this.componentType === 'Form'){
+      this.addPatientForm = new FormGroup({
+        name: new FormControl(),
+        patient_id: new FormControl(),
+        gender: new FormControl(),
+        age: new FormControl({ value: '', disabled: true }),
+        height: new FormControl(),
+        weight: new FormControl(),
+        date: new FormControl(),
+        patient_type: new FormControl(),
+        blood: new FormControl(),
+        symptoms: new FormControl(),
+      })
+    }else{
+      this.editForm = new FormGroup({
+
+      })
+    }
   }
 
 
