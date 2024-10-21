@@ -57,7 +57,6 @@ export class DrHomeComponent implements OnInit {
 
 
   // @HostListener('document:click', ['$event'])
-
   onClick(event: any) {
     const target = (event.target as HTMLElement);
     console.log(target, "Clicked Target");
@@ -75,6 +74,13 @@ export class DrHomeComponent implements OnInit {
     });
     this.getPatientList('');
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
+    this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
+      next:(response:string)=>{
+        if(!response){
+          this.getPatientList(response)
+        }
+      }
+    })
   }
 
 
