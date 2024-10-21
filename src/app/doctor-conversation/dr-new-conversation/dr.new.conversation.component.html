@@ -314,6 +314,9 @@
                         </main>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
+                                <li class="optionlistItem">
+                                    <button class="optioncta" (click)="retryTranscript()">Re-generate Transcript</button>
+                                </li>
                                 @if(optimizeTranscriptFailed){
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="handleOptimizeTranscript()"
@@ -461,5 +464,5 @@
 
 
 <ng-template #editPatientModal>
-    <app-patient-form [componentType]="'ModalForm'"></app-patient-form>
+    <app-patient-form [componentType]="'ModalForm'" [patientDetails]="patientData" (emitPatientDetails)="updatePatientDetails($event)"></app-patient-form>
 </ng-template>

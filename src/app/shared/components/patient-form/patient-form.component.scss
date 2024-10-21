@@ -28,6 +28,10 @@
 
     .modalHeader {
         padding: 10px 12px;
+        border-bottom: 1px solid $Neutral_400;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
     }
 
     .editForm {
@@ -54,7 +58,9 @@
 
 
                 &.mdc-text-field--focused {
-                    &.mdc-text-field {}
+                    &.mdc-text-field {
+                        border: none !important;
+                    }
                 }
 
                 &:hover {}
@@ -63,18 +69,19 @@
 
                 .mat-mdc-form-field-flex {
                     .mat-mdc-form-field-infix {
+                        padding: 0 !important;
                         input {
                             width: 100%;
                         }
 
-                        .mat-mdc-select{
+                        .mat-mdc-select {
 
-                                width: 100%;
-                                border: 1px solid $Neutral_500 !important;
-                                outline: none;
-                                border-radius: 8px;
-                                background: $Neutral_50;
-                                padding: 10px 12px;
+                            width: 100%;
+                            border: 1px solid $Neutral_500 !important;
+                            outline: none;
+                            border-radius: 8px;
+                            background: $Neutral_50;
+                            padding: 10px 12px;
                         }
 
 
@@ -101,6 +108,35 @@
                 background: $Neutral_50;
                 padding: 10px 12px;
             }
+        }
+    }
+
+    .modalFooter {
+        border-top: 1px solid $Neutral_400;
+        padding: 15px 12px;
+        .ctaWrapper{
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            .clearAll,.updateCta {
+                padding: 10px 20px;
+                border: none;
+                border-radius: 8px;
+                
+            }
+
+            .clearAll{
+                color: $primary_blue_700;
+                background: transparent;
+            }
+
+            .updateCta{
+                color: #fff;
+                background: $primary_blue_700;
+            }
+
+            
         }
     }
 }
