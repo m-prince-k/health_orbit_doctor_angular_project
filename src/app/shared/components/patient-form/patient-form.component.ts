@@ -18,6 +18,9 @@ import { EncryptionService } from '../../services/encryption-service';
 import { conversationOptions } from '../../constant/options.modal';
 import { ToastrService } from 'ngx-toastr';
 
+
+type ComponentType = 'Form' | 'ModalForm';
+
 @Component({
   selector: 'app-patient-form',
   standalone: true,
@@ -50,6 +53,10 @@ export class PatientFormComponent {
   @Input() formStatus!: string;
   @Input() processStatus!: string;
   @Input() patientDetails!: any;
+
+
+
+  @Input({required:true}) componentType!:ComponentType; 
 
   @Output() emitPatientDetails = new EventEmitter();
   @Output() refereshPatientList = new EventEmitter<boolean>(false);
@@ -112,7 +119,7 @@ export class PatientFormComponent {
       switch (formStatus) {
         case AddPaitent.ADD_PATIENT:
           this.addPatientForm.get('name')?.setValidators([Validators.required, nameValidatorWithSpace(), Validators.minLength(3), Validators.maxLength(25)]);
-          this.addPatientForm.get('patient_id')?.setValidators([Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]);
+          // this.addPatientForm.get('patient_id')?.setValidators([Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]);
           this.addPatientForm.updateValueAndValidity();
           break;
         case AddPaitent.PATIENT_DETAILS:
@@ -157,7 +164,7 @@ export class PatientFormComponent {
   }
 
   handlePatientEdit() {
-    this.patientService.updateExistingPatient({...this.addPatientForm.value, id:this.patientDetails?.id}).subscribe({
+    this.patientService.updateExistingPatient({...this.addPatientForm.value, id:this.patientDetails?.id, age:this.age || 0}).subscribe({
       next: (response: any) => {
         if (response && response?.status === 200) {
           this.refereshPatientList.emit(true)
@@ -195,7 +202,7 @@ export class PatientFormComponent {
       } else {
         const payload = {
           name: this.addPatientForm.get('name')?.value,
-          patient_id: this.addPatientForm.get('patient_id')?.value
+          patient_id: this.addPatientForm.get('patient_id')?.value || null
         }
         this.patientService.addNewPatient(payload).pipe().subscribe({
           next: (response: any) => {
@@ -207,12 +214,32 @@ export class PatientFormComponent {
               } else {
                 // this.router.navigateByUrl('/doctor/patient-list')
                 this.conversationService.patientDetails$.update(({...prevValue})=>{
-                  return {...prevValue, name:this.addPatientForm.get('name')?.value,
+                  return {...prevValue, ...response?.data, name:this.addPatientForm.get('name')?.value,
                     patient_id:this.addPatientForm.get('patient_id')?.value,
                     id:response?.data?.id
                   }
-                })
-                this.emitThreadOption.emit(conversationOptions.Start_New_Conversation);
+                });
+                this.conversationService.startConsultation({...this.conversationService.patientDetails$(), session_type:1}).subscribe({
+                  next: (response: any) => {
+                    if (response && response?.status === 200) {
+                      localStorage.removeItem('last_consultation_id');
+                      const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+                      localStorage.setItem('last_consultation_id', last_consultation_id);
+                      const patientId = this.conversationService.patientDetails$()?.uuid ? this.conversationService.patientDetails$()?.uuid : this.encryptionService.getDecryptedData('patientId');
+                      const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+                      localStorage.setItem('session_type', encryptSession);
+                      this.conversationService.selectedLangugae.set('en');
+                      this.router.navigate([`/doctor/new-consultation/${patientId}`]);
+                    }
+                  },
+                  error: (error) => {
+                    this.toasterService.error(error?.error?.message);
+                  },
+                  complete: () => {
+                    this.addPatientForm.reset();
+                  }
+                });
+                // this.emitThreadOption.emit(conversationOptions.Start_New_Conversation);
               }
             }
           },

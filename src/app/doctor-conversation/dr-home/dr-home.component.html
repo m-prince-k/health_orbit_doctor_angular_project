@@ -2,17 +2,18 @@
     <div class="patient-listing custom-scroll container-fluid">
         <div class="row">
             @if (patientListData&&patientListData.length) {
-                @for (patient of patientListData; track patient;let i = $index)
-                {
-                    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 mb-3">
-                        <div class="list-item my-2 my-sm-2 my-md-2 my-lg-2 my-xl-0 h-100" [class.selected]="selectedIndex === i">
-                            <div class="header">
-                                <div class="profile">
-                                    <div class="pic" [ngStyle]="{'background': patientGradients[i]}">
-                                        <span>{{ patient?.name | initials}}</span>
-                                    </div>
-                                    <div class="detail">
-                                        <p class="name">{{ patient?.name?patient?.name:'Patient name' }}</p>
+            @for (patient of patientListData; track patient;let i = $index)
+            {
+            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3 mb-3">
+                <div class="list-item my-2 my-sm-2 my-md-2 my-lg-2 my-xl-0 h-100"
+                    [class.selected]="selectedIndex === i">
+                    <div class="header">
+                        <div class="profile" id="patientProfileCard">
+                            <div class="pic" [ngStyle]="{'background': patientGradients[i]}">
+                                <span>{{ patient?.name | initials}}</span>
+                            </div>
+                            <div class="detail">
+                                <p class="name">{{ patient?.name?patient?.name:'Patient name' }}</p>
                                 <p class="id-gender-age">
                                     <span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'Patient Id'
                                         }}</span> |
@@ -22,26 +23,28 @@
                                 </p>
                             </div>
                         </div>
-                        <div class="more">
+                        <div class="more" id="menuOptions">
                             <img src="assets/icons/sidebar/more.svg" alt="more" [matMenuTriggerFor]="showDetailMenu">
                             <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="before">
                                 @if(patient?.last_consultation_id){
-                                    <button mat-menu-item (click)="showConsulatation(patient)">
+                                    <button mat-menu-item (click)="showConsulatation(patient)" id="consultationhistroy">
                                         <span>Show Consultation History</span>
                                     </button>
                                 }
-                                <button mat-menu-item (click)="editPatientDetails(i, patient)">
+                                <button mat-menu-item (click)="editPatientDetails(i, patient)" id="editPatientDetails">
                                     <span>Edit Patient Details</span>
                                 </button>
-                              
+
                                 @if(patient?.is_today){
-                                <button type="button" (click)="startNewSession(patient)" mat-menu-item>Start New
+                                <button type="button" (click)="startNewSession(patient)" mat-menu-item
+                                    id="newSession">Start New
                                     Session</button>
                                 }@else if(!patient?.is_today){
                                 <button type="button" (click)="startNewConsulation(patient,i)"
-                                    class="new-consultationBtn btn" mat-menu-item>Start New Consultation</button>
+                                    class="new-consultationBtn btn" mat-menu-item id="newConsultation">Start New
+                                    Consultation</button>
                                 }
-                                <button mat-menu-item (click)="removePatient(patient)">
+                                <button mat-menu-item (click)="removePatient(patient)" id="removePatient">
                                     <span>Remove</span>
                                 </button>
                             </mat-menu>
@@ -70,7 +73,7 @@
                         </div>
                         <div class="type">
                             <div class="title">Patient Type:</div>
-                            <div class="value">{{ patient?.patient_type !== 'Not Defined' ?  patient?.patient_type  :   '---' }}</div>
+                            <div class="value">{{ patient?.patient_type? patient?.patient_type : '---' }}</div>
                         </div>
                     </div>
                     <!-- <div class="start-new-consultation">
@@ -129,7 +132,8 @@
                             [src]="consultationForm.valid ? '../../../../assets/icons/dr-home/patient-session/go-active.svg':'../../../../assets/icons/dr-home/patient-session/go.svg'" />
                     </button>
                 </div> -->
-                <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus" [patientDetails]="patientPayload" (refereshPatientList)="refershList($event)"></app-patient-form>
+                <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus"
+                    [patientDetails]="patientPayload" (refereshPatientList)="refershList($event)" [componentType]="'Form'"></app-patient-form>
             </div>
         </ng-container>
         }

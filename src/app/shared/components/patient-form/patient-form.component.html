@@ -1,3 +1,4 @@
+@if(componentType === 'Form'){
 <ng-container>
     <form [formGroup]="addPatientForm">
         <div class="row">
@@ -25,125 +26,6 @@
                     }
                 </div>
             </div>
-            <div class="col-12">
-                <div class="form-group">
-                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                        <mat-label> Gender</mat-label>
-                        <mat-select placeholder="e.g Female *" class="selectSymptomes" formControlName="gender"
-                            id="gender" (keydown)="onKeydown($event)">
-                            <mat-option [value]="'male'">Male</mat-option>
-                            <mat-option [value]="'female'">Female</mat-option>
-                            <mat-option [value]="'other'">Other</mat-option>
-                        </mat-select>
-                    </mat-form-field>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="form-group">
-                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                        <mat-label>Date of birth</mat-label>
-                        <input matInput [matDatepicker]="picker" formControlName="date"
-                            (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate" (focus)="picker.open()"
-                            id="dob" (keydown)="onKeydown($event)" [placeholder]="dobPlaceHolder">
-                        <mat-hint>YYYY/MM/DD</mat-hint>
-                        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                        <mat-datepicker #picker></mat-datepicker>
-                    </mat-form-field>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="form-group">
-                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                        <mat-label>Age (Yrs)</mat-label>
-                        <input type="number" name="age" id="age
-                                            " class="formControl patientId" placeholder="e.g. 42 *"
-                            formControlName="age" matInput [(ngModel)]="age" (keydown)="onKeydown($event)">
-                    </mat-form-field>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="form-group">
-                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                        <mat-label>Height (cm)</mat-label>
-                        <input type="number" name="height" id="height
-                                        " class="formControl patientId" placeholder="e.g. 170 * "
-                            formControlName="height" matInput [appMaxLength]="3" (keydown)="onKeydown($event)">
-                    </mat-form-field>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="form-group">
-                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                        <mat-label>Weight (kg)</mat-label>
-                        <input type="number" name="weight" id="weight
-                                    " class="formControl patientId" placeholder="e.g. 70  *" formControlName="weight"
-                            matInput [appMaxLength]="3" (keydown)="onKeydown($event)">
-                    </mat-form-field>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="form-group">
-                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                        <mat-label>Blood Group</mat-label>
-                        <mat-select placeholder="e.g. O+" class="selectSymptomes" formControlName="blood"
-                            id="bloodGroup" (keydown)="onKeydown($event)">
-                            @for (blood of bloodGroup; track $index) {
-                            <mat-option [value]="blood">{{blood}}</mat-option>
-                            }
-                        </mat-select>
-                    </mat-form-field>
-                </div>
-            </div>
-            }
-            @case (flowProcessStatus.ADD_NEW_PATIENT) {
-            @if(formStatus === patientStatus.ADD_PATIENT){
-            <div class="col-12">
-                <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                    <mat-label> Patient Id</mat-label>
-                    <input type="text" name="patientId" id="patientId" class="formControl patientId"
-                        placeholder="GP-0103-HPRSC" formControlName="patient_id" matInput id="patientId"
-                        (keydown)="onKeydown($event)" (input)="isExistingPatient = false; responseMessage = '';"> 
-                </mat-form-field>
-                @if(isInvalidInput('patientId', 'required')){
-                <mat-error class="error-msg">Patient id is required</mat-error>
-                }
-                @if(isInvalidInput('patientId', 'invalidId')){
-                <mat-error class="error-msg">Invalid patient id</mat-error>
-                }
-                @if(isInvalidInput('patientId', 'maxlength')){
-                <mat-error class="error-msg">Patient id is too long</mat-error>
-                }
-                @if(isInvalidInput('patientId', 'minlength')){
-                <mat-error class="error-msg">Patient id is too short</mat-error>
-                }
-                @if(isExistingPatient){
-                <p class="subtitle-medium" style="color: red;">{{responseMessage}}</p>
-                }
-            </div>
-            <div class="col-12">
-                <div class="form-group">
-                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                        <mat-label> Patient Name</mat-label>
-                        <input type="text" name="patientName" id="patientName" class="formControl"
-                            placeholder="e.g. Rochelle Peterson *" formControlName="name" id="patientName" matInput
-                            (keydown)="onKeydown($event)">
-                    </mat-form-field>
-                    @if(isInvalidInput('patientName', 'required')){
-                    <mat-error class="error-msg">Patient name is required</mat-error>
-                    }
-                    @if(isInvalidInput('patientName', 'invalidName')){
-                    <mat-error class="error-msg">Invalid patient name</mat-error>
-                    }
-                    @if(isInvalidInput('patientName', 'maxlength')){
-                    <mat-error class="error-msg">Patient name is too long</mat-error>
-                    }
-                    @if(isInvalidInput('patientName', 'minlength')){
-                    <mat-error class="error-msg">Patient name is too short</mat-error>
-                    }
-                </div>
-            </div>
-
-            }@else if(formStatus === patientStatus.PATIENT_DETAILS){
             <div class="col-12">
                 <div class="form-group">
                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
@@ -213,6 +95,161 @@
                     </mat-form-field>
                 </div>
             </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label>Patient Type</mat-label>
+                        <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
+                            formControlName="patient_type" id="patientType" (keydown)="onKeydown($event)">
+                            <mat-option [value]="1">In-Patient</mat-option>
+                            <mat-option [value]="2">Out-Patient</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <app-search-dropdown [formgroup]="addPatientForm"
+                        [formcontrolname]="'symptoms'"></app-search-dropdown>
+                </div>
+            </div>
+            }
+            @case (flowProcessStatus.ADD_NEW_PATIENT) {
+            @if(formStatus === patientStatus.ADD_PATIENT){
+            <!-- <div class="col-12">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label> Patient Id</mat-label>
+                        <input type="text" name="patientId" id="patientId" class="formControl patientId"
+                            placeholder="GP-0103-HPRSC" formControlName="patient_id" matInput id="patientId"
+                            (keydown)="onKeydown($event)" (input)="isExistingPatient = false; responseMessage = '';"> 
+                    </mat-form-field>
+                    @if(isInvalidInput('patientId', 'required')){
+                    <mat-error class="error-msg">Patient id is required</mat-error>
+                    }
+                    @if(isInvalidInput('patientId', 'invalidId')){
+                    <mat-error class="error-msg">Invalid patient id</mat-error>
+                    }
+                    @if(isInvalidInput('patientId', 'maxlength')){
+                    <mat-error class="error-msg">Patient id is too long</mat-error>
+                    }
+                    @if(isInvalidInput('patientId', 'minlength')){
+                    <mat-error class="error-msg">Patient id is too short</mat-error>
+                    }
+                    @if(isExistingPatient){
+                    <p class="subtitle-medium" style="color: red;">{{responseMessage}}</p>
+                    }
+                </div> -->
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label> Patient Name</mat-label>
+                        <input type="text" name="patientName" id="patientName" class="formControl"
+                            placeholder="e.g. Rochelle Peterson *" formControlName="name" id="patientName" matInput
+                            (keydown)="onKeydown($event)">
+                    </mat-form-field>
+                    @if(isInvalidInput('patientName', 'required')){
+                    <mat-error class="error-msg">Patient name is required</mat-error>
+                    }
+                    @if(isInvalidInput('patientName', 'invalidName')){
+                    <mat-error class="error-msg">Invalid patient name</mat-error>
+                    }
+                    @if(isInvalidInput('patientName', 'maxlength')){
+                    <mat-error class="error-msg">Patient name is too long</mat-error>
+                    }
+                    @if(isInvalidInput('patientName', 'minlength')){
+                    <mat-error class="error-msg">Patient name is too short</mat-error>
+                    }
+                </div>
+            </div>
+
+            }@else if(formStatus === patientStatus.PATIENT_DETAILS){
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label> Gender</mat-label>
+                        <mat-select placeholder="e.g Female *" class="selectSymptomes" formControlName="gender"
+                            id="gender" (keydown)="onKeydown($event)">
+                            <mat-option [value]="'male'">Male</mat-option>
+                            <mat-option [value]="'female'">Female</mat-option>
+                            <mat-option [value]="'other'">Other</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label>Date of birth</mat-label>
+                        <input matInput [matDatepicker]="picker" formControlName="date"
+                            (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate" (focus)="picker.open()"
+                            id="dob" (keydown)="onKeydown($event)" [placeholder]="dobPlaceHolder">
+                        <mat-hint>YYYY/MM/DD</mat-hint>
+                        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                        <mat-datepicker #picker></mat-datepicker>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label>Age (Yrs)</mat-label>
+                        <input type="number" name="age" id="age
+                                                    " class="formControl patientId" placeholder="e.g. 42 *"
+                            formControlName="age" matInput [(ngModel)]="age" (keydown)="onKeydown($event)">
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label>Height (cm)</mat-label>
+                        <input type="number" name="height" id="height
+                                                " class="formControl patientId" placeholder="e.g. 170 * "
+                            formControlName="height" matInput [appMaxLength]="3" (keydown)="onKeydown($event)">
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label>Weight (kg)</mat-label>
+                        <input type="number" name="weight" id="weight
+                                            " class="formControl patientId" placeholder="e.g. 70  *"
+                            formControlName="weight" matInput [appMaxLength]="3" (keydown)="onKeydown($event)">
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label>Blood Group</mat-label>
+                        <mat-select placeholder="e.g. O+" class="selectSymptomes" formControlName="blood"
+                            id="bloodGroup" (keydown)="onKeydown($event)">
+                            @for (blood of bloodGroup; track $index) {
+                            <mat-option [value]="blood">{{blood}}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label>Patient Type</mat-label>
+                        <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
+                            formControlName="patient_type" id="patientType" (keydown)="onKeydown($event)">
+                            <mat-option [value]="1">In-Patient</mat-option>
+                            <mat-option [value]="2">Out-Patient</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="form-group">
+                    <app-search-dropdown [formgroup]="addPatientForm"
+                        [formcontrolname]="'symptoms'"></app-search-dropdown>
+                </div>
+            </div>
             }@else if(formStatus === patientStatus.CONSULTATION) {
             <div class="col-12">
                 <div class="form-group">
@@ -237,29 +274,29 @@
 
             @case (flowProcessStatus.START_CONSULTATION) {
             @if(formStatus === patientStatus.ADD_PATIENT){
-            <div class="col-12">
-                <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                    <mat-label> Patient Id</mat-label>
-                    <input type="text" name="patientId" id="patientId" class="formControl patientId"
-                        placeholder="GP-0103-HPRSC" formControlName="patient_id" matInput id="patientId"
-                        (keydown)="onKeydown($event)">
-                </mat-form-field>
-                @if(isInvalidInput('patientId', 'required')){
-                <mat-error class="error-msg">Patient id is required</mat-error>
-                }
-                @if(isInvalidInput('patientId', 'invalidId')){
-                <mat-error class="error-msg">Invalid patient id</mat-error>
-                }
-                @if(isInvalidInput('patientId', 'maxlength')){
-                <mat-error class="error-msg">Patient id is too long</mat-error>
-                }
-                @if(isInvalidInput('patientId', 'minlength')){
-                <mat-error class="error-msg">Patient id is too short</mat-error>
-                }
-                @if(isExistingPatient){
-                <p class="subtitle-medium" style="color: red;">{{responseMessage}}</p>
-                }
-            </div>
+            <!-- <div class="col-12">
+                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                        <mat-label> Patient Id</mat-label>
+                        <input type="text" name="patientId" id="patientId" class="formControl patientId"
+                            placeholder="GP-0103-HPRSC" formControlName="patient_id" matInput id="patientId"
+                            (keydown)="onKeydown($event)">
+                    </mat-form-field>
+                    @if(isInvalidInput('patientId', 'required')){
+                    <mat-error class="error-msg">Patient id is required</mat-error>
+                    }
+                    @if(isInvalidInput('patientId', 'invalidId')){
+                    <mat-error class="error-msg">Invalid patient id</mat-error>
+                    }
+                    @if(isInvalidInput('patientId', 'maxlength')){
+                    <mat-error class="error-msg">Patient id is too long</mat-error>
+                    }
+                    @if(isInvalidInput('patientId', 'minlength')){
+                    <mat-error class="error-msg">Patient id is too short</mat-error>
+                    }
+                    @if(isExistingPatient){
+                    <p class="subtitle-medium" style="color: red;">{{responseMessage}}</p>
+                    }
+                </div> -->
             <div class="col-12">
                 <div class="form-group">
                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
@@ -360,7 +397,7 @@
                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                         <mat-label>Age (Yrs)</mat-label>
                         <input type="number" name="age" id="age
-                                                        " class="formControl patientId" placeholder="e.g. 42 *"
+                                                            " class="formControl patientId" placeholder="e.g. 42 *"
                             formControlName="age" matInput [(ngModel)]="age" (keydown)="onKeydown($event)">
                     </mat-form-field>
                 </div>
@@ -370,7 +407,7 @@
                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                         <mat-label>Height (cm)</mat-label>
                         <input type="number" name="height" id="height
-                                                    " class="formControl patientId" placeholder="e.g. 170 * "
+                                                        " class="formControl patientId" placeholder="e.g. 170 * "
                             formControlName="height" matInput [appMaxLength]="3" (keydown)="onKeydown($event)">
                     </mat-form-field>
                 </div>
@@ -380,7 +417,7 @@
                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                         <mat-label>Weight (kg)</mat-label>
                         <input type="number" name="weight" id="weight
-                                                " class="formControl patientId" placeholder="e.g. 70  *"
+                                                    " class="formControl patientId" placeholder="e.g. 70  *"
                             formControlName="weight" matInput [appMaxLength]="3" (keydown)="onKeydown($event)">
                     </mat-form-field>
                 </div>
@@ -438,3 +475,70 @@
         </div>
     </form>
 </ng-container>
+}@else {
+<h2 mat-dialog-title>Install Angular</h2>
+<mat-dialog-content class="mat-typography">
+    <h3>Develop across all platforms</h3>
+    <p>Learn one way to build applications with Angular and reuse your code and abilities to build
+        apps for any deployment target. For web, mobile web, native mobile and native desktop.</p>
+
+    <h3>Speed &amp; Performance</h3>
+    <p>Achieve the maximum speed possible on the Web Platform today, and take it further, via Web
+        Workers and server-side rendering. Angular puts you in control over scalability. Meet huge
+        data requirements by building data models on RxJS, Immutable.js or another push-model.</p>
+
+    <h3>Incredible tooling</h3>
+    <p>Build features quickly with simple, declarative templates. Extend the template language with
+        your own components and use a wide array of existing components. Get immediate Angular-specific
+        help and feedback with nearly every IDE and editor. All this comes together so you can focus
+        on building amazing apps rather than trying to make the code work.</p>
+
+    <h3>Loved by millions</h3>
+    <p>From prototype through global deployment, Angular delivers the productivity and scalable
+        infrastructure that supports Google's largest applications.</p>
+
+    <h3>What is Angular?</h3>
+
+    <p>Angular is a platform that makes it easy to build applications with the web. Angular
+        combines declarative templates, dependency injection, end to end tooling, and integrated
+        best practices to solve development challenges. Angular empowers developers to build
+        applications that live on the web, mobile, or the desktop</p>
+
+    <h3>Architecture overview</h3>
+
+    <p>Angular is a platform and framework for building client applications in HTML and TypeScript.
+        Angular is itself written in TypeScript. It implements core and optional functionality as a
+        set of TypeScript libraries that you import into your apps.</p>
+
+    <p>The basic building blocks of an Angular application are NgModules, which provide a compilation
+        context for components. NgModules collect related code into functional sets; an Angular app is
+        defined by a set of NgModules. An app always has at least a root module that enables
+        bootstrapping, and typically has many more feature modules.</p>
+
+    <p>Components define views, which are sets of screen elements that Angular can choose among and
+        modify according to your program logic and data. Every app has at least a root component.</p>
+
+    <p>Components use services, which provide specific functionality not directly related to views.
+        Service providers can be injected into components as dependencies, making your code modular,
+        reusable, and efficient.</p>
+
+    <p>Both components and services are simply classes, with decorators that mark their type and
+        provide metadata that tells Angular how to use them.</p>
+
+    <p>The metadata for a component class associates it with a template that defines a view. A
+        template combines ordinary HTML with Angular directives and binding markup that allow Angular
+        to modify the HTML before rendering it for display.</p>
+
+    <p>The metadata for a service class provides the information Angular needs to make it available
+        to components through Dependency Injection (DI).</p>
+
+    <p>An app's components typically define many views, arranged hierarchically. Angular provides
+        the Router service to help you define navigation paths among views. The router provides
+        sophisticated in-browser navigational capabilities.</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Cancel</button>
+    <button mat-button [mat-dialog-close]="true" cdkFocusInitial>Install</button>
+</mat-dialog-actions>
+
+}

@@ -115,7 +115,7 @@ export class PatientService {
     return this.http.post(`${environment.url}${this.PATIENT_FETCH}`, payload);
   }
 
-  removePatient(payload:{patient_id:string}){
+  removePatient(payload:{uuid:string}){
     return this.http.post(`${environment.url}${this.REMOVE_PATIENT}`, payload)
   }
   

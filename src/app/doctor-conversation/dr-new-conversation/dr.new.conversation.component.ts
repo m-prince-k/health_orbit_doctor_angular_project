@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, viewChild, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
@@ -18,6 +18,7 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { NgIf } from '@angular/common';
+import { PatientFormComponent } from "../../shared/components/patient-form/patient-form.component";
 
 export interface uppendValue {
   summary: string,
@@ -38,8 +39,9 @@ export interface uppendValue {
     DrTranscriptComponent,
     DrToolbarComponent,
     DrSummaryComponent,
-    NgIf
-  ],
+    NgIf,
+    PatientFormComponent
+],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
 })
@@ -97,6 +99,7 @@ export class DrNewConversationComponent implements OnInit {
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
+  @ViewChild('editPatientModal',{static:true}) editForm!:TemplateRef<any>;
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
@@ -368,6 +371,7 @@ export class DrNewConversationComponent implements OnInit {
           }
         },
         error: (error: HttpErrorResponse) => {
+          this.retryCount = 0;
           this.optimized_transcrip_value = '';
           this.optimizeTranscriptFailed = true;
           this.transcriptOption = 'optimised';
@@ -580,7 +584,7 @@ export class DrNewConversationComponent implements OnInit {
       localStorage.setItem('patientId', encryptedPatientId);
 
       const payload = {
-        patient_id: patient_id,
+        uuid: patient_id,
         session_type: this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
       };
 
@@ -1212,6 +1216,17 @@ export class DrNewConversationComponent implements OnInit {
 
   }
   // highlight transcript response end
+
+
+  // show Edit Form
+
+  showEditForm(isShowForm:Boolean){
+    if(isShowForm){
+      const modelRef =   this.modalService.open(this.editForm,{
+        panelClass:'editPatientForm'
+      });
+    }
+  }
 
 
   ngOnDestroy() {

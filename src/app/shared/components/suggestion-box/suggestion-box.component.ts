@@ -360,13 +360,14 @@ export class SuggestionBoxComponent {
   }
 
   showExistingPatient(patientDetails: any) {
-    this.isUserFound = true;
+    this.isUserFound = false;
     this.isShowResult = false;
     this.existingPatient = patientDetails;
     this.conversationService.patientId$.set(this.existingPatient.patient_id);
     this.conversationService.existingPatientDetails$.set(this.existingPatient);
     this.emitoption.emit(conversationOptions.Follow_Up_Conversation);
-    this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
+    this.router.navigateByUrl(`doctor/new-session/${patientDetails?.uuid}`)
+    // this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
   }
 
 

@@ -5,7 +5,8 @@
             @if (!collapse_btn) {
             <div class="dr-patient-profile">
                 <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
-                    [doctorData]="doctorData" [consultationData]="consultationData" [symptomsArray]="symptomsArray" ></dr-patient-profile>
+                    [doctorData]="doctorData" [consultationData]="consultationData"
+                    [symptomsArray]="symptomsArray" (showEditPatientForm)="showEditForm($event)"></dr-patient-profile>
             </div>
             }
             <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">
@@ -460,3 +461,8 @@
         </button>
     </div>
 </div>
+
+
+<ng-template #editPatientModal>
+    <app-patient-form [componentType]="'ModalForm'"></app-patient-form>
+</ng-template>
