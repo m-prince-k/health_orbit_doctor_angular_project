@@ -307,6 +307,7 @@ export class DrNewConversationComponent implements OnInit {
       const formData = new FormData();
       if(isRetry){
       formData.append('session_type', '2');
+      this.conversationService.startNewSession$.update(()=>'0');
       }else{
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       }
