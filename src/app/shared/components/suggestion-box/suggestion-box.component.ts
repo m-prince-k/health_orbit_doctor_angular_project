@@ -421,8 +421,11 @@ export class SuggestionBoxComponent {
     this.conversationService.patientId$.set(this.existingPatient.patient_id);
     this.conversationService.existingPatientDetails$.set(this.existingPatient);
     this.emitoption.emit(conversationOptions.Follow_Up_Conversation);
+    this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
+    const encryptedConversationType = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
+    localStorage.setItem('session_type',encryptedConversationType);
+    this.conversationService.startNewSession$.update(()=>'1');
     this.router.navigateByUrl(`doctor/new-session/${patientDetails?.uuid}`)
-    // this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
   }
 
 

@@ -310,7 +310,6 @@ export class DrNewConversationComponent implements OnInit {
       }else{
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       }
-      formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
       formData.append('audio_file', isAudioRecorded);
       formData.append('type_id', '1');
@@ -558,6 +557,7 @@ export class DrNewConversationComponent implements OnInit {
       const patient_id = params.get('id');
       const encryptedPatientId = this.encryptionService.encrypt(patient_id);
       localStorage.setItem('patientId', encryptedPatientId);
+      console.log(this.conversationService.conversationType())
 
       const payload = {
         uuid: patient_id,
@@ -574,7 +574,9 @@ export class DrNewConversationComponent implements OnInit {
           console.error(error);
         },
         complete: () => {
-          this.handleComplete();
+          if(this.conversationService.conversationType() !== conversationOptions.Follow_Up_Conversation){
+            this.handleComplete();
+          }
         }
       });
     });
