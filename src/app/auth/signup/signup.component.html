@@ -153,8 +153,7 @@
                 <mat-checkbox class="mb-0" [checked]="org_terms_condition" color="primary" (change)="termsCondition($event, 'org')">I agree with the <a
                         routerLink="/login">Terms & Conditions</a> </mat-checkbox>
             </div>
-            <button class="submit-button mt-1" (click)="createOrg()">Signup as
-                organization</button>
+            <button class="submit-button mt-1" (click)="createOrg()">Signup</button>
                 <div class="already-have">
                     <p class="mb-0 body-medium mt-4">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
                 </div>
@@ -259,7 +258,7 @@
                             <mat-checkbox class="mb-0" [checked]="dr_terms_condition" color="primary" (change)="termsCondition($event, 'dr')">I agree with the <a
                                     href="https://healthorbit.ai/healthorbit-ai-terms-of-use" target="_blank">Terms & Conditions</a> </mat-checkbox>
                         </div>
-                        <button class="submit-button mt-1" (click)="createDr()">Signup as doctor</button>
+                        <button class="submit-button mt-1" (click)="createDr()">Signup</button>
                     </div>
                 }@else if(registerOtp) {
                     <form [formGroup]="otpForm">
@@ -285,12 +284,19 @@
                 } @else if(resendOtp)      {
 
                 }    
-            <div class="already-have">
-                <p class="mb-0 body-medium mt-4">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
-            </div>
             }
        </div>
-       
+       @if(registerOtp){
+      
+        }
+        <div class="already-have">
+            @if(registerOtp){
+                <p class="mb-0 body">Did not get OTP? <a (click)="sendOTPAgain()"><span class="body-medium">Resend it</span></a>
+                </p>
+            }@else {
+                <p class="mb-0 body">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
+            }
+        </div>
     </div>
     <!-- <video autoplay muted loop class="background">
         <source src="../../../assets/video/loginFormBackground.mp4">
