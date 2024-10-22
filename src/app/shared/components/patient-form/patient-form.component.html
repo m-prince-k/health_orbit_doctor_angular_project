@@ -481,6 +481,9 @@
 <div class="editPatientModalWrapper">
     <div class="modalHeader">
         <h1 class="headline-medium">Update Patient Details</h1>
+        <button class="btn" mat-dialog-close>
+            <img src="../../../../assets/icons/close.svg" alt="close"/>
+        </button>
     </div>
     <form [formGroup]="editForm" class="editForm">
         <div class="row">
@@ -488,15 +491,15 @@
                 <div class="form-control-group">
                     <mat-label class="custom-label body-medium">Patient ID</mat-label>
                     <mat-form-field appearance="outline" class="custom-form-field">
-                        <input type="text" name="patient_id" matInput id="patient_id" class="custom-form-control">
+                        <input type="text" name="patient_id" matInput id="patient_id" class="custom-form-control body" formControlName="patient_id">
                     </mat-form-field>
                 </div>
             </div>
             <div class="col-12">
                 <div class="form-control-group">
-                    <mat-label class="custom-label body-medium">Patient Name</mat-label>
+                    <mat-label class="custom-label body-medium">Patient Name <span class="text-danger">*</span></mat-label>
                     <mat-form-field appearance="outline" class="custom-form-field">
-                        <input type="text" name="name" id="name" matInput class="custom-form-control">
+                        <input type="text" name="name" id="name" matInput class="custom-form-control body" formControlName="name">
                     </mat-form-field>
                 </div>
             </div>
@@ -506,17 +509,72 @@
                         <div class="form-control-group">
                             <mat-label class="custom-label body-medium">Gender</mat-label>
                             <mat-form-field class="custom-form-field">
-                                <mat-select>
-                                    <mat-option>Male</mat-option>
+                                <mat-select class="custom-form-control body" formControlName="gender">
+                                    <mat-option value="male">Male</mat-option>
+                                    <mat-option value="female">Female</mat-option>
+                                    <mat-option value="other">other</mat-option>
                                 </mat-select>
                             </mat-form-field>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-control-group">
-                            <mat-label class="custom-label body-medium">Patient Name</mat-label>
+                            <mat-label class="custom-label body-medium">Blood Group</mat-label>
+                            <mat-form-field class="custom-form-field">
+                                <mat-select class="custom-form-control body" formControlName="blood">
+                                    @for (blood of bloodGroup; track $index) {
+                                        <mat-option [value]="blood">{{blood}}</mat-option>
+                                        }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                       
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="row">
+                    <div class="col-6">
+                         <div class="form-control-group">
+                            <mat-label class="custom-label body-medium">Date of Birth</mat-label>
                             <mat-form-field appearance="outline" class="custom-form-field">
-                                <input type="text" name="name" id="name" matInput class="custom-form-control">
+                                <input matInput [matDatepicker]="picker" formControlName="date"
+                                    (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate"
+                                    (focus)="picker.open()" id="dob" (keydown)="onKeydown($event)"
+                                    [placeholder]="dobPlaceHolder" class="custom-form-control body">
+                                <mat-hint>YYYY/MM/DD</mat-hint>
+                                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                                <mat-datepicker #picker></mat-datepicker>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-control-group">
+                            <mat-label class="custom-label body-medium">Age</mat-label>
+                            <mat-form-field appearance="outline" class="custom-form-field">
+                                <input type="number" name="age" id="age" matInput class="custom-form-control body" formControlName="age" [(ngModel)]="age" >
+                            </mat-form-field>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="col-12">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Height (cm)</mat-label>
+                                <mat-form-field appearance="outline" class="custom-form-field">
+                                    <input type="text" name="name" id="name" matInput class="custom-form-control body" formControlName="height">
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-control-group">
+                            <mat-label class="custom-label body-medium">Weight (kg)</mat-label>
+                            <mat-form-field appearance="outline" class="custom-form-field">
+                                <input type="text" name="name" id="name" matInput class="custom-form-control body" formControlName="weight">
                             </mat-form-field>
                         </div>
                     </div>
@@ -524,10 +582,16 @@
             </div>
         </div>
     </form>
-    <mat-dialog-actions align="end">
-        <button mat-button mat-dialog-close>Cancel</button>
-        <button mat-button [mat-dialog-close]="true" cdkFocusInitial>Install</button>
-    </mat-dialog-actions>
+    <div class="modalFooter">
+        <div class="ctaWrapper">
+            <button class="clearAll">
+                <p class="mb-0 body-medium" mat-dialog-close>Clear All</p>
+            </button>
+            <button class="updateCta" (click)="sendEditPayload()">
+                <p class="mb-0 body-medium">Update</p>
+            </button>
+        </div>
+    </div>
 </div>
 
 }
