@@ -597,6 +597,7 @@ export class DrNewConversationComponent implements OnInit {
     this.patientData.state = data?.location || null;
     this.patientData.patient_id = data?.patient_id || null;
     this.patientData.id = data?.id || null;
+    this.patientData.date = data?.date || null;
     this.symptomsArray = data?.symptoms && data?.symptoms.split(',')
   }
 

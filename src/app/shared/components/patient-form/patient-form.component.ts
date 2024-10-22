@@ -180,7 +180,7 @@ export class PatientFormComponent {
           name:this.patientDetails?.name || ''
         });
       }
-      this.age = this.patientDetails?.age || 0
+      this.age = this.patientDetails?.age || 0;
     }
   }
 
@@ -401,7 +401,7 @@ export class PatientFormComponent {
         age: new FormControl({ value: '', disabled: true }),
         height: new FormControl(''),
         weight: new FormControl(''),
-        date: new FormControl(''),
+        date: new FormControl(),
         blood: new FormControl(''),
       })
     }
