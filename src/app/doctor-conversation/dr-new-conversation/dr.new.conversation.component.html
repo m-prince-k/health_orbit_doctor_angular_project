@@ -292,17 +292,20 @@
                                     @if (transcriptOption==='optimised') {
                                         <div class="d-flex align-items-center justify-content-between">
                                             <p class="subtitle-medium title">Optimised Transcript</p>
-                                            <mat-slide-toggle color="primary" (change)="hideCitation($event)"></mat-slide-toggle>
+                                            <div class="d-flex align-items-center">
+                                                <p class="subtitle-medium mb-0 me-3">Citation</p>
+                                                <mat-slide-toggle color="primary" (change)="hideCitation($event)"></mat-slide-toggle>
+                                            </div>
                                         </div>
                                     @if (optimized_transcrip_value) {
                                     <ul class="doctorPatientConversation p-0 custom-scroll">
                                         @for (item of optimized_transcrip_value; track $index) {
                                         <li class="doctor mb-3">
                                             @if(item.start){
-                                            <p class="speaker subtitle-medium" [innerHTML]="item.start" [hidden]="isCitationOff"></p>
+                                            <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff"></p>
                                             }
                                             @if(item.text){
-                                            <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
+                                            <p class="speaker body" [innerHTML]="item.text"></p>
                                             }
                                         </li>
                                         }
@@ -317,14 +320,16 @@
                         </main>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
-                                <li class="optionlistItem">
-                                    <button class="optioncta" (click)="retryTranscript()" [disabled]="!optimized_transcrip_value || !file_url">Re-generate Transcript</button>
-                                </li>
-                                @if(optimizeTranscriptFailed){
-                                <li class="optionlistItem">
-                                    <button class="optioncta" (click)="handleOptimizeTranscript()"
-                                        [disabled]="retryCount > 1">Retry</button>
-                                </li>
+                                @if(optimized_transcrip_value){
+                                    <li class="optionlistItem">
+                                        <button class="optioncta" (click)="retryTranscript()" [disabled]="!optimized_transcrip_value || !file_url">Re-generate Transcript</button>
+                                    </li>
+                                    @if(optimizeTranscriptFailed){
+                                    <li class="optionlistItem">
+                                        <button class="optioncta" (click)="handleOptimizeTranscript()"
+                                            [disabled]="retryCount > 1">Re-generate Optimize Transcript</button>
+                                    </li>
+                                    }
                                 }
                                 <li class="optionlistItem">
                                     @if (is_summary_available) {
