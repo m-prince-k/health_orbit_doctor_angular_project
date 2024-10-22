@@ -118,9 +118,9 @@ export class CommonService {
 
 
 
-  getLocaleDateFormat(date: string, options:any) {
+  getLocaleDateFormat(date: string, options: any) {
     const convertedDate = new Date(date);
-    return convertedDate.toLocaleString('en-US',options);
+    return convertedDate.toLocaleString('en-US', options);
   }
   parseSOAPNoteDynamic(summaryNote: string) {
     const obj = {};
@@ -142,6 +142,16 @@ export class CommonService {
     });
 
     return obj;
+  }
+
+
+
+  async convertFileObjectFromUrl(fileUrl: string) {
+
+    const response = await fetch(fileUrl);
+    const blob = await response.blob();
+    const file = new File([blob], 'retryAudioFile', { type: blob.type });
+    return file;
   }
 
 

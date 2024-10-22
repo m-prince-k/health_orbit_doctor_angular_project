@@ -111,7 +111,7 @@ export class DrHomeComponent implements OnInit {
       data: { modalType: 'dr-home', id: data?.id, last_consultation_id: data?.last_consultation_id }
     });
     dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-      const patientId = data?.patient_id ? data?.patient_id : this.encryptionService.getDecryptedData('patientId');
+      const patientId = data?.uuid ? data?.uuid : this.encryptionService.getDecryptedData('patientId');
       if (res) {
         this.router.navigateByUrl(`/doctor/home/${patientId}`);
       }
