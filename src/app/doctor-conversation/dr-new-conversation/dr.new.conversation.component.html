@@ -20,7 +20,7 @@
         <div class="col-12 col-sm-12 col-md-9 col-lg-9" [ngStyle]="{'width':collapse_btn?'98%':'calc(100% - 400px)'}">
             <div class="dr-patient-session">
                 @if(!isTranscriptGenerated){
-                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event)"></dr-patient-session>
+                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)"></dr-patient-session>
                 }@else {
 
                 <div class="patient-session-summary">

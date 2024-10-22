@@ -117,7 +117,7 @@ export class DrHomeComponent implements OnInit {
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.handleConsultationOrSession(2,patient);
+    this.handleConsultationOrSession(2, patient);
     // this.router.navigate([`/doctor/home/${patientId}`]);
   }
 
@@ -125,20 +125,20 @@ export class DrHomeComponent implements OnInit {
     this.selectedIndex = index;
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.handleConsultationOrSession(1,patient);
+    this.handleConsultationOrSession(1, patient);
 
     // this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
     // this.formStatus = AddPaitent.CONSULTATION;
     // this.isShowForm = true;
-    
+
     // this.patientPayload = this.consultationPayload;
     // this.router.navigateByUrl('/doctor/new-conversation');
   }
 
 
 
-  handleConsultationOrSession(sessionType:number, patientDetails:any){
-    console.log(patientDetails,"aaaaaaaaa")
+  handleConsultationOrSession(sessionType: number, patientDetails: any) {
+    console.log(patientDetails, "aaaaaaaaa")
     this.consultationPayload = {
       patient_id: patientDetails?.patient_id,
       uuid: patientDetails?.uuid,
@@ -170,9 +170,9 @@ export class DrHomeComponent implements OnInit {
           const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
           localStorage.setItem('session_type', encryptSession);
           this.conversationService.selectedLangugae.set('en');
-          if(sessionType === 1){
+          if (sessionType === 1) {
             this.router.navigate([`/doctor/new-consultation/${patientId}`]);
-          }else{
+          } else {
             this.router.navigate([`/doctor/home/${patientId}`]);
           }
         }
@@ -267,6 +267,7 @@ export class DrHomeComponent implements OnInit {
     if (event) {
       this.getPatientList('');
       this.isShowForm = false;
+      this.selectedIndex = null;
     }
   }
 

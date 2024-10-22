@@ -96,7 +96,7 @@ export class DrNewConversationComponent implements OnInit {
   consultationData: any = [];
   currentConsultation: any;
   selectedPrompt: string = '';
-  retryTranscriptPayload!:any;
+  retryTranscriptPayload!: any;
   pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
@@ -107,7 +107,7 @@ export class DrNewConversationComponent implements OnInit {
   optimized_transcrip_value: SafeHtml | any;
   domSanitizer = inject(DomSanitizer);
   changeDetectionRef = inject(ChangeDetectorRef);
-  patientFormService= inject(PatientFormService)
+  patientFormService = inject(PatientFormService)
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
@@ -277,14 +277,14 @@ export class DrNewConversationComponent implements OnInit {
     }
   };
 
-  retryTranscript(){
+  retryTranscript() {
     debugger;
-    if(this.retryTranscriptPayload){
-      this.checkAudioRecorded(this.retryTranscriptPayload);
+    if (this.retryTranscriptPayload) {
+      this.checkAudioRecorded(this.retryTranscriptPayload, true);
     }
   }
 
-  checkAudioRecorded(isAudioRecorded: any) {
+  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
       this.retryTranscriptPayload = isAudioRecorded;
       this.transcriptOption = 'original';
@@ -1184,13 +1184,25 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  updatePatientDetails(patientDetails:any){
-    if(patientDetails){
+  updatePatientDetails(patientDetails: any) {
+    if (patientDetails) {
       console.log(patientDetails);
       this.patientFormService.updateExistingPatient(patientDetails).subscribe({
-        next:(response:any)=>{
-          if(response && response?.status === 200){
+        next: (response: any) => {
+          if (response && response?.status === 200) {
             console.log(response);
+            this.patientData.name = response?.data?.name || null;
+            this.patientData.avtar = response?.data?.avtar || null;
+            this.patientData.city = response?.data?.city || null;
+            this.patientData.country = response?.data?.country || null;
+            this.patientData.blood = response?.data?.blood || null;
+            this.patientData.height = response?.data?.height || null;
+            this.patientData.weight = response?.data?.weight || null;
+            this.patientData.age = response?.data?.age || null;
+            this.patientData.gender = response?.data?.gender || null;
+            this.patientData.state = response?.data?.location || null;
+            this.patientData.patient_id = response?.data?.patient_id || null;
+            this.patientData.id = response?.data?.id || null;
             this.dialogRef.close();
           }
         }

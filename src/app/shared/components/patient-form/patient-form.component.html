@@ -491,7 +491,7 @@
                 <div class="form-control-group">
                     <mat-label class="custom-label body-medium">Patient ID</mat-label>
                     <mat-form-field appearance="outline" class="custom-form-field">
-                        <input type="text" name="patient_id" matInput id="patient_id" class="custom-form-control" formControlName="patient_id">
+                        <input type="text" name="patient_id" matInput id="patient_id" class="custom-form-control body" formControlName="patient_id">
                     </mat-form-field>
                 </div>
             </div>
@@ -499,7 +499,7 @@
                 <div class="form-control-group">
                     <mat-label class="custom-label body-medium">Patient Name <span class="text-danger">*</span></mat-label>
                     <mat-form-field appearance="outline" class="custom-form-field">
-                        <input type="text" name="name" id="name" matInput class="custom-form-control" formControlName="name">
+                        <input type="text" name="name" id="name" matInput class="custom-form-control body" formControlName="name">
                     </mat-form-field>
                 </div>
             </div>
@@ -509,7 +509,7 @@
                         <div class="form-control-group">
                             <mat-label class="custom-label body-medium">Gender</mat-label>
                             <mat-form-field class="custom-form-field">
-                                <mat-select class="custom-form-control" formControlName="gender">
+                                <mat-select class="custom-form-control body" formControlName="gender">
                                     <mat-option value="male">Male</mat-option>
                                     <mat-option value="female">Female</mat-option>
                                     <mat-option value="other">other</mat-option>
@@ -521,7 +521,7 @@
                         <div class="form-control-group">
                             <mat-label class="custom-label body-medium">Blood Group</mat-label>
                             <mat-form-field class="custom-form-field">
-                                <mat-select class="custom-form-control" formControlName="blood">
+                                <mat-select class="custom-form-control body" formControlName="blood">
                                     @for (blood of bloodGroup; track $index) {
                                         <mat-option [value]="blood">{{blood}}</mat-option>
                                         }
@@ -541,7 +541,7 @@
                                 <input matInput [matDatepicker]="picker" formControlName="date"
                                     (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate"
                                     (focus)="picker.open()" id="dob" (keydown)="onKeydown($event)"
-                                    [placeholder]="dobPlaceHolder" class="custom-form-control">
+                                    [placeholder]="dobPlaceHolder" class="custom-form-control body">
                                 <mat-hint>YYYY/MM/DD</mat-hint>
                                 <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                                 <mat-datepicker #picker></mat-datepicker>
@@ -552,7 +552,7 @@
                         <div class="form-control-group">
                             <mat-label class="custom-label body-medium">Age</mat-label>
                             <mat-form-field appearance="outline" class="custom-form-field">
-                                <input type="number" name="age" id="age" matInput class="custom-form-control" formControlName="age" [(ngModel)]="age" >
+                                <input type="number" name="age" id="age" matInput class="custom-form-control body" formControlName="age" [(ngModel)]="age" >
                             </mat-form-field>
                         </div>
                     </div>
@@ -565,7 +565,7 @@
                             <div class="form-control-group">
                                 <mat-label class="custom-label body-medium">Height (cm)</mat-label>
                                 <mat-form-field appearance="outline" class="custom-form-field">
-                                    <input type="text" name="name" id="name" matInput class="custom-form-control" formControlName="height">
+                                    <input type="text" name="name" id="name" matInput class="custom-form-control body" formControlName="height">
                                 </mat-form-field>
                             </div>
                         </div>
@@ -574,7 +574,7 @@
                         <div class="form-control-group">
                             <mat-label class="custom-label body-medium">Weight (kg)</mat-label>
                             <mat-form-field appearance="outline" class="custom-form-field">
-                                <input type="text" name="name" id="name" matInput class="custom-form-control" formControlName="weight">
+                                <input type="text" name="name" id="name" matInput class="custom-form-control body" formControlName="weight">
                             </mat-form-field>
                         </div>
                     </div>

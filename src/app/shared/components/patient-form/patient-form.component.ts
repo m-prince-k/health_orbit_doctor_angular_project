@@ -398,7 +398,7 @@ export class PatientFormComponent {
         patient_id: new FormControl(''),
         name: new FormControl(''),
         gender: new FormControl(''),
-        age: new FormControl({ value: '', disabled: false }),
+        age: new FormControl({ value: '', disabled: true }),
         height: new FormControl(''),
         weight: new FormControl(''),
         date: new FormControl(''),
