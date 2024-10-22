@@ -304,7 +304,7 @@
                                         @for (item of optimized_transcrip_value; track $index) {
                                         <li class="doctor mb-3">
                                             @if(item.start){
-                                            <p class="speaker body" [innerHTML]="item.start" [hidden]="isCitationOff"></p>
+                                            <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff"></p>
                                             }
                                             @if(item.text){
                                             <p class="speaker body" [innerHTML]="item.text"></p>
