@@ -35,15 +35,15 @@
                                     <span>Edit Patient Details</span>
                                 </button>
 
-                                @if(patient?.is_today){
                                 <button type="button" (click)="startNewSession(patient)" mat-menu-item
                                     id="newSession">Start New
                                     Session</button>
+                                <!-- @if(patient?.is_today){
                                 }@else if(!patient?.is_today){
+                                } -->
                                 <button type="button" (click)="startNewConsulation(patient,i)"
                                     class="new-consultationBtn btn" mat-menu-item id="newConsultation">Start New
                                     Consultation</button>
-                                }
                                 <button mat-menu-item (click)="removePatient(patient)" id="removePatient">
                                     <span>Remove</span>
                                 </button>
