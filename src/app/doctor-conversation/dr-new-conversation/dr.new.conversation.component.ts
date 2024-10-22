@@ -20,6 +20,8 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { NgIf } from '@angular/common';
 import { PatientFormComponent } from "../../shared/components/patient-form/patient-form.component";
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import { CommonService } from '../../shared/services/common.service';
 
 export interface uppendValue {
   summary: string,
@@ -72,6 +74,7 @@ export class DrNewConversationComponent implements OnInit {
   is_summary_available: boolean = false;
   is_addNote: boolean = false;
   isPlaying: boolean = false;
+  isCitationOff:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -107,7 +110,8 @@ export class DrNewConversationComponent implements OnInit {
   optimized_transcrip_value: SafeHtml | any;
   domSanitizer = inject(DomSanitizer);
   changeDetectionRef = inject(ChangeDetectorRef);
-  patientFormService = inject(PatientFormService)
+  patientFormService = inject(PatientFormService);
+  commonService = inject(CommonService)
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
@@ -272,6 +276,12 @@ export class DrNewConversationComponent implements OnInit {
     this.file_url = '';
     if (file_url) {
       this.file_url = file_url;
+      this.commonService.convertFileObjectFromUrl(this.file_url).then((data)=>{
+        console.log(data, "After converting from file url");
+        if(data){
+          this.retryTranscriptPayload = data;
+        }
+      })
     } else {
       this.file_url = '';
     }
@@ -295,6 +305,11 @@ export class DrNewConversationComponent implements OnInit {
       this.is_addNote = false;
       this.notesValue = '';
       const formData = new FormData();
+      if(isRetry){
+      formData.append('session_type', '2');
+      }else{
+      formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
+      }
       formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
       formData.append('audio_file', isAudioRecorded);
@@ -342,6 +357,7 @@ export class DrNewConversationComponent implements OnInit {
 
   showDownloadAudio(AudioBlob: File) {
     this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
+    this.isTranscriptGenerated = false;
   }
 
   handleOptimizeTranscript() {
@@ -1208,6 +1224,10 @@ export class DrNewConversationComponent implements OnInit {
         }
       })
     }
+  }
+
+  hideCitation(event:MatSlideToggleChange){
+    this.isCitationOff = !this.isCitationOff;
   }
 
 

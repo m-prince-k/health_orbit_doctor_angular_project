@@ -20,7 +20,7 @@
         <div class="col-12 col-sm-12 col-md-9 col-lg-9" [ngStyle]="{'width':collapse_btn?'98%':'calc(100% - 400px)'}">
             <div class="dr-patient-session">
                 @if(!isTranscriptGenerated){
-                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)"></dr-patient-session>
+                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)" [downloadBackupURL]="downloadableFileUrl"></dr-patient-session>
                 }@else {
 
                 <div class="patient-session-summary">
@@ -196,7 +196,7 @@
                                 }
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="Start_New_Session()">Start New
-                                        Session</button>
+                                        Recording</button>
                                 </li>
                             </ul>
                         </footer>
@@ -290,13 +290,16 @@
                             <div class="show-transcript h-100">
                                 <div class="contentbody h-100">
                                     @if (transcriptOption==='optimised') {
-                                    <p class="subtitle-medium title">Optimised Transcript</p>
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <p class="subtitle-medium title">Optimised Transcript</p>
+                                            <mat-slide-toggle color="primary" (change)="hideCitation($event)"></mat-slide-toggle>
+                                        </div>
                                     @if (optimized_transcrip_value) {
                                     <ul class="doctorPatientConversation p-0 custom-scroll">
                                         @for (item of optimized_transcrip_value; track $index) {
-                                        <li class="doctor">
+                                        <li class="doctor mb-3">
                                             @if(item.start){
-                                            <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
+                                            <p class="speaker subtitle-medium" [innerHTML]="item.start" [hidden]="isCitationOff"></p>
                                             }
                                             @if(item.text){
                                             <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
@@ -315,7 +318,7 @@
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
                                 <li class="optionlistItem">
-                                    <button class="optioncta" (click)="retryTranscript()">Re-generate Transcript</button>
+                                    <button class="optioncta" (click)="retryTranscript()" [disabled]="!optimized_transcrip_value || !file_url">Re-generate Transcript</button>
                                 </li>
                                 @if(optimizeTranscriptFailed){
                                 <li class="optionlistItem">
@@ -339,7 +342,7 @@
 
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="Start_New_Session()"
-                                        [disabled]="!optimized_transcrip_value">Start New Session</button>
+                                        [disabled]="!optimized_transcrip_value">Start New Recording</button>
                                 </li>
                             </ul>
                         </footer>
