@@ -7,7 +7,7 @@
                 <p class="welcomeDescription font35-500 m-0">How can I help you, today?</p>
                 <div class="optionsWrapper">
                     @for (option of userOption; track $index) {
-                    <button class="optionBtn"  [class.highlight]="isHighlightOption" (click)="startSession($index, option.label)" [class.active]="activeIndex === $index">
+                    <button class="optionBtn"  [class.highlight]="isHighlightOption.includes($index)" (click)="startSession($index, option.label)" [class.active]="activeIndex === $index">
                         <p class="body-medium  optionTitle">{{option.label}}  
                             @if(option.isComingSoon){
                                 <span class="comingSoon subtitle-medium">Coming Soon</span>
@@ -23,7 +23,7 @@
                 }
                 @if(isSessionStart){
                 <div class="suggestionBox">
-                    <app-suggestion-box (emitoption)="selectOption($event)" (close)="closeSession($event)" [isShowForm]="isShowForm" [isShowResult]="isShowResult" [patientFormStatus]="patientFormStatus" [processStatus]="processStatus"></app-suggestion-box>
+                    <app-suggestion-box (emitoption)="selectOption($event)" (close)="closeSession($event)" [isShowForm]="isShowForm" [isShowResult]="isShowResult" [patientFormStatus]="patientFormStatus" [processStatus]="processStatus" [userOption]="userSelectOption"></app-suggestion-box>
                 </div>
             }@else {
                 <div class="promptBox" [style.display]="isFollowUpForm ? 'block':'flex'">

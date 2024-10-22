@@ -23,17 +23,25 @@
                     <!-- @if (filteredResult && filteredResult.length) { -->
                     @for (patient of filteredResult; track $index) {
                     <li class="resultListItem" (click)="showExistingPatient(patient)">
-                        <div class="d-flex align-items-center">
-                            <div class="userAvatar">
+                        <div class="d-flex align-items-center resultItem">
+                            <div class="userAvatar" [class.skeleton]="isLoading">
+                                @if(!isLoading){
                                 <p class="m-0 body-bold">{{patient.name | initials}}</p>
+                                }
                             </div>
-                            <div class="userInfo">
-                                <p class="patientName m-0 body-medium">{{patient.name}}</p>
-                                <p class="patientInfo m-0 subtitle">
-                                    <span class="patientId">{{patient.patient_id}}<span
-                                            class="divider px-2">|</span><span
-                                            class="patientDetails">{{patient.gender}}, {{patient.age}} Yrs,
-                                            {{patient.location}}</span></span>
+                            <div class="userInfo" >
+                                <p class="patientName body-medium" [class.skeleton]="isLoading">
+                                    @if(!isLoading){
+                                        {{patient.name}}
+                                    }
+                                    </p>
+                                <p class="patientInfo subtitle" [class.skeleton]="isLoading">
+                                    <span class="patientId">@if(!isLoading){
+                                        ID: {{patient.patient_id ? patient.patient_id : '--'}}<span
+                                            class="divider px-2">|</span><span class="patientDetails">{{patient.gender ?
+                                            patient.gender : '--'}}, {{patient.age ? patient.age + 'Yrs' : '--'}}
+                                            {{patient.location}}</span>
+                                        }</span>
                                 </p>
                             </div>
                         </div>
@@ -48,7 +56,8 @@
                                     class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
                                     class="body-bold">Add New
                                     Patient</span>", please enter the patient details.</p> -->
-                            <p class="body w-100">A patient with the same detail already exists. If you want to create new patient, click on "Add patient details".</p>
+                            <p class="body w-100">A patient with the same detail already exists. If you want to create
+                                new patient, click on "Add patient details".</p>
                             <ul class="optionList">
                                 <li class="optionlistItem">
                                     <button class="optioncta body-medium" (click)="showAddForm()">Add patient
@@ -58,35 +67,37 @@
                         </div>
                     </div>
                     }@else {
-                        <div class="container">
-                            <div class="addNewPatientWrapper">
-                                <p class="body w-75">Sure! It seems like there is no patient registered with this ID <span
-                                        class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
-                                        class="body-bold">Add New
-                                        Patient</span>", please enter the patient details.</p>
-                                <ul class="optionList">
-                                    <li class="optionlistItem">
-                                        <button class="optioncta body-medium" (click)="showAddForm()">Add patient
-                                            details</button>
-                                    </li>
-                                </ul>
-                            </div>
+                    <div class="container">
+                        <div class="addNewPatientWrapper">
+                            <p class="body w-75">Sure! It seems like there is no patient registered with this ID <span
+                                    class="patientId body-bold">{{conversationService.patientId$()}}</span> To "<span
+                                    class="body-bold">Add New
+                                    Patient</span>", please enter the patient details.</p>
+                            <ul class="optionList">
+                                <li class="optionlistItem">
+                                    <button class="optioncta body-medium" (click)="showAddForm()">Add patient
+                                        details</button>
+                                </li>
+                            </ul>
                         </div>
+                    </div>
                     }
-                    
+
                     }@else {
                     <!-- }@else { -->
-                        <app-patient-form [formStatus]="patientFormStatus" [processStatus]="processStatus" (emitPatientDetails)="submitPatientDetails($event)" (emitThreadOption)="chooseOption($event)"></app-patient-form>
+                    <app-patient-form [formStatus]="patientFormStatus" [processStatus]="processStatus"
+                        (emitPatientDetails)="submitPatientDetails($event)" (emitThreadOption)="chooseOption($event)"
+                        [componentType]="'Form'"></app-patient-form>
                     <!-- } -->
                     }
                 </ul>
             </div>
             }@else if(isUserFound && !isShowResult) {
             <ng-container>
-                <div class="d-flex align-items-center justify-content-between">
+                <button class="btn d-flex align-items-center justify-content-between" id="backToSearch">
                     <img src="../../../../assets/icons/backbtn.svg" alt="backbtn" (click)="backtoSearch()">
                     <img src="../../../../assets/icons/close.svg" alt="backbtn">
-                </div>
+                </button>
                 @if(existingPatient){
                 <div class="patientFoundWrapper">
                     <div class="resultCard">

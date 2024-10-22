@@ -39,10 +39,11 @@ export class CreateConversationComponent implements OnInit {
   activeIndex!: number | null;
   isFollowUpForm: boolean = false;
   followUpForm!: FormGroup;
-  isHighlightOption: boolean = false;
+  isHighlightOption: number[] = [];
   isFollowUpConversation: boolean = false;
   isShowForm = false;
   isShowResult = false;
+  userSelectOption!:string;
 
   symtomsArray = [
     "Acid and chemical burns",
@@ -217,7 +218,7 @@ export class CreateConversationComponent implements OnInit {
           this.isSessionStart = true;
           this.isShowForm = true;
           this.isShowResult = true;
-          this.isHighlightOption = false;
+          this.isHighlightOption = [];
           this.patientFormStatus = AddPaitent.PATIENT_DETAILS;
           this.processStatus = ProcessStatus.START_CONSULTATION;
           break;
@@ -523,12 +524,13 @@ export class CreateConversationComponent implements OnInit {
     })
   }
   startSession(index: number, optionType: string) {
+    this.userSelectOption = optionType;
     if (optionType === 'Quick Referral Letter' || optionType === 'Nurse Copilot' || optionType === 'Clinical Trials' || optionType === 'Summarize') return;
     if (optionType === 'Add New Patient') {
       this.isSessionStart = true;
       this.isShowForm = true;
       this.isShowResult = true;
-      this.isHighlightOption = false;
+      this.isHighlightOption = [];
       this.activeIndex = index;
       this.patientFormStatus = AddPaitent.ADD_PATIENT;
       this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
@@ -538,7 +540,7 @@ export class CreateConversationComponent implements OnInit {
       this.activeIndex = index;
       this.isShowForm = false;
       this.isShowResult = false;
-      this.isHighlightOption = false;
+      this.isHighlightOption = [];
     }
   }
 
@@ -558,13 +560,13 @@ export class CreateConversationComponent implements OnInit {
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
     } else if (option === conversationOptions.Follow_Up_Conversation) {
-      this.conversationService.userChoice$.set(option);
-      this.isSessionStart = false;
-      this.isThreadStart = true;
-      this.delayUserResponse().then(() => {
-        this.dummyMessages.push({ sender: 'user', message: `Start New Consultation for ${this.conversationService.existingPatientDetails$()?.name}`, type: '' });
-        this.conversationService.startstep.update((prevValue) => prevValue + 1);
-      })
+      // this.conversationService.userChoice$.set(option);
+      // this.isSessionStart = false;
+      // this.isThreadStart = true;
+      // this.delayUserResponse().then(() => {
+      //   this.dummyMessages.push({ sender: 'user', message: `Start New Consultation for ${this.conversationService.existingPatientDetails$()?.name}`, type: '' });
+      //   this.conversationService.startstep.update((prevValue) => prevValue + 1);
+      // })
     } else if (option === userOptions.Show_HIstory) {
 
     }
@@ -572,7 +574,7 @@ export class CreateConversationComponent implements OnInit {
 
   startConversation() {
     // this.conversationService.startstep.update((prevValue) => prevValue + 1);
-    this.isHighlightOption = true;
+    this.isHighlightOption = [0,1];
 
   }
 

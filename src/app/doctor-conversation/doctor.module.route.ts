@@ -24,6 +24,26 @@ export const DoctorRoutes: Routes = [
                 title: 'Home',
             },
             {
+                path: 'new-consultation',
+                loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
+                title: 'New Consultation',
+            },
+            {
+                path: 'new-consultation/:id',
+                loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
+                title: 'New Consultation',
+            },
+            {
+                path: 'new-session',
+                loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
+                title: 'New Session',
+            },
+            {
+                path: 'new-session/:id',
+                loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
+                title: 'New Session',
+            },
+            {
                 path: 'patient-list',
                 loadComponent: () => import('./dr-home/dr-home.component').then(m => m.DrHomeComponent),
                 title: 'Patient List',

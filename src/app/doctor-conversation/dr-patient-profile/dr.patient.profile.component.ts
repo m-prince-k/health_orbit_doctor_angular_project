@@ -63,7 +63,9 @@ export class DrPatientProfileComponent implements OnInit {
     @Input() consultationData: any = [];
     @Input() doctorData!: any;
     @Input() symptomsArray:string[] = [];
+
     @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
+    @Output() showEditPatientForm:EventEmitter<boolean> = new EventEmitter(false);
 
     ngOnChanges(changes: SimpleChanges) {
         // const session_type = this.encryptionService.getDecryptedData('session_type');
@@ -72,6 +74,7 @@ export class DrPatientProfileComponent implements OnInit {
         // }else{
         //     this.activeConsultation = this.consultationData[0]?.id;
         // }
+        this.activeConsultation = this.consultationData[0]?.id;
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
@@ -102,6 +105,11 @@ export class DrPatientProfileComponent implements OnInit {
                 this.showDetail.emit(res?.data);
             }
         });
+    }
+
+
+    showEditForm(){
+        this.showEditPatientForm.emit(true);
     }
 
     ngOnDestroy() {

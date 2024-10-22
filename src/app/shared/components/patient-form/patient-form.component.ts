@@ -17,6 +17,10 @@ import { ConversationService } from '../../services/conversation.service';
 import { EncryptionService } from '../../services/encryption-service';
 import { conversationOptions } from '../../constant/options.modal';
 import { ToastrService } from 'ngx-toastr';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+
+
+type ComponentType = 'Form' | 'ModalForm';
 
 @Component({
   selector: 'app-patient-form',
@@ -32,6 +36,7 @@ export class PatientFormComponent {
   dobPlaceHolder!: string;
   age!: number;
   addPatientForm!: FormGroup;
+  editForm!: FormGroup;
   bloodGroup = [
     "A+",
     "A-",
@@ -47,9 +52,14 @@ export class PatientFormComponent {
 
   patientStatus = AddPaitent;
   flowProcessStatus = ProcessStatus;
+  editFormValue!:any;
   @Input() formStatus!: string;
   @Input() processStatus!: string;
   @Input() patientDetails!: any;
+
+
+
+  @Input({ required: true }) componentType!: ComponentType;
 
   @Output() emitPatientDetails = new EventEmitter();
   @Output() refereshPatientList = new EventEmitter<boolean>(false);
@@ -60,7 +70,7 @@ export class PatientFormComponent {
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
   toasterService = inject(ToastrService);
-
+  dialougeService = inject(MatDialog);
   isExistingPatient = false;
   responseMessage!: string;
 
@@ -112,7 +122,7 @@ export class PatientFormComponent {
       switch (formStatus) {
         case AddPaitent.ADD_PATIENT:
           this.addPatientForm.get('name')?.setValidators([Validators.required, nameValidatorWithSpace(), Validators.minLength(3), Validators.maxLength(25)]);
-          this.addPatientForm.get('patient_id')?.setValidators([Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]);
+          // this.addPatientForm.get('patient_id')?.setValidators([Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]);
           this.addPatientForm.updateValueAndValidity();
           break;
         case AddPaitent.PATIENT_DETAILS:
@@ -136,33 +146,48 @@ export class PatientFormComponent {
   }
 
   patchDetailsForEdit() {
-    if (this.processStatus === this.flowProcessStatus.EDIT_PATIENT && this.patientDetails) {
-      console.log(this.patientDetails, "aaaaaaaaaaa");
-      const payload = {
-        name: this.patientDetails?.name,
-        gender: this.patientDetails?.gender || '',
-        height: this.patientDetails?.height || '',
-        weight: this.patientDetails?.weight || '',
-        date: this.patientDetails?.date || '',
-        blood: this.patientDetails?.blood || '',
-        patient_id: this.patientDetails?.patient_id || '',
-        age: this.patientDetails?.age || '',
+    if(this.componentType === 'Form'){
+      if (this.processStatus === this.flowProcessStatus.EDIT_PATIENT && this.patientDetails) {
+        const payload = {
+          name: this.patientDetails?.name,
+          gender: this.patientDetails?.gender || '',
+          height: this.patientDetails?.height || '',
+          weight: this.patientDetails?.weight || '',
+          date: this.patientDetails?.date || '',
+          blood: this.patientDetails?.blood || '',
+          patient_id: this.patientDetails?.patient_id || '',
+          age: this.patientDetails?.age || '',
+          id: this.patientDetails?.id || ''
+        }
+        this.addPatientForm.patchValue(payload);
+        this.age = this.patientDetails?.age || 0;
+      } else if (this.processStatus === ProcessStatus.START_CONSULTATION && this.formStatus === AddPaitent.PATIENT_DETAILS) {
+        this.addPatientForm.get('name')?.setValue(this.conversationService.patientDetails$()?.name);
+        this.addPatientForm.get('patient_id')?.setValue(this.conversationService.patientDetails$()?.patient_id);
       }
-      console.log(payload, "Aaaaaaaaa")
-      this.addPatientForm.patchValue(payload);
-      this.age = this.patientDetails?.age || 0;
-    } else if (this.processStatus === ProcessStatus.START_CONSULTATION && this.formStatus === AddPaitent.PATIENT_DETAILS) {
-      console.log(this.conversationService.patientDetails$(), "ddddd");
-      this.addPatientForm.get('name')?.setValue(this.conversationService.patientDetails$()?.name);
-      this.addPatientForm.get('patient_id')?.setValue(this.conversationService.patientDetails$()?.patient_id);
+    }else{
+      console.log(this.patientDetails, "while modal open");
+      if(this.patientDetails){
+        this.editForm.patchValue({
+          patient_id:this.patientDetails?.patient_id || '',
+          gender:this.patientDetails?.gender || '',
+          height:this.patientDetails?.height || '',
+          weight:this.patientDetails?.weight || '',
+          date: this.patientDetails?.date || '',
+          blood: this.patientDetails?.blood || '',
+          age: this.patientDetails?.age || '',
+          id: this.patientDetails?.id || '',
+          name:this.patientDetails?.name || ''
+        });
+      }
+      this.age = this.patientDetails?.age || 0
     }
   }
 
   handlePatientEdit() {
-    this.patientService.updateExistingPatient(this.addPatientForm.value).subscribe({
+    this.patientService.updateExistingPatient({ ...this.addPatientForm.value, id: this.patientDetails?.id, age: this.age || 0 }).subscribe({
       next: (response: any) => {
         if (response && response?.status === 200) {
-          console.log(response, "response");
           this.refereshPatientList.emit(true)
         }
       },
@@ -179,7 +204,6 @@ export class PatientFormComponent {
 
     switch (this.processStatus) {
       case ProcessStatus.START_CONSULTATION:
-        console.log("Start Consultaiton");
         this.handleAddPatientWithThread();
         break;
       case ProcessStatus.ADD_NEW_PATIENT:
@@ -199,17 +223,45 @@ export class PatientFormComponent {
       } else {
         const payload = {
           name: this.addPatientForm.get('name')?.value,
-          patient_id: this.addPatientForm.get('patient_id')?.value
+          patient_id: this.addPatientForm.get('patient_id')?.value || null
         }
         this.patientService.addNewPatient(payload).pipe().subscribe({
           next: (response: any) => {
             if (response) {
-              if (response?.patient_details?.is_existing) {
+              if (response?.data?.is_existing) {
                 this.isExistingPatient = true;
                 this.responseMessage = response?.message;
                 return;
               } else {
-                this.router.navigateByUrl('/doctor/patient-list')
+                // this.router.navigateByUrl('/doctor/patient-list')
+                this.conversationService.patientDetails$.update(({ ...prevValue }) => {
+                  return {
+                    ...prevValue, ...response?.data, name: this.addPatientForm.get('name')?.value,
+                    patient_id: this.addPatientForm.get('patient_id')?.value,
+                    id: response?.data?.id
+                  }
+                });
+                this.conversationService.startConsultation({ ...this.conversationService.patientDetails$(), session_type: 1 }).subscribe({
+                  next: (response: any) => {
+                    if (response && response?.status === 200) {
+                      localStorage.removeItem('last_consultation_id');
+                      const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+                      localStorage.setItem('last_consultation_id', last_consultation_id);
+                      const patientId = this.conversationService.patientDetails$()?.uuid ? this.conversationService.patientDetails$()?.uuid : this.encryptionService.getDecryptedData('patientId');
+                      const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+                      localStorage.setItem('session_type', encryptSession);
+                      this.conversationService.selectedLangugae.set('en');
+                      this.router.navigate([`/doctor/new-consultation/${patientId}`]);
+                    }
+                  },
+                  error: (error) => {
+                    this.toasterService.error(error?.error?.message);
+                  },
+                  complete: () => {
+                    this.addPatientForm.reset();
+                  }
+                });
+                // this.emitThreadOption.emit(conversationOptions.Start_New_Conversation);
               }
             }
           },
@@ -222,7 +274,6 @@ export class PatientFormComponent {
         })
       }
     } else if (this.processStatus === ProcessStatus.START_CONSULTATION && this.formStatus === AddPaitent.CONSULTATION) {
-      console.log(this.conversationService.patientDetails$(), "while starting consultation");
 
       if (this.addPatientForm.valid) {
         const payload = { ...this.conversationService.patientDetails$(), age: this.age || 0, symptoms: (this.addPatientForm.get('symptoms')?.value as Array<string>).join(""), patient_type: this.addPatientForm.get('patient_type')?.value, name: this.conversationService.patientDetails$()?.name, patient_id: this.conversationService.patientDetails$()?.patient_id, session_type: 1 };
@@ -249,11 +300,10 @@ export class PatientFormComponent {
         });
       }
     } else if (this.processStatus === ProcessStatus.START_CONSULTATION && this.formStatus === AddPaitent.PATIENT_DETAILS) {
-      this.conversationService.patientDetails$.update((prevavlue) => prevavlue = { ...this.addPatientForm.value, isEdited: true, age: this.age });
-      this.patientService.updateExistingPatient({...this.addPatientForm.value, age:this.age}).subscribe({
+      this.conversationService.patientDetails$.update((prevavlue) => prevavlue = { ...prevavlue, ...this.addPatientForm.value, isEdited: true, age: this.age });
+      this.patientService.updateExistingPatient({ ...this.addPatientForm.value, age: this.age, id: this.conversationService.patientDetails$()?.id }).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
-            console.log(response, "response");
             // this.refereshPatientList.emit(true)
             this.conversationService.startstep.update((prevValue) => prevValue + 1);
           }
@@ -282,7 +332,7 @@ export class PatientFormComponent {
         this.patientService.addNewPatient(payload).pipe().subscribe({
           next: (response: any) => {
             if (response) {
-              if (response?.patient_details?.is_existing) {
+              if (response?.data?.is_existing) {
                 this.isExistingPatient = true;
                 this.responseMessage = response?.message;
                 return;
@@ -300,8 +350,6 @@ export class PatientFormComponent {
         })
       }
     } else if (this.formStatus === AddPaitent.CONSULTATION) {
-      console.log("go with consultation");
-      console.log(this.patientDetails)
       if (this.addPatientForm.valid) {
         const payload = { ...this.patientDetails, age: this.age || 0, symptoms: (this.addPatientForm.get('symptoms')?.value as Array<string>).join(""), patient_type: this.addPatientForm.get('patient_type')?.value };
         this.conversationService.addPatient(payload).subscribe({
@@ -332,18 +380,31 @@ export class PatientFormComponent {
 
 
   initForm() {
-    this.addPatientForm = new FormGroup({
-      name: new FormControl(),
-      patient_id: new FormControl(),
-      gender: new FormControl(),
-      age: new FormControl({ value: '', disabled: true }),
-      height: new FormControl(),
-      weight: new FormControl(),
-      date: new FormControl(),
-      patient_type: new FormControl(),
-      blood: new FormControl(),
-      symptoms: new FormControl(),
-    })
+    if (this.componentType === 'Form') {
+      this.addPatientForm = new FormGroup({
+        name: new FormControl(),
+        patient_id: new FormControl(),
+        gender: new FormControl(),
+        age: new FormControl({ value: '', disabled: true }),
+        height: new FormControl(),
+        weight: new FormControl(),
+        date: new FormControl(),
+        patient_type: new FormControl(),
+        blood: new FormControl(),
+        symptoms: new FormControl(),
+      })
+    } else {
+      this.editForm = new FormGroup({
+        patient_id: new FormControl(''),
+        name: new FormControl(''),
+        gender: new FormControl(''),
+        age: new FormControl({ value: '', disabled: true }),
+        height: new FormControl(''),
+        weight: new FormControl(''),
+        date: new FormControl(''),
+        blood: new FormControl(''),
+      })
+    }
   }
 
 
@@ -415,6 +476,11 @@ export class PatientFormComponent {
     if (selectedDate) {
       this.age = this.calculateAge(selectedDate);
     }
+  }
+
+  sendEditPayload(){
+    this.editFormValue = {...this.editForm.value, age:this.age || 0, id:this.patientDetails?.id};
+    this.emitPatientDetails.emit(this.editFormValue);
   }
 
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, viewChild, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
@@ -18,6 +18,8 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { NgIf } from '@angular/common';
+import { PatientFormComponent } from "../../shared/components/patient-form/patient-form.component";
+import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 
 export interface uppendValue {
   summary: string,
@@ -38,7 +40,8 @@ export interface uppendValue {
     DrTranscriptComponent,
     DrToolbarComponent,
     DrSummaryComponent,
-    NgIf
+    NgIf,
+    PatientFormComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -85,7 +88,7 @@ export class DrNewConversationComponent implements OnInit {
   file_url: string = '';
   optimiseTranscriptValue: any;
   optimizeTranscriptBackup: any;
-  downloadableFileUrl!:any;
+  downloadableFileUrl!: any;
   selectedSession: any;
   currentSummary: any;
   patientData: any = {};
@@ -93,22 +96,25 @@ export class DrNewConversationComponent implements OnInit {
   consultationData: any = [];
   currentConsultation: any;
   selectedPrompt: string = '';
+  retryTranscriptPayload!: any;
   pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
+  @ViewChild('editPatientModal', { static: true }) editForm!: TemplateRef<any>;
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
   domSanitizer = inject(DomSanitizer);
-  changeDetectionRef = inject(ChangeDetectorRef)
+  changeDetectionRef = inject(ChangeDetectorRef);
+  patientFormService = inject(PatientFormService)
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
   retryCount = 1;
   showIndex!: number;
 
-  symptomsArray:string[] =[];
+  symptomsArray: string[] = [];
 
 
 
@@ -133,12 +139,12 @@ export class DrNewConversationComponent implements OnInit {
 
     if (event?.sessions?.length) {
       this.sessionList = event?.sessions;
-      this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0] && this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
+      this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
       this.selectedSession = this.sessionList[0];
       this.appendData(event?.sessions[0]);
       if (this.selectedSession?.optimized_transcript) {
         this.optimizeTranscriptFailed = false;
-      }else{
+      } else {
         this.optimizeTranscriptFailed = true;
       }
 
@@ -166,7 +172,7 @@ export class DrNewConversationComponent implements OnInit {
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
-          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null),(parsedSummary['iCD_10_diagnosis'] || null),(parsedSummary['plan_of_care']||null)];
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null)];
           this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
           this.summaryToggaled = true;
@@ -271,8 +277,16 @@ export class DrNewConversationComponent implements OnInit {
     }
   };
 
-  checkAudioRecorded(isAudioRecorded: any) {
+  retryTranscript() {
+    debugger;
+    if (this.retryTranscriptPayload) {
+      this.checkAudioRecorded(this.retryTranscriptPayload, true);
+    }
+  }
+
+  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
+      this.retryTranscriptPayload = isAudioRecorded;
       this.transcriptOption = 'original';
       if (this.summaryToggaled) {
         this.summaryToggaled = false;
@@ -291,7 +305,6 @@ export class DrNewConversationComponent implements OnInit {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }
       formData.append('conversation_type', this.conversationService.selectConversation$().toString());
-
       this.conversationService.generateTranscript(formData).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Generate_transcript_Response) => {
           if (response.status === 200) {
@@ -299,7 +312,7 @@ export class DrNewConversationComponent implements OnInit {
             this.update_file_url(response?.data?.file_url);
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
-            this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0] && this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
+            this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
             if (this.sessionList.length) {
               this.selectedSession = this.sessionList[this.sessionList.length - 1];
             }
@@ -327,10 +340,10 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  showDownloadAudio(AudioBlob:File){
+  showDownloadAudio(AudioBlob: File) {
     this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
   }
-  
+
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
       this.retryCount++;
@@ -351,6 +364,7 @@ export class DrNewConversationComponent implements OnInit {
           }
         },
         error: (error: HttpErrorResponse) => {
+          this.retryCount = 0;
           this.optimized_transcrip_value = '';
           this.optimizeTranscriptFailed = true;
           this.transcriptOption = 'optimised';
@@ -530,7 +544,7 @@ export class DrNewConversationComponent implements OnInit {
       localStorage.setItem('patientId', encryptedPatientId);
 
       const payload = {
-        patient_id: patient_id,
+        uuid: patient_id,
         session_type: this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
       };
 
@@ -551,19 +565,20 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private setPatientData(data: any) {
-    this.consultationData = data?.consultations;
-    this.currentConsultation = data?.myConsultation;
-    this.patientData.name = data?.name;
-    this.patientData.avtar = data?.avtar;
-    this.patientData.city = data?.city;
-    this.patientData.country = data?.country;
-    this.patientData.blood = data?.blood;
-    this.patientData.height = data?.height;
-    this.patientData.weight = data?.weight;
-    this.patientData.age = data?.age;
-    this.patientData.gender = data?.gender;
-    this.patientData.state = data?.location;
-    this.patientData.patient_id = data?.patient_id;
+    this.consultationData = data?.consultations || null;
+    this.currentConsultation = data?.myConsultation || null;
+    this.patientData.name = data?.name || null;
+    this.patientData.avtar = data?.avtar || null;
+    this.patientData.city = data?.city || null;
+    this.patientData.country = data?.country || null;
+    this.patientData.blood = data?.blood || null;
+    this.patientData.height = data?.height || null;
+    this.patientData.weight = data?.weight || null;
+    this.patientData.age = data?.age || null;
+    this.patientData.gender = data?.gender || null;
+    this.patientData.state = data?.location || null;
+    this.patientData.patient_id = data?.patient_id || null;
+    this.patientData.id = data?.id || null;
     this.symptomsArray = data?.symptoms && data?.symptoms.split(',')
   }
 
@@ -599,7 +614,7 @@ export class DrNewConversationComponent implements OnInit {
             if (sessionData.length) {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData;
-              this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0] && this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
+              this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[0];
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
@@ -1155,6 +1170,45 @@ export class DrNewConversationComponent implements OnInit {
 
   }
   // highlight transcript response end
+
+
+  // show Edit Form
+
+  showEditForm(isShowForm: Boolean) {
+    if (isShowForm) {
+      this.dialogRef = this.modalService.open(this.editForm, {
+        panelClass: 'editPatientForm',
+        width: '720px',
+        disableClose: true
+      });
+    }
+  }
+
+  updatePatientDetails(patientDetails: any) {
+    if (patientDetails) {
+      console.log(patientDetails);
+      this.patientFormService.updateExistingPatient(patientDetails).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+            console.log(response);
+            this.patientData.name = response?.data?.name || null;
+            this.patientData.avtar = response?.data?.avtar || null;
+            this.patientData.city = response?.data?.city || null;
+            this.patientData.country = response?.data?.country || null;
+            this.patientData.blood = response?.data?.blood || null;
+            this.patientData.height = response?.data?.height || null;
+            this.patientData.weight = response?.data?.weight || null;
+            this.patientData.age = response?.data?.age || null;
+            this.patientData.gender = response?.data?.gender || null;
+            this.patientData.state = response?.data?.location || null;
+            this.patientData.patient_id = response?.data?.patient_id || null;
+            this.patientData.id = response?.data?.id || null;
+            this.dialogRef.close();
+          }
+        }
+      })
+    }
+  }
 
 
   ngOnDestroy() {

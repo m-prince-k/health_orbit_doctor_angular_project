@@ -5,7 +5,8 @@
             @if (!collapse_btn) {
             <div class="dr-patient-profile">
                 <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
-                    [doctorData]="doctorData" [consultationData]="consultationData" [symptomsArray]="symptomsArray" ></dr-patient-profile>
+                    [doctorData]="doctorData" [consultationData]="consultationData"
+                    [symptomsArray]="symptomsArray" (showEditPatientForm)="showEditForm($event)"></dr-patient-profile>
             </div>
             }
             <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">
@@ -19,7 +20,7 @@
         <div class="col-12 col-sm-12 col-md-9 col-lg-9" [ngStyle]="{'width':collapse_btn?'98%':'calc(100% - 400px)'}">
             <div class="dr-patient-session">
                 @if(!isTranscriptGenerated){
-                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event)"></dr-patient-session>
+                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)"></dr-patient-session>
                 }@else {
 
                 <div class="patient-session-summary">
@@ -313,6 +314,9 @@
                         </main>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
+                                <li class="optionlistItem">
+                                    <button class="optioncta" (click)="retryTranscript()">Re-generate Transcript</button>
+                                </li>
                                 @if(optimizeTranscriptFailed){
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="handleOptimizeTranscript()"
@@ -457,3 +461,8 @@
         </button>
     </div>
 </div>
+
+
+<ng-template #editPatientModal>
+    <app-patient-form [componentType]="'ModalForm'" [patientDetails]="patientData" (emitPatientDetails)="updatePatientDetails($event)"></app-patient-form>
+</ng-template>
