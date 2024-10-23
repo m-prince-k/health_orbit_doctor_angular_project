@@ -350,7 +350,11 @@ export class DrNewConversationComponent implements OnInit {
           this.optimized_transcrip_value = '';
           this.handleOptimizeTranscript();
         }
-      })
+      });
+      window.addEventListener('offline', () => {
+        this.showDownloadAudio(isAudioRecorded);
+        this.toasterService.error('You are offline. Please check your connection.');
+      });
     }
   }
 
