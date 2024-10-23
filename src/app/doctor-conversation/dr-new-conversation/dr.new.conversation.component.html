@@ -5,8 +5,8 @@
             @if (!collapse_btn) {
             <div class="dr-patient-profile">
                 <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
-                    [doctorData]="doctorData" [consultationData]="consultationData"
-                    [symptomsArray]="symptomsArray" (showEditPatientForm)="showEditForm($event)"></dr-patient-profile>
+                    [doctorData]="doctorData" [consultationData]="consultationData" [symptomsArray]="symptomsArray"
+                    (showEditPatientForm)="showEditForm($event)"></dr-patient-profile>
             </div>
             }
             <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">
@@ -20,7 +20,8 @@
         <div class="col-12 col-sm-12 col-md-9 col-lg-9" [ngStyle]="{'width':collapse_btn?'98%':'calc(100% - 400px)'}">
             <div class="dr-patient-session">
                 @if(!isTranscriptGenerated){
-                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)" [downloadBackupURL]="downloadableFileUrl"></dr-patient-session>
+                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)"
+                    [downloadBackupURL]="downloadableFileUrl"></dr-patient-session>
                 }@else {
 
                 <div class="patient-session-summary">
@@ -32,7 +33,7 @@
                                 <h1>Output</h1>
                                 @if(transcriptToggaled){
                                 <div class="transcriptActionWrapper">
-                                    <button class="btn" j (click)="ShowTranscript()" [disabled]="!is_summary_available">
+                                    <button class="btn" (click)="ShowTranscript()" [disabled]="!is_summary_available">
                                         <p class="headline-medium mb-0">Transcript</p>
                                         <img src="assets/icons/dr-summary/summary.svg" alt="summary">
                                     </button>
@@ -292,19 +293,21 @@
                             <div class="show-transcript h-100">
                                 <div class="contentbody h-100">
                                     @if (transcriptOption==='optimised') {
-                                        <div class="d-flex align-items-center justify-content-between">
-                                            <p class="subtitle-medium title">Optimised Transcript</p>
-                                            <div class="d-flex align-items-center">
-                                                <p class="subtitle-medium mb-0 me-3">Citation</p>
-                                                <mat-slide-toggle color="primary" (change)="hideCitation($event)"></mat-slide-toggle>
-                                            </div>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <p class="subtitle-medium title">Optimised Transcript</p>
+                                        <div class="d-flex align-items-center">
+                                            <p class="subtitle-medium mb-0 me-3">Citation</p>
+                                            <mat-slide-toggle color="primary"
+                                                (change)="hideCitation($event)"></mat-slide-toggle>
                                         </div>
+                                    </div>
                                     @if (optimized_transcrip_value) {
                                     <ul class="doctorPatientConversation p-0 custom-scroll">
                                         @for (item of optimized_transcrip_value; track $index) {
                                         <li class="doctor mb-3">
                                             @if(item.start){
-                                            <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff"></p>
+                                            <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff">
+                                            </p>
                                             }
                                             @if(item.text){
                                             <p class="speaker body" [innerHTML]="item.text"></p>
@@ -314,8 +317,13 @@
                                     </ul>
                                     }
                                     }@else {
-                                    <p class="subtitle-medium title">Transcript</p>
-                                    <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}</p>
+                                        <div class="transcriptWrapper">
+                                            <p class="subtitle-medium title">Transcript</p>
+                                            <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}</p>
+                                            <button class="btn transcriptCopy" (click)="copyTranscript()">
+                                                <img src="assets/icons/document-copy.svg"/>
+                                            </button>
+                                        </div>
                                     }
                                 </div>
                             </div>
@@ -323,16 +331,18 @@
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
                                 @if(optimized_transcrip_value){
-                                    <li class="optionlistItem">
-                                        <button class="optioncta" (click)="retryTranscript()" [disabled]="!optimized_transcrip_value || !file_url">Re-generate Transcript</button>
-                                    </li>
-                                    @if(optimizeTranscriptFailed){
-                                    <li class="optionlistItem">
-                                        <button class="optioncta" (click)="handleOptimizeTranscript()"
-                                            [disabled]="retryCount > 1">Re-generate Optimize Transcript</button>
-                                    </li>
-                                    }
+                                <li class="optionlistItem">
+                                    <button class="optioncta" (click)="retryTranscript()"
+                                        [disabled]="!optimized_transcrip_value || !file_url">Re-generate
+                                        Transcript</button>
+                                </li>
                                 }
+                                @if(optimizeTranscriptFailed){
+                                }
+                                <li class="optionlistItem">
+                                    <button class="optioncta" (click)="retryOptimizeTranscript()"
+                                        [disabled]="retryCount > 1">Re-generate Optimize Transcript</button>
+                                </li>
                                 <li class="optionlistItem">
                                     @if (is_summary_available) {
                                     @if (summaryToggaled) {
@@ -475,5 +485,6 @@
 
 
 <ng-template #editPatientModal>
-    <app-patient-form [componentType]="'ModalForm'" [patientDetails]="patientData" (emitPatientDetails)="updatePatientDetails($event)"></app-patient-form>
+    <app-patient-form [componentType]="'ModalForm'" [patientDetails]="patientData"
+        (emitPatientDetails)="updatePatientDetails($event)"></app-patient-form>
 </ng-template>
