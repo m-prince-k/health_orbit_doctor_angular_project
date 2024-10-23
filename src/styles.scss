@@ -790,3 +790,26 @@ input[type=number] {
         border-bottom: none;
     }
 }
+
+
+// mat-menu cutomize
+
+.mat-mdc-menu-panel{
+    border-radius: 12px !important;
+    .mat-mdc-menu-content{
+        padding: 0 !important;
+
+        .mat-mdc-menu-item{
+            padding: 6px 12px !important;
+            .mat-mdc-menu-item-text{
+                @extend .body;
+                font-family: "Poppins", sans-serif !important;
+            }
+            &:is(.removePatient){
+                .mat-mdc-menu-item-text{
+                    color: $Error_500 !important;
+                }
+            }
+        }
+    }
+}

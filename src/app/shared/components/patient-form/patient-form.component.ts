@@ -15,12 +15,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ConversationService } from '../../services/conversation.service';
 import { EncryptionService } from '../../services/encryption-service';
-import { conversationOptions } from '../../constant/options.modal';
+import { ComponentType, conversationOptions } from '../../constant/options.modal';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 
-type ComponentType = 'Form' | 'ModalForm';
 
 @Component({
   selector: 'app-patient-form',
