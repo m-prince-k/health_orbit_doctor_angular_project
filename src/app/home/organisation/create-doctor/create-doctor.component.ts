@@ -51,6 +51,9 @@ export class CreateDoctorComponent {
     { name: 'USA', code: '+1' },
     { name: 'UAE', code: '+971' },
     { name: 'UK', code: '+44' },
+    { name: 'India', code: '+91' },
+    { name: 'Singapore', code: '+65' },
+    { name: 'Indonesia', code: '+62' },
   ];
 
   featuresListing: any[] = [];
