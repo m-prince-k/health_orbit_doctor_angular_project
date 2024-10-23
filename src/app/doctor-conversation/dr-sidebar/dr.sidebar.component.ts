@@ -12,10 +12,75 @@ import { PendoService } from '../../shared/services/pendo.service';
     styleUrl: './dr.sidebar.component.scss',
 })
 export class DrSidebarComponent implements OnInit {
-    authService = inject(AuthService);
-    router = inject(Router);  
-    pendoService = inject(PendoService);
-    
+
+
+    doctorRoutes = [
+        {
+            label:'Home',
+            icon:'assets/icons/sidebar/message-add.svg',
+            activeRouteClass:['active-route'],
+            url:'home'
+        },
+        {
+            label:'Patients',
+            icon:'assets/icons/sidebar/category.svg',
+            activeRouteClass:['active-route'],
+            url:'patient-list'
+        }
+    ];
+
+    organizationRoutes = [
+        {
+            label:'Home',
+            icon:'assets/icons/sidebar/message-add.svg',
+            activeRouteClass:['active-route'],
+            url:'doctor/dashboard'
+        },
+        {
+            label:'Doctors',
+            icon:'assets/icons/sidebar/category.svg',
+            activeRouteClass:['active-route'],
+            url:'doctor/doctor-list'
+        }
+    ]
+
+    adminRoutes = [
+        {
+            label: 'Home',
+            icon:'assets/icons/sidebar/message-add.svg',
+            activeRouteClass:['active-route'],
+            url: '/home/organisation/dashboard'
+          },
+          {
+            label: 'Organisation List',
+            icon:'assets/icons/sidebar/category.svg',
+            activeRouteClass:['active-route'],
+            url: '/home/organisation/organisation-list'
+          },
+          {
+            label: 'Doctor List',
+            icon:'assets/icons/sidebar/category.svg',
+            activeRouteClass:['active-route'],
+            url: '/home/doctor/doctor-list'
+          },
+          {
+            label: 'Prompt List',
+            icon:'assets/icons/sidebar/category.svg',
+            activeRouteClass:['active-route'],
+            url: '/home/organisation/prompt-list'
+          },
+          {
+            label: 'Specialization List',
+            icon:'assets/icons/sidebar/category.svg',
+            activeRouteClass:['active-route'],
+            url: '/home/organisation/specialization-list'
+          }
+    ]
+
+    constructor(
+        public authService: AuthService,
+        private router: Router,
+    ) { }
 
     ngOnInit(): void {
 
