@@ -288,7 +288,6 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   retryTranscript() {
-    debugger;
     if (this.retryTranscriptPayload) {
       this.checkAudioRecorded(this.retryTranscriptPayload, true);
     }
@@ -355,9 +354,15 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
+  retryOptimizeTranscript(){
+    this.transcriptOption = 'original';
+    this.optimized_transcrip_value = '';
+    this.handleOptimizeTranscript();
+  }
+
   showDownloadAudio(AudioBlob: File) {
-    this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
     this.isTranscriptGenerated = false;
+    this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
   }
 
   handleOptimizeTranscript() {
@@ -669,6 +674,15 @@ export class DrNewConversationComponent implements OnInit {
       navigator.clipboard.writeText(summaryElement.textContent!).then(() => {
         this.toasterService.success("Copied");
       });
+    }
+  }
+
+  copyTranscript(){
+    const transcriptElement: HTMLDivElement = document.querySelector('main .transcriptWrapper .Originaltranscript')!;
+    if(transcriptElement){
+      navigator.clipboard.writeText(transcriptElement.textContent!).then(()=>{
+        this.toasterService.success("Transcript Copied")
+      })
     }
   }
 
