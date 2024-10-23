@@ -120,7 +120,7 @@ export class PatientFormComponent {
     if (formStatus) {
       switch (formStatus) {
         case AddPaitent.ADD_PATIENT:
-          this.addPatientForm.get('name')?.setValidators([Validators.required, nameValidatorWithSpace(), Validators.minLength(3), Validators.maxLength(25)]);
+          this.addPatientForm.get('name')?.setValidators([Validators.required, Validators.minLength(3), Validators.maxLength(25)]);
           // this.addPatientForm.get('patient_id')?.setValidators([Validators.required, idValidator(), Validators.minLength(3), Validators.maxLength(25)]);
           this.addPatientForm.updateValueAndValidity();
           break;
