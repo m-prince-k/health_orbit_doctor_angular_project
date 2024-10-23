@@ -37,5 +37,7 @@ export enum conversationOptions{
 }
 
 
+export  type ComponentType = 'Form' | 'ModalForm';
+
 
 // 

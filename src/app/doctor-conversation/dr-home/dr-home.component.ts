@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { ConversationService } from '../../shared/services/conversation.service';
@@ -9,12 +9,13 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
-import { conversationOptions } from '../../shared/constant/options.modal';
+import { ComponentType, conversationOptions } from '../../shared/constant/options.modal';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
 import { PatientFormComponent } from '../../shared/components/patient-form/patient-form.component';
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { PatientService } from '../../shared/services/patient.service';
+import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 
 @Component({
   selector: 'dr-home',
@@ -29,7 +30,6 @@ export class DrHomeComponent implements OnInit {
   backupPatientData: any[] = []
   searchForm!: FormGroup;
   consultationId!: number;
-  chnageDetc = inject(ChangeDetectorRef);
   consultationForm!: FormGroup;
   isShowForm: boolean = false;
   consultationPayload!: ADD_PATIENT;
@@ -38,13 +38,24 @@ export class DrHomeComponent implements OnInit {
   private destroy$: Subject<void> = new Subject<void>();
   processStatus!: string;
   formStatus!: string;
+  deletePatientName!: string;
+  dialogRef!: MatDialogRef<unknown>;
+
+  componentType: ComponentType = 'Form';
 
   colorSet: string[] = ['#D7A6E3', '#A494F2', '#592DE8', '#FAE18C', '#B8858A'];
   // Array to store gradients for each patient
   patientGradients: string[] = [];
 
+  chnageDetc = inject(ChangeDetectorRef);
+  modalService = inject(MatDialog);
+  patientFormService = inject(PatientFormService)
+
+  @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
+
+  @ViewChild('editPatientConfirmation', { static: true }) editPatientConfirmation!: TemplateRef<unknown>;
+
   constructor(
-    private modalService: MatDialog,
     private router: Router,
     private conversationService: ConversationService,
     private encryptionService: EncryptionService,
@@ -274,26 +285,57 @@ export class DrHomeComponent implements OnInit {
 
   removePatient(patient: any) {
     if (patient) {
-      const payload = {
-        uuid: patient?.uuid
-      }
-      this.patientService.removePatient(payload).subscribe({
-        next: (response: any) => {
-          if (response) {
-            console.log(response);
-            this.refershList(true);
+      this.deletePatientName = patient?.name;
+      this.modalService.open(this.deletePatientConfirmation, {
+        panelClass: 'deleteConfirmation',
+        width: '440px'
+      }).afterClosed().subscribe({
+        next: (isClosed: boolean) => {
+          if (isClosed) {
+            const payload = {
+              uuid: patient?.uuid
+            }
+            this.patientService.removePatient(payload).subscribe({
+              next: (response: any) => {
+                if (response) {
+                  this.refershList(true);
+                }
+              }
+            })
           }
         }
       })
+
     }
   }
 
 
   editPatientDetails(index: number, patientDetails: any) {
-    this.selectedIndex = index;
-    this.isShowForm = true;
+    // this.selectedIndex = index;
+    // this.isShowForm = true;
+    // this.patientPayload = patientDetails;
+    // this.processStatus = ProcessStatus.EDIT_PATIENT;
+    this.componentType = 'ModalForm';
     this.patientPayload = patientDetails;
-    this.processStatus = ProcessStatus.EDIT_PATIENT;
+    this.dialogRef = this.modalService.open(this.editPatientConfirmation, {
+      panelClass: 'editPatient',
+      width: '720px',
+      disableClose: true,
+    })
+  }
+
+  updateDetails(updatePatientPayload: unknown) {
+    if (updatePatientPayload) {
+      this.patientFormService.updateExistingPatient(updatePatientPayload).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+            this.toasterService.success("Patient Details Updated");
+            this.refershList(true);
+            this.dialogRef.close();
+          }
+        }
+      })
+    }
   }
 
   ngOnDestroy() {
