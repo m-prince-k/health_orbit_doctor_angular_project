@@ -3,20 +3,39 @@
         <img src="assets/icons/sidebar/logo.svg" alt="logo">
     </div> -->
     <div class="linkes">
+
+        @if(authService.loginRole === 'Doctor'){
         <ul>
-            <li routerLink="home" routerLinkActive="active-route" (click)="createNew()">
-                <img src="assets/icons/sidebar/message-add.svg" alt="logo">
-                <p>Home</p>
+            @for (item of doctorRoutes; track $index) {
+            <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
+                <img [src]="item.icon" alt="logo">
+                <p>{{item.label}}</p>
             </li>
-            <li routerLink="patient-list" routerLinkActive="active-route">
-                <img src="assets/icons/sidebar/category.svg" alt="category">
-                <p>Patinets</p>
+            }
+        </ul>
+        }@else if(authService.loginRole === 'Admin'){
+            <ul>
+                @for (item of adminRoutes ; track $index) {
+                <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
+                    <img [src]="item.icon" alt="logo">
+                    <p>{{item.label}}</p>
+                </li>
+                }
+            </ul>
+        }@else {
+        <ul>
+            @for (item of organizationRoutes ; track $index) {
+            <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
+                <img [src]="item.icon" alt="logo">
+                <p>{{item.label}}</p>
             </li>
-            <!-- <li routerLinkActive="active-route">
+            }
+        </ul>
+        }
+        <!-- <li routerLinkActive="active-route">
                 <img src="assets/icons/sidebar/setting.svg" alt="setting">
                 <p>Settings</p>
             </li> -->
-        </ul>
     </div>
     <div class="actions">
         <img src="assets/icons/sidebar/logout.svg" alt="logout" (click)="logout()">
