@@ -17,9 +17,9 @@
                                 <p class="id-gender-age">
                                     <span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'--'
                                         }}</span> |
-                                    <span class="gender">Gender {{ (patient?.gender?patient?.gender:'--') | titlecase
+                                    <span class="gender">{{ (patient?.gender?patient?.gender:'--') | titlecase
                                         }}</span> ,
-                                    <span class="age">Age {{ patient?.age?patient?.age:'--' }} Years</span>
+                                    <span class="age">{{ patient?.age?patient?.age + 'years':'--' }}</span>
                                 </p>
                             </div>
                         </div>
