@@ -36,10 +36,11 @@
                                     class="editPatientDetails">
                                     <span>Edit Patient Details</span>
                                 </button>
-
-                                <button type="button" (click)="startNewSession(patient)" mat-menu-item id="newRecording"
-                                    class="newRecording">Start New
-                                    Recording</button>
+                                @if(patient?.last_consultation_id){
+                                    <button type="button" (click)="startNewSession(patient)" mat-menu-item id="newRecording"
+                                        class="newRecording">Start New
+                                        Recording</button>
+                                }
                                 <!-- @if(patient?.is_today){
                                 }@else if(!patient?.is_today){
                                 } -->
