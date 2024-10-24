@@ -74,7 +74,7 @@ export class DrNewConversationComponent implements OnInit {
   is_summary_available: boolean = false;
   is_addNote: boolean = false;
   isPlaying: boolean = false;
-  isCitationOff:boolean = false;
+  isCitationOff: boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -89,7 +89,7 @@ export class DrNewConversationComponent implements OnInit {
   currentTime: string = new Date().toISOString();
   report_url: string = '';
   file_url: string = '';
-  downloadableFileUrl!:any;
+  downloadableFileUrl!: any;
   optimiseTranscriptValue: any;
   optimizeTranscriptBackup: any;
   selectedSession: any;
@@ -264,12 +264,12 @@ export class DrNewConversationComponent implements OnInit {
         });
       }
       const defaultTemplate = this.encryptionService.getDecryptedData('defaultTemplate');
-      if(defaultTemplate){
-        this.templateList  = this.templateList.map((template:any)=>{
-          if(template?.key === defaultTemplate){
-            return {...template, selected:true};
+      if (defaultTemplate) {
+        this.templateList = this.templateList.map((template: any) => {
+          if (template?.key === defaultTemplate) {
+            return { ...template, selected: true };
           }
-          return{...template}
+          return { ...template }
         })
         console.log("defaultTemplate", defaultTemplate, this.templateList)
       }
@@ -290,9 +290,9 @@ export class DrNewConversationComponent implements OnInit {
     this.file_url = '';
     if (file_url) {
       this.file_url = file_url;
-      this.commonService.convertFileObjectFromUrl(this.file_url).then((data)=>{
+      this.commonService.convertFileObjectFromUrl(this.file_url).then((data) => {
         console.log(data, "After converting from file url");
-        if(data){
+        if (data) {
           this.retryTranscriptPayload = data;
         }
       })
@@ -312,20 +312,20 @@ export class DrNewConversationComponent implements OnInit {
       this.retryTranscriptPayload = isAudioRecorded;
       this.transcriptOption = 'original';
       const fileReader = new FileReader();
-       fileReader.readAsDataURL(isAudioRecorded);
+      fileReader.readAsDataURL(isAudioRecorded);
       if (this.summaryToggaled) {
         this.summaryToggaled = false;
         this.summaryDataValue = [];
       }
       this.is_addNote = false;
       this.notesValue = '';
-      console.log( this.encryptionService.getDecryptedData('session_type')," this.encryptionService.getDecryptedData('session_type')")
+      console.log(this.encryptionService.getDecryptedData('session_type'), " this.encryptionService.getDecryptedData('session_type')")
       const formData = new FormData();
-      if(isRetry){
-      formData.append('session_type', '2');
-      this.conversationService.startNewSession$.update(()=>'0');
-      }else{
-      formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
+      if (isRetry) {
+        formData.append('session_type', '2');
+        this.conversationService.startNewSession$.update(() => '0');
+      } else {
+        formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
       }
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
       formData.append('audio_file', isAudioRecorded);
@@ -361,6 +361,12 @@ export class DrNewConversationComponent implements OnInit {
           if (error) {
             this.showDownloadAudio(isAudioRecorded);
             this.toasterService.error(error?.error?.message);
+            if (error.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
+              this.showDownloadAudio(isAudioRecorded);
+
+            } else {
+              this.showDownloadAudio(isAudioRecorded);
+            }
           }
         },
         complete: () => {
@@ -370,12 +376,11 @@ export class DrNewConversationComponent implements OnInit {
       });
       window.addEventListener('offline', () => {
         this.showDownloadAudio(isAudioRecorded);
-        this.toasterService.error('You are offline. Please check your connection.');
       });
     }
   }
 
-  retryOptimizeTranscript(){
+  retryOptimizeTranscript() {
     this.transcriptOption = 'original';
     this.optimized_transcrip_value = '';
     this.handleOptimizeTranscript();
@@ -384,6 +389,7 @@ export class DrNewConversationComponent implements OnInit {
   showDownloadAudio(AudioBlob: File) {
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
+    this.toasterService.error("Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss");
   }
 
   handleOptimizeTranscript() {
@@ -551,11 +557,11 @@ export class DrNewConversationComponent implements OnInit {
             console.log(response, "response");
             try {
               const parsedResponse = JSON.parse(`${response}`);
-            console.log(parsedResponse, "response");
+              console.log(parsedResponse, "response");
               if (parsedResponse.length) {
                 this.citaitonHighlightArray = (parsedResponse as Array<{ summary: string, optimizeTranscript: string[] }>);
                 this.isCitaionHighlightReady = true;
-                
+
               }
             } catch (error) {
               this.isCitaionHighlightReady = false;
@@ -634,7 +640,7 @@ export class DrNewConversationComponent implements OnInit {
           console.error(error);
         },
         complete: () => {
-          if(this.conversationService.conversationType() !== conversationOptions.Follow_Up_Conversation){
+          if (this.conversationService.conversationType() !== conversationOptions.Follow_Up_Conversation) {
             this.handleComplete();
           }
         }
@@ -731,10 +737,10 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  copyTranscript(){
+  copyTranscript() {
     const transcriptElement: HTMLDivElement = document.querySelector('main .transcriptWrapper .Originaltranscript')!;
-    if(transcriptElement){
-      navigator.clipboard.writeText(transcriptElement.textContent!).then(()=>{
+    if (transcriptElement) {
+      navigator.clipboard.writeText(transcriptElement.textContent!).then(() => {
         this.toasterService.success("Transcript Copied")
       })
     }
@@ -1188,8 +1194,8 @@ export class DrNewConversationComponent implements OnInit {
         const data = this.citaitonHighlightArray.find((item) =>
           item.summary.trim().toLowerCase() === value?.trim().toLowerCase()
         );
-        if(data){
-          console.log(data,"dataaaa")
+        if (data) {
+          console.log(data, "dataaaa")
           const matchingText = data?.optimizeTranscript;
           if (matchingText) {
             matchingText.forEach((text: string) => {
@@ -1201,10 +1207,10 @@ export class DrNewConversationComponent implements OnInit {
                     .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
                   const textWithSingleComma = text.replaceAll('"', "'").trim().toLowerCase();
                   console.table({ 1: innerText, 2: textWithSingleComma });
-  
+
                   if (innerText.includes(textWithSingleComma)) {
                     const textAfterReplace = this.wrapWithSpan(innerText, 'highlight');
-  
+
                     citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
                     const elementToScrollTo = document.querySelector('.highlight');
                     if (elementToScrollTo) {
@@ -1305,7 +1311,7 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  hideCitation(event:MatSlideToggleChange){
+  hideCitation(event: MatSlideToggleChange) {
     this.isCitationOff = !this.isCitationOff;
   }
 
