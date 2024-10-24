@@ -130,12 +130,12 @@ export class DrHomeComponent implements OnInit {
   }
 
   startNewSession(patient: any) {
-    const patientId = patient?.patient_id ? patient?.patient_id : this.encryptionService.getDecryptedData('patientId');
+    const patientId = patient?.uuid ? patient?.uuid : this.encryptionService.getDecryptedData('patientId');
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.handleConsultationOrSession(2, patient);
-    // this.router.navigate([`/doctor/home/${patientId}`]);
+    // this.handleConsultationOrSession(2, patient);
+    this.router.navigate([`/doctor/new-session/${patientId}`]);
   }
 
   startNewConsulation(patient: any, index: number) {

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, TemplateRef, viewChild, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, SimpleChange, TemplateRef, viewChild, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
@@ -55,6 +55,11 @@ export class DrPatientSessionComponent implements OnInit {
         private toasterService: ToastrService
     ) { }
 
+
+
+    ngOnChanges(changes:SimpleChange){
+        console.log(changes)
+    }
     ngOnInit(): void {
 
     }
