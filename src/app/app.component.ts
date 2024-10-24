@@ -20,12 +20,10 @@ export class AppComponent {
 
   @HostListener('click',['$event.target'])
   closeHighlightBox(event:any){
-    console.log(event)
     const target = (event as HTMLElement);
     const highlightBox = document.querySelector('.highlightboxWrapper');
     const outputContainer = document.querySelector('.output-container')!;
     if(highlightBox && highlightBox.classList.contains('show') && !target.closest('.highlightboxWrapper') && !target.classList.contains('error-highlight')){
-      console.log(highlightBox,"highlightBox");
       highlightBox.classList.remove('show');
       outputContainer.classList.replace('overflow-hidden', 'overflow-auto')
     }

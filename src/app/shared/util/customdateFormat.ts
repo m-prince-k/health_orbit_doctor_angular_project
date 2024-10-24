@@ -18,7 +18,6 @@ export class CustomDateAdapter extends NativeDateAdapter {
   
   constructor(@Optional() @Inject(MAT_DATE_LOCALE) matDateLocale: string) {
     super(matDateLocale);
-    console.log(matDateLocale,"mat data locale")
   }
 
   override format(date: Date, displayFormat: Object): string {

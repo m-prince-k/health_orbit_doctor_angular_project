@@ -70,8 +70,6 @@ export class DrHomeComponent implements OnInit {
   // @HostListener('document:click', ['$event'])
   onClick(event: any) {
     const target = (event.target as HTMLElement);
-    console.log(target, "Clicked Target");
-    console.log(target.closest('.consultationFormWrapper'), "aaaaaaa")
     if (target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper') || target.closest('.cdk-overlay-container') || target.closest('.consultationFormWrapper')) return;
     this.isShowForm = false
     this.selectedIndex = null
@@ -155,7 +153,6 @@ export class DrHomeComponent implements OnInit {
 
 
   handleConsultationOrSession(sessionType: number, patientDetails: any) {
-    console.log(patientDetails, "aaaaaaaaa")
     this.consultationPayload = {
       patient_id: patientDetails?.patient_id,
       uuid: patientDetails?.uuid,
@@ -219,7 +216,6 @@ export class DrHomeComponent implements OnInit {
         if (res?.data) {
           this.patientListData = res.data;
           this.patientListData.forEach(() => this.patientGradients.push(this.randomGradient()));
-          console.log(this.patientGradients)
           this.backupPatientData = this.patientListData;
           this.consultationId = res?.data?.last_consultation_id;
           if (!this.patientListData.length) {

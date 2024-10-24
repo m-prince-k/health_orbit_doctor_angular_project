@@ -66,7 +66,6 @@ export class CookieComponent {
     this.conversationService.saveCookies(cookie).subscribe({
       next: (response: any) => {
         if (response) {
-          console.log(response?.data?.cid, "conversationService");
           this.setCookies('cookiesConsent', { ...cookie.value, consentId: response?.data?.cid }, 1)
         }
       },
@@ -84,7 +83,6 @@ export class CookieComponent {
         consentDuration: 1,
         consentMethod: 'cookie-banner'
     }
-    console.log(acceptCookie, "acceptCookie")
     const payload = {value:acceptCookie};
     this.sendCookies(payload);
   }
@@ -104,7 +102,6 @@ export class CookieComponent {
       consentMethod: 'cookie-banner'
     }
     const payload = {value:acceptCookie};
-    console.log(cookiesValue, "cookieValue");
     this.sendCookies(payload);
   }
 

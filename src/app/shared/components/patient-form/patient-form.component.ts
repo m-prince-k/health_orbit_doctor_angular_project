@@ -81,9 +81,6 @@ export class PatientFormComponent {
   }
 
   ngOnInit() {
-    console.log(this.processStatus, "this.proces status");
-    console.log(this.formStatus, "this form status");
-    console.log(this.patientDetails, "patientDetails")
     this.initForm();
     this.setFormValidation(this.formStatus);
     this.patchDetailsForEdit();
@@ -165,7 +162,6 @@ export class PatientFormComponent {
         this.addPatientForm.get('patient_id')?.setValue(this.conversationService.patientDetails$()?.patient_id);
       }
     }else{
-      console.log(this.patientDetails, "while modal open");
       if(this.patientDetails){
         this.editForm.patchValue({
           patient_id:this.patientDetails?.patient_id || '',
@@ -192,7 +188,6 @@ export class PatientFormComponent {
       },
       error: (error: HttpErrorResponse) => {
         if (error) {
-          console.log(error);
         }
       }
     })
@@ -309,7 +304,6 @@ export class PatientFormComponent {
         },
         error: (error: HttpErrorResponse) => {
           if (error) {
-            console.log(error);
           }
         }
       })

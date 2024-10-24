@@ -16,7 +16,6 @@ export class PendoService {
   initializePendo() {
     if (this.checkPendo()) {
       pendo.initialize();
-      console.log('Pendo is initialize successfully ', pendo);
       
     }
   }
@@ -37,7 +36,6 @@ export class PendoService {
           name: user.organization_name || 'Individual' , // Optional: name of the account
         }
       });
-      console.log("pendo is sending meta data to agent")
     }
   }
 

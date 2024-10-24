@@ -235,7 +235,6 @@ export class SuggestionBoxComponent {
 
 
   ngOnInit() {
-    console.log(this.patientFormStatus, "suggestion box wrapper")
     this.initForm();
     if (this.userOption === 'Start Consultation') {
       this.fetchPatient('');
@@ -342,7 +341,6 @@ export class SuggestionBoxComponent {
 
 
   submitPatientDetails(patientDetails: any) {
-    console.log(patientDetails, "patientDetails")
     if (patientDetails) {
       this.emitoption.emit(conversationOptions.Start_New_Conversation);
       this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation);

@@ -214,7 +214,6 @@ export class CreateConversationComponent implements OnInit {
           this.handleShowHistory();
           break;
         case userOptions.ADD_Patient_Details:
-          console.log("Edit Patient Details");
           this.isSessionStart = true;
           this.isShowForm = true;
           this.isShowResult = true;
@@ -381,7 +380,6 @@ export class CreateConversationComponent implements OnInit {
         this.delayBotResponse().then(() => {
           const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData');
           const p_detail = this.conversationService.patientDetails$();
-          console.log(p_detail, "patient details")
           this.dummyMessages.push({
             sender: 'bot',
             type: 'patientProfile',

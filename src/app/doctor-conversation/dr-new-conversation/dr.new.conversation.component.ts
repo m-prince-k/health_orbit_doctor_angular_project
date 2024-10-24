@@ -271,7 +271,6 @@ export class DrNewConversationComponent implements OnInit {
           }
           return { ...template }
         })
-        console.log("defaultTemplate", defaultTemplate, this.templateList)
       }
     } else {
       this.optimized_transcrip_value = '';
@@ -291,7 +290,6 @@ export class DrNewConversationComponent implements OnInit {
     if (file_url) {
       this.file_url = file_url;
       this.commonService.convertFileObjectFromUrl(this.file_url).then((data) => {
-        console.log(data, "After converting from file url");
         if (data) {
           this.retryTranscriptPayload = data;
         }
@@ -319,7 +317,6 @@ export class DrNewConversationComponent implements OnInit {
       }
       this.is_addNote = false;
       this.notesValue = '';
-      console.log(this.encryptionService.getDecryptedData('session_type'), " this.encryptionService.getDecryptedData('session_type')")
       const formData = new FormData();
       if (isRetry) {
         formData.append('session_type', '2');
@@ -550,14 +547,11 @@ export class DrNewConversationComponent implements OnInit {
 
   processHighlightCitations() {
     setTimeout(() => {
-      console.log(this.summaryDataValue, JSON.parse(this.optimizeTranscriptBackup), "process summary")
       this.conversationService.processHighlightCitation(JSON.parse(this.optimizeTranscriptBackup), this.summaryDataValue).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response) => {
           if (response) {
-            console.log(response, "response");
             try {
               const parsedResponse = JSON.parse(`${response}`);
-              console.log(parsedResponse, "response");
               if (parsedResponse.length) {
                 this.citaitonHighlightArray = (parsedResponse as Array<{ summary: string, optimizeTranscript: string[] }>);
                 this.isCitaionHighlightReady = true;
@@ -570,7 +564,6 @@ export class DrNewConversationComponent implements OnInit {
           }
         },
         error: (error) => {
-          console.log(error);
           this.isCitaionHighlightReady = false;
         },
         complete: () => {
@@ -623,7 +616,6 @@ export class DrNewConversationComponent implements OnInit {
       const patient_id = params.get('id');
       const encryptedPatientId = this.encryptionService.encrypt(patient_id);
       localStorage.setItem('patientId', encryptedPatientId);
-      console.log(this.conversationService.conversationType())
 
       const payload = {
         uuid: patient_id,
@@ -1190,12 +1182,10 @@ export class DrNewConversationComponent implements OnInit {
       }
 
       if (this.citaitonHighlightArray.length) {
-        console.log(this.citaitonHighlightArray);
         const data = this.citaitonHighlightArray.find((item) =>
           item.summary.trim().toLowerCase() === value?.trim().toLowerCase()
         );
         if (data) {
-          console.log(data, "dataaaa")
           const matchingText = data?.optimizeTranscript;
           if (matchingText) {
             matchingText.forEach((text: string) => {
@@ -1287,11 +1277,9 @@ export class DrNewConversationComponent implements OnInit {
 
   updatePatientDetails(patientDetails: any) {
     if (patientDetails) {
-      console.log(patientDetails);
       this.patientFormService.updateExistingPatient(patientDetails).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
-            console.log(response);
             this.patientData.name = response?.data?.name || null;
             this.patientData.avtar = response?.data?.avtar || null;
             this.patientData.city = response?.data?.city || null;

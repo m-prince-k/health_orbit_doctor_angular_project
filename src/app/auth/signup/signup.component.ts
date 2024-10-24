@@ -183,7 +183,6 @@ export class SignupComponent {
   loginValidateOTP(){
     if(this.otpForm.valid){
       const otp = (this.otpBox.join(''));
-      console.log(otp);
       const payload = {
         email:this.createDoctorForm.get('email')!.value,
         email_otp:otp

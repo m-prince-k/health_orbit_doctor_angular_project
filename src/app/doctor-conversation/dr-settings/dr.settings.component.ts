@@ -142,7 +142,6 @@ export class DrSettingsComponent {
 
     onUndoClick(event: MouseEvent): void {
         event.stopPropagation();
-        console.log('Undo clicked');
 
         const payload = {
             default_template: "SOAP",
@@ -154,7 +153,6 @@ export class DrSettingsComponent {
         try {
             firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
-                    console.log(data);
                     this.toasterService.success(data?.message);
                     this.modalRef.close();
 
@@ -177,7 +175,6 @@ export class DrSettingsComponent {
     fetchSettingDetails() {
         firstValueFrom(this.conversationService.fetchSettingDetails()).then((data: any) => {
             if (data && data?.data) {
-                console.log(data);
                 this.settingDetails.userDetails.name = data?.data?.full_name;
                 this.settingDetails.userDetails.email = data?.data?.email;
                 this.settingDetails.userDetails.role = data?.data?.role;
@@ -185,7 +182,6 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
                 this.profileForm.patchValue(this.settingDetails.userDetails);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
-                console.log(languagesetting)
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
                 const encryptedDefaultTemplate  = this.encryptionService.encrypt(this.settingDetails.languageDetails.default_template);
                 localStorage.setItem('defaultTemplate', encryptedDefaultTemplate);
@@ -195,7 +191,6 @@ export class DrSettingsComponent {
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
             }
         }).catch((error: HttpErrorResponse) => {
-            console.log(error);
         });
     }
 
@@ -226,7 +221,6 @@ export class DrSettingsComponent {
                 });;
             }
         }).catch((error: HttpErrorResponse) => {
-            console.log(error);
         });
     }
 
@@ -300,19 +294,15 @@ export class DrSettingsComponent {
     updateChanges() {
         const confirmatonPassword = this.confirmationPassword.nativeElement.value;
         if (confirmatonPassword && this.profileForm.valid) {
-            console.log(this.profileForm.value.specialization);
             const payload = { ...this.profileForm.value, current_password: confirmatonPassword, specialization: this.profileForm.value.specialization.join(",") };
-            console.log(payload);
             firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
-                    console.log(data);
                     this.fetchSettingDetails();
                     this.toasterService.success(data?.message);
                     this.modalRef.close();
 
                 }
             }).catch((error: HttpErrorResponse) => {
-                console.log(error);
                 if (error) {
                     this.modalRef.close();
                     this.toasterService.error(error?.error?.message);
@@ -331,7 +321,6 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
-                        console.log(data);
                         this.toasterService.success(data?.message);
                         this.modalRef.close();
                     }
@@ -355,7 +344,6 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
-                        console.log(data);
                         this.toasterService.success(data?.message);
                         this.modalRef.close();
 

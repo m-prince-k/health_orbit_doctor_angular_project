@@ -58,7 +58,6 @@ export class DrPatientSessionComponent implements OnInit {
 
 
     ngOnChanges(changes:SimpleChange){
-        console.log(changes)
     }
     ngOnInit(): void {
 

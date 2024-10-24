@@ -42,7 +42,6 @@ export class ConversationMessageComponent {
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnChanges() {
-    console.log(this.messages, "chat thread message")
   }
   ngOnInit() {
   }
