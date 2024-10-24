@@ -8,7 +8,7 @@
         }
   </div>
     <div class="info">
-        @if(conversationService.isTranslate()){
+        @if(conversationService.isTranslate() && authService.loginRole === 'Doctor'){
         <div class="translate">
             <img [src]="languageModel ? '../../../assets/icons/tranlate_active.svg': '../../../assets/icons/translateIcon.svg'"
                 alt="translate" (click)="ShowLanguageSideBar()">

@@ -86,8 +86,8 @@ export class DrHomeComponent implements OnInit {
     this.getPatientList('');
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
     this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
-      next:(response:string)=>{
-        if(!response){
+      next: (response: string) => {
+        if (!response) {
           this.getPatientList(response)
         }
       }
@@ -184,7 +184,7 @@ export class DrHomeComponent implements OnInit {
           const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
           localStorage.setItem('last_consultation_id', last_consultation_id);
           const patientId = patientDetails?.uuid ? patientDetails?.uuid : this.encryptionService.getDecryptedData('patientId');
-          const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+          const encryptSession = this.encryptionService.encrypt(sessionType === 1 ? conversationOptions.Start_New_Conversation : conversationOptions.Follow_Up_Conversation);
           localStorage.setItem('session_type', encryptSession);
           this.conversationService.selectedLangugae.set('en');
           if (sessionType === 1) {
@@ -233,7 +233,7 @@ export class DrHomeComponent implements OnInit {
         this.patientListData = err?.error?.data;
         if (!this.patientListData.length) {
           this.router.navigate([`/doctor/new-conversation`]);
-          this.patientListData  = this.backupPatientData;
+          this.patientListData = this.backupPatientData;
           this.toasterService.error('You do not have any patient yet!');
         }
       },

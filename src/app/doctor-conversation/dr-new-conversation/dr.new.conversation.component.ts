@@ -319,6 +319,7 @@ export class DrNewConversationComponent implements OnInit {
       }
       this.is_addNote = false;
       this.notesValue = '';
+      console.log( this.encryptionService.getDecryptedData('session_type')," this.encryptionService.getDecryptedData('session_type')")
       const formData = new FormData();
       if(isRetry){
       formData.append('session_type', '2');
