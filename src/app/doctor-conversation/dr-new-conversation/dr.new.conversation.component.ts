@@ -318,7 +318,6 @@ export class DrNewConversationComponent implements OnInit {
       this.is_addNote = false;
       this.notesValue = '';
       const formData = new FormData();
-      console.log(this.encryptionService.getDecryptedData('session_type'),"aaaaaaaaaaaaaaaaaaaaa")
       if (isRetry) {
         formData.append('session_type', '2');
         this.conversationService.startNewSession$.update(() => '0');
@@ -329,7 +328,6 @@ export class DrNewConversationComponent implements OnInit {
       formData.append('audio_file', isAudioRecorded);
       formData.append('type_id', '1');
       formData.append('language', this.conversationService.selectedLangugae());
-      console.log( this.conversationService.startNewSession$(),"dddddddddddddd")
       formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
       if (this.encryptionService.getDecryptedData('last_consultation_id')) {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));

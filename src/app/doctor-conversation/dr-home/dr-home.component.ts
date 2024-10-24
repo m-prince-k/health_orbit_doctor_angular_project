@@ -129,7 +129,6 @@ export class DrHomeComponent implements OnInit {
 
   startNewSession(patient: any) {
     const patientId = patient?.uuid ? patient?.uuid : this.encryptionService.getDecryptedData('patientId');
-    console.log(patient?.is_session_empty)
     if(!patient?.is_transcript_generated){
       this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
       const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
