@@ -11,11 +11,13 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { Login_Response } from '../../shared/modal/newPayload.modal';
+import { PendoService } from '../../shared/services/pendo.service';
+import { CookieComponent } from "../../shared/components/cookie/cookie.component";
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, CookieComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
@@ -33,7 +35,8 @@ export class LoginComponent implements AfterViewChecked {
   validateForgPass: boolean = false;
   remember_Me:boolean = false;
 
-  conversationService = inject(ConversationService)
+  conversationService = inject(ConversationService);
+  pendoService = inject(PendoService);
 
   constructor(
     private authService: AuthService,
@@ -77,23 +80,22 @@ export class LoginComponent implements AfterViewChecked {
       }
       this.authService.loginUser(payload).subscribe({
         next: (res: Login_Response) => {
-          if (res) {
+          if (res.message === 'Login successfully' && res.status === 200 && res) {
             if( res && res.status === 200){
-              if (res.message === 'Login successfully' && res.status === 200) {
-                const encryptedToken = this.encryptionService.encrypt(res.data.token);
-                localStorage.setItem('token', encryptedToken);
-                localStorage.setItem('role', res.data.role);
-                localStorage.setItem('roleId', res.data.role_id.toString());
-                const encryptedData = this.encryptionService.encrypt(res.data);
-                localStorage.setItem('userData', encryptedData);
-                if(res?.data?.role === Role.admin){
-                  this.routerService.navigateByUrl('/home/organisation/dashboard');
-                }else if(res?.data?.role === Role.organisation){
-                this.routerService.navigateByUrl('/home/doctor/dashboard');
-                }else{
-                  localStorage.setItem('doctorId', res.data.id.toString());
-                  this.routerService.navigateByUrl('/doctor/home');
-                }
+              this.toasterService.success(res.message);
+              const encryptedToken = this.encryptionService.encrypt(res.data.token);
+              localStorage.setItem('token', encryptedToken);
+              localStorage.setItem('role', res.data.role);
+              localStorage.setItem('roleId', res.data.role_id.toString());
+              const encryptedData = this.encryptionService.encrypt(res.data);
+              localStorage.setItem('userData', encryptedData);
+              if(res?.data?.role === Role.admin){
+                this.routerService.navigateByUrl('/home/organisation/dashboard');
+              }else if(res?.data?.role === Role.organisation){
+              this.routerService.navigateByUrl('/home/doctor/dashboard');
+              }else{
+                localStorage.setItem('doctorId', res.data.id.toString());
+                this.routerService.navigateByUrl('/doctor/home');
               }
             }else{
             this.toasterService.error(res.message);
@@ -102,6 +104,7 @@ export class LoginComponent implements AfterViewChecked {
           // else{
           //   this.toasterService.error(res.message);
           // }
+          this.pendoService.sendMetaData(res?.data)
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);

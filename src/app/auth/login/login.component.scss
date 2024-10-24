@@ -42,16 +42,11 @@
                     text-decoration: none;
                 }
 
-                .back-to-login {
-                    text-align: center;
-                    margin: 12px 0px;
-                }
-
                 p {
                     font-family: Poppins;
                     font-size: 1.4rem;
                     font-weight: 400;
-                    text-align: left;
+                    text-align: center;
                     color: #554864;
                 }
 
@@ -230,4 +225,9 @@ mat-form-field.form-field {
         bottom: unset;
         margin-top: 10px;
     }  
+}
+
+.back-to-login {
+    text-align: center;
+    margin: 12px 0px;
 }

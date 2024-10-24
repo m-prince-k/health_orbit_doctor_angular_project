@@ -118,7 +118,7 @@ export class SearchDropdownComponent {
 
   filteredSymptoms: any[] = [];
   constructor() {
-    this.inputChangeSubject.pipe(debounceTime(300)).subscribe(value => this.filterSymptoms(value));
+    this.inputChangeSubject.pipe(debounceTime(0)).subscribe(value => this.filterSymptoms(value));
   }
 
   onInputChange(target: any) {

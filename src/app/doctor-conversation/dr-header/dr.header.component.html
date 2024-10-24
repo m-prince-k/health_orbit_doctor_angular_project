@@ -1,10 +1,14 @@
 <div class="dr-header">
     <div class="logo d-flex align-items-center">
         <a routerLink="home"><img src="../../../assets/icons/logo.svg" alt="logo"></a>
-        <a [routerLink]="'/doctor/home'" class="headerlink"><p class="body-medium mb-0">Home</p></a>
+        @if(headerTitle === 'New Conversation' ){
+            <a [routerLink]="'/doctor/new-conversation'" class="headerlink"><p class="body-medium mb-0">{{headerTitle}}</p></a>
+        }@else {
+            <a [routerLink]="'/doctor/' + (headerTitle && headerTitle.toLowerCase())" class="headerlink"><p class="body-medium mb-0">{{headerTitle}}</p></a>
+        }
   </div>
     <div class="info">
-        @if(conversationService.isTranslate()){
+        @if(conversationService.isTranslate() && authService.loginRole === 'Doctor'){
         <div class="translate">
             <img [src]="languageModel ? '../../../assets/icons/tranlate_active.svg': '../../../assets/icons/translateIcon.svg'"
                 alt="translate" (click)="ShowLanguageSideBar()">

@@ -8,6 +8,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { OutsideClickDirective } from '../../shared/directives/outside-click.directive';
+import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
     selector: 'app-dr-header',
@@ -17,6 +18,9 @@ import { OutsideClickDirective } from '../../shared/directives/outside-click.dir
     styleUrl: './dr.header.component.scss',
 })
 export class DrHeaderComponent implements OnInit {
+
+
+    authService = inject(AuthService)
     constructor(
         private encryptionService: EncryptionService,
         private translationService: TranslationService

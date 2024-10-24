@@ -2,6 +2,7 @@ import { DoctorDetails } from "./payload.modal"
 
 export interface ADD_PATIENT {
     patient_id: string,
+    uuid?:string,
     name: string,
     age: string | number,
     height: string | number | null,
@@ -28,7 +29,7 @@ export interface Fetch_Patient_Payload {
 
 
 export interface Fetch_Conversation {
-    patient_id: string,
+    uuid: string,
     session_type:number
 }
 
@@ -403,7 +404,28 @@ export interface Login_Response {
     patientData:PatientDetail;
     doctorData:DoctorDetails;
     consultationData:[];
-
   }
 
+
+  export interface cookiesPayload{
+    value:cookies
+    
+  }
+
+
+  export interface cookies{
+    consentGiven:boolean, 
+    categoriesAccepted:cookiesCategories,
+    consentTime: string,
+    consentDuration:number,
+    consentMethod:string,
+    consentId?:string
+  }
+
+  export interface cookiesCategories{
+    essentialCookies?:boolean,
+    performanceCookies?:boolean,
+    functionalCookies?:boolean,
+    advertisingCookies?:boolean
+  }
 

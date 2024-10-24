@@ -7,12 +7,12 @@ import { InitialsPipe } from '../../../shared/pipe/initials.pipe';
 @Component({
   selector: 'app-conversation-message',
   standalone: true,
-  imports: [NgClass, NgIf,NgFor, SharedModule, InitialsPipe],
+  imports: [NgClass, NgIf, NgFor, SharedModule, InitialsPipe],
   templateUrl: './conversation-message.component.html',
   styleUrl: './conversation-message.component.scss'
 })
 export class ConversationMessageComponent {
-  @Input() messages:any[] = [];
+  @Input() messages: any[] = [];
 
 
   conversationService = inject(ConversationService)
@@ -25,6 +25,8 @@ export class ConversationMessageComponent {
         return this.patientProfile;
       case 'success':
         return this.successTemplate;
+      case 'botSuccess':
+        return this.botSuccessTemplate;
       default:
         return this.defaultTemplate;
     }
@@ -34,17 +36,18 @@ export class ConversationMessageComponent {
   patientDetailsPrompt!: TemplateRef<any>;
   patientProfile!: TemplateRef<any>;
   defaultTemplate!: TemplateRef<any>;
-  successTemplate!:TemplateRef<any>;
+  successTemplate!: TemplateRef<any>;
+  botSuccessTemplate!: TemplateRef<any>;
 
-  constructor(private cdr: ChangeDetectorRef) {}
-  
-  ngOnChanges(){
+  constructor(private cdr: ChangeDetectorRef) { }
+
+  ngOnChanges() {
   }
   ngOnInit() {
   }
 
 
-  emitUserOption(option:string){
+  emitUserOption(option: string) {
     this.conversationService.userChoice$.set('');
     this.conversationService.userChoice$.set(option);
     this.conversationService.disableControl$.set(true);
@@ -65,5 +68,9 @@ export class ConversationMessageComponent {
   }
   @ViewChild('successTemplate', { static: true }) set success(template: TemplateRef<any>) {
     this.successTemplate = template;
+  }
+
+  @ViewChild('botSuccessTemplate', { static: true }) set botSuccess(template: TemplateRef<any>) {
+    this.botSuccessTemplate = template;
   }
 }

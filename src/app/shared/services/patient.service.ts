@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { AddCodesPayload, CreatePatient, GenericResponse, GenrateSummaryPayload, HistoryPayload, PatientListResponse, TrnascriptPayload } from '../modal/payload.modal';
+import { AddCodesPayload, CreatePatient, GenericResponse, GenrateSummaryPayload, HistoryPayload, TrnascriptPayload } from '../modal/payload.modal';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { CommonService } from './common.service';
@@ -26,6 +26,7 @@ export class PatientService {
   private GET_FEATURES_LIST = 'user-feature';
   private PATIENT_ADD_NOTES = 'patient/add-notes';
   private PATIENT_FETCH = 'patient/fetch';
+  private REMOVE_PATIENT = 'remove-patient';
 
 
   http = inject(HttpClient);
@@ -112,6 +113,10 @@ export class PatientService {
 
   fetchPatientData(payload: any) {
     return this.http.post(`${environment.url}${this.PATIENT_FETCH}`, payload);
+  }
+
+  removePatient(payload:{uuid:string}){
+    return this.http.post(`${environment.url}${this.REMOVE_PATIENT}`, payload)
   }
   
 }

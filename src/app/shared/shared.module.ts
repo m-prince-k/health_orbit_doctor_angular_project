@@ -34,6 +34,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import { SuggestionBoxComponent } from './components/suggestion-box/suggestion-box.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatExpansionModule} from '@angular/material/expansion';
+import { PatientFormComponent } from './components/patient-form/patient-form.component';
 @NgModule({
   declarations: [
 
@@ -48,7 +49,6 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
-    LoaderComponent,
     RouterModule,
     MatGridListModule,
     MatTableModule,
@@ -58,8 +58,6 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatDrawer,
     MatDrawerContainer,
     MatDialogModule,
-    TranscriptDialogeComponent,
-    SuggestionBoxComponent,
     MatSnackBarModule,
     MatSlideToggleModule,
     MatRadioModule,
@@ -84,7 +82,7 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatProgressBarModule,
     MatExpansionModule,
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
   ],
   exports: [
     CommonModule,
@@ -96,7 +94,6 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
-    LoaderComponent,
     RouterModule,
     MatGridListModule,
     MatTableModule,
@@ -106,8 +103,6 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatDrawer,
     MatDrawerContainer,
     MatDialogModule,
-    TranscriptDialogeComponent,
-    SuggestionBoxComponent,
     MatSnackBarModule,
     MatRadioModule,
     MatRadioGroup,
@@ -132,7 +127,7 @@ import {MatExpansionModule} from '@angular/material/expansion';
     MatProgressBarModule,
     MatExpansionModule,
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
   ]
 })
 export class SharedModule { }

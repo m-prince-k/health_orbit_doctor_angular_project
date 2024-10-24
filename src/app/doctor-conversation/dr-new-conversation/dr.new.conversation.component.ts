@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnInit, TemplateRef, viewChild, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
@@ -18,6 +18,10 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { NgIf } from '@angular/common';
+import { PatientFormComponent } from "../../shared/components/patient-form/patient-form.component";
+import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import { CommonService } from '../../shared/services/common.service';
 
 export interface uppendValue {
   summary: string,
@@ -38,7 +42,8 @@ export interface uppendValue {
     DrTranscriptComponent,
     DrToolbarComponent,
     DrSummaryComponent,
-    NgIf
+    NgIf,
+    PatientFormComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -69,6 +74,7 @@ export class DrNewConversationComponent implements OnInit {
   is_summary_available: boolean = false;
   is_addNote: boolean = false;
   isPlaying: boolean = false;
+  isCitationOff: boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -83,6 +89,7 @@ export class DrNewConversationComponent implements OnInit {
   currentTime: string = new Date().toISOString();
   report_url: string = '';
   file_url: string = '';
+  downloadableFileUrl!: any;
   optimiseTranscriptValue: any;
   optimizeTranscriptBackup: any;
   selectedSession: any;
@@ -92,22 +99,28 @@ export class DrNewConversationComponent implements OnInit {
   consultationData: any = [];
   currentConsultation: any;
   selectedPrompt: string = '';
+  retryTranscriptPayload!: any;
   pagination: any = { search_key: '', search_column: '', page: 1, per_page: 10, };
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
+  @ViewChild('editPatientModal', { static: true }) editForm!: TemplateRef<any>;
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
   domSanitizer = inject(DomSanitizer);
-  changeDetectionRef = inject(ChangeDetectorRef)
+  changeDetectionRef = inject(ChangeDetectorRef);
+  patientFormService = inject(PatientFormService);
+  commonService = inject(CommonService)
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
   retryCount = 1;
   showIndex!: number;
+  citaitonHighlightArray: Array<{ summary: string, optimizeTranscript: string[] }> = [];
+  isCitaionHighlightReady: boolean = false;
 
-  symptomsArray:string[] =[];
+  symptomsArray: string[] = [];
 
 
 
@@ -132,12 +145,12 @@ export class DrNewConversationComponent implements OnInit {
 
     if (event?.sessions?.length) {
       this.sessionList = event?.sessions;
-      this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0] && this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
+      this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
       this.selectedSession = this.sessionList[0];
       this.appendData(event?.sessions[0]);
       if (this.selectedSession?.optimized_transcript) {
         this.optimizeTranscriptFailed = false;
-      }else{
+      } else {
         this.optimizeTranscriptFailed = true;
       }
 
@@ -165,15 +178,17 @@ export class DrNewConversationComponent implements OnInit {
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
-          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null),(parsedSummary['iCD_10_diagnosis'] || null),(parsedSummary['plan_of_care']||null)];
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null)];
           this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
           this.summaryToggaled = true;
           this.collapse_btn = true;
           this.transcriptToggaled = true;
-          this.changeDetectionRef.detectChanges();
+          this.processHighlightCitations();
           this.removeHighlightAfterSummary();
-          // setTimeout(() => this.highlightSummary(), 2000)
+
+          setTimeout(() => this.removeExistingHighlights(), 0)
+          this.changeDetectionRef.detectChanges();
         }
 
       } catch (error) {
@@ -248,6 +263,15 @@ export class DrNewConversationComponent implements OnInit {
           this.addErrorEventListeners();
         });
       }
+      const defaultTemplate = this.encryptionService.getDecryptedData('defaultTemplate');
+      if (defaultTemplate) {
+        this.templateList = this.templateList.map((template: any) => {
+          if (template?.key === defaultTemplate) {
+            return { ...template, selected: true };
+          }
+          return { ...template }
+        })
+      }
     } else {
       this.optimized_transcrip_value = '';
     }
@@ -265,14 +289,28 @@ export class DrNewConversationComponent implements OnInit {
     this.file_url = '';
     if (file_url) {
       this.file_url = file_url;
+      this.commonService.convertFileObjectFromUrl(this.file_url).then((data) => {
+        if (data) {
+          this.retryTranscriptPayload = data;
+        }
+      })
     } else {
       this.file_url = '';
     }
   };
 
-  checkAudioRecorded(isAudioRecorded: any) {
+  retryTranscript() {
+    if (this.retryTranscriptPayload) {
+      this.checkAudioRecorded(this.retryTranscriptPayload, true);
+    }
+  }
+
+  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
+      this.retryTranscriptPayload = isAudioRecorded;
       this.transcriptOption = 'original';
+      const fileReader = new FileReader();
+      fileReader.readAsDataURL(isAudioRecorded);
       if (this.summaryToggaled) {
         this.summaryToggaled = false;
         this.summaryDataValue = [];
@@ -280,7 +318,12 @@ export class DrNewConversationComponent implements OnInit {
       this.is_addNote = false;
       this.notesValue = '';
       const formData = new FormData();
-      formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
+      if (isRetry) {
+        formData.append('session_type', '2');
+        this.conversationService.startNewSession$.update(() => '0');
+      } else {
+        formData.append('session_type', this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2');
+      }
       formData.append('session_model_id', this.encryptionService.getDecryptedData('last_session_modal_id'));
       formData.append('audio_file', isAudioRecorded);
       formData.append('type_id', '1');
@@ -290,7 +333,6 @@ export class DrNewConversationComponent implements OnInit {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }
       formData.append('conversation_type', this.conversationService.selectConversation$().toString());
-
       this.conversationService.generateTranscript(formData).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Generate_transcript_Response) => {
           if (response.status === 200) {
@@ -298,7 +340,7 @@ export class DrNewConversationComponent implements OnInit {
             this.update_file_url(response?.data?.file_url);
             this.transcripttion_id = response?.data?.id;
             this.sessionList = response?.data?.sessions;
-            this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0] && this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
+            this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
             if (this.sessionList.length) {
               this.selectedSession = this.sessionList[this.sessionList.length - 1];
             }
@@ -314,15 +356,37 @@ export class DrNewConversationComponent implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           if (error) {
+            this.showDownloadAudio(isAudioRecorded);
             this.toasterService.error(error?.error?.message);
+            if (error.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
+              this.showDownloadAudio(isAudioRecorded);
+
+            } else {
+              this.showDownloadAudio(isAudioRecorded);
+            }
           }
         },
         complete: () => {
           this.optimized_transcrip_value = '';
           this.handleOptimizeTranscript();
         }
-      })
+      });
+      window.addEventListener('offline', () => {
+        this.showDownloadAudio(isAudioRecorded);
+      });
     }
+  }
+
+  retryOptimizeTranscript() {
+    this.transcriptOption = 'original';
+    this.optimized_transcrip_value = '';
+    this.handleOptimizeTranscript();
+  }
+
+  showDownloadAudio(AudioBlob: File) {
+    this.isTranscriptGenerated = false;
+    this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
+    this.toasterService.error("Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss");
   }
 
   handleOptimizeTranscript() {
@@ -345,6 +409,7 @@ export class DrNewConversationComponent implements OnInit {
           }
         },
         error: (error: HttpErrorResponse) => {
+          this.retryCount = 0;
           this.optimized_transcrip_value = '';
           this.optimizeTranscriptFailed = true;
           this.transcriptOption = 'optimised';
@@ -477,19 +542,48 @@ export class DrNewConversationComponent implements OnInit {
   }
 
 
+  /* ********************** Process Citation for highlighting matching content ************************** ******* */
+
+
+  processHighlightCitations() {
+    setTimeout(() => {
+      this.conversationService.processHighlightCitation(JSON.parse(this.optimizeTranscriptBackup), this.summaryDataValue).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (response) => {
+          if (response) {
+            try {
+              const parsedResponse = JSON.parse(`${response}`);
+              if (parsedResponse.length) {
+                this.citaitonHighlightArray = (parsedResponse as Array<{ summary: string, optimizeTranscript: string[] }>);
+                this.isCitaionHighlightReady = true;
+
+              }
+            } catch (error) {
+              this.isCitaionHighlightReady = false;
+            }
+
+          }
+        },
+        error: (error) => {
+          this.isCitaionHighlightReady = false;
+        },
+        complete: () => {
+        }
+      })
+    }, 0)
+  }
+
+
 
   removeHighlightAfterSummary() {
     if (this.summaryDataValue) {
       setTimeout(() => {
-        const elementArray = Array.from(document.querySelectorAll('.error-highlight'));
-        if (elementArray.length) {
-          elementArray.forEach((el: any) => {
-            const targetEL = (el as HTMLSpanElement);
-            targetEL.classList.replace('error-highlight', 'highlight-remove');
-            targetEL.removeEventListener('mouseover', () => { });
-            targetEL.removeEventListener('mouseout', () => { });
-          })
-        }
+        this.optimized_transcrip_value.forEach((citaitonText: any) => {
+          if (citaitonText) {
+            const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
+              .trim().replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+            citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText);
+          }
+        });
       }, 0)
     }
   }
@@ -524,7 +618,7 @@ export class DrNewConversationComponent implements OnInit {
       localStorage.setItem('patientId', encryptedPatientId);
 
       const payload = {
-        patient_id: patient_id,
+        uuid: patient_id,
         session_type: this.encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
       };
 
@@ -538,26 +632,30 @@ export class DrNewConversationComponent implements OnInit {
           console.error(error);
         },
         complete: () => {
-          this.handleComplete();
+          if (this.conversationService.conversationType() !== conversationOptions.Follow_Up_Conversation) {
+            this.handleComplete();
+          }
         }
       });
     });
   }
 
   private setPatientData(data: any) {
-    this.consultationData = data?.consultations;
-    this.currentConsultation = data?.myConsultation;
-    this.patientData.name = data?.name;
-    this.patientData.avtar = data?.avtar;
-    this.patientData.city = data?.city;
-    this.patientData.country = data?.country;
-    this.patientData.blood = data?.blood;
-    this.patientData.height = data?.height;
-    this.patientData.weight = data?.weight;
-    this.patientData.age = data?.age;
-    this.patientData.gender = data?.gender;
-    this.patientData.state = data?.location;
-    this.patientData.patient_id = data?.patient_id;
+    this.consultationData = data?.consultations || null;
+    this.currentConsultation = data?.myConsultation || null;
+    this.patientData.name = data?.name || null;
+    this.patientData.avtar = data?.avtar || null;
+    this.patientData.city = data?.city || null;
+    this.patientData.country = data?.country || null;
+    this.patientData.blood = data?.blood || null;
+    this.patientData.height = data?.height || null;
+    this.patientData.weight = data?.weight || null;
+    this.patientData.age = data?.age || null;
+    this.patientData.gender = data?.gender || null;
+    this.patientData.state = data?.location || null;
+    this.patientData.patient_id = data?.patient_id || null;
+    this.patientData.id = data?.id || null;
+    this.patientData.date = data?.date || null;
     this.symptomsArray = data?.symptoms && data?.symptoms.split(',')
   }
 
@@ -593,7 +691,7 @@ export class DrNewConversationComponent implements OnInit {
             if (sessionData.length) {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData;
-              this.symptomsArray = this.sessionList.map((session:any)=>session?.symptoms)[0] && this.sessionList.map((session:any)=>session?.symptoms)[0].split(',');
+              this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[0];
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
@@ -628,6 +726,15 @@ export class DrNewConversationComponent implements OnInit {
       navigator.clipboard.writeText(summaryElement.textContent!).then(() => {
         this.toasterService.success("Copied");
       });
+    }
+  }
+
+  copyTranscript() {
+    const transcriptElement: HTMLDivElement = document.querySelector('main .transcriptWrapper .Originaltranscript')!;
+    if (transcriptElement) {
+      navigator.clipboard.writeText(transcriptElement.textContent!).then(() => {
+        this.toasterService.success("Transcript Copied")
+      })
     }
   }
 
@@ -1051,69 +1158,74 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-
-  highlightSummary() {
-    this.summaryDataValue.forEach((summary, index) => {
-      const value = summary?.value;
-      if (value.length) {
-        value.forEach((sentence, sentenceIndex) => {
-          const sentenceWord = sentence.split(' ');
-          if (sentenceWord.length) {
-            sentenceWord.forEach((word, index) => {
-              for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
-                const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
-                if (transcriptSentenc) {
-                  if (transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
-                    this.optimized_transcrip_value[i].text = this.wrapWithSpan(transcriptSentenc, 'highlight');
-                    summary.value[sentenceIndex] = this.wrapWithSpan(sentence, 'highlight');
-                  }
-                }
-              }
-
-            })
-          }
-
-        })
-
-      }
-    })
-  }
-
   // Helper function to wrap a string in a span with a class
   wrapWithSpan(text: string, className: string): string {
     return `<span class="${className}">${text}</span>`;
   }
 
   highlightfromSummary(event: any) {
+    if (this.isCitaionHighlightReady) {
 
-    const target = (event?.target as HTMLLIElement);
-    const value = target.textContent;
-    const highlightContent = Array.from(document.querySelectorAll('.highlight'));
-    if (highlightContent.length) {
-      highlightContent.forEach((el: any) => {
-        const element = (el as HTMLSpanElement);
-        element.classList.remove('highlight');
-        element.querySelector('span')?.classList.remove('error-highlight')
-      })
-    }
-    if (value) {
-      const clickedValue = value.split(' ');
-      if (clickedValue.length) {
-        clickedValue.forEach((word, index) => {
-          if (!this.grammarWords.includes(word)) {
-            for (let i = 0; i < this.optimized_transcrip_value.length; i++) {
-              const transcriptSentenc = (this.optimized_transcrip_value[i].text?.changingThisBreaksApplicationSecurity as string);
-              if (transcriptSentenc && transcriptSentenc.toLowerCase().includes(word.toLowerCase())) {
-                this.optimized_transcrip_value[i].text = this.domSanitizer.bypassSecurityTrustHtml(this.wrapWithSpan(transcriptSentenc, 'highlight'));
-                target.classList.add('highlight');
-                this.transcriptToggaled = false;
+      const highlighted = document.querySelector('.highlight');
+      if (highlighted) {
+        highlighted.classList.remove('highlight');
+      }
+      // Remove existing highlights from both summary and transcript
+      this.removeExistingHighlights();
 
-              }
-            }
+      const target = (event?.target as HTMLLIElement);
+      const value = target.textContent;
+
+      // Highlight the clicked summary text
+      if (target) {
+        target.innerHTML = `<span class="highlight">${value}</span>`;
+      }
+
+      if (this.citaitonHighlightArray.length) {
+        const data = this.citaitonHighlightArray.find((item) =>
+          item.summary.trim().toLowerCase() === value?.trim().toLowerCase()
+        );
+        if (data) {
+          const matchingText = data?.optimizeTranscript;
+          if (matchingText) {
+            matchingText.forEach((text: string) => {
+              this.optimized_transcrip_value.forEach((citaitonText: any) => {
+                if (citaitonText) {
+                  const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
+                    .trim()
+                    .toLowerCase()
+                    .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+                  const textWithSingleComma = text.replaceAll('"', "'").trim().toLowerCase();
+                  console.table({ 1: innerText, 2: textWithSingleComma });
+
+                  if (innerText.includes(textWithSingleComma)) {
+                    const textAfterReplace = this.wrapWithSpan(innerText, 'highlight');
+
+                    citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
+                    const elementToScrollTo = document.querySelector('.highlight');
+                    if (elementToScrollTo) {
+                      elementToScrollTo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                  }
+                }
+              });
+            });
           }
-        })
+        }
+
       }
     }
+  }
+
+  removeExistingHighlights() {
+    // Remove highlights from transcript
+    this.optimized_transcrip_value.forEach((citaitonText: any) => {
+      if (citaitonText?.text) {
+        const innerText: string = citaitonText.text.changingThisBreaksApplicationSecurity
+          .replace(/<span[^>]*>(.*?)<\/span>/g, '$1'); // Remove highlight tags
+        citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText); // Restore original content
+      }
+    });
   }
 
 
@@ -1149,6 +1261,47 @@ export class DrNewConversationComponent implements OnInit {
 
   }
   // highlight transcript response end
+
+
+  // show Edit Form
+
+  showEditForm(isShowForm: Boolean) {
+    if (isShowForm) {
+      this.dialogRef = this.modalService.open(this.editForm, {
+        panelClass: 'editPatientForm',
+        width: '720px',
+        disableClose: true
+      });
+    }
+  }
+
+  updatePatientDetails(patientDetails: any) {
+    if (patientDetails) {
+      this.patientFormService.updateExistingPatient(patientDetails).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+            this.patientData.name = response?.data?.name || null;
+            this.patientData.avtar = response?.data?.avtar || null;
+            this.patientData.city = response?.data?.city || null;
+            this.patientData.country = response?.data?.country || null;
+            this.patientData.blood = response?.data?.blood || null;
+            this.patientData.height = response?.data?.height || null;
+            this.patientData.weight = response?.data?.weight || null;
+            this.patientData.age = response?.data?.age || null;
+            this.patientData.gender = response?.data?.gender || null;
+            this.patientData.state = response?.data?.location || null;
+            this.patientData.patient_id = response?.data?.patient_id || null;
+            this.patientData.id = response?.data?.id || null;
+            this.dialogRef.close();
+          }
+        }
+      })
+    }
+  }
+
+  hideCitation(event: MatSlideToggleChange) {
+    this.isCitationOff = !this.isCitationOff;
+  }
 
 
   ngOnDestroy() {

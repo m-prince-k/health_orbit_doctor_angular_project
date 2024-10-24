@@ -174,3 +174,14 @@ mat-form-field.small {
 .control-label1 {
     @extend .body-medium;
 }
+
+.otp-container {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.otp_input_fields {
+    text-align: center;
+    font-size: 2.2rem;
+}

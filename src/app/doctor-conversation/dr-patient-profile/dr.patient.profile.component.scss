@@ -28,6 +28,13 @@
             }
         }
 
+        .editCtaButton{
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 999;
+        }
+
         .name {
             text-align: center;
             margin-top: 16px;

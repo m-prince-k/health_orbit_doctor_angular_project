@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { AuthService } from '../../shared/services/auth.service';
 import { Router } from '@angular/router';
+import { PendoService } from '../../shared/services/pendo.service';
 
 @Component({
     selector: 'app-dr-sidebar',
@@ -12,8 +13,77 @@ import { Router } from '@angular/router';
 })
 export class DrSidebarComponent implements OnInit {
 
+
+    doctorRoutes = [
+        {
+            label: 'Home',
+            icon: 'assets/icons/sidebar/message-add.svg',
+            activeRouteClass: ['active-route'],
+            url: 'home'
+        },
+        {
+            label: 'Patients',
+            icon: 'assets/icons/sidebar/category.svg',
+            activeRouteClass: ['active-route'],
+            url: 'patient-list'
+        }, {
+            label: 'Setting',
+            icon: 'assets/icons/sidebar/setting.svg',
+            activeRouteClass: ['active-route'],
+            url: 'settings'
+        }
+    ];
+
+    organizationRoutes = [
+        {
+            label: 'Home',
+            icon: 'assets/icons/sidebar/message-add.svg',
+            activeRouteClass: ['active-route'],
+            url: 'doctor/dashboard'
+        },
+        {
+            label: 'Doctors',
+            icon: 'assets/icons/sidebar/category.svg',
+            activeRouteClass: ['active-route'],
+            url: 'doctor/doctor-list'
+        }
+    ]
+
+    adminRoutes = [
+        {
+            label: 'Home',
+            icon: 'assets/icons/sidebar/message-add.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/dashboard'
+        },
+        {
+            label: 'Organisation List',
+            icon: 'assets/icons/sidebar/category.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/organisation-list'
+        },
+        {
+            label: 'Doctor List',
+            icon: 'assets/icons/sidebar/category.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/doctor/doctor-list'
+        },
+        {
+            label: 'Prompt List',
+            icon: 'assets/icons/sidebar/category.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/prompt-list'
+        },
+        {
+            label: 'Specialization List',
+            icon: 'assets/icons/sidebar/category.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/specialization-list'
+        }
+    ]
+
     constructor(
-        private authService: AuthService,
+        public authService: AuthService,
         private router: Router,
     ) { }
 
@@ -37,6 +107,7 @@ export class DrSidebarComponent implements OnInit {
         this.authService.clearAllCookies();
         this.authService.clearSessionData();
         this.authService.clearLocalStorage();
+        // this.pendoService.clearSession();
         this.router.navigate(['/login']);
     }
 

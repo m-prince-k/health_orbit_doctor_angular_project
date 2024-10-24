@@ -14,7 +14,7 @@ export const fetchDetailsResolver: ResolveFn<boolean> = (route, state) => {
   let consultationData: any = [];
   let finalData: any = {};
   const payload = {
-    patient_id: route.paramMap.get('id')!,
+    uuid: route.paramMap.get('id')!,
     session_type: encryptionService.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? 1 : 2
   }
   conversationService.fetchConversation(payload).subscribe({

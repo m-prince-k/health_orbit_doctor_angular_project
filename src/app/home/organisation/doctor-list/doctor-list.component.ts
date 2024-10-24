@@ -6,12 +6,13 @@ import { SharedModule } from '../../../shared/shared.module';
 import { DoctorService } from '../../../shared/services/doctor.service';
 import { ActivatedRoute } from '@angular/router';
 import { CreateDoctorComponent } from '../create-doctor/create-doctor.component';
-import { AuthService } from '../../../shared/services/auth.service';
 import { FormControl, FormGroup } from '@angular/forms';
-import { debounceTime } from 'rxjs';
+import { debounceTime, firstValueFrom } from 'rxjs';
 import { Sort } from '@angular/material/sort';
 import { DatePipe } from '@angular/common';
 import { FeaturesFlagComponent } from '../../../shared/components/features-flag/features-flag.component';
+import { CommonService } from '../../../shared/services/common.service';
+import { AuthService } from '../../../shared/services/auth.service';
 
 @Component({
   selector: 'app-doctor-list',
@@ -41,7 +42,8 @@ export class DoctorListComponent {
   modalService = inject(MatDialog)
   doctorService = inject(DoctorService)
   activatedRoute = inject(ActivatedRoute);
-  commonService = inject(AuthService)
+  commonService = inject(CommonService);
+  authService = inject(AuthService);
 
   ngOnInit() {
     this.searchForm = new FormGroup({
@@ -102,12 +104,15 @@ export class DoctorListComponent {
   }
 
   handlePagination(event: PageEvent) {
-    const paginationPayload = {
-      ...this.pagination,
-      page: event.pageIndex + 1,
-      per_page: event.pageSize
-    }
-    this.loadPatientHIstory(paginationPayload);
+ 
+      const paginationPayload = {
+        ...this.pagination,
+        page: event.pageIndex + 1,
+        per_page: event.pageSize,
+        search_key:this.searchForm.get('search')!.value
+      }
+      this.loadPatientHIstory(paginationPayload);
+    
   }
 
   sortFunction(sortColumn: Sort) {
@@ -170,6 +175,17 @@ export class DoctorListComponent {
         // this.loadPatientHIstory(this.pagination);
       }
     });
+  }
+
+
+  exportToCSV(){
+    this.doctorService.downloadDoctorReport().subscribe({
+      next:(response:any)=>{
+        if(response){
+          this.commonService.exportDataToCSV(response, 'doctor-report');
+        }
+      }
+    })
   }
   
 }

@@ -1,0 +1,145 @@
+@import '../../../../theme/color.scss';
+
+.clear-all-inputs {
+    display: flex;
+    gap: 20px;
+    justify-content: flex-end;
+    margin-top: 16px;
+
+    button {
+        padding: 0px;
+        border: none;
+        background: transparent;
+    }
+
+    .clear-all {
+        font-family: Poppins;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 23.8px;
+        color: #4121B3;
+        text-align: left;
+    }
+
+}
+
+
+.editPatientModalWrapper {
+
+    .modalHeader {
+        padding: 10px 12px;
+        border-bottom: 1px solid $Neutral_400;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .editForm {
+        padding: 24px;
+
+        .form-control-group {
+            margin-bottom: 18px;
+        }
+
+        .custom-label {
+            display: block;
+        }
+
+        .custom-form-field {
+            width: 100%;
+
+            .mat-mdc-text-field-wrapper {
+                width: 100%;
+
+                &.mdc-text-field {
+                    width: 100%;
+
+                }
+
+
+                &.mdc-text-field--focused {
+                    &.mdc-text-field {
+                        border: none !important;
+                    }
+                }
+
+                &:hover {}
+
+                .mat-mdc-form-field-focus-overlay {}
+
+                .mat-mdc-form-field-flex {
+                    .mat-mdc-form-field-infix {
+                        padding: 0 !important;
+                        input {
+                            width: 100%;
+                        }
+
+                        .mat-mdc-select {
+
+                            width: 100%;
+                            border: 1px solid $Neutral_500 !important;
+                            outline: none;
+                            border-radius: 8px;
+                            background: $Neutral_50;
+                            padding: 10px 12px;
+                        }
+
+
+                        .mdc-floating-label.mat-mdc-floating-label {
+                            color: $Neutral_900;
+                            font-family: "Poppins", sans-serif;
+                        }
+
+                        .mat-mdc-input-element {
+                            &::placeholder {
+                                color: $Neutral_800;
+                                font-family: "Poppins", sans-serif;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .custom-form-control {
+                width: 100%;
+                border: 1px solid $Neutral_500 !important;
+                outline: none;
+                border-radius: 8px;
+                background: $Neutral_50;
+                padding: 10px 12px;
+                font-size: 1.4rem !important;
+                    font-weight: 400 !important;
+                    color: #000 !important;
+            }
+        }
+    }
+
+    .modalFooter {
+        border-top: 1px solid $Neutral_400;
+        padding: 15px 12px;
+        .ctaWrapper{
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            .clearAll,.updateCta {
+                padding: 10px 20px;
+                border: none;
+                border-radius: 8px;
+                
+            }
+
+            .clearAll{
+                color: $primary_blue_700;
+                background: transparent;
+            }
+
+            .updateCta{
+                color: #fff;
+                background: $primary_blue_700;
+            }
+
+            
+        }
+    }
+}

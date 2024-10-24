@@ -5,7 +5,8 @@
             @if (!collapse_btn) {
             <div class="dr-patient-profile">
                 <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
-                    [doctorData]="doctorData" [consultationData]="consultationData" [symptomsArray]="symptomsArray" ></dr-patient-profile>
+                    [doctorData]="doctorData" [consultationData]="consultationData" [symptomsArray]="symptomsArray"
+                    (showEditPatientForm)="showEditForm($event)"></dr-patient-profile>
             </div>
             }
             <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">
@@ -19,7 +20,8 @@
         <div class="col-12 col-sm-12 col-md-9 col-lg-9" [ngStyle]="{'width':collapse_btn?'98%':'calc(100% - 400px)'}">
             <div class="dr-patient-session">
                 @if(!isTranscriptGenerated){
-                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event)"></dr-patient-session>
+                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)"
+                    [downloadBackupURL]="downloadableFileUrl"></dr-patient-session>
                 }@else {
 
                 <div class="patient-session-summary">
@@ -31,7 +33,7 @@
                                 <h1>Output</h1>
                                 @if(transcriptToggaled){
                                 <div class="transcriptActionWrapper">
-                                    <button class="btn" j (click)="ShowTranscript()" [disabled]="!is_summary_available">
+                                    <button class="btn" (click)="ShowTranscript()" [disabled]="!is_summary_available">
                                         <p class="headline-medium mb-0">Transcript</p>
                                         <img src="assets/icons/dr-summary/summary.svg" alt="summary">
                                     </button>
@@ -195,7 +197,7 @@
                                 }
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="Start_New_Session()">Start New
-                                        Session</button>
+                                        Recording</button>
                                 </li>
                             </ul>
                         </footer>
@@ -210,7 +212,7 @@
                                     <div class="col-11">
                                         <h1>Transcript</h1>
                                     </div>
-                                    <div class="col-1">
+                                    <div class="col-1 d-flex align-items-center justify-content-center">
                                         <button class="action_btn" (click)="ShowTranscript()"
                                             [disabled]="!is_summary_available">
                                             @if (summaryToggaled) {
@@ -239,7 +241,7 @@
                                 </div>
                                 @if (summaryToggaled) {
                                 <div class="play-pause">
-                                    @if (!isPlaying) {
+                                    <!-- @if (!isPlaying) {
                                     <button class="btn" (click)="playCitation('play')">
                                         <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle"
                                             width="30px" height="30px">
@@ -249,11 +251,13 @@
                                         <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle"
                                             width="24px" height="24px">
                                     </button>
-                                    }
+                                    } -->
                                     @if (file_url) {
-                                    <audio controls hidden #audioPlayer *ngIf="file_url">
+                                    <audio controls  #audioPlayer *ngIf="file_url">
                                         <source [src]="file_url">
                                     </audio>
+
+
                                     }
                                 </div>
                                 }@else {
@@ -289,36 +293,56 @@
                             <div class="show-transcript h-100">
                                 <div class="contentbody h-100">
                                     @if (transcriptOption==='optimised') {
-                                    <p class="subtitle-medium title">Optimised Transcript</p>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <p class="subtitle-medium title">Optimised Transcript</p>
+                                        <div class="d-flex align-items-center">
+                                            <p class="subtitle-medium mb-0 me-3">Citation</p>
+                                            <mat-slide-toggle color="primary"
+                                                (change)="hideCitation($event)"></mat-slide-toggle>
+                                        </div>
+                                    </div>
                                     @if (optimized_transcrip_value) {
                                     <ul class="doctorPatientConversation p-0 custom-scroll">
                                         @for (item of optimized_transcrip_value; track $index) {
-                                        <li class="doctor">
+                                        <li class="doctor mb-3">
                                             @if(item.start){
-                                            <p class="speaker subtitle-medium" [innerHTML]="item.start"></p>
+                                            <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff">
+                                            </p>
                                             }
                                             @if(item.text){
-                                            <p class="speaker subtitle-medium" [innerHTML]="item.text"></p>
+                                            <p class="speaker body" [innerHTML]="item.text"></p>
                                             }
                                         </li>
                                         }
                                     </ul>
                                     }
                                     }@else {
-                                    <p class="subtitle-medium title">Transcript</p>
-                                    <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}</p>
+                                        <div class="transcriptWrapper">
+                                            <p class="subtitle-medium title">Transcript</p>
+                                            <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}</p>
+                                            <button class="btn transcriptCopy" (click)="copyTranscript()">
+                                                <img src="assets/icons/document-copy.svg"/>
+                                            </button>
+                                        </div>
                                     }
                                 </div>
                             </div>
                         </main>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
-                                @if(optimizeTranscriptFailed){
+                                @if(optimized_transcrip_value){
                                 <li class="optionlistItem">
-                                    <button class="optioncta" (click)="handleOptimizeTranscript()"
-                                        [disabled]="retryCount > 1">Retry</button>
+                                    <button class="optioncta" (click)="retryTranscript()"
+                                        [disabled]="!optimized_transcrip_value || !file_url">Re-generate
+                                        Transcript</button>
                                 </li>
                                 }
+                                @if(optimizeTranscriptFailed){
+                                }
+                                <li class="optionlistItem">
+                                    <button class="optioncta" (click)="retryOptimizeTranscript()"
+                                        [disabled]="retryCount > 1">Re-generate Optimize Transcript</button>
+                                </li>
                                 <li class="optionlistItem">
                                     @if (is_summary_available) {
                                     @if (summaryToggaled) {
@@ -335,7 +359,7 @@
 
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="Start_New_Session()"
-                                        [disabled]="!optimized_transcrip_value">Start New Session</button>
+                                        [disabled]="!optimized_transcrip_value">Start New Recording</button>
                                 </li>
                             </ul>
                         </footer>
@@ -440,15 +464,16 @@
                 </button>
             </div>
         </div>
+        <button class="dismissbtn btn d-flex align-items-center" (click)="hideSuggestionBox()">
+            <img src="../../../assets/icons/close-circle.svg" class="me-2" />
+            <!-- <p class="dismiss-text body m-0">Dismiss</p> -->
+        </button>
     </div>
     <div class="errorBody">
         <p class="body-medium errorText m-0"></p>
         <p class="body-medium correctText m-0"></p>
     </div>
-    <button class="btn d-flex align-items-center" (click)="hideSuggestionBox()">
-        <img src="../../../assets/icons/close-circle.svg" class="me-2" />
-        <p class="dismiss-text body m-0">Dismiss</p>
-    </button>
+   
     <div class="actionWrapper">
         <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl body"
             placeholder="Change the sentence">
@@ -457,3 +482,9 @@
         </button>
     </div>
 </div>
+
+
+<ng-template #editPatientModal>
+    <app-patient-form [componentType]="'ModalForm'" [patientDetails]="patientData"
+        (emitPatientDetails)="updatePatientDetails($event)"></app-patient-form>
+</ng-template>
