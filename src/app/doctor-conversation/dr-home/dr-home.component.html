@@ -14,31 +14,31 @@
                             </div>
                             <div class="detail">
                                 <p class="name">{{ patient?.name?patient?.name:'Patient name' }}</p>
-                                <p class="id-gender-age">
-                                    <span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'--'
-                                        }}</span> |
-                                    <span class="gender">{{ (patient?.gender?patient?.gender:'--') | titlecase
-                                        }}</span> ,
+                                <p class="id-gender-age d-flex align-items-center"><span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'--'}}</span>|<span class="gender">{{ (patient?.gender?patient?.gender:'--') | titlecase}}</span> ,
                                     <span class="age">{{ patient?.age?patient?.age + 'years':'--' }}</span>
                                 </p>
                             </div>
                         </div>
                         <div class="moreOption" id="menuOptions">
                             <button class="btn">
-                                <img src="assets/icons/sidebar/more.svg" alt="more" [matMenuTriggerFor]="showDetailMenu">
+                                <img src="assets/icons/sidebar/more.svg" alt="more"
+                                    [matMenuTriggerFor]="showDetailMenu">
                             </button>
-                            <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
+                            <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after"
+                                class="showMoreMenu">
                                 @if(patient?.last_consultation_id){
-                                <button mat-menu-item (click)="showConsulatation(patient)" id="consultationhistroy" class="consultationhistroy">
+                                <button mat-menu-item (click)="showConsulatation(patient)" id="consultationhistroy"
+                                    class="consultationhistroy">
                                     <span>Show Consultation History</span>
                                 </button>
                                 }
-                                <button mat-menu-item (click)="editPatientDetails(i, patient)" id="editPatientDetails" class="editPatientDetails">
+                                <button mat-menu-item (click)="editPatientDetails(i, patient)" id="editPatientDetails"
+                                    class="editPatientDetails">
                                     <span>Edit Patient Details</span>
                                 </button>
 
-                                <button type="button" (click)="startNewSession(patient)" mat-menu-item
-                                    id="newRecording" class="newRecording">Start New
+                                <button type="button" (click)="startNewSession(patient)" mat-menu-item id="newRecording"
+                                    class="newRecording">Start New
                                     Recording</button>
                                 <!-- @if(patient?.is_today){
                                 }@else if(!patient?.is_today){
@@ -46,7 +46,8 @@
                                 <button type="button" (click)="startNewConsulation(patient,i)"
                                     class="new-consultationBtn btn" mat-menu-item id="newConsultation">Start New
                                     Consultation</button>
-                                <button mat-menu-item (click)="removePatient(patient)" id="removePatient" class="removePatient">
+                                <button mat-menu-item (click)="removePatient(patient)" id="removePatient"
+                                    class="removePatient">
                                     <span>Remove</span>
                                 </button>
                             </mat-menu>
@@ -159,8 +160,10 @@
         <div class="modalBody">
             <img src="assets/icons/trash.svg" />
             <p class="body-medium">Are you sure you want to remove</p>
-            <p class="body-medium"><span class="patientDetails" hidden>Patient_ID</span>&nbsp;&nbsp;<span class="patientDetails">{{deletePatientName}}</span></p>
-            <p class="body">On confirmation, we will remove all related patient consultations, generated outputs, reports
+            <p class="body-medium"><span class="patientDetails" hidden>Patient_ID</span>&nbsp;&nbsp;<span
+                    class="patientDetails">{{deletePatientName}}</span></p>
+            <p class="body">On confirmation, we will remove all related patient consultations, generated outputs,
+                reports
                 and other details. Please note this action cannot be reversed.</p>
         </div>
         <div class="modalFooter">
@@ -178,7 +181,7 @@
 
 
 <ng-template #editPatientConfirmation>
-    <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus"
-    [patientDetails]="patientPayload" (refereshPatientList)="refershList($event)"
-    [componentType]="componentType" (emitPatientDetails)="updateDetails($event)"></app-patient-form>
+    <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus" [patientDetails]="patientPayload"
+        (refereshPatientList)="refershList($event)" [componentType]="componentType"
+        (emitPatientDetails)="updateDetails($event)"></app-patient-form>
 </ng-template>
