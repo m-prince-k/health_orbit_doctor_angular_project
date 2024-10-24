@@ -129,9 +129,15 @@ export class DrHomeComponent implements OnInit {
 
   startNewSession(patient: any) {
     const patientId = patient?.uuid ? patient?.uuid : this.encryptionService.getDecryptedData('patientId');
-    this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
-    const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
-    localStorage.setItem('session_type', encryptSession);
+    if(!patient?.is_transcript_generated){
+      this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
+      const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+      localStorage.setItem('session_type', encryptSession);
+    }else{
+      this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
+      const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
+      localStorage.setItem('session_type', encryptSession);
+    }
     // this.handleConsultationOrSession(2, patient);
     this.router.navigate([`/doctor/new-session/${patientId}`]);
   }
