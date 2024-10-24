@@ -178,7 +178,7 @@ export class DrNewConversationComponent implements OnInit {
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
-          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null)];
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null),(parsedSummary["progress"] || null),(parsedSummary["past_psychiatric_history"] || null),(parsedSummary["ongoing_cardio_metabolic_assessment"]||null),(parsedSummary["physical_examination"] || null),(parsedSummary["mental_state_examination"] || null),(parsedSummary["risk_assessment_and_management"] || null),(parsedSummary["clinical_impression"] || null),(parsedSummary["informed_consent"] || null),(parsedSummary["information_provided"] || null),(parsedSummary["care_plan"] || null),(parsedSummary["secondary_care"] || null),(parsedSummary["community_and_primary_care"] || null)];;
           this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
           this.summaryToggaled = true;
@@ -318,6 +318,7 @@ export class DrNewConversationComponent implements OnInit {
       this.is_addNote = false;
       this.notesValue = '';
       const formData = new FormData();
+      console.log(this.encryptionService.getDecryptedData('session_type'),"aaaaaaaaaaaaaaaaaaaaa")
       if (isRetry) {
         formData.append('session_type', '2');
         this.conversationService.startNewSession$.update(() => '0');
@@ -328,6 +329,7 @@ export class DrNewConversationComponent implements OnInit {
       formData.append('audio_file', isAudioRecorded);
       formData.append('type_id', '1');
       formData.append('language', this.conversationService.selectedLangugae());
+      console.log( this.conversationService.startNewSession$(),"dddddddddddddd")
       formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
       if (this.encryptionService.getDecryptedData('last_consultation_id')) {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
@@ -356,13 +358,13 @@ export class DrNewConversationComponent implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           if (error) {
-            this.showDownloadAudio(isAudioRecorded);
-            this.toasterService.error(error?.error?.message);
             if (error.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
               this.showDownloadAudio(isAudioRecorded);
-
             } else {
               this.showDownloadAudio(isAudioRecorded);
+              if(error?.error?.message){
+                this.toasterService.error(error?.error?.message);
+              }
             }
           }
         },

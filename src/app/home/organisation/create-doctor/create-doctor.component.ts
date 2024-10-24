@@ -156,13 +156,24 @@ export class CreateDoctorComponent {
     this.doctorService.retrieveSpecialization(this.listingPayload).subscribe({
       next: (response: any) => {
         if (response) {
-          this.specializationData = response.data?.filter((data:any)=>data.state_id === 1)
+          this.specializationData = response.data?.sort((a:any,b:any)=> {
+            const nameA = a.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
+            const nameB = b.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
+            
+            if (nameA < nameB) {
+                return -1;
+            }
+            if (nameA > nameB) {
+                return 1;
+            }
+            return 0;
+        });
         } else {
           this.toasterService.error('Failed to retrieve specialization data.');
         }
       },
       error: (err) => { 
-        this.toasterService.success(err?.error?.message);
+        this.toasterService.error(err?.error?.message);
       }
     });
   }
@@ -193,7 +204,7 @@ export class CreateDoctorComponent {
               this.dialogRef?.close(true);
             }
           },error: (err) => { 
-            this.toasterService.success(err?.error?.message);
+            this.toasterService.error(err?.error?.message);
           }
         });
       } else {

@@ -11,7 +11,7 @@
             <form [formGroup]="createDoctorForm">
                 <div class="patientCard row">
                     <div class="form-group my-3 col-6">
-                        <mat-label class="control-label">Doctor Name</mat-label>
+                        <mat-label class="control-label">Username</mat-label>
                         <mat-form-field appearance="outline" class="form-field">
                             <input matInput placeholder="Doctor name" formControlName="fullName" />
                         </mat-form-field>
@@ -101,7 +101,6 @@
                         <mat-form-field appearance="outline" class="form-field">
                             <mat-select formControlName="specialization" placeholder="Select specialization"
                             multiple="true">
-                            <input matInput placeholder="Search">
                                 @for (item of specializationData; track $index) {
                                 <mat-option [value]="item.id">{{item.name | titlecase}}</mat-option>
                                 }
