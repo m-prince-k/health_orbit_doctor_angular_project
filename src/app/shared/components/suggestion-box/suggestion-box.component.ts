@@ -413,6 +413,7 @@ export class SuggestionBoxComponent {
   }
 
   showExistingPatient(patientDetails: any) {
+    console.log(patientDetails,"patientDetails")
     this.isUserFound = false;
     this.isShowResult = false;
     this.existingPatient = patientDetails;
@@ -422,6 +423,8 @@ export class SuggestionBoxComponent {
     this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
     const encryptedConversationType = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type',encryptedConversationType);
+    const lastConsultationId = this.encryptionService.encrypt(patientDetails?.lastconsultation_id);
+    localStorage.setItem('last_consultation_id', lastConsultationId);
     this.conversationService.startNewSession$.update(()=>'1');
     this.router.navigateByUrl(`doctor/new-session/${patientDetails?.uuid}`)
   }
