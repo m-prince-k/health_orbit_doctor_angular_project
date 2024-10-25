@@ -113,6 +113,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   showConsulatation(data: any) {
+    this.conversationService.conversationType.update((prevValue)=>prevValue = conversationOptions.Start_New_Conversation);
     const dialogRef = this.modalService.open(DrConsultationComponent, {
       width: '80vw',
       height: '80vh',
