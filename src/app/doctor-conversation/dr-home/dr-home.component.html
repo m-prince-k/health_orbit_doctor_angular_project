@@ -11,7 +11,7 @@
                                 <span>{{ patient?.name | initials}}</span>
                             </div>
                             <div class="detail">
-                                <p class="name">{{ patient?.name?patient?.name:'Patient name' }}</p>
+                                <p class="name" [matTooltip]="patient?.name && patient?.name">{{ patient?.name?patient?.name:'Patient name' }}</p>
                                 <p class="id-gender-age d-flex align-items-center"><span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'--'}}</span>|<span class="gender">{{ (patient?.gender?patient?.gender:'--') | titlecase}}</span> ,
                                     <span class="age">{{ patient?.age?patient?.age + 'years':'--' }}</span>
                                 </p>

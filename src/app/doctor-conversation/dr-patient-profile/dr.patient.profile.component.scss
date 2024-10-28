@@ -36,11 +36,18 @@
         }
 
         .name {
-            text-align: center;
-            margin-top: 16px;
-            font-size: 1.8rem;
-            font-weight: 500;
-            color: #000000;
+            overflow: hidden;
+            .patientName{
+                
+                text-align: center;
+                margin-top: 16px;
+                font-size: 1.8rem;
+                font-weight: 500;
+                color: #000000;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+            }
         }
 
         .p-id {
