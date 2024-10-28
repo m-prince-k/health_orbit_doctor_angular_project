@@ -82,6 +82,7 @@ export class LoginComponent implements AfterViewChecked {
         next: (res: Login_Response) => {
           if (res.message === 'Login successfully' && res.status === 200 && res) {
             if( res && res.status === 200){
+              localStorage.clear();
               this.toasterService.success(res.message);
               const encryptedToken = this.encryptionService.encrypt(res.data.token);
               localStorage.setItem('token', encryptedToken);

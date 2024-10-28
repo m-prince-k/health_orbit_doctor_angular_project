@@ -4,7 +4,9 @@
         <div class="pic">
             <span class="font24-500">{{(patientData?.name?patientData?.name:'N A') | initials}}</span>
         </div>
-        <div class="name"><span>{{patientData?.name?patientData?.name:'Patient Name'}}</span></div>
+        <div class="name" [matTooltip]="patientData?.name && patientData?.name">
+            <p class="patientName">{{patientData?.name?patientData?.name:'Patient Name'}}</p>
+        </div>
         <div class="p-id">
             <p class="gender">{{patientData?.gender?patientData?.gender:'Gender' | titlecase}},
                 {{patientData?.age?patientData?.age:'0'}} Years, {{patientData?.state}}

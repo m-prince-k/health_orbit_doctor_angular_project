@@ -673,7 +673,7 @@ export class DrNewConversationComponent implements OnInit {
 
     const consultation_id = this.encryptionService.getDecryptedData('last_consultation_id');
     if (!consultation_id) {
-      const last_consultation_id = this.encryptionService.encrypt(this.currentConsultation?.id);
+      const last_consultation_id = this.encryptionService.encrypt(this.consultationData[0]?.id);
       localStorage.setItem('last_consultation_id', last_consultation_id);
     }
 
