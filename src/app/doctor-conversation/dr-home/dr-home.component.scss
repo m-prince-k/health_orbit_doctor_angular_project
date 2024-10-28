@@ -4,7 +4,7 @@
 
 .home-patient-listing {
     .patient-listing {
-        // display: flex;
+        display: flex;
         flex-wrap: wrap;
         gap: 18px;
         height: 80vh;
@@ -20,6 +20,9 @@
             width: 100%;
             transition: all ease 0.5s;
             position: relative;
+            flex: 0 0 422px;
+            min-width: 422px;
+            max-width: 422px;
             &:hover {
                 box-shadow: 0px 4px 25px 0px #00000040;
                 border-color: #9973F0;
@@ -30,25 +33,34 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 8px;
+                width: 100%;
 
                 .profile {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
                     gap: 8px;
+                    flex: 0 0 100%;
+                    overflow: hidden;
 
                     .pic {
                         @extend .profile-circule;
                     }
 
                     .detail {
-                        flex: 0 0 auto;
+                        overflow: hidden;
+                        width: 100%;
+
                         .name {
                             font-size: 1.8rem;
                             font-weight: 500;
                             line-height: 27px;
                             margin: 0px;
                             color: #000000;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                            width: calc(100% - 60px);
                         }
 
                         .id-gender-age {
@@ -67,6 +79,8 @@
                     top: 19px;
                     right: 24px;
                     z-index: 999;
+                    background-color: $Neutral_100;
+                    border-radius: 8px;
                     .showMoreMenu{
                         
                     }
