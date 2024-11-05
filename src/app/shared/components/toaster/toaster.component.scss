@@ -1,0 +1,65 @@
+@import '../../../../theme/color.scss';
+
+
+
+.toasterWrapper {
+    position: fixed;
+    max-width: 400px;
+    width: 100%;
+    right: -100%;
+    top: 24px;
+    padding: 12px;
+    border-radius: 8px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    transition: all 1s ease-in-out;
+
+    &.show {
+        right: 24px;
+    }
+
+    .contentWrapper {
+        flex: 1;
+
+    }
+
+    .toastIcon {
+        margin-right: 12px;
+    }
+
+    .toastIcon,
+    .closeBtn {
+        align-self: flex-start;
+    }
+
+
+
+    &.success-light {
+        background-color: $Success_100;
+
+        .contentWrapper {
+            .toastTitle {
+                color: $Sucess_800;
+            }
+
+            .toastMsg {
+                color: $Neutral_900;
+            }
+        }
+    }
+
+    &.error-light{
+        background-color: $Error_100;
+
+        .contentWrapper {
+            .toastTitle {
+                color: $Error_700;
+            }
+
+            .toastMsg {
+                color: $Neutral_900;
+            }
+        }
+    }
+}

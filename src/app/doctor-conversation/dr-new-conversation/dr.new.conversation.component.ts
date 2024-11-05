@@ -22,6 +22,7 @@ import { PatientFormComponent } from "../../shared/components/patient-form/patie
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { CommonService } from '../../shared/services/common.service';
+import { ToasterServiceService } from '../../shared/services/toaster-service.service';
 
 export interface uppendValue {
   summary: string,
@@ -111,6 +112,7 @@ export class DrNewConversationComponent implements OnInit {
   domSanitizer = inject(DomSanitizer);
   changeDetectionRef = inject(ChangeDetectorRef);
   patientFormService = inject(PatientFormService);
+  toasterService = inject(ToasterServiceService);
   commonService = inject(CommonService)
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
@@ -128,7 +130,7 @@ export class DrNewConversationComponent implements OnInit {
     private modalService: MatDialog,
     private patientService: PatientService,
     private conversationService: ConversationService,
-    private toasterService: ToastrService,
+    // private toasterService: ToastrService,
     private encryptionService: EncryptionService,
     private ngZone: NgZone,
     private route: ActivatedRoute,
@@ -178,7 +180,7 @@ export class DrNewConversationComponent implements OnInit {
       const parsedSummary = JSON.parse(summary);
       try {
         if (parsedSummary) {
-          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null),(parsedSummary["progress"] || null),(parsedSummary["past_psychiatric_history"] || null),(parsedSummary["ongoing_cardio_metabolic_assessment"]||null),(parsedSummary["physical_examination"] || null),(parsedSummary["mental_state_examination"] || null),(parsedSummary["risk_assessment_and_management"] || null),(parsedSummary["clinical_impression"] || null),(parsedSummary["informed_consent"] || null),(parsedSummary["information_provided"] || null),(parsedSummary["care_plan"] || null),(parsedSummary["secondary_care"] || null),(parsedSummary["community_and_primary_care"] || null)];;
+          const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null), (parsedSummary["progress"] || null), (parsedSummary["past_psychiatric_history"] || null), (parsedSummary["ongoing_cardio_metabolic_assessment"] || null), (parsedSummary["physical_examination"] || null), (parsedSummary["mental_state_examination"] || null), (parsedSummary["risk_assessment_and_management"] || null), (parsedSummary["clinical_impression"] || null), (parsedSummary["informed_consent"] || null), (parsedSummary["information_provided"] || null), (parsedSummary["care_plan"] || null), (parsedSummary["secondary_care"] || null), (parsedSummary["community_and_primary_care"] || null)];;
           this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
           this.summaryToggaled = true;
@@ -187,7 +189,8 @@ export class DrNewConversationComponent implements OnInit {
           this.processHighlightCitations();
           this.removeHighlightAfterSummary();
 
-          setTimeout(() => this.removeExistingHighlights(), 0)
+          setTimeout(() => this.removeExistingHighlights(), 0);
+          this.toasterService.showToaster({ title: 'Summary', message: 'Summary generated successfully' }, 'success-light');
           this.changeDetectionRef.detectChanges();
         }
 
@@ -234,6 +237,7 @@ export class DrNewConversationComponent implements OnInit {
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
+      this.toasterService.showToaster({ title: 'Success!', message: 'Transcript generated successfully' }, 'success-light');
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
@@ -257,6 +261,7 @@ export class DrNewConversationComponent implements OnInit {
               text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
             }
           });
+          this.toasterService.showToaster({ title: 'Optimize Transcript', message: 'Optimized Transcript generated Successfully.' }, 'success-light');
         }).then(() => {
           this.transcriptOption = 'optimised';
           this.changeDetectionRef.detectChanges();
@@ -329,11 +334,12 @@ export class DrNewConversationComponent implements OnInit {
       formData.append('type_id', '1');
       formData.append('language', this.conversationService.selectedLangugae());
       formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
-      console.log(this.encryptionService.getDecryptedData('last_consultation_id'),"this.encryptionService.getDecryptedData('last_consultation_id')");
+      console.log(this.encryptionService.getDecryptedData('last_consultation_id'), "this.encryptionService.getDecryptedData('last_consultation_id')");
       if (this.encryptionService.getDecryptedData('last_consultation_id')) {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }
       formData.append('conversation_type', this.conversationService.selectConversation$().toString());
+      this.toasterService.showToaster({ title: 'Transcript', message: 'Transcript is generating' }, 'success-light');
       this.conversationService.generateTranscript(formData).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Generate_transcript_Response) => {
           if (response.status === 200) {
@@ -361,8 +367,9 @@ export class DrNewConversationComponent implements OnInit {
               this.showDownloadAudio(isAudioRecorded);
             } else {
               this.showDownloadAudio(isAudioRecorded);
-              if(error?.error?.message){
-                this.toasterService.error(error?.error?.message);
+              if (error?.error?.message) {
+                // this.toasterService.error(error?.error?.message);
+                this.toasterService.showToaster({ title: 'Error', message: error?.error?.message }, 'error-light',);
               }
             }
           }
@@ -387,12 +394,15 @@ export class DrNewConversationComponent implements OnInit {
   showDownloadAudio(AudioBlob: File) {
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
-    this.toasterService.error("Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss");
+    // this.toasterService.error("Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss");
+    this.toasterService.showToaster({ title: 'Internet Disconnected', message: "Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss" }, 'error-light',10000);
+
   }
 
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
       this.retryCount++;
+      this.toasterService.showToaster({ title: 'Optimize Transcript', message: 'Transcript optimization is in-progress' }, 'success-light');
       this.conversationService.optimiseTranscript({
         session_model_id: +this.selectedSession?.id,
         transcription_id: this.transcripttion_id
@@ -415,7 +425,8 @@ export class DrNewConversationComponent implements OnInit {
           this.optimizeTranscriptFailed = true;
           this.transcriptOption = 'optimised';
           this.changeDetectionRef.detectChanges();
-          this.toasterService.error(error?.error?.message);
+          // this.toasterService.error(error?.error?.message);
+          this.toasterService.showToaster({ title: 'Something went wrong!', message: error?.error?.message }, 'error-light');
         },
         complete: () => {
           this.transcriptOption = 'optimised';
@@ -425,7 +436,8 @@ export class DrNewConversationComponent implements OnInit {
         }
       })
     } else {
-      this.toasterService.error("Session model id and transcription id is required to optimize transcript");
+      this.toasterService.showToaster({ title: 'Something went wrong!', message: "Session model id and transcription id is required to optimize transcript" }, 'error-light');
+
     }
   }
 
@@ -492,7 +504,9 @@ export class DrNewConversationComponent implements OnInit {
 
   Create() {
     if (this.selectedSessionList.length >= 5) {
-      this.toasterService.error("Please select fewer sessions to generate the summary.");
+      // this.toasterService.error();
+      this.toasterService.showToaster({ title: 'Opps!', message: "Please select atleast one  recording to generate the summary." }, 'error-light');
+
       return;
     }
     const payload = {
@@ -501,6 +515,7 @@ export class DrNewConversationComponent implements OnInit {
       transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
+    this.toasterService.showToaster({ title: 'Summary', message: 'Summary is generating' }, 'success-light');
     this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: Generate_Summary_Response) => {
         if (res) {
@@ -518,7 +533,9 @@ export class DrNewConversationComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         if (error) {
-          this.toasterService.error(error?.error?.message);
+          // this.toasterService.error(error?.error?.message);
+          this.toasterService.showToaster({ title: 'Something went wrong!', message: error?.error?.message }, 'error-light');
+
         }
       },
       complete: () => {
@@ -725,7 +742,9 @@ export class DrNewConversationComponent implements OnInit {
     const summaryElement: HTMLDivElement = document.querySelector('main .summary-wrapper')!;
     if (summaryElement) {
       navigator.clipboard.writeText(summaryElement.textContent!).then(() => {
-        this.toasterService.success("Copied");
+        // this.toasterService.success("Copied");
+        this.toasterService.showToaster({ title: 'Success!', message: 'copy successfull' }, 'success-light');
+
       });
     }
   }
@@ -734,7 +753,9 @@ export class DrNewConversationComponent implements OnInit {
     const transcriptElement: HTMLDivElement = document.querySelector('main .transcriptWrapper .Originaltranscript')!;
     if (transcriptElement) {
       navigator.clipboard.writeText(transcriptElement.textContent!).then(() => {
-        this.toasterService.success("Transcript Copied")
+        // this.toasterService.success("Transcript Copied")
+        this.toasterService.showToaster({ title: 'Success!', message: 'Transcript copy successfull' }, 'success-light');
+
       })
     }
   }
@@ -833,17 +854,21 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: any) => {
             if (response?.status === 200) {
               this.update_note(response?.data);
-              this.toasterService.success(response?.message);
+              // this.toasterService.success(response?.message);
+              this.toasterService.showToaster({ title: 'Success!', message: response?.message }, 'success-light');
               this.is_addNote = false;
             }
           },
           error: (err) => {
-            this.toasterService.error(err?.error?.message);
+            // this.toasterService.error(err?.error?.message);
+            this.toasterService.showToaster({ title: 'Something went wrong!', message: err?.error?.message }, 'error-light');
+
             this.is_addNote = false;
           }
         });
     } else {
-      this.toasterService.error('Please give some notes first!');
+      // this.toasterService.error('Please give some notes first!');
+      this.toasterService.showToaster({ title: 'Error', message: "Please give some notes first" }, 'error-light');
     }
 
   }
