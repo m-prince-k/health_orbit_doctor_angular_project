@@ -54,8 +54,8 @@ export class CreateDoctorComponent {
     { name: 'India', code: '+91' },
     { name: 'Singapore', code: '+65' },
     { name: 'Indonesia', code: '+62' },
+    { name: 'EU', code: '' },
   ];
-
   featuresListing: any[] = [];
   featuresAcces:Array<{feature_id:number, enable:any}> = [];
   checked = true;
