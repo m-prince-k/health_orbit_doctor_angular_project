@@ -88,6 +88,8 @@ export class DrPatientProfileComponent implements OnInit {
         this.conversationService.getAllConsultationDetail(data.id).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             if (res && res.status === 200) {
                 this.showDetail.emit(res?.data);
+                const encryptedSessionModalId = this.encryptionService.encrypt(res?.data?.sessions[0]?.id);
+                localStorage.setItem('last_session_modal_id',encryptedSessionModalId);
             }
         });
         // this.showConsultationModel(data, modalType);
