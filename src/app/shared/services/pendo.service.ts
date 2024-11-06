@@ -32,8 +32,8 @@ export class PendoService {
           
         },
         account: {
-          id: user.organization_id,     // Required: id of the account associated with the user
-          name: user.organization_name || 'Individual' , // Optional: name of the account
+          id: user.organization_id || 'Individual User' ,     // Required: id of the account associated with the user
+          name: user.created_by || 'Individual User' , // Optional: name of the account
         }
       });
     }
