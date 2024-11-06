@@ -265,16 +265,15 @@
                         <div class="form-group my-3">
                             <mat-label class="control-label1">Enter OTP</mat-label>
                             <div class="otp-container">
-                                @for (item of otpBox; track i; let i = $index;) {
+                                @for (otp of otpControlArray; track i; let i = $index;) {
                                 <mat-form-field class="form-field" appearance="outline" class="form-field">
-                                    <input matInput type="tel" maxlength="1" class="otp_input_fields" formControlName="otp"
+                                    <input matInput type="number" maxlength="1" class="otp_input_fields" [formControlName]="'otp' + i"
                                         (keydown)="onKeyDown($event, i)" (input)="onInput($event, i)"
-                                        (paste)="onPaste($event, i)">
+                                        (paste)="onPaste($event, i)" #otpInput>
                                 </mat-form-field>
                                 }
                             </div>
-                            @if(otpForm.get('otp')?.hasError('required') &&
-                            otpForm.get('otp')?.touched){
+                            @if(otpForm.invalid && otpForm.touched){
                             <mat-error class="error-msg">OTP is required</mat-error>
                             }
                         </div>
