@@ -29,6 +29,7 @@ export class SignupComponent {
     { name: 'India', code: '+91' },
     { name: 'Singapore', code: '+65' },
     { name: 'Indonesia', code: '+62' },
+    { name: 'EU', code: '' },
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
