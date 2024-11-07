@@ -10,6 +10,7 @@ import { debounceTime } from 'rxjs';
 import { FormGroup, FormControl } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
+import { ToasterServiceService } from '../../../shared/services/toaster-service.service';
 
 @Component({
   selector: 'app-organisation-list',
@@ -33,7 +34,7 @@ export class OrganisationListComponent implements AfterViewChecked {
   @ViewChild(MatSort) sort!: MatSort;
   modalService = inject(MatDialog);
   doctorService = inject(DoctorService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterServiceService);
   searchForm!: FormGroup;
   private dialogRef = inject(MatDialogRef<CreateOrganisationComponent>, { optional: true });
   constructor(private cdr: ChangeDetectorRef) { }
@@ -122,7 +123,7 @@ export class OrganisationListComponent implements AfterViewChecked {
       ...this.pagination,
       page: event.pageIndex + 1,
       per_page: event.pageSize,
-      search_key:this.searchForm.get('search')!.value
+      search_key: this.searchForm.get('search')!.value
     }
     this.loadDoctorList(paginationPayload)
   }
@@ -145,12 +146,17 @@ export class OrganisationListComponent implements AfterViewChecked {
     this.doctorService.organizationEnableDisable(element?.id, {}).subscribe({
       next: (res) => {
         if (res?.status === 200) {
-          this.toasterService.success(res?.message);
+          // this.toasterService.success(res?.message);
+          this.toasterService.showToaster({
+            title: 'Success',
+            message: res?.message
+          }, 'success-light');
+
         }
       }
     });
   }
-  
+
   ngAfterViewChecked() {
     this.cdr.detectChanges();
   }

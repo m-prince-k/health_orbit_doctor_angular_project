@@ -18,6 +18,7 @@ import { EncryptionService } from '../../services/encryption-service';
 import { ComponentType, conversationOptions } from '../../constant/options.modal';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { ToasterServiceService } from '../../services/toaster-service.service';
 
 
 
@@ -68,7 +69,7 @@ export class PatientFormComponent {
   router = inject(Router);
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterServiceService);
   dialougeService = inject(MatDialog);
   isExistingPatient = false;
   responseMessage!: string;
@@ -246,10 +247,17 @@ export class PatientFormComponent {
                       localStorage.setItem('session_type', encryptSession);
                       this.conversationService.selectedLangugae.set('en');
                       this.router.navigate([`/doctor/new-consultation/${patientId}`]);
+                      this.toasterService.showToaster({
+                        title:'Success',
+                        message:"Consultation started successfully"
+                      },'success-light');
                     }
                   },
                   error: (error) => {
-                    this.toasterService.error(error?.error?.message);
+                    this.toasterService.showToaster({
+                      title:'Error',
+                      message:error?.error?.message
+                    },'error-light');
                   },
                   complete: () => {
                     this.addPatientForm.reset();
@@ -282,10 +290,18 @@ export class PatientFormComponent {
               localStorage.setItem('session_type', encryptSession);
               this.conversationService.selectedLangugae.set('en');
               this.router.navigate([`/doctor/home/${patientId}`]);
+              this.toasterService.showToaster({
+                title:'Success',
+                message:"Patient Created Successfully"
+              },'success-light');
             }
           },
           error: (error) => {
-            this.toasterService.error(error?.error?.message);
+            // this.toasterService.error(error?.error?.message);
+            this.toasterService.showToaster({
+              title:'Error',
+              message:error?.error?.message
+            },'error-light');
           },
           complete: () => {
             this.addPatientForm.reset();
@@ -300,10 +316,18 @@ export class PatientFormComponent {
           if (response && response?.status === 200) {
             // this.refereshPatientList.emit(true)
             this.conversationService.startstep.update((prevValue) => prevValue + 1);
+            this.toasterService.showToaster({
+              title:'Success',
+              message:"Patient Details Updated Successfully"
+            },'success-light');
           }
         },
         error: (error: HttpErrorResponse) => {
           if (error) {
+            this.toasterService.showToaster({
+              title:'Error',
+              message:error?.error?.message
+            },'error-light');
           }
         }
       })
@@ -330,7 +354,12 @@ export class PatientFormComponent {
                 this.responseMessage = response?.message;
                 return;
               } else {
+                this.toasterService.showToaster({
+                  title:'Success',
+                  message:"Patient Created Successfully"
+                },'success-light');
                 this.router.navigateByUrl('/doctor/patient-list')
+                
               }
             }
           },
@@ -338,6 +367,10 @@ export class PatientFormComponent {
             if (error?.status === 422) {
               this.isExistingPatient = true;
               this.responseMessage = error?.error?.message;
+              this.toasterService.showToaster({
+                title:'Error',
+                message:error?.error?.message
+              },'error-light');
             }
           }
         })
@@ -356,10 +389,18 @@ export class PatientFormComponent {
               localStorage.setItem('session_type', encryptSession);
               this.conversationService.selectedLangugae.set('en');
               this.router.navigate([`/doctor/home/${patientId}`]);
+              this.toasterService.showToaster({
+                title:'Success',
+                message:"Consultation started successfully"
+              },'success-light');
             }
           },
           error: (error) => {
-            this.toasterService.error(error?.error?.message);
+            // this.toasterService.error(error?.error?.message);
+            this.toasterService.showToaster({
+              title:'Error',
+              message:error?.error?.message
+            },'error-light');
           },
           complete: () => {
             this.addPatientForm.reset();

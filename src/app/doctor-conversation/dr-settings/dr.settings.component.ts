@@ -14,6 +14,7 @@ import { TranslationService } from '../../shared/services/translation.service';
 import { mustMatch } from '../../shared/Validators/Validators';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { PatientService } from '../../shared/services/patient.service';
+import { ToasterServiceService } from '../../shared/services/toaster-service.service';
 
 @Component({
     selector: 'app-dr-settings',
@@ -82,8 +83,8 @@ export class DrSettingsComponent {
         }
     ];
 
-    
-   
+
+
 
     selectedTemplate: string = "SOAP";
     selectedPrimaryLanguage: string = "en";
@@ -101,7 +102,7 @@ export class DrSettingsComponent {
         "SOAP", "CHAP"
     ];
 
-    isDefaultChecked:boolean = false;
+    isDefaultChecked: boolean = false;
 
 
 
@@ -113,7 +114,7 @@ export class DrSettingsComponent {
     translationService = inject(TranslationService);
     encryptionService = inject(EncryptionService);
     conversationService = inject(ConversationService);
-    toasterService = inject(ToastrService);
+    toasterService = inject(ToasterServiceService);
     doctorService = inject(DoctorService);
     patientService = inject(PatientService);
     ngOnInit() {
@@ -125,16 +126,19 @@ export class DrSettingsComponent {
     }
 
 
-    fetchTemplateList(){
-    const payload = { ...this.pagination, type: 1 } 
+    fetchTemplateList() {
+        const payload = { ...this.pagination, type: 1 }
         this.patientService.getPromptData(payload).subscribe({
-            next:(response:any)=>{
-                if(response && response?.status === 200){
-                    this.templates = response?.data.map((templates:any)=>templates?.key);
+            next: (response: any) => {
+                if (response && response?.status === 200) {
+                    this.templates = response?.data.map((templates: any) => templates?.key);
                 }
             },
-            error:(error:HttpErrorResponse)=>{
-                this.toasterService.error(error?.error?.message);
+            error: (error: HttpErrorResponse) => {
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: error?.error?.message
+                }, 'error-light');
             }
         })
     }
@@ -153,7 +157,11 @@ export class DrSettingsComponent {
         try {
             firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
-                    this.toasterService.success(data?.message);
+                    // this.toasterService.success(data?.message);
+                    this.toasterService.showToaster({
+                        title: 'Success',
+                        message: data?.message
+                    }, 'success-light');
                     this.modalRef.close();
 
                 }
@@ -165,7 +173,11 @@ export class DrSettingsComponent {
                 this.fetchSettingDetails();
             });
         } catch (error: any) {
-            this.toasterService.error(error?.error?.message);
+            // this.toasterService.error(error?.error?.message);
+            this.toasterService.showToaster({
+                title: 'Error',
+                message: error?.error?.message
+            }, 'error-light');
         }
 
 
@@ -183,9 +195,9 @@ export class DrSettingsComponent {
                 this.profileForm.patchValue(this.settingDetails.userDetails);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
-                const encryptedDefaultTemplate  = this.encryptionService.encrypt(this.settingDetails.languageDetails.default_template);
+                const encryptedDefaultTemplate = this.encryptionService.encrypt(this.settingDetails.languageDetails.default_template);
                 localStorage.setItem('defaultTemplate', encryptedDefaultTemplate);
-                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language|| 'en';
+                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language || 'en';
                 this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language || 'en';
                 this.settingDetails.languageDetails.output_language = languagesetting.output_language || 'en';
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
@@ -197,7 +209,7 @@ export class DrSettingsComponent {
 
     enableActive(index: number) {
         this.activeIndex = index;
-        if(this.activeIndex === 1){
+        if (this.activeIndex === 1) {
             this.isDefaultChecked = false;
             this.fetchTemplateList();
         }
@@ -207,10 +219,10 @@ export class DrSettingsComponent {
     fetchSpecialization() {
         firstValueFrom(this.doctorService.retrieveSpecialization({ search_key: "", search_column: "", page: 1, per_page: 9999 })).then((data: any) => {
             if (data && data?.data) {
-                this.specializations = data.data.sort((a:any,b:any)=> {
+                this.specializations = data.data.sort((a: any, b: any) => {
                     const nameA = a.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
                     const nameB = b.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
-                    
+
                     if (nameA < nameB) {
                         return -1;
                     }
@@ -298,14 +310,22 @@ export class DrSettingsComponent {
             firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
                     this.fetchSettingDetails();
-                    this.toasterService.success(data?.message);
+                    // this.toasterService.success(data?.message);
+                    this.toasterService.showToaster({
+                        title: 'Success',
+                        message: data?.message
+                    }, 'success-light');
                     this.modalRef.close();
 
                 }
             }).catch((error: HttpErrorResponse) => {
                 if (error) {
                     this.modalRef.close();
-                    this.toasterService.error(error?.error?.message);
+                    // this.toasterService.error(error?.error?.message);
+                    this.toasterService.showToaster({
+                        title: 'Error',
+                        message: error?.error?.message
+                    }, 'error-light');
                 }
             })
         }
@@ -321,7 +341,11 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
-                        this.toasterService.success(data?.message);
+                        // this.toasterService.success(data?.message);
+                        this.toasterService.showToaster({
+                            title: 'Success',
+                            message: data?.message
+                        }, 'success-light');
                         this.modalRef.close();
                     }
                 }).catch((error: HttpErrorResponse) => {
@@ -330,7 +354,11 @@ export class DrSettingsComponent {
                     }
                 });
             } catch (error: any) {
-                this.toasterService.error(error?.error?.message)
+                // this.toasterService.error(error?.error?.message)
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: error?.error?.message
+                }, 'error-light');
             }
         }
     }
@@ -344,7 +372,11 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
-                        this.toasterService.success(data?.message);
+                        // this.toasterService.success(data?.message);
+                        this.toasterService.showToaster({
+                            title: 'Success',
+                            message: data?.message
+                        }, 'success-light');
                         this.modalRef.close();
 
                     }
@@ -354,7 +386,11 @@ export class DrSettingsComponent {
                     }
                 }).finally(() => this.fetchSettingDetails());
             } catch (error: any) {
-                this.toasterService.error(error?.error?.message);
+                // this.toasterService.error(error?.error?.message);
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: error?.error?.message
+                }, 'error-light');
             }
 
         }

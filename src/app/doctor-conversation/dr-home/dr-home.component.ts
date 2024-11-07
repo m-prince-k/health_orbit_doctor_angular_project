@@ -16,6 +16,7 @@ import { PatientFormComponent } from '../../shared/components/patient-form/patie
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
+import { ToasterServiceService } from '../../shared/services/toaster-service.service';
 
 @Component({
   selector: 'dr-home',
@@ -49,7 +50,8 @@ export class DrHomeComponent implements OnInit {
 
   chnageDetc = inject(ChangeDetectorRef);
   modalService = inject(MatDialog);
-  patientFormService = inject(PatientFormService)
+  patientFormService = inject(PatientFormService);
+  toasterService = inject(ToasterServiceService)
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
@@ -59,7 +61,7 @@ export class DrHomeComponent implements OnInit {
     private router: Router,
     private conversationService: ConversationService,
     private encryptionService: EncryptionService,
-    private toasterService: ToastrService,
+    // private toasterService: ToastrService,
     private patientService: PatientService
 
   ) {
@@ -199,7 +201,11 @@ export class DrHomeComponent implements OnInit {
         }
       },
       error: (error) => {
-        this.toasterService.error(error?.error?.message);
+        // this.toasterService.error(error?.error?.message);
+        this.toasterService.showToaster({
+          title:"Error",
+          message:error?.error?.message
+        },'error-light');
       },
       complete: () => {
 
@@ -227,7 +233,11 @@ export class DrHomeComponent implements OnInit {
           this.consultationId = res?.data?.last_consultation_id;
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
-            this.toasterService.error('You do not have any patient yet!');
+            // this.toasterService.error('You do not have any patient yet!');
+            this.toasterService.showToaster({
+              title:"Error",
+              message:'You do not have any patient yet!'
+            },'error-light');
           }
           this.chnageDetc.detectChanges();
         }
@@ -237,7 +247,11 @@ export class DrHomeComponent implements OnInit {
         if (!this.patientListData.length) {
           this.router.navigate([`/doctor/new-conversation`]);
           this.patientListData = this.backupPatientData;
-          this.toasterService.error('You do not have any patient yet!');
+          // this.toasterService.error('You do not have any patient yet!');
+          this.toasterService.showToaster({
+            title:"Error",
+            message:'You do not have any patient yet!'
+          },'error-light');
         }
       },
     });
@@ -272,7 +286,11 @@ export class DrHomeComponent implements OnInit {
           }
         },
         error: (error) => {
-          this.toasterService.error(error?.error?.message);
+          // this.toasterService.error(error?.error?.message);
+          this.toasterService.showToaster({
+            title:"Error",
+            message:error?.error?.message
+          },'error-light');
         },
         complete: () => {
           this.consultationForm.reset();
@@ -338,7 +356,11 @@ export class DrHomeComponent implements OnInit {
       this.patientFormService.updateExistingPatient(updatePatientPayload).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
-            this.toasterService.success("Patient Details Updated");
+            // this.toasterService.success("Patient Details Updated");
+            this.toasterService.showToaster({
+              title:"Error",
+              message:"Patient Details Updated"
+            },'success-light');
             this.refershList(true);
             this.dialogRef.close();
           }

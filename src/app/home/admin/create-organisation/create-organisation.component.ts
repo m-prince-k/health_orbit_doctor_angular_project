@@ -10,6 +10,7 @@ import { RoleCode } from '../../../shared/enum/role';
 import { ToastrService } from 'ngx-toastr';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { ToasterServiceService } from '../../../shared/services/toaster-service.service';
 
 @Component({
   selector: 'app-create-organisation',
@@ -22,13 +23,13 @@ export class CreateOrganisationComponent {
 
   createOrgainsationForm!: FormGroup;
   commonService = inject(DoctorService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterServiceService);
   modalService = inject(MatDialog);
   idEditForm: boolean = false;
   orgId!: string;
   patchValueOnEdit: any;
-  isPasswordVisible:boolean = false;
-  isConfirmPasswordVisible:boolean = false;
+  isPasswordVisible: boolean = false;
+  isConfirmPasswordVisible: boolean = false;
   router = inject(Router);
   countryList: { name: string, code: string }[] = [
     { name: 'USA', code: '+1' },
@@ -40,7 +41,7 @@ export class CreateOrganisationComponent {
     { name: 'EU', code: '' },
   ];
   private dialogRef = inject(MatDialogRef<CreateOrganisationComponent>, { optional: true });
-  
+
   constructor(@Optional() @Inject(MAT_DIALOG_DATA) private data: { isEdit: boolean, organisationId: string }) {
     if (this.data && this.data.isEdit) {
       this.idEditForm = this.data.isEdit;
@@ -77,8 +78,11 @@ export class CreateOrganisationComponent {
           this.createOrgainsationForm.patchValue(this.patchValueOnEdit);
         }
       },
-      error: (err) => { 
-        this.toasterService.success(err?.error?.message);
+      error: (err) => {
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: err?.error?.message
+        }, 'error-light');
       }
     });
 
@@ -115,22 +119,38 @@ export class CreateOrganisationComponent {
           if (response) {
             const data = response as GenericResponse;
             if (data.status === 200) {
-              this.toasterService.success("Organisation created Successfully");
+              // this.toasterService.success("Organisation created Successfully");
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: data.message
+              }, 'success-light');
               this.createOrgainsationForm.reset();
               this.dialogRef?.close(true);
             } else {
-              this.toasterService.error('Error: ' + (data.message || 'Unknown error occurred'));
+              // this.toasterService.error('Error: ' + (data.message || 'Unknown error occurred'));
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: data.message
+              }, 'error-light');
             }
           }
         },
-        error: (err) => { 
-          this.toasterService.success(err?.error?.message);
+        error: (err) => {
+          // this.toasterService.success(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light');
         }
       });
     } else {
       this.createOrgainsationForm.markAllAsTouched();
       this.createOrgainsationForm.markAsDirty();
-      this.toasterService.error('Please fill out the form correctly before submitting.');
+      // this.toasterService.error('Please fill out the form correctly before submitting.');
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please fill out the form correctly before submitting.'
+      }, 'error-light');
     }
   }
 
@@ -144,22 +164,38 @@ export class CreateOrganisationComponent {
           if (response) {
             const data = response as GenericResponse;
             if (data.status === 200) {
-              this.toasterService.success(data.message);
+              // this.toasterService.success(data.message);
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: data.message
+              }, 'success-light');
               this.createOrgainsationForm.reset();
               this.dialogRef?.close(true);
             } else {
-              this.toasterService.error('Error: ' + (data.message || 'Unknown error occurred'));
+              // this.toasterService.error('Error: ' + (data.message || 'Unknown error occurred'));
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: data.message
+              }, 'error-light');
             }
           }
         },
-        error: (err) => { 
-          this.toasterService.success(err?.error?.message);
+        error: (err) => {
+          // this.toasterService.success(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light');
         }
       });
     } else {
       this.createOrgainsationForm.markAllAsTouched();
       this.createOrgainsationForm.markAsDirty();
-      this.toasterService.error('Please fill out the form correctly before submitting.');
+      // this.toasterService.error('Please fill out the form correctly before submitting.');
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please fill out the form correctly before submitting.'
+      }, 'error-light');
     }
   }
 

@@ -8,6 +8,7 @@ import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Subject, takeUntil } from 'rxjs';
+import { ToasterServiceService } from '../../shared/services/toaster-service.service';
 
 @Component({
     selector: 'dr-patient-session',
@@ -52,7 +53,7 @@ export class DrPatientSessionComponent implements OnInit {
 
     constructor(
         private modalService: MatDialog,
-        private toasterService: ToastrService
+        private toasterService: ToasterServiceService
     ) { }
 
 
@@ -96,7 +97,10 @@ export class DrPatientSessionComponent implements OnInit {
     closeMode(value: boolean) {
         if(value){
             if(this.isConversationSelected && !this.isPatientInConversation && this.isRecording){
-                this.toasterService.error('Patient consent is required');
+                this.toasterService.showToaster({
+                    title:'Error',
+                    message:'Patient consent is required'
+                },'error-light');
             }else{
                 this.dialogRef.close(value);
             }
@@ -149,13 +153,21 @@ export class DrPatientSessionComponent implements OnInit {
         const file:File = event.target.files[0];
         const fileExtension = file.type.split('/')[1];
         if(this.supportedFileExtensions.indexOf(fileExtension) === -1){
-            this.toasterService.error("Unsupported file format");
+            // this.toasterService.error("Unsupported file format");
+            this.toasterService.showToaster({
+                title:'Error',
+                message:"Unsupported file format"
+            },'error-light');
             return
         }else{
             const maxSizeInBytes = 25 * 1024 * 1024;
             const fileReader = new FileReader();
             if (file.size > maxSizeInBytes) {
-                this.toasterService.error("File size exceeds 25 MB");
+                // this.toasterService.error("File size exceeds 25 MB");
+                this.toasterService.showToaster({
+                    title:'Error',
+                    message:"File size exceeds 25 MB"
+                },'error-light');
             } else {
                 this.uploadedFile = file;
                 fileReader.readAsDataURL(file);
