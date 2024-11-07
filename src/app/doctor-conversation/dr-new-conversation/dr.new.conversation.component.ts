@@ -913,21 +913,32 @@ export class DrNewConversationComponent implements OnInit {
         }
       }
       const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
-        // Error Regex: Matches the exact error text
-        const errorRegex = new RegExp(`\\b(${error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
-        // Correction Regex: Matches the exact correction text
-        const correctionRegex = new RegExp(`\\b(${error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'g');
-
+        // Escape special characters for both error and correction
+        const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      
+        // Error Regex for matching exact phrases, case-insensitive, without word boundaries
+        const errorRegex = new RegExp(`${escapedError}`, 'gi');
+        
+        // Correction Regex for matching exact phrases, case-insensitive, without word boundaries
+        const correctionRegex = new RegExp(`${escapedCorrection}`, 'gi');
+      
         return acc.map((sentence: any) => {
           if (sentence.text) {
-            // Apply both regex for errors and corrections
-            sentence.text = sentence.text
-              .replace(errorRegex, (match: string) => {
-                return `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${match}</span>`;
-              })
-              .replace(correctionRegex, (match: string) => {
-                return `<span class="error-highlight correction" data-id="${index}" data-key="${error.key}">${match}</span>`;
-              });
+            // Step 1: Check if the entire sentence matches the error exactly
+            if (sentence.text.toLowerCase() === error.error.toLowerCase()) {
+              // If the whole sentence is an error, wrap the entire sentence
+              sentence.text = `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${sentence.text}</span>`;
+            } else {
+              // Step 2: Apply word/phrase-level matching for errors and corrections
+              sentence.text = sentence.text
+                .replace(errorRegex, (match: string) => {
+                  return `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${match}</span>`;
+                })
+                .replace(correctionRegex, (match: string) => {
+                  return `<span class="error-highlight correction" data-id="${index}" data-key="${error.key}">${match}</span>`;
+                });
+            }
           }
           return sentence;
         });
