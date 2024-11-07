@@ -190,7 +190,6 @@ export class DrNewConversationComponent implements OnInit {
           this.removeHighlightAfterSummary();
 
           setTimeout(() => this.removeExistingHighlights(), 0);
-          this.toasterService.showToaster({ title: 'Summary', message: 'Summary generated successfully' }, 'success-light');
           this.changeDetectionRef.detectChanges();
         }
 
@@ -237,7 +236,6 @@ export class DrNewConversationComponent implements OnInit {
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
-      this.toasterService.showToaster({ title: 'Success!', message: 'Transcript generated successfully' }, 'success-light');
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
@@ -261,7 +259,6 @@ export class DrNewConversationComponent implements OnInit {
               text: this.domSanitizer.bypassSecurityTrustHtml(item.text)
             }
           });
-          this.toasterService.showToaster({ title: 'Optimize Transcript', message: 'Optimized Transcript generated Successfully.' }, 'success-light');
         }).then(() => {
           this.transcriptOption = 'optimised';
           this.changeDetectionRef.detectChanges();
@@ -339,10 +336,11 @@ export class DrNewConversationComponent implements OnInit {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }
       formData.append('conversation_type', this.conversationService.selectConversation$().toString());
-      this.toasterService.showToaster({ title: 'Transcript', message: 'Transcript is generating' }, 'success-light');
+      this.toasterService.showToaster({ title: 'Transcript', message: 'Transcript is generating' }, 'info-light');
       this.conversationService.generateTranscript(formData).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Generate_transcript_Response) => {
           if (response.status === 200) {
+            this.toasterService.showToaster({ title: 'Success!', message: 'Transcript generated successfully' }, 'info-light');
             this.update_transcript(response?.data?.transcript);
             this.update_file_url(response?.data?.file_url);
             this.transcripttion_id = response?.data?.id;
@@ -395,14 +393,14 @@ export class DrNewConversationComponent implements OnInit {
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
     // this.toasterService.error("Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss");
-    this.toasterService.showToaster({ title: 'Internet Disconnected', message: "Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss" }, 'error-light',10000);
+    this.toasterService.showToaster({ title: 'Internet Disconnected', message: "Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss" }, 'error-light', 10000);
 
   }
 
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
       this.retryCount++;
-      this.toasterService.showToaster({ title: 'Optimize Transcript', message: 'Transcript optimization is in-progress' }, 'success-light');
+      this.toasterService.showToaster({ title: 'Optimize Transcript', message: 'Transcript optimization is in-progress' }, 'info-light');
       this.conversationService.optimiseTranscript({
         session_model_id: +this.selectedSession?.id,
         transcription_id: this.transcripttion_id
@@ -410,6 +408,7 @@ export class DrNewConversationComponent implements OnInit {
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
             if (response?.data?.optimized_transcript) {
+              this.toasterService.showToaster({ title: 'Optimize Transcript', message: 'Optimized Transcript generated Successfully.' }, 'info-light');
               this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
               this.update_optimized_transcript(response?.data?.optimized_transcript);
               this.optimizeTranscriptFailed = false;
@@ -515,11 +514,12 @@ export class DrNewConversationComponent implements OnInit {
       transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
-    this.toasterService.showToaster({ title: 'Summary', message: 'Summary is generating' }, 'success-light');
+    this.toasterService.showToaster({ title: 'Summary', message: 'Summary is generating' }, 'info-light');
     this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: Generate_Summary_Response) => {
         if (res) {
           if (res && res?.status === 200) {
+            this.toasterService.showToaster({ title: 'Summary', message: 'Summary generated successfully' }, 'info-light');
             this.currentSummary = res?.data?.summary;
             this.selectedPrompt = res?.data?.prompt;
             this.update_summary(res?.data?.summary);
@@ -916,13 +916,13 @@ export class DrNewConversationComponent implements OnInit {
         // Escape special characters for both error and correction
         const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      
+
         // Error Regex for matching exact phrases, case-insensitive, without word boundaries
         const errorRegex = new RegExp(`${escapedError}`, 'gi');
-        
+
         // Correction Regex for matching exact phrases, case-insensitive, without word boundaries
         const correctionRegex = new RegExp(`${escapedCorrection}`, 'gi');
-      
+
         return acc.map((sentence: any) => {
           if (sentence.text) {
             // Step 1: Check if the entire sentence matches the error exactly

@@ -62,4 +62,17 @@
             }
         }
     }
+
+    .info-light{
+        background-color: $Warning_100;
+        .contentWrapper {
+            .toastTitle {
+                color: $Warning_900;
+            }
+
+            .toastMsg {
+                color: $Neutral_900;
+            }
+        }
+    }
 }
