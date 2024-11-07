@@ -178,10 +178,11 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     showConsenModal(){
+        this.conversationService.selectConversation$.set(1);
         this.isRecording = false;
         this.dialogRef = this.modalService.open(this.PatientConsentModel,{
             width: '550px',
-            disableClose: false
+            disableClose: true
         })
         this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res:boolean)=>{
             if(res){
