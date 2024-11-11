@@ -154,15 +154,11 @@ export class DrPatientSessionComponent implements OnInit {
         }else{
             const maxSizeInBytes = 25 * 1024 * 1024;
             const fileReader = new FileReader();
-            if (file.size > maxSizeInBytes) {
-                this.toasterService.error("File size exceeds 25 MB");
-            } else {
-                this.uploadedFile = file;
-                fileReader.readAsDataURL(file);
-                fileReader.onload = (event) => {
-                    this.uploadProgress = Math.round((100 * event.loaded) / event.total);
-                    this.uploadedSize = event.loaded;
-                }
+            this.uploadedFile = file;
+            fileReader.readAsDataURL(file);
+            fileReader.onload = (event) => {
+                this.uploadProgress = Math.round((100 * event.loaded) / event.total);
+                this.uploadedSize = event.loaded;
             }
         }
 
