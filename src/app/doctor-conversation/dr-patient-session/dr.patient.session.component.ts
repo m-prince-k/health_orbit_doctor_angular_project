@@ -67,6 +67,11 @@ export class DrPatientSessionComponent implements OnInit {
 
 
     ngOnChanges(changes: SimpleChange) {
+        if(this.downloadBackupURL){
+            this.uploadedFile = this.downloadBackupURL;
+            this.processRecordedORUploadAudio(this.uploadedFile);
+            this.downloadBackupURL = URL.createObjectURL(this.downloadBackupURL);
+        }
     }
     ngOnInit(): void {
 
