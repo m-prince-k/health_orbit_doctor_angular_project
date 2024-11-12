@@ -31,14 +31,14 @@
             <img src="assets/icons/dr-home/patient-session/Vector1.svg" alt="Vector1" (click)="goTonext()">
             }
         </div>
-        @if(downloadBackupURL){
-            <div class="downaloadAbleLink">
-                <a [href]="downloadBackupURL" download>
-                    <img src="../../../assets/icons/Audio-download.svg"/>Download Audio
-                </a>
-            </div>
-        }
     </div>
+    @if(downloadBackupURL){
+        <div class="downaloadAbleLink">
+            <a [href]="downloadBackupURL" download>
+                <img src="../../../assets/icons/Audio-download.svg"/>Download Audio
+            </a>
+        </div>
+    }
     }@else {
 
     <!-- <div class="d-flex align-items-center gap-4">
