@@ -32,13 +32,6 @@
             }
         </div>
     </div>
-    @if(downloadBackupURL){
-        <div class="downaloadAbleLink">
-            <a [href]="downloadBackupURL" download>
-                <img src="../../../assets/icons/Audio-download.svg"/>Download Audio
-            </a>
-        </div>
-    }
     }@else {
 
     <!-- <div class="d-flex align-items-center gap-4">
@@ -77,7 +70,7 @@
         <div class="wave"><img src="assets/icons/dr-home/patient-session/wave.png" alt="wave"></div>
     </div>
     <div class="timing-status">
-        <div class="timing">{{recordingService.displayTime}}</div>
+        <div class="timing">{{recordingService.displayTime || '00:00'}}</div>
         <div class="status">Recording session</div>
     </div>
     <div class="action-btn">

@@ -42,7 +42,6 @@ export interface uppendValue {
     DrTranscriptComponent,
     DrToolbarComponent,
     DrSummaryComponent,
-    NgIf,
     PatientFormComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
@@ -136,6 +135,9 @@ export class DrNewConversationComponent implements OnInit {
 
   ngOnInit(): void {
     this.callOnInit();
+    window.addEventListener('offline', () => {
+      this.showDownloadAudio(this.retryTranscriptPayload);
+    });
   }
 
   showDetail(event: any) {
@@ -371,9 +373,6 @@ export class DrNewConversationComponent implements OnInit {
           this.optimized_transcrip_value = '';
           this.handleOptimizeTranscript();
         }
-      });
-      window.addEventListener('offline', () => {
-        this.showDownloadAudio(isAudioRecorded);
       });
     }
   }

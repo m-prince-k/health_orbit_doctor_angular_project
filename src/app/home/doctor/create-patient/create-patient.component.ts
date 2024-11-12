@@ -298,15 +298,15 @@ export class PatientDetailsComponent {
 
   stopRecording(){
     this.recordingService.stopRecording();
-    this.recordingService.audioBlob$.subscribe({
-      next:(response)=>{
-        if(response){
-          this.patientDetailsForm.get('audioFile')?.setValue(response);
-          this.isGenerate = false;
-          this.isDelete = false;
-        }
-      }
-    })
+    // this.recordingService.audioBlob$.subscribe({
+    //   next:(response)=>{
+    //     if(response){
+    //       this.patientDetailsForm.get('audioFile')?.setValue(response);
+    //       this.isGenerate = false;
+    //       this.isDelete = false;
+    //     }
+    //   }
+    // })
   }
 
 
@@ -393,7 +393,7 @@ export class PatientDetailsComponent {
           this.ngZone.run(() => {
             this.commonService.loaderMessage.set('');
             this.recordingService.reset();
-            this.recordingService.audioBlob$.next(null);
+            // this.recordingService.audioBlob$.next(null);
             this.isGenerate = true;
           });
         }
