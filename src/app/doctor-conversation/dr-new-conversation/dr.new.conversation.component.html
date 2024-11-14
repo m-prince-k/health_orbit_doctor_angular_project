@@ -108,22 +108,23 @@
                                                     <p class="subtitle-medium title" style="color: #A5666C;">
                                                         {{subItem.primary_key}}</p>
                                                     }
-        
-                                                    @if(subItem.value){
+                                                    @if(checkArray(subItem.value)){
                                                     <ul>
                                                         @for (item of subItem.value; track $index) {
                                                             @if(item !== '[not provided]'){
-                                                                <li class="body" [innerHTML]="item"
+                                                                <li class="body" [innerHTML]="item || 'Not Applicable'"
                                                                     (click)="highlightfromSummary($event)">
                                                                     {{item}}
                                                                 </li>
                                                             }
                                                         }
                                                     </ul>
+                                                    }@else {
+                                                        <p class="body">{{subItem.value || 'Not Applicable'}}</p>
                                                     }
         
                                                     }@else {
-                                                    <li class="body" [innerHTML]="subItem"
+                                                    <li class="body" [innerHTML]="subItem || 'Not Applicable'"
                                                         (click)="highlightfromSummary($event)">
                                                     </li>
                                                     }

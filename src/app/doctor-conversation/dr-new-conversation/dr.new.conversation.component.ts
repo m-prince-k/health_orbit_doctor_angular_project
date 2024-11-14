@@ -212,6 +212,10 @@ export class DrNewConversationComponent implements OnInit {
     return typeof (target) === 'object';
   }
 
+  checkArray(taregt:any){
+    return Array.isArray(taregt)
+  }
+
   update_summary(summary: any) {
     if (summary) {
       const parsedSummary = JSON.parse(summary);
