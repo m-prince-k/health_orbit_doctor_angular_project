@@ -38,10 +38,22 @@ export class CommonService {
 
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
+    let warningTimeout: ReturnType<typeof setTimeout> | null = null;
     const timeoutTime = 5 * 60 * 1000;
+    const warningTime = timeoutTime - 5 * 60 * 1000;
+
+
+    const showWarning = () => {
+      console.log("Warning: 5 minutes remaining to stay active.");
+      // Display a message to the user indicating the session will expire soon
+      // this.displaySessionWarning("Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.");
+    };
 
     const resetTime = () => {
       if (time) clearTimeout(time);
+      if (warningTimeout) clearTimeout(warningTimeout);
+
+      warningTimeout = setTimeout(showWarning, warningTime);
       time = setTimeout(() => {
         this.logoutIfInActive()
       }, timeoutTime);
