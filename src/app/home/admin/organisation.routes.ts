@@ -55,6 +55,11 @@ export const routes: Routes = [
         path:'create-prompt/:id',
         loadComponent:() => import('./create-prompt/create-prompt.component').then(m=>m.CreatePromptComponent),
         title:'Create Prompt',
+    },
+    {
+        path:'settings',
+        loadComponent:()=>import('../../doctor-conversation/dr-settings/dr.settings.component').then(m=>m.DrSettingsComponent),
+        title:"Settings"
     }
     // {
     //     path:'home',

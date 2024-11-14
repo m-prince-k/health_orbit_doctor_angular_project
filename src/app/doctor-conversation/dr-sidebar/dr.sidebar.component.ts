@@ -79,6 +79,12 @@ export class DrSidebarComponent implements OnInit {
             icon: 'assets/icons/sidebar/category.svg',
             activeRouteClass: ['active-route'],
             url: '/home/organisation/specialization-list'
+        },
+        {
+            label: 'Setting',
+            icon: 'assets/icons/sidebar/setting.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/settings'
         }
     ]
 

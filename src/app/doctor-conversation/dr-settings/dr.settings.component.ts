@@ -14,6 +14,7 @@ import { TranslationService } from '../../shared/services/translation.service';
 import { mustMatch } from '../../shared/Validators/Validators';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { PatientService } from '../../shared/services/patient.service';
+// import { ToasterServiceService } from '../../shared/services/toaster-service.service';
 
 @Component({
     selector: 'app-dr-settings',
@@ -52,6 +53,7 @@ export class DrSettingsComponent {
             label: 'Account Details',
             description: 'Info about you and your preferences.'
         },
+
         // {
         //     label: 'Clinical Notes',
         //     description: 'Info about you and your preferences.'
@@ -82,8 +84,8 @@ export class DrSettingsComponent {
         }
     ];
 
-    
-   
+
+
 
     selectedTemplate: string = "SOAP";
     selectedPrimaryLanguage: string = "en";
@@ -95,13 +97,33 @@ export class DrSettingsComponent {
     profileForm!: FormGroup;
     changePasswordForm!: FormGroup;
     langugageForm!: FormGroup;
+    modalForm!: FormGroup;
     selectedSpecialization: string[] = [];
     pagination: any = { search_key: '', search_column: '', page: 1, per_page: 999, };
     templates = [
         "SOAP", "CHAP"
     ];
 
-    isDefaultChecked:boolean = false;
+    isDefaultChecked: boolean = false;
+
+    avialableAIModals = [
+        {
+            name: "Healthorbit AI",
+            id: "Healthorbit AI"
+        },
+        {
+            name: "Lama AI",
+            id: "Lama AI",
+        },
+        {
+            name: "SONET AI",
+            id: "sonet ai"
+        }
+    ];
+
+
+    audioAIModal: any[] = [];
+    chatCompletionAIModal: any[] = [];
 
 
 
@@ -117,24 +139,82 @@ export class DrSettingsComponent {
     doctorService = inject(DoctorService);
     patientService = inject(PatientService);
     ngOnInit() {
-        this.fetchSpecialization();
-        this.fetchSettingDetails();
-        this.initForm();
-        this.getSupportedLanguages();
         this.activeIndex = 0;
+        this.initForm();
+        if (this.authService.loginRole === 'Admin') {
+            this.fetchAIModal();
+            this.fetchSavedModal();
+            this.settingOptions = [{
+                label: "AI Modal's Details",
+                description: "Configure AI modal's according to your preference"
+            }]
+        } else {
+            this.fetchSpecialization();
+            this.fetchSettingDetails();
+            this.getSupportedLanguages();
+        }
     }
 
 
-    fetchTemplateList(){
-    const payload = { ...this.pagination, type: 1 } 
-        this.patientService.getPromptData(payload).subscribe({
+    fetchSavedModal(){
+        this.doctorService.fetchSavedModal().subscribe({
             next:(response:any)=>{
-                if(response && response?.status === 200){
-                    this.templates = response?.data.map((templates:any)=>templates?.key);
+                if(response && response?.status ===200){
+                    // this.toasterService.showToaster({
+                    //     title: 'Success',
+                    //     message: response?.message
+                    // }, 'success-light');
+                    const audioModalValue = response?.data?.filter((modal:any)=>modal.model_category === 1)[0].name;
+                    const chatCompletionValue = response?.data?.filter((modal:any)=>modal.model_category === 2)[0].name;
+                    console.log(audioModalValue, chatCompletionValue);
+                    this.modalForm.get('audioModal')?.setValue(audioModalValue);
+                    this.modalForm.get('chatCompletionModal')?.setValue(chatCompletionValue);
                 }
             },
-            error:(error:HttpErrorResponse)=>{
-                this.toasterService.error(error?.error?.message);
+            error: (error: HttpErrorResponse) => {
+                // this.toasterService.showToaster({
+                //     title: 'Error',
+                //     message: error?.error?.message
+                // }, 'error-light');
+            }
+        })
+    }
+
+    fetchAIModal() {
+        this.doctorService.fetchAIModal().subscribe({
+            next: (response: any) => {
+                if (response && response?.status === 200) {
+                    // this.toasterService.showToaster({
+                    //     title: 'Success',
+                    //     message: response?.message
+                    // }, 'success-light');
+                    this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
+                    this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
+                    console.log(this.audioAIModal, this.chatCompletionAIModal)
+                }
+            },
+            error: (error: HttpErrorResponse) => {
+                // this.toasterService.showToaster({
+                //     title: 'Error',
+                //     message: error?.error?.message
+                // }, 'error-light');
+            }
+        });
+    }
+
+    fetchTemplateList() {
+        const payload = { ...this.pagination, type: 1 }
+        this.patientService.getPromptData(payload).subscribe({
+            next: (response: any) => {
+                if (response && response?.status === 200) {
+                    this.templates = response?.data.map((templates: any) => templates?.key);
+                }
+            },
+            error: (error: HttpErrorResponse) => {
+                // this.toasterService.showToaster({
+                //     title: 'Error',
+                //     message: error?.error?.message
+                // }, 'error-light');
             }
         })
     }
@@ -153,7 +233,11 @@ export class DrSettingsComponent {
         try {
             firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
-                    this.toasterService.success(data?.message);
+                    // this.toasterService.success(data?.message);
+                    // this.toasterService.showToaster({
+                    //     title: 'Success',
+                    //     message: data?.message
+                    // }, 'success-light');
                     this.modalRef.close();
 
                 }
@@ -165,10 +249,30 @@ export class DrSettingsComponent {
                 this.fetchSettingDetails();
             });
         } catch (error: any) {
-            this.toasterService.error(error?.error?.message);
+            // this.toasterService.error(error?.error?.message);
+            // this.toasterService.showToaster({
+            //     title: 'Error',
+            //     message: error?.error?.message
+            // }, 'error-light');
         }
 
 
+    }
+
+
+    updateAIModal() {
+        console.log(this.modalForm.value);
+        const audioModalData  = this.audioAIModal.filter((modal:any)=>modal.name === this.modalForm.value.audioModal);
+        const chatCompletionModalData = this.chatCompletionAIModal.filter((modal:any)=>modal.name === this.modalForm.value.chatCompletionModal);
+        const payload = [...audioModalData, ...chatCompletionModalData];
+        console.log(payload)
+        this.doctorService.storeModal(payload).subscribe({
+            next:(response:any)=>{
+                if(response && response?.status === 200){
+                    console.log(response);
+                }
+            }
+        })
     }
 
 
@@ -183,21 +287,25 @@ export class DrSettingsComponent {
                 this.profileForm.patchValue(this.settingDetails.userDetails);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
-                const encryptedDefaultTemplate  = this.encryptionService.encrypt(this.settingDetails.languageDetails.default_template);
+                const encryptedDefaultTemplate = this.encryptionService.encrypt(this.settingDetails.languageDetails.default_template);
                 localStorage.setItem('defaultTemplate', encryptedDefaultTemplate);
-                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language|| 'en';
+                this.settingDetails.languageDetails.primary_language = languagesetting.primary_language || 'en';
                 this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language || 'en';
                 this.settingDetails.languageDetails.output_language = languagesetting.output_language || 'en';
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
             }
         }).catch((error: HttpErrorResponse) => {
+                // this.toasterService.showToaster({
+                //     title: 'Error',
+                //     message: error?.error?.message
+                // }, 'error-light');
         });
     }
 
 
     enableActive(index: number) {
         this.activeIndex = index;
-        if(this.activeIndex === 1){
+        if (this.activeIndex === 1) {
             this.isDefaultChecked = false;
             this.fetchTemplateList();
         }
@@ -207,10 +315,10 @@ export class DrSettingsComponent {
     fetchSpecialization() {
         firstValueFrom(this.doctorService.retrieveSpecialization({ search_key: "", search_column: "", page: 1, per_page: 9999 })).then((data: any) => {
             if (data && data?.data) {
-                this.specializations = data.data.sort((a:any,b:any)=> {
+                this.specializations = data.data.sort((a: any, b: any) => {
                     const nameA = a.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
                     const nameB = b.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
-                    
+
                     if (nameA < nameB) {
                         return -1;
                     }
@@ -251,6 +359,10 @@ export class DrSettingsComponent {
             primary_language: new FormControl('en', [Validators.required]),
             secondary_language: new FormControl('en', [Validators.required]),
             output_language: new FormControl('en', [Validators.required]),
+        });
+        this.modalForm = new FormGroup({
+            audioModal: new FormControl('', [Validators.required]),
+            chatCompletionModal: new FormControl('', [Validators.required])
         })
     }
 
@@ -298,14 +410,22 @@ export class DrSettingsComponent {
             firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
                     this.fetchSettingDetails();
-                    this.toasterService.success(data?.message);
+                    // this.toasterService.success(data?.message);
+                    // this.toasterService.showToaster({
+                    //     title: 'Success',
+                    //     message: data?.message
+                    // }, 'success-light');
                     this.modalRef.close();
 
                 }
             }).catch((error: HttpErrorResponse) => {
                 if (error) {
                     this.modalRef.close();
-                    this.toasterService.error(error?.error?.message);
+                    // this.toasterService.error(error?.error?.message);
+                    // this.toasterService.showToaster({
+                    //     title: 'Error',
+                    //     message: error?.error?.message
+                    // }, 'error-light');
                 }
             })
         }
@@ -321,7 +441,11 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
-                        this.toasterService.success(data?.message);
+                        // this.toasterService.success(data?.message);
+                        // this.toasterService.showToaster({
+                        //     title: 'Success',
+                        //     message: data?.message
+                        // }, 'success-light');
                         this.modalRef.close();
                     }
                 }).catch((error: HttpErrorResponse) => {
@@ -330,7 +454,11 @@ export class DrSettingsComponent {
                     }
                 });
             } catch (error: any) {
-                this.toasterService.error(error?.error?.message)
+                // this.toasterService.error(error?.error?.message)
+                // this.toasterService.showToaster({
+                //     title: 'Error',
+                //     message: error?.error?.message
+                // }, 'error-light');
             }
         }
     }
@@ -344,7 +472,11 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
-                        this.toasterService.success(data?.message);
+                        // this.toasterService.success(data?.message);
+                        // this.toasterService.showToaster({
+                        //     title: 'Success',
+                        //     message: data?.message
+                        // }, 'success-light');
                         this.modalRef.close();
 
                     }
@@ -354,7 +486,11 @@ export class DrSettingsComponent {
                     }
                 }).finally(() => this.fetchSettingDetails());
             } catch (error: any) {
-                this.toasterService.error(error?.error?.message);
+                // this.toasterService.error(error?.error?.message);
+                // this.toasterService.showToaster({
+                //     title: 'Error',
+                //     message: error?.error?.message
+                // }, 'error-light');
             }
 
         }
