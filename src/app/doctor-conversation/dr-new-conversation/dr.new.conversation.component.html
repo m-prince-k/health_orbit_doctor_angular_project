@@ -73,7 +73,7 @@
                         <div class="custom-scroll h-100 overflow-auto" id="scroll_top_for_note">
                             <main>
                                 @if (selectedSummary==='Summary') {
-                                <div class="p-3 summary-wrapper">
+                                <!-- <div class="p-3 summary-wrapper">
                                     @for (item of summaryDataValue; track $index) {
                                     @if(item){
                                     @if(item.primary_key){
@@ -90,7 +90,52 @@
 
                                     }
                                     }
-                                </div>
+                                </div> -->
+                                <ng-container>
+                                    <div class="p-3 summary-wrapper">
+                                        @if(summaryDataValue.length){
+                                            @for (item of summaryDataValue; track $index) {
+                                                @if(item){
+                                                @if(item.primary_key){
+                                                <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}
+                                                </p>
+                                                }
+                                                @if(item.value){
+                                                <ul>
+                                                    @for (subItem of item.value; track $index) {
+                                                    @if(checkObject(subItem)){
+                                                    @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
+                                                    <p class="subtitle-medium title" style="color: #A5666C;">
+                                                        {{subItem.primary_key}}</p>
+                                                    }
+        
+                                                    @if(subItem.value){
+                                                    <ul>
+                                                        @for (item of subItem.value; track $index) {
+                                                            @if(item !== '[not provided]'){
+                                                                <li class="body" [innerHTML]="item"
+                                                                    (click)="highlightfromSummary($event)">
+                                                                    {{item}}
+                                                                </li>
+                                                            }
+                                                        }
+                                                    </ul>
+                                                    }
+        
+                                                    }@else {
+                                                    <li class="body" [innerHTML]="subItem"
+                                                        (click)="highlightfromSummary($event)">
+                                                    </li>
+                                                    }
+                                                    }
+                                                </ul>
+                                                }
+                                                }
+                                                }
+                                        }
+                                       
+                                    </div>
+                                </ng-container>
                                 }
                                 @if (selectedSummary==='ICD Code') {
                                 <!-- <div class="icd-code-value">
