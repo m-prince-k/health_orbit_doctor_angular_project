@@ -4,6 +4,7 @@ import { SharedModule } from './shared/shared.module';
 import { CookieComponent } from './shared/components/cookie/cookie.component';
 import { PendoService } from './shared/services/pendo.service';
 import { LoaderComponent } from './shared/loader/loader.component';
+import { CommonService } from './shared/services/common.service';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +17,7 @@ export class AppComponent {
   title = 'HealtOrbit-UAE';
 
   pendoService = inject(PendoService);
+  commonService = inject(CommonService);
   isShowCookies = false;
 
   @HostListener('click',['$event.target'])
@@ -33,6 +35,7 @@ export class AppComponent {
   ngOnInit(){
     this.pendoService.initializePendo();
     this.showCookies();
+    this.commonService.logoutOnIdle();
   }
 
   showCookies(){

@@ -3,6 +3,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ConfirmComponent } from '../components/confirm/confirm.component';
 import { TranslationService } from './translation.service';
+import { AuthService } from './auth.service';
+import { Router } from '@angular/router';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -29,6 +31,65 @@ export class CommonService {
   audioURL: any;
   modalService = inject(MatDialog);
   translationService = inject(TranslationService)
+  authService = inject(AuthService);
+  router = inject(Router);
+
+
+
+  logoutOnIdle() {
+    let time: ReturnType<typeof setTimeout> | null = null;
+    let warningTimeout: ReturnType<typeof setTimeout> | null = null;
+    const timeoutTime = 5 * 60 * 1000;
+    const warningTime = timeoutTime - 5 * 60 * 1000;
+
+
+    const showWarning = () => {
+      console.log("Warning: 5 minutes remaining to stay active.");
+      // Display a message to the user indicating the session will expire soon
+      // this.displaySessionWarning("Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.");
+    };
+
+    const resetTime = () => {
+      if (time) clearTimeout(time);
+      if (warningTimeout) clearTimeout(warningTimeout);
+
+      warningTimeout = setTimeout(showWarning, warningTime);
+      time = setTimeout(() => {
+        this.logoutIfInActive()
+      }, timeoutTime);
+    };
+
+    const startIdleTimer = () => {
+      document.addEventListener("mousemove", resetTime);
+      document.addEventListener("click", resetTime);
+      document.addEventListener("keydown", resetTime);
+      resetTime(); // Start the initial timer
+    };
+
+    const stopIdleTimer = () => {
+      if (time) clearTimeout(time);
+      document.removeEventListener("mousemove", resetTime);
+      document.removeEventListener("click", resetTime);
+      document.removeEventListener("keydown", resetTime);
+    };
+
+    // Initialize the idle timer on page load
+    startIdleTimer();
+
+    // Cleanup when navigating away or logging out
+    this.authService.logoutUser().subscribe(()=> stopIdleTimer());
+  }
+
+
+  logoutIfInActive(){
+    this.authService.logoutUser();
+    this.authService.clearSessionData();
+    this.authService.clearLocalStorage();
+    this.authService.clearAllCookies();
+    this.router.navigateByUrl('login');
+  }
+
+
 
   showLoader() {
     return this.isLoading.next(true);
@@ -192,7 +253,7 @@ export class CommonService {
 
 
 
-  
+
 
 
 }
