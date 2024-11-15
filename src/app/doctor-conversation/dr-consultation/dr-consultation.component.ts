@@ -134,6 +134,51 @@ export class DrConsultationComponent implements OnInit {
         this.getConsultationData(data);
     }
 
+
+    flatternNestedObject(parsedObj:any) : Array<any>{
+        let result:any = {};
+        if (!parsedObj && typeof parsedObj !== 'object') return [];
+    
+        function recursive(parentKey:string, parentObj:any, childObj:any) {
+            console.log(childObj)
+            let tempArray = [];
+            for (const key2 in childObj) {
+                if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
+                    tempArray.push(childObj[key2]);
+                    parentObj[parentKey]['value'] = tempArray;
+    
+                }
+            }
+        }
+    
+        for (const key in parsedObj) {
+          if (Object.prototype.hasOwnProperty.call(parsedObj, key)) {
+              if (Array.isArray(parsedObj[key]['value'])) {
+                  const nestedObject = parsedObj[key]['value'];
+                  if (nestedObject.length) {
+                      for (const nestedobj of nestedObject) {
+                          if (typeof nestedobj === 'object') {
+                              recursive(key, parsedObj, nestedobj)
+                          } else {
+                          }
+                      }
+                  }
+              }
+              result[key] = parsedObj[key];
+          }
+      }
+    
+      console.log(Object.values(result));
+      return Object.values(result);
+      }
+    
+      checkObject(target: any) {
+        return typeof (target) === 'object';
+      }
+    
+      checkArray(taregt:any){
+        return Array.isArray(taregt)
+      }
     getConsultationData(data: any) {
         if (data) {
             this.modelDataValue = null;
@@ -162,8 +207,8 @@ export class DrConsultationComponent implements OnInit {
 
                         try {
                             const parsedSummary = JSON.parse(sessionData.summary);
-                            const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null),(parsedSummary["progress"] || null),(parsedSummary["past_psychiatric_history"] || null),(parsedSummary["ongoing_cardio_metabolic_assessment"]||null),(parsedSummary["physical_examination"] || null),(parsedSummary["mental_state_examination"] || null),(parsedSummary["risk_assessment_and_management"] || null),(parsedSummary["clinical_impression"] || null),(parsedSummary["informed_consent"] || null),(parsedSummary["information_provided"] || null),(parsedSummary["care_plan"] || null),(parsedSummary["secondary_care"] || null),(parsedSummary["community_and_primary_care"] || null)];
-                            this.summaryData = summayNewFormat;
+                            // const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null),(parsedSummary["progress"] || null),(parsedSummary["past_psychiatric_history"] || null),(parsedSummary["ongoing_cardio_metabolic_assessment"]||null),(parsedSummary["physical_examination"] || null),(parsedSummary["mental_state_examination"] || null),(parsedSummary["risk_assessment_and_management"] || null),(parsedSummary["clinical_impression"] || null),(parsedSummary["informed_consent"] || null),(parsedSummary["information_provided"] || null),(parsedSummary["care_plan"] || null),(parsedSummary["secondary_care"] || null),(parsedSummary["community_and_primary_care"] || null)];
+                            this.summaryData = this.flatternNestedObject(parsedSummary);
                         } catch (e) {
                             this.summaryData = sessionData.summary;
                         }

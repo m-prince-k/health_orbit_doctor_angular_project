@@ -130,22 +130,49 @@
                             <!-- <textarea class="body summary w-100" [value]="summaryData"
                                 style="border: none; resize: none; padding: 16px; border-radius: 8px;" rows="15"
                                 disabled></textarea> -->
-                                <div class="p-3">
+                                <div class="p-3 summary-wrapper">
+                                    @if(summaryData.length){
                                     @for (item of summaryData; track $index) {
-                                        @if(item){
-                                            @if(item.primary_key){
-                                            <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
-                                            }
-                                            @if(item.value){
-                                            <ul>
-                                                @for (subItem of item.value; track $index) {
-                                                <li class="body">{{subItem}}</li>
-                                                }
-                                            </ul>
-                                            }
-        
-                                            }
+                                    @if(item){
+                                    @if(item.primary_key){
+                                    <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}
+                                    </p>
+                                    }
+                                    @if(item.value){
+                                    <ul>
+                                        @for (subItem of item.value; track $index) {
+                                        @if(checkObject(subItem)){
+                                        @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
+                                        <p class="subtitle-medium title" style="color: #A5666C;">
+                                            {{subItem.primary_key}}</p>
                                         }
+                                        @if(checkArray(subItem.value)){
+                                        <ul>
+                                            @for (item of subItem.value; track $index) {
+                                            @if(item !== '[not provided]'){
+                                            <li class="body" [innerHTML]="item || 'Not Applicable'"
+                                                >
+                                                {{item}}
+                                            </li>
+                                            }
+                                            }
+                                        </ul>
+                                        }@else {
+                                        <p class="body">{{subItem.value || 'Not Applicable'}}</p>
+                                        }
+
+                                        }@else {
+                                        <li class="body" [innerHTML]="subItem || 'Not Applicable'"
+                                            >
+                                        </li>
+                                        }
+                                        }
+                                    </ul>
+                                    }
+                                    }
+                                    }
+                                    }
+
                                 </div>
 
                         </mat-expansion-panel>

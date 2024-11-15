@@ -35,7 +35,7 @@ export class AppComponent {
   ngOnInit(){
     this.pendoService.initializePendo();
     this.showCookies();
-    this.commonService.logoutOnIdle();
+    // this.commonService.logoutOnIdle();
   }
 
   showCookies(){

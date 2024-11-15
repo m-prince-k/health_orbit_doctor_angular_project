@@ -54,9 +54,9 @@ export class CommonService {
 
     const resetTime = () => {
       if (time) clearTimeout(time);
-      if (warningTimeout) clearTimeout(warningTimeout);
+      // if (warningTimeout) clearTimeout(warningTimeout);
 
-      warningTimeout = setTimeout(showWarning, warningTime);
+      // warningTimeout = setTimeout(showWarning, warningTime);
       time = setTimeout(() => {
         this.logoutIfInActive()
       }, timeoutTime);

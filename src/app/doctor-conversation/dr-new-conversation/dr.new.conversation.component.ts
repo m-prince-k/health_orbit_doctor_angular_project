@@ -119,6 +119,7 @@ export class DrNewConversationComponent implements OnInit {
   citaitonHighlightArray: Array<{ summary: string, optimizeTranscript: string[] }> = [];
   isCitaionHighlightReady: boolean = false;
   symptomsArray: string[] = [];
+  selectedPromptId!:number;
   constructor(
     private modalService: MatDialog,
     private patientService: PatientService,
@@ -534,6 +535,17 @@ export class DrNewConversationComponent implements OnInit {
     const lastSessionId = this.selectedSessionList.length;
     return !!selectedTemplateId && !!lastSessionId;
   }
+  
+
+  dowanloadPdf(){
+    this.conversationService.pdfTemplate(this.transcripttion_id || this.selectedSession?.transcription_id).subscribe({
+      next:(response:any)=>{
+        if(response){
+          console.log(response);
+        }
+      }
+    })
+  }
 
   Create() {
     if (this.selectedSessionList.length >= 5) {
@@ -546,6 +558,7 @@ export class DrNewConversationComponent implements OnInit {
       transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
+    this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
     this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: Generate_Summary_Response) => {
         if (res) {

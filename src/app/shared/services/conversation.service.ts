@@ -54,6 +54,7 @@ export class ConversationService {
   private fetch_setting_details = 'profile';
   private save_cookies = 'save-cookie';
   private start_consultation = 'patient/separate-consultation';
+  private template_url = 'df/'
 
   constructor() { }
 
@@ -190,6 +191,11 @@ export class ConversationService {
 
   startConsultation(payload:any){
     return this.httpClient.post(`${environment.url}${this.start_consultation}`, payload);
+}
+
+
+pdfTemplate(transciptionId:string|number){
+  return this.httpClient.get(`${environment.url}${this.template_url}${transciptionId}`)
 }
   
   

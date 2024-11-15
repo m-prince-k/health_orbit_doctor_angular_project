@@ -64,8 +64,15 @@
                                     <button class="action-btn" (click)="copyToClipboard()"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
 
+                                    @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') || (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
+
+                                    <button class="action-btn" (click)="dowanloadPdf()">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import">
+                                    </button>
+                                    }@else{
                                     <a [href]="report_url || null" download class="action-btn"><img
                                             src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                    }
                                     }
                                 </div>
                             </div>
@@ -94,47 +101,47 @@
                                 <ng-container>
                                     <div class="p-3 summary-wrapper">
                                         @if(summaryDataValue.length){
-                                            @for (item of summaryDataValue; track $index) {
-                                                @if(item){
-                                                @if(item.primary_key){
-                                                <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}
-                                                </p>
-                                                }
-                                                @if(item.value){
-                                                <ul>
-                                                    @for (subItem of item.value; track $index) {
-                                                    @if(checkObject(subItem)){
-                                                    @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
-                                                    <p class="subtitle-medium title" style="color: #A5666C;">
-                                                        {{subItem.primary_key}}</p>
-                                                    }
-                                                    @if(checkArray(subItem.value)){
-                                                    <ul>
-                                                        @for (item of subItem.value; track $index) {
-                                                            @if(item !== '[not provided]'){
-                                                                <li class="body" [innerHTML]="item || 'Not Applicable'"
-                                                                    (click)="highlightfromSummary($event)">
-                                                                    {{item}}
-                                                                </li>
-                                                            }
-                                                        }
-                                                    </ul>
-                                                    }@else {
-                                                        <p class="body">{{subItem.value || 'Not Applicable'}}</p>
-                                                    }
-        
-                                                    }@else {
-                                                    <li class="body" [innerHTML]="subItem || 'Not Applicable'"
-                                                        (click)="highlightfromSummary($event)">
-                                                    </li>
-                                                    }
-                                                    }
-                                                </ul>
-                                                }
-                                                }
-                                                }
+                                        @for (item of summaryDataValue; track $index) {
+                                        @if(item){
+                                        @if(item.primary_key){
+                                        <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}
+                                        </p>
                                         }
-                                       
+                                        @if(item.value){
+                                        <ul>
+                                            @for (subItem of item.value; track $index) {
+                                            @if(checkObject(subItem)){
+                                            @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
+                                            <p class="subtitle-medium title" style="color: #A5666C;">
+                                                {{subItem.primary_key}}</p>
+                                            }
+                                            @if(checkArray(subItem.value)){
+                                            <ul>
+                                                @for (item of subItem.value; track $index) {
+                                                @if(item !== '[not provided]'){
+                                                <li class="body" [innerHTML]="item || 'Not Applicable'"
+                                                    (click)="highlightfromSummary($event)">
+                                                    {{item}}
+                                                </li>
+                                                }
+                                                }
+                                            </ul>
+                                            }@else {
+                                            <p class="body">{{subItem.value || 'Not Applicable'}}</p>
+                                            }
+
+                                            }@else {
+                                            <li class="body" [innerHTML]="subItem || 'Not Applicable'"
+                                                (click)="highlightfromSummary($event)">
+                                            </li>
+                                            }
+                                            }
+                                        </ul>
+                                        }
+                                        }
+                                        }
+                                        }
+
                                     </div>
                                 </ng-container>
                                 }
@@ -299,7 +306,7 @@
                                     </button>
                                     } -->
                                     @if (file_url) {
-                                    <audio controls  #audioPlayer *ngIf="file_url">
+                                    <audio controls #audioPlayer *ngIf="file_url">
                                         <source [src]="file_url">
                                     </audio>
 
@@ -363,13 +370,14 @@
                                     </ul>
                                     }
                                     }@else {
-                                        <div class="transcriptWrapper">
-                                            <p class="subtitle-medium title">Transcript</p>
-                                            <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}</p>
-                                            <button class="btn transcriptCopy" (click)="copyTranscript()">
-                                                <img src="assets/icons/document-copy.svg"/>
-                                            </button>
-                                        </div>
+                                    <div class="transcriptWrapper">
+                                        <p class="subtitle-medium title">Transcript</p>
+                                        <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}
+                                        </p>
+                                        <button class="btn transcriptCopy" (click)="copyTranscript()">
+                                            <img src="assets/icons/document-copy.svg" />
+                                        </button>
+                                    </div>
                                     }
                                 </div>
                             </div>
@@ -519,7 +527,7 @@
         <p class="body-medium errorText m-0"></p>
         <p class="body-medium correctText m-0"></p>
     </div>
-   
+
     <div class="actionWrapper">
         <input type="text" name="changeSentence" id="changeSentence" class="changesentenceControl body"
             placeholder="Change the sentence">
