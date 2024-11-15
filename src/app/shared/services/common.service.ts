@@ -5,6 +5,7 @@ import { ConfirmComponent } from '../components/confirm/confirm.component';
 import { TranslationService } from './translation.service';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -33,6 +34,7 @@ export class CommonService {
   translationService = inject(TranslationService)
   authService = inject(AuthService);
   router = inject(Router);
+  toasterService = inject(ToastrService)
 
 
 
@@ -47,6 +49,7 @@ export class CommonService {
       console.log("Warning: 5 minutes remaining to stay active.");
       // Display a message to the user indicating the session will expire soon
       // this.displaySessionWarning("Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.");
+      this.toasterService.info('Session Expire soon','Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.')
     };
 
     const resetTime = () => {
