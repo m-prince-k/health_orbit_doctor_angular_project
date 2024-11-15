@@ -768,9 +768,15 @@ export class DrNewConversationComponent implements OnInit {
 
   copyToClipboard() {
     const summaryElement: HTMLDivElement = document.querySelector('main .summary-wrapper')!;
+    const textAreaElement: HTMLTextAreaElement = document.createElement('textarea');
     if (summaryElement) {
-      navigator.clipboard.writeText(summaryElement.textContent!).then(() => {
+      textAreaElement.value = summaryElement.innerText;
+      document.body.appendChild(textAreaElement);
+      navigator.clipboard.writeText(textAreaElement.value!).then(() => {
         this.toasterService.success("Copied");
+        // this.toasterService.showToaster({ title: 'Success!', message: 'copy successfull' }, 'info-light');
+        document.body.removeChild(textAreaElement);
+
       });
     }
   }
