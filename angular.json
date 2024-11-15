@@ -109,7 +109,7 @@
               "buildTarget": "HealtOrbit-UAE:build:staging"
             },
             "preprod":{
-              "buildTarget": "HealhOrbit-UAE:build:preprod"
+              "buildTarget": "HealtOrbit-UAE:build:preprod"
             }
           },
           "defaultConfiguration": "development"
