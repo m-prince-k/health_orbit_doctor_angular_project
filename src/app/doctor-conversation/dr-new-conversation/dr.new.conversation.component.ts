@@ -871,6 +871,7 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   Generate_Summary() {
+    this.templateList.forEach((template:any)=>template.selected = false)
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
       width: '550px',
       disableClose: true
