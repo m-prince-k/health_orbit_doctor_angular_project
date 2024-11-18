@@ -279,6 +279,9 @@ export class DrSettingsComponent {
     fetchSettingDetails() {
         firstValueFrom(this.conversationService.fetchSettingDetails()).then((data: any) => {
             if (data && data?.data) {
+                this.authService.userData$.update((prevValue)=>prevValue = {...data?.data});
+                const encryptedUserData = this.encryptionService.encrypt(data?.data);
+                localStorage.setItem('userData', encryptedUserData);
                 this.settingDetails.userDetails.name = data?.data?.full_name;
                 this.settingDetails.userDetails.email = data?.data?.email;
                 this.settingDetails.userDetails.role = data?.data?.role;

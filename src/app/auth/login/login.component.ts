@@ -90,6 +90,7 @@ export class LoginComponent implements AfterViewChecked {
               localStorage.setItem('roleId', res.data.role_id.toString());
               const encryptedData = this.encryptionService.encrypt(res.data);
               localStorage.setItem('userData', encryptedData);
+              this.authService.userData$.update((prevValue)=>prevValue = {...res.data});
               if(res?.data?.role === Role.admin){
                 this.routerService.navigateByUrl('/home/organisation/dashboard');
               }else if(res?.data?.role === Role.organisation){

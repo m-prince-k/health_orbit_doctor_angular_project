@@ -8,7 +8,7 @@
             <p class="patientName">{{patientData?.name?patientData?.name:'Patient Name'}}</p>
         </div>
         <div class="p-id">
-            <p class="gender">{{patientData?.gender?patientData?.gender:'Gender' | titlecase}},
+            <p class="gender">{{patientData?.gender? (patientData?.gender | titlecase):'Gender'}},
                 {{patientData?.age?patientData?.age:'0'}} Years, {{patientData?.state}}
             </p>
             <p class="ids">ID: {{patientData?.patient_id?patientData?.patient_id:'--'}}</p>

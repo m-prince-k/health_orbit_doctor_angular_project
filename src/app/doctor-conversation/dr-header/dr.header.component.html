@@ -22,7 +22,7 @@
             <span class="body-medium">{{userData?.full_name | initials}}</span>
         </div>
         <div class="name">
-            <h2>{{userData?.full_name}}</h2>
+            <h2>{{authService.userData$().full_name}}</h2>
             <span>{{userData?.role}}</span>
         </div>
         <div class="menu">

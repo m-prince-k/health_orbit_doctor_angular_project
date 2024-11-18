@@ -17,6 +17,7 @@ import { SearchDropdownComponent } from '../../shared/components/search-dropdown
 import { Subject, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
+import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
   selector: 'app-create-conversation',
@@ -134,7 +135,8 @@ export class CreateConversationComponent implements OnInit {
   router = inject(Router);
   modalService = inject(MatDialog);
   ngZone = inject(NgZone);
-  toasterService = inject(ToastrService)
+  toasterService = inject(ToastrService);
+  authService = inject(AuthService)
 
   dummyMessages: any[] = [];
   userSymtopms: any[] = [];

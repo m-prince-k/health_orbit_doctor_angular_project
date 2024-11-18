@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LoginPayload } from '../modal/payload.modal';
 import { HttpClient } from '@angular/common/http';
@@ -22,8 +22,15 @@ export class AuthService {
 
   routerService = inject(Router);
   http = inject(HttpClient);
-  encryptionService = inject(EncryptionService)
-  constructor() { }
+  encryptionService = inject(EncryptionService);
+
+  userData =  this.encryptionService.getDecryptedData('userData');
+  userData$:WritableSignal<any> = signal('');
+  constructor() {
+    if(this.userData){
+      this.userData$.set(this.userData);
+    }
+   }
 
   clearAllCookies() {
     const cookies = document.cookie.split(";");
