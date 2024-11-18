@@ -538,7 +538,7 @@ export class DrNewConversationComponent implements OnInit {
   
 
   dowanloadPdf(){
-    this.conversationService.pdfTemplate(this.transcripttion_id || this.selectedSession?.transcription_id).subscribe({
+    this.conversationService.pdfTemplate(this.transcripttion_id || this.selectedSession?.transcription_id, this.selectedPromptId).subscribe({
       next:(response:any)=>{
         if(response){
           console.log(response);
@@ -755,6 +755,7 @@ export class DrNewConversationComponent implements OnInit {
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[0]?.prompt;
+              this.selectedPromptId = this.templateList.filter((prompt:any)=>prompt?.key === this.selectedPrompt)[0]?.id;
               this.transcripttion_id = sessionData[0]?.transcription_id;
               this.selectedSession.id = sessionData[0]?.id;
               if (!this.selectedSession?.optimized_transcript) {

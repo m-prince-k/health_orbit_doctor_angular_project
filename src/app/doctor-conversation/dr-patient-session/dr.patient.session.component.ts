@@ -181,6 +181,7 @@ export class DrPatientSessionComponent implements OnInit {
         this.uploadedFile = null;
         this.uploadProgress = 0;
         this.recordingService.audioBlob$.set(undefined);
+        this.downloadBackupURL = null;
     }
 
     goTonext() {

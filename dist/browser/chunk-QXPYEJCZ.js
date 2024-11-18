@@ -45,4 +45,4 @@ import{a as h,p as i}from"./chunk-SDR7K3O7.js";import{Z as r,da as o,g as a,hb a
                       "optimizeTranscript": [
                         "The patient also mentioned accompanying symptoms such as nausea and sensitivity to bright light."
                       ]
-                    }]`};return this.httpClient.post(`${i.url}${this.process_highlight}`,l)}startConsultation(t){return this.httpClient.post(`${i.url}${this.start_consultation}`,t)}pdfTemplate(t){return this.httpClient.get(`${i.url}${this.template_url}${t}`)}static{this.\u0275fac=function(n){return new(n||s)}}static{this.\u0275prov=r({token:s,factory:s.\u0275fac,providedIn:"root"})}}return s})();export{f as a};
+                    }]`};return this.httpClient.post(`${i.url}${this.process_highlight}`,l)}startConsultation(t){return this.httpClient.post(`${i.url}${this.start_consultation}`,t)}pdfTemplate(t,n){return this.httpClient.get(`${i.url}${this.template_url}${t}/${n}`)}static{this.\u0275fac=function(n){return new(n||s)}}static{this.\u0275prov=r({token:s,factory:s.\u0275fac,providedIn:"root"})}}return s})();export{f as a};

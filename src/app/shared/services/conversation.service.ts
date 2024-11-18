@@ -194,8 +194,8 @@ export class ConversationService {
 }
 
 
-pdfTemplate(transciptionId:string|number){
-  return this.httpClient.get(`${environment.url}${this.template_url}${transciptionId}`)
+pdfTemplate(transciptionId:string|number, prompId:string|number){
+  return this.httpClient.get(`${environment.url}${this.template_url}${transciptionId}/${prompId}`)
 }
   
   
