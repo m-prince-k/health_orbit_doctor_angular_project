@@ -22,6 +22,7 @@ import { PatientFormComponent } from "../../shared/components/patient-form/patie
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { CommonService } from '../../shared/services/common.service';
+import { AuthService } from '../../shared/services/auth.service';
 
 export interface uppendValue {
   summary: string,
@@ -112,6 +113,7 @@ export class DrNewConversationComponent implements OnInit {
   changeDetectionRef = inject(ChangeDetectorRef);
   patientFormService = inject(PatientFormService);
   commonService = inject(CommonService)
+  authService = inject(AuthService)
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
