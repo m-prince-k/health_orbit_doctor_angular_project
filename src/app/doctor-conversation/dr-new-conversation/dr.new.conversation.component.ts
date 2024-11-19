@@ -1179,7 +1179,7 @@ export class DrNewConversationComponent implements OnInit {
       const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
 
       // Update the error correction in the errors array and optimized transcript
-      // this.errors[this.currentErrorIndex].correction = newSentence;
+      this.errors[this.currentErrorIndex].correction = newSentence;
 
       // Update the DOM
       const errorElements = document.querySelectorAll(`.error-highlight[data-id="${this.currentErrorIndex}"]`);
