@@ -74,6 +74,7 @@ export class DrNewConversationComponent implements OnInit {
   is_addNote: boolean = false;
   isPlaying: boolean = false;
   isCitationOff: boolean = false;
+  isreferralLetter:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -119,7 +120,8 @@ export class DrNewConversationComponent implements OnInit {
   citaitonHighlightArray: Array<{ summary: string, optimizeTranscript: string[] }> = [];
   isCitaionHighlightReady: boolean = false;
   symptomsArray: string[] = [];
-  selectedPromptId!:number;
+  selectedPromptId!: number;
+  referralLetterData:{primary_key:string,value:string} | null = null;
   constructor(
     private modalService: MatDialog,
     private patientService: PatientService,
@@ -172,48 +174,48 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
-  flatternNestedObject(parsedObj:any) : Array<any>{
-    let result:any = {};
+  flatternNestedObject(parsedObj: any): Array<any> {
+    let result: any = {};
     if (!parsedObj && typeof parsedObj !== 'object') return [];
 
-    function recursive(parentKey:string, parentObj:any, childObj:any) {
-        console.log(childObj)
-        let tempArray = [];
-        for (const key2 in childObj) {
-            if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
-                tempArray.push(childObj[key2]);
-                parentObj[parentKey]['value'] = tempArray;
+    function recursive(parentKey: string, parentObj: any, childObj: any) {
+      console.log(childObj)
+      let tempArray = [];
+      for (const key2 in childObj) {
+        if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
+          tempArray.push(childObj[key2]);
+          parentObj[parentKey]['value'] = tempArray;
 
-            }
         }
+      }
     }
 
     for (const key in parsedObj) {
       if (Object.prototype.hasOwnProperty.call(parsedObj, key)) {
-          if (Array.isArray(parsedObj[key]['value'])) {
-              const nestedObject = parsedObj[key]['value'];
-              if (nestedObject.length) {
-                  for (const nestedobj of nestedObject) {
-                      if (typeof nestedobj === 'object') {
-                          recursive(key, parsedObj, nestedobj)
-                      } else {
-                      }
-                  }
+        if (Array.isArray(parsedObj[key]['value'])) {
+          const nestedObject = parsedObj[key]['value'];
+          if (nestedObject.length) {
+            for (const nestedobj of nestedObject) {
+              if (typeof nestedobj === 'object') {
+                recursive(key, parsedObj, nestedobj)
+              } else {
               }
+            }
           }
-          result[key] = parsedObj[key];
+        }
+        result[key] = parsedObj[key];
       }
-  }
+    }
 
-  console.log(Object.values(result));
-  return Object.values(result);
+    console.log(Object.values(result));
+    return Object.values(result);
   }
 
   checkObject(target: any) {
     return typeof (target) === 'object';
   }
 
-  checkArray(taregt:any){
+  checkArray(taregt: any) {
     return Array.isArray(taregt)
   }
 
@@ -353,7 +355,7 @@ export class DrNewConversationComponent implements OnInit {
   checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
       if (!navigator.onLine) {
-        this.toasterService.error('check your network connection','Internet Connection');
+        this.toasterService.error('check your network connection', 'Internet Connection');
         return;
       }
       this.retryTranscriptPayload = isAudioRecorded;
@@ -378,7 +380,7 @@ export class DrNewConversationComponent implements OnInit {
       formData.append('type_id', '1');
       formData.append('language', this.conversationService.selectedLangugae());
       formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
-      console.log(this.encryptionService.getDecryptedData('last_consultation_id'),"this.encryptionService.getDecryptedData('last_consultation_id')");
+      console.log(this.encryptionService.getDecryptedData('last_consultation_id'), "this.encryptionService.getDecryptedData('last_consultation_id')");
       if (this.encryptionService.getDecryptedData('last_consultation_id')) {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }
@@ -410,7 +412,7 @@ export class DrNewConversationComponent implements OnInit {
               this.showDownloadAudio(isAudioRecorded);
             } else {
               this.showDownloadAudio(isAudioRecorded);
-              if(error?.error?.message){
+              if (error?.error?.message) {
                 this.toasterService.error(error?.error?.message);
               }
             }
@@ -535,12 +537,12 @@ export class DrNewConversationComponent implements OnInit {
     const lastSessionId = this.selectedSessionList.length;
     return !!selectedTemplateId && !!lastSessionId;
   }
-  
 
-  dowanloadPdf(){
+
+  dowanloadPdf() {
     this.conversationService.pdfTemplate(this.transcripttion_id || this.selectedSession?.transcription_id, this.selectedPromptId).subscribe({
-      next:(response:any)=>{
-        if(response){
+      next: (response: any) => {
+        if (response) {
           console.log(response);
         }
       }
@@ -559,6 +561,8 @@ export class DrNewConversationComponent implements OnInit {
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
     this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
+    this.isreferralLetter = false;
+    this.referralLetterData = null;
     this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: Generate_Summary_Response) => {
         if (res) {
@@ -755,7 +759,7 @@ export class DrNewConversationComponent implements OnInit {
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[0]?.prompt;
-              this.selectedPromptId = this.templateList.filter((prompt:any)=>prompt?.key === this.selectedPrompt)[0]?.id;
+              this.selectedPromptId = this.templateList.filter((prompt: any) => prompt?.key === this.selectedPrompt)[0]?.id;
               this.transcripttion_id = sessionData[0]?.transcription_id;
               this.selectedSession.id = sessionData[0]?.id;
               if (!this.selectedSession?.optimized_transcript) {
@@ -780,8 +784,8 @@ export class DrNewConversationComponent implements OnInit {
 
   //================================================================================================
 
-  copyToClipboard() {
-    const summaryElement: HTMLDivElement = document.querySelector('main .summary-wrapper')!;
+  copyToClipboard(target:string) {
+    const summaryElement: HTMLDivElement = document.querySelector(`${target}`)!;
     const textAreaElement: HTMLTextAreaElement = document.createElement('textarea');
     if (summaryElement) {
       textAreaElement.value = summaryElement.innerText;
@@ -862,6 +866,26 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
+  GenerateReferralLetter() {
+    this.conversationService.refereLetter({ id: this.transcripttion_id || this.selectedSession?.transcription_id }).subscribe({
+      next: (response: any) => {
+        if (response && response?.status) {
+          console.log(response);
+          this.isreferralLetter = true;
+          try {
+            const parsedResponse = JSON.parse(response?.data);
+            if(parsedResponse){
+              this.referralLetterData = parsedResponse['Follow-Up Letter'];
+              console.log(this.referralLetterData,"data")
+            }
+          } catch (error) {
+            
+          }
+        }
+      }
+    })
+  }
+
   Re_Generate_Summary() {
     this.Generate_Summary();
   };
@@ -871,7 +895,7 @@ export class DrNewConversationComponent implements OnInit {
   };
 
   Generate_Summary() {
-    this.templateList.forEach((template:any)=>template.selected = false)
+    this.templateList.forEach((template: any) => template.selected = false)
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
       width: '550px',
       disableClose: true
@@ -957,13 +981,13 @@ export class DrNewConversationComponent implements OnInit {
         // Escape special characters for both error and correction
         const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      
+
         // Error Regex for matching exact phrases, case-insensitive, without word boundaries
         const errorRegex = new RegExp(`${escapedError}`, 'gi');
-        
+
         // Correction Regex for matching exact phrases, case-insensitive, without word boundaries
         const correctionRegex = new RegExp(`${escapedCorrection}`, 'gi');
-      
+
         return acc.map((sentence: any) => {
           if (sentence.text) {
             // Step 1: Check if the entire sentence matches the error exactly
