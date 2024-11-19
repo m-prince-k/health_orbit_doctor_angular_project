@@ -46,7 +46,7 @@
                                 <div class="summarySelectWrapper">
                                     <mat-form-field>
                                         <mat-select (valueChange)="getSelectedSummary($event)"
-                                            [value]="selectedSummary">
+                                            [value]="selectedSummary" [matTooltip]="selectedPrompt">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
                                                 <span>{{items === 'Summary' && selectedPrompt ? (items + ('
