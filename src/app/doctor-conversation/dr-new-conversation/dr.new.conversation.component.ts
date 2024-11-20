@@ -23,6 +23,7 @@ import { PatientFormService } from '../../shared/components/patient-form/patient
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { CommonService } from '../../shared/services/common.service';
 import { AuthService } from '../../shared/services/auth.service';
+import { HtmlParser } from '@angular/compiler';
 
 export interface uppendValue {
   summary: string,
@@ -878,7 +879,17 @@ export class DrNewConversationComponent implements OnInit {
             const parsedResponse = JSON.parse(response?.data);
             if(parsedResponse){
               this.referralLetterData = parsedResponse['Follow-Up Letter'];
-              console.log(this.referralLetterData,"data")
+              console.log(this.referralLetterData,"data");
+              const htmlParse = new DOMParser();
+              const parsedHtml = htmlParse.parseFromString(this.referralLetterData?.value!, 'text/html');
+              parsedHtml.body.querySelectorAll('p').forEach((element:HTMLParagraphElement)=>{
+                if(element.textContent?.includes('Best regards') || element.textContent?.includes('Take care') || element.textContent?.includes('Your Doctor') || element.textContent?.includes('Your Name') || element.textContent?.includes('Your Title')){
+                  element.remove();
+                }
+              })
+              this.referralLetterData!.value = parsedHtml.body.innerHTML;
+              console.log(this.referralLetterData,"parsed html")
+            
             }
           } catch (error) {
             

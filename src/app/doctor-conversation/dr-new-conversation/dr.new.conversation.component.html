@@ -45,8 +45,8 @@
                             <div class="lower-heading">
                                 <div class="summarySelectWrapper">
                                     <mat-form-field>
-                                        <mat-select (valueChange)="getSelectedSummary($event)"
-                                            [value]="selectedSummary" [matTooltip]="selectedPrompt">
+                                        <mat-select (valueChange)="getSelectedSummary($event)" [value]="selectedSummary"
+                                            [matTooltip]="selectedPrompt">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
                                                 <span>{{items === 'Summary' && selectedPrompt ? (items + ('
@@ -283,7 +283,8 @@
                             </div>
                             <div class="lower-heading">
                                 <div class="summarySelectWrapper">
-                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up Letter</p>
+                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up
+                                        Letter</p>
                                     <!-- <mat-form-field>
                                         <mat-select (valueChange)="getSelectedSummary($event)"
                                             [value]="selectedSummary">
@@ -327,7 +328,10 @@
                                     <div class="p-3 followUp-letter" [contentEditable]="true">
                                         <p class="body">To</p>
                                         <p class="body">[Doctor Name]</p>
-                                        <div [innerHTML]="referralLetterData.value.replace('Your Doctor', authService.userData$().full_name) || referralLetterData.value.replace('Your Name', authService.userData$().full_name)" class="body"></div>
+                                        <div [innerHTML]="referralLetterData.value.replace('Your Doctor', authService.userData$().full_name) || referralLetterData.value.replace('Your Name', authService.userData$().full_name)"
+                                            class="body"></div>
+                                        <p class="body">Best regards,</p>
+                                        <p class="body">{{authService.userData$().full_name}}</p>
                                     </div>
                                 </div>
                                 }
