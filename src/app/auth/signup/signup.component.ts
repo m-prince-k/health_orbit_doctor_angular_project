@@ -1,6 +1,12 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { emailValidator, mustMatch, onlyNumAllowed, passStrenValidator, spaceNotAllowed } from '../../shared/Validators/Validators';
+import {
+  emailValidator,
+  mustMatch,
+  onlyNumAllowed,
+  passStrenValidator,
+  spaceNotAllowed,
+} from '../../shared/Validators/Validators';
 import { ToastrService } from 'ngx-toastr';
 import { SharedModule } from '../../shared/shared.module';
 import { DoctorService } from '../../shared/services/doctor.service';
@@ -15,29 +21,29 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
   standalone: true,
   imports: [SharedModule],
   templateUrl: './signup.component.html',
-  styleUrl: './signup.component.scss'
+  styleUrl: './signup.component.scss',
 })
 export class SignupComponent {
   createOrgainsationForm!: FormGroup;
   createDoctorForm!: FormGroup;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
-  countryList: { name: string, code: string }[] = [
-    { name: 'USA', code: '+1' },
-    { name: 'UAE', code: '+971' },
-    { name: 'UK', code: '+44' },
+  countryList: { name: string; code: string }[] = [
+    { name: 'United States of America', code: '+1' },
+    { name: 'United Arab Emirates', code: '+971' },
+    { name: 'United Kingdom', code: '+44' },
     { name: 'India', code: '+91' },
     { name: 'Singapore', code: '+65' },
     { name: 'Indonesia', code: '+62' },
-    { name: 'EU', code: '' },
+    { name: 'European Union', code: '' },
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
   dr_terms_condition: boolean = false;
   org_terms_condition: boolean = false;
-  registerOtp:boolean = false;
-  resendOtp:boolean = false;
-  otpForm!:FormGroup;
+  registerOtp: boolean = false;
+  resendOtp: boolean = false;
+  otpForm!: FormGroup;
   otpBox: string[] = new Array(6).fill('');
 
   constructor(
@@ -61,41 +67,63 @@ export class SignupComponent {
     this.createOrgainsationForm = new FormGroup({
       full_name: new FormControl('', [Validators.required]),
       email: new FormControl('', [Validators.required, emailValidator]),
-      contact_no: new FormControl('', [Validators.required, onlyNumAllowed, Validators.minLength(10), Validators.maxLength(10)]),
+      contact_no: new FormControl('', [
+        Validators.required,
+        onlyNumAllowed,
+        Validators.minLength(10),
+        Validators.maxLength(10),
+      ]),
       country: new FormControl('', [Validators.required]),
-      password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
+      password: new FormControl('', [
+        Validators.required,
+        passStrenValidator,
+        Validators.minLength(12),
+        Validators.maxLength(20),
+        spaceNotAllowed,
+      ]),
     });
 
     this.createDoctorForm = new FormGroup({
       full_name: new FormControl('', [Validators.required]),
       email: new FormControl('', [Validators.required, emailValidator]),
-      password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
+      password: new FormControl('', [
+        Validators.required,
+        passStrenValidator,
+        Validators.minLength(12),
+        Validators.maxLength(20),
+        spaceNotAllowed,
+      ]),
       specialization: new FormControl('', [Validators.required]),
       organization: new FormControl('', []),
       country: new FormControl('', [Validators.required]),
     });
-    this.otpForm  = new FormGroup({
-      otp:new FormControl('',[Validators.required])
-    })
+    this.otpForm = new FormGroup({
+      otp: new FormControl('', [Validators.required]),
+    });
   }
 
   specializationList() {
-    const payload = { search_key: "", search_column: "", page: 1, per_page: 9999 };
+    const payload = {
+      search_key: '',
+      search_column: '',
+      page: 1,
+      per_page: 9999,
+    };
     this.doctorService.retrieveSpecialization(payload).subscribe({
       next: (response: any) => {
         if (response) {
-          this.specializationData = response.data.sort((a:any,b:any)=> {
+          this.specializationData = response.data.sort((a: any, b: any) => {
             const nameA = a.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
             const nameB = b.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
-            
+
             if (nameA < nameB) {
-                return -1;
+              return -1;
             }
             if (nameA > nameB) {
-                return 1;
+              return 1;
             }
             return 0;
-        });
+          });
         } else {
           this.toasterService.error('Failed to retrieve specialization data.');
         }
@@ -113,7 +141,9 @@ export class SignupComponent {
       return;
     }
     const country = this.createOrgainsationForm.get('country')?.value;
-    const country_code = this.countryList.find((el: any) => el?.name === country)?.code;
+    const country_code = this.countryList.find(
+      (el: any) => el?.name === country
+    )?.code;
     const payload = {
       full_name: this.createOrgainsationForm.get('full_name')?.value,
       email: this.createOrgainsationForm.get('email')?.value,
@@ -121,7 +151,7 @@ export class SignupComponent {
       contact_no: this.createOrgainsationForm.get('contact_no')?.value,
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
-      role_id: RoleCode.Organisation
+      role_id: RoleCode.Organisation,
     };
     if (this.org_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
@@ -130,7 +160,9 @@ export class SignupComponent {
             this.toasterService.success(res.message);
             this.router.navigate(['/login']);
           } else {
-            this.toasterService.error('Failed to retrieve specialization data.');
+            this.toasterService.error(
+              'Failed to retrieve specialization data.'
+            );
           }
         },
         error: (err) => {
@@ -149,7 +181,9 @@ export class SignupComponent {
       return;
     }
     const country = this.createDoctorForm.get('country')?.value;
-    const country_code = this.countryList.find((el: any) => el?.name === country)?.code;
+    const country_code = this.countryList.find(
+      (el: any) => el?.name === country
+    )?.code;
     const payload = {
       country: this.createDoctorForm.get('country')?.value,
       country_code: country_code,
@@ -157,8 +191,10 @@ export class SignupComponent {
       full_name: this.createDoctorForm.get('full_name')?.value,
       organization: this.createDoctorForm.get('organization')?.value,
       password: this.createDoctorForm.get('password')?.value,
-      specialization: this.createDoctorForm.get('specialization')?.value?.join(','),
-      role_id: RoleCode.Doctor
+      specialization: this.createDoctorForm
+        .get('specialization')
+        ?.value?.join(','),
+      role_id: RoleCode.Doctor,
     };
     if (this.dr_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
@@ -168,7 +204,9 @@ export class SignupComponent {
             // this.router.navigate(['/login']);
             this.registerOtp = true;
           } else {
-            this.toasterService.error('Failed to retrieve specialization data.');
+            this.toasterService.error(
+              'Failed to retrieve specialization data.'
+            );
           }
         },
         error: (err) => {
@@ -180,45 +218,51 @@ export class SignupComponent {
     }
   }
 
-
-  loginValidateOTP(){
-    if(this.otpForm.valid){
-      const otp = (this.otpBox.join(''));
+  loginValidateOTP() {
+    if (this.otpForm.valid) {
+      const otp = this.otpBox.join('');
       const payload = {
-        email:this.createDoctorForm.get('email')!.value,
-        email_otp:otp
-      }
+        email: this.createDoctorForm.get('email')!.value,
+        email_otp: otp,
+      };
       this.authService.validateOtp(payload).subscribe({
         next: (res) => {
           if (res?.status === 400) {
             this.toasterService.error(res?.message);
           }
           if (res?.status === 200) {
-              this.toasterService.success(res?.message);
-              this.router.navigateByUrl('login');
-          }else{
+            this.toasterService.success(res?.message);
+            this.router.navigateByUrl('login');
+          } else {
             this.toasterService.error(res?.message);
           }
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);
-        }
+        },
       });
-      
     }
   }
-
 
   onKeyDown(event: KeyboardEvent, index: number) {
     if (event.ctrlKey && event.key === 'v') {
       return;
     }
-    if (!((event.key >= '0' && event.key <= '9') || event.key === 'Backspace' || event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    if (
+      !(
+        (event.key >= '0' && event.key <= '9') ||
+        event.key === 'Backspace' ||
+        event.key === 'ArrowLeft' ||
+        event.key === 'ArrowRight'
+      )
+    ) {
       event.preventDefault();
     }
     if (event.key === 'Backspace' && this.otpBox[index] === '') {
       if (index > 0) {
-        const prevInput = document.querySelectorAll('.otp_input_fields')[index - 1] as HTMLInputElement;
+        const prevInput = document.querySelectorAll('.otp_input_fields')[
+          index - 1
+        ] as HTMLInputElement;
         if (prevInput) {
           prevInput.focus();
         }
@@ -236,26 +280,36 @@ export class SignupComponent {
     }
     this.otpBox[index] = input.value;
     if (input.value.length === 1 && index < this.otpBox.length - 1) {
-      const nextInput = document.querySelectorAll('.otp_input_fields')[index + 1] as HTMLInputElement;
+      const nextInput = document.querySelectorAll('.otp_input_fields')[
+        index + 1
+      ] as HTMLInputElement;
       if (nextInput) {
         nextInput.focus();
       }
     }
   }
 
-  
   onPaste(event: ClipboardEvent, index: number) {
     event.preventDefault();
     const pasteData = event.clipboardData?.getData('text') || '';
     const numericData = pasteData.replace(/[^0-9]/g, '');
-    const otpInputs = document.querySelectorAll('.otp_input_fields') as NodeListOf<HTMLInputElement>;
+    const otpInputs = document.querySelectorAll(
+      '.otp_input_fields'
+    ) as NodeListOf<HTMLInputElement>;
     let pasteIndex = index;
-    for (let i = 0; i < numericData.length && pasteIndex < otpInputs.length; i++, pasteIndex++) {
+    for (
+      let i = 0;
+      i < numericData.length && pasteIndex < otpInputs.length;
+      i++, pasteIndex++
+    ) {
       const input = otpInputs[pasteIndex];
       input.value = numericData[i];
       this.otpBox[pasteIndex] = numericData[i];
     }
-    const nextInputIndex = Math.min(index + numericData.length, otpInputs.length - 1);
+    const nextInputIndex = Math.min(
+      index + numericData.length,
+      otpInputs.length - 1
+    );
     otpInputs[nextInputIndex].focus();
   }
 
@@ -268,13 +322,11 @@ export class SignupComponent {
     }
   }
 
-
-  sendOTPAgain(){
-
-    if(this.registerOtp){
+  sendOTPAgain() {
+    if (this.registerOtp) {
       const payload = {
-        email : this.createDoctorForm.get('email')!.value
-      }
+        email: this.createDoctorForm.get('email')!.value,
+      };
       this.authService.resendOtp(payload).subscribe({
         next: (res) => {
           if (res?.status === 200) {
@@ -283,9 +335,8 @@ export class SignupComponent {
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);
-        }
+        },
       });
     }
   }
-
 }

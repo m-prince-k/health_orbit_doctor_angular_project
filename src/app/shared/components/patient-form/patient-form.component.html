@@ -31,7 +31,7 @@
                 <div class="form-group">
                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                         <mat-label> Patient Name (Enter first and last name)</mat-label>
-                        <input type="text" name="patientName" id="patientName" class="formControl"
+                        <input type="text" name="patientName" id="patientName" class="formControl NewPatientplaceholder"
                             placeholder="e.g. Rochelle Peterson *" formControlName="name" id="patientName" matInput
                             (keydown)="onKeydown($event)">
                     </mat-form-field>
@@ -166,7 +166,7 @@
                 <div class="form-group">
                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                         <mat-label> Patient Name (Enter first and last name)</mat-label>
-                        <input type="text" name="patientName" id="patientName" class="formControl"
+                        <input type="text" name="patientName" id="patientName" class="formControl NewPatientplaceholder"
                             placeholder="e.g. Rochelle Peterson *" formControlName="name" id="patientName" matInput
                             (keydown)="onKeydown($event)">
                     </mat-form-field>
@@ -324,7 +324,7 @@
                 <div class="form-group">
                     <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                         <mat-label> Patient Name (Enter first and last name)</mat-label>
-                        <input type="text" name="patientName" id="patientName" class="formControl"
+                        <input type="text" name="patientName" id="patientName" class="formControl NewPatientplaceholder"
                             placeholder="e.g. Rochelle Peterson *" formControlName="name" id="patientName" matInput
                             (keydown)="onKeydown($event)">
                     </mat-form-field>
@@ -508,110 +508,110 @@
             <img src="../../../../assets/icons/close.svg" alt="close" />
         </button>
     </div>
-        <mat-dialog-content class="modalContent">
-            <form [formGroup]="editForm" class="editForm">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="form-control-group">
-                            <mat-label class="custom-label body-medium">Patient ID</mat-label>
-                            <mat-form-field appearance="outline" class="custom-form-field">
-                                <input type="text" name="patient_id" matInput id="patient_id" class="custom-form-control body"
-                                    formControlName="patient_id">
-                            </mat-form-field>
-                        </div>
+    <mat-dialog-content class="modalContent">
+        <form [formGroup]="editForm" class="editForm">
+            <div class="row">
+                <div class="col-12">
+                    <div class="form-control-group">
+                        <mat-label class="custom-label body-medium">Patient ID</mat-label>
+                        <mat-form-field appearance="outline" class="custom-form-field">
+                            <input type="text" name="patient_id" matInput id="patient_id"
+                                class="custom-form-control body" formControlName="patient_id">
+                        </mat-form-field>
                     </div>
-                    <div class="col-12">
-                        <div class="form-control-group">
-                            <mat-label class="custom-label body-medium">Patient Name (Enter first and last name) <span
-                                    class="text-danger">*</span></mat-label>
-                            <mat-form-field appearance="outline" class="custom-form-field">
-                                <input type="text" name="name" id="name" matInput class="custom-form-control body"
-                                    formControlName="name">
-                            </mat-form-field>
-                        </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-control-group">
+                        <mat-label class="custom-label body-medium">Patient Name (Enter first and last name) <span
+                                class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="custom-form-field">
+                            <input type="text" name="name" id="name" matInput class="custom-form-control body"
+                                formControlName="name">
+                        </mat-form-field>
                     </div>
-                    <div class="col-12">
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="form-control-group">
-                                    <mat-label class="custom-label body-medium">Gender</mat-label>
-                                    <mat-form-field class="custom-form-field">
-                                        <mat-select class="custom-form-control body" formControlName="gender">
-                                            <mat-option value="male">Male</mat-option>
-                                            <mat-option value="female">Female</mat-option>
-                                            <mat-option value="other">other</mat-option>
-                                        </mat-select>
-                                    </mat-form-field>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="form-control-group">
-                                    <mat-label class="custom-label body-medium">Blood Group</mat-label>
-                                    <mat-form-field class="custom-form-field">
-                                        <mat-select class="custom-form-control body" formControlName="blood">
-                                            @for (blood of bloodGroup; track $index) {
-                                            <mat-option [value]="blood">{{blood}}</mat-option>
-                                            }
-                                        </mat-select>
-                                    </mat-form-field>
-                                </div>
-        
+                </div>
+                <div class="col-12">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Gender</mat-label>
+                                <mat-form-field class="custom-form-field">
+                                    <mat-select class="custom-form-control body" formControlName="gender">
+                                        <mat-option value="male">Male</mat-option>
+                                        <mat-option value="female">Female</mat-option>
+                                        <mat-option value="other">other</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="form-control-group">
-                                    <mat-label class="custom-label body-medium">Date of Birth</mat-label>
-                                    <mat-form-field appearance="outline" class="custom-form-field">
-                                        <input matInput [matDatepicker]="picker" formControlName="date"
-                                            (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate"
-                                            (focus)="picker.open()" id="dob" (keydown)="onKeydown($event)"
-                                            [placeholder]="dobPlaceHolder" class="custom-form-control body">
-                                        <mat-hint>YYYY/MM/DD</mat-hint>
-                                        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                                        <mat-datepicker #picker></mat-datepicker>
-                                    </mat-form-field>
-                                </div>
+                        <div class="col-6">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Blood Group</mat-label>
+                                <mat-form-field class="custom-form-field">
+                                    <mat-select class="custom-form-control body" formControlName="blood">
+                                        @for (blood of bloodGroup; track $index) {
+                                        <mat-option [value]="blood">{{blood}}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
                             </div>
-                            <div class="col-6">
-                                <div class="form-control-group">
-                                    <mat-label class="custom-label body-medium">Age</mat-label>
-                                    <mat-form-field appearance="outline" class="custom-form-field">
-                                        <input type="number" name="age" id="age" matInput class="custom-form-control body"
-                                            formControlName="age" [(ngModel)]="age">
-                                    </mat-form-field>
-                                </div>
-                            </div>
+
                         </div>
                     </div>
-                    <div class="col-12">
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="col-12">
-                                    <div class="form-control-group">
-                                        <mat-label class="custom-label body-medium">Height (cm)</mat-label>
-                                        <mat-form-field appearance="outline" class="custom-form-field">
-                                            <input type="text" name="name" id="name" matInput class="custom-form-control body"
-                                                formControlName="height">
-                                        </mat-form-field>
-                                    </div>
-                                </div>
+                </div>
+                <div class="col-12">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Date of Birth</mat-label>
+                                <mat-form-field appearance="outline" class="custom-form-field">
+                                    <input matInput [matDatepicker]="picker" formControlName="date"
+                                        (dateChange)="onDateChange($event)" [min]="minDate" [max]="maxDate"
+                                        (focus)="picker.open()" id="dob" (keydown)="onKeydown($event)"
+                                        [placeholder]="dobPlaceHolder" class="custom-form-control body">
+                                    <mat-hint>YYYY/MM/DD</mat-hint>
+                                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                                    <mat-datepicker #picker></mat-datepicker>
+                                </mat-form-field>
                             </div>
-                            <div class="col-6">
-                                <div class="form-control-group">
-                                    <mat-label class="custom-label body-medium">Weight (kg)</mat-label>
-                                    <mat-form-field appearance="outline" class="custom-form-field">
-                                        <input type="text" name="name" id="name" matInput class="custom-form-control body"
-                                            formControlName="weight">
-                                    </mat-form-field>
-                                </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Age</mat-label>
+                                <mat-form-field appearance="outline" class="custom-form-field">
+                                    <input type="number" name="age" id="age" matInput class="custom-form-control body"
+                                        formControlName="age" [(ngModel)]="age">
+                                </mat-form-field>
                             </div>
                         </div>
                     </div>
                 </div>
-            </form>
+                <div class="col-12">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="col-12">
+                                <div class="form-control-group">
+                                    <mat-label class="custom-label body-medium">Height (cm)</mat-label>
+                                    <mat-form-field appearance="outline" class="custom-form-field">
+                                        <input type="number" name="name" id="name" matInput
+                                            class="custom-form-control body" formControlName="height">
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Weight (kg)</mat-label>
+                                <mat-form-field appearance="outline" class="custom-form-field">
+                                    <input type="number" name="name" id="name" matInput class="custom-form-control body"
+                                        formControlName="weight">
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
     </mat-dialog-content>
     <div class="modalFooter">
         <div class="ctaWrapper">
