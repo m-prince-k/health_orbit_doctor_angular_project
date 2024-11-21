@@ -17,7 +17,7 @@ import { conversationOptions } from '../../shared/constant/options.modal';
 @Component({
   selector: 'app-dr-transcript',
   standalone: true,
-  imports: [SharedModule, NgIf],
+  imports: [SharedModule],
   templateUrl: './dr-transcript.component.html',
   styleUrls: ['./dr-transcript.component.scss'],
 })

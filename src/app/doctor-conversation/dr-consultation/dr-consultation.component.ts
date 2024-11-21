@@ -97,7 +97,6 @@ export class DrConsultationComponent implements OnInit {
                     if (res && res.status === 200) {
                         this.consultationData = res.data;
                         if(this.modelData && this.modelData.modalType === 'consultationCard'){
-                            // this.getConsultationData(this.modelData.data);
                             this.getConsultationData(this.modelData.data);
                         }else if (this.modelData && this.modelData?.modalType === 'show_all'){
                             this.getConsultationData(this.consultationData[0])
@@ -106,21 +105,6 @@ export class DrConsultationComponent implements OnInit {
                         }else if(this.modelData && this.modelData?.modalType === 'follow-up'){
                             this.getConsultationData(this.consultationData[0]);
                         }
-                        // if (this.modelData && this.modelData !== 'show_all') {
-                        //     const data = this.consultationData.find((el: any) => el.id === this.modelData.last_consultation_id);
-                        //     if (data) {
-                        //         this.getConsultationData(data);
-                        //     }else {
-                        //         if (this.modelData?.type === 'dr-home') {
-                        //             this.getConsultationData(this.consultationData[0]);
-                        //         }
-                        //         if (this.modelData?.type === 'follow-up') {
-                        //             this.getConsultationData(this.consultationData[0]);
-                        //         }
-                        //     }
-                        // } else {
-                        //     this.getConsultationData({ id: +this.encryptionService.getDecryptedData('last_consultation_id') });
-                        // }
                     }
                 },  
                 complete: () => {
@@ -140,7 +124,6 @@ export class DrConsultationComponent implements OnInit {
         if (!parsedObj && typeof parsedObj !== 'object') return [];
     
         function recursive(parentKey:string, parentObj:any, childObj:any) {
-            console.log(childObj)
             let tempArray = [];
             for (const key2 in childObj) {
                 if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
@@ -168,7 +151,6 @@ export class DrConsultationComponent implements OnInit {
           }
       }
     
-      console.log(Object.values(result));
       return Object.values(result);
       }
     
@@ -207,7 +189,6 @@ export class DrConsultationComponent implements OnInit {
 
                         try {
                             const parsedSummary = JSON.parse(sessionData.summary);
-                            // const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null),(parsedSummary["progress"] || null),(parsedSummary["past_psychiatric_history"] || null),(parsedSummary["ongoing_cardio_metabolic_assessment"]||null),(parsedSummary["physical_examination"] || null),(parsedSummary["mental_state_examination"] || null),(parsedSummary["risk_assessment_and_management"] || null),(parsedSummary["clinical_impression"] || null),(parsedSummary["informed_consent"] || null),(parsedSummary["information_provided"] || null),(parsedSummary["care_plan"] || null),(parsedSummary["secondary_care"] || null),(parsedSummary["community_and_primary_care"] || null)];
                             this.summaryData = this.flatternNestedObject(parsedSummary);
                         } catch (e) {
                             this.summaryData = sessionData.summary;

@@ -8,7 +8,7 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
   const role: Role = authService?.loginRole;
   const path = route?.routeConfig?.path;
   const roleRoutes: any = {
-    [Role.admin]: [
+    [Role.ROLE_A]: [
       'create-organisation',
       'organisation-list',
       'doctor-list',
@@ -20,14 +20,14 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
       'dashboard',
       'admin',
     ],
-    [Role.organisation]: [
+    [Role.ROLE_O]: [
       'create-doctor',
       'doctor-list',
       'patient-history',
       'prompt-list',
       'Organization',
     ],
-    [Role.doctor]: [
+    [Role.ROLE_D]: [
       'patient-create',
       'patient-history',
       'doctor',

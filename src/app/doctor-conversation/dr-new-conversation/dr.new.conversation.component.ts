@@ -182,7 +182,6 @@ export class DrNewConversationComponent implements OnInit {
     if (!parsedObj && typeof parsedObj !== 'object') return [];
 
     function recursive(parentKey: string, parentObj: any, childObj: any) {
-      console.log(childObj)
       let tempArray = [];
       for (const key2 in childObj) {
         if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
@@ -210,7 +209,6 @@ export class DrNewConversationComponent implements OnInit {
       }
     }
 
-    console.log(Object.values(result));
     return Object.values(result);
   }
 
@@ -383,7 +381,6 @@ export class DrNewConversationComponent implements OnInit {
       formData.append('type_id', '1');
       formData.append('language', this.conversationService.selectedLangugae());
       formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
-      console.log(this.encryptionService.getDecryptedData('last_consultation_id'), "this.encryptionService.getDecryptedData('last_consultation_id')");
       if (this.encryptionService.getDecryptedData('last_consultation_id')) {
         formData.append('last_consultation_id', this.encryptionService.getDecryptedData('last_consultation_id'));
       }
@@ -546,7 +543,6 @@ export class DrNewConversationComponent implements OnInit {
     this.conversationService.pdfTemplate(this.transcripttion_id || this.selectedSession?.transcription_id, this.selectedPromptId).subscribe({
       next: (response: any) => {
         if (response) {
-          console.log(response);
         }
       }
     })
@@ -588,17 +584,6 @@ export class DrNewConversationComponent implements OnInit {
       },
       complete: () => {
         this.hideSuggestionBox();
-        // const payload = {
-        //   transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
-        //   summary: this.currentSummary
-        // }
-        // this.conversationService.generateCodes(payload).pipe(takeUntil(this.destroy$)).subscribe({
-        //   next: (res: any) => {
-        //     if (res?.status === 200) {
-        //       this.update_codes(res?.data?.raw_response);
-        //     }
-        //   }
-        // });
         this.summaryToggaled = true;
         this.removeHighlightAfterSummary();
 
@@ -695,7 +680,6 @@ export class DrNewConversationComponent implements OnInit {
           this.handleLocalStorage(response?.data);
         },
         error: (error) => {
-          console.error(error);
         },
         complete: () => {
           if (this.conversationService.conversationType() !== conversationOptions.Follow_Up_Conversation) {
@@ -795,7 +779,6 @@ export class DrNewConversationComponent implements OnInit {
       document.body.appendChild(textAreaElement);
       navigator.clipboard.writeText(textAreaElement.value!).then(() => {
         this.toasterService.success("Copied");
-        // this.toasterService.showToaster({ title: 'Success!', message: 'copy successfull' }, 'info-light');
         document.body.removeChild(textAreaElement);
 
       });
@@ -873,13 +856,11 @@ export class DrNewConversationComponent implements OnInit {
     this.conversationService.refereLetter({ id: this.transcripttion_id || this.selectedSession?.transcription_id }).subscribe({
       next: (response: any) => {
         if (response && response?.status) {
-          console.log(response);
           this.isreferralLetter = true;
           try {
             const parsedResponse = JSON.parse(response?.data);
             if(parsedResponse){
               this.referralLetterData = parsedResponse['Follow-Up Letter'];
-              console.log(this.referralLetterData,"data");
               const htmlParse = new DOMParser();
               const parsedHtml = htmlParse.parseFromString(this.referralLetterData?.value!, 'text/html');
               parsedHtml.body.querySelectorAll('p').forEach((element:HTMLParagraphElement)=>{
@@ -887,9 +868,7 @@ export class DrNewConversationComponent implements OnInit {
                   element.remove();
                 }
               })
-              this.referralLetterData!.value = parsedHtml.body.innerHTML;
-              console.log(this.referralLetterData,"parsed html")
-            
+              this.referralLetterData!.value = parsedHtml.body.innerHTML;            
             }
           } catch (error) {
             
@@ -1058,16 +1037,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showSuggestionBox(event: MouseEvent, errorIndex: number, showIndex: number) {
-    // this.totalError  = Array.from(document.querySelectorAll('.error-highlight')).length;
-    // const errorElements = Array.from(document.querySelectorAll('.error-highlight'));
-    // if(errorElements.length){
-    //   this.totalError = errorElements.length;
-    //   errorElements.forEach((element: any, index:number) => {
-    //     const targetElement = element as HTMLSpanElement;
-    //     targetElement.setAttribute('id', (index + 1).toString())
-    //   })
-    // }
-
     this.currentErrorIndex = errorIndex;
     this.showIndex = showIndex;
     const error = this.errors[errorIndex];
@@ -1311,8 +1280,6 @@ export class DrNewConversationComponent implements OnInit {
                     .toLowerCase()
                     .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
                   const textWithSingleComma = text.replaceAll('"', "'").trim().toLowerCase();
-                  console.table({ 1: innerText, 2: textWithSingleComma });
-
                   if (innerText.includes(textWithSingleComma)) {
                     const textAfterReplace = this.wrapWithSpan(innerText, 'highlight');
 
@@ -1376,8 +1343,6 @@ export class DrNewConversationComponent implements OnInit {
 
   }
   // highlight transcript response end
-
-
   // show Edit Form
 
   showEditForm(isShowForm: Boolean) {

@@ -14,7 +14,6 @@ import { TranslationService } from '../../shared/services/translation.service';
 import { mustMatch } from '../../shared/Validators/Validators';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { PatientService } from '../../shared/services/patient.service';
-// import { ToasterServiceService } from '../../shared/services/toaster-service.service';
 
 @Component({
     selector: 'app-dr-settings',
@@ -52,16 +51,7 @@ export class DrSettingsComponent {
         {
             label: 'Account Details',
             description: 'Info about you and your preferences.'
-        },
-
-        // {
-        //     label: 'Clinical Notes',
-        //     description: 'Info about you and your preferences.'
-        // },
-        // {
-        //     label: 'Pricing & Plans',
-        //     description: 'Upgrade to get more out of HO subscription '
-        // }
+        }
     ];
 
 
@@ -160,10 +150,6 @@ export class DrSettingsComponent {
         this.doctorService.fetchSavedModal().subscribe({
             next:(response:any)=>{
                 if(response && response?.status ===200){
-                    // this.toasterService.showToaster({
-                    //     title: 'Success',
-                    //     message: response?.message
-                    // }, 'success-light');
                     const audioModalValue = response?.data?.filter((modal:any)=>modal.model_category === 1)[0].name;
                     const chatCompletionValue = response?.data?.filter((modal:any)=>modal.model_category === 2)[0].name;
                     console.log(audioModalValue, chatCompletionValue);
@@ -172,10 +158,6 @@ export class DrSettingsComponent {
                 }
             },
             error: (error: HttpErrorResponse) => {
-                // this.toasterService.showToaster({
-                //     title: 'Error',
-                //     message: error?.error?.message
-                // }, 'error-light');
             }
         })
     }
@@ -184,20 +166,12 @@ export class DrSettingsComponent {
         this.doctorService.fetchAIModal().subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
-                    // this.toasterService.showToaster({
-                    //     title: 'Success',
-                    //     message: response?.message
-                    // }, 'success-light');
                     this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
                     this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
                     console.log(this.audioAIModal, this.chatCompletionAIModal)
                 }
             },
             error: (error: HttpErrorResponse) => {
-                // this.toasterService.showToaster({
-                //     title: 'Error',
-                //     message: error?.error?.message
-                // }, 'error-light');
             }
         });
     }
@@ -211,10 +185,6 @@ export class DrSettingsComponent {
                 }
             },
             error: (error: HttpErrorResponse) => {
-                // this.toasterService.showToaster({
-                //     title: 'Error',
-                //     message: error?.error?.message
-                // }, 'error-light');
             }
         })
     }
@@ -233,11 +203,6 @@ export class DrSettingsComponent {
         try {
             firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
-                    // this.toasterService.success(data?.message);
-                    // this.toasterService.showToaster({
-                    //     title: 'Success',
-                    //     message: data?.message
-                    // }, 'success-light');
                     this.modalRef.close();
 
                 }
@@ -249,11 +214,6 @@ export class DrSettingsComponent {
                 this.fetchSettingDetails();
             });
         } catch (error: any) {
-            // this.toasterService.error(error?.error?.message);
-            // this.toasterService.showToaster({
-            //     title: 'Error',
-            //     message: error?.error?.message
-            // }, 'error-light');
         }
 
 
@@ -261,15 +221,12 @@ export class DrSettingsComponent {
 
 
     updateAIModal() {
-        console.log(this.modalForm.value);
         const audioModalData  = this.audioAIModal.filter((modal:any)=>modal.name === this.modalForm.value.audioModal);
         const chatCompletionModalData = this.chatCompletionAIModal.filter((modal:any)=>modal.name === this.modalForm.value.chatCompletionModal);
         const payload = [...audioModalData, ...chatCompletionModalData];
-        console.log(payload)
         this.doctorService.storeModal(payload).subscribe({
             next:(response:any)=>{
                 if(response && response?.status === 200){
-                    console.log(response);
                 }
             }
         })
@@ -298,10 +255,6 @@ export class DrSettingsComponent {
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
             }
         }).catch((error: HttpErrorResponse) => {
-                // this.toasterService.showToaster({
-                //     title: 'Error',
-                //     message: error?.error?.message
-                // }, 'error-light');
         });
     }
 
@@ -413,22 +366,12 @@ export class DrSettingsComponent {
             firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
                     this.fetchSettingDetails();
-                    // this.toasterService.success(data?.message);
-                    // this.toasterService.showToaster({
-                    //     title: 'Success',
-                    //     message: data?.message
-                    // }, 'success-light');
                     this.modalRef.close();
 
                 }
             }).catch((error: HttpErrorResponse) => {
                 if (error) {
                     this.modalRef.close();
-                    // this.toasterService.error(error?.error?.message);
-                    // this.toasterService.showToaster({
-                    //     title: 'Error',
-                    //     message: error?.error?.message
-                    // }, 'error-light');
                 }
             })
         }
@@ -444,11 +387,6 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
-                        // this.toasterService.success(data?.message);
-                        // this.toasterService.showToaster({
-                        //     title: 'Success',
-                        //     message: data?.message
-                        // }, 'success-light');
                         this.modalRef.close();
                     }
                 }).catch((error: HttpErrorResponse) => {
@@ -457,11 +395,6 @@ export class DrSettingsComponent {
                     }
                 });
             } catch (error: any) {
-                // this.toasterService.error(error?.error?.message)
-                // this.toasterService.showToaster({
-                //     title: 'Error',
-                //     message: error?.error?.message
-                // }, 'error-light');
             }
         }
     }
@@ -475,11 +408,6 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
-                        // this.toasterService.success(data?.message);
-                        // this.toasterService.showToaster({
-                        //     title: 'Success',
-                        //     message: data?.message
-                        // }, 'success-light');
                         this.modalRef.close();
 
                     }
@@ -489,11 +417,6 @@ export class DrSettingsComponent {
                     }
                 }).finally(() => this.fetchSettingDetails());
             } catch (error: any) {
-                // this.toasterService.error(error?.error?.message);
-                // this.toasterService.showToaster({
-                //     title: 'Error',
-                //     message: error?.error?.message
-                // }, 'error-light');
             }
 
         }

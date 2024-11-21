@@ -113,7 +113,6 @@ export class DrSidebarComponent implements OnInit {
         this.authService.clearAllCookies();
         this.authService.clearSessionData();
         this.authService.clearLocalStorage();
-        // this.pendoService.clearSession();
         this.router.navigate(['/login']);
     }
 

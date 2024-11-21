@@ -20,7 +20,7 @@ import { PatientFormService } from '../../shared/components/patient-form/patient
 @Component({
   selector: 'dr-home',
   standalone: true,
-  imports: [SharedModule, InitialsPipe, SearchDropdownComponent, PatientFormComponent],
+  imports: [SharedModule, InitialsPipe, PatientFormComponent],
   templateUrl: './dr-home.component.html',
   styleUrls: ['./dr-home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -139,7 +139,6 @@ export class DrHomeComponent implements OnInit {
       const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
       localStorage.setItem('session_type', encryptSession);
     }
-    // this.handleConsultationOrSession(2, patient);
     this.router.navigate([`/doctor/new-session/${patientId}`]);
   }
 
@@ -148,13 +147,6 @@ export class DrHomeComponent implements OnInit {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
     this.handleConsultationOrSession(1, patient);
-
-    // this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
-    // this.formStatus = AddPaitent.CONSULTATION;
-    // this.isShowForm = true;
-
-    // this.patientPayload = this.consultationPayload;
-    // this.router.navigateByUrl('/doctor/new-conversation');
   }
 
 
@@ -320,10 +312,6 @@ export class DrHomeComponent implements OnInit {
 
 
   editPatientDetails(index: number, patientDetails: any) {
-    // this.selectedIndex = index;
-    // this.isShowForm = true;
-    // this.patientPayload = patientDetails;
-    // this.processStatus = ProcessStatus.EDIT_PATIENT;
     this.componentType = 'ModalForm';
     this.patientPayload = patientDetails;
     this.dialogRef = this.modalService.open(this.editPatientConfirmation, {

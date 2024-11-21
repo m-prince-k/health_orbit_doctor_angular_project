@@ -91,9 +91,9 @@ export class LoginComponent implements AfterViewChecked {
               const encryptedData = this.encryptionService.encrypt(res.data);
               localStorage.setItem('userData', encryptedData);
               this.authService.userData$.update((prevValue)=>prevValue = {...res.data});
-              if(res?.data?.role === Role.admin){
+              if(res?.data?.role === Role.ROLE_A){
                 this.routerService.navigateByUrl('/home/organisation/dashboard');
-              }else if(res?.data?.role === Role.organisation){
+              }else if(res?.data?.role === Role.ROLE_O){
               this.routerService.navigateByUrl('/home/doctor/dashboard');
               }else{
                 localStorage.setItem('doctorId', res.data.id.toString());
@@ -103,9 +103,6 @@ export class LoginComponent implements AfterViewChecked {
             this.toasterService.error(res.message);
             }
           }
-          // else{
-          //   this.toasterService.error(res.message);
-          // }
           this.pendoService.sendMetaData(res?.data)
         },
         error: (err) => {

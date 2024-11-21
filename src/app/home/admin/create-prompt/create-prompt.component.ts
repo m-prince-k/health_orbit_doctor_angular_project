@@ -46,7 +46,7 @@ export class CreatePromptComponent {
   ngOnInit() {
     this.initForm();
     const role = localStorage.getItem('role');
-    if (role === Role.organisation) {
+    if (role === Role.ROLE_O) {
       this.showPrompt = true;
       this.loadPromptHIstoryForOrg(this.pagination);
     }else{
