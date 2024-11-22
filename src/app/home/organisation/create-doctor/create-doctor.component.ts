@@ -1,13 +1,27 @@
 import { Component, Inject, Optional, inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { CreateDoctorPayload, CreateUserPayload, GenericResponse, Specialization } from '../../../shared/modal/payload.modal';
+import {
+  CreateDoctorPayload,
+  CreateUserPayload,
+  GenericResponse,
+  Specialization,
+} from '../../../shared/modal/payload.modal';
 import { DoctorService } from '../../../shared/services/doctor.service';
-import { emailValidator, mustMatch, passStrenValidator, spaceNotAllowed } from '../../../shared/Validators/Validators';
+import {
+  emailValidator,
+  mustMatch,
+  passStrenValidator,
+  spaceNotAllowed,
+} from '../../../shared/Validators/Validators';
 import { ToastrService } from 'ngx-toastr';
 import { catchError, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { TitleCasePipe } from '@angular/common';
 import { MatCheckboxChange } from '@angular/material/checkbox';
@@ -18,48 +32,50 @@ import { AuthService } from '../../../shared/services/auth.service';
   standalone: true,
   imports: [SharedModule],
   templateUrl: './create-doctor.component.html',
-  styleUrl: './create-doctor.component.scss'
+  styleUrl: './create-doctor.component.scss',
 })
 export class CreateDoctorComponent {
   createDoctorForm!: FormGroup;
   doctorService = inject(DoctorService);
   toasterService = inject(ToastrService);
   modalService = inject(MatDialog);
-  authService = inject(AuthService)
-  private dialogRef = inject(MatDialogRef<CreateDoctorComponent>, { optional: true });
+  authService = inject(AuthService);
+  private dialogRef = inject(MatDialogRef<CreateDoctorComponent>, {
+    optional: true,
+  });
   listingPayload = {
-    search_key: "",
-    search_column: "",
+    search_key: '',
+    search_column: '',
     page: 1,
     per_page: 9999,
-  }
+  };
   pagination: any = {
     search_key: '',
     search_column: '',
     page: 1,
-    role_id: 1
-  }
+    role_id: 1,
+  };
   specializationData: Array<Specialization> = [];
-  router = inject(Router)
+  router = inject(Router);
   idEditForm: boolean = false;
   doctorId!: string;
   patchValueOnEdit: any;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
   organizationData: any[] = [];
-  countryList: { name: string, code: string }[] = [
-    { name: 'USA', code: '+1' },
-    { name: 'UAE', code: '+971' },
-    { name: 'UK', code: '+44' },
+  countryList: { name: string; code: string }[] = [
+    { name: 'United States of America', code: '+1' },
+    { name: 'United Arab Emirates', code: '+971' },
+    { name: 'United Kingdom', code: '+44' },
     { name: 'India', code: '+91' },
     { name: 'Singapore', code: '+65' },
     { name: 'Indonesia', code: '+62' },
-    { name: 'EU', code: '' },
+    { name: 'European Union', code: '' },
   ];
   featuresListing: any[] = [];
-  featuresAcces:Array<{feature_id:number, enable:any}> = [];
+  featuresAcces: Array<{ feature_id: number; enable: any }> = [];
   checked = true;
-  isOrganisation:boolean  = false;
+  isOrganisation: boolean = false;
 
   ngOnInit() {
     this.initForm();
@@ -68,25 +84,31 @@ export class CreateDoctorComponent {
     this.loadOrganization(this.pagination);
     if (this.idEditForm) {
       this.patchValue();
-      this.createDoctorForm.get('password')?.removeValidators([Validators.required]);
-      this.createDoctorForm.get('cPassword')?.removeValidators([Validators.required]);
+      this.createDoctorForm
+        .get('password')
+        ?.removeValidators([Validators.required]);
+      this.createDoctorForm
+        .get('cPassword')
+        ?.removeValidators([Validators.required]);
     }
   }
 
-  constructor(@Optional() @Inject(MAT_DIALOG_DATA) private data: { isEdit: boolean, doctorId: string, organisationId:string },
+  constructor(
+    @Optional()
+    @Inject(MAT_DIALOG_DATA)
+    private data: { isEdit: boolean; doctorId: string; organisationId: string }
   ) {
     if (this.data) {
       this.idEditForm = this.data.isEdit;
       this.doctorId = this.data.doctorId;
-      if(this.data.organisationId){
-        this.isOrganisation  = true;
+      if (this.data.organisationId) {
+        this.isOrganisation = true;
       }
     }
 
-    if(this.authService.loginRole === 'Organization'){
+    if (this.authService.loginRole === 'Organization') {
       this.isOrganisation = true;
     }
-
   }
 
   patchValue() {
@@ -103,81 +125,93 @@ export class CreateDoctorComponent {
             this.featuresListing = list.map((el: any) => {
               return { ...el, checked: 1 };
             });
-            this.featuresAcces = list.map((el:any)=>{
-              return {feature_id:el.id, enable:1}
-            })
+            this.featuresAcces = list.map((el: any) => {
+              return { feature_id: el.id, enable: 1 };
+            });
           } else {
             this.featuresListing = [];
           }
         }
-      }
-    })
+      },
+    });
   }
 
   fetchDetailsForEdit() {
-    this.doctorService.retrieveDoctorHistory(this.listingPayload, this.doctorId).subscribe({
-      next: (response: any) => {
-        if (response) {
-          this.patchValueOnEdit = {
-            fullName: response?.data?.full_name,
-            email: response?.data?.email,
-            password: '',
-            country: response?.data?.country_name,
-            specialization: response?.data?.specialities?.map((data: any) => data.specialization_id),
-            organization: response?.data?.organization_id,
-          };
-          if(!this.patchValueOnEdit.organization){
-            this.isOrganisation = true;
+    this.doctorService
+      .retrieveDoctorHistory(this.listingPayload, this.doctorId)
+      .subscribe({
+        next: (response: any) => {
+          if (response) {
+            this.patchValueOnEdit = {
+              fullName: response?.data?.full_name,
+              email: response?.data?.email,
+              password: '',
+              country: response?.data?.country_name,
+              specialization: response?.data?.specialities?.map(
+                (data: any) => data.specialization_id
+              ),
+              organization: response?.data?.organization_id,
+            };
+            if (!this.patchValueOnEdit.organization) {
+              this.isOrganisation = true;
+            }
+            this.createDoctorForm.patchValue(this.patchValueOnEdit);
           }
-          this.createDoctorForm.patchValue(this.patchValueOnEdit);
-        }
-      }, error: (err) => {
-        this.toasterService.success(err?.error?.message);
-      }
-    });
+        },
+        error: (err) => {
+          this.toasterService.success(err?.error?.message);
+        },
+      });
   }
 
   initForm() {
-    this.createDoctorForm = new FormGroup({
-      fullName: new FormControl('', [Validators.required]),
-      email: new FormControl('', [Validators.required, emailValidator]),
-      password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
-      specialization: new FormControl('', [Validators.required]),
-      organization: new FormControl('', []),
-      country: new FormControl('', [Validators.required]),
-      cPassword: new FormControl('', [Validators.required]),
-    }, {
-      validators: mustMatch('password', 'cPassword')
-    });
+    this.createDoctorForm = new FormGroup(
+      {
+        fullName: new FormControl('', [Validators.required]),
+        email: new FormControl('', [Validators.required, emailValidator]),
+        password: new FormControl('', [
+          Validators.required,
+          passStrenValidator,
+          Validators.minLength(12),
+          Validators.maxLength(20),
+          spaceNotAllowed,
+        ]),
+        specialization: new FormControl('', [Validators.required]),
+        organization: new FormControl('', []),
+        country: new FormControl('', [Validators.required]),
+        cPassword: new FormControl('', [Validators.required]),
+      },
+      {
+        validators: mustMatch('password', 'cPassword'),
+      }
+    );
   }
-
 
   retrieveSpecialization() {
     this.doctorService.retrieveSpecialization(this.listingPayload).subscribe({
       next: (response: any) => {
         if (response) {
-          this.specializationData = response.data?.sort((a:any,b:any)=> {
+          this.specializationData = response.data?.sort((a: any, b: any) => {
             const nameA = a.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
             const nameB = b.name.toUpperCase(); // convert to uppercase to ensure case insensitivity
-            
+
             if (nameA < nameB) {
-                return -1;
+              return -1;
             }
             if (nameA > nameB) {
-                return 1;
+              return 1;
             }
             return 0;
-        });
+          });
         } else {
           this.toasterService.error('Failed to retrieve specialization data.');
         }
       },
-      error: (err) => { 
+      error: (err) => {
         this.toasterService.error(err?.error?.message);
-      }
+      },
     });
   }
-
 
   createUser() {
     if (this.createDoctorForm.valid) {
@@ -189,23 +223,28 @@ export class CreateDoctorComponent {
           email: this.createDoctorForm.get('email')?.value,
           password: this.createDoctorForm.get('password')?.value,
           role_id: 2,
-          specialization: (this.createDoctorForm.get('specialization')?.value).join(),
-          organization_id: this.createDoctorForm.get('organization')?.value?this.createDoctorForm.get('organization')?.value:this.data.organisationId,
-          country:this.createDoctorForm.get('country')?.value,
-          feature_access: JSON.stringify(this.featuresAcces)
+          specialization: this.createDoctorForm
+            .get('specialization')
+            ?.value.join(),
+          organization_id: this.createDoctorForm.get('organization')?.value
+            ? this.createDoctorForm.get('organization')?.value
+            : this.data.organisationId,
+          country: this.createDoctorForm.get('country')?.value,
+          feature_access: JSON.stringify(this.featuresAcces),
         };
 
         this.doctorService.createUser(payload).subscribe({
           next: (response: any) => {
             const result = response as GenericResponse;
             if (result && result.status === 200) {
-              this.toasterService.success("Doctor created Successfully");
+              this.toasterService.success('Doctor created Successfully');
               this.createDoctorForm.reset();
               this.dialogRef?.close(true);
             }
-          },error: (err) => { 
+          },
+          error: (err) => {
             this.toasterService.error(err?.error?.message);
-          }
+          },
         });
       } else {
       }
@@ -225,10 +264,14 @@ export class CreateDoctorComponent {
           email: this.createDoctorForm.get('email')?.value,
           password: this.createDoctorForm.get('password')?.value,
           role_id: 2,
-          specialization: (this.createDoctorForm.get('specialization')?.value).join(),
-          organization_id: this.createDoctorForm.get('organization')?.value?this.createDoctorForm.get('organization')?.value:this.data.organisationId,
-          country:this.createDoctorForm.get('country')?.value,
-          feature_access: JSON.stringify(this.featuresAcces)
+          specialization: this.createDoctorForm
+            .get('specialization')
+            ?.value.join(),
+          organization_id: this.createDoctorForm.get('organization')?.value
+            ? this.createDoctorForm.get('organization')?.value
+            : this.data.organisationId,
+          country: this.createDoctorForm.get('country')?.value,
+          feature_access: JSON.stringify(this.featuresAcces),
         };
 
         this.doctorService.updateUser(payload, this.doctorId).subscribe({
@@ -239,24 +282,30 @@ export class CreateDoctorComponent {
               this.createDoctorForm.reset();
               this.dialogRef?.close(true);
             } else {
-              this.toasterService.error('Error: ' + (result?.message || 'Unknown error occurred'));
+              this.toasterService.error(
+                'Error: ' + (result?.message || 'Unknown error occurred')
+              );
             }
-          },error: (err) => { 
+          },
+          error: (err) => {
             this.toasterService.success(err?.error?.message);
-          }
+          },
         });
       } else {
-        this.toasterService.error("Password and confirm password doesn't match")
+        this.toasterService.error(
+          "Password and confirm password doesn't match"
+        );
       }
     } else {
       this.createDoctorForm.markAllAsTouched();
       this.createDoctorForm.markAsDirty();
-      this.toasterService.error('Please fill out the form correctly before submitting.');
+      this.toasterService.error(
+        'Please fill out the form correctly before submitting.'
+      );
     }
   }
 
-
-  selectFeatures(event:MatCheckboxChange, index:number){
+  selectFeatures(event: MatCheckboxChange, index: number) {
     this.featuresAcces[index].enable = event.checked ? 1 : 0;
   }
 
@@ -269,12 +318,10 @@ export class CreateDoctorComponent {
       next: (response: any) => {
         if (response) {
           this.organizationData = response?.data.map((el: any) => {
-            return { id: el?.id, name: el?.full_name }
+            return { id: el?.id, name: el?.full_name };
           });
         }
-      }
-    })
+      },
+    });
   }
-
-
 }

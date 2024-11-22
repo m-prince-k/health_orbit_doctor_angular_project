@@ -210,37 +210,30 @@
                                 }
                             </main>
                             <div class="note-value">
-                                @if (is_addNote) {
-                                <div class="add-notes">
-                                    <div class="header">
-                                        <div class="doctor">
-                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
-                                            <div class="name"><span>Doctor’s Note</span></div>
+                                @if (is_addNote && this.notesValue){
+                                <div class="note-container">
+                                    <div class="note-header">
+                                        <p class="subtitle-medium title" style="color: #A5666C;">Note from Doctor:</p>
+                                        <p class="note-timestamp">{{ currentTime | date: 'MMMM d, y, h:mm a' }}</p>
+
+
+                                    </div>
+                                    <div class="note-body">
+                                        <p class="custom custom-scroll">
+                                            {{notesValue}}
+                                        </p>
+                                    </div>
+                                    <div class="note-actions">
+                                        <div class="edit">
+                                            <img src="../../../assets/icons/edit-notes.svg"
+                                                (click)="scroll_top(notesValue)" alt="editIcon">
                                         </div>
-                                        <div style="display: flex; gap: 16px; margin-bottom: 12px;">
-                                            <div class="delete">
-                                                <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                                                    (click)="is_addNote=false;" matTooltip="Remove Notes">
-                                            </div>
+                                        <div class="delete">
+                                            <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
+                                                (click)="deleteNotes()">
                                         </div>
                                     </div>
-                                    <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
-                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
-                                    <button class="savebtn" (click)="addNotes()">Save</button>
                                 </div>
-                                }@else {
-                                @if (notesValue) {
-                                <div class="add-notes">
-                                    <div class="header">
-                                        <div class="doctor">
-                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
-                                            <div class="name"><span>Doctor’s Note</span></div>
-                                        </div>
-                                    </div>
-                                    <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
-                                </div>
-                                }
                                 }
                             </div>
                         </div>
@@ -248,7 +241,7 @@
                             <ul class="optionList p-0">
                                 @if (!is_addNote) {
                                 <li class="optionlistItem">
-                                    <button class="optioncta" (click)="scroll_top()">Add note</button>
+                                    <button class="optioncta" (click)="scroll_top('')">Add note</button>
                                 </li>
                                 }
                                 <li class="optionlistItem">
@@ -307,16 +300,18 @@
                                     <button class="action-btn" (click)="copyToClipboard('main .followUp-letter')"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
 
-                                    @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
-                                    (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
-
-                                    <button class="action-btn" (click)="dowanloadPdf()">
-                                        <img src="assets/icons/dr-summary/import.svg" alt="import">
-                                    </button>
-                                    }@else{
-                                    <a [href]="report_url || null" download class="action-btn"><img
-                                            src="assets/icons/dr-summary/import.svg" alt="import"></a>
-                                    }
+                                            @if(!referralLetterData){
+                                                @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
+                                                (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
+            
+                                                <button class="action-btn" (click)="dowanloadPdf()">
+                                                    <img src="assets/icons/dr-summary/import.svg" alt="import">
+                                                </button>
+                                                }@else{
+                                                <a [href]="report_url || null" download class="action-btn"><img
+                                                        src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                                }
+                                            }
                                     }
                                 </div>
                             </div>
@@ -406,8 +401,6 @@
                                     <audio controls #audioPlayer *ngIf="file_url">
                                         <source [src]="file_url">
                                     </audio>
-
-
                                     }
                                 </div>
                                 }@else {
@@ -484,7 +477,7 @@
                                 @if(optimized_transcrip_value){
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="retryTranscript()"
-                                        [disabled]="!optimized_transcrip_value || !file_url">Re-generate
+                                        [disabled]="!optimized_transcrip_value || !file_url">Regenerate
                                         Transcript</button>
                                 </li>
                                 }
@@ -492,12 +485,12 @@
                                 }
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="retryOptimizeTranscript()"
-                                        [disabled]="retryCount > 1">Re-generate Optimize Transcript</button>
+                                        [disabled]="retryCount > 1">Regenerate Optimize Transcript</button>
                                 </li>
                                 <li class="optionlistItem">
                                     @if (is_summary_available) {
                                     @if (summaryToggaled) {
-                                    <button class="optioncta" (click)="Re_Generate_Summary()">Re-Generate
+                                    <button class="optioncta" (click)="Re_Generate_Summary()">Regenerate
                                         Summary</button>
                                     }@else {
                                     <button class="optioncta" (click)="Show_Summary()">Show Summary</button>
@@ -531,12 +524,20 @@
 <ng-template #CreateSummaryToolbarModel let-message>
     <div class="create-summary-model">
         <div class="header">
-            <div class="name">Create summary</div>
+            <div class="name">{{is_summary_available ? 'Regenerate Summary': 'Create summary'}}</div>
             <button class="cancel" (click)="cancelSummary()"><img src="../../../assets/icons/close.svg"></button>
         </div>
         <div class="sure">
-            <p>Sure! It seems like there isn't a summary created yet. Could you please fill out the form to create
+            <p>
+                @if(is_summary_available){
+                It looks like you've already created a summary. Are you sure you want to regenerate it? If yes,
+                please
+                select
+                the template and recording to proceed.
+                }@else {
+                Sure! It seems like there isn't a summary created yet. Could you please fill out the form to create
                 one?
+                }
             </p>
         </div>
         <div class="template-selection">
@@ -641,4 +642,34 @@
 <ng-template #editPatientModal>
     <app-patient-form [componentType]="'ModalForm'" [patientDetails]="patientData"
         (emitPatientDetails)="updatePatientDetails($event)"></app-patient-form>
+</ng-template>
+
+<ng-template #openAddNote let-message>
+    <div class="add-notes">
+        <div class="header">
+            <div class="doctor">
+                <div class="">
+                    <h3>Add Note</h3>
+                </div>
+            </div>
+            <div style="display: flex; gap: 16px; margin-bottom: 12px;">
+                <div class="delete">
+                    <img src="../../../assets/icons/close.svg" alt="trash" (click)="close()" matTooltip="Remove Notes">
+                </div>
+            </div>
+        </div>
+        <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+            <mat-label> Add Note</mat-label>
+            <textarea name="add-doctor" id="add-doctor" class="formControl addnotesPlaceholder custom-scroll"
+                [(ngModel)]="currentNote" (input)="getNotesvalue($event)" #addNote placeholder="Type your note here...."
+                matInput>
+          </textarea>
+        </mat-form-field>
+        <div class="d-flex justify-content-end align-items-center gap-3 mt-2">
+            <button class="cancel" type="button" (click)="close()">Cancel</button>
+            <button class="savebtn" type="button" (click)="addNotes()"
+                [disabled]="currentNote ? false :true">Save</button>
+        </div>
+
+    </div>
 </ng-template>

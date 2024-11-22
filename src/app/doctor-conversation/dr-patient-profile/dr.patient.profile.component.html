@@ -8,9 +8,7 @@
             <p class="patientName">{{patientData?.name?patientData?.name:'Patient Name'}}</p>
         </div>
         <div class="p-id">
-            <p class="gender">{{patientData?.gender? (patientData?.gender | titlecase):'Gender'}},
-                {{patientData?.age?patientData?.age:'0'}} Years, {{patientData?.state}}
-            </p>
+            <p class="gender">{{patientData?.gender? (patientData?.gender | titlecase):'Gender'}},{{patientData?.age?patientData?.age:'0'}} Years, {{patientData?.state}}</p> 
             <p class="ids">ID: {{patientData?.patient_id?patientData?.patient_id:'--'}}</p>
         </div>
         <div class="meta-data">
@@ -29,7 +27,7 @@
 
         </div>
         <button class="btn editCtaButton" id="editPatientDetails" (click)="showEditForm()">
-            <img src="../../../assets/icons/edit.svg" alt="editIcon"/>
+            <img src="../../../assets/icons/edit.svg" alt="editIcon" />
         </button>
     </div>
     }
@@ -78,10 +76,10 @@
                 <p class="dr-spaciality">
                     @if (doctorData?.spaciality?.length) {
                     @for (spaciality of doctorData?.spaciality; track $index;let last = $last) {
-                    <span>{{spaciality?.name?spaciality?.name:'spacialities...'}}{{last?'':','}} </span>
+                    <span>{{spaciality?.name?spaciality?.name:'---'}}{{last?'':','}} </span>
                     }
                     }@else {
-                    <span>spacialities...</span>
+                    <span>---</span>
                     }
                 </p>
             </div>
@@ -89,7 +87,8 @@
 
         <p class="patient-type">Patient type</p>
         <div class="patient-type-list type-list-data">
-            <span class="type-list chip-style">{{doctorData?.patient_type !== 'Not Defined' ? doctorData?.patient_type:'---'}}</span>
+            <span class="type-list chip-style">{{doctorData?.patient_type !== 'Not Defined' ?
+                doctorData?.patient_type:'---'}}</span>
         </div>
 
 
