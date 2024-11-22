@@ -421,21 +421,47 @@ export class SuggestionBoxComponent {
     this.existingPatient = patientDetails;
     this.conversationService.patientId$.set(this.existingPatient.patient_id);
     this.conversationService.existingPatientDetails$.set(this.existingPatient);
-    this.emitoption.emit(conversationOptions.Follow_Up_Conversation);
-    this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
-    if (!patientDetails?.is_transcript_generated) {
-      this.conversationService.startNewSession$.update(() => '0');
-      const encryptedConversationType = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
-      localStorage.setItem('session_type', encryptedConversationType);
-      this.startConsultation(patientDetails, 1);
-    } else {
-      this.conversationService.startNewSession$.update(() => '1');
-      const encryptedConversationType = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
-      localStorage.setItem('session_type', encryptedConversationType);
+    const consultationPayload = {
+      patient_id: patientDetails?.patient_id,
+      uuid: patientDetails?.uuid,
+      name: patientDetails?.name,
+      gender: patientDetails?.gender,
+      age: patientDetails?.age,
+      location: '',
+      doctor_id: +localStorage.getItem('doctorId')!,
+      time_slot: '',
+      height: patientDetails?.height,
+      weight: patientDetails?.weight,
+      symptoms: '',
+      patient_type: '',
+      blood: patientDetails?.bloodGroup,
+      avatar: null,
+      current_medication: null,
+      policy_enrolled: false,
+      assign_to: null,
+      session_type: 1,
+      disableValidation: 0
     }
-    const lastConsultationId = this.encryptionService.encrypt(patientDetails?.lastconsultation_id);
-    localStorage.setItem('last_consultation_id', lastConsultationId);
-    this.router.navigateByUrl(`doctor/new-session/${patientDetails?.uuid}`)
+    this.conversationService.startConsultation(consultationPayload).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          localStorage.removeItem('last_consultation_id');
+          const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+          localStorage.setItem('last_consultation_id', last_consultation_id);
+          const patientId = patientDetails?.uuid ? patientDetails?.uuid : this.encryptionService.getDecryptedData('patientId');
+          const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+          localStorage.setItem('session_type', encryptSession);
+          this.conversationService.selectedLangugae.set('en');
+          this.router.navigate([`/doctor/new-consultation/${patientId}`]);
+        }
+      },
+      error: (error) => {
+        this.toasterService.error(error?.error?.message);
+      },
+      complete: () => {
+
+      }
+    })
   }
 
   startConsultation(patientDetails:any, sessionType:number){
