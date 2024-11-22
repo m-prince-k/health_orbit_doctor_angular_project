@@ -154,42 +154,13 @@
                                 }
                             </main>
                             <div class="note-value">
-                                <!-- @if (is_addNote) { -->
-                                <!-- <div class="add-notes">
-                                    <div class="header">
-                                        <div class="doctor">
-                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
-                                            <div class="name"><span>Doctor’s Note</span></div>
-                                        </div>
-                                        <div style="display: flex; gap: 16px; margin-bottom: 12px;">
-                                            <div class="delete">
-                                                <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                                                    (click)="is_addNote=false;" matTooltip="Remove Notes">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
-                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
-                                    <button class="savebtn" (click)="addNotes()">Save</button>
-                                </div> -->
-
-                                <!-- }@else { -->
-                                @if (notesValue) {
-                                <!-- <div class="add-notes">
-                                    <div class="header">
-                                        <div class="doctor">
-                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
-                                            <div class="name"><span>Doctor’s Note</span></div>
-                                        </div>
-                                    </div>
-                                    <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
-                                </div> -->
-
+                                @if (is_addNote && this.notesValue){
                                 <div class="note-container">
                                     <div class="note-header">
                                         <p class="subtitle-medium title" style="color: #A5666C;">Note from Doctor:</p>
-                                        <p class="note-timestamp">Jun 22, 2024, 9:40 am</p>
+                                        <p class="note-timestamp">{{ currentTime | date: 'MMMM d, y, h:mm a' }}</p>
+
+
                                     </div>
                                     <div class="note-body">
                                         <p class="custom custom-scroll">
@@ -198,18 +169,16 @@
                                     </div>
                                     <div class="note-actions">
                                         <div class="edit">
-                                            <img style="width: 22px;" src="../../../assets/icons/edit.svg"
+                                            <img src="../../../assets/icons/edit-notes.svg"
                                                 (click)="scroll_top(notesValue)" alt="editIcon">
                                         </div>
                                         <div class="delete">
-                                            <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash">
+                                            <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
+                                                (click)="deleteNotes()">
                                         </div>
                                     </div>
                                 </div>
-
-
                                 }
-                                <!-- } -->
                             </div>
                         </div>
                         <footer class="mt-auto p-2">
@@ -549,7 +518,9 @@
     <div class="add-notes">
         <div class="header">
             <div class="doctor">
-                <div class="name"><span>Add Note</span></div>
+                <div class="">
+                    <h3>Add Note</h3>
+                </div>
             </div>
             <div style="display: flex; gap: 16px; margin-bottom: 12px;">
                 <div class="delete">
@@ -557,12 +528,6 @@
                 </div>
             </div>
         </div>
-        <!-- <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-            <mat-label> Add Note</mat-label>
-            <input type="text" name="add-doctor" id="add doctor" class="formControl addnotesPlaceholder"
-                [(ngModel)]="currentNote" (input)="getNotesvalue($event)" placeholder="Type your note here...."
-                id="adddoctor" matInput>
-        </mat-form-field> -->
         <mat-form-field class="custom-form-field w-100 p-0" color="primary">
             <mat-label> Add Note</mat-label>
             <textarea name="add-doctor" id="add-doctor" class="formControl addnotesPlaceholder custom-scroll"
@@ -570,8 +535,11 @@
                 matInput>
           </textarea>
         </mat-form-field>
+        <div class="d-flex justify-content-end align-items-center gap-3 mt-2">
+            <button class="cancel" type="button" (click)="close()">Cancel</button>
+            <button class="savebtn" type="button" (click)="addNotes()"
+                [disabled]="!currentNote || currentNote.trim() === ''">Save</button>
+        </div>
 
-        <p class="time">{{currentTime|date:'shortTime'}}</p>
-        <button class="savebtn" (click)="addNotes()">Save</button>
     </div>
 </ng-template>

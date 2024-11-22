@@ -362,17 +362,6 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  update_note(note: string) {
-    if (note) {
-      this.notesValue = note;
-      this.conversationService.isTranslate.update(
-        (prevValue) => (prevValue = false)
-      );
-    } else {
-      this.notesValue = '';
-    }
-  }
-
   update_transcript(transcript: string) {
     if (transcript) {
       this.transcript_value = transcript;
@@ -1102,10 +1091,11 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   addNotes() {
-    if (this.notesInputValue) {
+    this.notesValue = this.notesInputValue || this.currentNote;
+    if (this.notesValue) {
       const payload = {
         id: this.transcripttion_id || this.selectedSession?.transcription_id,
-        text: this.notesInputValue,
+        text: this.notesValue,
       };
       this.patientService
         .addNotes(payload)
@@ -1115,7 +1105,7 @@ export class DrNewConversationComponent implements OnInit {
             if (response?.status === 200) {
               this.update_note(response?.data);
               this.toasterService.success(response?.message);
-              this.is_addNote = false;
+              this.is_addNote = true;
               this.dialogRef.close(true);
             }
           },
@@ -1126,18 +1116,49 @@ export class DrNewConversationComponent implements OnInit {
         });
     } else {
       this.toasterService.error('Please give some notes first!');
+      this.is_addNote = true;
     }
+  }
+  update_note(note: string) {
+    if (note) {
+      this.is_addNote = true;
+      this.notesValue = note;
+      this.conversationService.isTranslate.update(
+        (prevValue) => (prevValue = false)
+      );
+    } else {
+      this.notesValue = '';
+    }
+  }
+  deleteNotes() {
+    const payload = {
+      id: this.transcripttion_id || this.selectedSession?.transcription_id,
+    };
+    // this.patientService
+    //   .removeNotes(payload)
+    //   .pipe(takeUntil(this.destroy$))
+    //   .subscribe({
+    //     next: (response: any) => {
+    //       if (response?.status === 200) {
+    //         this.update_note(response?.data);
+    //         this.toasterService.success(response?.message);
+    //         this.is_addNote = false;
+    //         this.dialogRef.close(true);
+    //       }
+    //     },
+    //     error: (err) => {
+    //       this.toasterService.error(err?.error?.message);
+    //     },
+    //   });
+    this.is_addNote = false;
+    this.notesValue = '';
+    this.notesInputValue;
   }
   close() {
     this.dialogRef.close(true);
   }
   scroll_top(noteValue: string) {
     // this.is_addNote = true;
-    // this.dialogRef = this.modalService.open(this.openAddNote, {
-    //   width: '550px',
-    //   disableClose: true,
-    // });
-    this.is_addNote = true;
     this.currentNote = noteValue || '';
     this.dialogRef = this.modalService.open(this.openAddNote, {
       width: '550px',
