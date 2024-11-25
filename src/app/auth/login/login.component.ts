@@ -1,6 +1,6 @@
-import { AfterViewChecked, ChangeDetectorRef, Component, inject } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, inject, QueryList, ViewChildren } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { emailValidator, mustMatch, passStrenValidator, spaceNotAllowed } from '../../shared/Validators/Validators';
 import { AuthService } from '../../shared/services/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -33,10 +33,17 @@ export class LoginComponent implements AfterViewChecked {
   otpBox: string[] = new Array(6).fill('');
   loginOTP: boolean = false;
   validateForgPass: boolean = false;
-  remember_Me:boolean = false;
+  remember_Me: boolean = false;
+  otpForm!: FormGroup;
+
+  otpControlArray: Array<AbstractControl> = [];
+
 
   conversationService = inject(ConversationService);
   pendoService = inject(PendoService);
+
+  @ViewChildren('otpInput') otpInputs!: QueryList<ElementRef>
+
 
   constructor(
     private authService: AuthService,
@@ -69,6 +76,16 @@ export class LoginComponent implements AfterViewChecked {
       validators: mustMatch('new_password', 'c_new_assword')
     }
     );
+
+    this.otpForm = new FormGroup({
+      otp0: new FormControl('', [Validators.required]),
+      otp1: new FormControl('', [Validators.required]),
+      otp2: new FormControl('', [Validators.required]),
+      otp3: new FormControl('', [Validators.required]),
+      otp4: new FormControl('', [Validators.required]),
+      otp5: new FormControl('', [Validators.required])
+    });
+    this.otpControlArray = Object.keys(this.otpForm.controls).map(key => this.otpForm.controls[key]);
   }
 
   login() {
@@ -101,6 +118,9 @@ export class LoginComponent implements AfterViewChecked {
             }else{
             this.toasterService.error(res.message);
             }
+          }else if(res && res?.status === 401 && !res?.verified){
+            this.loginOTP = true;
+            this.toasterService.error(res?.message);
           }
           // else{
           //   this.toasterService.error(res.message);
@@ -119,12 +139,11 @@ export class LoginComponent implements AfterViewChecked {
   }
 
   loginValidateOTP() {
-    this.loginForm.get('otp')?.addValidators([Validators.required]);
-    const otp = this.otpBox.join('');
-    if (this.loginForm.get('otp')?.valid && otp?.length === 6) {
+
+    if (this.otpForm.valid) {
       const payload = {
         email: this.loginForm.get('email')!.value,
-        email_otp: otp
+        email_otp: this.otpControlArray.map(control => control.value).join('')
       }
       this.authService.validateOtp(payload).subscribe({
         next: (res) => {
@@ -132,6 +151,8 @@ export class LoginComponent implements AfterViewChecked {
             this.toasterService.error(res?.message);
           }
           if (res?.status === 200) {
+            this.toasterService.success(res?.message);
+            this.login();
             const encryptedToken = this.encryptionService.encrypt(res.data.token);
             localStorage.setItem('token', encryptedToken);
             localStorage.setItem('role', res.data.role);
@@ -197,16 +218,16 @@ export class LoginComponent implements AfterViewChecked {
 
   validateforgOTP() {
     this.forgotPassForm.get('otp')?.addValidators([Validators.required]);
-    if (this.forgotPassForm.get('otp')?.invalid) {
+    if (this.otpForm.invalid) {
       this.forgotPassForm.markAllAsTouched();
       this.forgotPassForm.markAsDirty();
       return;
     }
     const otp = this.otpBox.join('');
-    if (this.forgotPassForm.get('otp')?.valid && otp.length === 6) {
+    if (this.otpForm.valid) {
       const payload = {
         email: this.forgotPassForm.get('email')?.value,
-        email_otp: otp
+        email_otp: this.otpControlArray.map(control => control.value).join('')
       }
       this.authService.validateOtp(payload).subscribe({
         next: (res: any) => {
@@ -274,60 +295,91 @@ export class LoginComponent implements AfterViewChecked {
 
   }
 
-  onKeyDown(event: KeyboardEvent, index: number) {
-    if (event.ctrlKey && event.key === 'v') {
-      return;
-    }
-    if (!((event.key >= '0' && event.key <= '9') || event.key === 'Backspace' || event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-      event.preventDefault();
-    }
-    if (event.key === 'Backspace' && this.otpBox[index] === '') {
-      if (index > 0) {
-        const prevInput = document.querySelectorAll('.otp_input_fields')[index - 1] as HTMLInputElement;
-        if (prevInput) {
-          prevInput.focus();
-        }
-      }
-    }
-  }
+  // onKeyDown(event: KeyboardEvent, index: number) {
+  //   if (event.ctrlKey && event.key === 'v') {
+  //     return;
+  //   }
+  //   if (!((event.key >= '0' && event.key <= '9') || event.key === 'Backspace' || event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+  //     event.preventDefault();
+  //   }
+  //   if (event.key === 'Backspace' && this.otpBox[index] === '') {
+  //     if (index > 0) {
+  //       const prevInput = document.querySelectorAll('.otp_input_fields')[index - 1] as HTMLInputElement;
+  //       if (prevInput) {
+  //         prevInput.focus();
+  //       }
+  //     }
+  //   }
+  // }
 
-  onInput(event: Event, index: number) {
-    const input = event.target as HTMLInputElement;
-    const value = input.value.replace(/[^0-9]/g, '');
-    if (value.length > 1) {
-      input.value = value.charAt(0);
-    } else {
-      input.value = value;
-    }
-    this.otpBox[index] = input.value;
-    if (input.value.length === 1 && index < this.otpBox.length - 1) {
-      const nextInput = document.querySelectorAll('.otp_input_fields')[index + 1] as HTMLInputElement;
-      if (nextInput) {
-        nextInput.focus();
-      }
-    }
-  }
+  // onInput(event: Event, index: number) {
+  //   const input = event.target as HTMLInputElement;
+  //   const value = input.value.replace(/[^0-9]/g, '');
+  //   if (value.length > 1) {
+  //     input.value = value.charAt(0);
+  //   } else {
+  //     input.value = value;
+  //   }
+  //   this.otpBox[index] = input.value;
+  //   if (input.value.length === 1 && index < this.otpBox.length - 1) {
+  //     const nextInput = document.querySelectorAll('.otp_input_fields')[index + 1] as HTMLInputElement;
+  //     if (nextInput) {
+  //       nextInput.focus();
+  //     }
+  //   }
+  // }
 
   ngAfterViewChecked() {
     this.cdr.detectChanges();
   }
 
-  onPaste(event: ClipboardEvent, index: number) {
-    event.preventDefault();
-    const pasteData = event.clipboardData?.getData('text') || '';
-    const numericData = pasteData.replace(/[^0-9]/g, '');
-    const otpInputs = document.querySelectorAll('.otp_input_fields') as NodeListOf<HTMLInputElement>;
-    let pasteIndex = index;
-    for (let i = 0; i < numericData.length && pasteIndex < otpInputs.length; i++, pasteIndex++) {
-      const input = otpInputs[pasteIndex];
-      input.value = numericData[i];
-      this.otpBox[pasteIndex] = numericData[i];
-    }
-    const nextInputIndex = Math.min(index + numericData.length, otpInputs.length - 1);
-    otpInputs[nextInputIndex].focus();
+  // onPaste(event: ClipboardEvent, index: number) {
+  //   event.preventDefault();
+  //   const pasteData = event.clipboardData?.getData('text') || '';
+  //   const numericData = pasteData.replace(/[^0-9]/g, '');
+  //   const otpInputs = document.querySelectorAll('.otp_input_fields') as NodeListOf<HTMLInputElement>;
+  //   let pasteIndex = index;
+  //   for (let i = 0; i < numericData.length && pasteIndex < otpInputs.length; i++, pasteIndex++) {
+  //     const input = otpInputs[pasteIndex];
+  //     input.value = numericData[i];
+  //     this.otpBox[pasteIndex] = numericData[i];
+  //   }
+  //   const nextInputIndex = Math.min(index + numericData.length, otpInputs.length - 1);
+  //   otpInputs[nextInputIndex].focus();
+  // }
+
+  rememberMe(event: MatCheckboxChange) {
+    this.remember_Me = event.checked;
   }
 
-  rememberMe(event:MatCheckboxChange){
-    this.remember_Me = event.checked;
+  onKeyDown(event: KeyboardEvent, index: number) {
+    if (event.key === 'Backspace' && !this.otpControlArray[index].value) {
+      const prevInput = this.otpInputs.toArray()[index - 1];
+      if (prevInput) {
+        this.otpControlArray[index - 1].setValue('');  // Clear previous input
+        prevInput.nativeElement.focus();               // Move focus to the previous input
+      }
+    }
+  }
+
+  onInput(event: Event, index: number) {
+    const nextInput = this.otpInputs.toArray()[index + 1];
+    if (nextInput) {
+      nextInput.nativeElement.focus();
+    }
+  }
+
+
+  onPaste(event: ClipboardEvent, index: number) {
+    event.preventDefault();
+    const clipboardData = event.clipboardData?.getData('text');
+    if (clipboardData && clipboardData.length === this.otpControlArray.length) {
+      clipboardData.split('').forEach((char, index) => {
+        if (this.otpControlArray[index]) {
+          this.otpControlArray[index].setValue(char);
+        }
+      });
+      this.otpInputs.last.nativeElement.focus();
+    }
   }
 }
