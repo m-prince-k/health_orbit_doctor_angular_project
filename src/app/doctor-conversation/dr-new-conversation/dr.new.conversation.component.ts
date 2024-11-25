@@ -42,7 +42,6 @@ export interface uppendValue {
     DrTranscriptComponent,
     DrToolbarComponent,
     DrSummaryComponent,
-    NgIf,
     PatientFormComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
@@ -136,6 +135,9 @@ export class DrNewConversationComponent implements OnInit {
 
   ngOnInit(): void {
     this.callOnInit();
+    window.addEventListener('offline', () => {
+      this.showDownloadAudio(this.retryTranscriptPayload);
+    });
   }
 
   showDetail(event: any) {
@@ -307,6 +309,10 @@ export class DrNewConversationComponent implements OnInit {
 
   checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
+      if (!navigator.onLine) {
+        this.toasterService.error('check your network connection','Internet Connection');
+        return;
+      }
       this.retryTranscriptPayload = isAudioRecorded;
       this.transcriptOption = 'original';
       const fileReader = new FileReader();
@@ -372,9 +378,6 @@ export class DrNewConversationComponent implements OnInit {
           this.handleOptimizeTranscript();
         }
       });
-      window.addEventListener('offline', () => {
-        this.showDownloadAudio(isAudioRecorded);
-      });
     }
   }
 
@@ -386,7 +389,7 @@ export class DrNewConversationComponent implements OnInit {
 
   showDownloadAudio(AudioBlob: File) {
     this.isTranscriptGenerated = false;
-    this.downloadableFileUrl = URL.createObjectURL(AudioBlob);
+    this.downloadableFileUrl = AudioBlob;
     this.toasterService.error("Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss");
   }
 

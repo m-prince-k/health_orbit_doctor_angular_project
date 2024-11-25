@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, SimpleChange, TemplateRef, viewChild, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, effect, ElementRef, EventEmitter, inject, Input, OnInit, Output, SimpleChange, TemplateRef, viewChild, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
@@ -20,20 +20,21 @@ export class DrPatientSessionComponent implements OnInit {
 
     startRecord: boolean = true;
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>;
-    @ViewChild('audioControl') audioControl!:ElementRef<any>;
+    @ViewChild('audioControl') audioControl!: ElementRef<any>;
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
+    changeDetection = inject(ChangeDetectorRef);
     isConversationSelected = false;
     uploadedFile: File | any;
     uploadProgress: number = 0;
     uploadedSize: number = 0;
-    is_consent_checked:boolean = false;
-    isRecording:boolean = false;
+    is_consent_checked: boolean = false;
+    isRecording: boolean = false;
     conversationService = inject(ConversationService)
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false);
-    @Input() downloadBackupURL:any;
-    isPatientInConversation:boolean = false;
-    private destroy$:Subject<void> = new Subject<void>();
+    @Input() downloadBackupURL: any;
+    isPatientInConversation: boolean = false;
+    private destroy$: Subject<void> = new Subject<void>();
 
     supportedFileExtensions = [
         "mp3",   // MP3
@@ -44,20 +45,33 @@ export class DrPatientSessionComponent implements OnInit {
         "flac",  // FLAC
         "opus",  // Opus
         "aiff",  // AIFF
-        "aif" ,   // AIFF (alternative extension)
+        "aif",   // AIFF (alternative extension)
         "mpeg",
         "x-m4a",
         "mp4"
-      ];
+    ];
 
     constructor(
         private modalService: MatDialog,
         private toasterService: ToastrService
-    ) { }
+    ) {
+
+        effect(()=>{
+            const recordedAudio = this.recordingService.audioBlob$();
+            if(recordedAudio){
+                this.processRecordedORUploadAudio(recordedAudio);
+            }
+        })
+     }
 
 
 
-    ngOnChanges(changes:SimpleChange){
+    ngOnChanges(changes: SimpleChange) {
+        if(this.downloadBackupURL){
+            this.uploadedFile = this.downloadBackupURL;
+            this.processRecordedORUploadAudio(this.uploadedFile);
+            this.downloadBackupURL = URL.createObjectURL(this.downloadBackupURL);
+        }
     }
     ngOnInit(): void {
 
@@ -65,7 +79,7 @@ export class DrPatientSessionComponent implements OnInit {
 
     startRecording() {
         this.isRecording = true;
-        if(this.isRecording){
+        if (this.isRecording) {
             this.dialogRef = this.modalService.open(this.PatientConsentModel, {
                 width: '550px',
                 disableClose: true
@@ -79,28 +93,28 @@ export class DrPatientSessionComponent implements OnInit {
         }
     }
 
-    selectConversation(event:any){
-        if(event?.target?.checked){
+    selectConversation(event: any) {
+        if (event?.target?.checked) {
             this.isConversationSelected = true;
             this.conversationService.selectConversation$.set(2);
-        }else{
+        } else {
             this.isConversationSelected = false;
             this.conversationService.selectConversation$.set(1);
         }
     }
 
-    consentPatient(event:any){
+    consentPatient(event: any) {
         this.isPatientInConversation = event?.target?.checked;
     }
 
     closeMode(value: boolean) {
-        if(value){
-            if(this.isConversationSelected && !this.isPatientInConversation && this.isRecording){
+        if (value) {
+            if (this.isConversationSelected && !this.isPatientInConversation && this.isRecording) {
                 this.toasterService.error('Patient consent is required');
-            }else{
+            } else {
                 this.dialogRef.close(value);
             }
-        }else{
+        } else {
             this.dialogRef.close(value);
             this.isConversationSelected = false;
             this.isPatientInConversation = false;
@@ -112,10 +126,10 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     Start() {
-        if(this.isRecording){
+        if (this.isRecording) {
             this.closeMode(true);
-        }else{
-            this.closeMode(true);   
+        } else {
+            this.closeMode(true);
         }
     }
 
@@ -132,38 +146,33 @@ export class DrPatientSessionComponent implements OnInit {
     stopRec() {
         this.startRecord = true;
         this.recordingService.stopRecording();
-        this.recordingService.audioBlob$.subscribe({
-            next:(recordedAudio:any)=>{
-                if(recordedAudio){
-                    this.isTranscriptGenerated.emit(recordedAudio);
-                    this.recordingService.audioBlob$.next(null);
-                }
-            }
-        })
+        
+    }
+
+
+    processRecordedORUploadAudio(file: File) {
+        const fileReader = new FileReader();
+        this.uploadedFile = file;
+        fileReader.readAsDataURL(file);
+        fileReader.onload = (event) => {
+            this.uploadProgress = Math.round((100 * event.loaded) / event.total);
+            this.uploadedSize = event.loaded;
+        }
     }
 
     onFileSelected(event: any) {
         this.uploadedFile = null;
         this.uploadProgress = 0;
         this.uploadedSize = 0;
-        const file:File = event.target.files[0];
+        const file: File = event.target.files[0];
         const fileExtension = file.type.split('/')[1];
-        if(this.supportedFileExtensions.indexOf(fileExtension) === -1){
+        if (this.supportedFileExtensions.indexOf(fileExtension) === -1) {
             this.toasterService.error("Unsupported file format");
             return
-        }else{
+        } else {
             const maxSizeInBytes = 25 * 1024 * 1024;
-            const fileReader = new FileReader();
-            if (file.size > maxSizeInBytes) {
-                this.toasterService.error("File size exceeds 25 MB");
-            } else {
-                this.uploadedFile = file;
-                fileReader.readAsDataURL(file);
-                fileReader.onload = (event) => {
-                    this.uploadProgress = Math.round((100 * event.loaded) / event.total);
-                    this.uploadedSize = event.loaded;
-                }
-            }
+            this.processRecordedORUploadAudio(file);
+
         }
 
     }
@@ -171,6 +180,7 @@ export class DrPatientSessionComponent implements OnInit {
     deleteFile() {
         this.uploadedFile = null;
         this.uploadProgress = 0;
+        this.recordingService.audioBlob$.set(undefined);
     }
 
     goTonext() {
@@ -180,15 +190,15 @@ export class DrPatientSessionComponent implements OnInit {
     showConsenModal(){
         this.conversationService.selectConversation$.set(1);
         this.isRecording = false;
-        this.dialogRef = this.modalService.open(this.PatientConsentModel,{
+        this.dialogRef = this.modalService.open(this.PatientConsentModel, {
             width: '550px',
             disableClose: true
         })
-        this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res:boolean)=>{
-            if(res){
-                if(this.audioControl.nativeElement){
+        this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: boolean) => {
+            if (res) {
+                if (this.audioControl.nativeElement) {
                     const targetElement = (this.audioControl.nativeElement as HTMLInputElement);
-                    targetElement.addEventListener('click', (event:MouseEvent)=>event.stopPropagation());
+                    targetElement.addEventListener('click', (event: MouseEvent) => event.stopPropagation());
                     targetElement.click();
                 }
             }
@@ -196,7 +206,7 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
 
-    ngOnDestroy(){
+    ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
     }
