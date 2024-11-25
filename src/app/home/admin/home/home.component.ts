@@ -131,7 +131,7 @@ export class HomeComponent {
   }
 
   getFiltered(key: string) {
-    this.filter_search_key = key === 'doctor' ? RoleCode.Doctor : key === 'organization' ? RoleCode.Organisation : '';
+    this.filter_search_key = key === 'doctor' ? RoleCode.ROLE_D : key === 'organization' ? RoleCode.ROLE_O : '';
     const payload = { ...this.pagination, search_key: this.filter_search_key, search_column: this.filter_search_key !== '' ? 'role_id' : '' }
     this.loadPatientHIstory(payload);
   }

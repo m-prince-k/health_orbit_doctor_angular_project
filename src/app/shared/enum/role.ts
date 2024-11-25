@@ -6,9 +6,9 @@ export enum Role {
 }
 
 export enum RoleCode {
-    superAdmin = 0,
-    Organisation = 1,
-    Doctor = 2
+    ROLE_A = 0,
+    ROLE_O = 1,
+    ROLE_D = 2
 }
 
 

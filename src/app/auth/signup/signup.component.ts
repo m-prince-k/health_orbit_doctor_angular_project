@@ -151,7 +151,7 @@ export class SignupComponent {
       contact_no: this.createOrgainsationForm.get('contact_no')?.value,
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
-      role_id: RoleCode.Organisation,
+      role_id: RoleCode.ROLE_O,
     };
     if (this.org_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
@@ -194,7 +194,7 @@ export class SignupComponent {
       specialization: this.createDoctorForm
         .get('specialization')
         ?.value?.join(','),
-      role_id: RoleCode.Doctor,
+      role_id: RoleCode.ROLE_D,
     };
     if (this.dr_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({

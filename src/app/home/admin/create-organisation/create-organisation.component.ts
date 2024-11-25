@@ -146,7 +146,7 @@ export class CreateOrganisationComponent {
       const payload = {
         ...this.createOrgainsationForm.value,
         country_code: country_code,
-        role_id: RoleCode.Organisation,
+        role_id: RoleCode.ROLE_O,
       };
       this.commonService.createUser(payload).subscribe({
         next: (response: any) => {
@@ -185,7 +185,7 @@ export class CreateOrganisationComponent {
       const payload = {
         ...this.createOrgainsationForm.value,
         country_code: country_code,
-        role_id: RoleCode.Organisation,
+        role_id: RoleCode.ROLE_O,
       };
       this.commonService.updateUser(payload, this.orgId).subscribe({
         next: (response: any) => {

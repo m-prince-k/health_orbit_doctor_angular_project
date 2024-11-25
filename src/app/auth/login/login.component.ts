@@ -33,7 +33,7 @@ export class LoginComponent implements AfterViewChecked {
   otpBox: string[] = new Array(6).fill('');
   loginOTP: boolean = false;
   validateForgPass: boolean = false;
-  remember_Me:boolean = false;
+  remember_Me: boolean = false;
 
   conversationService = inject(ConversationService);
   pendoService = inject(PendoService);
@@ -81,7 +81,7 @@ export class LoginComponent implements AfterViewChecked {
       this.authService.loginUser(payload).subscribe({
         next: (res: Login_Response) => {
           if (res.message === 'Login successfully' && res.status === 200 && res) {
-            if( res && res.status === 200){
+            if (res && res.status === 200) {
               localStorage.clear();
               this.toasterService.success(res.message);
               const encryptedToken = this.encryptionService.encrypt(res.data.token);
@@ -90,17 +90,17 @@ export class LoginComponent implements AfterViewChecked {
               localStorage.setItem('roleId', res.data.role_id.toString());
               const encryptedData = this.encryptionService.encrypt(res.data);
               localStorage.setItem('userData', encryptedData);
-              this.authService.userData$.update((prevValue)=>prevValue = {...res.data});
-              if(res?.data?.role === Role.ROLE_A){
+              this.authService.userData$.update((prevValue) => prevValue = { ...res.data });
+              if (res?.data?.role_id === RoleCode.ROLE_A) {
                 this.routerService.navigateByUrl('/home/organisation/dashboard');
-              }else if(res?.data?.role === Role.ROLE_O){
-              this.routerService.navigateByUrl('/home/doctor/dashboard');
-              }else{
+              } else if (res?.data?.role_id === RoleCode.ROLE_O) {
+                this.routerService.navigateByUrl('/home/doctor/dashboard');
+              } else if (res?.data?.role_id === RoleCode.ROLE_D) {
                 localStorage.setItem('doctorId', res.data.id.toString());
                 this.routerService.navigateByUrl('/doctor/home');
               }
-            }else{
-            this.toasterService.error(res.message);
+            } else {
+              this.toasterService.error(res.message);
             }
           }
           this.pendoService.sendMetaData(res?.data)
@@ -136,14 +136,14 @@ export class LoginComponent implements AfterViewChecked {
             localStorage.setItem('roleId', res.data.role_id.toString());
             const encryptedData = this.encryptionService.encrypt(res.data);
             localStorage.setItem('userData', encryptedData);
-            if (res.data.role_id === RoleCode.Organisation) {
+            if (res.data.role_id === RoleCode.ROLE_O) {
               this.routerService.navigateByUrl('/home/doctor/dashboard');
-            } else {
-              localStorage.setItem('doctorId',res.data.id);
+            } else if (res?.data.role_id === RoleCode.ROLE_D) {
+              localStorage.setItem('doctorId', res.data.id);
               this.routerService.navigateByUrl('/doctor/home');
             }
             this.toasterService.success("Logged in successfully");
-          }else{
+          } else {
             this.toasterService.error(res?.message);
           }
         },
@@ -173,7 +173,7 @@ export class LoginComponent implements AfterViewChecked {
             this.ResetOTP = false;
             this.forgotPassForm.get('email')?.disable();
             this.toasterService.success(res.message);
-          }else{
+          } else {
             this.toasterService.error(res.message);
           }
         },
@@ -233,7 +233,7 @@ export class LoginComponent implements AfterViewChecked {
       const payload = {
         email: this.forgotPassForm.get('email')?.value,
         password: this.forgotPassForm.get('new_password')?.value,
-        password_confirmation:this.forgotPassForm.get('c_new_assword')?.value
+        password_confirmation: this.forgotPassForm.get('c_new_assword')?.value
       }
       this.authService.resetPass(payload).subscribe({
         next: (res: any) => {
@@ -325,7 +325,7 @@ export class LoginComponent implements AfterViewChecked {
     otpInputs[nextInputIndex].focus();
   }
 
-  rememberMe(event:MatCheckboxChange){
+  rememberMe(event: MatCheckboxChange) {
     this.remember_Me = event.checked;
   }
 }
