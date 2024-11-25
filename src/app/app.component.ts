@@ -1,9 +1,10 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostBinding, HostListener, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SharedModule } from './shared/shared.module';
 import { CookieComponent } from './shared/components/cookie/cookie.component';
 import { PendoService } from './shared/services/pendo.service';
 import { LoaderComponent } from './shared/loader/loader.component';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -17,6 +18,10 @@ export class AppComponent {
 
   pendoService = inject(PendoService);
   isShowCookies = false;
+
+
+
+  @HostBinding('attr.app-version') appVersion = environment.appVersion;
 
   @HostListener('click',['$event.target'])
   closeHighlightBox(event:any){
