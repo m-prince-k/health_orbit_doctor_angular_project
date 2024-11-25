@@ -339,7 +339,8 @@ export interface Login_Response {
     message: string
     status: number
     data: Data
-    token: string
+    token: string,
+    verified?:boolean,
   }
   
   export interface Data {
