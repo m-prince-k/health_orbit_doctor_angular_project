@@ -189,6 +189,7 @@ export class DrNewConversationComponent implements OnInit {
   isPlaying: boolean = false;
   isCitationOff: boolean = false;
   isreferralLetter:boolean = false;
+  isSummaryEditable:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -1698,6 +1699,21 @@ export class DrNewConversationComponent implements OnInit {
 
   hideCitation(event: MatSlideToggleChange) {
     this.isCitationOff = !this.isCitationOff;
+  }
+
+
+  enableSummaryEditable(){
+    this.isSummaryEditable = true;
+  }
+  addNewList(itemIndex: number) {
+    if (!this.summaryDataValue[itemIndex].value) {
+      this.summaryDataValue[itemIndex].value = [];
+    }
+    this.summaryDataValue[itemIndex].value.push('');
+  }
+
+  addNewItem(index:number){
+    this.summaryDataValue[index].value.push('');
   }
 
   ngOnDestroy() {

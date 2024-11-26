@@ -65,6 +65,9 @@
                                             (click)="Re_Generate_Summary()" alt="copy"></button>
                                     <button class="action-btn" (click)="copyToClipboard('main .summary-wrapper')"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
+                                            <button class="action-btn editSummary" (click)="enableSummaryEditable()">
+                                                <img src="../../../assets/icons/edit.svg" alt="editSummary">
+                                            </button>
 
                                     @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
                                     (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
@@ -122,29 +125,56 @@
                                             <ul>
                                                 @for (item of subItem.value; track $index) {
                                                 @if(item !== '[not provided]'){
-                                                <li class="body" [innerHTML]="item || 'Not Applicable'"
-                                                    (click)="highlightfromSummary($event)">
-                                                    {{item}}
-                                                </li>
+                                                    @if(!isSummaryEditable){
+                                                        <li class="body" [innerHTML]="item || 'Not Applicable'"
+                                                            (click)="highlightfromSummary($event)" [contentEditable]="isSummaryEditable">
+                                                            {{item}}
+                                                        </li>
+                                                    }@else {
+                                                        <li class="body editable" [innerHTML]="item || 'Not Applicable'" contentEditable="true">{{item}}</li>
+                                                    }
                                                 }
                                                 }
                                             </ul>
+                                            @if(isSummaryEditable){
+                                                 <button class="btn" (click)="addNewList($index)">
+                                                            <p class="subtitle">Add List Item</p>
+                                                        </button>
+                                            }
                                             }@else {
-                                            <p class="body">{{subItem.value || 'Not Applicable'}}</p>
+                                                @if(!isSummaryEditable){
+
+                                                    <p class="body">{{subItem.value || 'Not Applicable'}}</p>
+                                                }@else {
+                                                    <p class="body editable" contentEditable="true">{{subItem.value || 'Not Applicable'}}</p>
+                                                    <button class="btn" (click)="addNewItem($index)">
+                                                        <p class="subtitle">Add New Item</p>
+                                                    </button>
+
+                                                }
                                             }
 
                                             }@else {
-                                            <li class="body" [innerHTML]="subItem || 'Not Applicable'"
-                                                (click)="highlightfromSummary($event)">
-                                            </li>
+                                                @if(!isSummaryEditable){
+                                                    <li class="body" [innerHTML]="subItem || 'Not Applicable'"
+                                                        (click)="highlightfromSummary($event)">
+                                                    </li>
+                                                }@else {
+                                                    <li class="body editable" [innerHTML]="subItem || 'Not Applicable'" contentEditable="true">
+                                                    </li>
+                                                }
                                             }
                                             }
                                         </ul>
+                                        @if(isSummaryEditable){
+                                            <button class="btn" (click)="addNewList($index)">
+                                                <p class="subtitle">Add List Item</p>
+                                            </button>
                                         }
                                         }
                                         }
                                         }
-
+                                        }
                                     </div>
                                 </ng-container>
                                 }
@@ -307,18 +337,18 @@
                                     <button class="action-btn" (click)="copyToClipboard('main .followUp-letter')"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
 
-                                            @if(!referralLetterData){
-                                                @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
-                                                (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
-            
-                                                <button class="action-btn" (click)="dowanloadPdf()">
-                                                    <img src="assets/icons/dr-summary/import.svg" alt="import">
-                                                </button>
-                                                }@else{
-                                                <a [href]="report_url || null" download class="action-btn"><img
-                                                        src="assets/icons/dr-summary/import.svg" alt="import"></a>
-                                                }
-                                            }
+                                    @if(!referralLetterData){
+                                    @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
+                                    (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
+
+                                    <button class="action-btn" (click)="dowanloadPdf()">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import">
+                                    </button>
+                                    }@else{
+                                    <a [href]="report_url || null" download class="action-btn"><img
+                                            src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                    }
+                                    }
                                     }
                                 </div>
                             </div>
