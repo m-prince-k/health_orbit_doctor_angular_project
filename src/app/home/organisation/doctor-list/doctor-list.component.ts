@@ -29,8 +29,6 @@ export class DoctorListComponent {
   pagination: HistoryPayload = {
     search_key: '',
     search_column: '',
-    // order:'',
-    // order_by:'',
     page: 1,
     per_page: 10,
     role_id: 2,

@@ -1,6 +1,12 @@
 import { Component, ElementRef, QueryList, ViewChildren } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import { emailValidator, mustMatch, onlyNumAllowed, passStrenValidator, spaceNotAllowed } from '../../shared/Validators/Validators';
+import {
+  emailValidator,
+  mustMatch,
+  onlyNumAllowed,
+  passStrenValidator,
+  spaceNotAllowed,
+} from '../../shared/Validators/Validators';
 import { ToastrService } from 'ngx-toastr';
 import { SharedModule } from '../../shared/shared.module';
 import { DoctorService } from '../../shared/services/doctor.service';
@@ -15,7 +21,7 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
   standalone: true,
   imports: [SharedModule],
   templateUrl: './signup.component.html',
-  styleUrl: './signup.component.scss'
+  styleUrl: './signup.component.scss',
 })
 export class SignupComponent {
 
@@ -30,14 +36,14 @@ export class SignupComponent {
   createDoctorForm!: FormGroup;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
-  countryList: { name: string, code: string }[] = [
-    { name: 'USA', code: '+1' },
-    { name: 'UAE', code: '+971' },
-    { name: 'UK', code: '+44' },
+  countryList: { name: string; code: string }[] = [
+    { name: 'United States of America', code: '+1' },
+    { name: 'United Arab Emirates', code: '+971' },
+    { name: 'United Kingdom', code: '+44' },
     { name: 'India', code: '+91' },
     { name: 'Singapore', code: '+65' },
     { name: 'Indonesia', code: '+62' },
-    { name: 'EU', code: '' },
+    { name: 'European Union', code: '' },
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
@@ -76,15 +82,32 @@ export class SignupComponent {
     this.createOrgainsationForm = new FormGroup({
       full_name: new FormControl('', [Validators.required]),
       email: new FormControl('', [Validators.required, emailValidator]),
-      contact_no: new FormControl('', [Validators.required, onlyNumAllowed, Validators.minLength(10), Validators.maxLength(10)]),
+      contact_no: new FormControl('', [
+        Validators.required,
+        onlyNumAllowed,
+        Validators.minLength(10),
+        Validators.maxLength(10),
+      ]),
       country: new FormControl('', [Validators.required]),
-      password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
+      password: new FormControl('', [
+        Validators.required,
+        passStrenValidator,
+        Validators.minLength(12),
+        Validators.maxLength(20),
+        spaceNotAllowed,
+      ]),
     });
 
     this.createDoctorForm = new FormGroup({
       full_name: new FormControl('', [Validators.required]),
       email: new FormControl('', [Validators.required, emailValidator]),
-      password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
+      password: new FormControl('', [
+        Validators.required,
+        passStrenValidator,
+        Validators.minLength(12),
+        Validators.maxLength(20),
+        spaceNotAllowed,
+      ]),
       specialization: new FormControl('', [Validators.required]),
       organization: new FormControl('', []),
       country: new FormControl('', [Validators.required]),
@@ -101,7 +124,12 @@ export class SignupComponent {
   }
 
   specializationList() {
-    const payload = { search_key: "", search_column: "", page: 1, per_page: 9999 };
+    const payload = {
+      search_key: '',
+      search_column: '',
+      page: 1,
+      per_page: 9999,
+    };
     this.doctorService.retrieveSpecialization(payload).subscribe({
       next: (response: any) => {
         if (response) {
@@ -134,7 +162,9 @@ export class SignupComponent {
       return;
     }
     const country = this.createOrgainsationForm.get('country')?.value;
-    const country_code = this.countryList.find((el: any) => el?.name === country)?.code;
+    const country_code = this.countryList.find(
+      (el: any) => el?.name === country
+    )?.code;
     const payload = {
       full_name: this.createOrgainsationForm.get('full_name')?.value,
       email: this.createOrgainsationForm.get('email')?.value,
@@ -142,7 +172,7 @@ export class SignupComponent {
       contact_no: this.createOrgainsationForm.get('contact_no')?.value,
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
-      role_id: RoleCode.Organisation
+      role_id: RoleCode.ROLE_O,
     };
     if (this.org_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
@@ -151,7 +181,9 @@ export class SignupComponent {
             this.toasterService.success(res.message);
             this.router.navigate(['/login']);
           } else {
-            this.toasterService.error('Failed to retrieve specialization data.');
+            this.toasterService.error(
+              'Failed to retrieve specialization data.'
+            );
           }
         },
         error: (err) => {
@@ -170,7 +202,9 @@ export class SignupComponent {
       return;
     }
     const country = this.createDoctorForm.get('country')?.value;
-    const country_code = this.countryList.find((el: any) => el?.name === country)?.code;
+    const country_code = this.countryList.find(
+      (el: any) => el?.name === country
+    )?.code;
     const payload = {
       country: this.createDoctorForm.get('country')?.value,
       country_code: country_code,
@@ -178,8 +212,10 @@ export class SignupComponent {
       full_name: this.createDoctorForm.get('full_name')?.value,
       organization: this.createDoctorForm.get('organization')?.value,
       password: this.createDoctorForm.get('password')?.value,
-      specialization: this.createDoctorForm.get('specialization')?.value?.join(','),
-      role_id: RoleCode.Doctor
+      specialization: this.createDoctorForm
+        .get('specialization')
+        ?.value?.join(','),
+      role_id: RoleCode.ROLE_D,
     };
     if (this.dr_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
@@ -189,7 +225,9 @@ export class SignupComponent {
             // this.router.navigate(['/login']);
             this.registerOtp = true;
           } else {
-            this.toasterService.error('Failed to retrieve specialization data.');
+            this.toasterService.error(
+              'Failed to retrieve specialization data.'
+            );
           }
         },
         error: (err) => {
@@ -223,12 +261,11 @@ export class SignupComponent {
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);
-        }
+        },
       });
 
     }
   }
-
 
   onKeyDown(event: KeyboardEvent, index: number) {
     if (event.key === 'Backspace' && !this.otpControlArray[index].value) {
@@ -285,10 +322,9 @@ export class SignupComponent {
         },
         error: (err) => {
           this.toasterService.error(err?.error?.message);
-        }
+        },
       });
     }
   }
-
 }
 

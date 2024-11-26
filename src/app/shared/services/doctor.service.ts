@@ -26,7 +26,9 @@ export class DoctorService {
   private ORGANIZATION_ENABLE_DISABLE = 'organization/toggle';
   private FEATURE_LIST = 'features';
   private DOCTOR_REPORT = 'doctor-report';
-
+  private FETCH_MODAL = 'all-model';
+  private STORE_MODAL = 'store/model';
+  private GET_SAVE_MODAL = 'model';
  
 
   httpClient = inject(HttpClient)
@@ -104,6 +106,19 @@ export class DoctorService {
 
   downloadDoctorReport(){
     return this.httpClient.get(`${environment.url}${this.DOCTOR_REPORT}`);
+  }
+
+
+  fetchSavedModal(){
+    return this.httpClient.get(`${environment.url}${this.GET_SAVE_MODAL}`);
+  }
+
+  fetchAIModal(){
+    return this.httpClient.get(`${environment.url}${this.FETCH_MODAL}`);
+  }
+
+  storeModal(payload:Array<any>){
+    return this.httpClient.post(`${environment.url}${this.STORE_MODAL}`,payload)
   }
 
 

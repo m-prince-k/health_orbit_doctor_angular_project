@@ -17,6 +17,7 @@ import { SearchDropdownComponent } from '../../shared/components/search-dropdown
 import { Subject, takeUntil } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
+import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
   selector: 'app-create-conversation',
@@ -134,7 +135,8 @@ export class CreateConversationComponent implements OnInit {
   router = inject(Router);
   modalService = inject(MatDialog);
   ngZone = inject(NgZone);
-  toasterService = inject(ToastrService)
+  toasterService = inject(ToastrService);
+  authService = inject(AuthService)
 
   dummyMessages: any[] = [];
   userSymtopms: any[] = [];
@@ -169,10 +171,6 @@ export class CreateConversationComponent implements OnInit {
       description: 'Insights on the trends across patients that have visited you recently.',
       isComingSoon: true
     }
-    // {
-    //   label: 'Follow-Up Recommendations',
-    //   description: 'Get AI recommendations for follow-up actions after consultations.'
-    // }
   ];
 
 
@@ -234,37 +232,6 @@ export class CreateConversationComponent implements OnInit {
           break;
         case userOptions.Set_Appointment:
           this.conversationService.disableControl$();
-          // this.delayBotResponse().then(() => {
-          //   const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData');
-          //   const p_detail = this.conversationService.patientDetails$();
-          //   const patientId = p_detail?.patientId;
-          //   this.submitPatient = {
-          //     patient_id: patientId,
-          //     name: p_detail?.patientName,
-          //     gender: p_detail?.gender,
-          //     age: p_detail?.age,
-          //     location: '',
-          //     symptoms: p_detail?.symptoms ? p_detail?.symptoms.join(',') : null,
-          //     patient_type: p_detail?.patientType,
-          //     doctor_id: decryptDoctorDetails?.id,
-          //     time_slot: '',
-          //     height: p_detail?.height,
-          //     weight: p_detail?.weight,
-          //     blood: p_detail?.bloodGroup,
-          //     avatar: null,
-          //     current_medication: null,
-          //     policy_enrolled: false,
-          //     assign_to: null,
-          //     session_type: this.conversationService.conversationType() === conversationOptions.Start_New_Conversation ? 1 : 2,
-          //     disableValidation:1
-          //   }
-          //   if (patientId) {
-          //     this.savePatientDetails(patientId);
-          //   this.conversationService.selectedLangugae.update(prevValue => prevValue = 'en');
-          //     this.submitPatientWithDetails(this.submitPatient);
-          //     return;
-          //   }
-          // });
           this.isSessionStart = true;
           this.isShowForm = true;
           this.isShowResult = true;
@@ -354,25 +321,6 @@ export class CreateConversationComponent implements OnInit {
             message: 'New patient is added successfully!'
           });
           this.conversationService.startstep.update((prevValue) => prevValue + 1);
-          // const decryptDoctorDetails = this.encryptionService.getDecryptedData('userData');
-          // const p_detail = this.conversationService.patientDetails$();
-          // console.log(p_detail,"patient details")
-          // this.dummyMessages.push({
-          //   sender: 'bot',
-          //   type: 'patientProfile',
-          //   patientId: p_detail?.patientId,
-          //   patientName: p_detail?.patientName,
-          //   gender: p_detail?.gender,
-          //   age: p_detail?.age,
-          //   height: p_detail?.height,
-          //   weight: p_detail?.weight,
-          //   patientType: p_detail?.patientType,
-          //   blood: p_detail?.bloodGroup,
-          //   symptoms: p_detail?.symptoms,
-          //   doctorName: decryptDoctorDetails?.full_name && decryptDoctorDetails?.full_name,
-          //   doctorSpel: decryptDoctorDetails?.specialities && decryptDoctorDetails?.specialities.map((data: any) => data?.name),
-          //   followUp: false,
-          // });
         });
         this.scrollToBottom();
         break;
@@ -398,16 +346,6 @@ export class CreateConversationComponent implements OnInit {
           });
           this.scrollToBottom();
         })
-        // this.delayUserResponse().then(() => {
-        //   this.dummyMessages.push({
-        //     sender: 'user',
-        //     type: '',
-        //     message: this.retrievePatientDetails(),
-        //   });
-        //   this.resetTextArea();
-        //   this.resetTextAreaHeight();
-        //   this.conversationService.startstep.update((prevValue) => prevValue + 1);
-        // })
         break;
       case 4:
         this.isSessionStart = false;
@@ -557,21 +495,10 @@ export class CreateConversationComponent implements OnInit {
         this.dummyMessages.push({ sender: 'user', message: `Add patient Detail & Start New Consultation for Patient ID : ${this.conversationService.patientDetails$()?.patient_id}`, type: '' });
         this.conversationService.startstep.update((prevValue) => prevValue + 1);
       })
-    } else if (option === conversationOptions.Follow_Up_Conversation) {
-      // this.conversationService.userChoice$.set(option);
-      // this.isSessionStart = false;
-      // this.isThreadStart = true;
-      // this.delayUserResponse().then(() => {
-      //   this.dummyMessages.push({ sender: 'user', message: `Start New Consultation for ${this.conversationService.existingPatientDetails$()?.name}`, type: '' });
-      //   this.conversationService.startstep.update((prevValue) => prevValue + 1);
-      // })
-    } else if (option === userOptions.Show_HIstory) {
-
     }
   }
 
   startConversation() {
-    // this.conversationService.startstep.update((prevValue) => prevValue + 1);
     this.isHighlightOption = [0,1];
 
   }
@@ -694,12 +621,10 @@ export class CreateConversationComponent implements OnInit {
           message: '',
           patientName: this.patientDetails.patientName
         });
-        // this.router.navigateByUrl('/doctor/home');
         this.router.navigateByUrl(`/doctor/home/${patientId}`);
         this.conversationService.startstep.set(1);
         this.conversationService.userChoice$.set('');
         this.conversationService.isTranslate.set(true);
-        // this.conversationService.showSummary$.set(false)
         this.conversationService.disableControl$.set(false);
       }
     })

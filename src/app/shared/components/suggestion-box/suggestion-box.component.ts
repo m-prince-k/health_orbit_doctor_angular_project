@@ -1,21 +1,61 @@
-import { Component, computed, EventEmitter, Inject, inject, Input, model, Output, Signal, signal } from '@angular/core';
-import { userOptions, optionValue, conversationOptions } from '../../constant/options.modal';
+import {
+  Component,
+  computed,
+  EventEmitter,
+  Inject,
+  inject,
+  Input,
+  model,
+  Output,
+  Signal,
+  signal,
+} from '@angular/core';
+import {
+  userOptions,
+  optionValue,
+  conversationOptions,
+} from '../../constant/options.modal';
 import { ConversationService } from '../../services/conversation.service';
-import { FormControl, FormGroup, FormsModule, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, debounceTime, distinctUntilChanged, finalize, map, Observable, of, switchMap } from 'rxjs';
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  NgModel,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  finalize,
+  map,
+  Observable,
+  of,
+  switchMap,
+} from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SharedModule } from '../../shared.module';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import {
+  MatAutocompleteModule,
+  MatAutocompleteSelectedEvent,
+} from '@angular/material/autocomplete';
 import { AsyncPipe, CommonModule, TitleCasePipe } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { EncryptionService } from '../../services/encryption-service';
 import { MatInputModule } from '@angular/material/input';
-import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
+import {
+  MatDatepickerInputEvent,
+  MatDatepickerModule,
+} from '@angular/material/datepicker';
 import { MaxLengthDirective } from '../../directives/max-length.directive';
 import { InitialsPipe } from '../../pipe/initials.pipe';
-import { idValidator, nameValidatorWithSpace } from '../../Validators/Validators';
+import {
+  idValidator,
+  nameValidatorWithSpace,
+} from '../../Validators/Validators';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { SearchDropdownComponent } from '../search-dropdown/search-dropdown.component';
@@ -27,13 +67,27 @@ import { ToastrService } from 'ngx-toastr';
 @Component({
   selector: 'app-suggestion-box',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatMenuModule, MatAutocompleteModule, AsyncPipe, MatSelectModule, TitleCasePipe, MatInputModule, MatDatepickerModule, MaxLengthDirective, InitialsPipe, MatChipsModule, SearchDropdownComponent, PatientFormComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    MatMenuModule,
+    MatAutocompleteModule,
+    AsyncPipe,
+    MatSelectModule,
+    TitleCasePipe,
+    MatInputModule,
+    MatDatepickerModule,
+    MaxLengthDirective,
+    InitialsPipe,
+    MatChipsModule,
+    SearchDropdownComponent,
+    PatientFormComponent,
+  ],
   templateUrl: './suggestion-box.component.html',
-  styleUrl: './suggestion-box.component.scss'
+  styleUrl: './suggestion-box.component.scss',
 })
 export class SuggestionBoxComponent {
-
-
   @Input() isShowResult = false;
   isAddNewPatient = false;
   @Input() isUserFound = false;
@@ -48,97 +102,88 @@ export class SuggestionBoxComponent {
 
   minDate!: Date | null;
   maxDate!: Date | null;
-  bloodGroup = [
-    "A+",
-    "A-",
-    "B+",
-    "B-",
-    "AB+",
-    "AB-",
-    "O+",
-    "O-",
-  ]
+  bloodGroup = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
   symtomsArray = [
-    "Acid and chemical burns",
-    "Allergies",
-    "Animal and human bites",
-    "Ankle problems",
-    "Back problems",
-    "Blisters",
-    "Bowel incontinence",
-    "Breast pain",
-    "Breast swelling in men",
-    "Breathlessness and cancer",
-    "Burns and scalds",
-    "Calf problems",
-    "Cancer related fatigue",
-    "Catarrh",
-    "Chronic pain",
-    "Constipation",
-    "Cold sore",
-    "Cough",
-    "Cuts and grazes",
-    "Chest pain",
-    "Dehydration",
-    "Diarrhoea",
-    "Dizziness (lightheadedness)",
-    "Dry mouth",
-    "Earache",
-    "Eating and digestion with cancer",
-    "Elbow problems",
-    "Farting",
-    "Feeling of something in your throat (Globus)",
-    "Fever in adults",
-    "Fever in children",
-    "Flu",
-    "Foot problems",
-    "Genital symptoms",
-    "Hair loss and cancer",
-    "Hay fever",
-    "Headaches",
-    "Hearing loss",
-    "Hip problems",
-    "Indigestion",
-    "Insect bites and stings",
-    "Itchy bottom",
-    "Itching",
-    "Knee problems",
-    "Living well with COPD",
-    "Living with chronic pain",
-    "Migraine",
-    "Mouth ulcer",
-    "Neck problems",
-    "Nipple discharge",
-    "Nipple inversion (inside out nipple)",
-    "Nosebleed",
-    "Pain and cancer",
-    "Skin rashes in children",
-    "Shortness of breath",
-    "Shoulder problems",
-    "Skin rashes in children",
-    "Soft tissue injury advice",
-    "Sore throat",
-    "Stomach ache and abdominal pain",
-    "Sunburn",
-    "Swollen glands",
-    "Testicular lumps and swellings",
-    "Thigh problems",
-    "Tick bites",
-    "Tinnitus",
-    "Toothache",
-    "Urinary incontinence",
-    "Urinary incontinence in women",
-    "Urinary tract infection (UTI)",
-    "Urinary tract infection (UTI) in children",
-    "Vaginal discharge",
-    "Vertigo",
-    "Vomiting in adults",
-    "Vomiting in children and babies",
-    "Warts and verrucas",
-    "Warts and verrucas",
-    "Wrist, hand and finger problems"
-  ]
+    'Acid and chemical burns',
+    'Allergies',
+    'Animal and human bites',
+    'Ankle problems',
+    'Back problems',
+    'Blisters',
+    'Bowel incontinence',
+    'Breast pain',
+    'Breast swelling in men',
+    'Breathlessness and cancer',
+    'Burns and scalds',
+    'Calf problems',
+    'Cancer related fatigue',
+    'Catarrh',
+    'Chronic pain',
+    'Constipation',
+    'Cold sore',
+    'Cough',
+    'Cuts and grazes',
+    'Chest pain',
+    'Dehydration',
+    'Diarrhoea',
+    'Dizziness (lightheadedness)',
+    'Dry mouth',
+    'Earache',
+    'Eating and digestion with cancer',
+    'Elbow problems',
+    'Farting',
+    'Feeling of something in your throat (Globus)',
+    'Fever in adults',
+    'Fever in children',
+    'Flu',
+    'Foot problems',
+    'Genital symptoms',
+    'Hair loss and cancer',
+    'Hay fever',
+    'Headaches',
+    'Hearing loss',
+    'Hip problems',
+    'Indigestion',
+    'Insect bites and stings',
+    'Itchy bottom',
+    'Itching',
+    'Knee problems',
+    'Living well with COPD',
+    'Living with chronic pain',
+    'Migraine',
+    'Mouth ulcer',
+    'Neck problems',
+    'Nipple discharge',
+    'Nipple inversion (inside out nipple)',
+    'Nosebleed',
+    'Pain and cancer',
+    'Skin rashes in children',
+    'Shortness of breath',
+    'Shoulder problems',
+    'Skin rashes in children',
+    'Soft tissue injury advice',
+    'Sore throat',
+    'Stomach ache and abdominal pain',
+    'Sunburn',
+    'Swollen glands',
+    'Testicular lumps and swellings',
+    'Thigh problems',
+    'Tick bites',
+    'Tinnitus',
+    'Toothache',
+    'Urinary incontinence',
+    'Urinary incontinence in women',
+    'Urinary tract infection (UTI)',
+    'Urinary tract infection (UTI) in children',
+    'Vaginal discharge',
+    'Vertigo',
+    'Vomiting in adults',
+    'Vomiting in children and babies',
+    'Warts and verrucas',
+    'Warts and verrucas',
+    'Wrist, hand and finger problems',
+  ];
   @Output() emitoption: EventEmitter<string | null> = new EventEmitter();
   @Output() close: EventEmitter<boolean> = new EventEmitter(false);
 
@@ -146,23 +191,23 @@ export class SuggestionBoxComponent {
     {
       patientName: 'Corbin Carroll',
       patientId: 'GP-0162-HPRSC',
-      patientDetails: 'Male, 32 Yrs, California'
+      patientDetails: 'Male, 32 Yrs, California',
     },
     {
       patientName: 'Corbin Carroll',
       patientId: 'GP-0181-HPRSC',
-      patientDetails: 'Male, 32 Yrs, California'
+      patientDetails: 'Male, 32 Yrs, California',
     },
     {
       patientName: 'Corbin Carroll',
       patientId: 'GP-0111-HPRSC',
-      patientDetails: 'Male, 32 Yrs, California'
+      patientDetails: 'Male, 32 Yrs, California',
     },
     {
       patientName: 'Corbin Carroll',
       patientId: 'GP-0126-HPRSC',
-      patientDetails: 'Male, 32 Yrs, California'
-    }
+      patientDetails: 'Male, 32 Yrs, California',
+    },
   ];
 
   filteredResult: any = [];
@@ -172,7 +217,7 @@ export class SuggestionBoxComponent {
   optionsList = [
     {
       label: 'Start New Consultation',
-      value: 'Start New Consultation'
+      value: 'Start New Consultation',
     },
     // {
     //   label: 'Add symptoms',
@@ -188,7 +233,6 @@ export class SuggestionBoxComponent {
   ];
 
   existingUserOptionsList = [
-
     {
       label: 'No! Start New Consultation',
       value: 'Start New Consultation',
@@ -197,9 +241,7 @@ export class SuggestionBoxComponent {
     //   label: 'Yes! Start the Followup Session',
     //   value: 'Follow up Conversation'
     // },
-
   ];
-
 
   addPatientForm!: FormGroup;
   dobPlaceHolder!: string;
@@ -208,7 +250,6 @@ export class SuggestionBoxComponent {
 
   private patientCache: { [key: string]: any[] } = {};
   private cachedResults: any[] = [];
-
 
   conversationService = inject(ConversationService);
   router = inject(Router);
@@ -219,7 +260,6 @@ export class SuggestionBoxComponent {
     this.maxDate = new Date();
     this.switchPlaceholder();
   }
-
 
   switchPlaceholder() {
     switch (this.mat_date_locale) {
@@ -235,37 +275,38 @@ export class SuggestionBoxComponent {
     }
   }
 
-
   ngOnInit() {
     this.initForm();
     if (this.userOption === 'Start Consultation') {
       this.fetchPatient('');
     }
-    this.searchForm.get('searchControl')?.valueChanges.pipe(
-      debounceTime(100), // Reduced debounce time for faster response
-      distinctUntilChanged(), // Ensure API is only called when the search term changes
-      switchMap((searchValue: string) => {
-        if (searchValue) {
-          this.isLoading = true; // Show loader when API call starts
-          return this.searchPatients(searchValue).pipe(
-            finalize(() => this.isLoading = false) // Hide loader after API call
-          );
-        } else {
-          // When input is empty, restore results from cache or backup
-          this.isShowResult = false;
-          this.isAddNewPatient = false;
-          this.filteredResult = [];
-          return of(this.filteredResult); // No need for an API call
-        }
-      })
-    ).subscribe();
+    this.searchForm
+      .get('searchControl')
+      ?.valueChanges.pipe(
+        debounceTime(100), // Reduced debounce time for faster response
+        distinctUntilChanged(), // Ensure API is only called when the search term changes
+        switchMap((searchValue: string) => {
+          if (searchValue) {
+            this.isLoading = true; // Show loader when API call starts
+            return this.searchPatients(searchValue).pipe(
+              finalize(() => (this.isLoading = false)) // Hide loader after API call
+            );
+          } else {
+            // When input is empty, restore results from cache or backup
+            this.isShowResult = false;
+            this.isAddNewPatient = false;
+            this.filteredResult = [];
+            return of(this.filteredResult); // No need for an API call
+          }
+        })
+      )
+      .subscribe();
   }
-
 
   onKeydown(event: KeyboardEvent) {
     // Check if the pressed key is 'Enter'
     if (event.key === 'Enter') {
-      event.preventDefault();  // Prevent the default 'Enter' behavior (form submission, etc.)
+      event.preventDefault(); // Prevent the default 'Enter' behavior (form submission, etc.)
 
       // Get all focusable elements in the form (inputs, selects, buttons, etc.)
       const form = (event.target as HTMLElement).closest('form');
@@ -289,7 +330,6 @@ export class SuggestionBoxComponent {
     }
   }
 
-
   isSearchingForName(value: string): void {
     const namePattern = /^[a-zA-Z\s]*$/;
     if (namePattern.test(value)) {
@@ -302,12 +342,15 @@ export class SuggestionBoxComponent {
   }
 
   isInvalidInput(control: string, validby: string): boolean {
-    return !!(this.addPatientForm.get(control)?.hasError(validby) && this.addPatientForm.get(control)?.touched)
+    return !!(
+      this.addPatientForm.get(control)?.hasError(validby) &&
+      this.addPatientForm.get(control)?.touched
+    );
   }
 
   initForm() {
     this.searchForm = new FormGroup({
-      searchControl: new FormControl('')
+      searchControl: new FormControl(''),
     });
     // this.addPatientForm = new FormGroup({
     //   patientName: new FormControl('', [Validators.required, nameValidatorWithSpace(), Validators.minLength(3), Validators.maxLength(25)]),
@@ -341,11 +384,12 @@ export class SuggestionBoxComponent {
   //   return age;
   // }
 
-
   submitPatientDetails(patientDetails: any) {
     if (patientDetails) {
       this.emitoption.emit(conversationOptions.Start_New_Conversation);
-      this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation);
+      this.conversationService.conversationType.set(
+        conversationOptions.Start_New_Conversation
+      );
       this.conversationService.patientDetails$.set({ ...patientDetails });
     }
   }
@@ -359,8 +403,7 @@ export class SuggestionBoxComponent {
         if (this.patientCache[searchValue]) {
           this.filteredResult = this.patientCache[searchValue];
           observer.next(); // Emit the cached result
-          setTimeout(() => this.isLoading = false, 1000)
-
+          setTimeout(() => (this.isLoading = false), 1000);
         } else {
           // If not in cache, call the API
           this.fetchPatient(searchValue).subscribe({
@@ -375,70 +418,98 @@ export class SuggestionBoxComponent {
               observer.error(error);
             },
             complete: () => {
-              setTimeout(() => this.isLoading = false, 1000)
-
-            }
+              setTimeout(() => (this.isLoading = false), 1000);
+            },
           });
         }
       } else {
         // Reset to the backup result when input is cleared
         this.filteredResult = backupResult;
         observer.next();
-        setTimeout(() => this.isLoading = false, 1000)
+        setTimeout(() => (this.isLoading = false), 1000);
       }
     });
   }
 
-
   fetchPatient(searchValue: string) {
-    return this.conversationService.searchPatient({ search_key: searchValue }).pipe(
-      map((response: any) => {
-        if (response) {
-          const lastConsultationId = this.encryptionService.encrypt(response?.data?.lastconsultation_id);
-          localStorage.setItem('last_consultation_id', lastConsultationId);
+    return this.conversationService
+      .searchPatient({ search_key: searchValue })
+      .pipe(
+        map((response: any) => {
+          if (response) {
+            const lastConsultationId = this.encryptionService.encrypt(
+              response?.data?.lastconsultation_id
+            );
+            localStorage.setItem('last_consultation_id', lastConsultationId);
 
-          if (!response?.data?.length) {
-            this.isAddNewPatient = true;
-            this.isShowResult = true;
-          } else {
-            this.isShowResult = true;
+            if (!response?.data?.length) {
+              this.isAddNewPatient = true;
+              this.isShowResult = true;
+            } else {
+              this.isShowResult = true;
+            }
           }
-        }
-        setTimeout(() => this.isLoading = false, 1000)
-        return response;
-      }),
-      catchError((error: HttpErrorResponse) => {
-        this.isShowResult = true;
-        return of({ data: [] }); // Return an empty result on error
-      })
-    );
+          setTimeout(() => (this.isLoading = false), 1000);
+          return response;
+        }),
+        catchError((error: HttpErrorResponse) => {
+          this.isShowResult = true;
+          return of({ data: [] }); // Return an empty result on error
+        })
+      );
   }
 
   showExistingPatient(patientDetails: any) {
-    console.log(patientDetails, "patientDetails")
+    console.log(patientDetails, 'patientDetails');
     this.isUserFound = false;
     this.isShowResult = false;
     this.existingPatient = patientDetails;
     this.conversationService.patientId$.set(this.existingPatient.patient_id);
     this.conversationService.existingPatientDetails$.set(this.existingPatient);
-    this.emitoption.emit(conversationOptions.Follow_Up_Conversation);
-    this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
-    if (!patientDetails?.is_transcript_generated) {
-      this.conversationService.startNewSession$.update(() => '0');
-      const encryptedConversationType = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
-      localStorage.setItem('session_type', encryptedConversationType);
-      this.startConsultation(patientDetails, 1);
-    } else {
-      this.conversationService.startNewSession$.update(() => '1');
-      const encryptedConversationType = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
-      localStorage.setItem('session_type', encryptedConversationType);
+    const consultationPayload = {
+      patient_id: patientDetails?.patient_id,
+      uuid: patientDetails?.uuid,
+      name: patientDetails?.name,
+      gender: patientDetails?.gender,
+      age: patientDetails?.age,
+      location: '',
+      doctor_id: +localStorage.getItem('doctorId')!,
+      time_slot: '',
+      height: patientDetails?.height,
+      weight: patientDetails?.weight,
+      symptoms: '',
+      patient_type: '',
+      blood: patientDetails?.bloodGroup,
+      avatar: null,
+      current_medication: null,
+      policy_enrolled: false,
+      assign_to: null,
+      session_type: 1,
+      disableValidation: 0
     }
-    const lastConsultationId = this.encryptionService.encrypt(patientDetails?.lastconsultation_id);
-    localStorage.setItem('last_consultation_id', lastConsultationId);
-    this.router.navigateByUrl(`doctor/new-session/${patientDetails?.uuid}`)
+    this.conversationService.startConsultation(consultationPayload).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          localStorage.removeItem('last_consultation_id');
+          const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+          localStorage.setItem('last_consultation_id', last_consultation_id);
+          const patientId = patientDetails?.uuid ? patientDetails?.uuid : this.encryptionService.getDecryptedData('patientId');
+          const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+          localStorage.setItem('session_type', encryptSession);
+          this.conversationService.selectedLangugae.set('en');
+          this.router.navigate([`/doctor/new-consultation/${patientId}`]);
+        }
+      },
+      error: (error) => {
+        this.toasterService.error(error?.error?.message);
+      },
+      complete: () => {
+
+      }
+    })
   }
 
-  startConsultation(patientDetails:any, sessionType:number){
+  startConsultation(patientDetails: any, sessionType: number) {
     const payload = {
       patient_id: patientDetails?.patient_id,
       uuid: patientDetails?.uuid,
@@ -458,16 +529,24 @@ export class SuggestionBoxComponent {
       policy_enrolled: false,
       assign_to: null,
       session_type: sessionType,
-      disableValidation: 0
-    }
+      disableValidation: 0,
+    };
     this.conversationService.startConsultation(payload).subscribe({
       next: (response: any) => {
         if (response && response?.status === 200) {
           localStorage.removeItem('last_consultation_id');
-          const last_consultation_id = this.encryptionService.encrypt(response.data?.consultation_model_id);
+          const last_consultation_id = this.encryptionService.encrypt(
+            response.data?.consultation_model_id
+          );
           localStorage.setItem('last_consultation_id', last_consultation_id);
-          const patientId = patientDetails?.uuid ? patientDetails?.uuid : this.encryptionService.getDecryptedData('patientId');
-          const encryptSession = this.encryptionService.encrypt(sessionType === 1 ? conversationOptions.Start_New_Conversation : conversationOptions.Follow_Up_Conversation);
+          const patientId = patientDetails?.uuid
+            ? patientDetails?.uuid
+            : this.encryptionService.getDecryptedData('patientId');
+          const encryptSession = this.encryptionService.encrypt(
+            sessionType === 1
+              ? conversationOptions.Start_New_Conversation
+              : conversationOptions.Follow_Up_Conversation
+          );
           localStorage.setItem('session_type', encryptSession);
           this.conversationService.selectedLangugae.set('en');
           if (sessionType === 1) {
@@ -480,13 +559,9 @@ export class SuggestionBoxComponent {
       error: (error) => {
         this.toasterService.error(error?.error?.message);
       },
-      complete: () => {
-
-      }
-    })
+      complete: () => {},
+    });
   }
-
-
 
   searchPatient(event: any) {
     const patientId: string = event.target.value;
@@ -494,7 +569,11 @@ export class SuggestionBoxComponent {
       this.patientId = patientId;
       this.conversationService.patientId$.set(this.patientId);
       this.filteredResult = this.patientData.filter((patientData: any) => {
-        if ((patientData.patientId as string).toLocaleLowerCase().includes(patientId.toLowerCase())) {
+        if (
+          (patientData.patientId as string)
+            .toLocaleLowerCase()
+            .includes(patientId.toLowerCase())
+        ) {
           return patientData;
         }
       });
@@ -507,27 +586,27 @@ export class SuggestionBoxComponent {
     } else {
       this.isShowResult = false;
       this.isAddNewPatient = false;
-
     }
   }
   chooseOption(option: string) {
-    debugger;
     if (option === conversationOptions.Start_New_Conversation) {
       this.isShowResult = true;
       this.isUserFound = false;
       this.filteredResult = [];
       this.emitoption.emit(conversationOptions.Start_New_Conversation);
-      this.conversationService.conversationType.set(conversationOptions.Start_New_Conversation)
+      this.conversationService.conversationType.set(
+        conversationOptions.Start_New_Conversation
+      );
     } else {
       this.emitoption.emit(option);
-      this.conversationService.conversationType.set(conversationOptions.Follow_Up_Conversation)
-
+      this.conversationService.conversationType.set(
+        conversationOptions.Follow_Up_Conversation
+      );
     }
   }
 
   closeSuggestionBox() {
     this.close.emit(false);
-
   }
 
   backtoSearch() {
@@ -539,20 +618,16 @@ export class SuggestionBoxComponent {
     this.addPatientForm.reset();
   }
 
-
   showAddForm() {
     this.isShowForm = true;
     this.isUserFound = false;
     this.patientFormStatus = AddPaitent.ADD_PATIENT;
     this.processStatus = ProcessStatus.START_CONSULTATION;
-
   }
 
   // hasAnyValue(): boolean {
   //   return Object.values(this.addPatientForm.controls).some(control => control.value);
   // }
 
-  checkHeight(event: any) {
-
-  }
+  checkHeight(event: any) {}
 }

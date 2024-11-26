@@ -1,14 +1,14 @@
 export enum Role {
-    superAdmin = 'Super Admin',
-    doctor = 'Doctor',
-    admin = 'Admin',
-    organisation = 'Organization'
+    ROLE_S_A = 'Super Admin',
+    ROLE_D = 'Doctor',
+    ROLE_A = 'Admin',
+    ROLE_O = 'Organization'
 }
 
 export enum RoleCode {
-    superAdmin = 0,
-    Organisation = 1,
-    Doctor = 2
+    ROLE_A = 0,
+    ROLE_O = 1,
+    ROLE_D = 2
 }
 
 

@@ -54,6 +54,8 @@ export class ConversationService {
   private fetch_setting_details = 'profile';
   private save_cookies = 'save-cookie';
   private start_consultation = 'patient/separate-consultation';
+  private template_url = 'df/';
+  private refer_letter = 'referral-letter';
 
   constructor() { }
 
@@ -124,12 +126,12 @@ export class ConversationService {
   }
 
 
-  saveCookies(payload:cookiesPayload){
+  saveCookies(payload: cookiesPayload) {
     return this.httpClient.post(`${environment.url}${this.save_cookies}`, payload)
   }
 
   processHighlightCitation(optimizeTranscript: any, summary: any) {
-    
+
     let prompt = `Task: Match each section of the summary with its corresponding part in the optimized transcript.
                   Data:
                   - Transcript: ${JSON.stringify(optimizeTranscript)}
@@ -180,7 +182,7 @@ export class ConversationService {
                     }]`;
 
     const payload = {
-      content:prompt
+      content: prompt
     }
 
     return this.httpClient.post(`${environment.url}${this.process_highlight}`, payload)
@@ -188,11 +190,21 @@ export class ConversationService {
 
 
 
-  startConsultation(payload:any){
+  startConsultation(payload: any) {
     return this.httpClient.post(`${environment.url}${this.start_consultation}`, payload);
-}
-  
-  
+  }
+
+
+  pdfTemplate(transciptionId: string | number, prompId: string | number) {
+    return this.httpClient.get(`${environment.url}${this.template_url}${transciptionId}/${prompId}`)
+  }
+
+
+  refereLetter(payload: { id: number }) {
+    return this.httpClient.post(`${environment.url}${this.refer_letter}`, payload);
+  }
+
+
 
 }
 

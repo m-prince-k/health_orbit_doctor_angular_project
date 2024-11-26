@@ -30,8 +30,6 @@ export class PatientHistoryComponent implements AfterViewInit {
   pagination: HistoryPayload = {
     search_key: '',
     search_column: '',
-    // order:'',
-    // order_by:'',
     page: 1,
     per_page: 10,
   }

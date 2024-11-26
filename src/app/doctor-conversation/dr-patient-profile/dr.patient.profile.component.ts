@@ -19,21 +19,7 @@ import { conversationOptions } from '../../shared/constant/options.modal';
 })
 export class DrPatientProfileComponent implements OnInit {
 
-    // pateintData: any = {
-    //     avtar: "assets/image/profile/ptprofile.jpg",
-    //     name: "",
-    //     gender: "",
-    //     age: "",
-    //     state: "",
-    //     city: "",
-    //     country: "",
-    //     patient_id: "",
-    // };
     patientImageCode!: string
-    // doctorData: any = {
-    //     patient_type: '',
-    // };
-    // consultationData: any = [];
     policyEnrolledData: any = {
         pic: "assets/image/profile/drprofile.jpg",
         name: "One Medical - Primary healthcare",
@@ -68,12 +54,6 @@ export class DrPatientProfileComponent implements OnInit {
     @Output() showEditPatientForm:EventEmitter<boolean> = new EventEmitter(false);
 
     ngOnChanges(changes: SimpleChanges) {
-        // const session_type = this.encryptionService.getDecryptedData('session_type');
-        // if (session_type === conversationOptions.Follow_Up_Conversation && session_type) {
-        //     this.activeConsultation = this.consultationData[0]?.id;
-        // }else{
-        //     this.activeConsultation = this.consultationData[0]?.id;
-        // }
         this.activeConsultation = this.consultationData[0]?.id;
     }
     ngOnInit(): void {
@@ -92,7 +72,6 @@ export class DrPatientProfileComponent implements OnInit {
                 localStorage.setItem('last_session_modal_id',encryptedSessionModalId);
             }
         });
-        // this.showConsultationModel(data, modalType);
     }
     showConsultationModel(data: any, modalType: string) {
         const dialogRef = this.modalService.open(DrConsultationComponent, {

@@ -100,7 +100,7 @@ getPatientData(patientId: string, created_by_id?: string) {
   this.ngZone.runOutsideAngular(() => {
     const role = localStorage.getItem('role');
     let payload;
-    if (role === Role.doctor) {
+    if (role === Role.ROLE_D) {
       payload = {}
     } else {
       payload = {

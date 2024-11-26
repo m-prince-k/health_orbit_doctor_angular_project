@@ -59,24 +59,25 @@
 
                     }
                     @if(loginOTP){
-                    <div class="form-group my-3">
-                        <mat-label class="control-label1">Enter OTP</mat-label>
-                        <div class="otp-container">
-                            @for (item of otpBox; track i; let i = $index;) {
-                            <mat-form-field class="form-field" appearance="outline" class="form-field">
-                                <input matInput type="tel" maxlength="1" class="otp_input_fields" formControlName="otp"
-                                    (keydown)="onKeyDown($event, i)" (input)="onInput($event, i)"
-                                    (paste)="onPaste($event, i)">
-                            </mat-form-field>
-                            }
-                        </div>
-                        @if(loginForm.get('otp')?.hasError('required') &&
-                        loginForm.get('otp')?.touched){
-                        <mat-error class="error-msg">OTP is required</mat-error>
-                        }
-                    </div>
-                    <button mat-flat-button color="primary" type="submit" class="loginBtn my-2"
-                        (click)="loginValidateOTP()">Validate OTP</button>
+                        <form [formGroup]="otpForm">
+                            <div class="form-group my-3">
+                                <mat-label class="control-label1">Enter OTP</mat-label>
+                                <div class="otp-container">
+                                    @for (otp of otpControlArray; track i; let i = $index;) {
+                                    <mat-form-field class="form-field" appearance="outline" class="form-field">
+                                        <input matInput type="number" maxlength="1" class="otp_input_fields" [formControlName]="'otp' + i"
+                                            (keydown)="onKeyDown($event, i)" (input)="onInput($event, i)"
+                                            (paste)="onPaste($event, i)" #otpInput>
+                                    </mat-form-field>
+                                    }
+                                </div>
+                                @if(otpForm.invalid && otpForm.touched){
+                                <mat-error class="error-msg">OTP is required</mat-error>
+                                }
+                            </div>
+                            <button type="submit" class="submit-button my-2"
+                                (click)="loginValidateOTP()" [disabled]="otpForm.invalid">Validate OTP</button>
+                        </form>
                     }
                 </form>
                 }
@@ -109,24 +110,25 @@
                             </div>
                         </div>
                         @if(validateForgPass){
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12">
-                            <div class="form-group">
-                                <mat-label class="control-label1">Enter OTP</mat-label>
-                                <div class="otp-container">
-                                    @for (item of otpBox; track i; let i = $index;) {
-                                    <mat-form-field class="form-field" appearance="outline" class="form-field">
-                                        <input matInput type="tel" maxlength="1" class="otp_input_fields"
-                                            formControlName="otp" (keydown)="onKeyDown($event, i)"
-                                            (input)="onInput($event, i)" (paste)="onPaste($event, i)">
-                                    </mat-form-field>
+                            <form [formGroup]="otpForm">
+                                <div class="form-group my-3">
+                                    <mat-label class="control-label1">Enter OTP</mat-label>
+                                    <div class="otp-container">
+                                        @for (otp of otpControlArray; track i; let i = $index;) {
+                                        <mat-form-field class="form-field" appearance="outline" class="form-field">
+                                            <input matInput type="number" maxlength="1" class="otp_input_fields" [formControlName]="'otp' + i"
+                                                (keydown)="onKeyDown($event, i)" (input)="onInput($event, i)"
+                                                (paste)="onPaste($event, i)" #otpInput>
+                                        </mat-form-field>
+                                        }
+                                    </div>
+                                    @if(otpForm.invalid && otpForm.touched){
+                                    <mat-error class="error-msg">OTP is required</mat-error>
                                     }
                                 </div>
-                                @if(forgotPassForm.get('otp')?.hasError('required') &&
-                                forgotPassForm.get('otp')?.touched){
-                                <mat-error class="error-msg">OTP is required</mat-error>
-                                }
-                            </div>
-                        </div>
+                                <button type="submit" class="submit-button my-2"
+                                (click)="validateforgOTP()" [disabled]="otpForm.invalid">Validate OTP</button>
+                            </form>
                         }
                         }
                         @if(ResetOTP){
@@ -204,8 +206,8 @@
                         </div>
                     }
                     @if(validateForgPass){
-                    <button mat-flat-button color="primary" type="submit" class="loginBtn my-2"
-                        (click)="validateforgOTP()">Validate OTP</button>
+                    <!-- <button mat-flat-button color="primary" type="submit" class="loginBtn my-2"
+                        (click)="validateforgOTP()">Validate OTP</button> -->
                         <div class="mt-3 dont-have-an-account">
                             @if(currentRoute==='forgot-password'){
                             <p class="back-to-login"><a routerLink="/login">Back to Login</a></p>

@@ -10,8 +10,8 @@
 npm-debug.log
 yarn-error.log
 /.github
-/dist
 /.angular
+/dist
 # IDEs and editors
 .idea/
 .project

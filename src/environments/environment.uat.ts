@@ -1,0 +1,7 @@
+export const environment = { 
+    appVersion : require('../../package.json').version + '--UAT',
+    production: false, 
+    url:'https://uat-api.healthorbit.ai/api/v1/',
+    GOOGLE_TRANSLATE_API_KEY: "AIzaSyCeIna09LVvVOoEv_WICiXelz-2LWFMs10",
+    CRYPTO_SECRET_KEY:"YOUR_CRYPTO_SECRET_KEY",
+};
