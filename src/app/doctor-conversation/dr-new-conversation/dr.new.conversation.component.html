@@ -210,30 +210,37 @@
                                 }
                             </main>
                             <div class="note-value">
-                                @if (is_addNote && this.notesValue){
-                                <div class="note-container">
-                                    <div class="note-header">
-                                        <p class="subtitle-medium title" style="color: #A5666C;">Note from Doctor:</p>
-                                        <p class="note-timestamp">{{ currentTime | date: 'MMMM d, y, h:mm a' }}</p>
-
-
-                                    </div>
-                                    <div class="note-body">
-                                        <p class="custom custom-scroll">
-                                            {{notesValue}}
-                                        </p>
-                                    </div>
-                                    <div class="note-actions">
-                                        <div class="edit">
-                                            <img src="../../../assets/icons/edit-notes.svg"
-                                                (click)="scroll_top(notesValue)" alt="editIcon">
+                                @if (is_addNote) {
+                                <div class="add-notes">
+                                    <div class="header">
+                                        <div class="doctor">
+                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
+                                            <div class="name"><span>Doctor’s Note</span></div>
                                         </div>
-                                        <div class="delete">
-                                            <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                                                (click)="deleteNotes()">
+                                        <div style="display: flex; gap: 16px; margin-bottom: 12px;">
+                                            <div class="delete">
+                                                <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
+                                                    (click)="is_addNote=false;" matTooltip="Remove Notes">
+                                            </div>
                                         </div>
                                     </div>
+                                    <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
+                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
+                                    <button class="savebtn" (click)="addNotes()">Save</button>
                                 </div>
+                                }@else {
+                                @if (notesValue) {
+                                <div class="add-notes">
+                                    <div class="header">
+                                        <div class="doctor">
+                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
+                                            <div class="name"><span>Doctor’s Note</span></div>
+                                        </div>
+                                    </div>
+                                    <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
+                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
+                                </div>
+                                }
                                 }
                             </div>
                         </div>

@@ -259,7 +259,7 @@ export class DrNewConversationComponent implements OnInit {
   ngOnInit(): void {
     this.callOnInit();
     window.addEventListener('offline', () => {
-      this.showDownloadAudio(this.retryTranscriptPayload);
+      this.toasterService.error('Internet is not connected');
     });
   }
 
@@ -534,7 +534,7 @@ export class DrNewConversationComponent implements OnInit {
               this.update_transcript(response?.data?.transcript);
               this.update_file_url(response?.data?.file_url);
               this.transcripttion_id = response?.data?.id;
-              this.sessionList = response?.data?.sessions;
+              this.sessionList = response?.data?.sessions.sort((a:any, b:any)=>a.id - b.id);
               this.symptomsArray =
                 this.sessionList.map((session: any) => session?.symptoms)[0] &&
                 this.sessionList
@@ -723,6 +723,9 @@ export class DrNewConversationComponent implements OnInit {
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
     this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
+    if(this.selectedPromptId){
+      localStorage.setItem('lastselectedPrompt',this.selectedPromptId.toString());
+    }
     this.isreferralLetter = false;
     this.referralLetterData = null;
     this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
@@ -737,6 +740,8 @@ export class DrNewConversationComponent implements OnInit {
             this.update_report_url(res?.data?.report_url);
             this.update_file_url(res?.data?.file_url);
             this.dialogRef.close(true);
+            this.notesValue = '';
+            this.is_addNote = false;
           }
         }
       },
@@ -929,7 +934,7 @@ export class DrNewConversationComponent implements OnInit {
             const sessionData = response?.data?.sessions;
             if (sessionData.length) {
               this.appendData(sessionData[0]);
-              this.sessionList = sessionData;
+              this.sessionList = sessionData.sort((a:any, b:any)=>a.id - b.id);
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[0];
               this.doctorData.name = response?.data?.created_by?.full_name;
@@ -1087,7 +1092,18 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Generate_Summary() {
-    this.templateList.forEach((template: any) => template.selected = false)
+    const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
+    if(lastSelectedId){
+      this.templateList.forEach((template: any) =>{
+        if(template?.id === +lastSelectedId){
+          template.selected = true;
+
+        }else{
+          template.selected = false;
+        }
+      });
+    }
+    this.sessionList[this.sessionList.length - 1].selected = true;
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
       width: '550px',
       disableClose: true,
@@ -1114,41 +1130,30 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   addNotes() {
-    this.notesValue = this.notesInputValue || this.currentNote;
-    if (this.notesValue) {
-      const payload = {
-        id: this.transcripttion_id || this.selectedSession?.transcription_id,
-        text: this.notesValue,
-      };
-      this.patientService
-        .addNotes(payload)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
+    if (this.notesInputValue) {
+      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: this.notesInputValue };
+      this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
+        {
           next: (response: any) => {
             if (response?.status === 200) {
               this.update_note(response?.data);
               this.toasterService.success(response?.message);
-              this.is_addNote = true;
-              this.dialogRef.close(true);
+              this.is_addNote = false;
             }
           },
           error: (err) => {
             this.toasterService.error(err?.error?.message);
             this.is_addNote = false;
-          },
+          }
         });
     } else {
       this.toasterService.error('Please give some notes first!');
-      this.is_addNote = true;
     }
   }
   update_note(note: string) {
     if (note) {
-      this.is_addNote = true;
       this.notesValue = note;
-      this.conversationService.isTranslate.update(
-        (prevValue) => (prevValue = false)
-      );
+      this.conversationService.isTranslate.update(prevValue => prevValue = false);
     } else {
       this.notesValue = '';
     }
@@ -1181,22 +1186,22 @@ export class DrNewConversationComponent implements OnInit {
     this.dialogRef.close(true);
   }
   scroll_top(noteValue: string) {
-    // this.is_addNote = true;
-    this.currentNote = noteValue || '';
-    this.dialogRef = this.modalService.open(this.openAddNote, {
-      width: '550px',
-      disableClose: true,
-    });
+    this.is_addNote = true;
+    // this.currentNote = noteValue || '';
+    // this.dialogRef = this.modalService.open(this.openAddNote, {
+    //   width: '550px',
+    //   disableClose: true,
+    // });
 
-    // const scroll_top_for_note: HTMLElement | any = document.getElementById(
-    //   'scroll_top_for_note'
-    // );
-    // if (scroll_top_for_note) {
-    //   scroll_top_for_note.scrollTo({
-    //     top: scroll_top_for_note.scrollHeight,
-    //     behavior: 'smooth',
-    //   });
-    // }
+    const scroll_top_for_note: HTMLElement | any = document.getElementById(
+      'scroll_top_for_note'
+    );
+    if (scroll_top_for_note) {
+      scroll_top_for_note.scrollTo({
+        top: scroll_top_for_note.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
   }
 
   // highlight transcript response start
