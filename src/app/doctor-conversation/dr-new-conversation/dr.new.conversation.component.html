@@ -554,10 +554,12 @@
             </div>
         </div>
     </div>
-
-
 </div>
 
+
+
+
+<!-- Generate Summary popup -->
 <ng-template #CreateSummaryToolbarModel let-message>
     <div class="create-summary-model">
         <div class="header">
@@ -641,6 +643,8 @@
     </div>
 </ng-template>
 
+
+<!-- Error Detection Box -->
 <div #highlightboxWrapper class="highlightboxWrapper">
     <div class="toolBar d-flex align-items-center justify-content-between">
         <span class="errorTag caption-bold">Clarity</span>
@@ -676,11 +680,14 @@
 </div>
 
 
+<!-- Edit patient Details popup -->
 <ng-template #editPatientModal>
     <app-patient-form [componentType]="'ModalForm'" [patientDetails]="patientData"
         (emitPatientDetails)="updatePatientDetails($event)"></app-patient-form>
 </ng-template>
 
+
+<!-- Add Notes popup -->
 <ng-template #openAddNote let-message>
     <div class="add-notes">
         <div class="header">
@@ -709,4 +716,11 @@
         </div>
 
     </div>
+</ng-template>
+
+<!-- edit clinical Summary -->
+
+
+<ng-template>
+    
 </ng-template>
