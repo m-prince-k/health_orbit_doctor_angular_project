@@ -65,9 +65,9 @@
                                             (click)="Re_Generate_Summary()" alt="copy"></button>
                                     <button class="action-btn" (click)="copyToClipboard('main .summary-wrapper')"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
-                                            <button class="action-btn editSummary" (click)="enableSummaryEditable()">
-                                                <img src="../../../assets/icons/edit.svg" alt="editSummary">
-                                            </button>
+                                    <button class="action-btn editSummary" (click)="editSummary()">
+                                        <img src="../../../assets/icons/edit.svg" alt="editSummary">
+                                    </button>
 
                                     @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
                                     (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
@@ -125,52 +125,24 @@
                                             <ul>
                                                 @for (item of subItem.value; track $index) {
                                                 @if(item !== '[not provided]'){
-                                                    @if(!isSummaryEditable){
-                                                        <li class="body" [innerHTML]="item || 'Not Applicable'"
-                                                            (click)="highlightfromSummary($event)" [contentEditable]="isSummaryEditable">
-                                                            {{item}}
-                                                        </li>
-                                                    }@else {
-                                                        <li class="body editable" [innerHTML]="item || 'Not Applicable'" contentEditable="true">{{item}}</li>
-                                                    }
+                                                <li class="body" [innerHTML]="item || 'Not Applicable'"
+                                                    (click)="highlightfromSummary($event)">
+                                                    {{item}}
+                                                </li>
                                                 }
                                                 }
                                             </ul>
-                                            @if(isSummaryEditable){
-                                                 <button class="btn" (click)="addNewList($index)">
-                                                            <p class="subtitle">Add List Item</p>
-                                                        </button>
-                                            }
                                             }@else {
-                                                @if(!isSummaryEditable){
-
-                                                    <p class="body">{{subItem.value || 'Not Applicable'}}</p>
-                                                }@else {
-                                                    <p class="body editable" contentEditable="true">{{subItem.value || 'Not Applicable'}}</p>
-                                                    <button class="btn" (click)="addNewItem($index)">
-                                                        <p class="subtitle">Add New Item</p>
-                                                    </button>
-
-                                                }
+                                            <p class="body">{{subItem.value || 'Not Applicable'}}</p>
                                             }
 
                                             }@else {
-                                                @if(!isSummaryEditable){
-                                                    <li class="body" [innerHTML]="subItem || 'Not Applicable'"
-                                                        (click)="highlightfromSummary($event)">
-                                                    </li>
-                                                }@else {
-                                                    <li class="body editable" [innerHTML]="subItem || 'Not Applicable'" contentEditable="true">
-                                                    </li>
-                                                }
+                                            <li class="body" [innerHTML]="subItem || 'Not Applicable'"
+                                                (click)="highlightfromSummary($event)">
+                                            </li>
                                             }
                                             }
                                         </ul>
-                                        @if(isSummaryEditable){
-                                            <button class="btn" (click)="addNewList($index)">
-                                                <p class="subtitle">Add List Item</p>
-                                            </button>
-                                        }
                                         }
                                         }
                                         }
@@ -721,6 +693,142 @@
 <!-- edit clinical Summary -->
 
 
-<ng-template>
-    
+<ng-template #editSummaryModal>
+    <div class="editSummaryModalWrapper">
+        <header class="modal-header d-flex align-items-center justify-content-between">
+            <p class="headline-medium">Edit Summary</p>
+            <button class="btn">
+                <img src="assets/icons/close.svg" alt="close">
+            </button>
+        </header>
+        <main class="modal-body custom-scroll">
+            <div class="contentWrapper">
+                <div class="p-3 summary-wrapper">
+                    @if(backupSummaryData.length){
+                    @for (item of backupSummaryData; track $index; let mainIndex = $index) {
+                    @if(item){
+                    @if(item.primary_key){
+                    <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}
+                    </p>
+                    }
+                    @if(item.value){
+                    <ul>
+                        @for (subItem of item.value; track $index; let parentIndex = $index) {
+                        @if(checkObject(subItem)){
+                        @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
+                        <p class="subtitle-medium title" style="color: #A5666C;">
+                            {{subItem.primary_key}}</p>
+                        }
+                        @if(checkArray(subItem.value)){
+                        <ul>
+                            @for (childItem of subItem.value; track $index; let subIndex = $index) {
+                            @if(childItem !== '[not provided]'){
+                            <li class="body" [class.editable]="isSummaryEditable"
+                                [innerHTML]="childItem || 'Not Applicable'" [contentEditable]="isSummaryEditable"
+                                (blur)="onSubItemItemBlur($event, parentIndex, subIndex)">{{item}}</li>
+                            }
+                            }
+                            @if(isSummaryEditable){
+                            <button class="btn" (click)="addNewSubItem(mainIndex, parentIndex)">
+                                <p class="subtitle">Add Sub Item</p>
+                            </button>
+                            }
+                        </ul>
+                        }@else {
+                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable">
+                            {{subItem.value || 'Not Applicable'}}</p>
+                        <button class="btn" (click)="addNewItem($index)">
+                            <p class="subtitle">Add New Item</p>
+                        </button>
+                        }
+
+                        }@else {
+                        <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subItem || 'Not Applicable'"
+                            [contentEditable]="isSummaryEditable"
+                            (blur)="onListItemBlur($event,mainIndex, parentIndex)">
+                        </li>
+                        }
+                        }
+                    </ul>
+                    @if(isSummaryEditable){
+                    <button class="btn" (click)="addNewList($index)">
+                        <p class="subtitle">Add List Item</p>
+                    </button>
+                    }
+                    }
+                    }
+                    }
+                    }
+                </div>
+                <div class="instructionWrapper">
+                    <p class="body-bold">Instructions</p>
+
+                    <!-- Instruction 1 -->
+                    <div class="instructionItem">
+                        <p class="body">Add a New Line</p>
+                        <p class="subtitle">
+                            To add a new line, <strong>click the "Add New Line" button</strong> located next to the list
+                            or section where you want to add the line.
+                        </p>
+                        <p class="example">
+                            <strong>Example:</strong> If you're editing a summary about "Symptoms," click the "Add New
+                            Line" button under the "Symptoms" section to add a new symptom.
+                        </p>
+                    </div>
+
+                    <!-- Instruction 2 -->
+                    <div class="instructionItem">
+                        <p class="body">Save Content for a Specific Line</p>
+                        <p class="subtitle">
+                            To save the content of a specific line, <strong>click away or remove focus from the current
+                                line</strong> by clicking on another part of the screen.
+                        </p>
+                        <p class="example">
+                            <strong>Example:</strong> After typing "Severe headache" under "Symptoms," click anywhere
+                            outside the text box to automatically save the content.
+                        </p>
+                    </div>
+
+                    <!-- Instruction 3 -->
+                    <div class="instructionItem">
+                        <p class="body">Save All Changes</p>
+                        <p class="subtitle">
+                            To save all the changes you've made, <strong>click the "Apply" button</strong> located at
+                            the bottom of the screen.
+                        </p>
+                        <p class="example">
+                            <strong>Example:</strong> After making updates to "Symptoms" and "Medications," click the
+                            "Apply" button to confirm and save all edits to the summary.
+                        </p>
+                    </div>
+
+                    <!-- Instruction 4 -->
+                    <div class="instructionItem">
+                        <p class="body">Cancel Changes</p>
+                        <p class="subtitle">
+                            If you want to discard your edits, <strong>click the "Cancel" button</strong> located next
+                            to the "Apply" button. This will restore the content to its original state.
+                        </p>
+                        <p class="example">
+                            <strong>Example:</strong> If you've added a new line by mistake under "Medications," click
+                            "Cancel" to remove the changes.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+        <footer class="modal-footer">
+            <div class="ctaWrapper">
+
+                <button class="btn cancel" (click)="cancelEditSummary()">
+                    <p class="mb-0">cancel</p>
+                </button>
+                <button class="btn savebtn" (click)="saveEditedSummary()">
+                    <p class="mb-0">Save</p>
+                </button>
+            </div>
+        </footer>
+    </div>
 </ng-template>

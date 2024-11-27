@@ -430,3 +430,46 @@ export interface Login_Response {
     advertisingCookies?:boolean
   }
 
+
+  export interface saveSummaryResponse {
+    message: string
+    status: number
+    data: Response
+  }
+  
+  export interface Response {
+    id: number
+    created_by_id: number
+    patient_model_id: string
+    session_model_id: number
+    prompt_id: number
+    language_code: string
+    language_detect: any
+    patient_file_id: number
+    transcription: string
+    summary: string
+    edited_summary: string
+    translated_summary: any
+    mcd_codes: any
+    citation_segments: string
+    translated_citations: any
+    optimized_response_json: string
+    translated_transcript: any
+    optimized_transcript: string
+    translated_optimized_transcript: any
+    modify_transcript: any
+    state_id: number
+    type: any
+    session_type: any
+    exception: any
+    created_at: string
+    updated_at: string
+    note: any
+    conversation_type: number
+    deleted_at: any
+  }
+  
+
+
+
+

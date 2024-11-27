@@ -25,6 +25,7 @@ import {
   Generate_transcript_Response,
   get_session_dataRespone,
   Optimize_Transcript_Response,
+  saveSummaryResponse,
 } from '../../shared/modal/newPayload.modal';
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -52,6 +53,7 @@ export interface uppendValue {
   codes: string;
   note: string;
   transcript: string;
+  edited_summary:string
   optimized_transcript: string;
   report_url: string;
   file_url: string;
@@ -199,6 +201,7 @@ export class DrNewConversationComponent implements OnInit {
   transcript_value: string = '';
   transcriptValue: string = '';
   summaryDataValue: Array<{ primary_key: string, value: string[] | any[] }> = [];
+  backupSummaryData: Array<{ primary_key: string, value: string[] | any[] }> = [];
   notesValue: string = '';
   notesInputValue: string = '';
   currentTime: string = new Date().toISOString();
@@ -226,6 +229,7 @@ export class DrNewConversationComponent implements OnInit {
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
   @ViewChild('editPatientModal', { static: true }) editForm!: TemplateRef<any>;
+  @ViewChild('editSummaryModal', { static: true }) editSummaryModal!: TemplateRef<any>;
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
@@ -290,7 +294,7 @@ export class DrNewConversationComponent implements OnInit {
 
   appendData(data: uppendValue) {
     if (data) {
-      this.update_summary(data?.summary);
+      this.update_summary(data?.edited_summary || data?.summary);
       this.update_codes(data?.codes);
       this.update_note(data?.note);
       this.update_transcript(data?.transcript);
@@ -350,6 +354,7 @@ export class DrNewConversationComponent implements OnInit {
       try {
         if (parsedSummary) {
           this.summaryDataValue = this.flatternNestedObject(parsedSummary);
+          this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue));
           // const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null),(parsedSummary["progress"] || null),(parsedSummary["past_psychiatric_history"] || null),(parsedSummary["ongoing_cardio_metabolic_assessment"]||null),(parsedSummary["physical_examination"] || null),(parsedSummary["mental_state_examination"] || null),(parsedSummary["risk_assessment_and_management"] || null),(parsedSummary["clinical_impression"] || null),(parsedSummary["informed_consent"] || null),(parsedSummary["information_provided"] || null),(parsedSummary["care_plan"] || null),(parsedSummary["secondary_care"] || null),(parsedSummary["community_and_primary_care"] || null)];;
           // this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
@@ -1702,22 +1707,101 @@ export class DrNewConversationComponent implements OnInit {
   }
 
 
-  enableSummaryEditable(){
+  enableSummaryEditable() {
     this.isSummaryEditable = true;
   }
-  addNewList(itemIndex: number) {
-    if (!this.summaryDataValue[itemIndex].value) {
-      this.summaryDataValue[itemIndex].value = [];
+  
+  editSummary() {
+    this.isSummaryEditable = true;
+   this.dialogRef =  this.modalService.open(this.editSummaryModal, {
+      width: '1200px',
+      panelClass: 'editSummary',
+      height: 'calc(100vh - 100px)',
+      autoFocus:false
+    });
+    // Backup original data for restoration
+    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue));
+  }
+  
+  addNewList(parentIndex: number) {
+    // Ensure the parent value is initialized as an array
+    if (!this.backupSummaryData[parentIndex].value) {
+      this.backupSummaryData[parentIndex].value = [];
     }
-    this.summaryDataValue[itemIndex].value.push('');
+    // Add a new list item at the parent index
+    this.backupSummaryData[parentIndex].value.push(' ');
   }
-
-  addNewItem(index:number){
-    this.summaryDataValue[index].value.push('');
+  
+  addNewSubItem(parentIndex: number, subIndex: number) {
+    const parent = this.backupSummaryData[parentIndex];
+    if (parent && Array.isArray(parent.value)) {
+      const subItem = parent.value[subIndex];
+      if (subItem && Array.isArray(subItem.value)) {
+        // Add a new sub-item at the sub-index
+        subItem.value.push(' ');
+      } else {
+        // If subItem's value is not an array, initialize it as one
+        parent.value[subIndex].value = [' '];
+      }
+    }
   }
+  
+  addNewItem(parentIndex: number) {
+    const parent = this.backupSummaryData[parentIndex];
+    if (parent) {
+      // Add a new simple item at the parent index
+      if (!Array.isArray(parent.value)) {
+        parent.value = [];
+      }
+      parent.value.push('New Item');
+    }
+  }
+  
+  onListItemBlur(event: Event, parentIndex: number, subIndex:number) {
+    const inputValue = (event.target as HTMLElement).textContent!.trim();
+    console.log()
+    if(inputValue){
+      this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
+    }
+  }
+  
+  onSubItemItemBlur(event: Event, parentIndex: number, subIndex: number) {
+    const inputValue = (event.target as HTMLElement).innerText.trim();
+    if (inputValue) {
+      this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
+    }
+  }
+  
+  saveEditedSummary() {
+    console.log(this.backupSummaryData, 'Final Edited Summary');
+    // Apply the backup to the original data
+    this.summaryDataValue = JSON.parse(JSON.stringify(this.backupSummaryData));
+    this.isSummaryEditable = false;
+    const payload = {
+      transcription_id:this.transcripttion_id || this.selectedSession?.transcription_id,
+      summary:JSON.stringify(this.summaryDataValue)
+    }
+    this.conversationService.saveEditSummary(payload).subscribe({
+      next:(response:saveSummaryResponse)=>{
+        if(response.status === 200){
+          this.toasterService.success(response.message);
+          this.summaryDataValue = JSON.parse(response.data.edited_summary);
+          this.dialogRef.close();
+        }
+      }
+    })
+  }
+  
+  cancelEditSummary() {
+    this.isSummaryEditable = false;
+    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue)); // Restore original data
+    this.dialogRef.close();
+  }
+  
 
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
   }
+  
 }
