@@ -49,8 +49,7 @@
                                             [matTooltip]="selectedPrompt">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
-                                                <span>{{items === 'Summary' && selectedPrompt ? (items + ('
-                                                    ('+selectedPrompt+') ')) : items}}</span>
+                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt : items}}</span>
                                             </mat-option>
                                             }
                                         </mat-select>
@@ -62,18 +61,18 @@
 
                                     @if (selectedSummary==='Summary') {
                                     <button class="action-btn"><img src="assets/icons/rotate-left.svg"
-                                            (click)="Re_Generate_Summary()" alt="copy"></button>
+                                            (click)="Re_Generate_Summary()" alt="copy" matTooltip="Regenerate Summary"></button>
                                     <button class="action-btn" (click)="copyToClipboard('main .summary-wrapper')"><img
-                                            src="assets/icons/document-copy.svg" alt="copy"></button>
+                                            src="assets/icons/document-copy.svg" alt="copy" matTooltip="Copy Summary"></button>
 
                                     @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
                                     (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
 
                                     <button class="action-btn" (click)="dowanloadPdf()">
-                                        <img src="assets/icons/dr-summary/import.svg" alt="import">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import" matTooltip="Download Report">
                                     </button>
                                     }@else{
-                                    <a [href]="report_url || null" download class="action-btn"><img
+                                    <a [href]="report_url || null" download class="action-btn" matTooltip="Download Report"><img
                                             src="assets/icons/dr-summary/import.svg" alt="import"></a>
                                     }
                                     }
@@ -214,7 +213,6 @@
                                 <div class="add-notes">
                                     <div class="header">
                                         <div class="doctor">
-                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
                                             <div class="name"><span>Doctor’s Note</span></div>
                                         </div>
                                         <div style="display: flex; gap: 16px; margin-bottom: 12px;">
@@ -233,7 +231,6 @@
                                 <div class="add-notes">
                                     <div class="header">
                                         <div class="doctor">
-                                            <img src="assets/image/profile/drprofile.jpg" alt="drprofile">
                                             <div class="name"><span>Doctor’s Note</span></div>
                                         </div>
                                     </div>
@@ -257,11 +254,11 @@
                                 </li>
                                 <li class="optionlistItem">
                                     @if(!referralLetterData){
-                                    <button class="optioncta" (click)="GenerateReferralLetter()">Generarte Referral
-                                        letter</button>
+                                    <button class="optioncta" (click)="GenerateReferralLetter()">Generate Follow-up
+                                        Letter</button>
                                     }@else {
-                                    <button class="optioncta" (click)="isreferralLetter = true;">Show Referral
-                                        letter </button>
+                                    <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
+                                        Letter </button>
                                     }
                                 </li>
                             </ul>
@@ -283,8 +280,7 @@
                             </div>
                             <div class="lower-heading">
                                 <div class="summarySelectWrapper">
-                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up
-                                        Letter</p>
+                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up Letter</p>
                                     <!-- <mat-form-field>
                                         <mat-select (valueChange)="getSelectedSummary($event)"
                                             [value]="selectedSummary">
