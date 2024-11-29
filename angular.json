@@ -92,6 +92,7 @@
               "outputHashing": "all",
               "namedChunks": true,
               "aot": false,
+              "allowedCommonJsDependencies": ["compute-cosine-similarity","cryotojs"],
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

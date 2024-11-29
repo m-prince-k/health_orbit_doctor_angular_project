@@ -1110,7 +1110,7 @@ export class DrNewConversationComponent implements OnInit {
         }
       });
     }
-    this.sessionList[this.sessionList.length - 1].selected = true;
+    this.sessionList[0].selected = true;
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
       width: '550px',
       disableClose: true,
