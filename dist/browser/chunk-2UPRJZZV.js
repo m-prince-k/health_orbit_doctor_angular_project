@@ -1,0 +1,1 @@
+import{l as r,wb as a}from"./chunk-OPMJ6RVE.js";var i=class{transform(e){if(!e)return"";let t=e.split(" ");if(t.length>1){let s=t[0].charAt(0).toUpperCase(),n=t[t.length-1].charAt(0).toUpperCase();return s+n}else return t[0].charAt(0).toUpperCase()}};i=r([a({name:"initials",standalone:!0})],i);export{i as a};

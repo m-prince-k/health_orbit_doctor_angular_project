@@ -86,12 +86,13 @@
               ]
             },
             "preprod":{
-              "sourceMap": true,
+              "sourceMap": false,
               "optimization": true,
               "extractLicenses": true,
               "outputHashing": "all",
               "namedChunks": true,
               "aot": false,
+              "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
