@@ -1,7 +1,8 @@
 
 
 
-import { Injectable, ChangeDetectorRef, WritableSignal, signal } from '@angular/core';
+import { Injectable, ChangeDetectorRef, WritableSignal, signal, inject } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
@@ -13,10 +14,10 @@ export class RecodingService {
   private audioChunks!: Blob[];
   private startTime!: number;
   private timer: any;
-  pauseTime:any;
-  totalElapsedTime:number = 0;
-  displayTime:any
-  
+  pauseTime: any;
+  totalElapsedTime: number = 0;
+  displayTime: any
+
   elapsedTime!: number;
   isRecording: boolean = false;
   isAudioRecorded: boolean = false;
@@ -24,109 +25,172 @@ export class RecodingService {
   isStop: boolean = false;
   audioURL: string = '';
   // audioBlob$:BehaviorSubject<Blob | null> = new BehaviorSubject<Blob | null>(null);
-  audioBlob$:WritableSignal<File | undefined> = signal(undefined);
+  audioBlob$: WritableSignal<File | undefined> = signal(undefined);
+
+  toasterService = inject(ToastrService);
 
   constructor() { }
 
   async startRecording() {
+    this.reset();
     try {
+      // Request microphone access
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      if (!stream) {
+        throw new Error('Microphone stream is empty. Check hardware or permissions.');
+      }
+
+      // Check microphone permissions
+      await this.checkMicrophonePermission();
+
+      // Validate audio input
+      this.validateAudioStream(stream);
+
       this.stream = stream;
       this.mediaRecorder = new MediaRecorder(stream);
+
+      if (!MediaRecorder.isTypeSupported(this.mediaRecorder.mimeType)) {
+        this.toasterService.error(`Unsupported MIME type: ${this.mediaRecorder.mimeType}`);
+
+      }
+
       this.isRecording = true;
       this.isAudioRecorded = false;
       this.audioChunks = [];
       this.startTime = Date.now();
       this.elapsedTime = 0;
-  
-      this.mediaRecorder.ondataavailable = event => {
+
+      this.mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
           this.audioChunks.push(event.data);
+        } else {
+          this.toasterService.error('Data available event fired, but no data in the chunk.');
         }
       };
-  
+
       this.mediaRecorder.onstop = () => {
+        if (this.audioChunks.length === 0) {
+          this.toasterService.error('Recording stopped but no data was recorded. Possible hardware or configuration issue.');
+          return;
+        }
         const audioBlob = new Blob(this.audioChunks, { type: 'audio/mpeg' });
+        if (audioBlob.size === 0) {
+          this.toasterService.error('Generated audio blob is empty. Investigate further.');
+          return;
+        }
+
         this.audioURL = URL.createObjectURL(audioBlob);
         this.isAudioRecorded = true;
         this.convertAudioToMp3(audioBlob);
-        clearInterval(this.timer);
+          clearInterval(this.timer);
       };
-  
+
+      this.mediaRecorder.onerror = (event) => {
+        this.toasterService.error(`MediaRecorder encountered an error: ${event}`);
+      };
+
       this.mediaRecorder.start();
       this.startTimer();
     } catch (error) {
-      console.error("Error starting recording:", error);
+      this.toasterService.error(`Error starting recording ${error}`);
     }
   }
-  
+
   stopRecording() {
     if (this.isRecording) {
       this.isRecording = false;
-      this.mediaRecorder.stop();
-      this.stream.getTracks().forEach(track => track.stop()); // Stop all audio tracks
+      if (this.mediaRecorder.state !== 'inactive') {
+        this.mediaRecorder.stop();
+      }
+      this.stream.getTracks().forEach((track) => track.stop());
       this.isStop = true;
       this.isPaused = false;
       clearInterval(this.timer);
+    } else {
+      console.warn('Stop recording called but no active recording session.');
     }
   }
-  
+
+  private async checkMicrophonePermission() {
+    const permissions = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+    if (permissions.state !== 'granted') {
+      throw new Error('Microphone permission is not granted. Please allow microphone access.');
+    }
+  }
+
+  private validateAudioStream(stream: MediaStream) {
+    const audioContext = new AudioContext();
+    const analyser = audioContext.createAnalyser();
+    const source = audioContext.createMediaStreamSource(stream);
+    source.connect(analyser);
+
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+
+    if (!data.some((v) => v > 0)) {
+      console.error('No audio detected. Ensure the microphone is functioning and unmuted.');
+    }
+  }
+
   pauseRecording() {
     if (this.isRecording && this.mediaRecorder.state === 'recording') {
       this.mediaRecorder.pause();
-      this.stream.getTracks().forEach(track => track.enabled = false); // Disable all audio tracks
+      this.stream.getTracks().forEach(track => (track.enabled = false));
       this.isPaused = true;
       clearInterval(this.timer);
       this.elapsedTime += (Date.now() - this.startTime) / 1000;
+    } else {
+      console.warn("Pause recording called, but recorder is not in a recording state.");
     }
   }
-  
+
   resumeRecording() {
     if (this.isRecording && this.mediaRecorder.state === 'paused') {
-      this.stream.getTracks().forEach(track => track.enabled = true); // Enable all audio tracks
+      this.stream.getTracks().forEach(track => (track.enabled = true));
       this.mediaRecorder.resume();
       this.isPaused = false;
       this.startTime = Date.now();
       this.startTimer();
+    } else {
+      console.warn("Resume recording called, but recorder is not paused.");
     }
   }
-  
-  startTimer() {
-    this.timer = setInterval(() => {
-      const currentElapsedTime = (Date.now() - this.startTime) / 1000;
-      this.totalElapsedTime = this.elapsedTime + currentElapsedTime;
-      this.displayTime = this.formatTime(this.totalElapsedTime);
-    }, 1000);
-  }
-  
-  formatTime(seconds: number): string {
-    const minutes = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${this.pad(minutes)}:${this.pad(secs)}`;
-  }
-  
-  private pad(value: number): string {
-    return value < 10 ? '0' + value : value.toString();
-  }
-  
+
   reset() {
-    this.stopRecording(); 
-    this.audioChunks = []; 
-    this.startTime = 0; 
+    this.stopRecording();
+    this.audioChunks = [];
+    this.startTime = 0;
     this.elapsedTime = 0;
     this.totalElapsedTime = 0;
     this.isRecording = false;
     this.isAudioRecorded = false;
     this.isPaused = false;
     this.isStop = false;
-    this.audioURL = ''; 
-    this.displayTime = '00:00'; // Reset display time
+    this.audioURL = '';
+    this.displayTime = '00:00';
   }
-  
-  convertAudioToMp3(audioBlob: Blob) {
-    // Implementation for converting audio to MP3
-    // this.audioBlob$.next(new File([audioBlob], 'recording.mp3', { type: 'audio/webm' }));
-    const file = new File([audioBlob], 'recording.mp3', { type: 'audio/webm' });
+
+  private convertAudioToMp3(audioBlob: Blob) {
+    const file = new File([audioBlob], 'recording.mp3', { type: 'audio/mpeg' });
     this.audioBlob$.set(file);
+  }
+
+  private startTimer() {
+    this.timer = setInterval(() => {
+      const currentElapsedTime = (Date.now() - this.startTime) / 1000;
+      this.totalElapsedTime = this.elapsedTime + currentElapsedTime;
+      this.displayTime = this.formatTime(this.totalElapsedTime);
+    }, 1000);
+  }
+
+  formatTime(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${this.pad(minutes)}:${this.pad(secs)}`;
+  }
+
+  private pad(value: number): string {
+    return value < 10 ? '0' + value : value.toString();
   }
 }

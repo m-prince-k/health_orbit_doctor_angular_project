@@ -53,4 +53,6 @@ export class AppComponent {
   closeCookies(event:boolean){
     this.isShowCookies = event;
   }
+
+  
 }

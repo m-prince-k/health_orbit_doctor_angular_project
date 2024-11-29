@@ -3,6 +3,7 @@ import { SharedModule } from '../../shared/shared.module';
 import { AuthService } from '../../shared/services/auth.service';
 import { Router } from '@angular/router';
 import { PendoService } from '../../shared/services/pendo.service';
+import { CommonService } from '../../shared/services/common.service';
 
 @Component({
     selector: 'app-dr-sidebar',
@@ -88,10 +89,11 @@ export class DrSidebarComponent implements OnInit {
         }
     ]
 
-    constructor(
-        public authService: AuthService,
-        private router: Router,
-    ) { }
+    authService = inject(AuthService);
+    router = inject(Router);
+    commonService = inject(CommonService);
+
+    constructor() { }
 
     ngOnInit(): void {
 
@@ -114,6 +116,7 @@ export class DrSidebarComponent implements OnInit {
         this.authService.clearSessionData();
         this.authService.clearLocalStorage();
         this.router.navigate(['/login']);
+        
     }
 
     createNew() {

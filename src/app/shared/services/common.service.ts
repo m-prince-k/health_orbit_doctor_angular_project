@@ -20,6 +20,11 @@ interface cnfModelData {
   providedIn: 'root'
 })
 export class CommonService {
+
+  private activeRequests:number = 0;
+
+
+
   isLoading: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   $onCloseConfirm: Subject<cnfModel> = new Subject<cnfModel>;
 
@@ -34,7 +39,8 @@ export class CommonService {
   translationService = inject(TranslationService)
   authService = inject(AuthService);
   router = inject(Router);
-  toasterService = inject(ToastrService)
+  toasterService = inject(ToastrService);
+  
 
 
 
@@ -49,7 +55,7 @@ export class CommonService {
       console.log("Warning: 5 minutes remaining to stay active.");
       // Display a message to the user indicating the session will expire soon
       // this.displaySessionWarning("Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.");
-      this.toasterService.info('Session Expire soon','Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.')
+      this.toasterService.info('Session Expire soon', 'Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.')
     };
 
     const resetTime = () => {
@@ -80,11 +86,11 @@ export class CommonService {
     startIdleTimer();
 
     // Cleanup when navigating away or logging out
-    this.authService.logoutUser().subscribe(()=> stopIdleTimer());
+    this.authService.logoutUser().subscribe(() => stopIdleTimer());
   }
 
 
-  logoutIfInActive(){
+  logoutIfInActive() {
     this.authService.logoutUser();
     this.authService.clearSessionData();
     this.authService.clearLocalStorage();
@@ -95,15 +101,28 @@ export class CommonService {
 
 
   showLoader() {
-    return this.isLoading.next(true);
+    this.activeRequests++;
+    console.log(`showLoader called. Active requests: ${this.activeRequests}`);
+    if(this.activeRequests === 1){
+      return this.isLoading.next(true);
+    }
   }
 
   hideLoader() {
-    return this.isLoading.next(false);
+    this.activeRequests = Math.max(0, this.activeRequests - 1); // Prevent negative values
+    console.log(`hideLoader called. Active requests: ${this.activeRequests}`);
+    if(this.activeRequests === 0){
+      return this.isLoading.next(false);
+    }
   }
 
   get AudioFile() {
     return this.audioURL;
+  }
+
+
+  reloadApplication(){
+    window.location.reload();
   }
 
 

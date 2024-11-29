@@ -13,6 +13,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { Login_Response } from '../../shared/modal/newPayload.modal';
 import { PendoService } from '../../shared/services/pendo.service';
 import { CookieComponent } from "../../shared/components/cookie/cookie.component";
+import { CommonService } from '../../shared/services/common.service';
 
 @Component({
   selector: 'app-login',
@@ -41,6 +42,7 @@ export class LoginComponent implements AfterViewChecked {
 
   conversationService = inject(ConversationService);
   pendoService = inject(PendoService);
+  commonService = inject(CommonService)
 
   @ViewChildren('otpInput') otpInputs!: QueryList<ElementRef>
 
@@ -157,10 +159,12 @@ export class LoginComponent implements AfterViewChecked {
             localStorage.setItem('roleId', res.data.role_id.toString());
             const encryptedData = this.encryptionService.encrypt(res.data);
             localStorage.setItem('userData', encryptedData);
-            if (res.data.role_id === RoleCode.ROLE_O) {
+            if (res?.data?.role_id === RoleCode.ROLE_A) {
+              this.routerService.navigateByUrl('/home/organisation/dashboard');
+            } else if (res?.data?.role_id === RoleCode.ROLE_O) {
               this.routerService.navigateByUrl('/home/doctor/dashboard');
-            } else if (res?.data.role_id === RoleCode.ROLE_D) {
-              localStorage.setItem('doctorId', res.data.id);
+            } else if (res?.data?.role_id === RoleCode.ROLE_D) {
+              localStorage.setItem('doctorId', res.data.id.toString());
               this.routerService.navigateByUrl('/doctor/home');
             }
             this.toasterService.success("Logged in successfully");

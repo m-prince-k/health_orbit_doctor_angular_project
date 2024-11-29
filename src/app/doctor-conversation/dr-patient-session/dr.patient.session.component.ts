@@ -56,18 +56,19 @@ export class DrPatientSessionComponent implements OnInit {
         private toasterService: ToastrService
     ) {
 
-        effect(()=>{
+        effect(() => {
             const recordedAudio = this.recordingService.audioBlob$();
-            if(recordedAudio){
+            if (recordedAudio) {
                 this.processRecordedORUploadAudio(recordedAudio);
             }
         })
-     }
+    }
 
 
 
     ngOnChanges(changes: SimpleChange) {
-        if(this.downloadBackupURL){
+        this.downloadBackupURL = this.downloadBackupURL;
+        if (this.downloadBackupURL) {
             this.uploadedFile = this.downloadBackupURL;
             this.processRecordedORUploadAudio(this.uploadedFile);
             this.downloadBackupURL = URL.createObjectURL(this.downloadBackupURL);
@@ -146,7 +147,7 @@ export class DrPatientSessionComponent implements OnInit {
     stopRec() {
         this.startRecord = true;
         this.recordingService.stopRecording();
-        
+
     }
 
 
@@ -171,7 +172,13 @@ export class DrPatientSessionComponent implements OnInit {
             return
         } else {
             const maxSizeInBytes = 25 * 1024 * 1024;
-            this.processRecordedORUploadAudio(file);
+
+            if (file.size <= 0) {
+                this.toasterService.error("File must be greater than 0 mb");
+            } else {
+                this.processRecordedORUploadAudio(file);
+
+            }
 
         }
 
@@ -185,10 +192,12 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     goTonext() {
-        this.isTranscriptGenerated.emit(this.uploadedFile);
+        if (this.uploadedFile) {
+            this.isTranscriptGenerated.emit(this.uploadedFile);
+        }
     }
 
-    showConsenModal(){
+    showConsenModal() {
         this.conversationService.selectConversation$.set(1);
         this.isRecording = false;
         this.dialogRef = this.modalService.open(this.PatientConsentModel, {

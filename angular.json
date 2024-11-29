@@ -86,11 +86,12 @@
               ]
             },
             "preprod":{
-              "sourceMap": false,
+              "sourceMap": true,
               "optimization": true,
               "extractLicenses": true,
               "outputHashing": "all",
-              "namedChunks": false,
+              "namedChunks": true,
+              "aot": false,
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

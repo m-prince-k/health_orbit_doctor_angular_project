@@ -1,5 +1,5 @@
 import {
-  ChangeDetectionStrategy,
+
   ChangeDetectorRef,
   Component,
   ElementRef,
@@ -7,20 +7,15 @@ import {
   NgZone,
   OnInit,
   TemplateRef,
-  viewChild,
   ViewChild,
 } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { DrPatientProfileComponent } from '../dr-patient-profile/dr.patient.profile.component';
 import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.session.component';
-import { DrTranscriptComponent } from '../dr-transcript/dr-transcript.component';
-import { DrToolbarComponent } from '../dr-toolbar/dr-toolbar.component';
-import { DrSummaryComponent } from '../dr-summary/dr-summary.component';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import {
   Fetch_Conversation_Response,
-  FetchDetailsResolverData,
   Generate_Summary_Response,
   Generate_transcript_Response,
   get_session_dataRespone,
@@ -45,7 +40,8 @@ import { PatientFormService } from '../../shared/components/patient-form/patient
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { CommonService } from '../../shared/services/common.service';
 import { AuthService } from '../../shared/services/auth.service';
-import { HtmlParser } from '@angular/compiler';
+import { RecodingService } from '../../shared/services/recoding.service';
+import similarity from 'compute-cosine-similarity';
 
 export interface uppendValue {
   summary: string;
@@ -188,7 +184,7 @@ export class DrNewConversationComponent implements OnInit {
   is_addNote: boolean = false;
   isPlaying: boolean = false;
   isCitationOff: boolean = false;
-  isreferralLetter:boolean = false;
+  isreferralLetter: boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -220,20 +216,20 @@ export class DrNewConversationComponent implements OnInit {
     page: 1,
     per_page: 10,
   };
-  @ViewChild('CreateSummaryToolbarModel', { static: true })
-  CreateSummaryToolbarModel!: TemplateRef<any>;
+  @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
   @ViewChild('editPatientModal', { static: true }) editForm!: TemplateRef<any>;
-  private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
   domSanitizer = inject(DomSanitizer);
   changeDetectionRef = inject(ChangeDetectorRef);
   patientFormService = inject(PatientFormService);
-  commonService = inject(CommonService)
-  authService = inject(AuthService)
+  commonService = inject(CommonService);
+  authService = inject(AuthService);
+  recordingService = inject(RecodingService);
   collapse_btn: boolean = false;
+  private $destroy = new Subject<void>();
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
   retryCount = 1;
@@ -245,7 +241,7 @@ export class DrNewConversationComponent implements OnInit {
   isCitaionHighlightReady: boolean = false;
   symptomsArray: string[] = [];
   selectedPromptId!: number;
-  referralLetterData:{primary_key:string,value:string} | null = null;
+  referralLetterData: { primary_key: string, value: string } | null = null;
   constructor(
     private modalService: MatDialog,
     private patientService: PatientService,
@@ -254,7 +250,7 @@ export class DrNewConversationComponent implements OnInit {
     private encryptionService: EncryptionService,
     private ngZone: NgZone,
     private route: ActivatedRoute
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.callOnInit();
@@ -361,7 +357,7 @@ export class DrNewConversationComponent implements OnInit {
           setTimeout(() => this.removeExistingHighlights(), 0);
           this.changeDetectionRef.detectChanges();
         }
-      } catch (error) {}
+      } catch (error) { }
     } else {
       this.is_summary_available = false;
       this.summaryToggaled = false;
@@ -525,6 +521,7 @@ export class DrNewConversationComponent implements OnInit {
         'conversation_type',
         this.conversationService.selectConversation$().toString()
       );
+      this.commonService.showLoader();
       this.conversationService
         .generateTranscript(formData)
         .pipe(takeUntil(this.destroy$))
@@ -534,7 +531,7 @@ export class DrNewConversationComponent implements OnInit {
               this.update_transcript(response?.data?.transcript);
               this.update_file_url(response?.data?.file_url);
               this.transcripttion_id = response?.data?.id;
-              this.sessionList = response?.data?.sessions.sort((a:any, b:any)=>a.id - b.id);
+              this.sessionList = response?.data?.sessions.sort((a: any, b: any) => a.id - b.id);
               this.symptomsArray =
                 this.sessionList.map((session: any) => session?.symptoms)[0] &&
                 this.sessionList
@@ -548,29 +545,30 @@ export class DrNewConversationComponent implements OnInit {
               this.ngZone.run(() => {
                 this.isTranscriptGenerated = true;
 
-              this.conversationService.isTranslate.set(false);
-            });
-            const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
-            localStorage.setItem('last_consultation_id', last_consultation_id);
-          }
-        },
-        error: (error: HttpErrorResponse) => {
-          if (error) {
-            if (error.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
-              this.showDownloadAudio(isAudioRecorded);
-            } else {
-              this.showDownloadAudio(isAudioRecorded);
-              if (error?.error?.message) {
-                this.toasterService.error(error?.error?.message);
+                this.conversationService.isTranslate.set(false);
+              });
+              const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
+              localStorage.setItem('last_consultation_id', last_consultation_id);
+            }
+          },
+          error: (error: HttpErrorResponse) => {
+            if (error) {
+              if (error.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
+                this.showDownloadAudio(isAudioRecorded);
+              } else {
+                this.showDownloadAudio(isAudioRecorded);
+                if (error?.error?.message) {
+                  this.toasterService.error(error?.error?.message);
+                }
               }
             }
+          },
+          complete: () => {
+            this.optimized_transcrip_value = '';
+            this.commonService.hideLoader();
+            this.handleOptimizeTranscript();
           }
-        },
-        complete: () => {
-          this.optimized_transcrip_value = '';
-          this.handleOptimizeTranscript();
-        }
-      });
+        });
     }
   }
 
@@ -589,6 +587,7 @@ export class DrNewConversationComponent implements OnInit {
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
       this.retryCount++;
+      this.commonService.showLoader();
       this.conversationService
         .optimiseTranscript({
           session_model_id: +this.selectedSession?.id,
@@ -620,6 +619,7 @@ export class DrNewConversationComponent implements OnInit {
           complete: () => {
             this.transcriptOption = 'optimised';
             this.retryCount = 1;
+            this.commonService.hideLoader();
             this.changeDetectionRef.detectChanges();
           },
         });
@@ -723,11 +723,12 @@ export class DrNewConversationComponent implements OnInit {
       selected_sessions: this.selectedSessionList.map(el => el?.id).join()
     }
     this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
-    if(this.selectedPromptId){
-      localStorage.setItem('lastselectedPrompt',this.selectedPromptId.toString());
+    if (this.selectedPromptId) {
+      localStorage.setItem('lastselectedPrompt', this.selectedPromptId.toString());
     }
     this.isreferralLetter = false;
     this.referralLetterData = null;
+    this.commonService.showLoader();
     this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: Generate_Summary_Response) => {
         if (res) {
@@ -754,6 +755,7 @@ export class DrNewConversationComponent implements OnInit {
         this.hideSuggestionBox();
         this.summaryToggaled = true;
         this.removeHighlightAfterSummary();
+        this.commonService.showLoader();
 
       }
     });
@@ -763,6 +765,7 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
+    this.commonService.showLoader();
     setTimeout(() => {
       this.conversationService
         .processHighlightCitation(
@@ -790,7 +793,10 @@ export class DrNewConversationComponent implements OnInit {
           error: (error) => {
             this.isCitaionHighlightReady = false;
           },
-          complete: () => {},
+          complete: () => {
+            this.commonService.hideLoader();
+
+          },
         });
     }, 0);
   }
@@ -853,7 +859,7 @@ export class DrNewConversationComponent implements OnInit {
         uuid: patient_id,
         session_type:
           this.encryptionService.getDecryptedData('session_type') ===
-          conversationOptions.Start_New_Conversation
+            conversationOptions.Start_New_Conversation
             ? 1
             : 2,
       };
@@ -934,9 +940,10 @@ export class DrNewConversationComponent implements OnInit {
             const sessionData = response?.data?.sessions;
             if (sessionData.length) {
               this.appendData(sessionData[0]);
-              this.sessionList = sessionData.sort((a:any, b:any)=>a.id - b.id);
+              this.sessionList = sessionData;
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[0];
+              console.log(this.selectedSession)
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[0]?.prompt;
@@ -969,7 +976,7 @@ export class DrNewConversationComponent implements OnInit {
 
   //================================================================================================
 
-  copyToClipboard(target:string) {
+  copyToClipboard(target: string) {
     const summaryElement: HTMLDivElement = document.querySelector(`${target}`)!;
     const textAreaElement: HTMLTextAreaElement = document.createElement('textarea');
     if (summaryElement) {
@@ -1064,19 +1071,19 @@ export class DrNewConversationComponent implements OnInit {
           this.isreferralLetter = true;
           try {
             const parsedResponse = JSON.parse(response?.data);
-            if(parsedResponse){
+            if (parsedResponse) {
               this.referralLetterData = parsedResponse['Follow-Up Letter'];
               const htmlParse = new DOMParser();
               const parsedHtml = htmlParse.parseFromString(this.referralLetterData?.value!, 'text/html');
-              parsedHtml.body.querySelectorAll('p').forEach((element:HTMLParagraphElement)=>{
-                if(element.textContent?.includes('Best regards') || element.textContent?.includes('Take care') || element.textContent?.includes('Your Doctor') || element.textContent?.includes('Your Name') || element.textContent?.includes('Your Title')){
+              parsedHtml.body.querySelectorAll('p').forEach((element: HTMLParagraphElement) => {
+                if (element.textContent?.includes('Best regards') || element.textContent?.includes('Take care') || element.textContent?.includes('Your Doctor') || element.textContent?.includes('Your Name') || element.textContent?.includes('Your Title')) {
                   element.remove();
                 }
               })
-              this.referralLetterData!.value = parsedHtml.body.innerHTML;            
+              this.referralLetterData!.value = parsedHtml.body.innerHTML;
             }
           } catch (error) {
-            
+
           }
         }
       }
@@ -1093,12 +1100,12 @@ export class DrNewConversationComponent implements OnInit {
 
   Generate_Summary() {
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
-    if(lastSelectedId){
-      this.templateList.forEach((template: any) =>{
-        if(template?.id === +lastSelectedId){
+    if (lastSelectedId) {
+      this.templateList.forEach((template: any) => {
+        if (template?.id === +lastSelectedId) {
           template.selected = true;
 
-        }else{
+        } else {
           template.selected = false;
         }
       });
@@ -1112,9 +1119,8 @@ export class DrNewConversationComponent implements OnInit {
 
   Start_New_Session() {
     this.isTranscriptGenerated = false;
-    this.conversationService.startNewSession$.update(
-      (prevValue) => (prevValue = '1')
-    );
+    this.recordingService.audioBlob$.set(undefined);
+    this.conversationService.startNewSession$.update((prevValue) => (prevValue = '1'));
     const encryptSession = this.encryptionService.encrypt(
       conversationOptions.Follow_Up_Conversation
     );
@@ -1556,47 +1562,47 @@ export class DrNewConversationComponent implements OnInit {
       }
       // Remove existing highlights from both summary and transcript
       this.removeExistingHighlights();
-
+  
       const target = event?.target as HTMLLIElement;
-      const value = target.textContent;
-
+      const value = target?.textContent?.trim().toLowerCase();
+  
       // Highlight the clicked summary text
-      if (target) {
-        target.innerHTML = `<span class="highlight">${value}</span>`;
+      if (target && value) {
+        target.innerHTML = `<span class="highlight">${target.textContent}</span>`;
       }
-
+  
       if (this.citaitonHighlightArray.length) {
-        const data = this.citaitonHighlightArray.find(
-          (item) =>
-            item.summary.trim().toLowerCase() === value?.trim().toLowerCase()
-        );
+        // Find the most similar summary using cosine similarity
+        const data = this.findMostSimilarMatch(value!, this.citaitonHighlightArray, 'summary');
+  
         if (data) {
-          const matchingText = data?.optimizeTranscript;
-          if (matchingText) {
-            matchingText.forEach((text: string) => {
+          const matchingTexts = data?.optimizeTranscript;
+  
+          if (matchingTexts) {
+            matchingTexts.forEach((text: string) => {
               this.optimized_transcrip_value.forEach((citaitonText: any) => {
                 if (citaitonText) {
                   const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
                     .trim()
                     .toLowerCase()
                     .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-                  const textWithSingleComma = text.replaceAll('"', "'").trim().toLowerCase();
-                  if (innerText.includes(textWithSingleComma)) {
+  
+                  // Find if this transcript is similar enough to the matching summary
+                  if (this.getCosineSimilarity(innerText, text.trim().toLowerCase()) > 0.7) { // Threshold = 0.7
                     const textAfterReplace = this.wrapWithSpan(
                       innerText,
                       'highlight'
                     );
-
-                    citaitonText.text =
-                      this.domSanitizer.bypassSecurityTrustHtml(
-                        textAfterReplace
-                      );
-                    const elementToScrollTo =
-                      document.querySelector('.highlight');
+  
+                    citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(
+                      textAfterReplace
+                    );
+  
+                    const elementToScrollTo = document.querySelector('.doctorPatientConversation .highlight');
                     if (elementToScrollTo) {
                       elementToScrollTo.scrollIntoView({
                         behavior: 'smooth',
-                        block: 'center',
+                        block: 'start', // Aligns the element at the top of the scrollable area
                       });
                     }
                   }
@@ -1608,6 +1614,54 @@ export class DrNewConversationComponent implements OnInit {
       }
     }
   }
+  
+  /**
+ * Finds the most similar match using cosine similarity.
+ * @param target - The text to compare.
+ * @param array - Array of objects to search.
+ * @param key - The key to compare (e.g., 'summary').
+ * @returns The most similar object or null.
+ */
+findMostSimilarMatch(target: string, array: any[], key: string): any {
+  if (!target || !array || !key) return null;
+
+  let mostSimilarItem = null;
+  let highestScore = 0;
+
+  array.forEach((item) => {
+    const text = item[key]?.trim().toLowerCase();
+    const similarityScore = this.getCosineSimilarity(target, text);
+
+    if (similarityScore > highestScore) {
+      highestScore = similarityScore;
+      mostSimilarItem = item;
+    }
+  });
+
+  return highestScore >= 0.7 ? mostSimilarItem : null; // Threshold = 0.7
+}
+
+/**
+ * Computes the cosine similarity between two strings.
+ * @param text1 - First string.
+ * @param text2 - Second string.
+ * @returns Cosine similarity score between 0 and 1.
+ */
+getCosineSimilarity(text1: string, text2: string): number {
+  if (!text1 || !text2) return 0;
+
+  const words1 = text1.split(/\s+/);
+  const words2 = text2.split(/\s+/);
+
+  const wordSet = new Set([...words1, ...words2]);
+
+  const vector1 = Array.from(wordSet).map((word) => words1.filter((w) => w === word).length);
+  const vector2 = Array.from(wordSet).map((word) => words2.filter((w) => w === word).length);
+
+  return similarity(vector1, vector2)!; // Compute cosine similarity
+}
+
+  
 
   removeExistingHighlights() {
     // Remove highlights from transcript
