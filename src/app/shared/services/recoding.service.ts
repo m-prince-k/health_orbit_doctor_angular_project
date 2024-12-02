@@ -51,7 +51,7 @@ export class RecodingService {
       this.mediaRecorder = new MediaRecorder(stream);
 
       if (!MediaRecorder.isTypeSupported(this.mediaRecorder.mimeType)) {
-        this.toasterService.showToaster({title:'Error',message:`Unsupported MIME type: ${this.mediaRecorder.mimeType}`},'error-light');
+        this.toasterService.showToaster({ title: 'Error', message: `Unsupported MIME type: ${this.mediaRecorder.mimeType}` }, 'error-light');
 
       }
 
@@ -66,50 +66,50 @@ export class RecodingService {
           this.audioChunks.push(event.data);
         } else {
           this.toasterService.showToaster({
-            title:'Error',
-            message:'Data available event fired, but no data in the chunk.'
-          },'error-light');
+            title: 'Error',
+            message: 'Data available event fired, but no data in the chunk.'
+          }, 'error-light');
         }
       };
 
       this.mediaRecorder.onstop = () => {
         if (this.audioChunks.length === 0) {
           this.toasterService.showToaster({
-            title:'Error',
-            message:'Recording stopped but no data was recorded. Possible hardware or configuration issue.'
-          },'error-light');
+            title: 'Error',
+            message: 'Recording stopped but no data was recorded. Possible hardware or configuration issue.'
+          }, 'error-light');
           return;
         }
         const audioBlob = new Blob(this.audioChunks, { type: 'audio/mpeg' });
         if (audioBlob.size === 0) {
           this.toasterService.showToaster({
-            title:'Error',
-            message:'Generated audio blob is empty. Investigate further.'
-          },'error-light');
+            title: 'Error',
+            message: 'Generated audio blob is empty. Investigate further.'
+          }, 'error-light');
           return;
         }
 
         this.audioURL = URL.createObjectURL(audioBlob);
         this.isAudioRecorded = true;
         this.convertAudioToMp3(audioBlob);
-          clearInterval(this.timer);
+        clearInterval(this.timer);
       };
 
       this.mediaRecorder.onerror = (event) => {
         this.toasterService.showToaster({
-          title:'Error',
-          message:`MediaRecorder encountered an error: ${event}`
-        },'error-light');
-        
+          title: 'Error',
+          message: `MediaRecorder encountered an error: ${event}`
+        }, 'error-light');
+
       };
 
       this.mediaRecorder.start();
       this.startTimer();
     } catch (error) {
       this.toasterService.showToaster({
-        title:'Error',
-        message:`Error starting recording ${error}`
-      },'error-light');
+        title: 'Error',
+        message: `Error starting recording ${error}`
+      }, 'error-light');
     }
   }
 
@@ -188,7 +188,18 @@ export class RecodingService {
   }
 
   private convertAudioToMp3(audioBlob: Blob) {
-    const file = new File([audioBlob], 'recording.mp3', { type: 'audio/mpeg' });
+    const formatDateTime = () => {
+      const date = new Date();
+      const yyyy = date.getFullYear();
+      const MM = String(date.getMonth() + 1).padStart(2, '0');
+      const dd = String(date.getDate()).padStart(2, '0');
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mm = String(date.getMinutes()).padStart(2, '0');
+      const ss = String(date.getSeconds()).padStart(2, '0');
+      return `${yyyy}-${MM}-${dd}_${hh}-${mm}-${ss}`;
+    };
+    const fileName = `HO_${formatDateTime()}`
+    const file = new File([audioBlob], fileName, { type: 'audio/mpeg' });
     this.audioBlob$.set(file);
   }
 
