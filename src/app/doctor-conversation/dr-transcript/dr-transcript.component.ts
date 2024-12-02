@@ -10,7 +10,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { get_session_dataRespone } from '../../shared/modal/newPayload.modal';
 import { EncryptionService } from '../../shared/services/encryption-service';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { NgIf } from '@angular/common';
 import { conversationOptions } from '../../shared/constant/options.modal';
 

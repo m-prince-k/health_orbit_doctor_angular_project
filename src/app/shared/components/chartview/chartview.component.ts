@@ -4,7 +4,7 @@ import { PatientService } from '../../services/patient.service';
 import Chart from 'chart.js/auto';
 import { DoctorService } from '../../services/doctor.service';
 import { NgIf } from '@angular/common';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../services/toaster.service';;
 
 @Component({
   selector: 'app-chartview',
@@ -19,7 +19,7 @@ export class ChartviewComponent implements OnInit {
   commonService = inject(PatientService);
   doctorService = inject(DoctorService);
   renderer2 = inject(Renderer2);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   cardBackgroundColor = ['rgb(244 232 255)', 'rgb(255 244 222)', 'rgb(220 252 231)', 'rgb(255 226 230)'];
   chartData: any;
   @ViewChild('OrganisationChart', { static: true }) OrganisationChart!: ElementRef;
@@ -143,11 +143,17 @@ export class ChartviewComponent implements OnInit {
           };
           this.updateViewofChart('all', 'all');
         } else {
-          this.toasterService.success('No data found in response.');
+          this.toasterService.showToaster({
+            title:"Error",
+            message:'No data found in response.',
+          },'error-light');
         }
       },
       error: (err) => { 
-        this.toasterService.success(err?.error?.message);
+        this.toasterService.showToaster({
+          title:"Error",
+          message:err?.error?.message,
+        },'error-light');
       }
     });
   }

@@ -4,7 +4,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { DoctorService } from '../../../shared/services/doctor.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../../shared/services/toaster.service';
 import { PatientService } from '../../../shared/services/patient.service';
 import { Role } from '../../../shared/enum/role';
 
@@ -20,7 +20,7 @@ export class CreatePromptComponent {
   apiService = inject(DoctorService);
   router = inject(Router);
   activatedRoute = inject(ActivatedRoute);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   modalService = inject(MatDialog);
   patientService = inject(PatientService)
   promptData!: any;
@@ -49,7 +49,7 @@ export class CreatePromptComponent {
     if (role === Role.ROLE_O) {
       this.showPrompt = true;
       this.loadPromptHIstoryForOrg(this.pagination);
-    }else{
+    } else {
       this.loadPromptHIstory(this.pagination);
     }
     this.retrievePromptType()
@@ -85,18 +85,24 @@ export class CreatePromptComponent {
   createPrompt() {
     if (this.createPromptForm.valid) {
       const payload = {
-         ...this.createPromptForm.value,
-         type:this.createPromptForm.get('type')!.value,
+        ...this.createPromptForm.value,
+        type: this.createPromptForm.get('type')!.value,
       }
       this.apiService.createPrompt(payload).subscribe({
         next: (response: any) => {
           if (response && response.status === 200) {
-            this.toasterService.success("Prompt Added Successfully");
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: 'Prompt Added Successfully',
+            }, 'success-light')            
             this.closeModel(true);
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         }
       })
     } else {
@@ -111,12 +117,18 @@ export class CreatePromptComponent {
       this.apiService.updatePrompt(promptId, payload).subscribe({
         next: (response: any) => {
           if (response && response.status === 200) {
-            this.toasterService.success("Prompt Updated Successfully");
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: 'Prompt Updated Successfully',
+            }, 'success-light')      
             this.closeModel(true);
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         }
       })
     } else {

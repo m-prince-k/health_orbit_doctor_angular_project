@@ -4,7 +4,6 @@ import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/fo
 import { emailValidator, mustMatch, passStrenValidator, spaceNotAllowed } from '../../shared/Validators/Validators';
 import { AuthService } from '../../shared/services/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
 import { Role, RoleCode } from '../../shared/enum/role';
 import { CommonModule } from '@angular/common';
 import { EncryptionService } from '../../shared/services/encryption-service';
@@ -14,6 +13,7 @@ import { Login_Response } from '../../shared/modal/newPayload.modal';
 import { PendoService } from '../../shared/services/pendo.service';
 import { CookieComponent } from "../../shared/components/cookie/cookie.component";
 import { CommonService } from '../../shared/services/common.service';
+import { ToasterService } from '../../shared/services/toaster.service';
 
 @Component({
   selector: 'app-login',
@@ -49,7 +49,7 @@ export class LoginComponent implements AfterViewChecked {
 
   constructor(
     private authService: AuthService,
-    private toasterService: ToastrService,
+    private toasterService: ToasterService,
     private actRoute: ActivatedRoute,
     private routerService: Router,
     private cdr: ChangeDetectorRef,
@@ -102,7 +102,10 @@ export class LoginComponent implements AfterViewChecked {
           if (res.message === 'Login successfully' && res.status === 200 && res) {
             if (res && res.status === 200) {
               localStorage.clear();
-              this.toasterService.success(res.message);
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: res?.message
+              }, 'success-light')
               const encryptedToken = this.encryptionService.encrypt(res.data.token);
               localStorage.setItem('token', encryptedToken);
               localStorage.setItem('role', res.data.role);
@@ -119,16 +122,25 @@ export class LoginComponent implements AfterViewChecked {
                 this.routerService.navigateByUrl('/doctor/home');
               }
             } else {
-              this.toasterService.error(res.message);
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: res.message
+              }, 'error-light')
             }
-          }else if(res && res?.status === 401 && !res?.verified){
+          } else if (res && res?.status === 401 && !res?.verified) {
             this.loginOTP = true;
-            this.toasterService.error(res?.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: res?.message
+            }, 'error-light')
           }
           this.pendoService.sendMetaData(res?.data)
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         }
       });
     } else {
@@ -148,10 +160,16 @@ export class LoginComponent implements AfterViewChecked {
       this.authService.validateOtp(payload).subscribe({
         next: (res) => {
           if (res?.status === 400) {
-            this.toasterService.error(res?.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: res?.message
+            }, 'error-light')
           }
           if (res?.status === 200) {
-            this.toasterService.success(res?.message);
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
             this.login();
             const encryptedToken = this.encryptionService.encrypt(res.data.token);
             localStorage.setItem('token', encryptedToken);
@@ -167,13 +185,22 @@ export class LoginComponent implements AfterViewChecked {
               localStorage.setItem('doctorId', res.data.id.toString());
               this.routerService.navigateByUrl('/doctor/home');
             }
-            this.toasterService.success("Logged in successfully");
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: "Logged in successfully"
+            }, 'success-light')
           } else {
-            this.toasterService.error(res?.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: res?.message
+            }, 'error-light')
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         }
       });
     }
@@ -197,13 +224,22 @@ export class LoginComponent implements AfterViewChecked {
             this.validateForgPass = true;
             this.ResetOTP = false;
             this.forgotPassForm.get('email')?.disable();
-            this.toasterService.success(res.message);
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
           } else {
-            this.toasterService.error(res.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: res.message
+            }, 'error-light')
           }
         },
         error: (err) => {
-          this.toasterService.error(err.error.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err.error.message
+          }, 'error-light')
         }
       });
     }
@@ -237,11 +273,17 @@ export class LoginComponent implements AfterViewChecked {
             this.sentOtp = false;
             this.validateForgPass = false;
             this.ResetOTP = true;
-            this.toasterService.success(res.message);
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
           }
         },
         error: (err) => {
-          this.toasterService.error(err.error.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err.error.message
+          }, 'error-light')
         }
       });
     }
@@ -264,11 +306,17 @@ export class LoginComponent implements AfterViewChecked {
         next: (res: any) => {
           if (res && res.status === 200) {
             this.routerService.navigate(['/login']);
-            this.toasterService.success(res.message);
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
           }
         },
         error: (err) => {
-          this.toasterService.error(err.error.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err.error.message
+          }, 'error-light')
         }
       });
     }
@@ -286,11 +334,17 @@ export class LoginComponent implements AfterViewChecked {
       this.authService.resendOtp(payload).subscribe({
         next: (res) => {
           if (res?.status === 200) {
-            this.toasterService.success(res.message);
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         }
       });
     }

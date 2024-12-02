@@ -10,7 +10,7 @@ import { Role } from '../../../shared/enum/role';
 import { MatDialog } from '@angular/material/dialog';
 import { AddCodesComponent } from '../../../shared/components/add-codes/add-codes.component';
 import { TranscriptThredComponent } from '../../../shared/components/transcript-thred/transcript-thred.component';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../../shared/services/toaster.service';
 import { TranslationService } from '../../../shared/services/translation.service';
 import { CommonService } from '../../../shared/services/common.service';
 
@@ -40,15 +40,15 @@ export class PatientDetailsComponent {
   progressStatus!: string;
   uploaded_data: any[] = [];
   isContentEditable: boolean = false;
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   citation!: Array<{ start: string, text: string }>;
   translateLangugae: any;
   payload = {
     target: '',
     q: ['']
   }
-  targetLanguage!:string;
-  summaryBackup!:string;
+  targetLanguage!: string;
+  summaryBackup!: string;
 
   @ViewChild('citationsModal', { static: true }) citationsModal!: TemplateRef<any>;
 
@@ -86,58 +86,58 @@ export class PatientDetailsComponent {
     this.payload.target = this.targetLanguage;
 
     // Create an array to hold the translation promises
-    const translationPromises = this.commonService.translateLanguage(objectsArray, targetLanguage,this.summaryBackup);
+    const translationPromises = this.commonService.translateLanguage(objectsArray, targetLanguage, this.summaryBackup);
     // Handle all translation promises
     Promise.all(translationPromises).then(updatedObjects => {
       this.uploaded_data = updatedObjects;
-      this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el:any)=>el?.transaltedSummary)[0])
+      this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el: any) => el?.transaltedSummary)[0])
     }).catch(error => {
-        console.error("Error in processing translations:", error);
+      console.error("Error in processing translations:", error);
     });
-}
+  }
 
-getPatientData(patientId: string, created_by_id?: string) {
-  this.ngZone.runOutsideAngular(() => {
-    const role = localStorage.getItem('role');
-    let payload;
-    if (role === Role.ROLE_D) {
-      payload = {}
-    } else {
-      payload = {
-        created_by_id: localStorage.getItem('doctorId') || ''
-      }
-    }
-
-    this.patientService.retrievePatientHistory(payload, patientId).pipe().subscribe({
-      next: (response: any) => {
-        if (response) {
-          const patientData = response as PatientListResponse;
-          if (patientData.status === 200) {
-            this.ngZone.run(() => {
-              this.dataSource = [patientData.data];
-              this.progressStatus = response?.data?.progress_status;
-              this.patientDetailsForm.get('transcript')?.setValue(response?.data?.transcript || 'No Data Available');
-              this.summaryBackup = response?.data?.summary;
-              this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary || 'No Data Available');
-              this.ICDCodes = response?.data?.mcd_code.filter((code: any) => code?.type === 'icd');
-              this.CPTCodes = response?.data?.mcd_code.filter((code: any) => code?.type === 'cpt');
-              this.citations = JSON.parse(response?.data?.citation);
-              this.uploaded_data = response?.data?.uploaded_data?.map((el: any, index: number) => {
-                return {
-                  ...el,
-                  citation: JSON.parse(el?.citation),
-                  loader: false,
-                  optimized_transcript: JSON.parse(el?.optimized_transcript)?.optimizedTranscription || JSON.parse(el?.optimized_transcript)?.OptimizedTranscription,
-                  index: index + 1
-                }
-              });
-            });
-          }
+  getPatientData(patientId: string, created_by_id?: string) {
+    this.ngZone.runOutsideAngular(() => {
+      const role = localStorage.getItem('role');
+      let payload;
+      if (role === Role.ROLE_D) {
+        payload = {}
+      } else {
+        payload = {
+          created_by_id: localStorage.getItem('doctorId') || ''
         }
       }
+
+      this.patientService.retrievePatientHistory(payload, patientId).pipe().subscribe({
+        next: (response: any) => {
+          if (response) {
+            const patientData = response as PatientListResponse;
+            if (patientData.status === 200) {
+              this.ngZone.run(() => {
+                this.dataSource = [patientData.data];
+                this.progressStatus = response?.data?.progress_status;
+                this.patientDetailsForm.get('transcript')?.setValue(response?.data?.transcript || 'No Data Available');
+                this.summaryBackup = response?.data?.summary;
+                this.patientDetailsForm.get('summary')?.setValue(response?.data?.summary || 'No Data Available');
+                this.ICDCodes = response?.data?.mcd_code.filter((code: any) => code?.type === 'icd');
+                this.CPTCodes = response?.data?.mcd_code.filter((code: any) => code?.type === 'cpt');
+                this.citations = JSON.parse(response?.data?.citation);
+                this.uploaded_data = response?.data?.uploaded_data?.map((el: any, index: number) => {
+                  return {
+                    ...el,
+                    citation: JSON.parse(el?.citation),
+                    loader: false,
+                    optimized_transcript: JSON.parse(el?.optimized_transcript)?.optimizedTranscription || JSON.parse(el?.optimized_transcript)?.OptimizedTranscription,
+                    index: index + 1
+                  }
+                });
+              });
+            }
+          }
+        }
+      });
     });
-  });
-}
+  }
 
 
   sendCodeReview(patientId: string, event: MatRadioChange) {
@@ -229,7 +229,7 @@ getPatientData(patientId: string, created_by_id?: string) {
     return upload.key;
   }
 
-  copyToClipBoard(controlValue: any, index:number) {
+  copyToClipBoard(controlValue: any, index: number) {
     let value;
     if (controlValue === 'transcript') {
       value = document.querySelector(`#trnascriptBox-${index}`)!.textContent!;
@@ -238,12 +238,22 @@ getPatientData(patientId: string, created_by_id?: string) {
     }
     if (value) {
       navigator.clipboard.writeText(value).then(() => {
-        this.toasterService.success("Copied")
+        this.toasterService.showToaster({
+          title: 'Success',
+          message: "Copied"
+        }, 'success-light')
       }).catch((error) => {
-        this.toasterService.error("Failed to Copy");
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: "Failed to copy"
+        }, 'error-light')
       })
     } else {
-      this.toasterService.error("No Value to copy")
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: "No Value to copy"
+      }, 'error-light')
+      
     }
   }
 

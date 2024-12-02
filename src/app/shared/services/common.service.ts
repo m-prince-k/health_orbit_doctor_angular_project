@@ -5,7 +5,9 @@ import { ConfirmComponent } from '../components/confirm/confirm.component';
 import { TranslationService } from './translation.service';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from './toaster.service';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -21,7 +23,7 @@ interface cnfModelData {
 })
 export class CommonService {
 
-  private activeRequests:number = 0;
+  private activeRequests: number = 0;
 
 
 
@@ -39,55 +41,73 @@ export class CommonService {
   translationService = inject(TranslationService)
   authService = inject(AuthService);
   router = inject(Router);
-  toasterService = inject(ToastrService);
-  
+  toasterService = inject(ToasterService);
+  http = inject(HttpClient);
+
+  private VERSION_STORE_URL = 'store/web/version';
+  private VERSION_GET_URL = 'get/web/version';
+
 
 
 
   logoutOnIdle() {
+    console.log("LogoutIdle initialized");
+
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
-    const timeoutTime = 5 * 60 * 1000;
-    const warningTime = timeoutTime - 5 * 60 * 1000;
 
+    const timeoutDuration = 15 * 60 * 1000; // 5 minutes
+    const warningDuration = 1 * 60 * 1000; // 1 minute before timeout
 
     const showWarning = () => {
-      console.log("Warning: 5 minutes remaining to stay active.");
-      // Display a message to the user indicating the session will expire soon
-      // this.displaySessionWarning("Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.");
-      this.toasterService.info('Session Expire soon', 'Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.')
+      console.log("Warning: 1 minute remaining to stay active.");
+      this.toasterService.showToaster({
+        title: 'Session Expiring Soon',
+        message: 'Your session will expire in 1 minute due to inactivity. Please interact with the page to keep it active.'
+      }, 'info-light');
     };
 
-    const resetTime = () => {
-      if (time) clearTimeout(time);
-      // if (warningTimeout) clearTimeout(warningTimeout);
+    const logoutUser = () => {
+      console.log("Logging out due to inactivity.");
+      this.authService.logoutUser().subscribe(() => {
+        stopIdleTimer();
+        this.logoutIfInActive();
+        // Optionally redirect or perform other actions after logout
+      });
+    };
 
-      // warningTimeout = setTimeout(showWarning, warningTime);
-      time = setTimeout(() => {
-        this.logoutIfInActive()
-      }, timeoutTime);
+    const resetTimers = () => {
+      if (time) clearTimeout(time);
+      if (warningTimeout) clearTimeout(warningTimeout);
+
+      warningTimeout = setTimeout(showWarning, warningDuration);
+      time = setTimeout(logoutUser, timeoutDuration);
+    };
+
+    const manageEventListeners = (action: "add" | "remove") => {
+      ["mousemove", "click", "keydown"].forEach((event) => {
+        document[`${action}EventListener`](event, resetTimers);
+      });
     };
 
     const startIdleTimer = () => {
-      document.addEventListener("mousemove", resetTime);
-      document.addEventListener("click", resetTime);
-      document.addEventListener("keydown", resetTime);
-      resetTime(); // Start the initial timer
+      stopIdleTimer(); // Clean up any existing timers or listeners
+      manageEventListeners("add");
+      resetTimers(); // Initialize the timers
     };
 
     const stopIdleTimer = () => {
       if (time) clearTimeout(time);
-      document.removeEventListener("mousemove", resetTime);
-      document.removeEventListener("click", resetTime);
-      document.removeEventListener("keydown", resetTime);
+      if (warningTimeout) clearTimeout(warningTimeout);
+      manageEventListeners("remove");
     };
 
-    // Initialize the idle timer on page load
     startIdleTimer();
 
-    // Cleanup when navigating away or logging out
-    this.authService.logoutUser().subscribe(() => stopIdleTimer());
+    // Ensure cleanup when logging out
+    return () => stopIdleTimer();
   }
+
 
 
   logoutIfInActive() {
@@ -103,7 +123,7 @@ export class CommonService {
   showLoader() {
     this.activeRequests++;
     console.log(`showLoader called. Active requests: ${this.activeRequests}`);
-    if(this.activeRequests === 1){
+    if (this.activeRequests === 1) {
       return this.isLoading.next(true);
     }
   }
@@ -111,7 +131,7 @@ export class CommonService {
   hideLoader() {
     this.activeRequests = Math.max(0, this.activeRequests - 1); // Prevent negative values
     console.log(`hideLoader called. Active requests: ${this.activeRequests}`);
-    if(this.activeRequests === 0){
+    if (this.activeRequests === 0) {
       return this.isLoading.next(false);
     }
   }
@@ -121,7 +141,7 @@ export class CommonService {
   }
 
 
-  reloadApplication(){
+  reloadApplication() {
     window.location.reload();
   }
 
@@ -273,6 +293,17 @@ export class CommonService {
     this.downloadCSV(csvData, fileName);
   }
 
+
+  // save web version 
+  saveWebVersion(payload:{version:string, type:string}){
+    return this.http.post(`${environment.url}${this.VERSION_STORE_URL}`,payload)
+  }
+
+
+  // Get web Version
+  getWebVersion(){
+    return this.http.get(`${environment.url}${this.VERSION_GET_URL}`);
+  }
 
 
 

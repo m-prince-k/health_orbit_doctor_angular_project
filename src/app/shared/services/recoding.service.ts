@@ -2,8 +2,8 @@
 
 
 import { Injectable, ChangeDetectorRef, WritableSignal, signal, inject } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject } from 'rxjs';
+import { ToasterService } from './toaster.service';
 
 @Injectable({
   providedIn: 'root'
@@ -27,7 +27,7 @@ export class RecodingService {
   // audioBlob$:BehaviorSubject<Blob | null> = new BehaviorSubject<Blob | null>(null);
   audioBlob$: WritableSignal<File | undefined> = signal(undefined);
 
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
 
   constructor() { }
 
@@ -51,7 +51,7 @@ export class RecodingService {
       this.mediaRecorder = new MediaRecorder(stream);
 
       if (!MediaRecorder.isTypeSupported(this.mediaRecorder.mimeType)) {
-        this.toasterService.error(`Unsupported MIME type: ${this.mediaRecorder.mimeType}`);
+        this.toasterService.showToaster({title:'Error',message:`Unsupported MIME type: ${this.mediaRecorder.mimeType}`},'error-light');
 
       }
 
@@ -65,18 +65,27 @@ export class RecodingService {
         if (event.data.size > 0) {
           this.audioChunks.push(event.data);
         } else {
-          this.toasterService.error('Data available event fired, but no data in the chunk.');
+          this.toasterService.showToaster({
+            title:'Error',
+            message:'Data available event fired, but no data in the chunk.'
+          },'error-light');
         }
       };
 
       this.mediaRecorder.onstop = () => {
         if (this.audioChunks.length === 0) {
-          this.toasterService.error('Recording stopped but no data was recorded. Possible hardware or configuration issue.');
+          this.toasterService.showToaster({
+            title:'Error',
+            message:'Recording stopped but no data was recorded. Possible hardware or configuration issue.'
+          },'error-light');
           return;
         }
         const audioBlob = new Blob(this.audioChunks, { type: 'audio/mpeg' });
         if (audioBlob.size === 0) {
-          this.toasterService.error('Generated audio blob is empty. Investigate further.');
+          this.toasterService.showToaster({
+            title:'Error',
+            message:'Generated audio blob is empty. Investigate further.'
+          },'error-light');
           return;
         }
 
@@ -87,13 +96,20 @@ export class RecodingService {
       };
 
       this.mediaRecorder.onerror = (event) => {
-        this.toasterService.error(`MediaRecorder encountered an error: ${event}`);
+        this.toasterService.showToaster({
+          title:'Error',
+          message:`MediaRecorder encountered an error: ${event}`
+        },'error-light');
+        
       };
 
       this.mediaRecorder.start();
       this.startTimer();
     } catch (error) {
-      this.toasterService.error(`Error starting recording ${error}`);
+      this.toasterService.showToaster({
+        title:'Error',
+        message:`Error starting recording ${error}`
+      },'error-light');
     }
   }
 

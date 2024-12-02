@@ -23,7 +23,6 @@ import {
 } from '../../shared/modal/newPayload.modal';
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToastrService } from 'ngx-toastr';
 import { ActivatedRoute } from '@angular/router';
 import { PatientService } from '../../shared/services/patient.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -42,6 +41,7 @@ import { CommonService } from '../../shared/services/common.service';
 import { AuthService } from '../../shared/services/auth.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import similarity from 'compute-cosine-similarity';
+import { ToasterService } from '../../shared/services/toaster.service';
 
 export interface uppendValue {
   summary: string;
@@ -246,7 +246,7 @@ export class DrNewConversationComponent implements OnInit {
     private modalService: MatDialog,
     private patientService: PatientService,
     private conversationService: ConversationService,
-    private toasterService: ToastrService,
+    private toasterService: ToasterService,
     private encryptionService: EncryptionService,
     private ngZone: NgZone,
     private route: ActivatedRoute
@@ -255,7 +255,11 @@ export class DrNewConversationComponent implements OnInit {
   ngOnInit(): void {
     this.callOnInit();
     window.addEventListener('offline', () => {
-      this.toasterService.error('Internet is not connected');
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Internet is not connected'
+      }, 'error-light')
+
     });
   }
 
@@ -477,7 +481,11 @@ export class DrNewConversationComponent implements OnInit {
   checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
     if (isAudioRecorded && isAudioRecorded instanceof File) {
       if (!navigator.onLine) {
-        this.toasterService.error('check your network connection', 'Internet Connection');
+        this.toasterService.showToaster({
+          title: 'Internet Connection',
+          message: 'check your network connection ',
+        }, 'error-light')
+
         return;
       }
       this.retryTranscriptPayload = isAudioRecorded;
@@ -522,12 +530,20 @@ export class DrNewConversationComponent implements OnInit {
         this.conversationService.selectConversation$().toString()
       );
       this.commonService.showLoader();
+      this.toasterService.showToaster({
+        title: "In Progress",
+        message: 'Transcript is Generating',
+      }, 'info-light')
       this.conversationService
         .generateTranscript(formData)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (response: Generate_transcript_Response) => {
             if (response.status === 200) {
+              this.toasterService.showToaster({
+                title: "Success",
+                message: 'Transcript generated successfully',
+              }, 'success-light')
               this.update_transcript(response?.data?.transcript);
               this.update_file_url(response?.data?.file_url);
               this.transcripttion_id = response?.data?.id;
@@ -558,7 +574,10 @@ export class DrNewConversationComponent implements OnInit {
               } else {
                 this.showDownloadAudio(isAudioRecorded);
                 if (error?.error?.message) {
-                  this.toasterService.error(error?.error?.message);
+                  this.toasterService.showToaster({
+                    title: 'Error',
+                    message: error?.error?.message
+                  }, 'error-light')
                 }
               }
             }
@@ -581,13 +600,19 @@ export class DrNewConversationComponent implements OnInit {
   showDownloadAudio(AudioBlob: File) {
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
-    this.toasterService.error("Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss");
+    this.toasterService.showToaster({
+      title: 'Error',
+      message: "Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss."
+    }, 'error-light')
   }
 
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
       this.retryCount++;
-      this.commonService.showLoader();
+      this.toasterService.showToaster({
+        title: "In Progress",
+        message: 'Optimize Transcript is Generating',
+      }, 'info-light')
       this.conversationService
         .optimiseTranscript({
           session_model_id: +this.selectedSession?.id,
@@ -597,6 +622,10 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: Optimize_Transcript_Response) => {
             if (response && response?.status === 200) {
               if (response?.data?.optimized_transcript) {
+                this.toasterService.showToaster({
+                  title: "Success",
+                  message: 'Optimized Transcript generated successfully',
+                }, 'success-light')
                 this.optimizeTranscriptBackup =
                   response?.data?.optimized_transcript;
                 this.update_optimized_transcript(
@@ -614,19 +643,22 @@ export class DrNewConversationComponent implements OnInit {
             this.optimizeTranscriptFailed = true;
             this.transcriptOption = 'optimised';
             this.changeDetectionRef.detectChanges();
-            this.toasterService.error(error?.error?.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: error?.error?.message
+            }, 'error-light')
           },
           complete: () => {
             this.transcriptOption = 'optimised';
             this.retryCount = 1;
-            this.commonService.hideLoader();
             this.changeDetectionRef.detectChanges();
           },
         });
     } else {
-      this.toasterService.error(
-        'Session model id and transcription id is required to optimize transcript'
-      );
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Session model id and transcription id is required to optimize transcript'
+      }, 'error-light')
     }
   }
 
@@ -711,9 +743,10 @@ export class DrNewConversationComponent implements OnInit {
 
   Create() {
     if (this.selectedSessionList.length >= 5) {
-      this.toasterService.error(
-        'Please select fewer sessions to generate the summary.'
-      );
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please select fewer sessions to generate the summary.'
+      }, 'error-light')
       return;
     }
     const payload = {
@@ -729,10 +762,18 @@ export class DrNewConversationComponent implements OnInit {
     this.isreferralLetter = false;
     this.referralLetterData = null;
     this.commonService.showLoader();
+    this.toasterService.showToaster({
+      title: "In Progress",
+      message: 'Summary is Generating',
+    }, 'info-light')
     this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: Generate_Summary_Response) => {
         if (res) {
           if (res && res?.status === 200) {
+            this.toasterService.showToaster({
+              title: "Success",
+              message: 'Summary generated successfully',
+            }, 'success-light')
             this.currentSummary = res?.data?.summary;
             this.selectedPrompt = res?.data?.prompt;
             this.update_summary(res?.data?.summary);
@@ -748,7 +789,10 @@ export class DrNewConversationComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         if (error) {
-          this.toasterService.error(error?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: error?.error?.message
+          }, 'error-light')
         }
       },
       complete: () => {
@@ -983,7 +1027,10 @@ export class DrNewConversationComponent implements OnInit {
       textAreaElement.value = summaryElement.innerText;
       document.body.appendChild(textAreaElement);
       navigator.clipboard.writeText(textAreaElement.value!).then(() => {
-        this.toasterService.success("Copied");
+        this.toasterService.showToaster({
+          title: 'Success',
+          message: 'Summary Copied'
+        }, 'success-light');
         document.body.removeChild(textAreaElement);
 
       });
@@ -996,7 +1043,10 @@ export class DrNewConversationComponent implements OnInit {
     )!;
     if (transcriptElement) {
       navigator.clipboard.writeText(transcriptElement.textContent!).then(() => {
-        this.toasterService.success('Transcript Copied');
+        this.toasterService.showToaster({
+          title: 'Success',
+          message: 'Transcript Copied'
+        }, 'success-light')
       });
     }
   }
@@ -1065,6 +1115,10 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   GenerateReferralLetter() {
+    this.toasterService.showToaster({
+      title: 'In Progress',
+      message: 'Follow up letter is generating'
+    }, 'info-light');
     this.conversationService.refereLetter({ id: this.transcripttion_id || this.selectedSession?.transcription_id }).subscribe({
       next: (response: any) => {
         if (response && response?.status) {
@@ -1081,6 +1135,10 @@ export class DrNewConversationComponent implements OnInit {
                 }
               })
               this.referralLetterData!.value = parsedHtml.body.innerHTML;
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: 'Follow up letter generated Successfully'
+              }, 'success-light');
             }
           } catch (error) {
 
@@ -1143,17 +1201,26 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: any) => {
             if (response?.status === 200) {
               this.update_note(response?.data);
-              this.toasterService.success(response?.message);
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: response?.message
+              }, 'success-light')
               this.is_addNote = false;
             }
           },
           error: (err) => {
-            this.toasterService.error(err?.error?.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: err?.error?.message
+            }, 'error-light')
             this.is_addNote = false;
           }
         });
     } else {
-      this.toasterService.error('Please give some notes first!');
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please give some notes first!'
+      }, 'error-light');
     }
   }
   update_note(note: string) {
@@ -1175,13 +1242,19 @@ export class DrNewConversationComponent implements OnInit {
     //     next: (response: any) => {
     //       if (response?.status === 200) {
     //         this.update_note(response?.data);
-    //         this.toasterService.success(response?.message);
+    //         this.toasterService.showToaster({
+    //         title: 'Success',
+    //          message: response?.message
+    //     }, 'success-light')
     //         this.is_addNote = false;
     //         this.dialogRef.close(true);
     //       }
     //     },
     //     error: (err) => {
-    //       this.toasterService.error(err?.error?.message);
+    //      this.toasterService.showToaster({
+    //        title: 'Error',
+    //       message: err?.error?.message
+    //      }, 'error-light')
     //     },
     //   });
     this.is_addNote = false;
@@ -1562,22 +1635,22 @@ export class DrNewConversationComponent implements OnInit {
       }
       // Remove existing highlights from both summary and transcript
       this.removeExistingHighlights();
-  
+
       const target = event?.target as HTMLLIElement;
       const value = target?.textContent?.trim().toLowerCase();
-  
+
       // Highlight the clicked summary text
       if (target && value) {
         target.innerHTML = `<span class="highlight">${target.textContent}</span>`;
       }
-  
+
       if (this.citaitonHighlightArray.length) {
         // Find the most similar summary using cosine similarity
         const data = this.findMostSimilarMatch(value!, this.citaitonHighlightArray, 'summary');
-  
+
         if (data) {
           const matchingTexts = data?.optimizeTranscript;
-  
+
           if (matchingTexts) {
             matchingTexts.forEach((text: string) => {
               this.optimized_transcrip_value.forEach((citaitonText: any) => {
@@ -1586,18 +1659,18 @@ export class DrNewConversationComponent implements OnInit {
                     .trim()
                     .toLowerCase()
                     .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-  
+
                   // Find if this transcript is similar enough to the matching summary
                   if (this.getCosineSimilarity(innerText, text.trim().toLowerCase()) > 0.7) { // Threshold = 0.7
                     const textAfterReplace = this.wrapWithSpan(
                       innerText,
                       'highlight'
                     );
-  
+
                     citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(
                       textAfterReplace
                     );
-  
+
                     const elementToScrollTo = document.querySelector('.doctorPatientConversation .highlight');
                     if (elementToScrollTo) {
                       elementToScrollTo.scrollIntoView({
@@ -1614,54 +1687,54 @@ export class DrNewConversationComponent implements OnInit {
       }
     }
   }
-  
+
   /**
- * Finds the most similar match using cosine similarity.
- * @param target - The text to compare.
- * @param array - Array of objects to search.
- * @param key - The key to compare (e.g., 'summary').
- * @returns The most similar object or null.
- */
-findMostSimilarMatch(target: string, array: any[], key: string): any {
-  if (!target || !array || !key) return null;
+  * Finds the most similar match using cosine similarity.
+  * @param target - The text to compare.
+  * @param array - Array of objects to search.
+  * @param key - The key to compare (e.g., 'summary').
+  * @returns The most similar object or null.
+  */
+  findMostSimilarMatch(target: string, array: any[], key: string): any {
+    if (!target || !array || !key) return null;
 
-  let mostSimilarItem = null;
-  let highestScore = 0;
+    let mostSimilarItem = null;
+    let highestScore = 0;
 
-  array.forEach((item) => {
-    const text = item[key]?.trim().toLowerCase();
-    const similarityScore = this.getCosineSimilarity(target, text);
+    array.forEach((item) => {
+      const text = item[key]?.trim().toLowerCase();
+      const similarityScore = this.getCosineSimilarity(target, text);
 
-    if (similarityScore > highestScore) {
-      highestScore = similarityScore;
-      mostSimilarItem = item;
-    }
-  });
+      if (similarityScore > highestScore) {
+        highestScore = similarityScore;
+        mostSimilarItem = item;
+      }
+    });
 
-  return highestScore >= 0.7 ? mostSimilarItem : null; // Threshold = 0.7
-}
+    return highestScore >= 0.7 ? mostSimilarItem : null; // Threshold = 0.7
+  }
 
-/**
- * Computes the cosine similarity between two strings.
- * @param text1 - First string.
- * @param text2 - Second string.
- * @returns Cosine similarity score between 0 and 1.
- */
-getCosineSimilarity(text1: string, text2: string): number {
-  if (!text1 || !text2) return 0;
+  /**
+   * Computes the cosine similarity between two strings.
+   * @param text1 - First string.
+   * @param text2 - Second string.
+   * @returns Cosine similarity score between 0 and 1.
+   */
+  getCosineSimilarity(text1: string, text2: string): number {
+    if (!text1 || !text2) return 0;
 
-  const words1 = text1.split(/\s+/);
-  const words2 = text2.split(/\s+/);
+    const words1 = text1.split(/\s+/);
+    const words2 = text2.split(/\s+/);
 
-  const wordSet = new Set([...words1, ...words2]);
+    const wordSet = new Set([...words1, ...words2]);
 
-  const vector1 = Array.from(wordSet).map((word) => words1.filter((w) => w === word).length);
-  const vector2 = Array.from(wordSet).map((word) => words2.filter((w) => w === word).length);
+    const vector1 = Array.from(wordSet).map((word) => words1.filter((w) => w === word).length);
+    const vector2 = Array.from(wordSet).map((word) => words2.filter((w) => w === word).length);
 
-  return similarity(vector1, vector2)!; // Compute cosine similarity
-}
+    return similarity(vector1, vector2)!; // Compute cosine similarity
+  }
 
-  
+
 
   removeExistingHighlights() {
     // Remove highlights from transcript

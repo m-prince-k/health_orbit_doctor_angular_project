@@ -10,7 +10,7 @@ import { PatientService } from '../../../shared/services/patient.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { DatePipe } from '@angular/common';
 import { CreatePromptComponent } from '../create-prompt/create-prompt.component';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../../shared/services/toaster.service';
 
 @Component({
   selector: 'app-prompt-list',
@@ -40,7 +40,7 @@ export class PromptListComponent implements AfterViewChecked{
   commonService = inject(PatientService)
   searchForm!:FormGroup;
   checked = false;
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
 
   constructor(private cdr: ChangeDetectorRef) { }
   
@@ -123,7 +123,10 @@ export class PromptListComponent implements AfterViewChecked{
     this.doctorService.enableDisable(element?.id, {}).subscribe({
       next:(res)=>{
         if(res?.status===200){
-          this.toasterService.success(res?.message);
+         this.toasterService.showToaster({
+        title: 'Success',
+        message: res?.message
+      }, 'success-light')
         }
       }
     });

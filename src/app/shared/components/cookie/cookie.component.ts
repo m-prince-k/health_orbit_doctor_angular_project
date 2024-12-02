@@ -3,7 +3,7 @@ import { SharedModule } from '../../shared.module';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ConversationService } from '../../services/conversation.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../services/toaster.service';
 import { cookiesPayload } from '../../modal/newPayload.modal';
 
 @Component({
@@ -20,7 +20,7 @@ export class CookieComponent {
 
   cookiesPreferenceForm!: FormGroup;
   conversationService = inject(ConversationService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
 
   @Output() closeCookiesModal: EventEmitter<boolean> = new EventEmitter<boolean>();
 
@@ -70,7 +70,10 @@ export class CookieComponent {
         }
       },
       error: (error: HttpErrorResponse) => {
-        this.toasterService.error(error?.error?.message);
+        this.toasterService.showToaster({
+        title: 'Error',
+        message: error?.error?.message
+      }, 'error-light')
       }
     });
   }

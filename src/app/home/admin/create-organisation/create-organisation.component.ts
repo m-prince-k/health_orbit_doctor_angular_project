@@ -13,7 +13,7 @@ import { GenericResponse } from '../../../shared/modal/payload.modal';
 import { catchError, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RoleCode } from '../../../shared/enum/role';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../../shared/services/toaster.service';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
@@ -31,7 +31,7 @@ import { Router } from '@angular/router';
 export class CreateOrganisationComponent {
   createOrgainsationForm!: FormGroup;
   commonService = inject(DoctorService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   modalService = inject(MatDialog);
   idEditForm: boolean = false;
   orgId!: string;
@@ -97,7 +97,10 @@ export class CreateOrganisationComponent {
         }
       },
       error: (err) => {
-        this.toasterService.success(err?.error?.message);
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: err?.error?.message
+        }, 'error-light')
       },
     });
   }
@@ -153,26 +156,34 @@ export class CreateOrganisationComponent {
           if (response) {
             const data = response as GenericResponse;
             if (data.status === 200) {
-              this.toasterService.success('Organisation created Successfully');
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: 'Organisation created Successfully',
+              }, 'success-light')
               this.createOrgainsationForm.reset();
               this.dialogRef?.close(true);
             } else {
-              this.toasterService.error(
-                'Error: ' + (data.message || 'Unknown error occurred')
-              );
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: data.message,
+              }, 'error-light')
             }
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
     } else {
       this.createOrgainsationForm.markAllAsTouched();
       this.createOrgainsationForm.markAsDirty();
-      this.toasterService.error(
-        'Please fill out the form correctly before submitting.'
-      );
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please fill out the form correctly before submitting.',
+      }, 'error-light')
     }
   }
 
@@ -192,26 +203,34 @@ export class CreateOrganisationComponent {
           if (response) {
             const data = response as GenericResponse;
             if (data.status === 200) {
-              this.toasterService.success(data.message);
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: data.message,
+              }, 'success-light')
               this.createOrgainsationForm.reset();
               this.dialogRef?.close(true);
             } else {
-              this.toasterService.error(
-                'Error: ' + (data.message || 'Unknown error occurred')
-              );
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: data.message
+              }, 'error-light')
             }
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
     } else {
       this.createOrgainsationForm.markAllAsTouched();
       this.createOrgainsationForm.markAsDirty();
-      this.toasterService.error(
-        'Please fill out the form correctly before submitting.'
-      );
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please fill out the form correctly before submitting.',
+      }, 'error-light')
     }
   }
 
