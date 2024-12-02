@@ -8,7 +8,7 @@ import { DoctorService } from '../../../shared/services/doctor.service';
 import { PatientService } from '../../../shared/services/patient.service';
 import { SharedModule } from '../../../shared/shared.module';
 import { DatePipe } from '@angular/common';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../../shared/services/toaster.service';
 import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
@@ -18,7 +18,7 @@ import { CommonService } from '../../../shared/services/common.service';
   templateUrl: './specialization-list.component.html',
   styleUrl: './specialization-list.component.scss'
 })
-export class SpecializationListComponent implements AfterViewChecked{
+export class SpecializationListComponent implements AfterViewChecked {
   displayedColumns: string[] = ['Sr no', 'Name', 'Created Date', 'Actions'];
   dataSource = <any>([]);
   pagination: any = { search_key: '', search_column: '', order_by: '', order: 'asc', per_page: 10, page: 1 };
@@ -33,14 +33,14 @@ export class SpecializationListComponent implements AfterViewChecked{
   cardBackgroundColor = ['rgb(244 232 255)', 'rgb(255 244 222)', 'rgb(220 252 231)', 'rgb(255 226 230)']
   subBtnName: string = 'Create';
   stats_id!: number | string;
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   commanService = inject(CommonService);
 
   @ViewChild('addEditForm', { static: true }) addEditForm!: TemplateRef<any>
 
   constructor(private cdr: ChangeDetectorRef) { }
-  
+
   ngOnInit() {
     this.forminitialize();
     this.callOninit();
@@ -95,11 +95,17 @@ export class SpecializationListComponent implements AfterViewChecked{
         if (response) {
           this.stats_id = '';
           this.loadSpecialization({ per_page: 9999 });
-          this.toasterService.success(response.message);
+          this.toasterService.showToaster({
+            title: 'Success',
+            message: response.message
+          }, 'success-light')
         }
       },
       error: (err: any) => {
-        this.toasterService.error("Something went wrong!");
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: err?.error?.message
+        }, 'error-light')
       },
     });
   }
@@ -133,7 +139,10 @@ export class SpecializationListComponent implements AfterViewChecked{
         next: (response: any) => {
           if (response) {
             this.specializationForm.reset();
-            this.toasterService.success("Specialization created Successfully");
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: "Specialization created Successfully"
+            }, 'success-light')
             this.specializationForm.get('name')?.setValue('')
             this.specializationForm.updateValueAndValidity();
             this.subBtnName = 'Create';
@@ -147,7 +156,10 @@ export class SpecializationListComponent implements AfterViewChecked{
           this.specializationForm.get('name')?.setValue('')
           this.specializationForm.updateValueAndValidity();
           this.subBtnName = 'Create';
-          this.toasterService.error("Something went wrong!");
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
     }
@@ -159,7 +171,10 @@ export class SpecializationListComponent implements AfterViewChecked{
             this.specializationForm.reset();
             this.specializationForm.get('name')?.setValue('')
             this.specializationForm.updateValueAndValidity();
-            this.toasterService.success("Specialization updated Successfully");
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: "Specialization updated Successfully"
+            }, 'success-light')
             this.subBtnName = 'Create';
             this.stats_id = '';
             this.loadSpecialization({ per_page: 10 });
@@ -171,7 +186,10 @@ export class SpecializationListComponent implements AfterViewChecked{
           this.specializationForm.reset();
           this.specializationForm.get('name')?.setValue('')
           this.specializationForm.updateValueAndValidity();
-          this.toasterService.error("Something went wrong!");
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
     }
@@ -220,7 +238,10 @@ export class SpecializationListComponent implements AfterViewChecked{
     this.doctorService.specializationEnableDisable(element?.id, {}).subscribe({
       next: (res) => {
         if (res?.status === 200) {
-          this.toasterService.success(res?.message);
+          this.toasterService.showToaster({
+            title: 'Success',
+            message: res?.message
+          }, 'success-light')
         }
       }
     });
@@ -229,5 +250,5 @@ export class SpecializationListComponent implements AfterViewChecked{
   ngAfterViewChecked() {
     this.cdr.detectChanges();
   }
-  
+
 }

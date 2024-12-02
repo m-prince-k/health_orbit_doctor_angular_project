@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { MatDialogRef, MatDialog } from '@angular/material/dialog';
 import { MatSelectChange } from '@angular/material/select';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../shared/services/auth.service';
 import { ConversationService } from '../../shared/services/conversation.service';
@@ -125,7 +125,7 @@ export class DrSettingsComponent {
     translationService = inject(TranslationService);
     encryptionService = inject(EncryptionService);
     conversationService = inject(ConversationService);
-    toasterService = inject(ToastrService);
+    toasterService = inject(ToasterService);
     doctorService = inject(DoctorService);
     patientService = inject(PatientService);
     ngOnInit() {

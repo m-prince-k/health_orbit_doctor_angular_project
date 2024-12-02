@@ -1,0 +1,70 @@
+@switch (toasterService.toasterType()) {
+    @case ('success-light') {
+    <ng-container>
+        <div class="toasterWrapper success-light" [class.show]="toasterService.isShowToast()">
+            <img src="assets/icons/tick-circle.svg" alt="toasterIcon" class="toastIcon">
+            <div class="contentWrapper">
+                @if(toasterService.toasterConfig().title){
+    
+                <p class="mb-0 body-medium toastTitle">{{toasterService.toasterConfig().title}}</p>
+                }
+                <p class="mb-0 body toastMsg">{{toasterService.toasterConfig().message}}</p>
+            </div>
+            <button class="closeBtn btn">
+                <img src="assets/icons/close.svg" alt="closeIcon">
+            </button>
+        </div>
+    </ng-container>
+    }
+    @case ('error-light') {
+    <ng-container>
+        <div class="toasterWrapper error-light" [class.show]="toasterService.isShowToast()">
+            <img src="assets/icons/toastError.svg" alt="toasterIcon" class="toastIcon">
+            <div class="contentWrapper">
+                @if(toasterService.toasterConfig().title){
+    
+                <p class="mb-0 body-medium toastTitle">{{toasterService.toasterConfig().title}}</p>
+                }
+                <p class="mb-0 body toastMsg">{{toasterService.toasterConfig().message}}</p>
+            </div>
+            <button class="closeBtn btn">
+                <img src="assets/icons/close.svg" alt="closeIcon">
+            </button>
+        </div>
+    </ng-container>
+    }
+    @case ('error-dark') {
+    <ng-container>
+        <div class="toasterWrapper error-light" [class.show]="toasterService.isShowToast()">
+            <img src="assets/icons/close-circle.svg" alt="toasterIcon" class="toastIcon">
+            <div class="contentWrapper">
+                @if(toasterService.toasterConfig().title){
+    
+                <p class="mb-0 body-medium toastTitle">{{toasterService.toasterConfig().title}}</p>
+                }
+                <p class="mb-0 body toastMsg">{{toasterService.toasterConfig().message}}</p>
+            </div>
+            <button class="closeBtn btn">
+                <img src="assets/icons/close.svg" alt="closeIcon">
+            </button>
+        </div>
+    </ng-container>
+    }
+    @case('info-light'){
+    <ng-container>
+        <div class="toasterWrapper info-light" [class.show]="toasterService.isShowToast()">
+            <img src="assets/icons/infoToast.svg" alt="toasterIcon" class="toastIcon">
+            <div class="contentWrapper">
+                @if(toasterService.toasterConfig().title){
+    
+                <p class="mb-0 body-medium toastTitle">{{toasterService.toasterConfig().title}}</p>
+                }
+                <p class="mb-0 body toastMsg">{{toasterService.toasterConfig().message}}</p>
+            </div>
+            <button class="closeBtn btn">
+                <img src="assets/icons/close.svg" alt="closeIcon">
+            </button>
+        </div>
+    </ng-container>
+    }
+    }

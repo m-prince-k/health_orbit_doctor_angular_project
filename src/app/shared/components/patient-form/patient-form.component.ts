@@ -16,8 +16,8 @@ import { Router } from '@angular/router';
 import { ConversationService } from '../../services/conversation.service';
 import { EncryptionService } from '../../services/encryption-service';
 import { ComponentType, conversationOptions } from '../../constant/options.modal';
-import { ToastrService } from 'ngx-toastr';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { ToasterService } from '../../services/toaster.service';
 
 
 
@@ -68,7 +68,7 @@ export class PatientFormComponent {
   router = inject(Router);
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   dialougeService = inject(MatDialog);
   isExistingPatient = false;
   responseMessage!: string;
@@ -249,7 +249,10 @@ export class PatientFormComponent {
                     }
                   },
                   error: (error) => {
-                    this.toasterService.error(error?.error?.message);
+                    this.toasterService.showToaster({
+        title: 'Error',
+        message: error?.error?.message
+      }, 'error-light')
                   },
                   complete: () => {
                     this.addPatientForm.reset();
@@ -285,7 +288,10 @@ export class PatientFormComponent {
             }
           },
           error: (error) => {
-            this.toasterService.error(error?.error?.message);
+            this.toasterService.showToaster({
+        title: 'Error',
+        message: error?.error?.message
+      }, 'error-light')
           },
           complete: () => {
             this.addPatientForm.reset();
@@ -359,7 +365,10 @@ export class PatientFormComponent {
             }
           },
           error: (error) => {
-            this.toasterService.error(error?.error?.message);
+            this.toasterService.showToaster({
+        title: 'Error',
+        message: error?.error?.message
+      }, 'error-light')
           },
           complete: () => {
             this.addPatientForm.reset();

@@ -3,7 +3,7 @@ import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { RecodingService } from '../../shared/services/recoding.service';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -53,7 +53,7 @@ export class DrPatientSessionComponent implements OnInit {
 
     constructor(
         private modalService: MatDialog,
-        private toasterService: ToastrService
+        private toasterService:ToasterService
     ) {
 
         effect(() => {
@@ -111,7 +111,10 @@ export class DrPatientSessionComponent implements OnInit {
     closeMode(value: boolean) {
         if (value) {
             if (this.isConversationSelected && !this.isPatientInConversation && this.isRecording) {
-                this.toasterService.error('Patient consent is required');
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message:'Patient consent is required'
+                  }, 'error-light')
             } else {
                 this.dialogRef.close(value);
             }
@@ -168,13 +171,19 @@ export class DrPatientSessionComponent implements OnInit {
         const file: File = event.target.files[0];
         const fileExtension = file.type.split('/')[1];
         if (this.supportedFileExtensions.indexOf(fileExtension) === -1) {
-            this.toasterService.error("Unsupported file format");
+            this.toasterService.showToaster({
+                title: 'Error',
+                message:"Unsupported file format"
+              }, 'error-light')
             return
         } else {
             const maxSizeInBytes = 25 * 1024 * 1024;
 
             if (file.size <= 0) {
-                this.toasterService.error("File must be greater than 0 mb");
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message:"File must be greater than 0 mb"
+                  }, 'error-light')
             } else {
                 this.processRecordedORUploadAudio(file);
 
