@@ -196,7 +196,14 @@ export class RecodingService {
       const hh = String(date.getHours()).padStart(2, '0');
       const mm = String(date.getMinutes()).padStart(2, '0');
       const ss = String(date.getSeconds()).padStart(2, '0');
-      return `${yyyy}-${MM}-${dd}_${hh}-${mm}-${ss}`;
+    
+      // Get microseconds
+      const microseconds = Math.floor(performance.now() * 1000);
+    
+      // Generate two random digits
+      const randomDigits = Math.floor(Math.random() * 90 + 10); // Random two digits between 10 and 99
+    
+      return `${yyyy}-${MM}-${dd}_${hh}-${mm}-${ss}_${microseconds}_${randomDigits}`;
     };
     const fileName = `HO_${formatDateTime()}`
     const file = new File([audioBlob], fileName, { type: 'audio/mpeg' });
