@@ -8,6 +8,8 @@
 
     @media screen and (max-width:768px) {
         padding: 20px;
+        background: none;
+      
     }
     .signupForm {
         background: rgba(255, 255, 255, 0.9);
@@ -111,6 +113,17 @@
 
             }
         }
+               @media screen and (max-width:425px) {
+  .font42-500{
+            font-size: 3.7rem;
+        }
+        .body{
+            font-size: 1.2rem;
+        }
+        .title .formLogo{
+            height:84px;
+        }
+               }
     }
 }
 
