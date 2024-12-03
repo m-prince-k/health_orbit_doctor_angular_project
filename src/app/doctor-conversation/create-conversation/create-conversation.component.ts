@@ -270,7 +270,6 @@ export class CreateConversationComponent implements OnInit {
           });
           break;
         default:
-          console.warn("Unexpected Error")
           break;
       }
     });
@@ -610,7 +609,6 @@ export class CreateConversationComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error(error)
         this.toasterService.showToaster({
           title:'Error',
           message:error?.error?.message

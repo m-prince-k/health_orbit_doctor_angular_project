@@ -51,7 +51,6 @@ export class CommonService {
 
 
   logoutOnIdle() {
-    console.log("LogoutIdle initialized");
 
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -60,7 +59,6 @@ export class CommonService {
     const warningDuration = 1 * 60 * 1000; // 1 minute before timeout
 
     const showWarning = () => {
-      console.log("Warning: 1 minute remaining to stay active.");
       this.toasterService.showToaster({
         title: 'Session Expiring Soon',
         message: 'Your session will expire in 1 minute due to inactivity. Please interact with the page to keep it active.'
@@ -68,7 +66,6 @@ export class CommonService {
     };
 
     const logoutUser = () => {
-      console.log("Logging out due to inactivity.");
       this.authService.logoutUser().subscribe(() => {
         stopIdleTimer();
         this.logoutIfInActive();
@@ -122,7 +119,6 @@ export class CommonService {
 
   showLoader() {
     this.activeRequests++;
-    console.log(`showLoader called. Active requests: ${this.activeRequests}`);
     if (this.activeRequests === 1) {
       return this.isLoading.next(true);
     }
@@ -130,7 +126,6 @@ export class CommonService {
 
   hideLoader() {
     this.activeRequests = Math.max(0, this.activeRequests - 1); // Prevent negative values
-    console.log(`hideLoader called. Active requests: ${this.activeRequests}`);
     if (this.activeRequests === 0) {
       return this.isLoading.next(false);
     }
@@ -181,7 +176,6 @@ export class CommonService {
         }
         return obj;
       }).catch(error => {
-        console.error("Translation error:", error);
         return obj;
       });
     });

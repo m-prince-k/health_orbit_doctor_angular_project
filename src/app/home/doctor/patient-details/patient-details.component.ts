@@ -92,7 +92,6 @@ export class PatientDetailsComponent {
       this.uploaded_data = updatedObjects;
       this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el: any) => el?.transaltedSummary)[0])
     }).catch(error => {
-      console.error("Error in processing translations:", error);
     });
   }
 

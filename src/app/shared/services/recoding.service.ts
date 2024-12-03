@@ -124,7 +124,10 @@ export class RecodingService {
       this.isPaused = false;
       clearInterval(this.timer);
     } else {
-      console.warn('Stop recording called but no active recording session.');
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Stop recording called but no active recording session.'
+      }, 'error-light');
     }
   }
 
@@ -145,7 +148,10 @@ export class RecodingService {
     analyser.getByteFrequencyData(data);
 
     if (!data.some((v) => v > 0)) {
-      console.error('No audio detected. Ensure the microphone is functioning and unmuted.');
+      this.toasterService.showToaster({
+        title:'Error',
+        message:'No audio detected. Ensure the microphone is functioning and unmuted.'
+      },'error-light')
     }
   }
 
@@ -157,7 +163,10 @@ export class RecodingService {
       clearInterval(this.timer);
       this.elapsedTime += (Date.now() - this.startTime) / 1000;
     } else {
-      console.warn("Pause recording called, but recorder is not in a recording state.");
+      this.toasterService.showToaster({
+        title:'Notification',
+        message:"Pause recording called, but recorder is not in a recording state."
+      },'info-light')
     }
   }
 
@@ -169,7 +178,10 @@ export class RecodingService {
       this.startTime = Date.now();
       this.startTimer();
     } else {
-      console.warn("Resume recording called, but recorder is not paused.");
+      this.toasterService.showToaster({
+        title:'Notification',
+        message:"Resume recording called, but recorder is not paused."
+      },'info-light')
     }
   }
 

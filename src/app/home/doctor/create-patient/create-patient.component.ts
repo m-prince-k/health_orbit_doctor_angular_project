@@ -222,7 +222,6 @@ export class PatientDetailsComponent {
       this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el: any) => el?.transaltedSummary)[0])
       this.ngZone.runOutsideAngular(() => this.suggesTionBox())
     }).catch(error => {
-      console.error("Error in processing translations:", error);
     });
   }
 
@@ -259,9 +258,7 @@ export class PatientDetailsComponent {
             // this.optimizedTranscriptValue = this.highlightErrors();
           }
         },
-        error: (err) => {
-          console.error('Error translating errors:', err);
-        }
+        error: (err) => {}
       });
     }
   }

@@ -450,7 +450,6 @@ export class SuggestionBoxComponent {
   }
 
   showExistingPatient(patientDetails: any) {
-    console.log(patientDetails, 'patientDetails');
     this.isUserFound = false;
     this.isShowResult = false;
     this.existingPatient = patientDetails;
