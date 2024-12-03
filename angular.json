@@ -78,6 +78,7 @@
               ]
             },
             "staging":{
+              "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
