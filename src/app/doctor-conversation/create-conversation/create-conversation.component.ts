@@ -15,7 +15,7 @@ import { DrConsultationComponent } from '../dr-consultation/dr-consultation.comp
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 import { Subject, takeUntil } from 'rxjs';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { AuthService } from '../../shared/services/auth.service';
 
@@ -135,7 +135,7 @@ export class CreateConversationComponent implements OnInit {
   router = inject(Router);
   modalService = inject(MatDialog);
   ngZone = inject(NgZone);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   authService = inject(AuthService)
 
   dummyMessages: any[] = [];
@@ -270,7 +270,6 @@ export class CreateConversationComponent implements OnInit {
           });
           break;
         default:
-          console.warn("Unexpected Error")
           break;
       }
     });
@@ -610,8 +609,10 @@ export class CreateConversationComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error(error)
-        this.toasterService.error(error?.error?.message)
+        this.toasterService.showToaster({
+          title:'Error',
+          message:error?.error?.message
+},'error-light')
         window.location.reload();
       },
       complete: () => {

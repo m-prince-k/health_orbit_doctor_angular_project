@@ -12,7 +12,8 @@ import { CustomDateAdapter } from './shared/util/customdateFormat';
 export const appConfig: ApplicationConfig = {
   providers: [provideRouter(routes, withRouterConfig({
     onSameUrlNavigation:'reload'
-  })), provideAnimationsAsync('animations'), provideHttpClient(withInterceptors([sharedInterceptor, AuthTokenInterceptor, ErrorInterceptor])), provideToastr({
+  })), provideAnimationsAsync('animations'), provideHttpClient(withInterceptors([sharedInterceptor, AuthTokenInterceptor, ErrorInterceptor])), 
+  provideToastr({
     timeOut:2000,
     
   }), provideNativeDateAdapter(),{

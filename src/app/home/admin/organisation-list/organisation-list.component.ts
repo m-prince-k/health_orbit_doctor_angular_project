@@ -9,7 +9,7 @@ import { MatSort, Sort } from '@angular/material/sort';
 import { debounceTime } from 'rxjs';
 import { FormGroup, FormControl } from '@angular/forms';
 import { DatePipe } from '@angular/common';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../../shared/services/toaster.service';
 
 @Component({
   selector: 'app-organisation-list',
@@ -33,7 +33,7 @@ export class OrganisationListComponent implements AfterViewChecked {
   @ViewChild(MatSort) sort!: MatSort;
   modalService = inject(MatDialog);
   doctorService = inject(DoctorService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   searchForm!: FormGroup;
   private dialogRef = inject(MatDialogRef<CreateOrganisationComponent>, { optional: true });
   constructor(private cdr: ChangeDetectorRef) { }
@@ -145,7 +145,10 @@ export class OrganisationListComponent implements AfterViewChecked {
     this.doctorService.organizationEnableDisable(element?.id, {}).subscribe({
       next: (res) => {
         if (res?.status === 200) {
-          this.toasterService.success(res?.message);
+         this.toasterService.showToaster({
+        title: 'Success',
+        message: res?.message
+      }, 'success-light')
         }
       }
     });

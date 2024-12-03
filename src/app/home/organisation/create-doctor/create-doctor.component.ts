@@ -14,7 +14,7 @@ import {
   passStrenValidator,
   spaceNotAllowed,
 } from '../../../shared/Validators/Validators';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../../shared/services/toaster.service';
 import { catchError, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -37,7 +37,7 @@ import { AuthService } from '../../../shared/services/auth.service';
 export class CreateDoctorComponent {
   createDoctorForm!: FormGroup;
   doctorService = inject(DoctorService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   modalService = inject(MatDialog);
   authService = inject(AuthService);
   private dialogRef = inject(MatDialogRef<CreateDoctorComponent>, {
@@ -159,7 +159,14 @@ export class CreateDoctorComponent {
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          // this.toasterService.showToaster({
+          //title: 'Error',
+          // message:err?.error?.message
+          //}, 'error-light')
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
   }
@@ -204,11 +211,17 @@ export class CreateDoctorComponent {
             return 0;
           });
         } else {
-          this.toasterService.error('Failed to retrieve specialization data.');
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: 'Failed to retrieve specialization data.'
+          }, 'error-light')
         }
       },
       error: (err) => {
-        this.toasterService.error(err?.error?.message);
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: err?.error?.message
+        }, 'error-light')
       },
     });
   }
@@ -237,13 +250,20 @@ export class CreateDoctorComponent {
           next: (response: any) => {
             const result = response as GenericResponse;
             if (result && result.status === 200) {
-              this.toasterService.success('Doctor created Successfully');
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: 'Doctor created Successfully'
+              }, 'success-light')
+
               this.createDoctorForm.reset();
               this.dialogRef?.close(true);
             }
           },
           error: (err) => {
-            this.toasterService.error(err?.error?.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: err?.error?.message
+            }, 'error-light')
           },
         });
       } else {
@@ -278,30 +298,39 @@ export class CreateDoctorComponent {
           next: (response: any) => {
             const result = response as GenericResponse;
             if (result && result.status === 200) {
-              this.toasterService.success(result.message);
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: result.message
+              }, 'success-light')
               this.createDoctorForm.reset();
               this.dialogRef?.close(true);
             } else {
-              this.toasterService.error(
-                'Error: ' + (result?.message || 'Unknown error occurred')
-              );
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: `Error: ${result?.message || 'Unknown error occurred'}`,
+              }, 'error-light')
             }
           },
           error: (err) => {
-            this.toasterService.success(err?.error?.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: err?.error?.message,
+            }, 'error-light')
           },
         });
       } else {
-        this.toasterService.error(
-          "Password and confirm password doesn't match"
-        );
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: "Password and confirm password doesn't match",
+        }, 'error-light')
       }
     } else {
       this.createDoctorForm.markAllAsTouched();
       this.createDoctorForm.markAsDirty();
-      this.toasterService.error(
-        'Please fill out the form correctly before submitting.'
-      );
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please fill out the form correctly before submitting.',
+      }, 'error-light')
     }
   }
 

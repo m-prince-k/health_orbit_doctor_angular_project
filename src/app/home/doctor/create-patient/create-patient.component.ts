@@ -9,7 +9,7 @@ import { GenerateCodes, GenericResponse, GenrateSummaryPayload, HistoryPayload, 
 import { DecimalPipe, NgClass } from '@angular/common';
 import { numNotAllowed, spaceNotAllowed, speCharNotAllowed } from '../../../shared/Validators/Validators';
 import { MatRadioChange } from '@angular/material/radio';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../../shared/services/toaster.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AddCodesComponent } from '../../../shared/components/add-codes/add-codes.component';
 import { TranslationService } from '../../../shared/services/translation.service';
@@ -27,7 +27,7 @@ export class PatientDetailsComponent {
   commonService = inject(CommonService);
   changeDet = inject(ChangeDetectorRef);
   patientService = inject(PatientService);
-  toasterService = inject(ToastrService)
+  toasterService = inject(ToasterService)
   modalService = inject(MatDialog);
   recordingService = inject(RecodingService)
   ngZone = inject(NgZone)
@@ -222,7 +222,6 @@ export class PatientDetailsComponent {
       this.patientDetailsForm.get('summary')?.setValue(this.uploaded_data.map((el: any) => el?.transaltedSummary)[0])
       this.ngZone.runOutsideAngular(() => this.suggesTionBox())
     }).catch(error => {
-      console.error("Error in processing translations:", error);
     });
   }
 
@@ -259,9 +258,7 @@ export class PatientDetailsComponent {
             // this.optimizedTranscriptValue = this.highlightErrors();
           }
         },
-        error: (err) => {
-          console.error('Error translating errors:', err);
-        }
+        error: (err) => {}
       });
     }
   }
@@ -283,7 +280,10 @@ export class PatientDetailsComponent {
     const maxSizeInBytes = 25 * 1024 * 1024; // 25 MB;
     const fileReader = new FileReader();
     if (file.size > maxSizeInBytes) {
-      this.toasterService.error("File size exceeds 25 MB");
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: "File size exceeds 25 MB"
+      }, 'error-light')
       this.deleteUploadedFile();
     } else {
       this.uplodedFile = file;
@@ -296,7 +296,7 @@ export class PatientDetailsComponent {
   }
 
 
-  stopRecording(){
+  stopRecording() {
     this.recordingService.stopRecording();
     // this.recordingService.audioBlob$.subscribe({
     //   next:(response)=>{
@@ -313,19 +313,25 @@ export class PatientDetailsComponent {
   submitPatientDetails() {
     this.ngZone.runOutsideAngular(() => {
       if (!this.patientDetailsForm.get('audioFile')?.value) {
-        this.toasterService.error("Audio File is Required");
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: "Audio File is Required"
+        }, 'error-light')
         return;
       }
-    
+
       if (!this.patientDetailsForm.valid) {
         this.patientDetailsForm.markAllAsTouched();
         this.patientDetailsForm.markAsDirty();
-        this.toasterService.error('Please fill out the form correctly before submitting.');
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: 'Please fill out the form correctly before submitting.'
+        }, 'error-light')
         return;
       }
-    
+
       this.isDelete = true;
-    
+
       if (this.fileOptions.length >= 2) {
         if (this.audioURL) {
           this.fileOptions.splice(1, 1);
@@ -333,10 +339,10 @@ export class PatientDetailsComponent {
           this.fileOptions.splice(0, 1);
         }
       }
-    
+
       this.transcriptArray = [];
       this.patientDetailsForm.get("transcript")?.reset();
-    
+
       const payload = {
         patientName: this.patientDetailsForm.get('patientName')?.value,
         patientId: this.patientDetailsForm.get('patientId')?.value,
@@ -347,10 +353,10 @@ export class PatientDetailsComponent {
         session_type: this.patientDetailsForm.get('sessionType')?.value || 1,
         conversation_type: this.patientDetailsForm.get('conversationType')?.value || 1
       };
-    
+
       this.commonService.loaderMessage.set('Loading...');
       this.patientDetailsForm.get('audioFile')?.disable();
-    
+
       this.patientService.createPatient(payload).subscribe({
         next: (response: any) => {
           this.ngZone.run(() => {
@@ -370,7 +376,7 @@ export class PatientDetailsComponent {
                 });
                 this.isGenerate = true;
                 this.optimizeTranscript(this.patientId, data.data.last_processed_transcript?.last_processed_transcript_id);
-      
+
                 if (this.uploaded_data?.length > 0) {
                   this.patientDetailsForm.get('audioFile')?.enable();
                   this.patientDetailsForm.get('patientName')?.disable();
@@ -379,14 +385,20 @@ export class PatientDetailsComponent {
                   this.uploadedFileUrl = null;
                 }
               } else {
-                this.toasterService.error('Error: ' + (data.message || 'An unexpected error occurred'));
+                this.toasterService.showToaster({
+                  title: 'Error',
+                  message: `Error ${data.message || 'An unexpected error occurred'}`
+                }, 'error-light')
               }
             }
           });
         },
         error: (err) => {
           this.ngZone.run(() => {
-            this.toasterService.error(err?.error?.message || 'An unexpected error occurred');
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: `${err?.error?.message || 'An unexpected error occurred'}`
+            }, 'error-light')
           });
         },
         complete: () => {
@@ -406,21 +418,21 @@ export class PatientDetailsComponent {
       patient_id: patientId,
       transcription_id: optiId
     };
-    
+
     const uploadedDataMap = new Map(this.uploaded_data.map((el: any) => [el.key, el]));
     const targetElement = uploadedDataMap.get(optiId);
-    
+
     if (targetElement) {
       targetElement.loader = true;
     }
-  
+
     this.ngZone.runOutsideAngular(() => {
       this.patientService.optimiseTranscript(payload).subscribe({
         next: (response: any) => {
           if (response) {
             const optimizedtrncp = response?.data?.last_processed_transcript?.optimized_transcript;
             const transcript = response?.data?.uploaded_data?.find((el: any) => el?.key === optiId)?.transcript;
-  
+
             if (optimizedtrncp && transcript) {
               try {
                 if (targetElement) {
@@ -436,7 +448,10 @@ export class PatientDetailsComponent {
         },
         error: (err) => {
           this.ngZone.run(() => {
-            this.toasterService.error(err?.error?.message);
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: err?.error?.message
+            }, 'error-light')
           });
           if (targetElement) {
             targetElement.optimized_transcript = targetElement.transcript;
@@ -460,7 +475,7 @@ export class PatientDetailsComponent {
       });
     });
   }
-  
+
 
   highlightTrancErr(transcript: any, optimizedTranscript: any): any {
     if (optimizedTranscript === null || optimizedTranscript === 'null') {
@@ -484,7 +499,7 @@ export class PatientDetailsComponent {
     }
     function highlightErrors(transcript: string, errors: any[]): string {
       let highlightedTranscript = transcript;
-      if(highlightedTranscript){
+      if (highlightedTranscript) {
         errors.forEach(error => {
           const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
           highlightedTranscript = highlightedTranscript.replace(errorRegex, `<span class="error-highlight">
@@ -527,7 +542,10 @@ export class PatientDetailsComponent {
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
           this.commonService.loaderMessage.set('');
         },
         complete: () => {
@@ -538,8 +556,6 @@ export class PatientDetailsComponent {
 
         }
       });
-    } else {
-      this.toasterService.error('Transcript is empty ')
     }
 
   }
@@ -563,12 +579,18 @@ export class PatientDetailsComponent {
         next: (response: any) => {
           if (response?.status === 200) {
             this.lastaddedNotes = response?.note;
-            this.toasterService.success(response?.message);
-            this.addNoteDialogRef.close(); 
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: response?.message
+            }, 'success-light')
+            this.addNoteDialogRef.close();
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         }
       });
     }
@@ -599,7 +621,10 @@ export class PatientDetailsComponent {
           }
         },
         error: (err) => {
-          this.toasterService.success(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message,
+          }, 'error-light')
           this.commonService.loaderMessage.set('');
         },
         complete: () => {
@@ -611,8 +636,6 @@ export class PatientDetailsComponent {
 
         }
       });
-    } else {
-      this.toasterService.error('Transcript is empty ')
     }
   }
 
@@ -664,12 +687,16 @@ export class PatientDetailsComponent {
     }
     if (value) {
       navigator.clipboard.writeText(value).then(() => {
-        this.toasterService.success("Copied")
+        this.toasterService.showToaster({
+          title: 'Success',
+          message: "Copied"
+        }, 'success-light')
       }).catch((error) => {
-        this.toasterService.error("Failed to Copy");
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: 'Failed to Copy'
+        }, 'error-light')
       })
-    } else {
-      this.toasterService.error("No Value to copy")
     }
   }
 
@@ -677,12 +704,16 @@ export class PatientDetailsComponent {
     const value = this.summaryControl.nativeElement.innerText;
     if (value) {
       navigator.clipboard.writeText(value).then(() => {
-        this.toasterService.success("Copied")
+        this.toasterService.showToaster({
+          title: 'Success',
+          message: "Copied"
+        }, 'success-light')
       }).catch((error) => {
-        this.toasterService.error("Failed to Copy");
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: 'Failed to Copy'
+        }, 'error-light')
       })
-    } else {
-      this.toasterService.error("No Value to copy")
     }
   }
 
@@ -713,7 +744,10 @@ export class PatientDetailsComponent {
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
           this.commonService.loaderMessage.set('');
           this.codesGeneratig = false;
         },
@@ -857,7 +891,7 @@ export class PatientDetailsComponent {
         }
       });
     }, 2000);
-    this.ngZone.run(()=>{})
+    this.ngZone.run(() => { })
   }
 
 
@@ -889,7 +923,10 @@ export class PatientDetailsComponent {
           this.patientDetailsForm.get('summary')?.setValue(res?.data?.summary);
           this.ICDCodes = res?.data.mcd_code.filter((code: any) => code.type === 'icd');
           this.CPTCodes = res?.data.mcd_code.filter((code: any) => code.type === 'cpt');
-          this.toasterService.success(res?.message);
+          this.toasterService.showToaster({
+            title: 'Success',
+            message: res?.message
+          }, 'success-light')
           this.patientDetailsForm.patchValue({
             patientName: res?.data?.patient_name,
             patientType: `${res?.data?.type_id}`,
@@ -944,10 +981,10 @@ export class PatientDetailsComponent {
         optimizedtranscriptValue += el?.textContent;
       });
     }
-    return optimizedtranscriptValue.replaceAll(new RegExp(`\s`,'g'),'');
+    return optimizedtranscriptValue.replaceAll(new RegExp(`\s`, 'g'), '');
   };
 
-  ngOnDestroy(){
+  ngOnDestroy() {
     this.$destroy.next();
     this.$destroy.complete();
   }

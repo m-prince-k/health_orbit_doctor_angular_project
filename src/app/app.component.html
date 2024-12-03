@@ -1,5 +1,6 @@
 
-<div class="container-fluid h-100">
+<div class="container-fluid h-100"
+>
     <router-outlet></router-outlet>
     <app-loader></app-loader>
     <!-- cookie modal  -->
@@ -9,5 +10,7 @@
             <app-cookie (closeCookiesModal)="closeCookies($event)"></app-cookie>
         </ng-container>
     }
+    <!-- Taoster Componenet -->
+    <app-toaster></app-toaster>
 </div>
 

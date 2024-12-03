@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { MatDialogRef, MatDialog } from '@angular/material/dialog';
 import { MatSelectChange } from '@angular/material/select';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../shared/services/auth.service';
 import { ConversationService } from '../../shared/services/conversation.service';
@@ -125,7 +125,7 @@ export class DrSettingsComponent {
     translationService = inject(TranslationService);
     encryptionService = inject(EncryptionService);
     conversationService = inject(ConversationService);
-    toasterService = inject(ToastrService);
+    toasterService = inject(ToasterService);
     doctorService = inject(DoctorService);
     patientService = inject(PatientService);
     ngOnInit() {
@@ -152,7 +152,6 @@ export class DrSettingsComponent {
                 if(response && response?.status ===200){
                     const audioModalValue = response?.data?.filter((modal:any)=>modal.model_category === 1)[0].name;
                     const chatCompletionValue = response?.data?.filter((modal:any)=>modal.model_category === 2)[0].name;
-                    console.log(audioModalValue, chatCompletionValue);
                     this.modalForm.get('audioModal')?.setValue(audioModalValue);
                     this.modalForm.get('chatCompletionModal')?.setValue(chatCompletionValue);
                 }
@@ -168,7 +167,6 @@ export class DrSettingsComponent {
                 if (response && response?.status === 200) {
                     this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
                     this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
-                    console.log(this.audioAIModal, this.chatCompletionAIModal)
                 }
             },
             error: (error: HttpErrorResponse) => {
