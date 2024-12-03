@@ -21,6 +21,7 @@ export class DrPatientSessionComponent implements OnInit {
     startRecord: boolean = true;
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>;
     @ViewChild('audioControl') audioControl!: ElementRef<any>;
+    @ViewChild('recordingConsent') recordingConsent!:ElementRef<HTMLInputElement>;
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
     changeDetection = inject(ChangeDetectorRef);
@@ -99,6 +100,10 @@ export class DrPatientSessionComponent implements OnInit {
             this.isConversationSelected = true;
             this.conversationService.selectConversation$.set(2);
         } else {
+            console.log(this.recordingConsent.nativeElement.checked)
+            if(this.recordingConsent.nativeElement.checked){
+                this.recordingConsent.nativeElement.checked = false;
+            }
             this.isConversationSelected = false;
             this.conversationService.selectConversation$.set(1);
         }

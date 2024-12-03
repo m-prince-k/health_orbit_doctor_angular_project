@@ -45,7 +45,7 @@ export class RecodingService {
       await this.checkMicrophonePermission();
 
       // Validate audio input
-      this.validateAudioStream(stream);
+      await this.validateAudioStream(stream);
 
       this.stream = stream;
       this.mediaRecorder = new MediaRecorder(stream);
@@ -123,11 +123,6 @@ export class RecodingService {
       this.isStop = true;
       this.isPaused = false;
       clearInterval(this.timer);
-    } else {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: 'Stop recording called but no active recording session.'
-      }, 'error-light');
     }
   }
 
@@ -138,22 +133,45 @@ export class RecodingService {
     }
   }
 
-  private validateAudioStream(stream: MediaStream) {
+  private async validateAudioStream(stream: MediaStream): Promise<void> {
     const audioContext = new AudioContext();
     const analyser = audioContext.createAnalyser();
     const source = audioContext.createMediaStreamSource(stream);
     source.connect(analyser);
 
     const data = new Uint8Array(analyser.frequencyBinCount);
-    analyser.getByteFrequencyData(data);
 
-    if (!data.some((v) => v > 0)) {
-      this.toasterService.showToaster({
-        title:'Error',
-        message:'No audio detected. Ensure the microphone is functioning and unmuted.'
-      },'error-light')
+    const checkAudio = (): Promise<boolean> => {
+      return new Promise((resolve) => {
+        let attempts = 0;
+        const interval = setInterval(() => {
+          analyser.getByteFrequencyData(data);
+          if (data.some((v) => v > 0)) {
+            clearInterval(interval);
+            resolve(true);
+          }
+          attempts++;
+          if (attempts > 10) { // Try for 10 frames (~0.2 seconds at 60 FPS)
+            clearInterval(interval);
+            resolve(false);
+          }
+        }, 20); // Check every 20ms
+      });
+    };
+
+    const audioDetected = await checkAudio();
+    if (!audioDetected) {
+      this.toasterService.showToaster(
+        {
+          title: 'Error',
+          message: 'No audio detected. Ensure the microphone is functioning and unmuted.',
+        },
+        'error-light'
+      );
+      throw new Error('No audio detected.');
     }
   }
+
 
   pauseRecording() {
     if (this.isRecording && this.mediaRecorder.state === 'recording') {
@@ -164,9 +182,9 @@ export class RecodingService {
       this.elapsedTime += (Date.now() - this.startTime) / 1000;
     } else {
       this.toasterService.showToaster({
-        title:'Notification',
-        message:"Pause recording called, but recorder is not in a recording state."
-      },'info-light')
+        title: 'Notification',
+        message: "Pause recording called, but recorder is not in a recording state."
+      }, 'info-light')
     }
   }
 
@@ -179,14 +197,13 @@ export class RecodingService {
       this.startTimer();
     } else {
       this.toasterService.showToaster({
-        title:'Notification',
-        message:"Resume recording called, but recorder is not paused."
-      },'info-light')
+        title: 'Notification',
+        message: "Resume recording called, but recorder is not paused."
+      }, 'info-light')
     }
   }
 
   reset() {
-    this.stopRecording();
     this.audioChunks = [];
     this.startTime = 0;
     this.elapsedTime = 0;
@@ -197,6 +214,7 @@ export class RecodingService {
     this.isStop = false;
     this.audioURL = '';
     this.displayTime = '00:00';
+    this.stopRecording();
   }
 
   private convertAudioToMp3(audioBlob: Blob) {
@@ -208,13 +226,13 @@ export class RecodingService {
       const hh = String(date.getHours()).padStart(2, '0');
       const mm = String(date.getMinutes()).padStart(2, '0');
       const ss = String(date.getSeconds()).padStart(2, '0');
-    
+
       // Get microseconds
       const microseconds = Math.floor(performance.now() * 1000);
-    
+
       // Generate two random digits
       const randomDigits = Math.floor(Math.random() * 90 + 10); // Random two digits between 10 and 99
-    
+
       return `${yyyy}-${MM}-${dd}_${hh}-${mm}-${ss}_${microseconds}_${randomDigits}`;
     };
     const fileName = `HO_${formatDateTime()}`
