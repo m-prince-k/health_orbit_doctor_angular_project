@@ -88,10 +88,10 @@
             "preprod":{
               "sourceMap": false,
               "optimization": true,
-              "extractLicenses": true,
+              "extractLicenses": false,
               "outputHashing": "all",
-              "namedChunks": true,
-              "aot": false,
+              "namedChunks": false,
+              "aot": true,
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "fileReplacements": [
                 {
