@@ -987,7 +987,6 @@ export class DrNewConversationComponent implements OnInit {
               this.sessionList = sessionData;
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[0];
-              console.log(this.selectedSession)
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[0]?.prompt;
@@ -1099,7 +1098,10 @@ export class DrNewConversationComponent implements OnInit {
     const audioPlayer = this.audioPlayer.nativeElement as HTMLAudioElement;
     if (type === 'play' && audioPlayer.paused) {
       audioPlayer.play().catch((error) => {
-        console.error('Audio playback failed:', error);
+        this.toasterService.showToaster({
+          title:'Audio playback Failed',
+          message:error
+        },'error-light')
       });
     } else if (type === 'pause' && !audioPlayer.paused) {
       audioPlayer.pause();

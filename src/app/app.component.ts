@@ -68,7 +68,7 @@ export class AppComponent {
     this.commonService.saveWebVersion(payload).subscribe({
       next: (response: any) => {
         if (response) {
-          console.log()
+          return;
         }
       }
     })

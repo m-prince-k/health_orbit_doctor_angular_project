@@ -25,7 +25,6 @@ export class ToasterService {
   }
 
   closeToaster(closeDuration: number) {
-    console.log(closeDuration)
     setTimeout(() => {
       this.isShowToast.update((prevValue) => prevValue = false)
     }, closeDuration)

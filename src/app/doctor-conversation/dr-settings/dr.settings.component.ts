@@ -152,7 +152,6 @@ export class DrSettingsComponent {
                 if(response && response?.status ===200){
                     const audioModalValue = response?.data?.filter((modal:any)=>modal.model_category === 1)[0].name;
                     const chatCompletionValue = response?.data?.filter((modal:any)=>modal.model_category === 2)[0].name;
-                    console.log(audioModalValue, chatCompletionValue);
                     this.modalForm.get('audioModal')?.setValue(audioModalValue);
                     this.modalForm.get('chatCompletionModal')?.setValue(chatCompletionValue);
                 }
@@ -168,7 +167,6 @@ export class DrSettingsComponent {
                 if (response && response?.status === 200) {
                     this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
                     this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
-                    console.log(this.audioAIModal, this.chatCompletionAIModal)
                 }
             },
             error: (error: HttpErrorResponse) => {

@@ -52,6 +52,7 @@
               "extractLicenses": false,
               "namedChunks": false,
               "aot": true,
+              "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "budgets": [
                 {
                   "type": "initial",
