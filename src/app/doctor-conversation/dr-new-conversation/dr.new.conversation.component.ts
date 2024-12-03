@@ -1082,6 +1082,9 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   transcriptType(item: string) {
+    (
+      document.querySelector('.output-container')! as HTMLDivElement
+    ).classList.replace('overflow-hidden', 'overflow-auto');
     this.transcriptOption = item;
     if (item === 'original') {
       const highlightBox = document.querySelector('.highlightboxWrapper');
