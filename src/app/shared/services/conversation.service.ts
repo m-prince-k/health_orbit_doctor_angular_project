@@ -56,6 +56,8 @@ export class ConversationService {
   private start_consultation = 'patient/separate-consultation';
   private template_url = 'df/';
   private refer_letter = 'referral-letter';
+  private fetchAdminSdetting = 'app-settings';
+  private postAdmin_appSetting = 'app-settings'
 
   constructor() { }
 
@@ -261,6 +263,15 @@ export class ConversationService {
 
   refereLetter(payload: { id: number }) {
     return this.httpClient.post(`${environment.url}${this.refer_letter}`, payload);
+  }
+
+  appSettingUpdate(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.postAdmin_appSetting}`, payload);
+  }
+
+
+  appSettingFetch() {
+    return this.httpClient.get(`${environment.url}${this.fetchAdminSdetting}`);
   }
 
 
