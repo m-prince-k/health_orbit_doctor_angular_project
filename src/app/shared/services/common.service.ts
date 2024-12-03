@@ -51,59 +51,68 @@ export class CommonService {
 
 
   logoutOnIdle() {
-
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
 
-    const timeoutDuration = 15 * 60 * 1000; // 5 minutes
-    const warningDuration = 1 * 60 * 1000; // 1 minute before timeout
+    const timeoutDuration = 30 * 60 * 1000; // 30 minutes
+    const warningDuration = 5 * 60 * 1000; // 5 minutes before timeout
+
+    let userActive = false;
 
     const showWarning = () => {
-      this.toasterService.showToaster({
-        title: 'Session Expiring Soon',
-        message: 'Your session will expire in 1 minute due to inactivity. Please interact with the page to keep it active.'
-      }, 'info-light');
+        if (!userActive) {
+            this.toasterService.showToaster({
+                title: 'Session Expiring Soon',
+                message: 'Your session will expire in 1 minute due to inactivity. Please interact with the page to keep it active.'
+            }, 'info-light');
+        }
     };
 
     const logoutUser = () => {
-      this.authService.logoutUser().subscribe(() => {
-        stopIdleTimer();
-        this.logoutIfInActive();
-        // Optionally redirect or perform other actions after logout
-      });
+        this.authService.logoutUser().subscribe(() => {
+            stopIdleTimer();
+            this.logoutIfInActive();
+            // Optionally redirect or perform other actions after logout
+        });
     };
 
     const resetTimers = () => {
-      if (time) clearTimeout(time);
-      if (warningTimeout) clearTimeout(warningTimeout);
+        userActive = true; // Mark user as active
+        if (time) clearTimeout(time);
+        if (warningTimeout) clearTimeout(warningTimeout);
 
-      warningTimeout = setTimeout(showWarning, warningDuration);
-      time = setTimeout(logoutUser, timeoutDuration);
+        warningTimeout = setTimeout(() => {
+            userActive = false; // Mark user as inactive after warning duration
+            showWarning();
+        }, timeoutDuration - warningDuration);
+
+        time = setTimeout(logoutUser, timeoutDuration);
     };
 
     const manageEventListeners = (action: "add" | "remove") => {
-      ["mousemove", "click", "keydown"].forEach((event) => {
-        document[`${action}EventListener`](event, resetTimers);
-      });
+        ["mousemove", "click", "keydown"].forEach((event) => {
+            document[`${action}EventListener`](event, resetTimers);
+        });
     };
 
     const startIdleTimer = () => {
-      stopIdleTimer(); // Clean up any existing timers or listeners
-      manageEventListeners("add");
-      resetTimers(); // Initialize the timers
+        stopIdleTimer(); // Clean up any existing timers or listeners
+        manageEventListeners("add");
+        resetTimers(); // Initialize the timers
     };
 
     const stopIdleTimer = () => {
-      if (time) clearTimeout(time);
-      if (warningTimeout) clearTimeout(warningTimeout);
-      manageEventListeners("remove");
+        if (time) clearTimeout(time);
+        if (warningTimeout) clearTimeout(warningTimeout);
+        manageEventListeners("remove");
     };
 
     startIdleTimer();
 
     // Ensure cleanup when logging out
     return () => stopIdleTimer();
-  }
+}
+
 
 
 

@@ -112,7 +112,7 @@
                 <mat-label class="body text-left">Do you have patient consent for recording the session ?</mat-label>
                 <div class="button r m-0" id="button-1">
                     <input type="checkbox" class="checkbox" [disabled]="!isConversationSelected"
-                        (change)="consentPatient($event)" />
+                        (change)="consentPatient($event)" #recordingConsent />
                     <div class="knobs"></div>
                     <div class="layer"></div>
                 </div>
