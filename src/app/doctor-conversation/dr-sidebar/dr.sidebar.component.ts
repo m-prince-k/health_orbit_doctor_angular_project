@@ -107,15 +107,14 @@ export class DrSidebarComponent implements OnInit {
                     localStorage.removeItem('role');
                     localStorage.removeItem('roleId');
                     localStorage.removeItem('userData');
-                    this.router.navigateByUrl('/')
+                    this.authService.clearSessionData();
+                    this.authService.clearLocalStorage();
+                    this.router.navigateByUrl('/login')
+                    window.location.href = '/login'
                 }
             }
         });
 
-        this.authService.clearAllCookies();
-        this.authService.clearSessionData();
-        this.authService.clearLocalStorage();
-        this.router.navigate(['/login']);
         
     }
 
