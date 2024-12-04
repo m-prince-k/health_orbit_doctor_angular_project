@@ -254,7 +254,7 @@
                                 </li>
                                 <li class="optionlistItem">
                                     @if(!referralLetterData){
-                                    <button class="optioncta" (click)="GenerateReferralLetter()">Generate Follow-up
+                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate Follow-up
                                         Letter</button>
                                     }@else {
                                     <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
