@@ -122,6 +122,7 @@ export class CommonService {
     this.authService.clearLocalStorage();
     this.authService.clearAllCookies();
     this.router.navigateByUrl('login');
+    window.location.href  = '/login';
   }
 
 
