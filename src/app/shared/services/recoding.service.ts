@@ -39,7 +39,8 @@ export class RecodingService {
       await this.ensureMicrophoneAccess();
   
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      await this.validateStream(stream);
+      // await this.validateStream(stream);
+      this.stream = stream;
   
       // Initialize MediaRecorder
       this.initMediaRecorder(stream);
