@@ -241,9 +241,68 @@ export class ConversationService {
                             - Double-check your output to ensure it follows the specified format and structure.
 
                           Remember : Output only the JSON object without any markdown, code formatting, or extra text. Do not use backticks or provide explanations.`
+    let prompt3 = `You are an expert prompt engineer tasked with matching each section of a summary with its corresponding part in an optimized transcript. Follow these instructions carefully to complete the task:
+
+             1. You will be provided with two input variables:
+
+             - Transcript: ${JSON.stringify(optimizeTranscript)}
+             - Summary: ${JSON.stringify(summary)} 
+
+             2. Your objective is to find the exact matching text in the optimized transcript for each key point in the summary.
+
+             3. Follow these steps to match the summary points with the transcript:
+              a. Read through each key point in the summary.
+              b. Locate the corresponding text in the optimized transcript that matches the summary point.
+              c. Copy the exact text from the transcript, including both "Patient:" and "Doctor:" labels if present.
+              d. Do not modify or rephrase any text from either the summary or the transcript.
+              e. If a summary point refers to multiple sections of the transcript, include each corresponding section in an array.
+              f. Do not include any timestamps, only include the text.
+
+   
+            Example:
+            [
+              {
+               "summary": "Patient has been experiencing persistent headaches and occasional dizziness for the past couple of weeks, interfering with daily activities.",
+               "optimizeTranscript": [
+                "Diksha, a 27-year-old female patient, explained that she had been experiencing persistent",
+                "headaches and occasional dizziness for the past couple of weeks, which was starting to",
+                "interfere with her daily activities."
+               ]
+              },
+              {
+               "summary": "Headaches are described as throbbing pains around the temples and behind the eyes, often worse in the morning and sometimes lasting the entire day.",
+               "optimizeTranscript": [
+                "The patient described them",
+                "as throbbing pains around the temples and behind the eyes, often worse in the morning",
+                "and sometimes lasting the entire day."
+               ]
+              }
+             ]
+
+              Output Format: 
+
+                          [
+              {
+               "summary": "",
+               "optimizeTranscript": []
+              },
+              {
+               "summary": "",
+               "optimizeTranscript": []
+              }
+  ]
+
+Additional Guidelines:
+              - Ensure that you retain all original wording from both "Patient:" and "Doctor:" labels.
+              - Keep the whole citation content when matching transcript sections.
+              - Be precise in your matching, ensuring that the transcript sections accurately reflect the content of the              summary point.
+              - If you cannot find an exact match for a summary point, include the closest relevant section from the transcript.
+              - Double-check your output to ensure it follows the specified format and structure.
+
+Remember : Output only the JSON object without any markdown, code formatting, or extra text. Do not use backticks or provide explanations.`
 
     const payload = {
-      content: optimizedPrompt
+      content: prompt3
     }
 
     return this.httpClient.post(`${environment.url}${this.process_highlight}`, payload)

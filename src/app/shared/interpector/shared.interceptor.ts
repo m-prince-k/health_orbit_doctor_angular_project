@@ -42,6 +42,7 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
         authService.logoutUser();
         authService.clearLocalStorage();
         router.navigate(['/login']);
+        window.location.href = '/login'
 
       }
       // Instead of just throwing the error, return it using throwError
