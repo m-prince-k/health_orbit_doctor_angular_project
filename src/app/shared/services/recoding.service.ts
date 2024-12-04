@@ -42,7 +42,8 @@ export class RecodingService {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   
       // Step 3: Validate the stream for audio activity
-      await this.validateStream(stream);
+      // await this.validateStream(stream);
+      this.stream = stream;
   
       // Step 4: Initialize MediaRecorder
       this.initMediaRecorder(stream);
