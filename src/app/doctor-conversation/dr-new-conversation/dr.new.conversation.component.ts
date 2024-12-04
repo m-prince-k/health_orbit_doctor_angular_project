@@ -368,6 +368,7 @@ export class DrNewConversationComponent implements OnInit {
         },'error-light');
         this.is_summary_available = false;
         this.summaryToggaled = false;
+        this.transcriptToggaled = false;
       }
     } else {
       this.is_summary_available = false;
@@ -572,6 +573,12 @@ export class DrNewConversationComponent implements OnInit {
               });
               const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
               localStorage.setItem('last_consultation_id', last_consultation_id);
+              this.handleOptimizeTranscript();
+            }else if(response.status === 500){
+              this.toasterService.showToaster({
+                title:'Error',
+                message:response.message
+              },'error-light')
             }
           },
           error: (error: HttpErrorResponse) => {
@@ -592,7 +599,6 @@ export class DrNewConversationComponent implements OnInit {
           complete: () => {
             this.optimized_transcrip_value = '';
             this.commonService.hideLoader();
-            this.handleOptimizeTranscript();
           }
         });
     }
@@ -806,7 +812,7 @@ export class DrNewConversationComponent implements OnInit {
         this.hideSuggestionBox();
         this.summaryToggaled = true;
         this.removeHighlightAfterSummary();
-        this.commonService.showLoader();
+        this.commonService.hideLoader();
 
       }
     });

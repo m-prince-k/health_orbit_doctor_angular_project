@@ -33,86 +33,26 @@ export class RecodingService {
 
   async startRecording() {
     this.reset();
+  
     try {
-      // Request microphone access
+      // Request and validate microphone access
+      await this.ensureMicrophoneAccess();
+  
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-
-      if (!stream) {
-        throw new Error('Microphone stream is empty. Check hardware or permissions.');
-      }
-
-      // Check microphone permissions
-      await this.checkMicrophonePermission();
-
-      // Validate audio input
-      await this.validateAudioStream(stream);
-
-      this.stream = stream;
-      this.mediaRecorder = new MediaRecorder(stream);
-
-      if (!MediaRecorder.isTypeSupported(this.mediaRecorder.mimeType)) {
-        this.toasterService.showToaster({ title: 'Error', message: `Unsupported MIME type: ${this.mediaRecorder.mimeType}` }, 'error-light');
-
-      }
-
-      this.isRecording = true;
-      this.isAudioRecorded = false;
-      this.audioChunks = [];
-      this.startTime = Date.now();
-      this.elapsedTime = 0;
-
-      this.mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          this.audioChunks.push(event.data);
-        } else {
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: 'Data available event fired, but no data in the chunk.'
-          }, 'error-light');
-        }
-      };
-
-      this.mediaRecorder.onstop = () => {
-        if (this.audioChunks.length === 0) {
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: 'Recording stopped but no data was recorded. Possible hardware or configuration issue.'
-          }, 'error-light');
-          return;
-        }
-        const audioBlob = new Blob(this.audioChunks, { type: 'audio/mpeg' });
-        if (audioBlob.size === 0) {
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: 'Generated audio blob is empty. Investigate further.'
-          }, 'error-light');
-          return;
-        }
-
-        this.audioURL = URL.createObjectURL(audioBlob);
-        this.isAudioRecorded = true;
-        this.convertAudioToMp3(audioBlob);
-        clearInterval(this.timer);
-      };
-
-      this.mediaRecorder.onerror = (event) => {
-        this.toasterService.showToaster({
-          title: 'Error',
-          message: `MediaRecorder encountered an error: ${event}`
-        }, 'error-light');
-
-      };
-
+      this.validateStream(stream);
+  
+      // Initialize MediaRecorder
+      this.initMediaRecorder(stream);
+  
+      // Start recording
       this.mediaRecorder.start();
       this.startTimer();
-    } catch (error) {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: `Error starting recording ${error}`
-      }, 'error-light');
+    } catch (error:any) {
+      console.error('Recording Error:', error);
+      this.showErrorToaster('Error starting recording', error);
     }
   }
-
+  
   stopRecording() {
     if (this.isRecording) {
       this.isRecording = false;
@@ -120,56 +60,121 @@ export class RecodingService {
         this.mediaRecorder.stop();
       }
       this.stream.getTracks().forEach((track) => track.stop());
-      this.isStop = true;
-      this.isPaused = false;
-      clearInterval(this.timer);
+      this.cleanupAfterStop();
     }
   }
-
-  private async checkMicrophonePermission() {
+  
+  // Ensure microphone access is granted
+  private async ensureMicrophoneAccess() {
     const permissions = await navigator.permissions.query({ name: 'microphone' as PermissionName });
     if (permissions.state !== 'granted') {
       throw new Error('Microphone permission is not granted. Please allow microphone access.');
     }
   }
-
+  
+  // Validate the microphone stream
+  private validateStream(stream: MediaStream) {
+    if (!stream) {
+      throw new Error('Microphone stream is empty. Check hardware or permissions.');
+    }
+    this.validateAudioStream(stream);
+    this.stream = stream;
+  }
+  
+  // Initialize the MediaRecorder
+  private initMediaRecorder(stream: MediaStream) {
+    this.mediaRecorder = new MediaRecorder(stream);
+  
+    if (!MediaRecorder.isTypeSupported(this.mediaRecorder.mimeType)) {
+      this.showErrorToaster('Unsupported MIME type', this.mediaRecorder.mimeType);
+    }
+  
+    this.mediaRecorder.ondataavailable = this.handleDataAvailable.bind(this);
+    this.mediaRecorder.onstop = this.handleRecordingStop.bind(this);
+    this.mediaRecorder.onerror = (event:any) => {
+      this.showErrorToaster('MediaRecorder Error', event);
+    };
+  
+    this.isRecording = true;
+    this.isAudioRecorded = false;
+    this.audioChunks = [];
+    this.startTime = Date.now();
+    this.elapsedTime = 0;
+  }
+  
+  // Handle data chunks during recording
+  private handleDataAvailable(event: BlobEvent) {
+    if (event.data.size > 0) {
+      this.audioChunks.push(event.data);
+    } else {
+      this.showErrorToaster('Data Chunk Error', 'No data in the recorded chunk.');
+    }
+  }
+  
+  // Handle recording stop event
+  private handleRecordingStop() {
+    if (this.audioChunks.length === 0) {
+      this.showErrorToaster('Recording Error', 'No data recorded. Possible hardware or configuration issue.');
+      return;
+    }
+  
+    const audioBlob = new Blob(this.audioChunks, { type: 'audio/mpeg' });
+    if (audioBlob.size === 0) {
+      this.showErrorToaster('Audio Blob Error', 'Generated audio blob is empty.');
+      return;
+    }
+  
+    this.audioURL = URL.createObjectURL(audioBlob);
+    this.isAudioRecorded = true;
+    this.convertAudioToMp3(audioBlob);
+    clearInterval(this.timer);
+  }
+  
+  // Utility to show an error toaster
+  private showErrorToaster(title: string, message: string) {
+    this.toasterService.showToaster({ title, message }, 'error-light');
+  }
+  
+  // Cleanup after stopping the recording
+  private cleanupAfterStop() {
+    this.isStop = true;
+    this.isPaused = false;
+    clearInterval(this.timer);
+  }
+  
+  // Validate audio input stream for activity
   private async validateAudioStream(stream: MediaStream): Promise<void> {
     const audioContext = new AudioContext();
     const analyser = audioContext.createAnalyser();
     const source = audioContext.createMediaStreamSource(stream);
     source.connect(analyser);
-
+  
     const data = new Uint8Array(analyser.frequencyBinCount);
-
-    const checkAudio = (): Promise<boolean> => {
-      return new Promise((resolve) => {
-        let attempts = 0;
-        const interval = setInterval(() => {
-          analyser.getByteFrequencyData(data);
-          if (data.some((v) => v > 0)) {
-            clearInterval(interval);
-            resolve(true);
-          }
-          attempts++;
-          if (attempts > 10) { // Try for 10 frames (~0.2 seconds at 60 FPS)
-            clearInterval(interval);
-            resolve(false);
-          }
-        }, 20); // Check every 20ms
-      });
-    };
-
-    const audioDetected = await checkAudio();
+    const audioDetected = await this.checkAudioActivity(analyser, data);
+  
     if (!audioDetected) {
-      this.toasterService.showToaster(
-        {
-          title: 'Error',
-          message: 'No audio detected. Ensure the microphone is functioning and unmuted.',
-        },
-        'error-light'
-      );
+      this.showErrorToaster('Audio Input Error', 'No audio detected. Ensure the microphone is functioning and unmuted.');
       throw new Error('No audio detected.');
     }
+  }
+  
+  // Check for audio activity in the stream
+  private checkAudioActivity(analyser: AnalyserNode, data: Uint8Array): Promise<boolean> {
+    return new Promise((resolve) => {
+      let attempts = 0;
+      const interval = setInterval(() => {
+        analyser.getByteFrequencyData(data);
+        if (data.some((v) => v > 0)) {
+          clearInterval(interval);
+          resolve(true);
+        }
+        attempts++;
+        if (attempts > 10) { // Try for ~0.2 seconds
+          clearInterval(interval);
+          resolve(false);
+        }
+      }, 20); // Check every 20ms
+    });
   }
 
 
