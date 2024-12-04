@@ -66,9 +66,36 @@ export class RecodingService {
   
   // Ensure microphone access is granted
   private async ensureMicrophoneAccess() {
-    const permissions = await navigator.permissions.query({ name: 'microphone' as PermissionName });
-    if (permissions.state !== 'granted') {
-      throw new Error('Microphone permission is not granted. Please allow microphone access.');
+    try {
+      // Request microphone access
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  
+      // Microphone access granted
+      this.toasterService.showToaster({
+        title:'Notification',
+        message:'Microphone access granted:'
+      },'info-light')
+      // Stop the stream immediately after permission is granted
+      stream.getTracks().forEach(track => track.stop());
+    } catch (error:any) {
+      // Handle cases where permission is denied or not available
+      if (error.name === 'NotAllowedError') {
+        this.toasterService.showToaster({
+          title:'Error',
+          message:'Microphone access denied by the user.'
+        },'error-light')
+      } else if (error.name === 'NotFoundError') {
+        this.toasterService.showToaster({
+          title:'Error',
+          message:'No microphone device found.'
+        },'error-light')
+      } else {
+        console.error('Error accessing microphone:', error);
+        this.toasterService.showToaster({
+          title:'Error',
+          message:'Error accessing microphone:' + error,
+        },'error-light')
+      }
     }
   }
   
