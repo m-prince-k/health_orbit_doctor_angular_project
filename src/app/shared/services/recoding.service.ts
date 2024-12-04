@@ -39,7 +39,7 @@ export class RecodingService {
       await this.ensureMicrophoneAccess();
   
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      this.validateStream(stream);
+      await this.validateStream(stream);
   
       // Initialize MediaRecorder
       this.initMediaRecorder(stream);
@@ -99,11 +99,11 @@ export class RecodingService {
   }
   
   // Validate the microphone stream
-  private validateStream(stream: MediaStream) {
+  private async validateStream(stream: MediaStream) {
     if (!stream) {
       throw new Error('Microphone stream is empty. Check hardware or permissions.');
     }
-    this.validateAudioStream(stream);
+    await this.validateAudioStream(stream);
     this.stream = stream;
   }
   
