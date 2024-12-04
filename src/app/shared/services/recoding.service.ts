@@ -49,7 +49,6 @@ export class RecodingService {
       this.startTimer();
     } catch (error:any) {
       console.error('Recording Error:', error);
-      this.showErrorToaster('Error starting recording', error);
     }
   }
   
