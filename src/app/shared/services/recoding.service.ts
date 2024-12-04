@@ -68,7 +68,7 @@ export class RecodingService {
     try {
       // Request microphone access
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  
+      console.log(stream, "Media Devices stream")
       // Microphone access granted
       this.toasterService.showToaster({
         title:'Notification',
@@ -177,7 +177,7 @@ export class RecodingService {
   
     const data = new Uint8Array(analyser.frequencyBinCount);
     const audioDetected = await this.checkAudioActivity(analyser, data);
-  
+    console.log(audioDetected, "Audio Detected")
     if (!audioDetected) {
       this.showErrorToaster('Audio Input Error', 'No audio detected. Ensure the microphone is functioning and unmuted.');
       throw new Error('No audio detected.');
