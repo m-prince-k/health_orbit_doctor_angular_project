@@ -1,7 +1,7 @@
 <div class="dr-settings wrapper">
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-3">
+        <div class="d-flex justify-content-between gap-2">
+            <div class="">
                 <div class="settingoptionsWrapper">
                     <h1 class="headline-bold title">Settings & Help</h1>
                     @for (item of settingOptions; track $index) {
@@ -16,354 +16,371 @@
                     }
                 </div>
             </div>
-            <div class="col-9">
+            <div class="">
 
                 @if(authService.loginRole === 'Admin'){
-                    <div class="settingPanelWrapper">
-                        @if(activeIndex === 0){
-                            <ng-container>
-                                <div class="profileInfoWrapper">
-                                    <mat-expansion-panel [expanded]="true">
-                                        <mat-expansion-panel-header>
-                                            <mat-panel-title>AI Modal's Info</mat-panel-title>
-                                        </mat-expansion-panel-header>
-                                        <div class="expension-panel-body">
-        
-                                            <form class="profileForm" [formGroup]="modalForm">
-                                                <div class="form-group">
-                                                    <mat-label class="body-medium form-label">Audio AI Modal</mat-label>
-                                                    <mat-form-field appearance="outline" class="w-100 form-field">
-                                                        <mat-select value="Healthorbit AI"
-                                                            formControlName="audioModal">
-                                                            @if(audioAIModal.length){
-                                                                @for (item of audioAIModal; track $index) {
-                                                                    <mat-option [value]="item.name">{{item?.name}}</mat-option>
-                                                                }
-                                                            }
-                                                        </mat-select>
-                                                    </mat-form-field>
-                                                </div>
-                                                <div class="form-group">
-                                                    <mat-label class="body-medium form-label">Chat Completion AI Modal</mat-label>
-                                                    <mat-form-field appearance="outline" class="w-100 form-field">
-                                                        <mat-select value="Healthorbit AI"
-                                                            formControlName="chatCompletionModal">
-                                                            @if(chatCompletionAIModal.length){
-                                                                @for (item of chatCompletionAIModal; track $index) {
-                                                                    <mat-option [value]="item.name">{{item?.name}}</mat-option>
-                                                                }
-                                                            }
-                                                        </mat-select>
-                                                    </mat-form-field>
-                                                </div>
-                                                <button type="button" class="action-btn" (click)="updateAIModal()" [disabled]="modalForm.invalid">
-                                                    <p class="body-medium mb-0">Update</p>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </mat-expansion-panel>
-                                </div>
-                            </ng-container>
-                        }
-                    </div>
-                }@else {
-                    <div class="settingPanelWrapper">
-                        @if(activeIndex === 0){
-                        <ng-container>
-                            <div class="profileInfoWrapper">
-                                <mat-expansion-panel [expanded]="true">
-                                    <mat-expansion-panel-header>
-                                        <mat-panel-title>Profile Info</mat-panel-title>
-                                    </mat-expansion-panel-header>
-                                    <div class="expension-panel-body">
-                                        @if(settingDetails.userDetails.name){
-                                            <div class="profileInfo">
-                                                <div class="profileImage">
-                                                    <p class="heading-medium mb-0">{{settingDetails.userDetails.name! | initials}}</p>
-                                                </div>
-                                                <div class="profileDetails">
-                                                    <p class="headline-bold mb-0">{{settingDetails.userDetails.name}}</p>
-                                                    <p class="subtitle mb-0">{{settingDetails.userDetails.role}},HealthOrbit</p>
-                                                    @if(settingDetails.userDetails.profileSpecialization){
-                                                        <p class="patientSymptoms m-0" [matTooltip]="settingDetails.userDetails.profileSpecialization.join(',')">
-                                                          @for (item of settingDetails.userDetails.profileSpecialization; track $index;let last = $last) {
-                                                          <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
-                                                          }
-                                                        </p>
-                                                        }
-                                                </div>
-                                            </div>
-                                        }
-    
-                                        <form class="profileForm" [formGroup]="profileForm">
-                                            <div class="form-group">
-                                                <mat-label class="body-medium form-label">Name</mat-label>
-                                                <mat-form-field appearance="outline" class="w-100 form-field">
-                                                    <input type="text" matInput class="w-100" value="Aman Roy"
-                                                        formControlName="name">
-                                                </mat-form-field>
-                                            </div>
-                                            <div class="form-group">
-                                                <mat-label class="body-medium form-label">Role</mat-label>
-                                                <mat-form-field appearance="outline" class="w-100 form-field">
-                                                    <mat-select value="Doctor" formControlName="role">
-                                                        <mat-option value="Doctor">Doctor</mat-option>
-                                                    </mat-select>
-                                                </mat-form-field>
-                                            </div>
-                                            <div class="form-group">
-                                                <mat-label class="body-medium form-label">Specialization</mat-label>
-                                                <mat-form-field appearance="outline" class="w-100 form-field">
-                                                    <mat-select value="Physical Medicine, Rehabilitation"
-                                                        formControlName="specialization" multiple>
-                                                        @for (item of specializations; track $index) {
-                                                            <mat-option [value]="item?.id">{{item?.name}}</mat-option>
-                                                        }
-                                                    </mat-select>
-                                                </mat-form-field>
-                                                <!-- <app-search-dropdown [formgroup]="profileForm" [formcontrolname]="'specialization'" [dataSource]="specializations" [type]="'specialization'" [labelText]="'Specialization'" [placeholderText]="''" [selectedValues]="selectedSpecialization"></app-search-dropdown> -->
-                                            </div>
-    
-                                            <div class="form-group">
-                                                <mat-label class="body-medium form-label">Email</mat-label>
-                                                <mat-form-field appearance="outline" class="w-100 form-field">
-                                                    <input type="email" matInput class="w-100" value="amanroy@gmail.com"
-                                                        formControlName="email">
-                                                </mat-form-field>
-                                            </div>
-    
-                                            <button type="button" class="action-btn" (click)="openConfrmationDialog()" [disabled]="profileForm.invalid">
-                                                <p class="body-medium mb-0">Update</p>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </mat-expansion-panel>
-                                <mat-expansion-panel [expanded]="true">
-                                    <mat-expansion-panel-header>
-                                        <mat-panel-title>Change Password</mat-panel-title>
-                                    </mat-expansion-panel-header>
-                                    <div class="expension-panel-body">
-                                        <form class="changePasswordForm" [formGroup]="changePasswordForm">
-                                            <div class="form-group">
-                                                <mat-label class="body-medium form-label">Current Password</mat-label>
-                                                <mat-form-field appearance="outline" class="form-field">
-                                                    <input matInput placeholder="Enter password"
-                                                        [type]="!isPasswordVisible ? 'password' : 'text'"
-                                                        class="input-control" formControlName="current_password">
-                                                    <mat-icon matSuffix
-                                                        (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
-                                                        'visibility':'visibility_off'}} </mat-icon>
-                                                </mat-form-field>
-                                            </div>
-    
-                                            <div class="form-group">
-                                                <mat-label class="body-medium form-label">New Password</mat-label>
-                                                <mat-form-field appearance="outline" class="form-field">
-                                                    <input matInput placeholder="Enter password"
-                                                        [type]="!isNPasswordVisible ? 'password' : 'text'"
-                                                        class="input-control" formControlName="new_password"
-                                                        (input)="checkPasswordValidation($event)">
-                                                    <mat-icon matSuffix
-                                                        (click)="isNPasswordVisible = !isNPasswordVisible">{{isNPasswordVisible?
-                                                        'visibility':'visibility_off'}} </mat-icon>
-                                                </mat-form-field>
-                                            </div>
-                                            <div class="passwordValidationWrapper">
-                                                <ul class="passwordValidationList">
-                                                    @for (validation of passwordValidationRule; track $index) {
-                                                    <li class="passwordValidationListItem">
-                                                        <img [src]="validation.isValid ? '../../../assets/icons/tick-circle.svg' :'../../../assets/icons/validation.svg'"
-                                                            alt="password validation" />
-                                                        <p class="subtitle mb-0">{{validation.rule}}</p>
-                                                    </li>
+                <div class="settingPanelWrapper">
+                    @if(activeIndex === 0){
+                    <ng-container>
+                        <div class="profileInfoWrapper">
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>AI Modal's Info</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+
+                                    <form class="profileForm" [formGroup]="modalForm">
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Audio AI Modal</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <mat-select value="Healthorbit AI" formControlName="audioModal">
+                                                    @if(audioAIModal.length){
+                                                    @for (item of audioAIModal; track $index) {
+                                                    <mat-option [value]="item.name">{{item?.name}}</mat-option>
                                                     }
-                                                </ul>
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Chat Completion AI
+                                                Modal</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <mat-select value="Healthorbit AI"
+                                                    formControlName="chatCompletionModal">
+                                                    @if(chatCompletionAIModal.length){
+                                                    @for (item of chatCompletionAIModal; track $index) {
+                                                    <mat-option [value]="item.name">{{item?.name}}</mat-option>
+                                                    }
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+                                        <button type="button" class="action-btn" (click)="updateAIModal()"
+                                            [disabled]="modalForm.invalid">
+                                            <p class="body-medium mb-0">Update</p>
+                                        </button>
+                                    </form>
+                                </div>
+                            </mat-expansion-panel>
+                        </div>
+                    </ng-container>
+                    }
+
+                </div>
+                }@else {
+                <div class="settingPanelWrapper">
+                    @if(activeIndex === 0){
+                    <ng-container>
+                        <div class="profileInfoWrapper">
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Profile Info</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    @if(settingDetails.userDetails.name){
+                                    <div class="profileInfo">
+                                        <div class="profileImage">
+                                            <p class="heading-medium mb-0">{{settingDetails.userDetails.name! |
+                                                initials}}</p>
+                                        </div>
+                                        <div class="profileDetails">
+                                            <p class="headline-bold mb-0">{{settingDetails.userDetails.name}}</p>
+                                            <p class="subtitle mb-0">{{settingDetails.userDetails.role}},HealthOrbit</p>
+                                            @if(settingDetails.userDetails.profileSpecialization){
+                                            <p class="patientSymptoms m-0"
+                                                [matTooltip]="settingDetails.userDetails.profileSpecialization.join(',')">
+                                                @for (item of settingDetails.userDetails.profileSpecialization; track
+                                                $index;let last = $last) {
+                                                <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
+                                                }
+                                            </p>
+                                            }
+                                        </div>
+                                    </div>
+                                    }
+
+                                    <form class="profileForm" [formGroup]="profileForm">
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Name</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <input type="text" matInput class="w-100" value="Aman Roy"
+                                                    formControlName="name">
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Role</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <mat-select value="Doctor" formControlName="role">
+                                                    <mat-option value="Doctor">Doctor</mat-option>
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Specialization</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <mat-select value="Physical Medicine, Rehabilitation"
+                                                    formControlName="specialization" multiple>
+                                                    @for (item of specializations; track $index) {
+                                                    <mat-option [value]="item?.id">{{item?.name}}</mat-option>
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                            <!-- <app-search-dropdown [formgroup]="profileForm" [formcontrolname]="'specialization'" [dataSource]="specializations" [type]="'specialization'" [labelText]="'Specialization'" [placeholderText]="''" [selectedValues]="selectedSpecialization"></app-search-dropdown> -->
+                                        </div>
+
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Email</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <input type="email" matInput class="w-100" value="amanroy@gmail.com"
+                                                    formControlName="email">
+                                            </mat-form-field>
+                                        </div>
+
+                                        <button type="button" class="action-btn" (click)="openConfrmationDialog()"
+                                            [disabled]="profileForm.invalid">
+                                            <p class="body-medium mb-0">Update</p>
+                                        </button>
+                                    </form>
+                                </div>
+                            </mat-expansion-panel>
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Change Password</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <form class="changePasswordForm" [formGroup]="changePasswordForm">
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Current Password</mat-label>
+                                            <mat-form-field appearance="outline" class="form-field">
+                                                <input matInput placeholder="Enter password"
+                                                    [type]="!isPasswordVisible ? 'password' : 'text'"
+                                                    class="input-control" formControlName="current_password">
+                                                <mat-icon matSuffix
+                                                    (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
+                                                    'visibility':'visibility_off'}} </mat-icon>
+                                            </mat-form-field>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">New Password</mat-label>
+                                            <mat-form-field appearance="outline" class="form-field">
+                                                <input matInput placeholder="Enter password"
+                                                    [type]="!isNPasswordVisible ? 'password' : 'text'"
+                                                    class="input-control" formControlName="new_password"
+                                                    (input)="checkPasswordValidation($event)">
+                                                <mat-icon matSuffix
+                                                    (click)="isNPasswordVisible = !isNPasswordVisible">{{isNPasswordVisible?
+                                                    'visibility':'visibility_off'}} </mat-icon>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="passwordValidationWrapper">
+                                            <ul class="passwordValidationList">
+                                                @for (validation of passwordValidationRule; track $index) {
+                                                <li class="passwordValidationListItem">
+                                                    <img [src]="validation.isValid ? '../../../assets/icons/tick-circle.svg' :'../../../assets/icons/validation.svg'"
+                                                        alt="password validation" />
+                                                    <p class="subtitle mb-0">{{validation.rule}}</p>
+                                                </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Confirm Password</mat-label>
+                                            <mat-form-field appearance="outline" class="form-field">
+                                                <input matInput placeholder="Enter password"
+                                                    [type]="!isCPasswordVisible ? 'password' : 'text'"
+                                                    class="input-control" formControlName="confirm_password">
+                                                <mat-icon matSuffix
+                                                    (click)="isCPasswordVisible = !isCPasswordVisible">{{isCPasswordVisible?
+                                                    'visibility':'visibility_off'}} </mat-icon>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="passwordValidationWrapper">
+                                            <ul class="passwordValidationList">
+                                                <li class="passwordValidationListItem">
+                                                    <img [src]="changePasswordForm.get('confirm_password')?.invalid ? '../../../assets/icons/validation.svg' : '../../../assets/icons/tick-circle.svg'"
+                                                        alt="password validation" />
+                                                    {{changePasswordForm.get('confirm_password')?.hasError('mustMatch')
+                                                    ? 'Passwords do not match' : 'Passwords match'}}
+                                                    <p class="subtitle mb-0">Matches with confirm new password</p>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <button type="button" class="action-btn" [disabled]="changePasswordForm.invalid"
+                                            (click)="updatePassword()">
+                                            <p class="body-medium mb-0">Update</p>
+                                        </button>
+                                    </form>
+                                </div>
+                            </mat-expansion-panel>
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Active Plan</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <div class="activPlanWrapper">
+                                        <div class="planCard">
+                                            <div class="planInfo">
+                                                <p class="planTitle headline-medium mb-0">Essentials</p>
+                                                <p class="plandescription subtitle mb-0">Your Al assistant that will
+                                                    give you valuable time to focus on patient hyper-care</p>
                                             </div>
-                                            <div class="form-group">
-                                                <mat-label class="body-medium form-label">Confirm Password</mat-label>
-                                                <mat-form-field appearance="outline" class="form-field">
-                                                    <input matInput placeholder="Enter password"
-                                                        [type]="!isCPasswordVisible ? 'password' : 'text'"
-                                                        class="input-control" formControlName="confirm_password">
-                                                    <mat-icon matSuffix
-                                                        (click)="isCPasswordVisible = !isCPasswordVisible">{{isCPasswordVisible?
-                                                        'visibility':'visibility_off'}} </mat-icon>
-                                                </mat-form-field>
+                                            <p class="planType headline-bold mb-0">Free</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </mat-expansion-panel>
+                        </div>
+                    </ng-container>
+                    }@else if(activeIndex === 1){
+                    <ng-container>
+                        <div class="clinicalNotesWrapper">
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Clinical Note Preferences</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <div class="d-flex gap-4 mb-3 justify-content-between align-items-center">
+                                        <mat-label class="body-medium">Do you want to set a default
+                                            template?</mat-label>
+                                        <div class="button r m-0" id="button-1">
+                                            <input type="checkbox" class="checkbox"
+                                                (change)="setDefaultTemplate($event)" />
+                                            <div class="knobs"></div>
+                                            <div class="layer"></div>
+                                        </div>
+                                    </div>
+                                    <div class="select-group">
+                                        <div class="row">
+                                            <div class="col-7">
+                                                <mat-label>
+                                                    <p class="body-medium mb-0">Select template </p>
+                                                </mat-label>
                                             </div>
-                                            <div class="passwordValidationWrapper">
-                                                <ul class="passwordValidationList">
-                                                    <li class="passwordValidationListItem">
-                                                        <img [src]="changePasswordForm.get('confirm_password')?.invalid ? '../../../assets/icons/validation.svg' : '../../../assets/icons/tick-circle.svg'"
-                                                            alt="password validation" />
-                                                            {{changePasswordForm.get('confirm_password')?.hasError('mustMatch') ? 'Passwords do not match' : 'Passwords match'}}
-                                                        <p class="subtitle mb-0">Matches with confirm new password</p>
-                                                    </li>
-                                                </ul>
+                                            <div class="col-5">
+                                                <mat-select [value]="settingDetails.languageDetails.default_template"
+                                                    (valueChange)="updateSetting('default_template',$event)"
+                                                    [disabled]="!isDefaultChecked">
+                                                    @for (template of templates; track $index) {
+                                                    <mat-option [value]="template">{{template}}</mat-option>
+                                                    }
+                                                </mat-select>
                                             </div>
-                                            <button type="button" class="action-btn" [disabled]="changePasswordForm.invalid" (click)="updatePassword()">
-                                                <p class="body-medium mb-0">Update</p>
-                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </mat-expansion-panel>
+
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <p class="headline-medium mb-0">Language</p>
+                                            <img src="../../../assets/icons/undo.svg" (click)="onUndoClick($event)" />
+                                        </div>
+                                    </mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <div class="languageWrapper">
+                                        <form [formGroup]="langugageForm">
+                                            <div class="instructionWrapper">
+                                                <p class="instructionTitle mb-0 subtitle-medium">Choose your preferred
+                                                    input language(s)</p>
+                                                <p class="instructionDescription subtitle ">HO.AI is capable of
+                                                    understanding multilingual conversations between doctors and
+                                                    patients, even when the discussion involves mixed languages or
+                                                    refers to someone else's medical condition.</p>
+                                            </div>
+
+                                            <div class="select-group">
+                                                <div class="row align-items-center">
+                                                    <div class="col-9">
+                                                        <mat-label>
+                                                            <p class="body-medium mb-0">Primary input language</p>
+                                                            <p class="controlDescription">Select the langauage that you
+                                                                primarily use for conversing with patients</p>
+                                                        </mat-label>
+                                                    </div>
+                                                    <div class="col-3">
+                                                        <mat-select
+                                                            (valueChange)="updateSetting('primary_language', $event)"
+                                                            formControlName="primary_language">
+                                                            @for (language of languageList; track $index) {
+                                                            <mat-option
+                                                                [value]="language?.code">{{language?.name}}</mat-option>
+                                                            }
+                                                        </mat-select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="select-group">
+                                                <div class="row align-items-center">
+                                                    <div class="col-9">
+                                                        <mat-label>
+                                                            <p class="body-medium mb-0">Secondary input language</p>
+                                                            <p class="controlDescription">Select the language that you
+                                                                may converse in while interacting with patients</p>
+                                                        </mat-label>
+                                                    </div>
+                                                    <div class="col-3">
+                                                        <mat-select
+                                                            (valueChange)="updateSetting('secondary_language', $event)"
+                                                            formControlName="secondary_language">
+                                                            @for (language of languageList; track $index) {
+                                                            <mat-option
+                                                                [value]="language?.code">{{language?.name}}</mat-option>
+                                                            }
+                                                        </mat-select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="instructionWrapper">
+                                                <p class="instructionTitle mb-0 subtitle-medium">Choose your preferred
+                                                    output language</p>
+                                                <p class="instructionDescription subtitle ">Select the preferred
+                                                    language for the output generated by AI</p>
+                                            </div>
+
+                                            <div class="select-group">
+                                                <div class="row align-items-center">
+                                                    <div class="col-9">
+                                                        <mat-label>
+                                                            <p class="body-medium mb-0">Output language</p>
+                                                            <p class="controlDescription">Choose your preferred language
+                                                                for generating clinical notes</p>
+                                                        </mat-label>
+                                                    </div>
+                                                    <div class="col-3">
+                                                        <mat-select
+                                                            (valueChange)="updateSetting('output_language', $event)"
+                                                            formControlName="output_language">
+                                                            @for (language of languageList; track $index) {
+                                                            <mat-option
+                                                                [value]="language?.code">{{language?.name}}</mat-option>
+                                                            }
+                                                        </mat-select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
                                         </form>
                                     </div>
-                                </mat-expansion-panel>
-                                <mat-expansion-panel [expanded]="true">
-                                    <mat-expansion-panel-header>
-                                        <mat-panel-title>Active Plan</mat-panel-title>
-                                    </mat-expansion-panel-header>
-                                    <div class="expension-panel-body">
-                                        <div class="activPlanWrapper">
-                                            <div class="planCard">
-                                                <div class="planInfo">
-                                                    <p class="planTitle headline-medium mb-0">Essentials</p>
-                                                    <p class="plandescription subtitle mb-0">Your Al assistant that will
-                                                        give you valuable time to focus on patient hyper-care</p>
-                                                </div>
-                                                <p class="planType headline-bold mb-0">Free</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </mat-expansion-panel>
-                            </div>
-                        </ng-container>
-                        }@else if(activeIndex === 1){
-                        <ng-container>
-                            <div class="clinicalNotesWrapper">
-                                <mat-expansion-panel [expanded]="true">
-                                    <mat-expansion-panel-header>
-                                        <mat-panel-title>Clinical Note Preferences</mat-panel-title>
-                                    </mat-expansion-panel-header>
-                                    <div class="expension-panel-body">
-                                        <div class="d-flex gap-4 mb-3 justify-content-between align-items-center">
-                                            <mat-label class="body-medium">Do you want to set a default template?</mat-label>
-                                            <div class="button r m-0" id="button-1">
-                                                <input type="checkbox" class="checkbox"
-                                                    (change)="setDefaultTemplate($event)"/>
-                                                <div class="knobs"></div>
-                                                <div class="layer"></div>
-                                            </div>
-                                        </div>
-                                        <div class="select-group">
-                                            <div class="row">
-                                                <div class="col-7">
-                                                    <mat-label>
-                                                        <p class="body-medium mb-0">Select template </p>
-                                                    </mat-label>
-                                                </div>
-                                                <div class="col-5">
-                                                    <mat-select [value]="settingDetails.languageDetails.default_template" (valueChange)="updateSetting('default_template',$event)" [disabled]="!isDefaultChecked">
-                                                        @for (template of templates; track $index) {
-                                                        <mat-option [value]="template">{{template}}</mat-option>
-                                                        }
-                                                    </mat-select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </mat-expansion-panel>
-    
-                                <mat-expansion-panel [expanded]="true">
-                                    <mat-expansion-panel-header>
-                                        <mat-panel-title>
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <p class="headline-medium mb-0">Language</p>
-                                                <img src="../../../assets/icons/undo.svg"  (click)="onUndoClick($event)"/>
-                                            </div>
-                                        </mat-panel-title>
-                                    </mat-expansion-panel-header>
-                                    <div class="expension-panel-body">
-                                        <div class="languageWrapper">
-                                            <form [formGroup]="langugageForm">
-                                                <div class="instructionWrapper">
-                                                    <p class="instructionTitle mb-0 subtitle-medium">Choose your preferred
-                                                        input language(s)</p>
-                                                    <p class="instructionDescription subtitle ">HO.AI is capable of
-                                                        understanding multilingual conversations between doctors and
-                                                        patients, even when the discussion involves mixed languages or
-                                                        refers to someone else's medical condition.</p>
-                                                </div>
-    
-                                                <div class="select-group">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-9">
-                                                            <mat-label>
-                                                                <p class="body-medium mb-0">Primary input language</p>
-                                                                <p class="controlDescription">Select the langauage that you
-                                                                    primarily use for conversing with patients</p>
-                                                            </mat-label>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <mat-select (valueChange)="updateSetting('primary_language', $event)" formControlName="primary_language">
-                                                                @for (language of languageList; track $index) {
-                                                                <mat-option
-                                                                    [value]="language?.code">{{language?.name}}</mat-option>
-                                                                }
-                                                            </mat-select>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="select-group">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-9">
-                                                            <mat-label>
-                                                                <p class="body-medium mb-0">Secondary input language</p>
-                                                                <p class="controlDescription">Select the language that you
-                                                                    may converse in while interacting with patients</p>
-                                                            </mat-label>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <mat-select (valueChange)="updateSetting('secondary_language', $event)" formControlName="secondary_language">
-                                                                @for (language of languageList; track $index) {
-                                                                <mat-option
-                                                                    [value]="language?.code">{{language?.name}}</mat-option>
-                                                                }
-                                                            </mat-select>
-                                                        </div>
-                                                    </div>
-                                                </div>
-    
-    
-                                                <div class="instructionWrapper">
-                                                    <p class="instructionTitle mb-0 subtitle-medium">Choose your preferred
-                                                        output language</p>
-                                                    <p class="instructionDescription subtitle ">Select the preferred
-                                                        language for the output generated by AI</p>
-                                                </div>
-    
-                                                <div class="select-group">
-                                                    <div class="row align-items-center">
-                                                        <div class="col-9">
-                                                            <mat-label>
-                                                                <p class="body-medium mb-0">Output language</p>
-                                                                <p class="controlDescription">Choose your preferred language
-                                                                    for generating clinical notes</p>
-                                                            </mat-label>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <mat-select (valueChange)="updateSetting('output_language', $event)" formControlName="output_language">
-                                                                @for (language of languageList; track $index) {
-                                                                <mat-option
-                                                                    [value]="language?.code">{{language?.name}}</mat-option>
-                                                                }
-                                                            </mat-select>
-                                                        </div>
-                                                    </div>
-                                                </div>
-    
-                                            </form>
-                                        </div>
-                                    </div>
-                                </mat-expansion-panel>
-                            </div>
-                        </ng-container>
-                        }
-                        @else if(activeIndex === 2){
-                            <ng-container>
-                                <div class="clinicalNotesWrapper">
-                                    <h1>This Features Will coming soon</h1>
                                 </div>
-                            </ng-container>
-                            }
-                    </div>
+                            </mat-expansion-panel>
+                        </div>
+                    </ng-container>
+                    }
+                    @else if(activeIndex === 2){
+                    <ng-container>
+                        <div class="clinicalNotesWrapper">
+                            <h1>This Features Will coming soon</h1>
+                        </div>
+                    </ng-container>
+                    }
+                </div>
                 }
             </div>
         </div>

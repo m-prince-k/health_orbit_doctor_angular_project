@@ -1,115 +1,116 @@
 <div class="home-patient-listing" (click)="onClick($event)">
     <div class="patient-listing custom-scroll container-fluid">
-            @if (patientListData&&patientListData.length) {
-            @for (patient of patientListData; track patient;let i = $index)
-            {
-                <div class="list-item"
-                    [class.selected]="selectedIndex === i">
-                    <div class="header">
-                        <div class="profile" id="patientProfileCard">
-                            <div class="pic" [ngStyle]="{'background': patientGradients[i]}">
-                                <span>{{ patient?.name | initials}}</span>
-                            </div>
-                            <div class="detail">
-                                <p class="name" [matTooltip]="patient?.name && patient?.name">{{ patient?.name?patient?.name:'Patient name' }}</p>
-                                <p class="id-gender-age d-flex align-items-center"><span class="id">ID: {{ patient?.patient_id?patient?.patient_id:'--'}}</span>|<span class="gender">{{ (patient?.gender?patient?.gender:'--') | titlecase}}</span> ,
-                                    <span class="age">{{ patient?.age?patient?.age + 'years':'--' }}</span>
-                                </p>
-                            </div>
-                        </div>
-                        <div class="moreOption" id="menuOptions" [matMenuTriggerFor]="showDetailMenu">
-                            <button class="btn">
-                                <img src="assets/icons/sidebar/more.svg" alt="more">
-                            </button>
-                            <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after"
-                                class="showMoreMenu">
-                                @if(patient?.last_consultation_id){
-                                <button mat-menu-item (click)="showConsulatation(patient)" id="consultationhistroy"
-                                    class="consultationhistroy">
-                                    <span>Show Consultation History</span>
-                                </button>
-                                }
-                                <button mat-menu-item (click)="editPatientDetails(i, patient)" id="editPatientDetails"
-                                    class="editPatientDetails">
-                                    <span>Edit Patient Details</span>
-                                </button>
-                                @if(patient?.last_consultation_id){
-                                    <button type="button" (click)="startNewSession(patient)" mat-menu-item id="newRecording"
-                                        class="newRecording">Start New
-                                        Recording</button>
-                                }
-                                <!-- @if(patient?.is_today){
+        @if (patientListData&&patientListData.length) {
+        @for (patient of patientListData; track patient;let i = $index)
+        {
+        <div class="list-item" [class.selected]="selectedIndex === i">
+            <div class="header">
+                <div class="profile" id="patientProfileCard">
+                    <div class="pic" [ngStyle]="{'background': patientGradients[i]}">
+                        <span>{{ patient?.name | initials}}</span>
+                    </div>
+                    <div class="detail">
+                        <p class="name" [matTooltip]="patient?.name && patient?.name">{{
+                            patient?.name?patient?.name:'Patient name' }}</p>
+                        <p class="id-gender-age d-flex align-items-center"><span class="id">ID: {{
+                                patient?.patient_id?patient?.patient_id:'--'}}</span>|<span class="gender">{{
+                                (patient?.gender?patient?.gender:'--') | titlecase}}</span> ,
+                            <span class="age">{{ patient?.age?patient?.age + 'years':'--' }}</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="moreOption" id="menuOptions" [matMenuTriggerFor]="showDetailMenu">
+                    <button class="btn">
+                        <img src="assets/icons/sidebar/more.svg" alt="more">
+                    </button>
+                    <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
+                        @if(patient?.last_consultation_id){
+                        <button mat-menu-item (click)="showConsulatation(patient)" id="consultationhistroy"
+                            class="consultationhistroy">
+                            <span>Show Consultation History</span>
+                        </button>
+                        }
+                        <button mat-menu-item (click)="editPatientDetails(i, patient)" id="editPatientDetails"
+                            class="editPatientDetails">
+                            <span>Edit Patient Details</span>
+                        </button>
+                        @if(patient?.last_consultation_id){
+                        <button type="button" (click)="startNewSession(patient)" mat-menu-item id="newRecording"
+                            class="newRecording">Start New
+                            Recording</button>
+                        }
+                        <!-- @if(patient?.is_today){
                                 }@else if(!patient?.is_today){
                                 } -->
-                                <button type="button" (click)="startNewConsulation(patient,i)"
-                                    class="new-consultationBtn btn" mat-menu-item id="newConsultation">Start New
-                                    Consultation</button>
-                                <button mat-menu-item (click)="removePatient(patient)" id="removePatient"
-                                    class="removePatient">
-                                    <span>Remove</span>
-                                </button>
-                            </mat-menu>
-                        </div>
+                        <button type="button" (click)="startNewConsulation(patient,i)" class="new-consultationBtn btn"
+                            mat-menu-item id="newConsultation">Start New
+                            Consultation</button>
+                        <button mat-menu-item (click)="removePatient(patient)" id="removePatient" class="removePatient">
+                            <span>Remove</span>
+                        </button>
+                    </mat-menu>
+                </div>
+            </div>
+            <div class="blood-height-weight">
+                <div class="blood">
+                    <div class="title">Blood</div>
+                    <div class="value">{{ patient?.blood?patient?.blood:'--' }}</div>
+                </div>
+                <div class="height">
+                    <div class="title">Height</div>
+                    <div class="value">{{ patient?.height?patient?.height + 'cm':'-- ' }}</div>
+                </div>
+                <div class="weight">
+                    <div class="title">Weight</div>
+                    <div class="value">{{ patient?.weight?patient?.weight + 'Kg':'-- ' }}</div>
+                </div>
+            </div>
+            <div class="visit-type">
+                <div class="visit">
+                    <div class="title">Last Visit:</div>
+                    <div class="value">
+                        {{patient?.lastvisit ? (patient?.lastvisit | date:'dd/MM/yyyy'):'---' }}
                     </div>
-                    <div class="blood-height-weight">
-                        <div class="blood">
-                            <div class="title">Blood</div>
-                            <div class="value">{{ patient?.blood?patient?.blood:'--' }}</div>
-                        </div>
-                        <div class="height">
-                            <div class="title">Height</div>
-                            <div class="value">{{ patient?.height?patient?.height + 'cm':'-- ' }}</div>
-                        </div>
-                        <div class="weight">
-                            <div class="title">Weight</div>
-                            <div class="value">{{ patient?.weight?patient?.weight + 'Kg':'-- ' }}</div>
-                        </div>
-                    </div>
-                    <div class="visit-type">
-                        <div class="visit">
-                            <div class="title">Last Visit:</div>
-                            <div class="value">
-                                {{patient?.lastvisit ? (patient?.lastvisit | date:'dd/MM/yyyy'):'---' }}
-                            </div>
-                        </div>
-                        <div class="type">
-                            <div class="title">Patient Type:</div>
-                            <div class="value">{{ patient?.patient_type !== 'Not Defined'? patient?.patient_type : '---'
-                                }}</div>
-                        </div>
-                    </div>
-                    <!-- <div class="start-new-consultation">
+                </div>
+                <div class="type">
+                    <div class="title">Patient Type:</div>
+                    <div class="value">{{ patient?.patient_type !== 'Not Defined'? patient?.patient_type : '---'
+                        }}</div>
+                </div>
+            </div>
+            <!-- <div class="start-new-consultation">
                         @if(patient?.is_today){
                         <button type="button" (click)="startNewSession(patient)">Start New Session</button>
                         }@else if(!patient?.is_today){
                         <button type="button" (click)="startNewConsulation(patient,i)" class="new-consultationBtn">Start New Consultation</button>
                         }
                     </div> -->
-                </div>
-            }
-            }@else{
-            <!-- <div class="no-record-found">
+        </div>
+        }
+        }@else{
+        <!-- <div class="no-record-found">
                     <h1>Oops!</h1>
                     <p>No record found. Please search for something else.</p>
                 </div> -->
-            }
+        }
     </div>
+    <div class="container" style="width:100%;padding:5px;">
 
-    <div class="search-term">
-        @if(!isShowForm){
-        <div class="input-field">
-            <img (click)="searchPatient()" src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go"
-                class="go">
-            <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai" class="ai">
-            <form [formGroup]="searchForm">
-                <input type="search" formControlName="search" class="body"
-                    placeholder="Search for a Patient">
-            </form>
-        </div>
-        }@else {
-        <ng-container>
-            <div class="consultationFormWrapper">
-                <!-- <form [formGroup]="consultationForm">
+        <div class="search-term">
+            @if(!isShowForm){
+            <div class="input-field">
+                <img (click)="searchPatient()" src="../../../assets/icons/dr-home/patient-session/go-active.svg"
+                    alt="go" class="go">
+                <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai"
+                    class="ai">
+                <form [formGroup]="searchForm">
+                    <input type="search" formControlName="search" class="body" placeholder="Search for a Patient">
+                </form>
+            </div>
+            }@else {
+            <ng-container>
+                <div class="consultationFormWrapper">
+                    <!-- <form [formGroup]="consultationForm">
                     <div class="form-group">
                         <mat-form-field class="custom-form-field w-100 p-0" color="primary">
                             <mat-label>Patient Type</mat-label>
@@ -125,20 +126,22 @@
                             [formcontrolname]="'symptoms'"></app-search-dropdown>
                     </div>
                 </form> -->
-                <!-- <div class="ctaWrapper">
+                    <!-- <div class="ctaWrapper">
                     <button class="clearAll body btn">Clear All</button>
                     <button class="btn" (click)="submitConsultationPatient()">
                         <img
                             [src]="consultationForm.valid ? '../../../../assets/icons/dr-home/patient-session/go-active.svg':'../../../../assets/icons/dr-home/patient-session/go.svg'" />
                     </button>
                 </div> -->
-                <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus"
-                    [patientDetails]="patientPayload" (refereshPatientList)="refershList($event)"
-                    [componentType]="componentType"></app-patient-form>
-            </div>
-        </ng-container>
-        }
+                    <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus"
+                        [patientDetails]="patientPayload" (refereshPatientList)="refershList($event)"
+                        [componentType]="componentType"></app-patient-form>
+                </div>
+            </ng-container>
+            }
+        </div>
     </div>
+
 </div>
 
 

@@ -42,7 +42,7 @@
         .optionsWrapper {
             display: flex;
             justify-content: center;
-            align-items: center;
+            // align-items: center;
             flex-wrap: wrap;
             gap: 12px;
             margin-top: 50px;
@@ -58,7 +58,7 @@
                 border: 1px solid $Neutral_300;
                 // text-align: left;
                 flex: 0 0 320px;
-                max-width: 300px; /* Add max width for responsiveness */
+                max-width: 100%; 
     text-align: center;
 
                 transition: all 0.3s ease-in-out;
@@ -96,7 +96,8 @@
             border-radius: 8px;
             padding: 10px;
             display: flex;
-            align-items: flex-end;
+            justify-content: space-between;
+            align-items: center;
             margin-right: 8px;
             margin-top: auto;
             margin-bottom: 24px;
@@ -217,6 +218,30 @@
     .welcomeDescription {
         font-size: 25px;
     }
+    .startWrapper{
+    .optionsWrapper{
+       .optionBtn{
+    padding: 7px !important;
+     max-width: 300px !important;
+       }
+
+    }
+
+    }
+}
+ @media screen and (max-width: 711px) {
+    
+    .startWrapper{
+    .optionsWrapper{
+       .optionBtn{
+    // padding: 5px !important;
+    //  max-width: 270px !important;
+    //  margin-left: 10px !important;
+       }
+
+    }
+
+    }
 }
 
 @media screen and (max-width: 576px) {
@@ -235,12 +260,33 @@
 .startWrapper{
     .optionsWrapper{
         margin-top:15px !important;
-        margin-left: 20px !important;;
-        margin-right: 20px !important;;
+        // margin-left: 20px !important;;
+        // margin-right: 20px !important;;
 
     }
 }
     }
+    //   .conatiner{
+    //     padding: 17px !important;
+    // }
+     .promptBox{
+        padding: 3px !important;
+            position: sticky !important;
+                margin-bottom: 41px!important;
+                z-index: 987!important;
+    }
+          .startWrapper-history{
+.startWrapper{
+    .optionsWrapper{
+       .optionBtn{
+    padding: 5px !important;
+    //  max-width: 284px !important;
+       }
+
+    }
+
+    }
+}
 }
 @media screen and (max-width: 425px) {
     .responsive-container {
@@ -257,84 +303,31 @@
     .welcomeScreen.optionsWrapper{
         margin-top:15px !important;
     }
-        .optionBtn {
-        padding: 12px 16px;
-        font-size: 14px; /* Reduce font size */
-        max-width: 250px;
-    }
+    
       .startWrapper-history{
 .startWrapper{
     .optionsWrapper{
        .optionBtn{
     padding: 5px !important;
-     max-width: 200px !important;
+            margin-left: 10px;
+    //  max-width: 315px !important;
        }
 
     }
 
     }
 }
- 
-}
-@media screen and (max-width: 320px) {
-  .startWrapper-history{
-.startWrapper{
-    .optionsWrapper{
-        margin-top:15px !important;
-        margin-left: 20px !important;;
-        margin-right: 20px !important;;
-
+   .body{ font-size: 0.9rem;}
+    .btn img{
+        width:50px !important;
+    }
+    .promptBox{
+        padding: 7px !important;
+        margin-top: 5px !important;
+    }
+  
+    .promptinput{
+        padding: 0px !important;
     }
 }
-    }
-}
-// @media screen and (max-width: 768px) {
-//     .promptBox {
-//         flex-direction: column; /* Stack items vertically */
-//         align-items: stretch; /* Stretch items to full width */
-//         padding: 8px;
-//     }
 
-//     .generateButton {
-//         width: 100%; /* Button takes full width on smaller screens */
-//         justify-content: center; /* Center button content */
-//     }
-// }
-
-// @media screen and (max-width: 576px) {
-//     .promptBox {
-//         gap: 8px; /* Reduce spacing for very small screens */
-//         padding: 5px;
-//     }
-
-//     .promptinput {
-//         padding: 6px 10px; /* Adjust padding for input */
-//     }
-
-//     .generateButton {
-//         font-size: 14px; /* Adjust font size */
-//         padding: 8px 16px; /* Reduce padding */
-//     }
-// }
-
-// /* Button styles */
-// .generateButton {
-//     right: 10px;
-//     border: none;
-//     border-radius: 8px;
-//     background: $primary_blue_700;
-//     color: #fff;
-//     flex: 0 0 auto;
-//     display: flex;
-//     align-items: center;
-//     padding: 10px 20px;
-// }
-
-// .generateButton:disabled {
-//     filter: grayscale(1);
-//     opacity: 0.20;
-// }
-
-// .generateButton .btnimg {
-//     margin-right: 8px;
-// }

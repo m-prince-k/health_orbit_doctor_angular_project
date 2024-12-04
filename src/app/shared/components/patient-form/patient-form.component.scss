@@ -143,3 +143,40 @@
 .NewPatientplaceholder {
   padding: 14px 0px 0px 0px;
 }
+@media screen and (max-width: 320px) {
+    ::ng-deep.cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: 10rem !important;
+  
+}
+  ::ng-deep.mat-mdc-dialog-container .mat-mdc-dialog-content{
+    padding:2px !important
+  }
+  .editForm{
+    padding: 15px !important;
+  }
+  
+}
+@media screen and (max-width: 425px) {
+     ::ng-deep.cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: 10rem !important;
+  
+}
+ ::ng-deep.mat-mdc-dialog-container .mat-mdc-dialog-content{
+    padding:2px !important
+  }
+  .editForm{
+    padding: 15px !important;
+  }
+}
+@media screen and (max-width: 568px) {
+     ::ng-deep.cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: 40rem !important;
+  
+}
+ ::ng-deep.mat-mdc-dialog-container .mat-mdc-dialog-content{
+    padding:2px !important
+  }
+  .editForm{
+    padding: 15px !important;
+  }
+}

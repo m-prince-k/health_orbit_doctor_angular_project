@@ -54,48 +54,50 @@
                         [processStatus]="processStatus" [userOption]="userSelectOption"></app-suggestion-box>
                 </div>
                 }@else {
-                <div class="promptBox" [style.display]="isFollowUpForm ? 'block':'flex'">
-                    @if(isFollowUpForm){
-                    <ng-container>
-                        <form [formGroup]="followUpForm">
-                            <div class="form-group">
-                                <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                                    <mat-label>Patient Type</mat-label>
-                                    <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
-                                        formControlName="patientType">
-                                        <mat-option [value]="1">In-Patient</mat-option>
-                                        <mat-option [value]="2">Out-Patient</mat-option>
-                                    </mat-select>
-                                </mat-form-field>
-                            </div>
-                            <div class="form-group">
-                                <app-search-dropdown [formgroup]="followUpForm"
-                                    [formcontrolname]="'symptoms'"></app-search-dropdown>
-                            </div>
-                        </form>
-                        <div class="clear-all-inputs">
-                            @if (hasAnyValue()) {
-                            <button class="clear-all" (click)="clearAll()">Clear All</button>
-                            }
-                            <button class="start-consultation" (click)="createFollowUpCard()"
-                                [disabled]="isFollowUpConversation">
-                                @if (followUpForm.valid) {
-                                <img src="../../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go">
-                                }@else {
-                                <img src="../../../../assets/icons/dr-home/patient-session/go.svg" alt="go">
+                <div class="conatiner" style="width:100%;padding:5px;">
+                    <div class="promptBox" [style.display]="isFollowUpForm ? 'block':'flex'">
+                        @if(isFollowUpForm){
+                        <ng-container>
+                            <form [formGroup]="followUpForm">
+                                <div class="form-group">
+                                    <mat-form-field class="custom-form-field w-100 p-0" color="primary">
+                                        <mat-label>Patient Type</mat-label>
+                                        <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
+                                            formControlName="patientType">
+                                            <mat-option [value]="1">In-Patient</mat-option>
+                                            <mat-option [value]="2">Out-Patient</mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                                <div class="form-group">
+                                    <app-search-dropdown [formgroup]="followUpForm"
+                                        [formcontrolname]="'symptoms'"></app-search-dropdown>
+                                </div>
+                            </form>
+                            <div class="clear-all-inputs">
+                                @if (hasAnyValue()) {
+                                <button class="clear-all" (click)="clearAll()">Clear All</button>
                                 }
-                            </button>
+                                <button class="start-consultation" (click)="createFollowUpCard()"
+                                    [disabled]="isFollowUpConversation">
+                                    @if (followUpForm.valid) {
+                                    <img src="../../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go">
+                                    }@else {
+                                    <img src="../../../../assets/icons/dr-home/patient-session/go.svg" alt="go">
+                                    }
+                                </button>
+                            </div>
+                        </ng-container>
+                        }@else {
+                        <div id="promptinput" class="promptinput" (click)="startConversation()">
+                            <p class="m-0 body">Select any option to get started</p>
                         </div>
-                    </ng-container>
-                    }@else {
-                    <div id="promptinput" class="promptinput" (click)="startConversation()">
-                        <p class="m-0 body">Select any option to get started</p>
+                        <button class="btn p-0">
+                            <img src="../../../assets/icons/dr-home/patient-session/go.svg" alt="generatebtn"
+                                class="btnimg">
+                        </button>
+                        }
                     </div>
-                    <button class="btn p-0">
-                        <img src="../../../assets/icons/dr-home/patient-session/go.svg" alt="generatebtn"
-                            class="btnimg">
-                    </button>
-                    }
                 </div>
                 }
 
