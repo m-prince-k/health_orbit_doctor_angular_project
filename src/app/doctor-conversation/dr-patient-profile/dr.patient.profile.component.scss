@@ -209,12 +209,16 @@
     }
 
     .doctor-profile {
-        margin-top: 18px;
+        margin-top: 14px;
         background-color: $Neutral_200;
         border-radius: $cartRaduis;
         padding: $cartPadding;
-        max-height: 336px;
-        overflow-y: auto;
+        // max-height: 336px;
+        // overflow-y: auto;
+  .patient-history{
+            overflow: auto;
+             max-height: 15rem;
+        }
 
         .profile-pic {
             display: flex;
@@ -392,3 +396,27 @@
     justify-content: flex-start;
     gap: 8px;
 }
+  .surgeries-list{
+                border-color: #F5C6C9;
+                background-color: #ebeee7; 
+            }
+            .hospitalizations-list{
+                border-color: #dbcbeb;
+                background-color: #dbcbeb; 
+            }
+            .medications-list{
+                border-color: #F5C6C9;
+                background-color: #FAE4E9; 
+            }
+            .family-list{
+                border-color: #dbcbeb;
+                background-color: #dbcbeb; 
+            }
+            .allergies-list{
+                border-color: #F5C6C9;
+                background-color: #ecebf8; 
+            }
+             .chronic-list{
+                border-color: #F5C6C9;
+                background-color: #FCECB2; 
+            }

@@ -242,6 +242,7 @@ export class DrNewConversationComponent implements OnInit {
   symptomsArray: string[] = [];
   selectedPromptId!: number;
   referralLetterData: { primary_key: string, value: string } | null = null;
+  medicalHistory: any;
   constructor(
     private modalService: MatDialog,
     private patientService: PatientService,
@@ -635,6 +636,7 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: Optimize_Transcript_Response) => {
             if (response && response?.status === 200) {
               if (response?.data?.optimized_transcript) {
+                 this.postPatientHistory();
                 this.toasterService.showToaster({
                   title: "Success",
                   message: 'Optimized Transcript generated successfully',
@@ -925,6 +927,8 @@ export class DrNewConversationComponent implements OnInit {
 
       this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
+            const patientId=response?.data?.id;
+          this.fecthPatientHistory(patientId);
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
@@ -1846,6 +1850,44 @@ export class DrNewConversationComponent implements OnInit {
 
   hideCitation(event: MatSlideToggleChange) {
     this.isCitationOff = !this.isCitationOff;
+  }
+
+fecthPatientHistory(id: any) {
+     const payload = {
+      id: id
+    };
+      this.patientService.getPastMedicalHistory(payload).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+           this.medicalHistory=response;
+            this.toasterService.showToaster({
+              title: 'Success',
+              message:"Patient Details Updated"
+            }, 'success-light')
+           
+          }
+        }
+      })
+  }
+   postPatientHistory() {
+      const consultation_id = this.encryptionService.getDecryptedData(
+      'last_consultation_id'
+    );
+    if(consultation_id){
+     const payload = {
+      id: consultation_id
+    };
+      this.patientService.postMedicalHistory(payload).subscribe({
+        next: (response: any) => {
+          if (response && response?.status === 200) {
+            this.toasterService.showToaster({
+              title: 'Success',
+              message:"Patient Details Updated"
+            }, 'success-light')
+           
+          }
+        }
+      })}
   }
 
   ngOnDestroy() {

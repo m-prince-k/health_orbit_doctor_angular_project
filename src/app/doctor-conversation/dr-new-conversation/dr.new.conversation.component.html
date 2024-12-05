@@ -5,8 +5,8 @@
             @if (!collapse_btn) {
             <div class="dr-patient-profile">
                 <dr-patient-profile (showDetail)="showDetail($event)" [patientData]="patientData"
-                    [doctorData]="doctorData" [consultationData]="consultationData" [symptomsArray]="symptomsArray"
-                    (showEditPatientForm)="showEditForm($event)"></dr-patient-profile>
+                    [medicalHistory]="medicalHistory" [doctorData]="doctorData" [consultationData]="consultationData"
+                    [symptomsArray]="symptomsArray" (showEditPatientForm)="showEditForm($event)"></dr-patient-profile>
             </div>
             }
             <button class="collapse_btn" (click)="collapse_btn=!collapse_btn;">
@@ -49,7 +49,8 @@
                                             [matTooltip]="selectedPrompt">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
-                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt : items}}</span>
+                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt :
+                                                    items}}</span>
                                             </mat-option>
                                             }
                                         </mat-select>
@@ -61,19 +62,23 @@
 
                                     @if (selectedSummary==='Summary') {
                                     <button class="action-btn"><img src="assets/icons/rotate-left.svg"
-                                            (click)="Re_Generate_Summary()" alt="copy" matTooltip="Regenerate Summary"></button>
+                                            (click)="Re_Generate_Summary()" alt="copy"
+                                            matTooltip="Regenerate Summary"></button>
                                     <button class="action-btn" (click)="copyToClipboard('main .summary-wrapper')"><img
-                                            src="assets/icons/document-copy.svg" alt="copy" matTooltip="Copy Summary"></button>
+                                            src="assets/icons/document-copy.svg" alt="copy"
+                                            matTooltip="Copy Summary"></button>
 
                                     @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
                                     (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
 
                                     <button class="action-btn" (click)="dowanloadPdf()">
-                                        <img src="assets/icons/dr-summary/import.svg" alt="import" matTooltip="Download Report">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import"
+                                            matTooltip="Download Report">
                                     </button>
                                     }@else{
-                                    <a [href]="report_url || null" download class="action-btn" matTooltip="Download Report"><img
-                                            src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                    <a [href]="report_url || null" download class="action-btn"
+                                        matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
+                                            alt="import"></a>
                                     }
                                     }
                                 </div>
@@ -254,7 +259,8 @@
                                 </li>
                                 <li class="optionlistItem">
                                     @if(!referralLetterData){
-                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate Follow-up
+                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate
+                                        Follow-up
                                         Letter</button>
                                     }@else {
                                     <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
@@ -280,7 +286,8 @@
                             </div>
                             <div class="lower-heading">
                                 <div class="summarySelectWrapper">
-                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up Letter</p>
+                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up
+                                        Letter</p>
                                     <!-- <mat-form-field>
                                         <mat-select (valueChange)="getSelectedSummary($event)"
                                             [value]="selectedSummary">
@@ -303,18 +310,18 @@
                                     <button class="action-btn" (click)="copyToClipboard('main .followUp-letter')"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
 
-                                            @if(!referralLetterData){
-                                                @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
-                                                (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
-            
-                                                <button class="action-btn" (click)="dowanloadPdf()">
-                                                    <img src="assets/icons/dr-summary/import.svg" alt="import">
-                                                </button>
-                                                }@else{
-                                                <a [href]="report_url || null" download class="action-btn"><img
-                                                        src="assets/icons/dr-summary/import.svg" alt="import"></a>
-                                                }
-                                            }
+                                    @if(!referralLetterData){
+                                    @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
+                                    (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
+
+                                    <button class="action-btn" (click)="dowanloadPdf()">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import">
+                                    </button>
+                                    }@else{
+                                    <a [href]="report_url || null" download class="action-btn"><img
+                                            src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                    }
+                                    }
                                     }
                                 </div>
                             </div>

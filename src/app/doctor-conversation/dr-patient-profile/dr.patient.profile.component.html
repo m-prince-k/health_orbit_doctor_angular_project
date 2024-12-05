@@ -8,7 +8,8 @@
             <p class="patientName">{{patientData?.name?patientData?.name:'Patient Name'}}</p>
         </div>
         <div class="p-id">
-            <p class="gender">{{patientData?.gender? (patientData?.gender | titlecase):'Gender'}},{{patientData?.age?patientData?.age:'0'}} Years, {{patientData?.state}}</p> 
+            <p class="gender">{{patientData?.gender? (patientData?.gender |
+                titlecase):'Gender'}},{{patientData?.age?patientData?.age:'0'}} Years, {{patientData?.state}}</p>
             <p class="ids">ID: {{patientData?.patient_id?patientData?.patient_id:'--'}}</p>
         </div>
         <div class="meta-data">
@@ -66,7 +67,6 @@
     </div>
 
     <div class="doctor-profile custom-scroll">
-
         <div class="profile-pic">
             <div class="pic">
                 <span class="body-medium">{{(doctorData?.name?doctorData?.name:'N A') | initials}}</span>
@@ -84,36 +84,81 @@
                 </p>
             </div>
         </div>
-
-        <p class="patient-type">Patient type</p>
-        <div class="patient-type-list type-list-data">
-            <span class="type-list chip-style">{{doctorData?.patient_type !== 'Not Defined' ?
-                doctorData?.patient_type:'---'}}</span>
-        </div>
-
-
-        <p class="symptoms-type">Symptoms</p>
-        <div class="symptoms-type-list type-list-data">
-            @if (symptomsArray && symptomsArray.length) {
-            @for (item of symptomsArray; track $index) {
-            <span class="type-list chip-style">{{item}}</span>
+        <div class="patient-history custom-scroll">
+            <p class="patient-type">Patient type</p>
+            <div class="patient-type-list type-list-data">
+                <span class="type-list chip-style">{{doctorData?.patient_type !== 'Not Defined' ?
+                    doctorData?.patient_type:'---'}}</span>
+            </div>
+            @if (medicalHistory?.data?.Symptoms?.length) {
+            <p class="medication-type">Symptoms </p>
+            <div class="symptoms-type-list type-list-data">
+                @for (item of medicalHistory?.data?.Symptoms; track $index) {
+                <span class="medications-list chip-style">{{item}}</span>
+                }
+            </div>
             }
-            }@else {
-            <span class="type-list chip-style">---</span>
+            @if (doctorData?.current_medication?.length) {
+            <p class="medication-type">Current Medication</p>
+            <div class="medication-type-list type-list-data">
+                @for (item of doctorData?.current_medication; track $index) {
+                <span class="type-list chip-style"><span>{{item?.name}}</span>
+                    <img class="ms-2" src="assets/icons/dr-home/info-circle.svg" alt="info">
+                </span>
+                }
+            </div>
+
+            }
+            @if (medicalHistory?.data?.['Chronic Conditions']?.length) {
+            <p class="medication-type">Chronic Conditions </p>
+            <div class="symptoms-type-list type-list-data">
+                @for (item of medicalHistory?.data?.['Chronic Conditions']; track $index) {
+                <span class="chronic-list chip-style">{{item}}</span>
+                }
+            </div>
+            }
+            @if (medicalHistory?.data?.Medications?.length) {
+            <p class="medication-type">Medications </p>
+            <div class="symptoms-type-list type-list-data">
+                @for (item of medicalHistory?.data?.Medications; track $index) {
+                <span class="medications-list chip-style">{{item}}</span>
+                }
+            </div>
+            }
+            @if (medicalHistory?.data?.Surgeries?.length) {
+            <p class="medication-type">Surgeries </p>
+            <div class="symptoms-type-list type-list-data">
+                @for (item of medicalHistory?.data?.Surgeries; track $index) {
+                <span class="surgeries-list chip-style">{{item}}</span>
+                }
+            </div>
+            }
+            @if (medicalHistory?.data?.Hospitalizations?.length) {
+            <p class="medication-type">Hospitalizations </p>
+            <div class="symptoms-type-list type-list-data">
+                @for (item of medicalHistory?.data?.Hospitalizations; track $index) {
+                <span class="hospitalizations-list chip-style">{{item}}</span>
+                }
+            </div>
+            }
+
+            @if (medicalHistory?.data?.['Family History']?.length) {
+            <p class="medication-type">Family History </p>
+            <div class="symptoms-type-list type-list-data">
+                @for (item of medicalHistory?.data?.['Family History']; track $index) {
+                <span class="family-list chip-style">{{item}}</span>
+                }
+            </div>
+            }
+            @if (medicalHistory?.data?.Allergies?.length) {
+            <p class="medication-type">Allergies</p>
+            <div class="symptoms-type-list type-list-data">
+                @for (item of medicalHistory?.data?.Allergies; track $index) {
+                <span class="allergies-list chip-style">{{item}}</span>
+                }
+            </div>
             }
         </div>
-
-        @if (doctorData?.current_medication?.length) {
-        <p class="medication-type">Current Medication</p>
-        <div class="medication-type-list type-list-data">
-            @for (item of doctorData?.current_medication; track $index) {
-            <span class="type-list chip-style"><span>{{item?.name}}</span>
-                <img class="ms-2" src="assets/icons/dr-home/info-circle.svg" alt="info">
-            </span>
-            }
-        </div>
-        }
-
     </div>
     <!-- @if(policyEnrolledData){
     <div class="policy-enrolled">

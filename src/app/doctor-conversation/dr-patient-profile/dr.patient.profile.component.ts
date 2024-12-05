@@ -44,7 +44,7 @@ export class DrPatientProfileComponent implements OnInit {
         day: 'numeric',
     }
 
-
+  @Input() medicalHistory!: any;
     @Input() patientData!: any;
     @Input() consultationData: any = [];
     @Input() doctorData!: any;

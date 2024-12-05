@@ -34,6 +34,10 @@ export class PatientService {
   private REMOVE_PATIENT = 'remove-patient';
   private remove_notes = 'mobile/delete-note';
 
+ private fetchPatientHistory='fetch-patient/medical-history'
+  private postPatientHistory='patient/medical-history'
+
+
   http = inject(HttpClient);
   loaderService = inject(CommonService);
 
@@ -156,12 +160,19 @@ export class PatientService {
   removePatient(payload: { uuid: string }) {
     return this.http.post(`${environment.url}${this.REMOVE_PATIENT}`, payload);
   }
-  removeNotes(payload: any) {
-    // return this.http.post(`${environment.url}${this.remove_notes}`, payload);
-    return this.http.post(
-      `${'https://api.healthorbit.ai/api/'}${this.remove_notes}`,
-      payload
-    );
-    // https://api.healthorbit.ai/api/v1/
-  }
+  // removeNotes(payload: any) {
+    
+  //   // return this.http.post(`${environment.url}${this.remove_notes}`, payload);
+  //   return this.http.post(
+  //     `${'https://api.healthorbit.ai/api/'}${this.remove_notes}`,
+  //     payload
+  //   );
+  //   // https://api.healthorbit.ai/api/v1/
+  // }
+  getPastMedicalHistory(payload: any) {
+     return this.http.post(`${environment.url}${this.fetchPatientHistory}`, payload);
+}
+postMedicalHistory(payload: any) {
+     return this.http.post(`${environment.url}${this.postPatientHistory}`, payload);
+}
 }
