@@ -345,8 +345,8 @@ export class DrNewConversationComponent implements OnInit {
 
   update_summary(summary: any) {
     if (summary) {
-      const parsedSummary = JSON.parse(summary);
       try {
+        const parsedSummary = JSON.parse(summary);
         if (parsedSummary) {
           this.summaryDataValue = this.flatternNestedObject(parsedSummary);
           // const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null),(parsedSummary["progress"] || null),(parsedSummary["past_psychiatric_history"] || null),(parsedSummary["ongoing_cardio_metabolic_assessment"]||null),(parsedSummary["physical_examination"] || null),(parsedSummary["mental_state_examination"] || null),(parsedSummary["risk_assessment_and_management"] || null),(parsedSummary["clinical_impression"] || null),(parsedSummary["informed_consent"] || null),(parsedSummary["information_provided"] || null),(parsedSummary["care_plan"] || null),(parsedSummary["secondary_care"] || null),(parsedSummary["community_and_primary_care"] || null)];;
@@ -361,7 +361,15 @@ export class DrNewConversationComponent implements OnInit {
           setTimeout(() => this.removeExistingHighlights(), 0);
           this.changeDetectionRef.detectChanges();
         }
-      } catch (error) { }
+      } catch (error) { 
+        this.toasterService.showToaster({
+          title:"Unexpected Error",
+          message:'An unexpected issue occurred while processing the AI response. Please try again.'
+        },'error-light');
+        this.is_summary_available = false;
+        this.summaryToggaled = false;
+        this.transcriptToggaled = false;
+      }
     } else {
       this.is_summary_available = false;
       this.summaryToggaled = false;
@@ -565,6 +573,12 @@ export class DrNewConversationComponent implements OnInit {
               });
               const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
               localStorage.setItem('last_consultation_id', last_consultation_id);
+              this.handleOptimizeTranscript();
+            }else if(response.status === 500){
+              this.toasterService.showToaster({
+                title:'Error',
+                message:response.message
+              },'error-light')
             }
           },
           error: (error: HttpErrorResponse) => {
@@ -585,7 +599,6 @@ export class DrNewConversationComponent implements OnInit {
           complete: () => {
             this.optimized_transcrip_value = '';
             this.commonService.hideLoader();
-            this.handleOptimizeTranscript();
           }
         });
     }
@@ -792,14 +805,17 @@ export class DrNewConversationComponent implements OnInit {
           this.toasterService.showToaster({
             title: 'Error',
             message: error?.error?.message
-          }, 'error-light')
+          }, 'error-light');
+          this.is_summary_available = false;
+          this.summaryToggaled = false;
+          this.transcriptToggaled = false;
         }
       },
       complete: () => {
         this.hideSuggestionBox();
         this.summaryToggaled = true;
         this.removeHighlightAfterSummary();
-        this.commonService.showLoader();
+        this.commonService.hideLoader();
 
       }
     });
@@ -839,7 +855,6 @@ export class DrNewConversationComponent implements OnInit {
           },
           complete: () => {
             this.commonService.hideLoader();
-
           },
         });
     }, 0);
@@ -984,15 +999,16 @@ export class DrNewConversationComponent implements OnInit {
             const sessionData = response?.data?.sessions;
             if (sessionData.length) {
               this.appendData(sessionData[0]);
-              this.sessionList = sessionData;
+              this.sessionList = sessionData.sort((a: any, b: any) => a.id - b.id);
+              console.log(this.sessionList,"session List")
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
-              this.selectedSession = sessionData[0];
+              this.selectedSession = sessionData[sessionData.length - 1];
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
-              this.selectedPrompt = sessionData[0]?.prompt;
+              this.selectedPrompt = sessionData[sessionData.length - 1]?.prompt;
               this.selectedPromptId = this.templateList.filter((prompt: any) => prompt?.key === this.selectedPrompt)[0]?.id;
-              this.transcripttion_id = sessionData[0]?.transcription_id;
-              this.selectedSession.id = sessionData[0]?.id;
+              this.transcripttion_id = sessionData[sessionData.length - 1]?.transcription_id;
+              this.selectedSession.id = sessionData[sessionData.length - 1]?.id;
               if (!this.selectedSession?.optimized_transcript) {
                 this.optimizeTranscriptFailed = true;
               }
@@ -1173,7 +1189,7 @@ export class DrNewConversationComponent implements OnInit {
         }
       });
     }
-    this.sessionList[0].selected = true;
+    this.sessionList[this.sessionList.length - 1].selected = true;
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
       width: '550px',
       disableClose: true,

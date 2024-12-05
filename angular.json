@@ -52,7 +52,6 @@
               "extractLicenses": false,
               "namedChunks": false,
               "aot": true,
-              "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "budgets": [
                 {
                   "type": "initial",
@@ -79,6 +78,7 @@
               ]
             },
             "staging":{
+              "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -89,10 +89,10 @@
             "preprod":{
               "sourceMap": false,
               "optimization": true,
-              "extractLicenses": true,
+              "extractLicenses": false,
               "outputHashing": "all",
-              "namedChunks": true,
-              "aot": false,
+              "namedChunks": false,
+              "aot": true,
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "fileReplacements": [
                 {
