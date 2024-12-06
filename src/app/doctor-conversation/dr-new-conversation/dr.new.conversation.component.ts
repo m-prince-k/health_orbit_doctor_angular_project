@@ -805,7 +805,10 @@ export class DrNewConversationComponent implements OnInit {
           this.toasterService.showToaster({
             title: 'Error',
             message: error?.error?.message
-          }, 'error-light')
+          }, 'error-light');
+          this.is_summary_available = false;
+          this.summaryToggaled = false;
+          this.transcriptToggaled = false;
         }
       },
       complete: () => {
@@ -852,7 +855,6 @@ export class DrNewConversationComponent implements OnInit {
           },
           complete: () => {
             this.commonService.hideLoader();
-
           },
         });
     }, 0);
