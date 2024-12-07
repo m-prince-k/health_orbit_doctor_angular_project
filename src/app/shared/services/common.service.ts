@@ -54,8 +54,8 @@ export class CommonService {
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
 
-    const timeoutDuration = 6 * 60 * 60 * 1000; // 60 hours
-    const warningDuration = 1 * 60 * 60 * 1000; // 1 hour before timeout
+    const timeoutDuration = 6 * 60 * 60 * 1000; // 30 minutes
+    const warningDuration = 1 * 60 * 60 * 1000; // 5 minutes before timeout
 
     let userActive = false;
 
@@ -83,7 +83,9 @@ export class CommonService {
         this.toasterService.showToaster({
           title:'Notification',
           message:'Recording is in progress'
-        },'info-light')
+        },'info-light');
+        if (time) clearTimeout(time);
+        if (warningTimeout) clearTimeout(warningTimeout);
         return;
       }
         userActive = true; // Mark user as active
@@ -99,7 +101,7 @@ export class CommonService {
     };
 
     const manageEventListeners = (action: "add" | "remove") => {
-        ["mousemove", "click", "keydown",'scroll'].forEach((event) => {
+        ["mousemove", "click", "keydown"].forEach((event) => {
             document[`${action}EventListener`](event, resetTimers);
         });
     };
