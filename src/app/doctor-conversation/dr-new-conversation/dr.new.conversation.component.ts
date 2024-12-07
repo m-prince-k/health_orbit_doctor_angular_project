@@ -1907,9 +1907,11 @@ export class DrNewConversationComponent implements OnInit {
   
   onListItemBlur(event: Event, parentIndex: number, subIndex:number) {
     const inputValue = (event.target as HTMLElement).textContent!.trim();
-    console.log()
     if(inputValue){
       this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
+    }else{
+      this.backupSummaryData[parentIndex].value[subIndex] = '';
+
     }
   }
   
@@ -1917,6 +1919,9 @@ export class DrNewConversationComponent implements OnInit {
     const inputValue = (event.target as HTMLElement).innerText.trim();
     if (inputValue) {
       this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
+    }else{
+      this.backupSummaryData[parentIndex].value[subIndex] = '';
+
     }
   }
   

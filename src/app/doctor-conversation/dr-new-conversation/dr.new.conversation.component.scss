@@ -945,6 +945,10 @@
     overflow-y: auto;
     .contentWrapper{
       display: flex;
+
+      .summary-wrapper{
+        flex: 1;
+      }
       
       .instructionWrapper{
         flex: 0 0 300px;
