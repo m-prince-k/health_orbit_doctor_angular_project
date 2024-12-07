@@ -1203,6 +1203,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Start_New_Session() {
+    this.isCitationOff = false;
     this.isTranscriptGenerated = false;
     this.recordingService.audioBlob$.set(undefined);
     this.conversationService.startNewSession$.update((prevValue) => (prevValue = '1'));
