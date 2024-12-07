@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';

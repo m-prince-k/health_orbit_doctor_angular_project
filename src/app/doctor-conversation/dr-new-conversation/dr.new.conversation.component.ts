@@ -953,6 +953,7 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
   closeModel(value: any) {
+  
     this.dialogRef.close(value);
   }
 

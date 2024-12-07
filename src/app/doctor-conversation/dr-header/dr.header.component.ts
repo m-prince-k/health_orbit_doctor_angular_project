@@ -1,4 +1,4 @@
-import { Component, effect, HostListener, inject, OnInit } from '@angular/core';
+import { Component, effect, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatSelectChange } from '@angular/material/select';
