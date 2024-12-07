@@ -54,10 +54,12 @@ export class CommonService {
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
 
-    const timeoutDuration = 30 * 60 * 1000; // 30 minutes
-    const warningDuration = 5 * 60 * 1000; // 5 minutes before timeout
+    const timeoutDuration = 6 * 60 * 60 * 1000; // 30 minutes
+    const warningDuration = 1 * 60 * 60 * 1000; // 5 minutes before timeout
 
     let userActive = false;
+
+    let mediaRecorder: MediaRecorder;
 
     const showWarning = () => {
         if (!userActive) {
@@ -77,6 +79,13 @@ export class CommonService {
     };
 
     const resetTimers = () => {
+      if(mediaRecorder && mediaRecorder?.state === "recording"){
+        this.toasterService.showToaster({
+          title:'Notification',
+          message:'Recording is in progress'
+        },'info-light')
+        return;
+      }
         userActive = true; // Mark user as active
         if (time) clearTimeout(time);
         if (warningTimeout) clearTimeout(warningTimeout);
