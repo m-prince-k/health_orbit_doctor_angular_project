@@ -720,26 +720,26 @@
                             @for (childItem of subItem.value; track $index; let subIndex = $index) {
                             @if(childItem !== '[not provided]'){
                             <li class="body" [class.editable]="isSummaryEditable"
-                                [innerHTML]="childItem || 'Not Applicable'" [contentEditable]="isSummaryEditable"
+                                [innerHTML]="childItem || ''" [contentEditable]="isSummaryEditable"
                                 (blur)="onSubItemItemBlur($event, parentIndex, subIndex)">{{item}}</li>
                             }
                             }
                             @if(isSummaryEditable){
                             <button class="btn" (click)="addNewSubItem(mainIndex, parentIndex)">
-                                <p class="subtitle">Add Sub Item</p>
+                                <p class="subtitle">Add Sub Line</p>
                             </button>
                             }
                         </ul>
                         }@else {
                         <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable">
-                            {{subItem.value || 'Not Applicable'}}</p>
+                            {{subItem.value || ''}}</p>
                         <button class="btn" (click)="addNewItem($index)">
-                            <p class="subtitle">Add New Item</p>
+                            <p class="subtitle">Add New Line</p>
                         </button>
                         }
 
                         }@else {
-                        <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subItem || 'Not Applicable'"
+                        <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subItem || ''"
                             [contentEditable]="isSummaryEditable"
                             (blur)="onListItemBlur($event,mainIndex, parentIndex)">
                         </li>
@@ -748,7 +748,7 @@
                     </ul>
                     @if(isSummaryEditable){
                     <button class="btn" (click)="addNewList($index)">
-                        <p class="subtitle">Add List Item</p>
+                        <p class="subtitle">Add List Line</p>
                     </button>
                     }
                     }

@@ -1910,7 +1910,7 @@ export class DrNewConversationComponent implements OnInit {
     if(inputValue){
       this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
     }else{
-      this.backupSummaryData[parentIndex].value[subIndex] = '';
+      this.backupSummaryData[parentIndex].value.splice(subIndex, 1);
 
     }
   }
@@ -1920,7 +1920,7 @@ export class DrNewConversationComponent implements OnInit {
     if (inputValue) {
       this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
     }else{
-      this.backupSummaryData[parentIndex].value[subIndex] = '';
+      this.backupSummaryData[parentIndex].value.splice(subIndex, 1);
 
     }
   }
