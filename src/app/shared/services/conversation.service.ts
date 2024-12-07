@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { ADD_PATIENT, cookiesPayload, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
+import { ADD_PATIENT, cookiesPayload, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response, saveSummaryResponse } from '../modal/newPayload.modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -58,6 +58,7 @@ export class ConversationService {
   private refer_letter = 'referral-letter';
   private fetchAdminSdetting = 'app-settings';
   private postAdmin_appSetting = 'app-settings'
+  private save_edit_summary = 'edit-summary'
 
   constructor() { }
 
@@ -319,6 +320,10 @@ Remember : Output only the JSON object without any markdown, code formatting, or
     return this.httpClient.get(`${environment.url}${this.template_url}${transciptionId}/${prompId}`)
   }
 
+
+  saveEditSummary(payload:{transcription_id:number, summary:string}):Observable<saveSummaryResponse>{
+    return this.httpClient.post<saveSummaryResponse>(`${environment.url}${this.save_edit_summary}`, payload);
+  }
 
   refereLetter(payload: { id: number }) {
     return this.httpClient.post(`${environment.url}${this.refer_letter}`, payload);

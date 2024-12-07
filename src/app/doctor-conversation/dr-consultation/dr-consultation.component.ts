@@ -188,7 +188,7 @@ export class DrConsultationComponent implements OnInit {
 
 
                         try {
-                            const parsedSummary = JSON.parse(sessionData.summary);
+                            const parsedSummary = JSON.parse(sessionData.edited_summary || sessionData.summary);
                             this.summaryData = this.flatternNestedObject(parsedSummary);
                         } catch (e) {
                             this.summaryData = sessionData.summary;
