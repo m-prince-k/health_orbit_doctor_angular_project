@@ -131,10 +131,24 @@
                                                 <p class="subtitle-medium title" style="color: #A5666C;">
                                                     {{item.primary_key}}</p>
                                                 @for (childItem of item.value; track $index) {
+                                                @if(checkObject(childItem)){
+                                                <p class="subtitle title" style="color: #A5666C;">
+                                                    {{childItem.primary_key}}</p>
+
+                                                <ul>
+                                                    @for (subChildItem of childItem.value; track $index) {
+                                                    <li class="body my-2" [innerHTML]="subChildItem || 'Not Applicable'"
+                                                        (click)="highlightfromSummary($event)">
+                                                        {{subChildItem}}
+                                                    </li>
+                                                    }
+                                                </ul>
+                                                }@else {
                                                 <li class="body my-2" [innerHTML]="childItem || 'Not Applicable'"
                                                     (click)="highlightfromSummary($event)">
                                                     {{childItem}}
                                                 </li>
+                                                }
                                                 }
                                                 }@else {
                                                 @if(item !== '[not provided]'){
@@ -736,34 +750,52 @@
                         <ul>
                             @for (childItem of subItem.value; track $index; let subIndex = $index) {
 
-                                <!-- nested start -->
-                                 @if(checkObject(childItem)){
-                                    <!-- nested child item -->
-                                     <p class="subtitle-medium title" style="color: #A5666C;">{{childItem.primary_key}}</p>
+                            <!-- nested start -->
+                            @if(checkObject(childItem)){
+                            <!-- nested child item -->
+                            <p class="subtitle-medium title" style="color: #A5666C;">{{childItem.primary_key}}</p>
+                            <ul>
+                                @for(subChildItem of childItem.value; track $index; let subChildIndex = $index){
+                                    <!-- subNested child Item -->
+                                    @if(checkObject(subChildItem)){
+                                        <p class="subtitle title" style="color: #A5666C;">
+                                            {{subChildItem.primary_key}}</p>
+
                                         <ul>
-                                            @for(subChildItem of childItem.value; track $index; let subChildIndex = $index){
-                                                <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subChildItem || ''" [contentEditable]="isSummaryEditable" (blur)="onSubChildListBlur($event,childItem.value,subChildIndex)"></li>
-                                            }
-                                            @if(isSummaryEditable){
-                                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add Sub Child Item</button>
+                                            @for (subChildItem2 of subChildItem.value; track $index) {
+                                            <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subChildItem2 || 'Not Applicable'"
+                                                (click)="highlightfromSummary($event)" [contentEditable]="isSummaryEditable">
+                                            </li>
                                             }
                                         </ul>
-                                     <!-- nested item -->
-                                 }@else {
-                                     @if(childItem !== '[not provided]'){
-                                     <li class="body" [class.editable]="isSummaryEditable"
-                                         [innerHTML]="childItem || 'Not Applicable'" [contentEditable]="isSummaryEditable"
-                                         (blur)="onSubItemItemBlur($event, parentIndex, subIndex)">{{item}}</li>
-                                     }
-                                 }
-
+                                    }@else {
+                                        <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subChildItem || ''"
+                                            [contentEditable]="isSummaryEditable"
+                                            (blur)="onSubChildListBlur($event,childItem.value,subChildIndex)"></li>
+                                    }
+                                     <!-- subNested child Item -->
+                                }
+                                @if(isSummaryEditable){
+                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add Sub Child
+                                    Item</button>
                                 }
                             </ul>
-                            @if(isSummaryEditable && !checkObject(subItem.value[0]) ){
-                                <button class="btn" (click)="addNewSubItem(mainIndex, parentIndex)">
-                                    <p class="subtitle">Add Sub Line</p>
-                                </button>
-                                }
+                            <!-- nested item -->
+                            }@else {
+                            @if(childItem !== '[not provided]'){
+                            <li class="body" [class.editable]="isSummaryEditable"
+                                [innerHTML]="childItem || 'Not Applicable'" [contentEditable]="isSummaryEditable"
+                                (blur)="onSubItemItemBlur($event, parentIndex, subIndex)">{{item}}</li>
+                            }
+                            }
+
+                            }
+                        </ul>
+                        @if(isSummaryEditable && !checkObject(subItem.value[0]) ){
+                        <button class="btn" (click)="addNewSubItem(mainIndex, parentIndex)">
+                            <p class="subtitle">Add Sub Line</p>
+                        </button>
+                        }
                         }@else {
                         <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable">
                             {{subItem.value || ''}}</p>

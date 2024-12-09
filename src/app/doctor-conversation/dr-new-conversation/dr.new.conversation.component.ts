@@ -424,6 +424,7 @@ export class DrNewConversationComponent implements OnInit {
         const parsedSummary = JSON.parse(summary);
         if (parsedSummary) {
           this.summaryDataValue = this.flattenNestedObject(parsedSummary);
+          console.log(this.summaryDataValue, "summayDataValue")
           this.is_summary_available = true;
           this.summaryToggaled = true;
           this.collapse_btn = true;
