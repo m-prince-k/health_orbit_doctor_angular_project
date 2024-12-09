@@ -1972,6 +1972,13 @@ export class DrNewConversationComponent implements OnInit {
       parent.value.push('New Item');
     }
   }
+
+  addSubChildItem(subChildArray:Array<any>){
+    if(subChildArray.length){
+      subChildArray.push('')
+    }
+  }
+
   
   onListItemBlur(event: Event, parentIndex: number, subIndex:number) {
     const inputValue = (event.target as HTMLElement).textContent!.trim();
@@ -1990,6 +1997,15 @@ export class DrNewConversationComponent implements OnInit {
     }else{
       this.backupSummaryData[parentIndex].value.splice(subIndex, 1);
 
+    }
+  }
+
+  onSubChildListBlur(event:Event, subChildList:Array<any>, subChildIndex:number){
+    const inputValue = (event.target as HTMLElement).textContent!.trim();
+    if(inputValue){
+      subChildList[subChildIndex] = inputValue;
+    }else{
+      subChildList.splice(subChildIndex,1);
     }
   }
   
