@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ConfirmComponent } from '../components/confirm/confirm.component';
 import { TranslationService } from './translation.service';
@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { ToasterService } from './toaster.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { SessionOutComponent } from '../components/session-out/session-out.component';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -43,6 +44,9 @@ export class CommonService {
   router = inject(Router);
   toasterService = inject(ToasterService);
   http = inject(HttpClient);
+  dialogService = inject(MatDialog);
+
+  dialogRef!: MatDialogRef<any>;
 
   private VERSION_STORE_URL = 'store/web/version';
   private VERSION_GET_URL = 'get/web/version';
@@ -54,86 +58,95 @@ export class CommonService {
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
 
-    const timeoutDuration = 6 * 60 * 60 * 1000; // 30 minutes
-    const warningDuration = 1 * 60 * 60 * 1000; // 5 minutes before timeout
+    const timeoutDuration = 6 * 60 * 60 * 1000; // 6 hours
+    const warningDuration = 1 * 60 * 60 * 1000; // 1 hour
 
     let userActive = false;
 
     let mediaRecorder: MediaRecorder;
 
     const showWarning = () => {
-        if (!userActive) {
-            this.toasterService.showToaster({
-                title: 'Session Expiring Soon',
-                message: 'Your session will expire in 1 minute due to inactivity. Please interact with the page to keep it active.'
-            }, 'info-light');
-        }
+      if (!userActive) {
+        this.dialogRef = this.dialogService.open(SessionOutComponent, {
+          panelClass: 'logout-modal'
+        })
+      }
     };
 
     const logoutUser = () => {
-        this.authService.logoutUser().subscribe(() => {
-            stopIdleTimer();
-            this.logoutIfInActive();
-            // Optionally redirect or perform other actions after logout
-        });
+      this.authService.logoutUser().subscribe(() => {
+        stopIdleTimer();
+        this.logoutIfInActive();
+        // Optionally redirect or perform other actions after logout
+      });
     };
 
     const resetTimers = () => {
-      if(mediaRecorder && mediaRecorder?.state === "recording"){
+      if (mediaRecorder && mediaRecorder?.state === "recording") {
         this.toasterService.showToaster({
-          title:'Notification',
-          message:'Recording is in progress'
-        },'info-light');
+          title: 'Notification',
+          message: 'Recording is in progress'
+        }, 'info-light');
         if (time) clearTimeout(time);
         if (warningTimeout) clearTimeout(warningTimeout);
         return;
       }
-        userActive = true; // Mark user as active
-        if (time) clearTimeout(time);
-        if (warningTimeout) clearTimeout(warningTimeout);
+      userActive = true; // Mark user as active
+      if (time) clearTimeout(time);
+      if (warningTimeout) clearTimeout(warningTimeout);
 
-        warningTimeout = setTimeout(() => {
-            userActive = false; // Mark user as inactive after warning duration
-            showWarning();
-        }, timeoutDuration - warningDuration);
+      warningTimeout = setTimeout(() => {
+        userActive = false; // Mark user as inactive after warning duration
+        showWarning();
+      }, timeoutDuration - warningDuration);
 
-        time = setTimeout(logoutUser, timeoutDuration);
+      time = setTimeout(logoutUser, timeoutDuration);
     };
 
     const manageEventListeners = (action: "add" | "remove") => {
-        ["mousemove", "click", "keydown"].forEach((event) => {
-            document[`${action}EventListener`](event, resetTimers);
-        });
+      ["mousemove", "click", "keydown"].forEach((event) => {
+        document[`${action}EventListener`](event, resetTimers);
+      });
     };
 
     const startIdleTimer = () => {
-        stopIdleTimer(); // Clean up any existing timers or listeners
-        manageEventListeners("add");
-        resetTimers(); // Initialize the timers
+      stopIdleTimer(); // Clean up any existing timers or listeners
+      manageEventListeners("add");
+      resetTimers(); // Initialize the timers
     };
 
     const stopIdleTimer = () => {
-        if (time) clearTimeout(time);
-        if (warningTimeout) clearTimeout(warningTimeout);
-        manageEventListeners("remove");
+      if (time) clearTimeout(time);
+      if (warningTimeout) clearTimeout(warningTimeout);
+      manageEventListeners("remove");
     };
 
     startIdleTimer();
 
     // Ensure cleanup when logging out
     return () => stopIdleTimer();
-}
+  }
+
+
+
+  continueSession() {
+    this.toasterService.showToaster({
+      title: 'Success',
+      message: 'Session continued successfully.'
+    }, 'success-light')
+    this.dialogRef.close();
+  }
 
 
 
 
   logoutIfInActive() {
+    this.dialogRef.close();
     this.authService.logoutUser();
     this.authService.clearSessionData();
     this.authService.clearLocalStorage();
-    this.authService.clearAllCookies();
     this.router.navigateByUrl('login');
-    window.location.href  = '/login';
+    window.location.href = '/login';
   }
 
 
@@ -310,13 +323,13 @@ export class CommonService {
 
 
   // save web version 
-  saveWebVersion(payload:{version:string, type:string}){
-    return this.http.post(`${environment.url}${this.VERSION_STORE_URL}`,payload)
+  saveWebVersion(payload: { version: string, type: string }) {
+    return this.http.post(`${environment.url}${this.VERSION_STORE_URL}`, payload)
   }
 
 
   // Get web Version
-  getWebVersion(){
+  getWebVersion() {
     return this.http.get(`${environment.url}${this.VERSION_GET_URL}`);
   }
 

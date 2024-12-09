@@ -8,11 +8,12 @@ import { CommonService } from './shared/services/common.service';
 import { environment } from '../environments/environment';
 import { ToasterService } from './shared/services/toaster.service';
 import { ToasterComponent } from "./shared/components/toaster/toaster.component";
+import { SessionOutComponent } from "./shared/components/session-out/session-out.component";
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SharedModule, LoaderComponent, CookieComponent, ToasterComponent],
+  imports: [RouterOutlet, SharedModule, LoaderComponent, CookieComponent, ToasterComponent, SessionOutComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

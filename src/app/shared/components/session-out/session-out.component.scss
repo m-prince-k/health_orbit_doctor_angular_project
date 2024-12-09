@@ -1,0 +1,38 @@
+@import '../../../../theme/color.scss';
+
+
+.sessionOutWrapper {
+    text-align: center;
+    position: relative;
+    max-width: 1140px;
+    border-radius: 8px;
+    padding: 24px;
+
+    .closeBtn {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 999;
+    }
+
+    .actionWrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 24px;
+        .logoutCta {
+            border: 1px solid $Neutral_400;
+            padding: 12px;
+            flex: 1;
+            
+        }
+
+        .continueSession{
+            background-color: $primary_blue_800;
+            color: #fff;
+            padding: 12px;
+            flex: 1;
+
+        }
+    }
+}
