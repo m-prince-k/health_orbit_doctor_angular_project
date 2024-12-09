@@ -1149,6 +1149,7 @@ export class DrNewConversationComponent implements OnInit {
 
   getSelectedSession(data: any) {
     if (data) {
+      this.isCitationOff = false;
       this.selectedSession = data;
       this.conversationService
         .getSessionData({

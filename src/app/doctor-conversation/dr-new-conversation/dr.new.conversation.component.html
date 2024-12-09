@@ -113,7 +113,7 @@
                                         @for (item of summaryDataValue; track $index) {
                                         @if(item){
                                         @if(item.primary_key){
-                                        <p class="headline-medium title" style="color: #A5666C;">{{item.primary_key}}
+                                        <p class="headline-bold title" style="color: #A5666C;">{{item.primary_key}}
                                         </p>
                                         }
                                         @if(item.value){
@@ -121,7 +121,7 @@
                                             @for (subItem of item.value; track $index) {
                                             @if(checkObject(subItem)){
                                             @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
-                                            <p class="body-medium title" style="color: #A5666C;">
+                                            <p class="body-bold title" style="color: #A5666C;">
                                                 {{subItem.primary_key}}</p>
                                             }
                                             @if(checkArray(subItem.value)){
@@ -721,7 +721,7 @@
                     @for (item of backupSummaryData; track $index; let mainIndex = $index) {
                     @if(item){
                     @if(item.primary_key){
-                    <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}
+                    <p class="headline-bold title" style="color: #A5666C;">{{item.primary_key}}
                     </p>
                     }
                     @if(item.value){
@@ -729,7 +729,7 @@
                         @for (subItem of item.value; track $index; let parentIndex = $index) {
                         @if(checkObject(subItem)){
                         @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
-                        <p class="subtitle-medium title" style="color: #A5666C;">
+                        <p class="body-bold title" style="color: #A5666C;">
                             {{subItem.primary_key}}</p>
                         }
                         @if(checkArray(subItem.value)){
@@ -752,7 +752,7 @@
                                  }@else {
                                      @if(childItem !== '[not provided]'){
                                      <li class="body" [class.editable]="isSummaryEditable"
-                                         [innerHTML]="childItem || ''" [contentEditable]="isSummaryEditable"
+                                         [innerHTML]="childItem || 'Not Applicable'" [contentEditable]="isSummaryEditable"
                                          (blur)="onSubItemItemBlur($event, parentIndex, subIndex)">{{item}}</li>
                                      }
                                  }
