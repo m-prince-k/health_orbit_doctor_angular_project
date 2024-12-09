@@ -49,7 +49,8 @@
                                             [matTooltip]="selectedPrompt">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
-                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt : items}}</span>
+                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt :
+                                                    items}}</span>
                                             </mat-option>
                                             }
                                         </mat-select>
@@ -61,7 +62,8 @@
 
                                     @if (selectedSummary==='Summary') {
                                     <button class="action-btn"><img src="assets/icons/rotate-left.svg"
-                                            (click)="Re_Generate_Summary()" alt="copy" matTooltip="Regenerate Summary"></button>
+                                            (click)="Re_Generate_Summary()" alt="copy"
+                                            matTooltip="Regenerate Summary"></button>
                                     <button class="action-btn" (click)="copyToClipboard('main .summary-wrapper')"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
                                     <button class="action-btn editSummary" (click)="editSummary()">
@@ -72,11 +74,13 @@
                                     (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
 
                                     <button class="action-btn" (click)="dowanloadPdf()">
-                                        <img src="assets/icons/dr-summary/import.svg" alt="import" matTooltip="Download Report">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import"
+                                            matTooltip="Download Report">
                                     </button>
                                     }@else{
-                                    <a [href]="report_url || null" download class="action-btn" matTooltip="Download Report"><img
-                                            src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                    <a [href]="report_url || null" download class="action-btn"
+                                        matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
+                                            alt="import"></a>
                                     }
                                     }
                                 </div>
@@ -109,7 +113,7 @@
                                         @for (item of summaryDataValue; track $index) {
                                         @if(item){
                                         @if(item.primary_key){
-                                        <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}
+                                        <p class="headline-medium title" style="color: #A5666C;">{{item.primary_key}}
                                         </p>
                                         }
                                         @if(item.value){
@@ -117,26 +121,37 @@
                                             @for (subItem of item.value; track $index) {
                                             @if(checkObject(subItem)){
                                             @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
-                                            <p class="subtitle-medium title" style="color: #A5666C;">
+                                            <p class="body-medium title" style="color: #A5666C;">
                                                 {{subItem.primary_key}}</p>
                                             }
                                             @if(checkArray(subItem.value)){
                                             <ul>
                                                 @for (item of subItem.value; track $index) {
+                                                @if(checkObject(item)){
+                                                <p class="subtitle-medium title" style="color: #A5666C;">
+                                                    {{item.primary_key}}</p>
+                                                @for (childItem of item.value; track $index) {
+                                                <li class="body my-2" [innerHTML]="childItem || 'Not Applicable'"
+                                                    (click)="highlightfromSummary($event)">
+                                                    {{childItem}}
+                                                </li>
+                                                }
+                                                }@else {
                                                 @if(item !== '[not provided]'){
-                                                <li class="body" [innerHTML]="item || 'Not Applicable'"
+                                                <li class="body my-2" [innerHTML]="item || 'Not Applicable'"
                                                     (click)="highlightfromSummary($event)">
                                                     {{item}}
                                                 </li>
                                                 }
                                                 }
+                                                }
                                             </ul>
                                             }@else {
-                                            <p class="body">{{subItem.value || 'Not Applicable'}}</p>
+                                            <p class="body my-2">{{subItem.value || 'Not Applicable'}}</p>
                                             }
 
                                             }@else {
-                                            <li class="body" [innerHTML]="subItem || 'Not Applicable'"
+                                            <li class="body my-2" [innerHTML]="subItem || 'Not Applicable'"
                                                 (click)="highlightfromSummary($event)">
                                             </li>
                                             }
@@ -256,7 +271,8 @@
                                 </li>
                                 <li class="optionlistItem">
                                     @if(!referralLetterData){
-                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate Follow-up
+                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate
+                                        Follow-up
                                         Letter</button>
                                     }@else {
                                     <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
@@ -282,7 +298,8 @@
                             </div>
                             <div class="lower-heading">
                                 <div class="summarySelectWrapper">
-                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up Letter</p>
+                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up
+                                        Letter</p>
                                     <!-- <mat-form-field>
                                         <mat-select (valueChange)="getSelectedSummary($event)"
                                             [value]="selectedSummary">

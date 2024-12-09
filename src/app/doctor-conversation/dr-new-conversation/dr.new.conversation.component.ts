@@ -305,40 +305,110 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
-  flatternNestedObject(parsedObj: any): Array<any> {
+  flattenNestedObject(parsedObj: any): Array<any> {
     let result: any = {};
-    if (!parsedObj && typeof parsedObj !== 'object') return [];
-
+  
+    // Check if parsedObj is valid
+    if (!parsedObj || typeof parsedObj !== 'object') return [];
+  
+    // Recursive helper function
     function recursive(parentKey: string, parentObj: any, childObj: any) {
+      // Prepare a temporary array to store values
       let tempArray = [];
+  
+      // Iterate over keys in the child object
       for (const key2 in childObj) {
         if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
+          const childValue = childObj[key2]?.['value'];
+  
+          // If childValue is an array, process it recursively
+          if (Array.isArray(childValue)) {
+            for (const value of childValue) {
+              if (typeof value === 'object') {
+                // Call recursive function for nested objects
+                recursive(key2, childObj, value);
+              }
+            }
+          }
+  
+          // Add the current object to the temporary array
           tempArray.push(childObj[key2]);
           parentObj[parentKey]['value'] = tempArray;
-
         }
       }
     }
-
+  
+    // Main loop to process the parsedObj
     for (const key in parsedObj) {
       if (Object.prototype.hasOwnProperty.call(parsedObj, key)) {
-        if (Array.isArray(parsedObj[key]['value'])) {
+        // Check if the value is an array
+        if (Array.isArray(parsedObj[key]?.['value'])) {
           const nestedObject = parsedObj[key]['value'];
           if (nestedObject.length) {
             for (const nestedobj of nestedObject) {
               if (typeof nestedobj === 'object') {
-                recursive(key, parsedObj, nestedobj)
-              } else {
+                // Process nested objects
+                recursive(key, parsedObj, nestedobj);
               }
             }
           }
         }
+        // Add processed key to the result
         result[key] = parsedObj[key];
       }
     }
-
+  
+    // Return flattened result
     return Object.values(result);
   }
+  
+
+
+  // flattenNestedObject(parsedObj: any): Array<any> {
+  //   let result: any = {};
+  //   if (!parsedObj && typeof parsedObj !== 'object') return [];
+
+  //   function recursive(parentKey: string, parentObj: any, childObj: any) {
+  //     let tempArray = [];
+  //     for (const key2 in childObj) {
+  //       if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
+
+  //         // console.log(childObj[key2],"nested obj")
+  //         // checking value 
+
+  //         const childValue = childObj[key2]['value'];
+  //         if (childValue.length) {
+  //           for (const value of childValue) {
+  //             console.log(value)
+  //             if (typeof value === 'object') {
+  //               recursive(key2, childObj, value);
+  //             }
+  //           }
+  //         }
+  //         tempArray.push(childObj[key2]);
+  //         parentObj[parentKey]['value'] = tempArray;
+  //       }
+  //     }
+  //   }
+  //   for (const key in parsedObj) {
+  //     if (Object.prototype.hasOwnProperty.call(parsedObj, key)) {
+  //       if (Array.isArray(parsedObj[key]['value'])) {
+  //         const nestedObject = parsedObj[key]['value'];
+  //         if (nestedObject.length) {
+  //           for (const nestedobj of nestedObject) {
+  //             if (typeof nestedobj === 'object') {
+  //               recursive(key, parsedObj, nestedobj)
+  //             } else {
+  //             }
+  //           }
+  //         }
+  //       }
+  //       result[key] = parsedObj[key];
+  //     }
+  //   }
+
+  //   return Object.values(result);
+  // }
 
   checkObject(target: any) {
     return typeof (target) === 'object';
@@ -353,8 +423,8 @@ export class DrNewConversationComponent implements OnInit {
       try {
         const parsedSummary = JSON.parse(summary);
         if (parsedSummary) {
-          this.summaryDataValue = this.flatternNestedObject(parsedSummary);
-          this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue));
+          this.summaryDataValue = this.flattenNestedObject(parsedSummary);
+          console.log(this.summaryDataValue)
           // const summayNewFormat = [(parsedSummary['subjective'] || parsedSummary['chief_complaint']), (parsedSummary['objective'] || parsedSummary['history_of_present_illness'] || parsedSummary['current_visit_interview_summary']), (parsedSummary['assessment'] || null), (parsedSummary['plan'] || null), (parsedSummary['plan']?.sections?.medications || null), (parsedSummary['plan']?.sections?.monitoring_and_follow_up || null), (parsedSummary['plan']?.sections?.additional_recommendations || null), (parsedSummary['mental_status_examination'] || null), (parsedSummary['iCD_10_diagnosis'] || null), (parsedSummary['plan_of_care'] || null),(parsedSummary["progress"] || null),(parsedSummary["past_psychiatric_history"] || null),(parsedSummary["ongoing_cardio_metabolic_assessment"]||null),(parsedSummary["physical_examination"] || null),(parsedSummary["mental_state_examination"] || null),(parsedSummary["risk_assessment_and_management"] || null),(parsedSummary["clinical_impression"] || null),(parsedSummary["informed_consent"] || null),(parsedSummary["information_provided"] || null),(parsedSummary["care_plan"] || null),(parsedSummary["secondary_care"] || null),(parsedSummary["community_and_primary_care"] || null)];;
           // this.summaryDataValue = summayNewFormat;
           this.is_summary_available = true;
@@ -367,11 +437,11 @@ export class DrNewConversationComponent implements OnInit {
           setTimeout(() => this.removeExistingHighlights(), 0);
           this.changeDetectionRef.detectChanges();
         }
-      } catch (error) { 
+      } catch (error) {
         this.toasterService.showToaster({
-          title:"Unexpected Error",
-          message:'An unexpected issue occurred while processing the AI response. Please try again.'
-        },'error-light');
+          title: "Unexpected Error",
+          message: 'An unexpected issue occurred while processing the AI response. Please try again.'
+        }, 'error-light');
         this.is_summary_available = false;
         this.summaryToggaled = false;
         this.transcriptToggaled = false;
@@ -580,11 +650,11 @@ export class DrNewConversationComponent implements OnInit {
               const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
               localStorage.setItem('last_consultation_id', last_consultation_id);
               this.handleOptimizeTranscript();
-            }else if(response.status === 500){
+            } else if (response.status === 500) {
               this.toasterService.showToaster({
-                title:'Error',
-                message:response.message
-              },'error-light')
+                title: 'Error',
+                message: response.message
+              }, 'error-light')
             }
           },
           error: (error: HttpErrorResponse) => {
@@ -1006,7 +1076,7 @@ export class DrNewConversationComponent implements OnInit {
             if (sessionData.length) {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData.sort((a: any, b: any) => a.id - b.id);
-              console.log(this.sessionList,"session List")
+              console.log(this.sessionList, "session List")
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[sessionData.length - 1];
               this.doctorData.name = response?.data?.created_by?.full_name;
@@ -1121,9 +1191,9 @@ export class DrNewConversationComponent implements OnInit {
     if (type === 'play' && audioPlayer.paused) {
       audioPlayer.play().catch((error) => {
         this.toasterService.showToaster({
-          title:'Audio playback Failed',
-          message:error
-        },'error-light')
+          title: 'Audio playback Failed',
+          message: error
+        }, 'error-light')
       });
     } else if (type === 'pause' && !audioPlayer.paused) {
       audioPlayer.pause();
