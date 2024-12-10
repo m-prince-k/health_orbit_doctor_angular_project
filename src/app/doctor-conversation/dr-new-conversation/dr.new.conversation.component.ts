@@ -556,6 +556,7 @@ export class DrNewConversationComponent implements OnInit {
 
   retryTranscript() {
     if (this.retryTranscriptPayload) {
+      this.isCitationOff = false;
       this.checkAudioRecorded(this.retryTranscriptPayload, true);
     }
   }
@@ -679,6 +680,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   retryOptimizeTranscript() {
+    this.isCitationOff = false;
     this.transcriptOption = 'original';
     this.optimized_transcrip_value = '';
     this.handleOptimizeTranscript();
@@ -830,6 +832,7 @@ export class DrNewConversationComponent implements OnInit {
 
   Create() {
     if (this.selectedSessionList.length >= 5) {
+      this.isCitationOff = false;
       this.toasterService.showToaster({
         title: 'Error',
         message: 'Please select fewer sessions to generate the summary.'
@@ -1172,6 +1175,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   transcriptType(item: string) {
+    this.isCitationOff = false;
     (
       document.querySelector('.output-container')! as HTMLDivElement
     ).classList.replace('overflow-hidden', 'overflow-auto');
@@ -1245,10 +1249,12 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Re_Generate_Summary() {
+    this.isCitationOff = false;
     this.Generate_Summary();
   }
 
   Show_Summary() {
+    this.isCitationOff = false;
     this.toggaleSummary();
   }
 
@@ -1875,7 +1881,9 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   ShowTranscript() {
+    debugger;
     setTimeout(() => {
+      this.isCitationOff = false;
       this.transcriptToggaled = !this.transcriptToggaled;
       this.removeHighlighedSummary();
       if (!this.transcriptToggaled) {
