@@ -26,6 +26,8 @@ export class CommonService {
 
   private activeRequests: number = 0;
 
+  idlePreventRoutes = ['/','/login']
+
 
 
   isLoading: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
@@ -64,6 +66,12 @@ export class CommonService {
     let userActive = false;
 
     let mediaRecorder: MediaRecorder;
+
+
+    const currentURL = this.router.url;
+    if(this.idlePreventRoutes.includes(currentURL)){
+      return;
+    }
 
     const showWarning = () => {
       if (!userActive) {
