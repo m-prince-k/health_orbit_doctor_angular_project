@@ -424,7 +424,6 @@ export class DrNewConversationComponent implements OnInit {
         const parsedSummary = JSON.parse(summary);
         if (parsedSummary) {
           this.summaryDataValue = this.flattenNestedObject(parsedSummary);
-          console.log(this.summaryDataValue, "summayDataValue")
           this.is_summary_available = true;
           this.summaryToggaled = true;
           this.collapse_btn = true;
@@ -654,6 +653,7 @@ export class DrNewConversationComponent implements OnInit {
                 title: 'Error',
                 message: response.message
               }, 'error-light')
+              this.showDownloadAudio(isAudioRecorded);
             }
           },
           error: (error: HttpErrorResponse) => {
@@ -1077,7 +1077,6 @@ export class DrNewConversationComponent implements OnInit {
             if (sessionData.length) {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData.sort((a: any, b: any) => a.id - b.id);
-              console.log(this.sessionList, "session List")
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[sessionData.length - 1];
               this.doctorData.name = response?.data?.created_by?.full_name;
@@ -1881,7 +1880,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   ShowTranscript() {
-    debugger;
     setTimeout(() => {
       this.isCitationOff = false;
       this.transcriptToggaled = !this.transcriptToggaled;
@@ -2036,7 +2034,6 @@ export class DrNewConversationComponent implements OnInit {
   }
   
   saveEditedSummary() {
-    console.log(this.backupSummaryData, 'Final Edited Summary');
     // Apply the backup to the original data
     this.summaryDataValue = JSON.parse(JSON.stringify(this.backupSummaryData));
     this.isSummaryEditable = false;
