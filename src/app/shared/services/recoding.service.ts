@@ -35,21 +35,25 @@ export class RecodingService {
     this.reset();
   
     try {
-      // Request and validate microphone access
+      // Step 1: Request and validate microphone access
       await this.ensureMicrophoneAccess();
   
+      // Step 2: Get the audio stream
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  
+      // Step 3: Validate the stream for audio activity
       // await this.validateStream(stream);
       this.stream = stream;
   
-      // Initialize MediaRecorder
+      // Step 4: Initialize MediaRecorder
       this.initMediaRecorder(stream);
   
-      // Start recording
+      // Step 5: Start recording
       this.mediaRecorder.start();
       this.startTimer();
-    } catch (error:any) {
+    } catch (error: any) {
       console.error('Recording Error:', error);
+      this.showErrorToaster('Recording Error', error.message || 'An error occurred during recording.');
     }
   }
   
@@ -67,35 +71,28 @@ export class RecodingService {
   // Ensure microphone access is granted
   private async ensureMicrophoneAccess() {
     try {
-      // Request microphone access
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      console.log('Microphone access granted:', stream);
   
-      // Microphone access granted
-      this.toasterService.showToaster({
-        title:'Notification',
-        message:'Microphone access granted:'
-      },'info-light')
+      this.toasterService.showToaster(
+        {
+          title: 'Notification',
+          message: 'Microphone access granted.',
+        },
+        'info-light'
+      );
+  
       // Stop the stream immediately after permission is granted
-      stream.getTracks().forEach(track => track.stop());
-    } catch (error:any) {
-      // Handle cases where permission is denied or not available
+      stream.getTracks().forEach((track) => track.stop());
+    } catch (error: any) {
       if (error.name === 'NotAllowedError') {
-        this.toasterService.showToaster({
-          title:'Error',
-          message:'Microphone access denied by the user.'
-        },'error-light')
+        this.showErrorToaster('Microphone Access Denied', 'User denied microphone access.');
       } else if (error.name === 'NotFoundError') {
-        this.toasterService.showToaster({
-          title:'Error',
-          message:'No microphone device found.'
-        },'error-light')
+        this.showErrorToaster('No Microphone Found', 'No microphone device is available.');
       } else {
-        console.error('Error accessing microphone:', error);
-        this.toasterService.showToaster({
-          title:'Error',
-          message:'Error accessing microphone:' + error,
-        },'error-light')
+        this.showErrorToaster('Microphone Access Error', error.message || 'An unknown error occurred.');
       }
+      throw error;
     }
   }
   
@@ -113,13 +110,14 @@ export class RecodingService {
     this.mediaRecorder = new MediaRecorder(stream);
   
     if (!MediaRecorder.isTypeSupported(this.mediaRecorder.mimeType)) {
-      this.showErrorToaster('Unsupported MIME type', this.mediaRecorder.mimeType);
+      this.showErrorToaster('Unsupported MIME Type', this.mediaRecorder.mimeType);
+      return;
     }
   
     this.mediaRecorder.ondataavailable = this.handleDataAvailable.bind(this);
     this.mediaRecorder.onstop = this.handleRecordingStop.bind(this);
-    this.mediaRecorder.onerror = (event:any) => {
-      this.showErrorToaster('MediaRecorder Error', event);
+    this.mediaRecorder.onerror = (event: any) => {
+      this.showErrorToaster('MediaRecorder Error', event.message || 'An unknown error occurred.');
     };
   
     this.isRecording = true;
@@ -127,6 +125,50 @@ export class RecodingService {
     this.audioChunks = [];
     this.startTime = Date.now();
     this.elapsedTime = 0;
+  }
+  
+  // Validate audio input stream for activity
+  private async validateAudioStream(stream: MediaStream): Promise<void> {
+    const audioContext = new AudioContext();
+    const analyser = audioContext.createAnalyser();
+    const source = audioContext.createMediaStreamSource(stream);
+    source.connect(analyser);
+  
+    if (audioContext.state === 'suspended') {
+      await audioContext.resume();
+    }
+  
+    const data = new Uint8Array(analyser.frequencyBinCount);
+  
+    // Add a delay for microphone initialization
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  
+    const audioDetected = await this.checkAudioActivity(analyser, data);
+    console.log('Audio detected:', audioDetected);
+  
+    if (!audioDetected) {
+      this.showErrorToaster('Audio Input Error', 'No audio detected. Ensure the microphone is functioning and unmuted.');
+      throw new Error('No audio detected.');
+    }
+  }
+  
+  // Check for audio activity in the stream
+  private checkAudioActivity(analyser: AnalyserNode, data: Uint8Array): Promise<boolean> {
+    return new Promise((resolve) => {
+      let attempts = 0;
+      const interval = setInterval(() => {
+        analyser.getByteFrequencyData(data);
+        if (data.some((v) => v > 5)) { // Adjust the threshold as needed
+          clearInterval(interval);
+          resolve(true);
+        }
+        attempts++;
+        if (attempts > 10) { // Try for ~0.2 seconds
+          clearInterval(interval);
+          resolve(false);
+        }
+      }, 20); // Check every 20ms
+    });
   }
   
   // Handle data chunks during recording
@@ -169,40 +211,6 @@ export class RecodingService {
     clearInterval(this.timer);
   }
   
-  // Validate audio input stream for activity
-  private async validateAudioStream(stream: MediaStream): Promise<void> {
-    const audioContext = new AudioContext();
-    const analyser = audioContext.createAnalyser();
-    const source = audioContext.createMediaStreamSource(stream);
-    source.connect(analyser);
-  
-    const data = new Uint8Array(analyser.frequencyBinCount);
-    const audioDetected = await this.checkAudioActivity(analyser, data);
-  
-    if (!audioDetected) {
-      this.showErrorToaster('Audio Input Error', 'No audio detected. Ensure the microphone is functioning and unmuted.');
-      throw new Error('No audio detected.');
-    }
-  }
-  
-  // Check for audio activity in the stream
-  private checkAudioActivity(analyser: AnalyserNode, data: Uint8Array): Promise<boolean> {
-    return new Promise((resolve) => {
-      let attempts = 0;
-      const interval = setInterval(() => {
-        analyser.getByteFrequencyData(data);
-        if (data.some((v) => v > 0)) {
-          clearInterval(interval);
-          resolve(true);
-        }
-        attempts++;
-        if (attempts > 10) { // Try for ~0.2 seconds
-          clearInterval(interval);
-          resolve(false);
-        }
-      }, 20); // Check every 20ms
-    });
-  }
 
 
   pauseRecording() {

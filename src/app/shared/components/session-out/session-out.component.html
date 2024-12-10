@@ -1,0 +1,19 @@
+<div class="sessionOutWrapper">
+
+    <button class="btn closeBtn" (click)="commonService.continueSession()">
+        <img src="assets/icons/close.svg"/>
+    </button>
+
+    <p class="headline-medium">You will be logged out soon.</p>
+    <p class="body-medium">For your security, we log out automatically when <br> you have not been active for a certain period of time.</p>
+
+
+    <div class="actionWrapper">
+        <button class="btn logoutCta" (click)="commonService.logoutIfInActive()">
+        <p class="mb-0 body-medium">Log out now</p>
+        </button>
+        <button class="btn continueSession" (click)="commonService.continueSession()">
+            <p class="mb-0 body-medium">Continue session</p>
+        </button>
+    </div>
+</div>

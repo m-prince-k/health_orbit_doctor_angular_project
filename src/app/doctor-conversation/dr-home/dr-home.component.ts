@@ -16,6 +16,7 @@ import { PatientFormComponent } from '../../shared/components/patient-form/patie
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
+import { RecodingService } from '../../shared/services/recoding.service';
 
 @Component({
   selector: 'dr-home',
@@ -49,7 +50,8 @@ export class DrHomeComponent implements OnInit {
 
   chnageDetc = inject(ChangeDetectorRef);
   modalService = inject(MatDialog);
-  patientFormService = inject(PatientFormService)
+  patientFormService = inject(PatientFormService);
+  recordingService = inject(RecodingService)
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
@@ -129,6 +131,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   startNewSession(patient: any) {
+    this.recordingService.audioBlob$.set(undefined);
     const patientId = patient?.uuid ? patient?.uuid : this.encryptionService.getDecryptedData('patientId');
     if(!patient?.is_transcript_generated){
       this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
@@ -143,6 +146,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   startNewConsulation(patient: any, index: number) {
+    this.recordingService.audioBlob$.set(undefined);
     this.selectedIndex = index;
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);

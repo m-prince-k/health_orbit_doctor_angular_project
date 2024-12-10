@@ -119,39 +119,61 @@ export class DrConsultationComponent implements OnInit {
     }
 
 
-    flatternNestedObject(parsedObj:any) : Array<any>{
-        let result:any = {};
-        if (!parsedObj && typeof parsedObj !== 'object') return [];
-    
-        function recursive(parentKey:string, parentObj:any, childObj:any) {
-            let tempArray = [];
-            for (const key2 in childObj) {
-                if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
-                    tempArray.push(childObj[key2]);
-                    parentObj[parentKey]['value'] = tempArray;
-    
+    flattenNestedObject(parsedObj: any): Array<any> {
+        let result: any = {};
+      
+        // Check if parsedObj is valid
+        if (!parsedObj || typeof parsedObj !== 'object') return [];
+      
+        // Recursive helper function
+        function recursive(parentKey: string, parentObj: any, childObj: any) {
+          // Prepare a temporary array to store values
+          let tempArray = [];
+      
+          // Iterate over keys in the child object
+          for (const key2 in childObj) {
+            if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
+              const childValue = childObj[key2]?.['value'];
+      
+              // If childValue is an array, process it recursively
+              if (Array.isArray(childValue)) {
+                for (const value of childValue) {
+                  if (typeof value === 'object') {
+                    // Call recursive function for nested objects
+                    recursive(key2, childObj, value);
+                  }
                 }
+              }
+      
+              // Add the current object to the temporary array
+              tempArray.push(childObj[key2]);
+              parentObj[parentKey]['value'] = tempArray;
             }
+          }
         }
-    
+      
+        // Main loop to process the parsedObj
         for (const key in parsedObj) {
           if (Object.prototype.hasOwnProperty.call(parsedObj, key)) {
-              if (Array.isArray(parsedObj[key]['value'])) {
-                  const nestedObject = parsedObj[key]['value'];
-                  if (nestedObject.length) {
-                      for (const nestedobj of nestedObject) {
-                          if (typeof nestedobj === 'object') {
-                              recursive(key, parsedObj, nestedobj)
-                          } else {
-                          }
-                      }
+            // Check if the value is an array
+            if (Array.isArray(parsedObj[key]?.['value'])) {
+              const nestedObject = parsedObj[key]['value'];
+              if (nestedObject.length) {
+                for (const nestedobj of nestedObject) {
+                  if (typeof nestedobj === 'object') {
+                    // Process nested objects
+                    recursive(key, parsedObj, nestedobj);
                   }
+                }
               }
-              result[key] = parsedObj[key];
+            }
+            // Add processed key to the result
+            result[key] = parsedObj[key];
           }
-      }
-    
-      return Object.values(result);
+        }
+      
+        // Return flattened result
+        return Object.values(result);
       }
     
       checkObject(target: any) {
@@ -188,8 +210,8 @@ export class DrConsultationComponent implements OnInit {
 
 
                         try {
-                            const parsedSummary = JSON.parse(sessionData.summary);
-                            this.summaryData = this.flatternNestedObject(parsedSummary);
+                            const parsedSummary = JSON.parse(sessionData.edited_summary || sessionData.summary);
+                            this.summaryData = this.flattenNestedObject(parsedSummary);
                         } catch (e) {
                             this.summaryData = sessionData.summary;
                         }

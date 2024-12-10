@@ -89,7 +89,7 @@ export class DoctorService {
   }
 
   enableDisable(id: string | number, payload: any) {
-    return this.httpClient.patch<any>(`${environment.url}${this.ENABLEDISABLE}/${id}`, payload);
+    return this.httpClient.post<any>(`${environment.url}${this.ENABLEDISABLE}/${id}`, payload);
   }
 
   getFeatures(payload: any, id?: string | number) {

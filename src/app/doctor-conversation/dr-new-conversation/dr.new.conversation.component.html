@@ -49,7 +49,8 @@
                                             [matTooltip]="selectedPrompt">
                                             @for (items of summaryDataList; track items) {
                                             <mat-option [value]="items">
-                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt : items}}</span>
+                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt :
+                                                    items}}</span>
                                             </mat-option>
                                             }
                                         </mat-select>
@@ -61,19 +62,25 @@
 
                                     @if (selectedSummary==='Summary') {
                                     <button class="action-btn"><img src="assets/icons/rotate-left.svg"
-                                            (click)="Re_Generate_Summary()" alt="copy" matTooltip="Regenerate Summary"></button>
+                                            (click)="Re_Generate_Summary()" alt="copy"
+                                            matTooltip="Regenerate Summary"></button>
                                     <button class="action-btn" (click)="copyToClipboard('main .summary-wrapper')"><img
-                                            src="assets/icons/document-copy.svg" alt="copy" matTooltip="Copy Summary"></button>
+                                            src="assets/icons/document-copy.svg" alt="copy"></button>
+                                    <button class="action-btn editSummary" (click)="editSummary()">
+                                        <img src="../../../assets/icons/edit.svg" alt="editSummary">
+                                    </button>
 
                                     @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
                                     (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
 
                                     <button class="action-btn" (click)="dowanloadPdf()">
-                                        <img src="assets/icons/dr-summary/import.svg" alt="import" matTooltip="Download Report">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import"
+                                            matTooltip="Download Report">
                                     </button>
                                     }@else{
-                                    <a [href]="report_url || null" download class="action-btn" matTooltip="Download Report"><img
-                                            src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                    <a [href]="report_url || null" download class="action-btn"
+                                        matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
+                                            alt="import"></a>
                                     }
                                     }
                                 </div>
@@ -99,14 +106,14 @@
     
                                         }
                                         }
-                                    </div> -->
+                                    </div> -->  
                                 <ng-container>
                                     <div class="p-3 summary-wrapper">
                                         @if(summaryDataValue.length){
                                         @for (item of summaryDataValue; track $index) {
                                         @if(item){
                                         @if(item.primary_key){
-                                        <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}
+                                        <p class="headline-bold title" style="color: #A5666C;">{{item.primary_key}}
                                         </p>
                                         }
                                         @if(item.value){
@@ -114,26 +121,51 @@
                                             @for (subItem of item.value; track $index) {
                                             @if(checkObject(subItem)){
                                             @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
-                                            <p class="subtitle-medium title" style="color: #A5666C;">
+                                            <p class="body-bold title" style="color: #A5666C;">
                                                 {{subItem.primary_key}}</p>
                                             }
                                             @if(checkArray(subItem.value)){
                                             <ul>
                                                 @for (item of subItem.value; track $index) {
+                                                @if(checkObject(item)){
+                                                <p class="subtitle-medium title" style="color: #A5666C;">
+                                                    {{item.primary_key}}</p>
+                                                @for (childItem of item.value; track $index) {
+                                                @if(checkObject(childItem)){
+                                                <p class="subtitle title" style="color: #A5666C;">
+                                                    {{childItem.primary_key}}</p>
+
+                                                <ul>
+                                                    @for (subChildItem of childItem.value; track $index) {
+                                                    <li class="body my-2" [innerHTML]="subChildItem || 'Not Applicable'"
+                                                        (click)="highlightfromSummary($event)">
+                                                        {{subChildItem}}
+                                                    </li>
+                                                    }
+                                                </ul>
+                                                }@else {
+                                                <li class="body my-2" [innerHTML]="childItem || 'Not Applicable'"
+                                                    (click)="highlightfromSummary($event)">
+                                                    {{childItem}}
+                                                </li>
+                                                }
+                                                }
+                                                }@else {
                                                 @if(item !== '[not provided]'){
-                                                <li class="body" [innerHTML]="item || 'Not Applicable'"
+                                                <li class="body my-2" [innerHTML]="item || 'Not Applicable'"
                                                     (click)="highlightfromSummary($event)">
                                                     {{item}}
                                                 </li>
                                                 }
                                                 }
+                                                }
                                             </ul>
                                             }@else {
-                                            <p class="body">{{subItem.value || 'Not Applicable'}}</p>
+                                            <p class="body my-2">{{subItem.value || 'Not Applicable'}}</p>
                                             }
 
                                             }@else {
-                                            <li class="body" [innerHTML]="subItem || 'Not Applicable'"
+                                            <li class="body my-2" [innerHTML]="subItem || 'Not Applicable'"
                                                 (click)="highlightfromSummary($event)">
                                             </li>
                                             }
@@ -143,7 +175,6 @@
                                         }
                                         }
                                         }
-
                                     </div>
                                 </ng-container>
                                 }
@@ -254,7 +285,8 @@
                                 </li>
                                 <li class="optionlistItem">
                                     @if(!referralLetterData){
-                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate Follow-up
+                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate
+                                        Follow-up
                                         Letter</button>
                                     }@else {
                                     <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
@@ -280,7 +312,8 @@
                             </div>
                             <div class="lower-heading">
                                 <div class="summarySelectWrapper">
-                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up Letter</p>
+                                    <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up
+                                        Letter</p>
                                     <!-- <mat-form-field>
                                         <mat-select (valueChange)="getSelectedSummary($event)"
                                             [value]="selectedSummary">
@@ -303,18 +336,18 @@
                                     <button class="action-btn" (click)="copyToClipboard('main .followUp-letter')"><img
                                             src="assets/icons/document-copy.svg" alt="copy"></button>
 
-                                            @if(!referralLetterData){
-                                                @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
-                                                (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
-            
-                                                <button class="action-btn" (click)="dowanloadPdf()">
-                                                    <img src="assets/icons/dr-summary/import.svg" alt="import">
-                                                </button>
-                                                }@else{
-                                                <a [href]="report_url || null" download class="action-btn"><img
-                                                        src="assets/icons/dr-summary/import.svg" alt="import"></a>
-                                                }
-                                            }
+                                    @if(!referralLetterData){
+                                    @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
+                                    (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
+
+                                    <button class="action-btn" (click)="dowanloadPdf()">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import">
+                                    </button>
+                                    }@else{
+                                    <a [href]="report_url || null" download class="action-btn"><img
+                                            src="assets/icons/dr-summary/import.svg" alt="import"></a>
+                                    }
+                                    }
                                     }
                                 </div>
                             </div>
@@ -520,10 +553,12 @@
             </div>
         </div>
     </div>
-
-
 </div>
 
+
+
+
+<!-- Generate Summary popup -->
 <ng-template #CreateSummaryToolbarModel let-message>
     <div class="create-summary-model">
         <div class="header">
@@ -607,6 +642,8 @@
     </div>
 </ng-template>
 
+
+<!-- Error Detection Box -->
 <div #highlightboxWrapper class="highlightboxWrapper">
     <div class="toolBar d-flex align-items-center justify-content-between">
         <span class="errorTag caption-bold">Clarity</span>
@@ -642,11 +679,14 @@
 </div>
 
 
+<!-- Edit patient Details popup -->
 <ng-template #editPatientModal>
     <app-patient-form [componentType]="'ModalForm'" [patientDetails]="patientData"
         (emitPatientDetails)="updatePatientDetails($event)"></app-patient-form>
 </ng-template>
 
+
+<!-- Add Notes popup -->
 <ng-template #openAddNote let-message>
     <div class="add-notes">
         <div class="header">
@@ -674,5 +714,182 @@
                 [disabled]="currentNote ? false :true">Save</button>
         </div>
 
+    </div>
+</ng-template>
+
+<!-- edit clinical Summary -->
+
+
+<ng-template #editSummaryModal>
+    <div class="editSummaryModalWrapper">
+        <header class="modal-header d-flex align-items-center justify-content-between">
+            <p class="headline-medium">Edit Summary</p>
+            <button class="btn" (click)="cancelEditSummary()">
+                <img src="assets/icons/close.svg" alt="close">
+            </button>
+        </header>
+        <main class="modal-body custom-scroll">
+            <div class="contentWrapper">
+                <div class="p-3 summary-wrapper">
+                    @if(backupSummaryData.length){
+                    @for (item of backupSummaryData; track $index; let mainIndex = $index) {
+                    @if(item){
+                    @if(item.primary_key){
+                    <p class="headline-bold title" style="color: #A5666C;">{{item.primary_key}}
+                    </p>
+                    }
+                    @if(item.value){
+                    <ul>
+                        @for (subItem of item.value; track $index; let parentIndex = $index) {
+                        @if(checkObject(subItem)){
+                        @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
+                        <p class="body-bold title" style="color: #A5666C;">
+                            {{subItem.primary_key}}</p>
+                        }
+                        @if(checkArray(subItem.value)){
+                        <ul>
+                            @for (childItem of subItem.value; track $index; let subIndex = $index) {
+
+                            <!-- nested start -->
+                            @if(checkObject(childItem)){
+                            <!-- nested child item -->
+                            <p class="subtitle-medium title" style="color: #A5666C;">{{childItem.primary_key}}</p>
+                            <ul>
+                                @for(subChildItem of childItem.value; track $index; let subChildIndex = $index){
+                                <!-- subNested child Item -->
+                                @if(checkObject(subChildItem)){
+                                <p class="subtitle title" style="color: #A5666C;">
+                                    {{subChildItem.primary_key}}</p>
+
+                                <ul>
+                                    @for (subChildItem2 of subChildItem.value; track $index; let subChildIndex2 =
+                                    $index) {
+                                    <li class="body" [class.editable]="isSummaryEditable"
+                                        [innerHTML]="subChildItem2 || ''"
+                                        [contentEditable]="isSummaryEditable"
+                                        (blur)="onNewSubChildItem($event, subChildItem.value,subChildIndex2)">
+                                    </li>
+                                    }
+                                </ul>
+                                @if(isSummaryEditable){
+                                <button class="btn" (click)="addNewSubChildItem(subChildItem.value)">
+                                    Add New Line
+                                </button>
+                                }
+                                }@else {
+                                <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subChildItem || ''"
+                                    [contentEditable]="isSummaryEditable"
+                                    (blur)="onSubChildListBlur($event,childItem.value,subChildIndex)"></li>
+                                }
+                                <!-- subNested child Item -->
+                                }
+                                @if(isSummaryEditable){
+                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add Sub Child
+                                    Item</button>
+                                }
+                            </ul>
+                            <!-- nested item -->
+                            }@else {
+                            @if(childItem !== '[not provided]'){
+                            <li class="body" [class.editable]="isSummaryEditable"
+                                [innerHTML]="childItem || ' '" [contentEditable]="isSummaryEditable"
+                                (blur)="onSubItemItemBlur($event, parentIndex, subIndex)">{{item}}</li>
+                            }
+                            }
+
+                            }
+                        </ul>
+                        @if(isSummaryEditable && !checkObject(subItem.value[0]) ){
+                        <button class="btn" (click)="addNewSubItem(mainIndex, parentIndex)">
+                            <p class="subtitle">Add Sub Line</p>
+                        </button>
+                        }
+                        }@else {
+                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable">
+                            {{subItem.value || ''}}</p>
+                        <button class="btn" (click)="addNewItem($index)">
+                            <p class="subtitle">Add New Line</p>
+                        </button>
+                        }
+
+                        }@else {
+                        <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subItem || ''"
+                            [contentEditable]="isSummaryEditable"
+                            (blur)="onListItemBlur($event,mainIndex, parentIndex)">
+                        </li>
+                        }
+                        }
+                    </ul>
+                    @if(isSummaryEditable){
+                    <button class="btn" (click)="addNewList($index)">
+                        <p class="subtitle">Add List Line</p>
+                    </button>
+                    }
+                    }
+                    }
+                    }
+                    }
+                </div>
+                <div class="instructionWrapper">
+                    <p class="body-bold">Instructions</p>
+                    <!-- Instruction 1 -->
+                    <div class="instructionItem">
+                        <p class="body">Add a New Line</p>
+                        <p class="subtitle">
+                            To add a new line, click the "Add List Line" button located below to the list.
+                        </p>
+                        <p class="example">
+                            Example: If you're editing a summary about "Subjective," click the "Add List Line" button to add new list.
+                        </p>
+                    </div>
+
+                    <!-- Instruction 2 -->
+                    <div class="instructionItem">
+                        <p class="body">Save Content for a Specific Line</p>
+                        <p class="subtitle">
+                            To save the content of a specific line, click away or remove focus from the current line by clicking on another part of the screen.
+                        </p>
+                        <p class="example">
+                            Example: After typing "Severe headache" under "Subjective," click anywhere outside the text box to automatically save the content.
+                        </p>
+                    </div>
+
+                    <!-- Instruction 3 -->
+                    <div class="instructionItem">
+                        <p class="body">Save All Changes</p>
+                        <p class="subtitle">
+                            To save all the changes you've made, click the "Save" button located at the bottom of the screen.
+                        </p>
+                        <p class="example">
+                            Example: After making updates to "Subjective" click the "Save" button to confirm and save all edits to the summary.
+                        </p>
+                    </div>
+
+                    <!-- Instruction 4 -->
+                    <div class="instructionItem">
+                        <p class="body">Cancel Changes</p>
+                        <p class="subtitle">
+                            If you want to discard your edits, click the "Cancel" button located next to the "Apply" button. This will restore the content to its original state.
+                        </p>
+                        <p class="example">
+                            Example: If you've added a new line by mistake under "Subjective," click "Cancel" to remove the changes.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+        <footer class="modal-footer">
+            <div class="ctaWrapper">
+
+                <button class="btn cancel" (click)="cancelEditSummary()">
+                    <p class="mb-0">cancel</p>
+                </button>
+                <button class="btn savebtn" (click)="saveEditedSummary()">
+                    <p class="mb-0">Save</p>
+                </button>
+            </div>
+        </footer>
     </div>
 </ng-template>
