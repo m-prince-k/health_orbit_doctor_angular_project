@@ -484,45 +484,53 @@ export class DrNewConversationComponent implements OnInit {
   update_optimized_transcript(optimized_transcript_input: string) {
     if (optimized_transcript_input) {
       this.optimizeTranscriptBackup = optimized_transcript_input;
-      const optimized_transcript = JSON.parse(optimized_transcript_input);
-      this.conversationType = Array.isArray(
-        optimized_transcript?.OptimizedTranscription
-      )
-        ? 2
-        : 1;
-      if (this.conversationType === 1 || this.conversationType === 2) {
-        this.transcriptOption = 'optimised';
-        this.highlightTranscriptArrayErrors(
-          this.transcriptValue,
-          optimized_transcript
+      try {
+        const optimized_transcript = JSON.parse(optimized_transcript_input);
+        this.conversationType = Array.isArray(
+          optimized_transcript?.OptimizedTranscription
         )
-          .then(
-            (modifiedTranscript: Array<{ start: string; text: string }>) => {
-              this.optimized_transcrip_value = modifiedTranscript.map(
-                (item: { start: string; text: string }) => {
-                  return {
-                    start: item.start,
-                    text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
-                  };
-                }
-              );
-            }
+          ? 2
+          : 1;
+        if (this.conversationType === 1 || this.conversationType === 2) {
+          this.transcriptOption = 'optimised';
+          this.highlightTranscriptArrayErrors(
+            this.transcriptValue,
+            optimized_transcript
           )
-          .then(() => {
-            this.transcriptOption = 'optimised';
-            this.changeDetectionRef.detectChanges();
-            this.addErrorEventListeners();
+            .then(
+              (modifiedTranscript: Array<{ start: string; text: string }>) => {
+                this.optimized_transcrip_value = modifiedTranscript.map(
+                  (item: { start: string; text: string }) => {
+                    return {
+                      start: item.start,
+                      text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
+                    };
+                  }
+                );
+              }
+            )
+            .then(() => {
+              this.transcriptOption = 'optimised';
+              this.changeDetectionRef.detectChanges();
+              this.addErrorEventListeners();
+            });
+        }
+        const defaultTemplate =
+          this.encryptionService.getDecryptedData('defaultTemplate');
+        if (defaultTemplate) {
+          this.templateList = this.templateList.map((template: any) => {
+            if (template?.key === defaultTemplate) {
+              return { ...template, selected: true };
+            }
+            return { ...template };
           });
-      }
-      const defaultTemplate =
-        this.encryptionService.getDecryptedData('defaultTemplate');
-      if (defaultTemplate) {
-        this.templateList = this.templateList.map((template: any) => {
-          if (template?.key === defaultTemplate) {
-            return { ...template, selected: true };
-          }
-          return { ...template };
-        });
+        }
+      } catch (error) {
+        this.toasterService.showToaster({
+          title:'Error',
+          message:'Unexpected error occurs while generating optimize transcript.'
+        },'error-light')
+        this.optimized_transcrip_value = '';
       }
     } else {
       this.optimized_transcrip_value = '';
