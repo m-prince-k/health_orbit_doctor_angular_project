@@ -659,6 +659,7 @@ export class DrNewConversationComponent implements OnInit {
               this.update_file_url(response?.data?.file_url);
               this.transcripttion_id = response?.data?.id;
               this.sessionList = response?.data?.sessions.sort((a: any, b: any) => a.id - b.id);
+              this.sessionList = this.sessionList.map((session:any)=>this.commonService.parseLocalDate(session.created_at));
               this.symptomsArray =
                 this.sessionList.map((session: any) => session?.symptoms)[0] &&
                 this.sessionList
@@ -1102,6 +1103,10 @@ export class DrNewConversationComponent implements OnInit {
             if (sessionData.length) {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData.sort((a: any, b: any) => a.id - b.id);
+              this.sessionList = this.sessionList.map((session:any)=>{
+                return {...session, created_at:this.commonService.parseLocalDate(session.created_at)}
+              });
+              console.log(this.sessionList,"aaaa")
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[sessionData.length - 1];
               this.doctorData.name = response?.data?.created_by?.full_name;

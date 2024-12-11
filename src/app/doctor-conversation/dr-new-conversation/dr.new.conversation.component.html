@@ -55,7 +55,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint>
+                                    <mat-hint>{{commonService.parseLocalDate(selectedSession?.created_at)| date:'EE, MMM d, h:mm a'}}</mat-hint>
                                     <!-- <span class="count">{{summaryDataList.length}}</span> -->
                                 </div>
                                 <div class="summary-btn">
@@ -417,7 +417,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint>
+                                    <mat-hint>{{commonService.parseLocalDate(selectedSession?.created_at)| date:'EE, MMM d, h:mm a'}}</mat-hint>
                                     <span class="count">{{sessionList.length}}</span>
                                 </div>
                                 @if (summaryToggaled) {

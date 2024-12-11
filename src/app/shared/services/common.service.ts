@@ -26,7 +26,7 @@ export class CommonService {
 
   private activeRequests: number = 0;
 
-  idlePreventRoutes = ['/','/login']
+  idlePreventRoutes = ['/', '/login']
 
 
 
@@ -69,7 +69,7 @@ export class CommonService {
 
 
     const currentURL = this.router.url;
-    if(this.idlePreventRoutes.includes(currentURL)){
+    if (this.idlePreventRoutes.includes(currentURL)) {
       return;
     }
 
@@ -182,6 +182,11 @@ export class CommonService {
     window.location.reload();
   }
 
+
+  parseLocalDate(targetDate: string) {
+    const newDate = targetDate.replace(" ", "T") + "Z";
+    return new Date(newDate);
+  }
 
 
   translateLanguage(objectsArray: any[], targetLanguage: string, summaryBackup: string): Promise<any>[] {
