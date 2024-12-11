@@ -784,8 +784,7 @@
                                 <!-- subNested child Item -->
                                 }
                                 @if(isSummaryEditable){
-                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add Sub Child
-                                    Item</button>
+                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add New Line</button>
                                 }
                             </ul>
                             <!-- nested item -->
@@ -801,7 +800,7 @@
                         </ul>
                         @if(isSummaryEditable && !checkObject(subItem.value[0]) ){
                         <button class="btn" (click)="addNewSubItem(mainIndex, parentIndex)">
-                            <p class="subtitle">Add Sub Line</p>
+                            <p class="subtitle">Add New Line</p>
                         </button>
                         }
                         }@else {
@@ -822,7 +821,7 @@
                     </ul>
                     @if(isSummaryEditable){
                     <button class="btn" (click)="addNewList($index)">
-                        <p class="subtitle">Add List Line</p>
+                        <p class="subtitle">Add New Line</p>
                     </button>
                     }
                     }
@@ -884,7 +883,7 @@
             <div class="ctaWrapper">
 
                 <button class="btn cancel" (click)="cancelEditSummary()">
-                    <p class="mb-0">cancel</p>
+                    <p class="mb-0">Cancel</p>
                 </button>
                 <button class="btn savebtn" (click)="saveEditedSummary()">
                     <p class="mb-0">Save</p>
