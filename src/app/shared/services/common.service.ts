@@ -185,7 +185,6 @@ export class CommonService {
 
   parseLocalDate(targetDate: string) {
     let newDate;
-    console.log(targetDate,"targetDate")
     newDate = targetDate.replace(" ", "T") + "Z";
     return new Date(newDate);
     
