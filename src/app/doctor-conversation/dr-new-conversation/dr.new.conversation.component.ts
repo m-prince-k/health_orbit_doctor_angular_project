@@ -420,7 +420,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   update_summary(data: any) {
-    console.log(data, "data hjkl")
     const showSummary = () => {
       this.is_summary_available = true;
       this.summaryToggaled = true;
@@ -442,10 +441,8 @@ export class DrNewConversationComponent implements OnInit {
       const originalSummary = data?.summary;
       try {
         const parsedSummary = JSON.parse(originalSummary);
-        console.log("parsedSummary", parsedSummary);
         if (parsedSummary) {
           this.summaryDataValue = this.flattenNestedObject(parsedSummary);
-          console.log("summaryDataValue", this.summaryDataValue);
           showSummary();
           this.processHighlightCitations();
           this.removeHighlightAfterSummary();
@@ -460,15 +457,11 @@ export class DrNewConversationComponent implements OnInit {
         }, 'error-light');
         hideSummary();
       }
+    }else{
+      this.is_summary_available = false;
+      this.summaryToggaled = false;
+      this.transcriptToggaled = false;
     }
-    // if (summary) {
-    //   console.log("summary", summary);
-    //   
-    // } else {
-    //   this.is_summary_available = false;
-    //   this.summaryToggaled = false;
-    //   this.transcriptToggaled = false;
-    // }
   }
 
   update_codes(codes: string) {
