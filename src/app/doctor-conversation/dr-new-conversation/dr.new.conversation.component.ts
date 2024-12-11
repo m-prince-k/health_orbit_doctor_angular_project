@@ -276,6 +276,8 @@ export class DrNewConversationComponent implements OnInit {
 
     if (event?.sessions?.length) {
       this.sessionList = event?.sessions;
+      this.selectedPrompt = this.sessionList[0]?.prompt;
+      console.log(this.sessionList)
       this.symptomsArray =
         this.sessionList.map((session: any) => session?.symptoms)[0] &&
         this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
