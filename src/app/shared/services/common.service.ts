@@ -184,8 +184,13 @@ export class CommonService {
 
 
   parseLocalDate(targetDate: string) {
-    const newDate = targetDate.replace(" ", "T") + "Z";
-    return new Date(newDate);
+    let newDate;
+    let parsedDate;
+    if(targetDate){
+      newDate = targetDate.replace(" ", "T") + "Z";
+      parsedDate = new Date(newDate);
+    }
+    return parsedDate;
   }
 
 
