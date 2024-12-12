@@ -1,4 +1,18 @@
 <div class="home-patient-listing" (click)="onClick($event)">
+    <div class="toolBar">
+        <div class="patientDetails">
+            <p class="headline-medium">Patients</p>
+            <p class="subtitle">Total patient(s) - <span>200</span></p>
+        </div>
+        <div class="actionItems">
+            <div class="searchBar">
+
+            </div>
+            <div class="layoutWrapper">
+                
+            </div>
+        </div>
+    </div>
     <div class="patient-listing custom-scroll container-fluid">
             @if (patientListData&&patientListData.length) {
             @for (patient of patientListData; track patient;let i = $index)
