@@ -1032,7 +1032,9 @@ export class DrNewConversationComponent implements OnInit {
         error: (error) => {
         },
         complete: () => {
-          if (this.conversationService.conversationType() !== conversationOptions.Follow_Up_Conversation) {
+          const conversationType = this.encryptionService.getDecryptedData('session_type')! || this.conversationService.conversationType();
+          console.log(conversationType,"conversationType");
+          if (conversationType !== conversationOptions.Follow_Up_Conversation) {
             this.handleComplete();
           }
         }
@@ -1304,9 +1306,7 @@ export class DrNewConversationComponent implements OnInit {
     this.isTranscriptGenerated = false;
     this.recordingService.audioBlob$.set(undefined);
     this.conversationService.startNewSession$.update((prevValue) => (prevValue = '1'));
-    const encryptSession = this.encryptionService.encrypt(
-      conversationOptions.Follow_Up_Conversation
-    );
+    const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type', encryptSession);
     this.conversationService.isTranslate.update(
       (prevValue) => (prevValue = true)

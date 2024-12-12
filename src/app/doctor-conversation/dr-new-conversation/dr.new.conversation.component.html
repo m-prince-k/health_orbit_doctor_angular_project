@@ -65,9 +65,9 @@
                                             (click)="Re_Generate_Summary()" alt="copy"
                                             matTooltip="Regenerate Summary"></button>
                                     <button class="action-btn" (click)="copyToClipboard('main .summary-wrapper')"><img
-                                            src="assets/icons/document-copy.svg" alt="copy"></button>
+                                            src="assets/icons/document-copy.svg" alt="copy"  matTooltip="Copy"></button>
                                     <button class="action-btn editSummary" (click)="editSummary()">
-                                        <img src="../../../assets/icons/edit.svg" alt="editSummary">
+                                        <img src="../../../assets/icons/edit.svg" alt="editSummary"  matTooltip="Edit">
                                     </button>
 
                                     @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
@@ -477,7 +477,7 @@
                                         <div class="d-flex align-items-center">
                                             <p class="subtitle-medium mb-0 me-3">Timestamp</p>
                                             <mat-slide-toggle color="primary"
-                                                (change)="hideCitation($event)"></mat-slide-toggle>
+                                                (change)="hideCitation($event)" [checked]="isCitationOff"></mat-slide-toggle>
                                         </div>
                                     </div>
                                     @if (optimized_transcrip_value) {
@@ -835,7 +835,7 @@
                     <div class="instructionItem">
                         <p class="body">Add a New Line</p>
                         <p class="subtitle">
-                            To add a new line, click the "Add List Line" button located below to the list.
+                            To add a new line, click the "Add New Line" button located below to the list.
                         </p>
                         <p class="example">
                             Example: If you're editing a summary about "Subjective," click the "Add List Line" button to add new list.
