@@ -26,7 +26,7 @@ export class CommonService {
 
   private activeRequests: number = 0;
 
-  idlePreventRoutes = ['/', '/login']
+  idlePreventRoutes = ['/login']
 
 
 
@@ -61,7 +61,7 @@ export class CommonService {
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
 
     const timeoutDuration = 5 * 60 * 1000; // 6 hours
-    const warningDuration = 1 * 60 * 1000; // 1 hour
+    const warningDuration = 2 * 60 * 1000; // 1 hour
 
     let userActive = false;
 
@@ -70,6 +70,7 @@ export class CommonService {
 
     const currentURL = this.router.url;
     if (this.idlePreventRoutes.includes(currentURL)) {
+      console.log("True")
       return;
     }
 
@@ -77,7 +78,8 @@ export class CommonService {
       if (!userActive) {
         this.dialogRef = this.dialogService.open(SessionOutComponent, {
           panelClass: 'logout-modal'
-        })
+        });
+        setTimeout(()=>logoutUser(),10 * 1000)
       }
     };
 
