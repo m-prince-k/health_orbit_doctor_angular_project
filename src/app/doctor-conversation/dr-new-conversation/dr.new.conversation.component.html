@@ -477,7 +477,7 @@
                                         <div class="d-flex align-items-center">
                                             <p class="subtitle-medium mb-0 me-3">Timestamp</p>
                                             <mat-slide-toggle color="primary"
-                                                (change)="hideCitation($event)"></mat-slide-toggle>
+                                                (change)="hideCitation($event)" [checked]="isCitationOff"></mat-slide-toggle>
                                         </div>
                                     </div>
                                     @if (optimized_transcrip_value) {

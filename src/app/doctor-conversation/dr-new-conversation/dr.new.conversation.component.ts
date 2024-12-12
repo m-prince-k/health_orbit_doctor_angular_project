@@ -639,7 +639,6 @@ export class DrNewConversationComponent implements OnInit {
               this.update_file_url(response?.data?.file_url);
               this.transcripttion_id = response?.data?.id;
               this.sessionList = response?.data?.sessions.sort((a: any, b: any) => a.id - b.id);
-              this.sessionList = this.sessionList.map((session:any)=>this.commonService.parseLocalDate(session.created_at));
               this.symptomsArray =
                 this.sessionList.map((session: any) => session?.symptoms)[0] &&
                 this.sessionList
@@ -1019,7 +1018,9 @@ export class DrNewConversationComponent implements OnInit {
         error: (error) => {
         },
         complete: () => {
-          if (this.conversationService.conversationType() !== conversationOptions.Follow_Up_Conversation) {
+          const conversationType = this.encryptionService.getDecryptedData('session_type')! || this.conversationService.conversationType();
+          console.log(conversationType,"conversationType");
+          if (conversationType !== conversationOptions.Follow_Up_Conversation) {
             this.handleComplete();
           }
         }
@@ -1087,9 +1088,6 @@ export class DrNewConversationComponent implements OnInit {
             if (sessionData.length) {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData.sort((a: any, b: any) => a.id - b.id);
-              this.sessionList = this.sessionList.map((session:any)=>{
-                return {...session, created_at:this.commonService.parseLocalDate(session.created_at)}
-              });
               console.log(this.sessionList,"aaaa")
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[sessionData.length - 1];
@@ -1295,9 +1293,7 @@ export class DrNewConversationComponent implements OnInit {
     this.isTranscriptGenerated = false;
     this.recordingService.audioBlob$.set(undefined);
     this.conversationService.startNewSession$.update((prevValue) => (prevValue = '1'));
-    const encryptSession = this.encryptionService.encrypt(
-      conversationOptions.Follow_Up_Conversation
-    );
+    const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type', encryptSession);
     this.conversationService.isTranslate.update(
       (prevValue) => (prevValue = true)

@@ -6,6 +6,7 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from '../../shared/services/common.service';
+import { conversationOptions } from '../../shared/constant/options.modal';
 
 @Component({
     selector: 'app-dr-consultation',
@@ -83,6 +84,8 @@ export class DrConsultationComponent implements OnInit {
     }
 
     showDetail() {
+        const encryptedSessionType = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+        localStorage.setItem('session_type',encryptedSessionType);
         this.close({ data: this.modelDataValue, consultation: this.modelData});
     }
 
@@ -107,9 +110,7 @@ export class DrConsultationComponent implements OnInit {
                         }
                     }
                 },  
-                complete: () => {
-                    
-                }
+                complete: () => {}
             });
         }
     }
