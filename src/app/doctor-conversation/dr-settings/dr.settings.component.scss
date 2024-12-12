@@ -301,4 +301,19 @@
 }
 }
 }
+::ng-deep.mdc-text-field{
+    .mat-mdc-form-field-input-control {
+        font-size: 15px!important;
+    }
+}
+    }
+          @media screen and (max-width: 390px) {
+.settingPanelWrapper{
+        max-width: 210px!important
+}
+    }
+     @media screen and (max-width: 320px) {
+.settingPanelWrapper{
+        max-width: 180px!important
+}
     }

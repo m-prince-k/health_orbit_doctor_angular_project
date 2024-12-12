@@ -74,7 +74,7 @@ handleClick(target: any) {
 checkScreenSize() {
   if (this.screenWidth < this.modalBreakpoint) {
     if (!this.isModalVisible) {
-      this.showModal(); 
+      // this.showModal(); 
     }
   } else {
     if (this.isModalVisible) {

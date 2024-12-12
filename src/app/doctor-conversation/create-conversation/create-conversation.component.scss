@@ -210,6 +210,13 @@
    
 // }
 //  }
+ @media screen and (max-width: 1367px) {
+.suggestionBox{
+    padding:10px;
+    bottom:47px !important;
+}
+ 
+}
  @media screen and (max-width: 768px) {
     .welcomeMsg {
         font-size: 50px;
@@ -309,8 +316,8 @@
     .optionsWrapper{
        .optionBtn{
     padding: 5px !important;
-            margin-left: 10px;
-    //  max-width: 315px !important;
+            margin-left: 5px;
+     max-width: 290px !important;
        }
 
     }

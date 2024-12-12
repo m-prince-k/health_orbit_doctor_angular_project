@@ -143,6 +143,20 @@
 .NewPatientplaceholder {
   padding: 14px 0px 0px 0px;
 }
+
+ @media screen and (max-width:1367px) {
+.NewPatientplaceholder{
+  padding: 16px 0px 0px 0px !important;
+}
+ .clear-all-inputs{
+        margin-top:4px!important;
+    }
+    ::ng-deep.custom-form-field .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mat-mdc-form-field-infix .mdc-floating-label.mat-mdc-floating-label{
+font-size: 15px !important;
+padding:0px !important;
+min-height:0px;
+    }
+  }
 @media screen and (max-width: 320px) {
     ::ng-deep.cdk-overlay-pane.mat-mdc-dialog-panel {
     max-width: 10rem !important;
@@ -157,6 +171,9 @@
   
 }
 @media screen and (max-width: 425px) {
+   ::ng-deep.custom-form-field .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mat-mdc-form-field-infix .mdc-floating-label.mat-mdc-floating-label{
+font-size: 12px !important;
+    }
      ::ng-deep.cdk-overlay-pane.mat-mdc-dialog-panel {
     max-width: 10rem !important;
   
@@ -167,16 +184,29 @@
   .editForm{
     padding: 15px !important;
   }
+  .clear-all-inputs{
+display: flex;
+justify-content: center; 
+img{
+  width:57px !important;
+}
+.clear-all{
+font-size: 12px!important;
+}
+}
 }
 @media screen and (max-width: 568px) {
      ::ng-deep.cdk-overlay-pane.mat-mdc-dialog-panel {
     max-width: 40rem !important;
-  
 }
+
  ::ng-deep.mat-mdc-dialog-container .mat-mdc-dialog-content{
     padding:2px !important
   }
   .editForm{
     padding: 15px !important;
   }
+}
+@media screen and (max-width: 768px) {
+  
 }

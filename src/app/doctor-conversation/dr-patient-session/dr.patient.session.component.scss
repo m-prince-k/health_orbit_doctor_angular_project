@@ -299,3 +299,16 @@
     user-select: none;
     pointer-events: none;
 }
+@media (max-width: 500px) {
+    .model-body {
+        padding: 15px !important;}
+  .patient-session{
+flex-direction: column !important;
+  }  
+   .name-size {
+                    .name {
+                     height: 37px;
+    overflow: auto;
+                    }
+                }
+}

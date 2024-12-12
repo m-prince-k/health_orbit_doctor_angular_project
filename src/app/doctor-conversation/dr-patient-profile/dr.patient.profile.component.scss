@@ -7,12 +7,15 @@
         border-radius: $cartRaduis;
         padding: $cartPadding;
         position: relative;
+          text-align: center;
 
         .pic {
             width: fit-content;
             top: -38px;
             position: absolute;
-            right: 40%;
+            // right: 40%;
+             left: 50%; 
+        transform: translateX(-50%);
 
             span {
                 width: 75px;
@@ -391,4 +394,16 @@
     align-items: center;
     justify-content: flex-start;
     gap: 8px;
+}
+@media (max-width: 768px) {
+    .dr-patient-profile {
+    .patient-profile {
+
+        .pic {
+
+            span {
+            //  margin-right: 33px!important;
+            }
+        }
+    }}
 }

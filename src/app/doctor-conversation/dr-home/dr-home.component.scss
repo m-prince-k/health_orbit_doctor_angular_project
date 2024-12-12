@@ -4,6 +4,7 @@
 
 .home-patient-listing {
     .patient-listing {
+        width:100%;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -80,7 +81,7 @@
                     position: absolute;
                     top: 19px;
                     right: 24px;
-                    z-index: 999;
+                    // z-index: 999;
                     background-color: $Neutral_100;
                     border-radius: 8px;
                     .showMoreMenu{
@@ -311,11 +312,6 @@
         }
     }
 }
-@media screen and (max-width: 320px){
-  .patient-listing{
-    height: 100vh !important;
-  }  
-}
 @media screen and (max-width: 575px){
     .search-term{
         bottom: 50px !important;
@@ -323,4 +319,28 @@
             left:0% !important;
 
     }
+    .list-item {
+        min-width: 200px!important;
+        max-width: 350px !important;
+    }
+}
+
+@media screen and (max-width: 425px) and (min-width:360px){
+    .list-item {
+        min-width: 200px!important;
+        max-width: 320px !important;
+    }
+}
+@media screen and (max-width: 320px){
+    .body{
+        font-size: 1.2rem!important;
+    }
+  .patient-listing{
+    height: 100vh !important;
+  }  
+   .list-item {
+        min-width: 100px!important;
+        max-width: 290px !important;
+    }
+   
 }
