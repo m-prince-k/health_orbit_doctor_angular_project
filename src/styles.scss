@@ -813,3 +813,35 @@ input[type=number] {
         }
     }
 }
+@media (max-width: 768px) {
+    .highlightboxWrapper {
+            left: 132px;
+    top: 294.4px;
+    padding: 10px;
+    background: #fff;
+    width: 400px;
+        margin-top: -160px!important;
+         margin-left: -16px!important;
+  }
+
+}
+@media (max-width: 576px) {
+    .highlightboxWrapper {
+            left: 132px;
+    top: 294.4px;
+    padding: 10px;
+    width: 350px;
+        margin-top: -160px!important;
+         margin-left: -16px!important;
+  }
+}
+@media (max-width: 425px) {
+    .highlightboxWrapper {
+            left: 132px;
+    top: 294.4px;
+    padding: 5px;
+    width: 280px;
+    margin-top: -160px!important;
+            margin-left: -16px!important;
+  }
+}

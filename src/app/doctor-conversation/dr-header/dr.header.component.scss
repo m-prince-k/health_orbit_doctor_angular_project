@@ -204,11 +204,18 @@
     text-align: left;
     color: #A5666C;
 }
+@media (max-width: 768px) {
+      .language-model{
+    z-index: 1000!important;
+    }
+}
 @media (max-width: 425px) {
     .logo{
         display: none !important;
     }
     .language-model{
     width: 292px !important;
+    z-index: 1000!important;
     }
+     
 }
