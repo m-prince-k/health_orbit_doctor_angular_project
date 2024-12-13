@@ -247,6 +247,7 @@ export class DrNewConversationComponent implements OnInit {
   symptomsArray: string[] = [];
   selectedPromptId!: number;
   referralLetterData: { primary_key: string, value: string } | null = null;
+  hideNotesButton: boolean=true;
   constructor(
     private modalService: MatDialog,
     private patientService: PatientService,
@@ -1313,13 +1314,16 @@ export class DrNewConversationComponent implements OnInit {
     this.notesInputValue = inputElement.value;
   }
 
-  addNotes() {
-    if (this.notesInputValue) {
-      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: this.notesInputValue };
+  sendNotes() {
+    const notevalue=this.notesInputValue || this.notesValue;
+    if (notevalue) {
+      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: notevalue};
       this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
         {
           next: (response: any) => {
             if (response?.status === 200) {
+    this.currentTime = new Date().toISOString();
+
               this.update_note(response?.data);
               this.toasterService.showToaster({
                 title: 'Success',
@@ -1333,7 +1337,6 @@ export class DrNewConversationComponent implements OnInit {
               title: 'Error',
               message: err?.error?.message
             }, 'error-light')
-            this.is_addNote = false;
           }
         });
     } else {
@@ -1346,6 +1349,7 @@ export class DrNewConversationComponent implements OnInit {
   update_note(note: string) {
     if (note) {
       this.notesValue = note;
+      this.hideNotesButton=false;
       this.conversationService.isTranslate.update(prevValue => prevValue = false);
     } else {
       this.notesValue = '';
@@ -1355,37 +1359,39 @@ export class DrNewConversationComponent implements OnInit {
     const payload = {
       id: this.transcripttion_id || this.selectedSession?.transcription_id,
     };
-    // this.patientService
-    //   .removeNotes(payload)
-    //   .pipe(takeUntil(this.destroy$))
-    //   .subscribe({
-    //     next: (response: any) => {
-    //       if (response?.status === 200) {
-    //         this.update_note(response?.data);
-    //         this.toasterService.showToaster({
-    //         title: 'Success',
-    //          message: response?.message
-    //     }, 'success-light')
-    //         this.is_addNote = false;
-    //         this.dialogRef.close(true);
-    //       }
-    //     },
-    //     error: (err) => {
-    //      this.toasterService.showToaster({
-    //        title: 'Error',
-    //       message: err?.error?.message
-    //      }, 'error-light')
-    //     },
-    //   });
-    this.is_addNote = false;
-    this.notesValue = '';
-    this.notesInputValue;
+    this.patientService
+      .removeNotes(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          if (response?.status === 200) {
+            this.update_note(response?.data);
+                this.hideNotesButton=true;
+            this.is_addNote=false;
+            this.notesInputValue="";
+             this.notesValue="";
+            this.toasterService.showToaster({
+            title: 'Success',
+             message: response?.message
+        }, 'success-light')
+            
+          }
+        },
+        error: (err) => {
+         this.toasterService.showToaster({
+           title: 'Error',
+          message: err?.error?.message
+         }, 'error-light')
+        },
+      });
+   
   }
   close() {
     this.dialogRef.close(true);
   }
   scroll_top(noteValue: string) {
     this.is_addNote = true;
+    this.hideNotesButton=false;
     // this.currentNote = noteValue || '';
     // this.dialogRef = this.modalService.open(this.openAddNote, {
     //   width: '550px',

@@ -106,7 +106,7 @@
     
                                         }
                                         }
-                                    </div> -->  
+                                    </div> -->
                                 <ng-container>
                                     <div class="p-3 summary-wrapper">
                                         @if(summaryDataValue.length){
@@ -239,42 +239,42 @@
                                 <h2 class="text-center my-4">Coming Soon</h2>
                                 }
                             </main>
-                            <div class="note-value">
-                                @if (is_addNote) {
-                                <div class="add-notes">
+                            <div class="note-value" *ngIf="is_addNote || notesValue">
+                                <div class="add-notes" *ngIf="is_addNote">
+                                    <div class="header">
+                                        <div class="doctor">
+                                            <div class="name"><span>Doctor’s Note</span></div>
+                                        </div>
+                                    </div>
+                                    <textarea name="add-notes" [value]="notesValue" (input)="getNotesvalue($event)"
+                                        cols="4"></textarea>
+                                    <p class="time">{{ currentTime | date: 'shortTime' }}</p>
+                                    <button class="savebtn" (click)="sendNotes()">Save</button>
+                                </div>
+                                <div class="add-notes" *ngIf="!is_addNote && notesValue">
                                     <div class="header">
                                         <div class="doctor">
                                             <div class="name"><span>Doctor’s Note</span></div>
                                         </div>
                                         <div style="display: flex; gap: 16px; margin-bottom: 12px;">
+                                            <div class="edit">
+                                                <img src="../../../assets/icons/edit.svg" alt="edit"
+                                                    (click)="is_addNote = true;" matTooltip="Edit Notes">
+                                            </div>
                                             <div class="delete">
                                                 <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                                                    (click)="is_addNote=false;" matTooltip="Remove Notes">
+                                                    (click)="deleteNotes()" matTooltip="Remove Notes">
                                             </div>
                                         </div>
                                     </div>
-                                    <textarea name="add-notes" (input)="getNotesvalue($event)" cols="4"></textarea>
-                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
-                                    <button class="savebtn" (click)="addNotes()">Save</button>
-                                </div>
-                                }@else {
-                                @if (notesValue) {
-                                <div class="add-notes">
-                                    <div class="header">
-                                        <div class="doctor">
-                                            <div class="name"><span>Doctor’s Note</span></div>
-                                        </div>
-                                    </div>
                                     <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                    <p class="time">{{currentTime|date:'shortTime'}}</p>
+                                    <p class="time">{{ currentTime | date: 'shortTime' }}</p>
                                 </div>
-                                }
-                                }
                             </div>
                         </div>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
-                                @if (!is_addNote) {
+                                @if (hideNotesButton) {
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="scroll_top('')">Add note</button>
                                 </li>
@@ -697,7 +697,8 @@
             </div>
             <div style="display: flex; gap: 16px; margin-bottom: 12px;">
                 <div class="delete">
-                    <img src="../../../assets/icons/close.svg" alt="trash" (click)="close()" matTooltip="Remove Notes">
+                    <img src="../../../assets/icons/close.svg" alt="trash" (click)="deleteNotes()"
+                        matTooltip="Remove Notes">
                 </div>
             </div>
         </div>
@@ -710,7 +711,7 @@
         </mat-form-field>
         <div class="d-flex justify-content-end align-items-center gap-3 mt-2">
             <button class="cancel" type="button" (click)="close()">Cancel</button>
-            <button class="savebtn" type="button" (click)="addNotes()"
+            <button class="savebtn" type="button" (click)="sendNotes()"
                 [disabled]="currentNote ? false :true">Save</button>
         </div>
 
@@ -765,8 +766,7 @@
                                     @for (subChildItem2 of subChildItem.value; track $index; let subChildIndex2 =
                                     $index) {
                                     <li class="body" [class.editable]="isSummaryEditable"
-                                        [innerHTML]="subChildItem2 || ''"
-                                        [contentEditable]="isSummaryEditable"
+                                        [innerHTML]="subChildItem2 || ''" [contentEditable]="isSummaryEditable"
                                         (blur)="onNewSubChildItem($event, subChildItem.value,subChildIndex2)">
                                     </li>
                                     }
@@ -790,8 +790,8 @@
                             <!-- nested item -->
                             }@else {
                             @if(childItem !== '[not provided]'){
-                            <li class="body" [class.editable]="isSummaryEditable"
-                                [innerHTML]="childItem || ' '" [contentEditable]="isSummaryEditable"
+                            <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="childItem || ' '"
+                                [contentEditable]="isSummaryEditable"
                                 (blur)="onSubItemItemBlur($event, parentIndex, subIndex)">{{item}}</li>
                             }
                             }
@@ -838,7 +838,8 @@
                             To add a new line, click the "Add List Line" button located below to the list.
                         </p>
                         <p class="example">
-                            Example: If you're editing a summary about "Subjective," click the "Add List Line" button to add new list.
+                            Example: If you're editing a summary about "Subjective," click the "Add List Line" button to
+                            add new list.
                         </p>
                     </div>
 
@@ -846,10 +847,12 @@
                     <div class="instructionItem">
                         <p class="body">Save Content for a Specific Line</p>
                         <p class="subtitle">
-                            To save the content of a specific line, click away or remove focus from the current line by clicking on another part of the screen.
+                            To save the content of a specific line, click away or remove focus from the current line by
+                            clicking on another part of the screen.
                         </p>
                         <p class="example">
-                            Example: After typing "Severe headache" under "Subjective," click anywhere outside the text box to automatically save the content.
+                            Example: After typing "Severe headache" under "Subjective," click anywhere outside the text
+                            box to automatically save the content.
                         </p>
                     </div>
 
@@ -857,10 +860,12 @@
                     <div class="instructionItem">
                         <p class="body">Save All Changes</p>
                         <p class="subtitle">
-                            To save all the changes you've made, click the "Save" button located at the bottom of the screen.
+                            To save all the changes you've made, click the "Save" button located at the bottom of the
+                            screen.
                         </p>
                         <p class="example">
-                            Example: After making updates to "Subjective" click the "Save" button to confirm and save all edits to the summary.
+                            Example: After making updates to "Subjective" click the "Save" button to confirm and save
+                            all edits to the summary.
                         </p>
                     </div>
 
@@ -868,10 +873,12 @@
                     <div class="instructionItem">
                         <p class="body">Cancel Changes</p>
                         <p class="subtitle">
-                            If you want to discard your edits, click the "Cancel" button located next to the "Apply" button. This will restore the content to its original state.
+                            If you want to discard your edits, click the "Cancel" button located next to the "Apply"
+                            button. This will restore the content to its original state.
                         </p>
                         <p class="example">
-                            Example: If you've added a new line by mistake under "Subjective," click "Cancel" to remove the changes.
+                            Example: If you've added a new line by mistake under "Subjective," click "Cancel" to remove
+                            the changes.
                         </p>
                     </div>
                 </div>
