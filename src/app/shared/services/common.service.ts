@@ -79,13 +79,17 @@ export class CommonService {
         this.dialogRef = this.dialogService.open(SessionOutComponent, {
           panelClass: 'logout-modal'
         });
-        setTimeout(()=>logoutUser(),10 * 1000)
+        setTimeout(()=>{
+          this.dialogRef.close()
+          logoutUser()
+        },10 * 1000)
       }
     };
 
     const logoutUser = () => {
       this.authService.logoutUser().subscribe(() => {
         stopIdleTimer();
+        this.dialogRef.close();
         this.logoutIfInActive();
         // Optionally redirect or perform other actions after logout
       });
@@ -151,7 +155,6 @@ export class CommonService {
 
 
   logoutIfInActive() {
-    this.dialogRef.close();
     this.authService.logoutUser();
     this.authService.clearSessionData();
     this.authService.clearLocalStorage();
