@@ -458,15 +458,11 @@ export class DrNewConversationComponent implements OnInit {
         }, 'error-light');
         hideSummary();
       }
+    }else{
+      this.is_summary_available = false;
+      this.summaryToggaled = false;
+      this.transcriptToggaled = false;
     }
-    // if (summary) {
-    //   console.log("summary", summary);
-    //   
-    // } else {
-    //   this.is_summary_available = false;
-    //   this.summaryToggaled = false;
-    //   this.transcriptToggaled = false;
-    // }
   }
 
   update_codes(codes: string) {
