@@ -93,3 +93,97 @@
         }
     }
 }
+@media(max-width:768px){
+    .cookieModalOverlay
+    {
+.cookieModalWrapper{
+        max-width: 500px;
+    max-height: 312px;
+    overflow: auto;
+            margin-bottom: 63px;
+}
+
+.acceptbtn{
+    padding: 6px 8px !important;
+        height: 41px !important;
+}
+.rejecttbtn{
+        padding: 6px 8px !important;
+        height: 41px !important;
+}
+.cookiesSetting{
+       padding: 6px 8px !important;
+        height: 41px !important;
+}
+    }
+}
+@media(max-width:576px){
+    .body-medium{
+        font-size: 1rem !important;
+    }
+    .headline-medium{
+        font-size: 1.4rem!important;
+    }
+    .body{
+        font-size: 1rem!important;
+    }
+    .cookieModalOverlay
+    {
+.cookieModalWrapper{
+        max-width: 500px;
+    max-height: 200px;
+    overflow: auto;
+            margin-bottom: 70px;
+            padding: 10px!important;
+}
+
+.acceptbtn{
+    padding: 2px 4px !important;
+        height: 31px !important;
+}
+.rejecttbtn{
+        padding: 2px 4px !important;
+        height: 31px !important;
+}
+.cookiesSetting{
+       padding: 2px 4px !important;
+        height: 31px !important;
+}
+    }
+}
+@media(max-width:450px){
+    .description p{
+        padding: 0px !important;
+    }
+    .body-medium{
+        font-size: 1rem !important;
+    }
+    .headline-medium{
+        font-size: 1.4rem!important;
+    }
+    .body{
+        font-size: 1rem!important;
+    }
+    .cookieModalOverlay
+    {
+.cookieModalWrapper{
+        max-width: 342px;
+    max-height: 250px;
+}
+    }
+    .cookieModalWrapper{
+            margin-bottom: 90px;
+}
+
+    
+}
+@media(max-width:320px){
+    .cookieModalOverlay
+    {
+.cookieModalWrapper{
+        max-width: 300px;
+    max-height: 250px;
+}
+    }
+ 
+}

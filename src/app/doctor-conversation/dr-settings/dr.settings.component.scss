@@ -253,67 +253,25 @@
 }
     }
       @media screen and (max-width: 768px) {
+       .arrow{
+            display: none;
+        }
+        .settingPage{
+            flex-direction: column;
+        }
+        .settingBtn{
+    max-width:30% !important
+}
+.settingButtons{
+    display: flex;
+    justify-content: start;
+    gap:10px;
+            padding-top: 11px;
+}
+        .btn-description{
+            display:none;
+        }
 .settingPanelWrapper{
-        max-width: 360px!important
-}
-.settingBtn{
-    width:90% !important
-}
-.body-medium{
-        font-size: 1.2rem;
-}
-.subtitle{
-    font-size: 1rem;
-}
-    }
-    @media screen and (max-width: 576px) {
-.settingPanelWrapper{
-        max-width: 250px!important
-}
-::ng-deep.mat-expansion-panel-body{
-        padding: 0 10px 0px !important;
-}
-.profileImage{
-        width: 58px !important;
-    height: 58px !important;
-}
-.headline-bold{
-    font-size: 1.3rem !important;
-}
-.expension-panel-body{
-    padding:12px 0px !important;
-}
-.profileForm{
-    margin-top: 5px !important;
-}
-.planCard{
-    padding: 11px!important;
-}
-.passwordValidationWrapper{
-        padding: 2px 0;
-}
-::ng-deep.mdc-text-field--outlined {
-.mat-mdc-form-field-infix{
-.mdc-text-field--no-label {
-.mat-mdc-form-field-infix{
-    padding: 20px!important;;
-}
-}
-}
-}
-::ng-deep.mdc-text-field{
-    .mat-mdc-form-field-input-control {
-        font-size: 15px!important;
-    }
-}
-    }
-          @media screen and (max-width: 390px) {
-.settingPanelWrapper{
-        max-width: 210px!important
-}
-    }
-     @media screen and (max-width: 320px) {
-.settingPanelWrapper{
-        max-width: 180px!important
+    padding-top: 15px !important;
 }
     }

@@ -1,19 +1,22 @@
 <div class="dr-settings wrapper">
     <div class="container-fluid">
-        <div class="d-flex justify-content-between gap-2">
+        <div class=" settingPage d-flex justify-content-between gap-2">
             <div class="">
                 <div class="settingoptionsWrapper">
                     <h1 class="headline-bold title">Settings & Help</h1>
-                    @for (item of settingOptions; track $index) {
-                    <button class="settingBtn" (click)="enableActive($index)"
-                        [ngClass]="activeIndex === $index ? 'active':''">
-                        <div class="btnText">
-                            <p class="body-medium mb-0 btn-text">{{item.label}}</p>
-                            <p class="subtitle mb-0 btn-description">{{item.description}}</p>
-                        </div>
-                        <img src="../../../assets/icons/arrow-right.svg" />
-                    </button>
-                    }
+                    <div class="settingButtons">
+                        @for (item of settingOptions; track $index) {
+                        <button class="settingBtn" (click)="enableActive($index)"
+                            [ngClass]="activeIndex === $index ? 'active':''">
+                            <div class="btnText">
+                                <p class="body-medium mb-0 btn-text">{{item.label}}</p>
+                                <p class="subtitle mb-0 btn-description">{{item.description}}</p>
+                            </div>
+                            <img class="arrow" src="../../../assets/icons/arrow-right.svg" />
+                        </button>
+                        }
+                    </div>
+
                 </div>
             </div>
             <div class="">
