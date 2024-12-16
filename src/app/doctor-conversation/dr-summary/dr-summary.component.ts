@@ -20,7 +20,7 @@ import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { PatientService } from '../../shared/services/patient.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { AddCodesComponent } from '../../shared/components/add-codes/add-codes.component';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject, takeUntil } from 'rxjs';
@@ -204,12 +204,18 @@ export class DrSummaryComponent implements OnInit, OnChanges, OnDestroy {
       this.patientService.addNotes(payload).subscribe({
         next: (response: any) => {
           if (response?.status === 200) {
-            this.toasterService.success(response?.message);
+            this.toasterService.showToaster({
+        title: 'Success',
+        message: response?.message
+      }, 'success-light')
             this.addNote = '';
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+         this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
           this.addNote = '';
         },
       });

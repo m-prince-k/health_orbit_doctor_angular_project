@@ -7,7 +7,7 @@ import {
   passStrenValidator,
   spaceNotAllowed,
 } from '../../shared/Validators/Validators';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { SharedModule } from '../../shared/shared.module';
 import { DoctorService } from '../../shared/services/doctor.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -61,7 +61,7 @@ export class SignupComponent {
 
   constructor(
     private doctorService: DoctorService,
-    private toasterService: ToastrService,
+    private toasterService: ToasterService,
     private actRoute: ActivatedRoute,
     private router: Router,
     private authService: AuthService
@@ -146,11 +146,17 @@ export class SignupComponent {
             return 0;
           });
         } else {
-          this.toasterService.error('Failed to retrieve specialization data.');
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: 'Failed to retrieve specialization data.'
+          }, 'error-light')
         }
       },
       error: (err) => {
-        this.toasterService.error(err.error.message);
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: err.error.message
+        }, 'error-light')
       },
     });
   }
@@ -178,20 +184,32 @@ export class SignupComponent {
       this.authService.createOrgnDoc(payload).subscribe({
         next: (res: any) => {
           if (res.status === 200) {
-            this.toasterService.success(res.message);
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res.message
+            }, 'success-light');
             this.router.navigate(['/login']);
           } else {
-            this.toasterService.error(
-              'Failed to retrieve specialization data.'
-            );
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: 'Failed to retrieve specialization data.'
+            }, 'error-light')
+
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
     } else {
-      this.toasterService.error('Please check Terms & Conditions');
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please check Terms & Conditions'
+      }, 'error-light')
+
     }
   }
 
@@ -221,21 +239,31 @@ export class SignupComponent {
       this.authService.createOrgnDoc(payload).subscribe({
         next: (res: any) => {
           if (res.status === 200) {
-            this.toasterService.success(res.message);
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res.message
+            }, 'success-light');
             // this.router.navigate(['/login']);
             this.registerOtp = true;
           } else {
-            this.toasterService.error(
-              'Failed to retrieve specialization data.'
-            );
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: 'Failed to retrieve specialization data.'
+            }, 'error-light')
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+         this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
     } else {
-      this.toasterService.error('Please check Terms & Conditions');
+    this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please check Terms & Conditions'
+      }, 'error-light')
     }
   }
 
@@ -250,17 +278,29 @@ export class SignupComponent {
       this.authService.validateOtp(payload).subscribe({
         next: (res) => {
           if (res?.status === 400) {
-            this.toasterService.error(res?.message);
+           this.toasterService.showToaster({
+        title: 'Error',
+        message: res?.message
+      }, 'error-light')
           }
           if (res?.status === 200) {
-            this.toasterService.success(res?.message);
+           this.toasterService.showToaster({
+        title: 'Success',
+        message: res?.message
+      }, 'success-light')
             this.router.navigateByUrl('login');
           } else {
-            this.toasterService.error(res?.message);
+           this.toasterService.showToaster({
+        title: 'Error',
+        message: res?.message
+      }, 'error-light')
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+         this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
 
@@ -317,11 +357,17 @@ export class SignupComponent {
       this.authService.resendOtp(payload).subscribe({
         next: (res) => {
           if (res?.status === 200) {
-            this.toasterService.success(res.message);
+           this.toasterService.showToaster({
+        title: 'Success',
+        message: res?.message
+      }, 'success-light')
           }
         },
         error: (err) => {
-          this.toasterService.error(err?.error?.message);
+         this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
     }

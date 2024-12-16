@@ -893,26 +893,7 @@
 .addnotesPlaceholder {
   padding: 16px 0px 0px 0px;
 }
-.savebtn {
-  background: #4121b3;
-  padding: 8px 20px;
-  border-radius: 8px;
-  border: none;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 23.8px;
-}
-.cancel {
-  background: transparent;
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: none;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 23.8px;
-  color: #4121b3;
-}
+
 // ::ng-deep mat-form-field {
 //   .mat-mdc-text-field-wrapper {
 //     height: 140px !important;
@@ -940,6 +921,74 @@
   margin-top: 22px;
   resize: none;
 }
+
+
+.editable{
+  padding: 8px;
+  // border: 1px solid $primary_blue_500;
+  margin: 8px 0;
+  border: 1px solid $Neutral_500;
+  border-radius: 8px;
+  background: $Neutral_50;
+
+}
+
+
+.editSummaryModalWrapper{
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  .modal-header{
+  padding: 10px 12px;
+
+  }
+  .modal-body{
+    flex: 1;
+    height: 100%;
+    overflow-y: auto;
+    .contentWrapper{
+      display: flex;
+
+      .summary-wrapper{
+        flex: 1;
+      }
+      
+      .instructionWrapper{
+        flex: 0 0 400px;
+        padding: 10px;
+        background-color: $primary_blue_100;
+        border-radius: 8px;
+      }
+    }
+
+  }
+
+  .modal-footer{
+  padding: 10px 12px;
+    .savebtn {
+      background: #4121b3;
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 23.8px;
+    }
+    .cancel {
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 23.8px;
+      color: #4121b3;
+    }
+  }
+}
+
 @media (max-width: 1250px) {
   .lower-heading{
 justify-content: center!important;
@@ -1076,4 +1125,3 @@ padding: 10px!important;
     width: 93px !important;
   }
 }}
-

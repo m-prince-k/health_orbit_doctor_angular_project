@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { ADD_PATIENT, cookiesPayload, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response } from '../modal/newPayload.modal';
+import { ADD_PATIENT, cookiesPayload, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response, saveSummaryResponse } from '../modal/newPayload.modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -56,6 +56,9 @@ export class ConversationService {
   private start_consultation = 'patient/separate-consultation';
   private template_url = 'df/';
   private refer_letter = 'referral-letter';
+  private fetchAdminSdetting = 'app-settings';
+  private postAdmin_appSetting = 'app-settings'
+  private save_edit_summary = 'edit-summary'
 
   constructor() { }
 
@@ -180,9 +183,127 @@ export class ConversationService {
                         "The patient also mentioned accompanying symptoms such as nausea and sensitivity to bright light."
                       ]
                     }]`;
+    let optimizedPrompt = `You are tasked with matching each section of a summary with its corresponding part in an optimized transcript. Follow these instructions carefully to complete the task:
+
+                          1. You will be provided with two input variables:
+
+                          - Transcript: ${JSON.stringify(optimizeTranscript)}
+                          - Summary: ${JSON.stringify(summary)} 
+
+                          2. Your objective is to find the exact matching text in the optimized transcript for each key point in the summary.
+
+                          3. Follow these steps to match the summary points with the transcript:
+                            a. Read through each key point in the summary.
+                            b. Locate the corresponding text in the optimized transcript that matches the summary point.
+                            c. Copy the exact text from the transcript, including both "Patient:" and "Doctor:" labels if present.
+                            d. Do not modify or rephrase any text from either the summary or the transcript.
+                            e. If a summary point refers to multiple sections of the transcript, include each corresponding section in an array.
+                            f. Do not include any timestamps, only include the text.
+
+                          4. Format your output as a JSON array of objects, where each object contains a 'summary' key with the summary text and an 'optimizeTranscript' key with an array of matched transcript sections. The structure should be as follows:
+
+                          [
+                            {
+                              "summary": "<summary text>",
+                              "optimizeTranscript": ["<matched transcript section 1>", "<matched transcript section 2>"]
+                            },
+                            {
+                              "summary": "<summary text>",
+                              "optimizeTranscript": ["<matched transcript section>"]
+                            }
+                          ]
+
+                          5. Here's an example of the expected output format:
+
+                          [
+                            {
+                              "summary": "Patient has been experiencing persistent headaches and occasional dizziness for the past couple of weeks, interfering with daily activities.",
+                              "optimizeTranscript": [
+                                "Diksha, a 27-year-old female patient, explained that she had been experiencing persistent",
+                                "headaches and occasional dizziness for the past couple of weeks, which was starting to",
+                                "interfere with her daily activities."
+                              ]
+                            },
+                            {
+                              "summary": "Headaches are described as throbbing pains around the temples and behind the eyes, often worse in the morning and sometimes lasting the entire day.",
+                              "optimizeTranscript": [
+                                "The patient described them",
+                                "as throbbing pains around the temples and behind the eyes, often worse in the morning",
+                                "and sometimes lasting the entire day."
+                              ]
+                            }
+                          ]
+
+                          6. Additional guidelines:
+                            - Ensure that you retain all original wording from both "Patient:" and "Doctor:" labels.
+                            - Keep the whole citation content when matching transcript sections.
+                            - Be precise in your matching, ensuring that the transcript sections accurately reflect the content of the summary point.
+                            - If you cannot find an exact match for a summary point, include the closest relevant section from the transcript.
+                            - Double-check your output to ensure it follows the specified format and structure.
+
+                          Remember : Output only the JSON object without any markdown, code formatting, or extra text. Do not use backticks or provide explanations.`
+    let prompt3 = `You are an expert prompt engineer tasked with matching each section of a summary with its corresponding part in an optimized transcript. Follow these instructions carefully to complete the task:
+
+             1. You will be provided with two input variables:
+
+             - Transcript: ${JSON.stringify(optimizeTranscript)}
+             - Summary: ${JSON.stringify(summary)} 
+
+             2. Your objective is to find the exact matching text in the optimized transcript for each key point in the summary.
+
+             3. Follow these steps to match the summary points with the transcript:
+              a. Read through each key point in the summary.
+              b. Locate the corresponding text in the optimized transcript that matches the summary point.
+              c. Copy the exact text from the transcript, including both "Patient:" and "Doctor:" labels if present.
+              d. Do not modify or rephrase any text from either the summary or the transcript.
+              e. If a summary point refers to multiple sections of the transcript, include each corresponding section in an array.
+              f. Do not include any timestamps, only include the text.
+
+   
+            Example:
+            [
+              {
+               "summary": "Patient has been experiencing persistent headaches and occasional dizziness for the past couple of weeks, interfering with daily activities.",
+               "optimizeTranscript": [
+                "Diksha, a 27-year-old female patient, explained that she had been experiencing persistent",
+                "headaches and occasional dizziness for the past couple of weeks, which was starting to",
+                "interfere with her daily activities."
+               ]
+              },
+              {
+               "summary": "Headaches are described as throbbing pains around the temples and behind the eyes, often worse in the morning and sometimes lasting the entire day.",
+               "optimizeTranscript": [
+                "The patient described them",
+                "as throbbing pains around the temples and behind the eyes, often worse in the morning",
+                "and sometimes lasting the entire day."
+               ]
+              }
+             ]
+
+              Output Format: 
+
+                          [
+              {
+               "summary": "",
+               "optimizeTranscript": []
+              },
+              {
+               "summary": "",
+               "optimizeTranscript": []
+              }
+  ]
+
+Additional Guidelines:
+              - Ensure that you retain all original wording from both "Patient:" and "Doctor:" labels.
+              - Keep the whole citation content when matching transcript sections.
+              - Be precise in your matching, ensuring that the transcript sections accurately reflect the content of the              summary point.
+              - If you cannot find an exact match for a summary point, include the closest relevant section from the transcript.
+              - Double-check your output to ensure it follows the specified format and structure.
+
+Remember : Output only the JSON object without any markdown, code formatting, or extra text. Do not use backticks or provide explanations.`
 
     const payload = {
-      content: prompt
+      content: prompt3
     }
 
     return this.httpClient.post(`${environment.url}${this.process_highlight}`, payload)
@@ -200,8 +321,21 @@ export class ConversationService {
   }
 
 
+  saveEditSummary(payload:{transcription_id:number, summary:string}):Observable<saveSummaryResponse>{
+    return this.httpClient.post<saveSummaryResponse>(`${environment.url}${this.save_edit_summary}`, payload);
+  }
+
   refereLetter(payload: { id: number }) {
     return this.httpClient.post(`${environment.url}${this.refer_letter}`, payload);
+  }
+
+  appSettingUpdate(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.postAdmin_appSetting}`, payload);
+  }
+
+
+  appSettingFetch() {
+    return this.httpClient.get(`${environment.url}${this.fetchAdminSdetting}`);
   }
 
 

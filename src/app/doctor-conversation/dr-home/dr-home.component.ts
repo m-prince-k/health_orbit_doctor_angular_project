@@ -8,7 +8,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { ComponentType, conversationOptions } from '../../shared/constant/options.modal';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
@@ -16,6 +16,7 @@ import { PatientFormComponent } from '../../shared/components/patient-form/patie
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
+import { RecodingService } from '../../shared/services/recoding.service';
 
 @Component({
   selector: 'dr-home',
@@ -49,7 +50,8 @@ export class DrHomeComponent implements OnInit {
 
   chnageDetc = inject(ChangeDetectorRef);
   modalService = inject(MatDialog);
-  patientFormService = inject(PatientFormService)
+  patientFormService = inject(PatientFormService);
+  recordingService = inject(RecodingService)
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
@@ -59,7 +61,7 @@ export class DrHomeComponent implements OnInit {
     private router: Router,
     private conversationService: ConversationService,
     private encryptionService: EncryptionService,
-    private toasterService: ToastrService,
+    private toasterService: ToasterService,
     private patientService: PatientService
 
   ) {
@@ -129,6 +131,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   startNewSession(patient: any) {
+    this.recordingService.audioBlob$.set(undefined);
     const patientId = patient?.uuid ? patient?.uuid : this.encryptionService.getDecryptedData('patientId');
     if(!patient?.is_transcript_generated){
       this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
@@ -143,6 +146,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   startNewConsulation(patient: any, index: number) {
+    this.recordingService.audioBlob$.set(undefined);
     this.selectedIndex = index;
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
@@ -191,7 +195,10 @@ export class DrHomeComponent implements OnInit {
         }
       },
       error: (error) => {
-        this.toasterService.error(error?.error?.message);
+        this.toasterService.showToaster({
+        title: 'Error',
+        message: error?.error?.message
+      }, 'error-light')
       },
       complete: () => {
 
@@ -219,7 +226,10 @@ export class DrHomeComponent implements OnInit {
           this.consultationId = res?.data?.last_consultation_id;
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
-            this.toasterService.error('You do not have any patient yet!');
+            this.toasterService.showToaster({
+              title: 'Error',
+              message:'You do not have any patient yet!'
+            }, 'error-light')
           }
           this.chnageDetc.detectChanges();
         }
@@ -229,7 +239,10 @@ export class DrHomeComponent implements OnInit {
         if (!this.patientListData.length) {
           this.router.navigate([`/doctor/new-conversation`]);
           this.patientListData = this.backupPatientData;
-          this.toasterService.error('You do not have any patient yet!');
+          this.toasterService.showToaster({
+            title: 'Error',
+            message:'You do not have any patient yet!'
+          }, 'error-light')
         }
       },
     });
@@ -264,7 +277,10 @@ export class DrHomeComponent implements OnInit {
           }
         },
         error: (error) => {
-          this.toasterService.error(error?.error?.message);
+          this.toasterService.showToaster({
+        title: 'Error',
+        message: error?.error?.message
+      }, 'error-light')
         },
         complete: () => {
           this.consultationForm.reset();
@@ -326,7 +342,10 @@ export class DrHomeComponent implements OnInit {
       this.patientFormService.updateExistingPatient(updatePatientPayload).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
-            this.toasterService.success("Patient Details Updated");
+            this.toasterService.showToaster({
+              title: 'Success',
+              message:"Patient Details Updated"
+            }, 'success-light')
             this.refershList(true);
             this.dialogRef.close();
           }

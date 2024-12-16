@@ -1,11 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ConfirmComponent } from '../components/confirm/confirm.component';
 import { TranslationService } from './translation.service';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from './toaster.service';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { SessionOutComponent } from '../components/session-out/session-out.component';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -20,6 +23,13 @@ interface cnfModelData {
   providedIn: 'root'
 })
 export class CommonService {
+
+  private activeRequests: number = 0;
+
+  idlePreventRoutes = ['/','/login']
+
+
+
   isLoading: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   $onCloseConfirm: Subject<cnfModel> = new Subject<cnfModel>;
 
@@ -34,76 +44,142 @@ export class CommonService {
   translationService = inject(TranslationService)
   authService = inject(AuthService);
   router = inject(Router);
-  toasterService = inject(ToastrService)
+  toasterService = inject(ToasterService);
+  http = inject(HttpClient);
+  dialogService = inject(MatDialog);
+
+  dialogRef!: MatDialogRef<any>;
+
+  private VERSION_STORE_URL = 'store/web/version';
+  private VERSION_GET_URL = 'get/web/version';
+
 
 
 
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
-    const timeoutTime = 5 * 60 * 1000;
-    const warningTime = timeoutTime - 5 * 60 * 1000;
 
+    const timeoutDuration = 6 * 60 * 60 * 1000; // 6 hours
+    const warningDuration = 1 * 60 * 60 * 1000; // 1 hour
+
+    let userActive = false;
+
+    let mediaRecorder: MediaRecorder;
+
+
+    const currentURL = this.router.url;
+    if(this.idlePreventRoutes.includes(currentURL)){
+      return;
+    }
 
     const showWarning = () => {
-      console.log("Warning: 5 minutes remaining to stay active.");
-      // Display a message to the user indicating the session will expire soon
-      // this.displaySessionWarning("Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.");
-      this.toasterService.info('Session Expire soon','Your session will expire in 5 minutes due to inactivity. Please interact with the page to keep your session active.')
+      if (!userActive) {
+        this.dialogRef = this.dialogService.open(SessionOutComponent, {
+          panelClass: 'logout-modal'
+        })
+      }
     };
 
-    const resetTime = () => {
-      if (time) clearTimeout(time);
-      // if (warningTimeout) clearTimeout(warningTimeout);
+    const logoutUser = () => {
+      this.authService.logoutUser().subscribe(() => {
+        stopIdleTimer();
+        this.logoutIfInActive();
+        // Optionally redirect or perform other actions after logout
+      });
+    };
 
-      // warningTimeout = setTimeout(showWarning, warningTime);
-      time = setTimeout(() => {
-        this.logoutIfInActive()
-      }, timeoutTime);
+    const resetTimers = () => {
+      if (mediaRecorder && mediaRecorder?.state === "recording") {
+        this.toasterService.showToaster({
+          title: 'Notification',
+          message: 'Recording is in progress'
+        }, 'info-light');
+        if (time) clearTimeout(time);
+        if (warningTimeout) clearTimeout(warningTimeout);
+        return;
+      }
+      userActive = true; // Mark user as active
+      if (time) clearTimeout(time);
+      if (warningTimeout) clearTimeout(warningTimeout);
+
+      warningTimeout = setTimeout(() => {
+        userActive = false; // Mark user as inactive after warning duration
+        showWarning();
+      }, timeoutDuration - warningDuration);
+
+      time = setTimeout(logoutUser, timeoutDuration);
+    };
+
+    const manageEventListeners = (action: "add" | "remove") => {
+      ["mousemove", "click", "keydown"].forEach((event) => {
+        document[`${action}EventListener`](event, resetTimers);
+      });
     };
 
     const startIdleTimer = () => {
-      document.addEventListener("mousemove", resetTime);
-      document.addEventListener("click", resetTime);
-      document.addEventListener("keydown", resetTime);
-      resetTime(); // Start the initial timer
+      stopIdleTimer(); // Clean up any existing timers or listeners
+      manageEventListeners("add");
+      resetTimers(); // Initialize the timers
     };
 
     const stopIdleTimer = () => {
       if (time) clearTimeout(time);
-      document.removeEventListener("mousemove", resetTime);
-      document.removeEventListener("click", resetTime);
-      document.removeEventListener("keydown", resetTime);
+      if (warningTimeout) clearTimeout(warningTimeout);
+      manageEventListeners("remove");
     };
 
-    // Initialize the idle timer on page load
     startIdleTimer();
 
-    // Cleanup when navigating away or logging out
-    this.authService.logoutUser().subscribe(()=> stopIdleTimer());
+    // Ensure cleanup when logging out
+    return () => stopIdleTimer();
   }
 
 
-  logoutIfInActive(){
+
+  continueSession() {
+    this.toasterService.showToaster({
+      title: 'Success',
+      message: 'Session continued successfully.'
+    }, 'success-light')
+    this.dialogRef.close();
+  }
+
+
+
+
+  logoutIfInActive() {
+    this.dialogRef.close();
     this.authService.logoutUser();
     this.authService.clearSessionData();
     this.authService.clearLocalStorage();
-    this.authService.clearAllCookies();
     this.router.navigateByUrl('login');
+    window.location.href = '/login';
   }
 
 
 
   showLoader() {
-    return this.isLoading.next(true);
+    this.activeRequests++;
+    if (this.activeRequests === 1) {
+      return this.isLoading.next(true);
+    }
   }
 
   hideLoader() {
-    return this.isLoading.next(false);
+    this.activeRequests = Math.max(0, this.activeRequests - 1); // Prevent negative values
+    if (this.activeRequests === 0) {
+      return this.isLoading.next(false);
+    }
   }
 
   get AudioFile() {
     return this.audioURL;
+  }
+
+
+  reloadApplication() {
+    window.location.reload();
   }
 
 
@@ -142,7 +218,6 @@ export class CommonService {
         }
         return obj;
       }).catch(error => {
-        console.error("Translation error:", error);
         return obj;
       });
     });
@@ -254,6 +329,17 @@ export class CommonService {
     this.downloadCSV(csvData, fileName);
   }
 
+
+  // save web version 
+  saveWebVersion(payload: { version: string, type: string }) {
+    return this.http.post(`${environment.url}${this.VERSION_STORE_URL}`, payload)
+  }
+
+
+  // Get web Version
+  getWebVersion() {
+    return this.http.get(`${environment.url}${this.VERSION_GET_URL}`);
+  }
 
 
 

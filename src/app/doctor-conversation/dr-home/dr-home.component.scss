@@ -6,7 +6,6 @@
     .patient-listing {
         width:100%;
         display: flex;
-        justify-content: center;
         align-items: center;
         flex-wrap: wrap;
         gap: 18px;
@@ -14,6 +13,9 @@
         overflow-y: auto;
         overflow-x: hidden;
         align-content: flex-start;
+        @media screen and (max-width:568px){
+            justify-content: center;
+        }
 
         .list-item {
             background-color: #FCFCFD;
@@ -26,6 +28,7 @@
             flex: 0 0 422px;
             min-width: 422px;
             max-width: 422px;
+
             &:hover {
                 box-shadow: 0px 4px 25px 0px #00000040;
                 border-color: #9973F0;
@@ -84,9 +87,6 @@
                     // z-index: 999;
                     background-color: $Neutral_100;
                     border-radius: 8px;
-                    .showMoreMenu{
-                        
-                    }
                 }
 
             }
@@ -170,7 +170,7 @@
             }
         }
 
-        .no-record-found{
+        .no-record-found {
             width: 100%;
             height: 100%;
             display: flex;
@@ -181,18 +181,16 @@
     }
 
     .search-term {
-       
-        // position: fixed;
-        // width: 100%;
-        // left: 50%;
-        // transform: translateX(-50%);
-        // bottom: 24px;
-        // z-index: 99;
-         position: fixed;
-    width: 79%;
-    bottom: 24px;
-    padding: 30px;
-    left: 15%;
+        position: fixed;
+        width: 850px;
+        left: 50%;
+        transform: translate(-50%);
+        bottom: 24px;
+        z-index: 99;
+
+        @media screen and (max-width:576px) {
+            transform: translate(0);
+        }
 
 
         .input-field {
@@ -224,29 +222,30 @@
 
         }
 
-        .consultationFormWrapper{
+        .consultationFormWrapper {
             border: 2px solid #827198;
             border-radius: 8px;
             padding: 8px;
             background-color: #fff;
 
-            form{
+            form {
                 background-color: #FCFCFD;
                 padding: 12px;
             }
 
-            .ctaWrapper{
+            .ctaWrapper {
                 display: flex;
                 align-items: center;
                 gap: 10px;
                 justify-content: flex-end;
-                .clearAll{
+
+                .clearAll {
                     color: #4121B3;
                     padding: 10px 24px;
                 }
             }
         }
-        
+
     }
 }
 
@@ -268,7 +267,7 @@
 
 
 
-.selected{
+.selected {
     box-shadow: 0px 4px 25px 0px #00000040;
     border-color: #9973F0 !important;
     background: #ffff !important;
@@ -276,47 +275,52 @@
 
 // Delete Confirmation popup
 
-.deleteConfirmationModal{
-    .modalHeader{
+.deleteConfirmationModal {
+    .modalHeader {
         padding: 10px 12px;
         border-bottom: 1px solid $Neutral_400;
     }
 
-    .modalBody{
+    .modalBody {
         text-align: center;
         padding: 24px;
 
-        .patientDetails{
+        .patientDetails {
             color: $primary_blue_700;
         }
     }
-    .modalFooter{
+
+    .modalFooter {
         padding: 12px;
-        .ctaWrapper{
+
+        .ctaWrapper {
             gap: 8px;
-            .cancelBtn,.deleteBtn{
+
+            .cancelBtn,
+            .deleteBtn {
                 border: none;
                 padding: 8px 20px;
                 border-radius: 8px;
             }
 
-            .cancelBtn{
+            .cancelBtn {
                 color: $primary_blue_700;
                 background-color: transparent;
             }
 
-            .deleteBtn{
+            .deleteBtn {
                 background-color: $primary_blue_700;
                 color: #fff;
             }
         }
     }
 }
-@media screen and (max-width: 575px){
-    .search-term{
+
+@media screen and (max-width: 575px) {
+    .search-term {
         bottom: 50px !important;
-            width: 100%!important;
-            left:0% !important;
+        width: 100%!important;
+        left:0% !important;
 
     }
     .list-item {

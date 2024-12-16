@@ -3,7 +3,7 @@ import { SharedModule } from '../../shared/shared.module';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { RecodingService } from '../../shared/services/recoding.service';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../shared/services/toaster.service';
 import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -21,6 +21,7 @@ export class DrPatientSessionComponent implements OnInit {
     startRecord: boolean = true;
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>;
     @ViewChild('audioControl') audioControl!: ElementRef<any>;
+    @ViewChild('recordingConsent') recordingConsent!:ElementRef<HTMLInputElement>;
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
     changeDetection = inject(ChangeDetectorRef);
@@ -53,21 +54,22 @@ export class DrPatientSessionComponent implements OnInit {
 
     constructor(
         private modalService: MatDialog,
-        private toasterService: ToastrService
+        private toasterService:ToasterService
     ) {
 
-        effect(()=>{
+        effect(() => {
             const recordedAudio = this.recordingService.audioBlob$();
-            if(recordedAudio){
+            if (recordedAudio) {
                 this.processRecordedORUploadAudio(recordedAudio);
             }
         })
-     }
+    }
 
 
 
     ngOnChanges(changes: SimpleChange) {
-        if(this.downloadBackupURL){
+        this.downloadBackupURL = this.downloadBackupURL;
+        if (this.downloadBackupURL) {
             this.uploadedFile = this.downloadBackupURL;
             this.processRecordedORUploadAudio(this.uploadedFile);
             this.downloadBackupURL = URL.createObjectURL(this.downloadBackupURL);
@@ -98,6 +100,10 @@ export class DrPatientSessionComponent implements OnInit {
             this.isConversationSelected = true;
             this.conversationService.selectConversation$.set(2);
         } else {
+            console.log(this.recordingConsent.nativeElement.checked)
+            if(this.recordingConsent.nativeElement.checked){
+                this.recordingConsent.nativeElement.checked = false;
+            }
             this.isConversationSelected = false;
             this.conversationService.selectConversation$.set(1);
         }
@@ -110,7 +116,10 @@ export class DrPatientSessionComponent implements OnInit {
     closeMode(value: boolean) {
         if (value) {
             if (this.isConversationSelected && !this.isPatientInConversation && this.isRecording) {
-                this.toasterService.error('Patient consent is required');
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message:'Patient consent is required'
+                  }, 'error-light')
             } else {
                 this.dialogRef.close(value);
             }
@@ -146,7 +155,7 @@ export class DrPatientSessionComponent implements OnInit {
     stopRec() {
         this.startRecord = true;
         this.recordingService.stopRecording();
-        
+
     }
 
 
@@ -167,11 +176,23 @@ export class DrPatientSessionComponent implements OnInit {
         const file: File = event.target.files[0];
         const fileExtension = file.type.split('/')[1];
         if (this.supportedFileExtensions.indexOf(fileExtension) === -1) {
-            this.toasterService.error("Unsupported file format");
+            this.toasterService.showToaster({
+                title: 'Error',
+                message:"Unsupported file format"
+              }, 'error-light')
             return
         } else {
             const maxSizeInBytes = 25 * 1024 * 1024;
-            this.processRecordedORUploadAudio(file);
+
+            if (file.size <= 0) {
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message:"File must be greater than 0 mb"
+                  }, 'error-light')
+            } else {
+                this.processRecordedORUploadAudio(file);
+
+            }
 
         }
 
@@ -185,10 +206,12 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     goTonext() {
-        this.isTranscriptGenerated.emit(this.uploadedFile);
+        if (this.uploadedFile) {
+            this.isTranscriptGenerated.emit(this.uploadedFile);
+        }
     }
 
-    showConsenModal(){
+    showConsenModal() {
         this.conversationService.selectConversation$.set(1);
         this.isRecording = false;
         this.dialogRef = this.modalService.open(this.PatientConsentModel, {

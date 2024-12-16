@@ -11,8 +11,6 @@ import {
   signal,
 } from '@angular/core';
 import {
-  userOptions,
-  optionValue,
   conversationOptions,
 } from '../../constant/options.modal';
 import { ConversationService } from '../../services/conversation.service';
@@ -20,9 +18,7 @@ import {
   FormControl,
   FormGroup,
   FormsModule,
-  NgModel,
   ReactiveFormsModule,
-  Validators,
 } from '@angular/forms';
 import {
   catchError,
@@ -35,11 +31,9 @@ import {
   switchMap,
 } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { SharedModule } from '../../shared.module';
 import { MatMenuModule } from '@angular/material/menu';
 import {
   MatAutocompleteModule,
-  MatAutocompleteSelectedEvent,
 } from '@angular/material/autocomplete';
 import { AsyncPipe, CommonModule, TitleCasePipe } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
@@ -52,17 +46,13 @@ import {
 } from '@angular/material/datepicker';
 import { MaxLengthDirective } from '../../directives/max-length.directive';
 import { InitialsPipe } from '../../pipe/initials.pipe';
-import {
-  idValidator,
-  nameValidatorWithSpace,
-} from '../../Validators/Validators';
-import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
+
+import { MatChipsModule } from '@angular/material/chips';
 import { SearchDropdownComponent } from '../search-dropdown/search-dropdown.component';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { PatientFormComponent } from '../patient-form/patient-form.component';
 import { AddPaitent, ProcessStatus } from '../../enum/addPatient';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../services/toaster.service';
 
 @Component({
   selector: 'app-suggestion-box',
@@ -254,7 +244,7 @@ export class SuggestionBoxComponent {
   conversationService = inject(ConversationService);
   router = inject(Router);
   encryptionService = inject(EncryptionService);
-  toasterService = inject(ToastrService);
+  toasterService = inject(ToasterService);
   constructor(@Inject(MAT_DATE_LOCALE) private mat_date_locale: string) {
     this.minDate = new Date(1900, 0, 1);
     this.maxDate = new Date();
@@ -460,7 +450,6 @@ export class SuggestionBoxComponent {
   }
 
   showExistingPatient(patientDetails: any) {
-    console.log(patientDetails, 'patientDetails');
     this.isUserFound = false;
     this.isShowResult = false;
     this.existingPatient = patientDetails;
@@ -501,7 +490,10 @@ export class SuggestionBoxComponent {
         }
       },
       error: (error) => {
-        this.toasterService.error(error?.error?.message);
+        this.toasterService.showToaster({
+        title: 'Error',
+        message: error?.error?.message
+      }, 'error-light')
       },
       complete: () => {
 
@@ -557,7 +549,10 @@ export class SuggestionBoxComponent {
         }
       },
       error: (error) => {
-        this.toasterService.error(error?.error?.message);
+        this.toasterService.showToaster({
+        title: 'Error',
+        message: error?.error?.message
+      }, 'error-light')
       },
       complete: () => {},
     });

@@ -3,7 +3,7 @@ import { SharedModule } from '../../shared.module';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { PatientService } from '../../services/patient.service';
-import { ToastrService } from 'ngx-toastr';
+import { ToasterService } from '../../services/toaster.service';
 import { UpperCasePipe } from '@angular/common';
 
 @Component({
@@ -17,7 +17,7 @@ export class AddCodesComponent {
   addCodeForm!: FormGroup;
   patientId!: string;
   patientService = inject(PatientService);
-  taosterService = inject(ToastrService);
+  taosterService = inject(ToasterService);
   patentModel_id!:string;
   private dialogRef = inject(MatDialogRef<AddCodesComponent>, { optional: true });
 
@@ -55,12 +55,18 @@ export class AddCodesComponent {
       this.patientService.addNewCodes(payload).pipe().subscribe({
         next: (response: any) => {
           if (response) {
-            this.taosterService.success("New codes added successfully ");
+            this.taosterService.showToaster({
+              title:'Success',
+              message:"New codes added successfully "
+            },'success-light');
             this.coseMode(true);
           }
         },
         error: (err) => {
-          this.taosterService.error(err.error.message);
+          this.taosterService.showToaster({
+            title: 'Error',
+            message:err.error.message
+          }, 'error-light')
         }
       })
     } else {
