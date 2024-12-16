@@ -471,7 +471,9 @@ export class CreateConversationComponent implements OnInit {
       this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
 
     } else if(optionType === 'Nurse Copilot'){
-      window.location.href = 'https://hocopilot.healthorbit.ai/';
+      const token = localStorage.getItem('token')
+      // window.location.href = `https://hocopilot.healthorbit.ai/?key=${token}`;
+      window.open(`http://localhost:3000/?key=${token}`, '_blank')
     }  else {
       this.isSessionStart = true;
       this.activeIndex = index;
