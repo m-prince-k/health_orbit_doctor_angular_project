@@ -60,7 +60,7 @@
 
                     }
                     @if(loginOTP){
-                    <form [formGroup]="otpForm">
+                    <form [formGroup]="otpForm" class="formWrapper">
                         <div class="form-group my-3">
                             <mat-label class="control-label1">Enter OTP</mat-label>
                             <div class="otp-container">
@@ -78,6 +78,10 @@
                         </div>
                         <button type="submit" class="submit-button my-2" (click)="loginValidateOTP()"
                             [disabled]="otpForm.invalid">Validate OTP</button>
+                        <p class="mb-0 mt-3 subtitle-medium text-center">Did not get OTP? <span class="resend_it"
+                                (click)="resendOtp(loginOTP)">Resend
+                                it</span>
+                            </p>
                     </form>
                     }
                 </form>
