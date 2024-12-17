@@ -53,7 +53,7 @@ export class AppComponent {
 
 
   ngOnInit() {
-    // this.checkScreenSize();
+    this.checkScreenSize();
     this.pendoService.initializePendo();
     this.showCookies();
     this.commonService.logoutOnIdle();
