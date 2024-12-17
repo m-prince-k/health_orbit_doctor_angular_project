@@ -4,7 +4,7 @@
 .startWrapper-history {
     display: flex;
     position: relative;
-    
+
     .startWrapper {
         flex: 1;
         background-color: $Neutral_200;
@@ -25,7 +25,7 @@
             @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
                 max-width: 100%;
                 // padding: 0 100px;
-            }  
+            }
         }
 
         .welcomeMsg {
@@ -33,23 +33,24 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 4px;
+            @media screen and (max-width:568px){
+                font-size: 3.2rem;
+            }
         }
 
         .welcomeDescription {
             color: $Neutral_700;
+            @media screen and (max-width:568px){
+                font-size: 2.4rem;
+            }
         }
 
         .optionsWrapper {
             display: flex;
             justify-content: center;
-            // align-items: center;
             flex-wrap: wrap;
             gap: 12px;
             margin-top: 50px;
-            
-
-            
-
             .optionBtn {
                 border: none;
                 background: $Neutral_50;
@@ -58,19 +59,23 @@
                 border: 1px solid $Neutral_300;
                 // text-align: left;
                 flex: 0 0 320px;
-                max-width: 100%; 
-    text-align: center;
+                max-width: 100%;
+                text-align: center;
 
                 transition: all 0.3s ease-in-out;
                 border: 3px solid transparent;
                 color: #000;
 
-                &.active{
+                @media screen and (max-width:568px) {
+                   flex:  0 0 calc(100% - 50px);
+                }
+
+                &.active {
                     background-color: $primary_blue_500;
                     color: #fff;
                 }
 
-                &.highlight{
+                &.highlight {
                     animation: highlightoption 1s ease-in infinite;
                 }
 
@@ -80,7 +85,7 @@
                     align-items: center;
                     justify-content: space-between;
 
-                    .comingSoon{
+                    .comingSoon {
                         padding: 3px 13px;
                         background-color: $primary_blue_100;
                         border-radius: 64px;
@@ -104,8 +109,9 @@
             position: sticky;
             bottom: 24px;
             z-index: 999;
-                // flex-wrap: wrap; 
-    gap: 10px; /* Add spacing between wrapped elements */
+            // flex-wrap: wrap; 
+            gap: 10px;
+            /* Add spacing between wrapped elements */
 
             .promptinput {
                 background: transparent;
@@ -131,7 +137,7 @@
                 align-items: center;
                 padding: 10px 20px;
 
-                &:disabled{
+                &:disabled {
                     filter: grayscale(1);
                     opacity: 0.20;
                 }
@@ -142,7 +148,7 @@
             }
         }
 
-        .suggestionBox{
+        .suggestionBox {
             position: sticky;
             margin-top: auto;
             z-index: 999;
@@ -165,11 +171,13 @@
         align-items: center;
         justify-content: center;
         gap: 12px;
-        img{
+
+        img {
             cursor: pointer;
         }
-    
+
     }
+
     .clear-all-inputs {
         display: flex;
         gap: 20px;
@@ -194,147 +202,21 @@
 }
 
 
-@keyframes highlightoption{
+@keyframes highlightoption {
     from {
         border: 3px solid transparent;
-    }   
-    to{
+    }
+
+    to {
         border: 3px solid $primary_blue_500;
 
 
     }
 }
+
 //  @media only screen and (max-width: 768px){
 // .font72-700{
 // font-size: 5rem;
-   
+
 // }
 //  }
- @media screen and (max-width: 1367px) {
-.suggestionBox{
-    padding:10px;
-    bottom:47px !important;
-}
- 
-}
- @media screen and (max-width: 768px) {
-    .welcomeMsg {
-        font-size: 50px;
-    }
-
-    .welcomeDescription {
-        font-size: 25px;
-    }
-    .startWrapper{
-    .optionsWrapper{
-       .optionBtn{
-    padding: 7px !important;
-     max-width: 300px !important;
-       }
-
-    }
-
-    }
-}
- @media screen and (max-width: 711px) {
-    
-    .startWrapper{
-    .optionsWrapper{
-       .optionBtn{
-    // padding: 5px !important;
-    //  max-width: 270px !important;
-    //  margin-left: 10px !important;
-       }
-
-    }
-
-    }
-}
-
-@media screen and (max-width: 576px) {
-    .responsive-container {
-        padding: 10px;
-    }
-
-    .welcomeMsg {
-        font-size: 35px;
-    }
-
-    .welcomeDescription {
-        font-size: 20px;
-    }
-    .startWrapper-history{
-.startWrapper{
-    .optionsWrapper{
-        margin-top:15px !important;
-        // margin-left: 20px !important;;
-        // margin-right: 20px !important;;
-
-    }
-}
-    }
-    //   .conatiner{
-    //     padding: 17px !important;
-    // }
-     .promptBox{
-        padding: 3px !important;
-            position: sticky !important;
-                margin-bottom: 41px!important;
-                z-index: 987!important;
-    }
-          .startWrapper-history{
-.startWrapper{
-    .optionsWrapper{
-       .optionBtn{
-    padding: 5px !important;
-    //  max-width: 284px !important;
-       }
-
-    }
-
-    }
-}
-}
-@media screen and (max-width: 425px) {
-    .responsive-container {
-        padding: 0px;
-    }
-
-    .welcomeMsg {
-        font-size: 25px;
-    }
-
-    .welcomeDescription {
-        font-size: 15px;
-    }
-    .welcomeScreen.optionsWrapper{
-        margin-top:15px !important;
-    }
-    
-      .startWrapper-history{
-.startWrapper{
-    .optionsWrapper{
-       .optionBtn{
-    padding: 5px !important;
-            margin-left: 5px;
-     max-width: 290px !important;
-       }
-
-    }
-
-    }
-}
-   .body{ font-size: 0.9rem;}
-    .btn img{
-        width:50px !important;
-    }
-    .promptBox{
-        padding: 7px !important;
-        margin-top: 5px !important;
-    }
-  
-    .promptinput{
-        padding: 0px !important;
-    }
-}
-

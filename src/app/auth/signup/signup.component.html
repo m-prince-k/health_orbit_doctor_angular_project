@@ -283,19 +283,16 @@
                 } @else if(resendOtp)      {
 
                 }    
+                <div class="already-have">
+                    @if(registerOtp){
+                        <p class="mb-0 body">Did not get OTP? <a (click)="sendOTPAgain()"><span class="body-medium">Resend it</span></a>
+                        </p>
+                    }@else {
+                        <p class="mb-0 body">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
+                    }
+                </div>
             }
        </div>
-       @if(registerOtp){
-      
-        }
-        <div class="already-have">
-            @if(registerOtp){
-                <p class="mb-0 body">Did not get OTP? <a (click)="sendOTPAgain()"><span class="body-medium">Resend it</span></a>
-                </p>
-            }@else {
-                <p class="mb-0 body">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
-            }
-        </div>
     </div>
     <!-- <video autoplay muted loop class="background">
         <source src="../../../assets/video/loginFormBackground.mp4">

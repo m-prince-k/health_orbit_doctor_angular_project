@@ -5,6 +5,9 @@
     .mainLayoutWrapper {
         display: flex;
         height: calc(100% - 80px);
+        @media screen and (max-width:568px) {
+            display: block;
+        }
 
         .sideBar {
             flex: 0 0 110px;
@@ -29,6 +32,7 @@
             flex: 1 1 100%;
             @media (max-width: 576px) {
                 padding-bottom: 60px;
+                width: 100%;
             }
         }
     }

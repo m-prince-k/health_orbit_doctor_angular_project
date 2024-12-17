@@ -9,7 +9,6 @@ import { environment } from '../environments/environment';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ToasterService } from './shared/services/toaster.service';
 import { ToasterComponent } from "./shared/components/toaster/toaster.component";
-import { SessionOutComponent } from "./shared/components/session-out/session-out.component";
 
 @Component({
   selector: 'app-root',
@@ -58,7 +57,6 @@ export class AppComponent {
     this.pendoService.initializePendo();
     this.showCookies();
     this.commonService.logoutOnIdle();
-    // this.storeVersion();
   }
 
   showCookies() {

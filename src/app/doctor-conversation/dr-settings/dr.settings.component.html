@@ -140,8 +140,79 @@
                                     </mat-expansion-panel>
                                 </div>
                             </ng-container>
+                        }
+                        @if(activeIndex === 1){
+                            <ng-container>
+                                <div class="profileInfoWrapper">
+                                    <mat-expansion-panel [expanded]="true">
+                                        <mat-expansion-panel-header>
+                                            <mat-panel-title>App Settings</mat-panel-title>
+                                        </mat-expansion-panel-header>
+                                        <div class="expension-panel-body">
+        
+                                            <form class="profileForm" [formGroup]="appSetting">
+                                                <div class="form-group">
+                                                    <mat-label class="body-medium form-label">Maintenance Mode</mat-label>
+                                                    <mat-form-field appearance="outline" class="w-100 form-field">
+                                                        <mat-select formControlName="maintainance_mode"
+                                                            placeholder="Select your maintenance mode here....">
+                                                            <mat-option *ngFor="let item of maintainanceMode"
+                                                                [value]="item.value">
+                                                                {{ item.name }}
+                                                            </mat-option>
+                                                        </mat-select>
+                                                    </mat-form-field>
+                                                </div>
+                                                <div class="form-group">
+                                                    <mat-label class="body-medium form-label">Maintenance Mode
+                                                        Description</mat-label>
+                                                    <mat-form-field appearance="outline" class="w-100">
+                                                        <textarea matInput class="formControl  custom-scroll"
+                                                            placeholder="Enter maintenance mode description ..."
+                                                            formControlName="maintainance_mode_text"></textarea>
+                                                    </mat-form-field>
+                                                </div>
+                                                <div class="form-group">
+                                                    <mat-label class="body-medium form-label">Android Version</mat-label>
+                                                    <mat-form-field appearance="outline" class="w-100">
+                                                        <textarea matInput class="formControl  custom-scroll"
+                                                            placeholder="Enter android version...."
+                                                            formControlName="android_version">   </textarea>
+                                                        <mat-checkbox class="example-margin"
+                                                            formControlName="force_update_android">Force
+                                                            Update</mat-checkbox>
+                                                    </mat-form-field>
+                                                </div>
+                                                <div class="form-group">
+                                                    <mat-label class="body-medium form-label">IOS Version</mat-label>
+                                                    <mat-form-field appearance="outline" class="w-100">
+                                                        <textarea matInput class="formControl  custom-scroll"
+                                                            placeholder="Enter IOS version...."
+                                                            formControlName="ios_version"></textarea>
+                                                        <mat-checkbox class="example-margin"
+                                                            formControlName="force_update_ios">Force
+                                                            Update</mat-checkbox>
+                                                    </mat-form-field>
+                                                </div>
+                                                <div class="form-group">
+                                                    <mat-label class="body-medium form-label">Update Description</mat-label>
+                                                    <mat-form-field appearance="outline" class="w-100">
+                                                        <textarea matInput class="formControl  custom-scroll"
+                                                            placeholder="Enter Updated description...."
+                                                            formControlName="description"> </textarea>
+                                                    </mat-form-field>
+                                                </div>
+                                                <button type="button" class="action-btn" [disabled]="appSetting.invalid"
+                                                    (click)="appSettingUpdate()">
+                                                    <p class="body-medium mb-0">Submit</p>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </mat-expansion-panel>
+                                </div>
+                            </ng-container>
                             }
-                </div>
+                    </div>
                 }@else {
                 <div class="settingPanelWrapper">
                     @if(activeIndex === 0){

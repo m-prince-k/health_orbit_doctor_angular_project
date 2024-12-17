@@ -26,7 +26,7 @@ export class CommonService {
 
   private activeRequests: number = 0;
 
-  idlePreventRoutes = ['/','/login']
+  idlePreventRoutes = ['/login']
 
 
 
@@ -59,9 +59,10 @@ export class CommonService {
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
+    let resetIntraction:ReturnType<typeof setTimeout> | null = null; 
 
-    const timeoutDuration = 6 * 60 * 60 * 1000; // 6 hours
-    const warningDuration = 1 * 60 * 60 * 1000; // 1 hour
+    const timeoutDuration = 5 * 60 * 1000; // 6 hours
+    const warningDuration = 2 * 60 * 1000; // 1 hour
 
     let userActive = false;
 
@@ -69,7 +70,8 @@ export class CommonService {
 
 
     const currentURL = this.router.url;
-    if(this.idlePreventRoutes.includes(currentURL)){
+    if (this.idlePreventRoutes.includes(currentURL)) {
+      console.log("True")
       return;
     }
 
@@ -77,13 +79,18 @@ export class CommonService {
       if (!userActive) {
         this.dialogRef = this.dialogService.open(SessionOutComponent, {
           panelClass: 'logout-modal'
-        })
+        });
+        resetIntraction = setTimeout(()=>{
+          this.dialogRef.close()
+          logoutUser()
+        },10 * 1000)
       }
     };
 
     const logoutUser = () => {
       this.authService.logoutUser().subscribe(() => {
         stopIdleTimer();
+        this.dialogRef.close();
         this.logoutIfInActive();
         // Optionally redirect or perform other actions after logout
       });
@@ -97,6 +104,7 @@ export class CommonService {
         }, 'info-light');
         if (time) clearTimeout(time);
         if (warningTimeout) clearTimeout(warningTimeout);
+        if(resetIntraction) clearTimeout(resetIntraction);
         return;
       }
       userActive = true; // Mark user as active
@@ -149,7 +157,7 @@ export class CommonService {
 
 
   logoutIfInActive() {
-    this.dialogRef.close();
+    this.modalService.closeAll();
     this.authService.logoutUser();
     this.authService.clearSessionData();
     this.authService.clearLocalStorage();
@@ -182,6 +190,13 @@ export class CommonService {
     window.location.reload();
   }
 
+
+  parseLocalDate(targetDate: string) {
+    let newDate;
+    newDate = targetDate.replace(" ", "T") + "Z";
+    return new Date(newDate);
+    
+  }
 
 
   translateLanguage(objectsArray: any[], targetLanguage: string, summaryBackup: string): Promise<any>[] {
