@@ -247,7 +247,7 @@ export class DrNewConversationComponent implements OnInit {
   symptomsArray: string[] = [];
   selectedPromptId!: number;
   referralLetterData: { primary_key: string, value: string } | null = null;
-  hideNotesButton: boolean=true;
+  hideNotesButton: boolean = true;
   constructor(
     private modalService: MatDialog,
     private patientService: PatientService,
@@ -446,7 +446,7 @@ export class DrNewConversationComponent implements OnInit {
         if (parsedSummary) {
           this.summaryDataValue = this.flattenNestedObject(parsedSummary);
           showSummary();
-          this.processHighlightCitations();
+          // this.processHighlightCitations();
           this.removeHighlightAfterSummary();
 
           setTimeout(() => this.removeExistingHighlights(), 0);
@@ -459,7 +459,7 @@ export class DrNewConversationComponent implements OnInit {
         }, 'error-light');
         hideSummary();
       }
-    }else{
+    } else {
       this.is_summary_available = false;
       this.summaryToggaled = false;
       this.transcriptToggaled = false;
@@ -646,6 +646,8 @@ export class DrNewConversationComponent implements OnInit {
         .subscribe({
           next: (response: Generate_transcript_Response) => {
             if (response.status === 200) {
+              const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+              localStorage.setItem('session_type', encryptSession);
               this.toasterService.showToaster({
                 title: "Success",
                 message: 'Transcript generated successfully',
@@ -898,6 +900,7 @@ export class DrNewConversationComponent implements OnInit {
             this.dialogRef.close(true);
             this.notesValue = '';
             this.is_addNote = false;
+            this.processHighlightCitations();
           }
         }
       },
@@ -929,16 +932,12 @@ export class DrNewConversationComponent implements OnInit {
     this.commonService.showLoader();
     setTimeout(() => {
       this.conversationService
-        .processHighlightCitation(
-          JSON.parse(this.optimizeTranscriptBackup),
-          this.summaryDataValue
-        )
-        .pipe(takeUntil(this.destroy$))
+        .processHighlightCitation(this.transcripttion_id || this.selectedSession?.transcription_id,).pipe(takeUntil(this.destroy$))
         .subscribe({
-          next: (response) => {
+          next: (response: any) => {
             if (response) {
               try {
-                const parsedResponse = JSON.parse(`${response}`);
+                const parsedResponse = JSON.parse(`${response.data}`);
                 if (parsedResponse.length) {
                   this.citaitonHighlightArray = parsedResponse as Array<{
                     summary: string;
@@ -967,7 +966,7 @@ export class DrNewConversationComponent implements OnInit {
         this.optimized_transcrip_value.forEach((citaitonText: any) => {
           if (citaitonText) {
             const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity.trim().replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-            citaitonText.text =  this.domSanitizer.bypassSecurityTrustHtml(innerText);
+            citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText);
           }
         });
       }, 0);
@@ -1030,7 +1029,7 @@ export class DrNewConversationComponent implements OnInit {
         },
         complete: () => {
           const conversationType = this.encryptionService.getDecryptedData('session_type')! || this.conversationService.conversationType();
-          console.log(conversationType,"conversationType");
+          console.log(conversationType, "conversationType");
           if (conversationType !== conversationOptions.Follow_Up_Conversation) {
             this.handleComplete();
           }
@@ -1107,6 +1106,24 @@ export class DrNewConversationComponent implements OnInit {
               this.selectedPromptId = this.templateList.filter((prompt: any) => prompt?.key === this.selectedPrompt)[0]?.id;
               this.transcripttion_id = sessionData[sessionData.length - 1]?.transcription_id;
               this.selectedSession.id = sessionData[sessionData.length - 1]?.id;
+              if (sessionData[sessionData.length - 1].proccess_highlight_response) {
+                try {
+                  const parsedHighlight = JSON.parse(sessionData[sessionData.length - 1].proccess_highlight_response);
+                  this.citaitonHighlightArray = parsedHighlight as Array<{
+                    summary: string;
+                    optimizeTranscript: string[];
+                  }>;
+                  this.isCitaionHighlightReady = true;
+                } catch (error) {
+                  this.toasterService.showToaster({
+                    title: "Error",
+                    message: "Unexpected Error occured"
+                  }, 'error-light')
+                }
+
+              } else {
+                this.processHighlightCitations();
+              }
               if (!this.selectedSession?.optimized_transcript) {
                 this.optimizeTranscriptFailed = true;
               }
@@ -1117,7 +1134,7 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
   closeModel(value: any) {
-  
+
     this.dialogRef.close(value);
   }
 
@@ -1317,14 +1334,14 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   sendNotes() {
-    const notevalue=this.notesInputValue || this.notesValue;
+    const notevalue = this.notesInputValue || this.notesValue;
     if (notevalue) {
-      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: notevalue};
+      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: notevalue };
       this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
         {
           next: (response: any) => {
             if (response?.status === 200) {
-    this.currentTime = new Date().toISOString();
+              this.currentTime = new Date().toISOString();
 
               this.update_note(response?.data);
               this.toasterService.showToaster({
@@ -1351,7 +1368,7 @@ export class DrNewConversationComponent implements OnInit {
   update_note(note: string) {
     if (note) {
       this.notesValue = note;
-      this.hideNotesButton=false;
+      this.hideNotesButton = false;
       this.conversationService.isTranslate.update(prevValue => prevValue = false);
     } else {
       this.notesValue = '';
@@ -1368,32 +1385,32 @@ export class DrNewConversationComponent implements OnInit {
         next: (response: any) => {
           if (response?.status === 200) {
             this.update_note(response?.data);
-                this.hideNotesButton=true;
-            this.is_addNote=false;
-            this.notesInputValue="";
-             this.notesValue="";
+            this.hideNotesButton = true;
+            this.is_addNote = false;
+            this.notesInputValue = "";
+            this.notesValue = "";
             this.toasterService.showToaster({
-            title: 'Success',
-             message: response?.message
-        }, 'success-light')
-            
+              title: 'Success',
+              message: response?.message
+            }, 'success-light')
+
           }
         },
         error: (err) => {
-         this.toasterService.showToaster({
-           title: 'Error',
-          message: err?.error?.message
-         }, 'error-light')
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
         },
       });
-   
+
   }
   close() {
     this.dialogRef.close(true);
   }
   scroll_top(noteValue: string) {
     this.is_addNote = true;
-    this.hideNotesButton=false;
+    this.hideNotesButton = false;
     // this.currentNote = noteValue || '';
     // this.dialogRef = this.modalService.open(this.openAddNote, {
     //   width: '550px',
