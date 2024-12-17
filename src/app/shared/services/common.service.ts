@@ -66,7 +66,7 @@ export class CommonService {
 
     let userActive = false;
 
-    let mediaRecorder: MediaRecorder;
+    let mediaRecorder!: MediaRecorder;
 
 
     const currentURL = this.router.url;
