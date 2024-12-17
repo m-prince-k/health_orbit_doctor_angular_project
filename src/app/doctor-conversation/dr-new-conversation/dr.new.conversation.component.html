@@ -444,6 +444,11 @@
                                             <source [src]="file_url" />
                                         </audio>
                                     </div>
+                                    <button class="transcriptBtn me-4" matTooltip="Download Audio">
+                                        <a download [href]="file_url">
+                                            <img src="assets/icons/dr-summary/import.svg"/>
+                                        </a> 
+                                    </button>
                                     <div class="ctaWrapper d-flex items-center">
                                         <button class="transcriptBtn" (click)="transcriptType('original')"
                                             [ngClass]="transcriptOption==='original'?'active':''">
