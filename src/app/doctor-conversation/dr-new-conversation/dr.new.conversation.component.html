@@ -441,16 +441,16 @@
                                 </div>
                                 }@else {
                                 <div class="transcriptControlWrapper d-flex align-items-center flex-wrap">
-                                    <div class="audioWrapper">
+                                    <div class="audioWrapper d-flex align-items-center">
                                         <audio controls *ngIf="file_url">
                                             <source [src]="file_url" />
                                         </audio>
+                                        <button class="transcriptBtn" matTooltip="Download Audio" *ngIf="file_url">
+                                            <a download [href]="file_url">
+                                                <img src="assets/icons/dr-summary/import.svg"/>
+                                            </a> 
+                                        </button>
                                     </div>
-                                    <button class="transcriptBtn me-4" matTooltip="Download Audio">
-                                        <a download [href]="file_url">
-                                            <img src="assets/icons/dr-summary/import.svg"/>
-                                        </a> 
-                                    </button>
                                     <div class="ctaWrapper d-flex items-center">
                                         <button class="transcriptBtn" (click)="transcriptType('original')"
                                             [ngClass]="transcriptOption==='original'?'active':''">
