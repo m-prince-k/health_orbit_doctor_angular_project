@@ -61,8 +61,8 @@ export class CommonService {
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
     let resetIntraction:ReturnType<typeof setTimeout> | null = null; 
 
-    const timeoutDuration = 5 * 60 * 1000; // 6 hours
-    const warningDuration = 2 * 60 * 1000; // 1 hour
+    const timeoutDuration = 6 * 60 * 60 * 1000; // 6 hours
+    const warningDuration = 1 * 60 * 60 * 1000; // 1 hour
 
     let userActive = false;
 
