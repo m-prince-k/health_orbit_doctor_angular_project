@@ -80,6 +80,10 @@
                 flex-direction: column;
                 font-weight: 600;
             }
+            
+            @media screen and (max-width:576px){
+                display: block;
+            }
 
             .formLogo {
                 margin-left: 4px;

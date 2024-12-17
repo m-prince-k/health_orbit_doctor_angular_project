@@ -929,6 +929,7 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
+    console.log(this.transcripttion_id,"asdfghjk")
     this.commonService.showLoader();
     setTimeout(() => {
       this.conversationService
@@ -1121,8 +1122,6 @@ export class DrNewConversationComponent implements OnInit {
                   }, 'error-light')
                 }
 
-              } else {
-                this.processHighlightCitations();
               }
               if (!this.selectedSession?.optimized_transcript) {
                 this.optimizeTranscriptFailed = true;
