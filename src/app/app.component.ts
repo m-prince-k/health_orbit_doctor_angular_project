@@ -72,12 +72,12 @@ export class AppComponent {
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
     this.screenWidth = event.target.innerWidth;
-    // this.checkScreenSize();
+    this.checkScreenSize();
   }
 checkScreenSize() {
   if (this.screenWidth < this.modalBreakpoint) {
     if (!this.isModalVisible) {
-      // this.showModal(); 
+      this.showModal(); 
     }
   } else {
     if (this.isModalVisible) {
