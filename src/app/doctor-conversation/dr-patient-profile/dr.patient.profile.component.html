@@ -90,10 +90,10 @@
                 <span class="type-list chip-style">{{doctorData?.patient_type !== 'Not Defined' ?
                     doctorData?.patient_type:'---'}}</span>
             </div>
-            @if (medicalHistory?.data?.Symptoms?.length) {
+            @if (medicalHistory?.Symptoms?.length) {
             <p class="medication-type">Symptoms </p>
             <div class="symptoms-type-list type-list-data">
-                @for (item of medicalHistory?.data?.Symptoms; track $index) {
+                @for (item of medicalHistory?.Symptoms; track $index) {
                 <span class="medications-list chip-style">{{item}}</span>
                 }
             </div>
@@ -109,51 +109,51 @@
             </div>
 
             }
-            @if (medicalHistory?.data?.['Chronic Conditions']?.length) {
+            @if (medicalHistory?.['Chronic Conditions']?.length) {
             <p class="medication-type">Chronic Conditions </p>
             <div class="symptoms-type-list type-list-data">
-                @for (item of medicalHistory?.data?.['Chronic Conditions']; track $index) {
+                @for (item of medicalHistory?.['Chronic Conditions']; track $index) {
                 <span class="chronic-list chip-style">{{item}}</span>
                 }
             </div>
             }
-            @if (medicalHistory?.data?.Medications?.length) {
+            @if (medicalHistory?.Medications?.length) {
             <p class="medication-type">Medications </p>
             <div class="symptoms-type-list type-list-data">
-                @for (item of medicalHistory?.data?.Medications; track $index) {
+                @for (item of medicalHistory?.Medications; track $index) {
                 <span class="medications-list chip-style">{{item}}</span>
                 }
             </div>
             }
-            @if (medicalHistory?.data?.Surgeries?.length) {
+            @if (medicalHistory?.Surgeries?.length) {
             <p class="medication-type">Surgeries </p>
             <div class="symptoms-type-list type-list-data">
-                @for (item of medicalHistory?.data?.Surgeries; track $index) {
+                @for (item of medicalHistory?.Surgeries; track $index) {
                 <span class="surgeries-list chip-style">{{item}}</span>
                 }
             </div>
             }
-            @if (medicalHistory?.data?.Hospitalizations?.length) {
+            @if (medicalHistory?.Hospitalizations?.length) {
             <p class="medication-type">Hospitalizations </p>
             <div class="symptoms-type-list type-list-data">
-                @for (item of medicalHistory?.data?.Hospitalizations; track $index) {
+                @for (item of medicalHistory?.Hospitalizations; track $index) {
                 <span class="hospitalizations-list chip-style">{{item}}</span>
                 }
             </div>
             }
 
-            @if (medicalHistory?.data?.['Family History']?.length) {
+            @if (medicalHistory?.['Family History']?.length) {
             <p class="medication-type">Family History </p>
             <div class="symptoms-type-list type-list-data">
-                @for (item of medicalHistory?.data?.['Family History']; track $index) {
+                @for (item of medicalHistory?.['Family History']; track $index) {
                 <span class="family-list chip-style">{{item}}</span>
                 }
             </div>
             }
-            @if (medicalHistory?.data?.Allergies?.length) {
+            @if (medicalHistory?.Allergies?.length) {
             <p class="medication-type">Allergies</p>
             <div class="symptoms-type-list type-list-data">
-                @for (item of medicalHistory?.data?.Allergies; track $index) {
+                @for (item of medicalHistory?.Allergies; track $index) {
                 <span class="allergies-list chip-style">{{item}}</span>
                 }
             </div>

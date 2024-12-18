@@ -1025,10 +1025,12 @@ export class DrNewConversationComponent implements OnInit {
       this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
             const patientId=response?.data?.id;
-          this.fecthPatientHistory(patientId);
+          // this.fecthPatientHistory(patientId);
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
+          this.medicalHistory = response?.data?.patientmedical_history[0];
+          console.log(this.medicalHistory, "medical History");
         },
         error: (error) => {
         },

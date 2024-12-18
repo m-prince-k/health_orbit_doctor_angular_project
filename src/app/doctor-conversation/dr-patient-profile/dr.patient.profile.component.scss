@@ -223,6 +223,16 @@
         .patient-history {
             overflow-y: auto;
             max-height: 33rem;
+
+            .medications-list,.hospitalizations-list,.allergies-list{
+                background-color: $primary_blue_100;
+                border: 1px solid $primary_blue_300;
+            }
+            .chronic-list,.surgeries-list,.family-list{
+                background-color: $Success_100;
+                border: 1px solid $Success_300;
+
+            }
         }
 
         .profile-pic {

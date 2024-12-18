@@ -55,6 +55,8 @@ export class DrPatientProfileComponent implements OnInit {
 
     ngOnChanges(changes: SimpleChanges) {
         this.activeConsultation = this.consultationData[0]?.id;
+        this.medicalHistory = this.medicalHistory;
+        console.log(this.medicalHistory,"medical History")
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
