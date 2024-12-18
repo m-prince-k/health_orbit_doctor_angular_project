@@ -1,0 +1,101 @@
+.create-summary-model {
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+        flex-direction: column;
+    padding: 0px 8px 1px 16px;
+    border-bottom: 1px solid #e3dfe7;
+    margin-bottom: 16px;
+
+    .name {
+      font-family: Poppins;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 26px;
+      text-align: left;
+      color: #000000;
+    }
+.info{
+     font-family: Poppins;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 21px;
+      text-align: left;
+      color: #717171;
+}
+}
+.app-store img{
+
+}
+.play-store img{
+    
+}
+}
+    @media screen and (max-width:425px) {
+       .app-store img{
+        height: 39px !important;
+        width: 103px !important;
+
+}
+.play-store img{
+           height: 39px !important;
+        width: 103px !important;
+
+}
+.create-summary-model {
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+        flex-direction: column;
+    padding: 0px 8px 1px 16px;
+    border-bottom: 1px solid #e3dfe7;
+    margin-bottom: 1px;
+
+    .name {
+      font-size: 15px;
+      line-height: 19px;
+     
+    }
+.info{
+      font-size: 12px;
+      line-height: 18px;
+     
+}}
+}
+    }
+
+      @media screen and (max-width:672px) {
+       .app-store img{
+        height: 39px !important;
+        width: 103px !important;
+
+}
+.play-store img{
+           height: 39px !important;
+        width: 103px !important;
+
+}
+.create-summary-model {
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+        flex-direction: column;
+    padding: 0px 8px 1px 16px;
+    border-bottom: 1px solid #e3dfe7;
+    margin-bottom: 1px;
+
+    .name {
+      font-size: 17px;
+      line-height: 20px;
+     
+    }
+.info{
+      font-size: 12px;
+      line-height: 19px;
+     
+}}
+}
+    }

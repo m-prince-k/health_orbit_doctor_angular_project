@@ -161,6 +161,10 @@ export class DrSettingsComponent {
         this.doctorService.fetchSavedModal().subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
+                    this.toasterService.showToaster({
+                        title:'Success',
+                        message:response?.message
+                    },'success-light')
                     const audioModalValue = response?.data?.filter((modal: any) => modal.model_category === 1)[0].name;
                     const chatCompletionValue = response?.data?.filter((modal: any) => modal.model_category === 2)[0].name;
                     this.modalForm.get('audioModal')?.setValue(audioModalValue);
@@ -168,6 +172,10 @@ export class DrSettingsComponent {
                 }
             },
             error: (error: HttpErrorResponse) => {
+                this.toasterService.showToaster({
+                    title:'Error',
+                    message:error?.error?.mess
+                },'error-light')
             }
         })
     }
@@ -176,11 +184,19 @@ export class DrSettingsComponent {
         this.doctorService.fetchAIModal().subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
+                    this.toasterService.showToaster({
+                        title:'Success',
+                        message:response?.message
+                    },'success-light')
                     this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
                     this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
                 }
             },
             error: (error: HttpErrorResponse) => {
+                this.toasterService.showToaster({
+                    title:'Error',
+                    message:error?.error?.message
+                },'error-light')
             }
         });
     }
@@ -190,10 +206,18 @@ export class DrSettingsComponent {
         this.patientService.getPromptData(payload).subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
+                    this.toasterService.showToaster({
+                        title:'Success',
+                        message:response?.message
+                    },'success-light')
                     this.templates = response?.data.map((templates: any) => templates?.key);
                 }
             },
             error: (error: HttpErrorResponse) => {
+                this.toasterService.showToaster({
+                    title:'Error',
+                    message:error?.error?.message
+                },'error-light')
             }
         })
     }
@@ -201,7 +225,6 @@ export class DrSettingsComponent {
 
     onUndoClick(event: MouseEvent): void {
         event.stopPropagation();
-
         const payload = {
             default_template: "SOAP",
             primary_language: "en",
@@ -223,6 +246,10 @@ export class DrSettingsComponent {
                 this.fetchSettingDetails();
             });
         } catch (error: any) {
+            this.toasterService.showToaster({
+                title:'Error',
+                message:error?.error?.message
+            },'error-light')
         }
 
 
@@ -236,7 +263,17 @@ export class DrSettingsComponent {
         this.doctorService.storeModal(payload).subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
+                    this.toasterService.showToaster({
+                        title:'Success',
+                        message:response?.message
+                    },'success-light')
                 }
+            },
+            error: (error: HttpErrorResponse) => {
+                this.toasterService.showToaster({
+                    title:'Error',
+                    message:error?.error?.message
+                },'error-light')
             }
         })
     }
@@ -264,6 +301,10 @@ export class DrSettingsComponent {
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
             }
         }).catch((error: HttpErrorResponse) => {
+            this.toasterService.showToaster({
+                title:'Error',
+                message:error?.error?.message
+            },'error-light')
         });
     }
 
@@ -294,6 +335,10 @@ export class DrSettingsComponent {
                 });;
             }
         }).catch((error: HttpErrorResponse) => {
+            this.toasterService.showToaster({
+                title:'Error',
+                message:error?.error?.message
+            },'error-light')
         });
     }
 
@@ -303,6 +348,11 @@ export class DrSettingsComponent {
             if (data && data?.data) {
                 this.languageList = data.data;
             }
+        }).catch((error:HttpErrorResponse)=>{
+            this.toasterService.showToaster({
+                title:'Error',
+                message:error?.error?.message
+            },'error-light')
         });
     }
 
@@ -383,12 +433,20 @@ export class DrSettingsComponent {
             const payload = { ...this.profileForm.value, current_password: confirmatonPassword, specialization: this.profileForm.value.specialization.join(",") };
             firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
+                    this.toasterService.showToaster({
+                        title:'Success',
+                        message:data?.message
+                    },'success-light')
                     this.fetchSettingDetails();
                     this.modalRef.close();
 
                 }
             }).catch((error: HttpErrorResponse) => {
                 if (error) {
+                    this.toasterService.showToaster({
+                        title:'Error',
+                        message:error?.error?.message
+                    },'error-light')
                     this.modalRef.close();
                 }
             })
@@ -405,6 +463,10 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
+                        this.toasterService.showToaster({
+                            title:'Success',
+                            message:data?.message
+                        },'success-light')
                         this.modalRef.close();
                     }
                 }).catch((error: HttpErrorResponse) => {
@@ -413,6 +475,10 @@ export class DrSettingsComponent {
                     }
                 });
             } catch (error: any) {
+                this.toasterService.showToaster({
+                    title:'Error',
+                    message:error?.error?.message
+                },'error-light')
             }
         }
     }
@@ -426,15 +492,27 @@ export class DrSettingsComponent {
             try {
                 firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
+                        this.toasterService.showToaster({
+                            title:'Success',
+                            message:data?.message
+                        },'success-light')
                         this.modalRef.close();
 
                     }
                 }).catch((error: HttpErrorResponse) => {
                     if (error) {
+                        this.toasterService.showToaster({
+                            title:'Error',
+                            message:error?.error?.message
+                        },'error-light')
                         throw error;
                     }
                 }).finally(() => this.fetchSettingDetails());
             } catch (error: any) {
+                this.toasterService.showToaster({
+                    title:'Error',
+                    message:error?.error?.message
+                },'error-light')
             }
 
         }

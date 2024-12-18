@@ -1,16 +1,37 @@
-
-<div class="container-fluid h-100"
->
+<div class="container-fluid h-100">
     <router-outlet></router-outlet>
     <app-loader></app-loader>
     <!-- cookie modal  -->
-    
+
     @if(isShowCookies){
-        <ng-container>
-            <app-cookie (closeCookiesModal)="closeCookies($event)"></app-cookie>
-        </ng-container>
+    <ng-container>
+        <app-cookie (closeCookiesModal)="closeCookies($event)"></app-cookie>
+    </ng-container>
     }
     <!-- Taoster Componenet -->
     <app-toaster></app-toaster>
-</div>
 
+    <!-- Taoster Componenet -->
+    <app-toaster></app-toaster>
+
+</div>
+<ng-template #modalResponsive let-message>
+    <div class="create-summary-model">
+        <div class="close-btn d-flex justify-content-end"><img src="assets/icons/dr-home/patient-session/close.svg"
+                alt="close" (click)="hideModal()">
+        </div>
+        <div class="header">
+            <div class="name">Get the best experience with our Health Orbit app.</div>
+            <p class="info">Download our app now for seamless access and exclusive features!</p>
+
+        </div>
+        <div class="store d-flex justify-content-center align-items-center gap-3 p-3">
+            <div class="app-store">
+                <a href="https://apps.apple.com/us/app/healthorbit-ai/id6738200985"><img src="../assets/app-store.png"
+                        alt="app store" /></a>
+            </div>
+            <div class="play-store"> <a href="https://play.google.com/store/apps/details?id=com.healthorbit.ai"> <img
+                        src="../assets/playstore.png" alt="play store" /></a></div>
+        </div>
+    </div>
+</ng-template>

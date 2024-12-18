@@ -36,6 +36,7 @@ export class PatientFormComponent {
   age!: number;
   addPatientForm!: FormGroup;
   editForm!: FormGroup;
+  addPatient!: FormGroup;
   bloodGroup = [
     "A+",
     "A-",
@@ -51,7 +52,7 @@ export class PatientFormComponent {
 
   patientStatus = AddPaitent;
   flowProcessStatus = ProcessStatus;
-  editFormValue!:any;
+  editFormValue!: any;
   @Input() formStatus!: string;
   @Input() processStatus!: string;
   @Input() patientDetails!: any;
@@ -142,7 +143,7 @@ export class PatientFormComponent {
   }
 
   patchDetailsForEdit() {
-    if(this.componentType === 'Form'){
+    if (this.componentType === 'Form') {
       if (this.processStatus === this.flowProcessStatus.EDIT_PATIENT && this.patientDetails) {
         const payload = {
           name: this.patientDetails?.name,
@@ -161,18 +162,18 @@ export class PatientFormComponent {
         this.addPatientForm.get('name')?.setValue(this.conversationService.patientDetails$()?.name);
         this.addPatientForm.get('patient_id')?.setValue(this.conversationService.patientDetails$()?.patient_id);
       }
-    }else{
-      if(this.patientDetails){
+    } else {
+      if (this.patientDetails) {
         this.editForm.patchValue({
-          patient_id:this.patientDetails?.patient_id || '',
-          gender:this.patientDetails?.gender || '',
-          height:this.patientDetails?.height || '',
-          weight:this.patientDetails?.weight || '',
+          patient_id: this.patientDetails?.patient_id || '',
+          gender: this.patientDetails?.gender || '',
+          height: this.patientDetails?.height || '',
+          weight: this.patientDetails?.weight || '',
           date: this.patientDetails?.date || '',
           blood: this.patientDetails?.blood || '',
           age: this.patientDetails?.age || '',
           id: this.patientDetails?.id || '',
-          name:this.patientDetails?.name || ''
+          name: this.patientDetails?.name || ''
         });
       }
       this.age = this.patientDetails?.age || 0;
@@ -193,6 +194,28 @@ export class PatientFormComponent {
     })
   }
 
+
+  sendCreatePayload() {
+    if (this.isExistingPatient) {
+      this.router.navigateByUrl('doctor/home/' + this.addPatientForm.get('patient_id')?.value);
+    } else {
+      const payload = {
+        name: this.addPatient.get('patientName')?.value,
+        patient_id: this.addPatient.get('patient_id')?.value || null
+      }
+      this.patientService.addNewPatient(payload).pipe().subscribe({
+        next: (response: any) => {
+          if (response) {
+            if (response?.data?.is_existing) {
+              this.isExistingPatient = true;
+              this.responseMessage = response?.message;
+              return;
+            }else{
+                this.refereshPatientList.emit(true);
+            }
+          }}});
+        }
+  }
 
   addNewPatientValidation() {
 
@@ -250,9 +273,9 @@ export class PatientFormComponent {
                   },
                   error: (error) => {
                     this.toasterService.showToaster({
-        title: 'Error',
-        message: error?.error?.message
-      }, 'error-light')
+                      title: 'Error',
+                      message: error?.error?.message
+                    }, 'error-light')
                   },
                   complete: () => {
                     this.addPatientForm.reset();
@@ -289,9 +312,9 @@ export class PatientFormComponent {
           },
           error: (error) => {
             this.toasterService.showToaster({
-        title: 'Error',
-        message: error?.error?.message
-      }, 'error-light')
+              title: 'Error',
+              message: error?.error?.message
+            }, 'error-light')
           },
           complete: () => {
             this.addPatientForm.reset();
@@ -366,9 +389,9 @@ export class PatientFormComponent {
           },
           error: (error) => {
             this.toasterService.showToaster({
-        title: 'Error',
-        message: error?.error?.message
-      }, 'error-light')
+              title: 'Error',
+              message: error?.error?.message
+            }, 'error-light')
           },
           complete: () => {
             this.addPatientForm.reset();
@@ -395,6 +418,11 @@ export class PatientFormComponent {
         blood: new FormControl(),
         symptoms: new FormControl(),
       })
+    } else if (this.componentType === 'AddPatientModalForm') {
+      this.addPatient = new FormGroup({
+        patientName: new FormControl(),
+        patient_id:new FormControl(),
+      })
     } else {
       this.editForm = new FormGroup({
         patient_id: new FormControl(''),
@@ -405,7 +433,7 @@ export class PatientFormComponent {
         weight: new FormControl(''),
         date: new FormControl(),
         blood: new FormControl(''),
-      })
+      });
     }
   }
 
@@ -480,8 +508,8 @@ export class PatientFormComponent {
     }
   }
 
-  sendEditPayload(){
-    this.editFormValue = {...this.editForm.value, age:this.age || 0, id:this.patientDetails?.id};
+  sendEditPayload() {
+    this.editFormValue = { ...this.editForm.value, age: this.age || 0, id: this.patientDetails?.id };
     this.emitPatientDetails.emit(this.editFormValue);
   }
 

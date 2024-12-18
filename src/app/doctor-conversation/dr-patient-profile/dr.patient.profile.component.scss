@@ -7,12 +7,15 @@
         border-radius: $cartRaduis;
         padding: $cartPadding;
         position: relative;
+        text-align: center;
 
         .pic {
             width: fit-content;
             top: -38px;
             position: absolute;
-            right: 40%;
+            // right: 40%;
+            left: 50%;
+            transform: translateX(-50%);
 
             span {
                 width: 75px;
@@ -28,7 +31,7 @@
             }
         }
 
-        .editCtaButton{
+        .editCtaButton {
             position: absolute;
             top: 24px;
             right: 24px;
@@ -37,8 +40,9 @@
 
         .name {
             overflow: hidden;
-            .patientName{
-                
+
+            .patientName {
+
                 text-align: center;
                 margin-top: 16px;
                 font-size: 1.8rem;
@@ -52,7 +56,7 @@
 
         .p-id {
             color: $Neutral_800;
-            font-size:1.2rem;
+            font-size: 1.2rem;
             font-weight: 400;
             text-align: center;
 
@@ -78,7 +82,7 @@
                 background-color: #fff;
 
                 .meta-name {
-                    font-size:1.2rem;
+                    font-size: 1.2rem;
                     font-weight: 500;
                     letter-spacing: 0.5px;
                     line-height: 18px;
@@ -104,7 +108,7 @@
 
             .co-title {
                 color: $Secondary_500;
-                font-size:1.2rem;
+                font-size: 1.2rem;
                 font-weight: 700;
                 line-height: 18px;
                 letter-spacing: 0.5px;
@@ -112,7 +116,7 @@
 
             .co-title1 {
                 font-family: Poppins;
-                font-size:1.2rem;
+                font-size: 1.2rem;
                 font-weight: 500;
                 line-height: 18px;
                 letter-spacing: 0.5px;
@@ -165,7 +169,7 @@
                     justify-content: space-between;
 
                     .date {
-                        font-size:1.2rem;
+                        font-size: 1.2rem;
                         font-weight: 400;
                         letter-spacing: 0.5px;
                         line-height: 18px;
@@ -188,7 +192,7 @@
                 }
 
                 .co-value {
-                    font-size:1.2rem;
+                    font-size: 1.2rem;
                     font-weight: 500;
                     line-height: 18px;
                     letter-spacing: 0.5px;
@@ -213,11 +217,12 @@
         background-color: $Neutral_200;
         border-radius: $cartRaduis;
         padding: $cartPadding;
+
         // max-height: 336px;
         // overflow-y: auto;
-  .patient-history{
-            overflow: auto;
-             max-height: 15rem;
+        .patient-history {
+            overflow-y: auto;
+            max-height: 33rem;
         }
 
         .profile-pic {
@@ -250,7 +255,7 @@
 
                 .dr-spaciality {
                     margin: 0px;
-                    font-size:1.2rem;
+                    font-size: 1.2rem;
                     font-weight: 400;
                     line-height: 24px;
                     letter-spacing: 0.5px;
@@ -259,7 +264,7 @@
         }
 
         .patient-type {
-            font-size:1.2rem;
+            font-size: 1.2rem;
             font-weight: 500;
             line-height: 18px;
             letter-spacing: 0.5px;
@@ -307,7 +312,7 @@
 
             .en-title {
                 color: $Secondary_500;
-                font-size:1.2rem;
+                font-size: 1.2rem;
                 font-weight: 700;
                 line-height: 18px;
                 letter-spacing: 0.5px;
@@ -342,7 +347,8 @@
                         text-overflow: ellipsis;
                         margin-right: 8px;
                         white-space: nowrap;
-                        font-size: 1.4rem;;
+                        font-size: 1.4rem;
+                        ;
                         font-weight: 500;
                         max-width: 220px;
                         color: #000000;
@@ -350,7 +356,7 @@
                 }
 
                 .type {
-                    font-size:1.2rem;
+                    font-size: 1.2rem;
                     font-weight: 400;
                     line-height: 18px;
                     letter-spacing: 0.5px;
@@ -358,7 +364,7 @@
                 }
 
                 .validity {
-                    font-size:1.2rem;
+                    font-size: 1.2rem;
                     font-weight: 400;
                     line-height: 18px;
                     letter-spacing: 0.5px;
@@ -379,7 +385,7 @@
     border: 1px solid;
     border-radius: 64px;
     padding: 8px 18px;
-    font-size:1.2rem;
+    font-size: 1.2rem;
 
     span {
         font-weight: 500;
@@ -396,27 +402,17 @@
     justify-content: flex-start;
     gap: 8px;
 }
-  .surgeries-list{
-                border-color: #F5C6C9;
-                background-color: #ebeee7; 
+
+@media (max-width: 768px) {
+    .dr-patient-profile {
+        .patient-profile {
+
+            .pic {
+
+                span {
+                    //  margin-right: 33px!important;
+                }
             }
-            .hospitalizations-list{
-                border-color: #dbcbeb;
-                background-color: #dbcbeb; 
-            }
-            .medications-list{
-                border-color: #F5C6C9;
-                background-color: #FAE4E9; 
-            }
-            .family-list{
-                border-color: #dbcbeb;
-                background-color: #dbcbeb; 
-            }
-            .allergies-list{
-                border-color: #F5C6C9;
-                background-color: #ecebf8; 
-            }
-             .chronic-list{
-                border-color: #F5C6C9;
-                background-color: #FCECB2; 
-            }
+        }
+    }
+}

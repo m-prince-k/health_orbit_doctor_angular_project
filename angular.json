@@ -64,11 +64,12 @@
                   "maximumError": "2mb"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "bundles"
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
+              "outputHashing": "bundles",
               "sourceMap": true,
               "fileReplacements": [
                 {
@@ -79,6 +80,7 @@
             },
             "staging":{
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
+              "outputHashing": "bundles",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -90,7 +92,7 @@
               "sourceMap": false,
               "optimization": true,
               "extractLicenses": false,
-              "outputHashing": "all",
+              "outputHashing": "bundles",
               "namedChunks": false,
               "aot": true,
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],

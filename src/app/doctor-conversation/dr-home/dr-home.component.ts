@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -13,9 +13,10 @@ import { ComponentType, conversationOptions } from '../../shared/constant/option
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
 import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
 import { PatientFormComponent } from '../../shared/components/patient-form/patient-form.component';
-import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
+import { RecodingService } from '../../shared/services/recoding.service';
+
 
 @Component({
   selector: 'dr-home',
@@ -41,19 +42,29 @@ export class DrHomeComponent implements OnInit {
   deletePatientName!: string;
   dialogRef!: MatDialogRef<unknown>;
 
+  selectedLayout: string = 'card';
+
   componentType: ComponentType = 'Form';
 
   colorSet: string[] = ['#D7A6E3', '#A494F2', '#592DE8', '#FAE18C', '#B8858A'];
   // Array to store gradients for each patient
   patientGradients: string[] = [];
 
+  // tableConfiguration 
+
+  tableColumn: string[] = ['PatientId', 'PatientName', 'Gender', 'Age', 'Blood', 'Weight', 'Consultations', 'PatientType', 'Lastvisit', 'LastActivity', 'Action'];
+  dataSource: any = [];
+
+
   chnageDetc = inject(ChangeDetectorRef);
   modalService = inject(MatDialog);
-  patientFormService = inject(PatientFormService)
+  patientFormService = inject(PatientFormService);
+  recordingService = inject(RecodingService)
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
   @ViewChild('editPatientConfirmation', { static: true }) editPatientConfirmation!: TemplateRef<unknown>;
+  @ViewChild('addPatientConfirmation', { static: true }) addPatientConfirmation!: TemplateRef<unknown>;
 
   constructor(
     private router: Router,
@@ -85,11 +96,27 @@ export class DrHomeComponent implements OnInit {
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
     this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
       next: (response: string) => {
-        if (!response) {
+        if (response) {
           this.getPatientList(response)
+        }else{
+          this.getPatientList('')
         }
       }
     })
+  }
+
+  addPatient(){
+    this.componentType = 'AddPatientModalForm';
+    this.dialogRef = this.modalService.open(this.editPatientConfirmation, {
+      panelClass: 'editPatient',
+      width: '720px',
+      disableClose: true,
+    })
+  }
+
+
+  toggleLayout(layout: string) {
+    this.selectedLayout = layout;
   }
 
 
@@ -113,7 +140,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   showConsulatation(data: any) {
-    this.conversationService.conversationType.update((prevValue)=>prevValue = conversationOptions.Start_New_Conversation);
+    this.conversationService.conversationType.update((prevValue) => prevValue = conversationOptions.Start_New_Conversation);
     const dialogRef = this.modalService.open(DrConsultationComponent, {
       width: '80vw',
       height: '80vh',
@@ -129,12 +156,13 @@ export class DrHomeComponent implements OnInit {
   }
 
   startNewSession(patient: any) {
+    this.recordingService.audioBlob$.set(undefined);
     const patientId = patient?.uuid ? patient?.uuid : this.encryptionService.getDecryptedData('patientId');
-    if(!patient?.is_transcript_generated){
+    if (!patient?.is_transcript_generated) {
       this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
       const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
       localStorage.setItem('session_type', encryptSession);
-    }else{
+    } else {
       this.conversationService.startNewSession$.update((prevValue) => prevValue = '1');
       const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
       localStorage.setItem('session_type', encryptSession);
@@ -143,6 +171,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   startNewConsulation(patient: any, index: number) {
+    this.recordingService.audioBlob$.set(undefined);
     this.selectedIndex = index;
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
@@ -219,6 +248,25 @@ export class DrHomeComponent implements OnInit {
           this.patientListData = res.data;
           this.patientListData.forEach(() => this.patientGradients.push(this.randomGradient()));
           this.backupPatientData = this.patientListData;
+          this.dataSource = this.patientListData.map((data) => {
+            return {
+              PatientId: data.patient_id || '--',
+              patientName: data.name || '--',
+              gender: data.gender || '--',
+              age: data.age || '--',
+              blood: data.blood || '--',
+              weight: data.weight || '--',
+              consultation: data?.totalConsultaions || '--',
+              patientType: data.patient_type || '--',
+              lastVisit: data.lastvisit || '--',
+              lastActivity: data?.last_activity || '--',
+              patientModalId: data.patient_model_id || '--',
+              lastConsultationId: data.last_consultation_id || '--',
+              isToday: data.is_today || false,
+              uuid: data.uuid || '--',
+              id: data.id || '--'
+            }
+          })
           this.consultationId = res?.data?.last_consultation_id;
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
@@ -292,6 +340,7 @@ export class DrHomeComponent implements OnInit {
       this.getPatientList('');
       this.isShowForm = false;
       this.selectedIndex = null;
+      this.dialogRef.close();
     }
   }
 

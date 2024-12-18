@@ -2,12 +2,9 @@
 @import "../../../theme/typography.scss";
 
 .dr-settings {
-
     height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
-
-
     
     .settingoptionsWrapper {
         margin-top: 18px;
@@ -51,7 +48,7 @@
 
 
     .settingPanelWrapper {
-        max-width: 720px;
+        max-width: 800px;
         margin: 0 auto;
         padding-top: 43px;
     }
@@ -245,4 +242,36 @@
 
         }
     }
+  
 }
+  @media screen and (max-width: 1024px) {
+.settingPanelWrapper{
+        max-width: 500px!important
+}
+.settingBtn{
+    width:80% !important
+}
+    }
+      @media screen and (max-width: 768px) {
+       .arrow{
+            display: none;
+        }
+        .settingPage{
+            flex-direction: column;
+        }
+        .settingBtn{
+    max-width:30% !important
+}
+.settingButtons{
+    display: flex;
+    justify-content: start;
+    gap:10px;
+            padding-top: 11px;
+}
+        .btn-description{
+            display:none;
+        }
+.settingPanelWrapper{
+    padding-top: 15px !important;
+}
+    }

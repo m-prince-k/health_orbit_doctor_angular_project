@@ -32,7 +32,7 @@ export class PatientService {
   private PATIENT_ADD_NOTES = 'patient/add-notes';
   private PATIENT_FETCH = 'patient/fetch';
   private REMOVE_PATIENT = 'remove-patient';
-  private remove_notes = 'mobile/delete-note';
+  private remove_notes = 'delete-note';
 
  private fetchPatientHistory='fetch-patient/medical-history'
   private postPatientHistory='patient/medical-history'
@@ -159,6 +159,11 @@ export class PatientService {
 
   removePatient(payload: { uuid: string }) {
     return this.http.post(`${environment.url}${this.REMOVE_PATIENT}`, payload);
+  }
+  removeNotes(payload: any) {
+    return this.http.post(`${environment.url}${this.remove_notes}`,
+      payload
+    );
   }
   // removeNotes(payload: any) {
     
