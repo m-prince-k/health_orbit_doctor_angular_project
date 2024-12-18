@@ -1028,7 +1028,9 @@ export class DrNewConversationComponent implements OnInit {
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
-          this.medicalHistory = response?.data?.patientmedical_history[0] || null;
+          if(response?.data?.patientmedical_history){
+            this.medicalHistory = response?.data?.patientmedical_history[0] || null;
+          }
         },
         error: (error) => {
         },
