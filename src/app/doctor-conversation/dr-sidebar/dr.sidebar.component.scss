@@ -70,7 +70,7 @@
     .dr-sidebar {
         flex-direction: row;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
         height: auto; 
         margin-top: 10px !important;
 
@@ -80,7 +80,7 @@
             flex-wrap: wrap; 
                 justify-content: center; 
                 li {
-                    margin: 0 8px;
+                    margin-right: 40px;
                 }
             }
         }
