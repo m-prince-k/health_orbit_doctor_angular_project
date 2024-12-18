@@ -931,7 +931,7 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
-    console.log(this.transcripttion_id,"asdfghjk")
+    console.log(this.transcripttion_id, "asdfghjk")
     this.commonService.showLoader();
     setTimeout(() => {
       this.conversationService
@@ -1024,11 +1024,11 @@ export class DrNewConversationComponent implements OnInit {
 
       this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
-            const patientId=response?.data?.id;
+          const patientId = response?.data?.id;
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
-          if(response?.data?.patientmedical_history){
+          if (response?.data?.patientmedical_history) {
             this.medicalHistory = response?.data?.patientmedical_history[0] || null;
           }
         },
@@ -2016,8 +2016,9 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  addNewItem(parentIndex: number) {
+  addNewItem(parentIndex: number, target: any) {
     const parent = this.backupSummaryData[parentIndex];
+    console.log(parent, target);
     if (parent) {
       // Add a new simple item at the parent index
       if (!Array.isArray(parent.value)) {
@@ -2079,6 +2080,14 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
+  addDataOnItem(event: Event, targetList: any) {
+    const inputValue = (event.target as HTMLElement).textContent!.trim();
+    console.log(inputValue, targetList)
+    if (targetList) {
+      targetList.value = inputValue;
+    }
+  }
+
   saveEditedSummary() {
     // Apply the backup to the original data
     this.summaryDataValue = JSON.parse(JSON.stringify(this.backupSummaryData));
@@ -2102,26 +2111,27 @@ export class DrNewConversationComponent implements OnInit {
     this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue)); // Restore original data
     this.dialogRef.close();
   }
-  
-   postPatientHistory() {
-      const consultation_id = this.encryptionService.getDecryptedData(
+
+  postPatientHistory() {
+    const consultation_id = this.encryptionService.getDecryptedData(
       'last_consultation_id'
     );
-    if(consultation_id){
-     const payload = {
-      id: consultation_id
-    };
+    if (consultation_id) {
+      const payload = {
+        id: consultation_id
+      };
       this.patientService.postMedicalHistory(payload).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
             this.toasterService.showToaster({
               title: 'Success',
-              message:"Patient Details Updated"
+              message: "Patient Details Updated"
             }, 'success-light')
-           
+
           }
         }
-      })}
+      })
+    }
   }
 
   ngOnDestroy() {

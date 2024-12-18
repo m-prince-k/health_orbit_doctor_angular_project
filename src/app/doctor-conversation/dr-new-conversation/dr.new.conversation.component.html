@@ -734,7 +734,7 @@
             </button>
         </header>
         <main class="modal-body custom-scroll">
-            <div class="contentWrapper">
+            <div class="contentWrapper ">
                 <div class="p-3 summary-wrapper">
                     @if(backupSummaryData.length){
                     @for (item of backupSummaryData; track $index; let mainIndex = $index) {
@@ -808,11 +808,13 @@
                         </button>
                         }
                         }@else {
-                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable">
+                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable" (blur)="addDataOnItem($event, subItem)">
                             {{subItem.value || ''}}</p>
-                        <button class="btn" (click)="addNewItem($index)">
-                            <p class="subtitle">Add New Line</p>
-                        </button>
+                            @if(checkArray(subItem.value)){
+                                <button class="btn" (click)="addNewItem($index, subItem)">
+                                    <p class="subtitle">Add New Line</p>
+                                </button>
+                            }
                         }
 
                         }@else {
