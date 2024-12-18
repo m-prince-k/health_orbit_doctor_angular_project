@@ -43,6 +43,7 @@ import { AuthService } from '../../shared/services/auth.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import similarity from 'compute-cosine-similarity';
 import { ToasterService } from '../../shared/services/toaster.service';
+import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 
 export interface uppendValue {
   summary: string;
@@ -63,7 +64,7 @@ export interface uppendValue {
     DrPatientProfileComponent,
     PatientFormComponent,
     NgIf,
-
+    SkeletonLoaderComponent,
     MatDialogModule,
   ],
   templateUrl: './dr.new.conversation.component.html',
@@ -188,6 +189,7 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
+  isResponseLoading:boolean = true;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -366,54 +368,6 @@ export class DrNewConversationComponent implements OnInit {
     return Object.values(result);
   }
 
-
-
-  // flattenNestedObject(parsedObj: any): Array<any> {
-  //   let result: any = {};
-  //   if (!parsedObj && typeof parsedObj !== 'object') return [];
-
-  //   function recursive(parentKey: string, parentObj: any, childObj: any) {
-  //     let tempArray = [];
-  //     for (const key2 in childObj) {
-  //       if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
-
-  //         // console.log(childObj[key2],"nested obj")
-  //         // checking value 
-
-  //         const childValue = childObj[key2]['value'];
-  //         if (childValue.length) {
-  //           for (const value of childValue) {
-  //             console.log(value)
-  //             if (typeof value === 'object') {
-  //               recursive(key2, childObj, value);
-  //             }
-  //           }
-  //         }
-  //         tempArray.push(childObj[key2]);
-  //         parentObj[parentKey]['value'] = tempArray;
-  //       }
-  //     }
-  //   }
-  //   for (const key in parsedObj) {
-  //     if (Object.prototype.hasOwnProperty.call(parsedObj, key)) {
-  //       if (Array.isArray(parsedObj[key]['value'])) {
-  //         const nestedObject = parsedObj[key]['value'];
-  //         if (nestedObject.length) {
-  //           for (const nestedobj of nestedObject) {
-  //             if (typeof nestedobj === 'object') {
-  //               recursive(key, parsedObj, nestedobj)
-  //             } else {
-  //             }
-  //           }
-  //         }
-  //       }
-  //       result[key] = parsedObj[key];
-  //     }
-  //   }
-
-  //   return Object.values(result);
-  // }
-
   checkObject(target: any) {
     return typeof (target) === 'object';
   }
@@ -427,12 +381,14 @@ export class DrNewConversationComponent implements OnInit {
       this.is_summary_available = true;
       this.summaryToggaled = true;
       this.collapse_btn = true;
+      this.isResponseLoading = false;
       this.transcriptToggaled = true;
     }
 
     const hideSummary = () => {
       this.is_summary_available = false;
       this.summaryToggaled = false;
+      this.isResponseLoading = false;
       this.transcriptToggaled = false;
     }
     this.summaryDataValue = [];
@@ -586,6 +542,10 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
+    this.isTranscriptGenerated = true;
+    this.transcriptToggaled = false;
+    this.collapse_btn = true;
+    this.transcript_value = '';
     if (isAudioRecorded && isAudioRecorded instanceof File) {
       if (!navigator.onLine) {
         this.toasterService.showToaster({
@@ -636,7 +596,6 @@ export class DrNewConversationComponent implements OnInit {
         'conversation_type',
         this.conversationService.selectConversation$().toString()
       );
-      this.commonService.showLoader();
       this.toasterService.showToaster({
         title: "In Progress",
         message: 'Transcript is Generating',
@@ -700,7 +659,6 @@ export class DrNewConversationComponent implements OnInit {
           },
           complete: () => {
             this.optimized_transcrip_value = '';
-            this.commonService.hideLoader();
           }
         });
     }
@@ -728,7 +686,8 @@ export class DrNewConversationComponent implements OnInit {
       this.toasterService.showToaster({
         title: "In Progress",
         message: 'Optimize Transcript is Generating',
-      }, 'info-light')
+      }, 'info-light');
+      this.transcriptOption = 'optimised'
       this.conversationService
         .optimiseTranscript({
           session_model_id: +this.selectedSession?.id,
@@ -859,6 +818,10 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
+    this.summaryDataValue = [];
+    this.isResponseLoading = true;
+    this.summaryToggaled = true;
+    this.transcriptToggaled = false;
     if (this.selectedSessionList.length >= 5) {
       this.isCitationOff = false;
       this.toasterService.showToaster({
@@ -879,7 +842,6 @@ export class DrNewConversationComponent implements OnInit {
     }
     this.isreferralLetter = false;
     this.referralLetterData = null;
-    this.commonService.showLoader();
     this.toasterService.showToaster({
       title: "In Progress",
       message: 'Summary is Generating',
@@ -921,8 +883,6 @@ export class DrNewConversationComponent implements OnInit {
         this.hideSuggestionBox();
         this.summaryToggaled = true;
         this.removeHighlightAfterSummary();
-        this.commonService.hideLoader();
-
       }
     });
 
