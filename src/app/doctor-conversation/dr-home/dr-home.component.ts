@@ -250,18 +250,18 @@ export class DrHomeComponent implements OnInit {
           this.backupPatientData = this.patientListData;
           this.dataSource = this.patientListData.map((data) => {
             return {
-              PatientId: data.patient_id || '--',
-              patientName: data.name || '--',
+              patient_id: data.patient_id || '--',
+              name: data.name || '--',
               gender: data.gender || '--',
-              age: data.age || '--',
+              age: data.age || 0,
               blood: data.blood || '--',
-              weight: data.weight || '--',
-              consultation: data?.totalConsultaions || '--',
-              patientType: data.patient_type || '--',
-              lastVisit: data.lastvisit || '--',
-              lastActivity: data?.last_activity || '--',
-              patientModalId: data.patient_model_id || '--',
-              lastConsultationId: data.last_consultation_id || '--',
+              weight: data.weight || 0,
+              consultation_count: data?.consultation_count || '--',
+              patient_type: data.patient_type || '--',
+              lastvisit: data.lastvisit || '--',
+              last_activity: data?.last_activity || '--',
+              patient_model_id: data.patient_model_id || '--',
+              last_consultation_id: data.last_consultation_id || '--',
               isToday: data.is_today || false,
               uuid: data.uuid || '--',
               id: data.id || '--'
