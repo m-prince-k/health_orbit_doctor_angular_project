@@ -473,7 +473,7 @@ export class CreateConversationComponent implements OnInit {
     } else if(optionType === 'Nurse Copilot'){
       const token = localStorage.getItem('token')
       // window.location.href = `https://hocopilot.healthorbit.ai/?key=${token}`;
-      window.open(`https://hocopilot.healthorbit.ai/?key=${token}`, '_blank')
+      window.open(`https://nursecopilot.healthorbit.ai/?key=${token}`, '_blank')
     }  else {
       this.isSessionStart = true;
       this.activeIndex = index;
