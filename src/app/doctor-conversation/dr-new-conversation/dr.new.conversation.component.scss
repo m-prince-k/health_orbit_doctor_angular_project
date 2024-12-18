@@ -992,7 +992,6 @@
     overflow-y: auto;
     .contentWrapper{
       display: flex;
-
       @media screen and (max-width:576px) {
         flex-wrap: wrap;
       }

@@ -108,7 +108,7 @@
                                     </div> -->  
                                 <ng-container>
                                     <div class="p-3 summary-wrapper">
-                                        @if(summaryDataValue.length && !isResponseLoading){
+                                        @if(summaryDataValue.length){
                                         @for (item of summaryDataValue; track $index) {
                                         @if(item){
                                         @if(item.primary_key){
@@ -173,9 +173,6 @@
                                         }
                                         }
                                         }
-                                        }@else if(!summaryDataValue.length && isResponseLoading){
-                                            <app-skeleton-loader [loaderType]="'summary'" [lines]="5" [lineHeight]="'10px'"
-                                            [borderRadius]="'8px'"></app-skeleton-loader>
                                         }
                                     </div>
                                 </ng-container>
@@ -462,9 +459,13 @@
                                             [ngClass]="transcriptOption==='optimised'?'active':''"
                                             [disabled]="!optimized_transcrip_value">
 
-                                                <p class="subtitle-medium m-0">
-                                                    Optimised with AI
-                                                </p>
+                                            @if(!optimized_transcrip_value){
+                                            <mat-spinner diameter="20"></mat-spinner>
+                                            }@else {
+                                            <p class="subtitle-medium m-0">
+                                                Optimised with AI
+                                            </p>
+                                            }
                                         </button>
                                     </div>
                                 </div>
@@ -477,13 +478,11 @@
                                     @if (transcriptOption==='optimised') {
                                     <div class="d-flex align-items-center justify-content-between">
                                         <p class="subtitle-medium title">Optimised Transcript</p>
-                                        @if(optimized_transcrip_value){
-                                            <div class="d-flex align-items-center">
-                                                <p class="subtitle-medium mb-0 me-3">Timestamp</p>
-                                                <mat-slide-toggle color="primary"
-                                                    (change)="hideCitation($event)" [checked]="isCitationOff"></mat-slide-toggle>
-                                            </div>
-                                        }
+                                        <div class="d-flex align-items-center">
+                                            <p class="subtitle-medium mb-0 me-3">Timestamp</p>
+                                            <mat-slide-toggle color="primary"
+                                                (change)="hideCitation($event)" [checked]="isCitationOff"></mat-slide-toggle>
+                                        </div>
                                     </div>
                                     @if (optimized_transcrip_value) {
                                     <ul class="doctorPatientConversation p-0 custom-scroll">
@@ -499,24 +498,15 @@
                                         </li>
                                         }
                                     </ul>
-                                    }@else {
-                                        <app-skeleton-loader [lines]="20" [lineHeight]="'8px'" [borderRadius]="'8px'"
-                                        [loaderType]="'line'"></app-skeleton-loader>
                                     }
                                     }@else {
                                     <div class="transcriptWrapper">
                                         <p class="subtitle-medium title">Transcript</p>
-                                        @if(transcript_value){
-                                            <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}
-                                            </p>
-                                            <button class="btn transcriptCopy" (click)="copyTranscript()">
-                                                <img src="assets/icons/document-copy.svg" />
-                                            </button>
-                                            }@else {
-                                            <app-skeleton-loader [lines]="20" [lineHeight]="'10px'" [borderRadius]="'8px'"
-                                                [loaderType]="'line'"></app-skeleton-loader>
-    
-                                            }
+                                        <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}
+                                        </p>
+                                        <button class="btn transcriptCopy" (click)="copyTranscript()">
+                                            <img src="assets/icons/document-copy.svg" />
+                                        </button>
                                     </div>
                                     }
                                 </div>
@@ -744,7 +734,7 @@
             </button>
         </header>
         <main class="modal-body custom-scroll">
-            <div class="contentWrapper ">
+            <div class="contentWrapper">
                 <div class="p-3 summary-wrapper">
                     @if(backupSummaryData.length){
                     @for (item of backupSummaryData; track $index; let mainIndex = $index) {
@@ -818,13 +808,11 @@
                         </button>
                         }
                         }@else {
-                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable" (blur)="addDataOnItem($event, subItem)">
+                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable">
                             {{subItem.value || ''}}</p>
-                            @if(checkArray(subItem.value)){
-                                <button class="btn" (click)="addNewItem($index, subItem)">
-                                    <p class="subtitle">Add New Line</p>
-                                </button>
-                            }
+                        <button class="btn" (click)="addNewItem($index)">
+                            <p class="subtitle">Add New Line</p>
+                        </button>
                         }
 
                         }@else {
