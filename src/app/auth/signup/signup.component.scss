@@ -12,10 +12,12 @@
     .signupForm {
         background: rgba(255, 255, 255, 0.9);
         border-radius: 12px;
-        padding: 24px;
+        // padding: 24px;
+            padding: 3px 24px 3px 24px;
         height: 100%;
         display: flex;
         flex-direction: column;
+        overflow: auto;
 
         @media screen and (max-width:768px) {
             margin-left: 0;
@@ -29,7 +31,8 @@
             display: flex;
             align-items: center;
             margin: 0;
-            margin-bottom: 12px;
+                height: 78px;
+            // margin-bottom: 12px;
 
             @media screen and (max-width:768px) {
                 flex-direction: column;
@@ -184,4 +187,7 @@ mat-form-field.small {
 .otp_input_fields {
     text-align: center;
     font-size: 2.2rem;
+}
+.formLogo:hover{
+    cursor: pointer;
 }

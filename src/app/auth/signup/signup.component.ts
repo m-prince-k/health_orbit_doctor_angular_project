@@ -347,7 +347,9 @@ export class SignupComponent {
     }
   }
 
-
+navigateToLogin(){
+  this.router.navigate(['/login']);
+}
   sendOTPAgain() {
 
     if (this.registerOtp) {
