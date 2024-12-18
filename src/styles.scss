@@ -50,7 +50,7 @@ body {
     }
 
     @media screen and (max-width:576px) {
-        overflow: hidden;
+        overflow-y: auto;;
         height: 100dvh;
     }
 
