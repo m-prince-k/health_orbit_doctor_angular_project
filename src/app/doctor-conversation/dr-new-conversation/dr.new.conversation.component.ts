@@ -738,7 +738,7 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: Optimize_Transcript_Response) => {
             if (response && response?.status === 200) {
               if (response?.data?.optimized_transcript) {
-                 this.postPatientHistory();
+                //  this.postPatientHistory();
                 this.toasterService.showToaster({
                   title: "Success",
                   message: 'Optimized Transcript generated successfully',
@@ -1025,12 +1025,10 @@ export class DrNewConversationComponent implements OnInit {
       this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
             const patientId=response?.data?.id;
-          // this.fecthPatientHistory(patientId);
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
-          this.medicalHistory = response?.data?.patientmedical_history[0];
-          console.log(this.medicalHistory, "medical History");
+          this.medicalHistory = response?.data?.patientmedical_history[0] || null;
         },
         error: (error) => {
         },
@@ -2102,25 +2100,7 @@ export class DrNewConversationComponent implements OnInit {
     this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue)); // Restore original data
     this.dialogRef.close();
   }
-
-
-fecthPatientHistory(id: any) {
-     const payload = {
-      id: id
-    };
-      this.patientService.getPastMedicalHistory(payload).subscribe({
-        next: (response: any) => {
-          if (response && response?.status === 200) {
-           this.medicalHistory=response;
-            this.toasterService.showToaster({
-              title: 'Success',
-              message:"Patient Details Updated"
-            }, 'success-light')
-           
-          }
-        }
-      })
-  }
+  
    postPatientHistory() {
       const consultation_id = this.encryptionService.getDecryptedData(
       'last_consultation_id'
