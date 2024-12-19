@@ -32,14 +32,6 @@ export class AppComponent {
   readonly modalBreakpoint = 768;
 
   @HostBinding('attr.app-version') appVersion = environment.appVersion;
-
-  @HostListener('click', ['$event.target'])
-  handleClick(target: any) {
-    // Don't call modalService as a function
-    if (target.classList.contains('someClass')) {
-      this.modalService.open(this.modalResponsive, { width: '550px' });
-    }
-  }
   modalService = inject(MatDialog);
   closeHighlightBox(event: any) {
     const target = (event as HTMLElement);
@@ -53,7 +45,6 @@ export class AppComponent {
 
 
   ngOnInit() {
-    this.checkScreenSize();
     this.pendoService.initializePendo();
     this.showCookies();
     this.commonService.logoutOnIdle();
@@ -69,23 +60,6 @@ export class AppComponent {
   closeCookies(event: boolean) {
     this.isShowCookies = event;
   }
-  @HostListener('window:resize', ['$event'])
-  onResize(event: any) {
-    this.screenWidth = event.target.innerWidth;
-    this.checkScreenSize();
-  }
-checkScreenSize() {
-  if (this.screenWidth < this.modalBreakpoint) {
-    if (!this.isModalVisible) {
-      // this.showModal(); 
-    }
-  } else {
-    if (this.isModalVisible) {
-      this.hideModal(); 
-    }
-  }
-}
-
   showModal() {
     this.dialogRef = this.modalService.open(this.modalResponsive, {
       width: '550px',
