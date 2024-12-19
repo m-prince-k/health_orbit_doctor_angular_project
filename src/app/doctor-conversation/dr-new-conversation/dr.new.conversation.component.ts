@@ -641,7 +641,7 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: Optimize_Transcript_Response) => {
             if (response && response?.status === 200) {
               if (response?.data?.optimized_transcript) {
-                //  this.postPatientHistory();
+                 this.postPatientHistory();
                 this.toasterService.showToaster({
                   title: "Success",
                   message: 'Optimized Transcript generated successfully',
