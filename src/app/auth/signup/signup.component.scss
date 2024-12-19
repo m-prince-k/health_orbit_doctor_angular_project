@@ -9,15 +9,18 @@
     @media screen and (max-width:768px) {
         padding: 20px;
         background: none;
-      
+
     }
+
     .signupForm {
         background: rgba(255, 255, 255, 0.9);
         border-radius: 12px;
-        padding: 24px;
+        // padding: 24px;
+        padding: 3px 24px 3px 24px;
         height: 100%;
         display: flex;
         flex-direction: column;
+        overflow: auto;
 
         @media screen and (max-width:768px) {
             margin-left: 0;
@@ -25,21 +28,23 @@
             max-width: unset;
             border-radius: 20px;
         }
+
         .title {
             font-size: 20px;
             font-weight: 400;
             display: flex;
             align-items: center;
             margin: 0;
-            margin-bottom: 12px;
+            height: 78px;
+            // margin-bottom: 12px;
 
             @media screen and (max-width:768px) {
                 flex-direction: column;
                 font-weight: 600;
             }
 
-            @media screen and (max-width:576px){
-                display:  block;
+            @media screen and (max-width:576px) {
+                display: block;
             }
 
             .formLogo {
@@ -117,17 +122,12 @@
 
             }
         }
-               @media screen and (max-width:425px) {
-  .font42-500{
-            font-size: 3.7rem;
+
+        @media screen and (max-width:425px) {
+            .font42-500 {
+                font-size: 3.7rem;
+            }
         }
-        .body{
-            font-size: 1.2rem;
-        }
-        .title .formLogo{
-            height:84px;
-        }
-               }
     }
 }
 
@@ -176,6 +176,7 @@ mat-form-field.small {
 
 .already-have {
     margin-top: auto;
+
     p {
 
         text-align: center;
@@ -201,4 +202,8 @@ mat-form-field.small {
 .otp_input_fields {
     text-align: center;
     font-size: 2.2rem;
+}
+
+.formLogo:hover {
+    cursor: pointer;
 }

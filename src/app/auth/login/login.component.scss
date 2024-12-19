@@ -1,3 +1,5 @@
+@import '../../../theme/color.scss';
+
 .loginFormWrapper {
     height: 100%;
     // background-color: #f5f7fb;
@@ -225,6 +227,10 @@ mat-form-field.form-field {
     // transform: translate(-50%);
     margin-top: auto;
     text-align: center;
+    a{
+        color: $primary_blue_700;
+        text-decoration: none;
+    }
     @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
         bottom: unset;
         margin-top: 10px;
@@ -242,5 +248,8 @@ mat-form-field.form-field {
     text-align: left;
     color: #592DE8 !important;
     text-decoration: none;
+    cursor: pointer;
+}
+.formLogo:hover{
     cursor: pointer;
 }
