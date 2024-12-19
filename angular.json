@@ -79,8 +79,9 @@
               ]
             },
             "staging":{
+              "aot": true,
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
-              "outputHashing": "bundles",
+              "outputHashing": "all",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
