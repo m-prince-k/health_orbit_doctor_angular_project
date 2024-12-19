@@ -1,6 +1,5 @@
 import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
+ChangeDetectorRef,
   Component,
   ElementRef,
   inject,
@@ -80,102 +79,6 @@ export class DrNewConversationComponent implements OnInit {
   selectedTemplateList: any[] = [];
   errors: any[] = [];
   summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
-  grammarWords: string[] = [
-    'a',
-    'an',
-    'the',
-    'and',
-    'but',
-    'or',
-    'so',
-    'yet',
-    'for',
-    'nor',
-    'with',
-    'on',
-    'in',
-    'at',
-    'to',
-    'from',
-    'by',
-    'as',
-    'of',
-    'if',
-    'is',
-    'are',
-    'was',
-    'were',
-    'be',
-    'being',
-    'been',
-    'do',
-    'does',
-    'did',
-    'have',
-    'has',
-    'had',
-    'i',
-    'you',
-    'he',
-    'she',
-    'it',
-    'we',
-    'they',
-    'my',
-    'your',
-    'his',
-    'her',
-    'its',
-    'our',
-    'their',
-    'this',
-    'that',
-    'these',
-    'those',
-    'there',
-    'here',
-    'who',
-    'whom',
-    'which',
-    'what',
-    'where',
-    'when',
-    'why',
-    'how',
-    'not',
-    'can',
-    'could',
-    'should',
-    'would',
-    'will',
-    'shall',
-    'may',
-    'might',
-    'must',
-    'about',
-    'because',
-    'during',
-    'while',
-    'before',
-    'after',
-    'over',
-    'under',
-    'into',
-    'upon',
-    'out',
-    'through',
-    'across',
-    'up',
-    'down',
-    'off',
-    'against',
-    'around',
-    'among',
-    'between',
-    'like',
-    'since',
-    'than',
-  ];
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   tableColumn = ['Code', 'Description'];
@@ -1845,23 +1748,31 @@ export class DrNewConversationComponent implements OnInit {
   * @returns The most similar object or null.
   */
   findMostSimilarMatch(target: string, array: any[], key: string): any {
+    console.log(target, array, key);
     if (!target || !array || !key) return null;
 
     let mostSimilarItem = null;
     let highestScore = 0;
 
     array.forEach((item) => {
-      const text = item[key]?.trim().toLowerCase();
-      const similarityScore = this.getCosineSimilarity(target, text);
+        // Ensure item[key] is processed as an array
+        const values = Array.isArray(item[key]) ? item[key] : [item[key]];
+        values.forEach((value) => {
+            const text = value?.trim().toLowerCase();
+            if (text) {
+                const similarityScore = this.getCosineSimilarity(target, text);
 
-      if (similarityScore > highestScore) {
-        highestScore = similarityScore;
-        mostSimilarItem = item;
-      }
+                if (similarityScore > highestScore) {
+                    highestScore = similarityScore;
+                    mostSimilarItem = item;
+                }
+            }
+        });
     });
 
     return highestScore >= 0.7 ? mostSimilarItem : null; // Threshold = 0.7
-  }
+}
+
 
   /**
    * Computes the cosine similarity between two strings.
