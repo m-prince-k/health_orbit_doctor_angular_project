@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/shared/pipe/initials.pipe.ts"],
-  "sourcesContent": ["import { Pipe, PipeTransform } from '@angular/core';\n\n@Pipe({\n  name: 'initials',\n  standalone: true \n})\nexport class InitialsPipe implements PipeTransform {\n  transform(value: string): string {\n    if (!value) return '';\n\n    const parts = value.split(' ');\n    if (parts.length > 1) {\n      const firstNameInitial = parts[0].charAt(0).toUpperCase();\n      const lastNameInitial = parts[parts.length - 1].charAt(0).toUpperCase();\n      return firstNameInitial + lastNameInitial;\n    } else {\n      return parts[0].charAt(0).toUpperCase();\n    }\n  }\n}\n"],
-  "mappings": "yCAMA,IAAaA,GAAY,IAAA,CAAnB,MAAOA,CAAY,CACvBC,UAAUC,EAAa,CACrB,GAAI,CAACA,EAAO,MAAO,GAEnB,IAAMC,EAAQD,EAAME,MAAM,GAAG,EAC7B,GAAID,EAAME,OAAS,EAAG,CACpB,IAAMC,EAAmBH,EAAM,CAAC,EAAEI,OAAO,CAAC,EAAEC,YAAW,EACjDC,EAAkBN,EAAMA,EAAME,OAAS,CAAC,EAAEE,OAAO,CAAC,EAAEC,YAAW,EACrE,OAAOF,EAAmBG,CAC5B,KACE,QAAON,EAAM,CAAC,EAAEI,OAAO,CAAC,EAAEC,YAAW,CAEzC,iDAZWR,EAAY,CAAA,gDAAZA,EAAYU,KAAA,GAAAC,WAAA,EAAA,CAAA,CAAA,SAAZX,CAAY,GAAA",
-  "names": ["InitialsPipe", "transform", "value", "parts", "split", "length", "firstNameInitial", "charAt", "toUpperCase", "lastNameInitial", "pure", "standalone"]
-}

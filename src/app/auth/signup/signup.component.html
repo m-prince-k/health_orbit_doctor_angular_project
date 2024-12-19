@@ -152,6 +152,20 @@
                                     }
                                 </div>
                             </div>
+                            <div class="col-12 mt-2">
+                                <div class="form-group">
+                                    <mat-label class="control-label1">Address</mat-label>
+                                    <mat-form-field appearance="outline" class="form-field small">
+                                        <textarea matInput placeholder="Enter your address" formControlName="address"
+                                            autocomplete="off"></textarea>
+                                    </mat-form-field>
+                                    @if(createOrgainsationForm.get('address')?.hasError('required') &&
+                                    createOrgainsationForm.get('address')?.touched){
+                                    <mat-error class="error-msg">Address is required</mat-error>
+                                    }
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </form>

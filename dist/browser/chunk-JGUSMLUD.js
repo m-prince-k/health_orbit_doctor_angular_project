@@ -1,2 +1,0 @@
-import{Gb as a,Hb as o,cc as r,ha as n,lc as i}from"./chunk-XXRBUQHB.js";import"./chunk-CS7K6LXP.js";var m=(()=>{class e{static{this.\u0275fac=function(t){return new(t||e)}}static{this.\u0275cmp=n({type:e,selectors:[["app-market-place"]],standalone:!0,features:[i],decls:2,vars:0,template:function(t,c){t&1&&(a(0,"p"),r(1,"Market Place"),o())}})}}return e})();export{m as MarketPlaceComponent};
-//# sourceMappingURL=chunk-JGUSMLUD.js.map
