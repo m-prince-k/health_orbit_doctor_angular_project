@@ -1,0 +1,2 @@
+import{Gb as i,Hb as a,cc as o,ha as n,lc as r}from"./chunk-XXRBUQHB.js";import"./chunk-CS7K6LXP.js";var l=(()=>{class e{static{this.\u0275fac=function(t){return new(t||e)}}static{this.\u0275cmp=n({type:e,selectors:[["app-create-specialization"]],standalone:!0,features:[r],decls:2,vars:0,template:function(t,c){t&1&&(i(0,"p"),o(1,"create-specialization works!"),a())}})}}return e})();export{l as CreateSpecializationComponent};
+//# sourceMappingURL=chunk-TC644VWT.js.map

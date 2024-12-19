@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/doctor-conversation/conversation-thread/conversation-thread.component.scss"],
+  "sourcesContent": [".conversationWraperr{\r\n    margin-bottom: 40px;\r\n}"],
+  "mappings": "AAAA,CAAA,oBACI,cAAA",
+  "names": []
+}
