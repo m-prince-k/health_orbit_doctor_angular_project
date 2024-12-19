@@ -9,6 +9,12 @@
     "test": "ng test"
   },
   "private": true,
+  "browserslist": [
+    "> 0.5%",
+    "last 2 versions",
+    "iOS >= 14",
+    "not dead"
+  ],
   "dependencies": {
     "@angular/animations": "^18.2.3",
     "@angular/cdk": "^18.2.3",
