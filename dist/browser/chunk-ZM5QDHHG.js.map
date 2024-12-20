@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/home/home.routes.ts"],
+  "sourcesContent": ["import { Routes } from '@angular/router';\r\nexport const routes: Routes = [\r\n\r\n    {\r\n        path: '',\r\n        loadComponent: () => import('./home.component').then(m => m.HomeComponent),\r\n        children: [\r\n            {\r\n                path: '',\r\n                redirectTo: 'patient-create',\r\n                pathMatch: 'full',\r\n            },\r\n            {\r\n                path: 'patient',\r\n                loadChildren: () => import('./doctor/patient.routes').then(m => m.routes)\r\n            },\r\n            {\r\n                path: 'doctor',\r\n                loadChildren: () => import('./organisation/doctor.routes').then(m => m.routes)\r\n            },\r\n            {\r\n                path: 'organisation',\r\n                loadChildren: () => import('./admin/organisation.routes').then(m => m.routes),\r\n            }\r\n        ]\r\n    },\r\n]"],
+  "mappings": "4BACO,IAAMA,EAAiB,CAE1B,CACIC,KAAM,GACNC,cAAeA,IAAM,OAAO,qBAAkB,EAAEC,KAAKC,GAAKA,EAAEC,aAAa,EACzEC,SAAU,CACN,CACIL,KAAM,GACNM,WAAY,iBACZC,UAAW,QAEf,CACIP,KAAM,UACNQ,aAAcA,IAAM,OAAO,qBAAyB,EAAEN,KAAKC,GAAKA,EAAEJ,MAAM,GAE5E,CACIC,KAAM,SACNQ,aAAcA,IAAM,OAAO,qBAA8B,EAAEN,KAAKC,GAAKA,EAAEJ,MAAM,GAEjF,CACIC,KAAM,eACNQ,aAAcA,IAAM,OAAO,qBAA6B,EAAEN,KAAKC,GAAKA,EAAEJ,MAAM,EAC/E,EAER",
+  "names": ["routes", "path", "loadComponent", "then", "m", "HomeComponent", "children", "redirectTo", "pathMatch", "loadChildren"]
+}

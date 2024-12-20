@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/enum/role.ts"],
+  "sourcesContent": ["export enum Role {\r\n    ROLE_S_A = 'Super Admin',\r\n    ROLE_D = 'Doctor',\r\n    ROLE_A = 'Admin',\r\n    ROLE_O = 'Organization'\r\n}\r\n\r\nexport enum RoleCode {\r\n    ROLE_A = 0,\r\n    ROLE_O = 1,\r\n    ROLE_D = 2\r\n}\r\n\r\n\r\nexport enum PendingStatusCode {\r\n    patient = 0,\r\n    transcript = 1,\r\n    optimize = 2,\r\n    summary = 3,\r\n    codes = 4\r\n}"],
+  "mappings": "AAAA,IAAYA,EAAZ,SAAYA,EAAI,CACZA,OAAAA,EAAA,SAAA,cACAA,EAAA,OAAA,SACAA,EAAA,OAAA,QACAA,EAAA,OAAA,eAJQA,CAKZ,EALYA,GAAI,CAAA,CAAA,EAOJC,EAAZ,SAAYA,EAAQ,CAChBA,OAAAA,EAAAA,EAAA,OAAA,CAAA,EAAA,SACAA,EAAAA,EAAA,OAAA,CAAA,EAAA,SACAA,EAAAA,EAAA,OAAA,CAAA,EAAA,SAHQA,CAIZ,EAJYA,GAAQ,CAAA,CAAA",
+  "names": ["Role", "RoleCode"]
+}
