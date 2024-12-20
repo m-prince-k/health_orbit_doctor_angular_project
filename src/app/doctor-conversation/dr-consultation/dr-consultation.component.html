@@ -13,7 +13,7 @@
                     <li [ngClass]="(consultation?.id===modelDataValue?.id)?'active':''"
                         (click)="getConsultation(consultation)">
                         <div class="name">{{consultation?.title}}</div>
-                        <div class="time">{{commonService.parseLocalDate(consultation?.created_at)| date:'EE, MMM d, h:mm a'}}</div>
+                        <div class="time">{{dateService.formatDateCustom(consultation?.created_at,'MMM d y, h:mm a')}}</div>
                     </li>
                     }
                     }@else {
@@ -104,7 +104,7 @@
                         <div class="visit">
                             <div class="title">Last Visit:</div>
                             <div class="value">
-                                {{patientData?.lastvisit ? (patientData?.lastvisit | date:'shortDate'):'---' }}
+                                {{patientData?.lastvisit ?  (dateService.formatToDDMMYYYY(patientData?.lastvisit)):'---' }}
                             </div>
                         </div>
                         <div class="type">

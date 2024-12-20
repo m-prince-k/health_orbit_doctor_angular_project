@@ -42,6 +42,7 @@ import { AuthService } from '../../shared/services/auth.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import similarity from 'compute-cosine-similarity';
 import { ToasterService } from '../../shared/services/toaster.service';
+import { DateService } from '../../shared/services/date.service';
 
 export interface uppendValue {
   summary: string;
@@ -137,6 +138,7 @@ export class DrNewConversationComponent implements OnInit {
   commonService = inject(CommonService);
   authService = inject(AuthService);
   recordingService = inject(RecodingService);
+  dateService = inject(DateService);
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;

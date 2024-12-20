@@ -11,6 +11,7 @@ import { PatientService } from '../../../shared/services/patient.service';
 import { CreateOrganisationComponent } from '../create-organisation/create-organisation.component';
 import { ChartviewComponent } from '../../../shared/components/chartview/chartview.component';
 import { RoleCode } from '../../../shared/enum/role';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-home',
@@ -37,7 +38,8 @@ export class HomeComponent {
   filter_search_key: string | number = '';
   modalService = inject(MatDialog)
   doctorService = inject(DoctorService)
-  commonService = inject(PatientService)
+  commonService = inject(PatientService);
+  dateService = inject(DateService)
   searchForm!: FormGroup;
   statsCount: any[] = [];
   cardBackgroundColor = ['rgb(244 232 255)', 'rgb(255 244 222)', 'rgb(220 252 231)', 'rgb(255 226 230)'];

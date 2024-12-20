@@ -54,7 +54,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{commonService.parseLocalDate(selectedSession?.created_at)| date:'EE, MMM d, h:mm a'}}</mat-hint>
+                                    <mat-hint>{{dateService.formatDateCustom(selectedSession?.created_at,'MMM d, y, h:mm a')}}</mat-hint>
                                     <!-- <span class="count">{{summaryDataList.length}}</span> -->
                                 </div>
                                 <div class="summary-btn">
@@ -247,7 +247,7 @@
                                     </div>
                                     <textarea name="add-notes" [value]="notesValue" (input)="getNotesvalue($event)"
                                         cols="4"></textarea>
-                                    <p class="time">{{ currentTime | date: 'shortTime' }}</p>
+                                    <p class="time">{{ currentTime}}</p>
                                     <button class="savebtn" (click)="sendNotes()">Save</button>
                                 </div>
                                 <div class="add-notes" *ngIf="!is_addNote && notesValue">
@@ -267,7 +267,7 @@
                                         </div>
                                     </div>
                                     <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                    <p class="time">{{ currentTime | date: 'shortTime' }}</p>
+                                    <p class="time">{{ currentTime}}</p>
                                 </div>
                             </div>
                         </div>
@@ -313,19 +313,6 @@
                                 <div class="summarySelectWrapper">
                                     <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up
                                         Letter</p>
-                                    <!-- <mat-form-field>
-                                        <mat-select (valueChange)="getSelectedSummary($event)"
-                                            [value]="selectedSummary">
-                                            @for (items of summaryDataList; track items) {
-                                            <mat-option [value]="items">
-                                                <span>{{items === 'Summary' && selectedPrompt ? (items + ('
-                                                    ('+selectedPrompt+') ')) : items}}</span>
-                                            </mat-option>
-                                            }
-                                        </mat-select>
-                                    </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint> -->
-                                    <!-- <span class="count">{{summaryDataList.length}}</span> -->
                                 </div>
                                 <div class="summary-btn">
 
@@ -416,22 +403,11 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{commonService.parseLocalDate(selectedSession?.created_at)| date:'EE, MMM d, h:mm a'}}</mat-hint>
+                                    <mat-hint>{{dateService.formatDateCustom(selectedSession?.created_at,'MMM d, y, h:mm a')}}</mat-hint>
                                     <span class="count">{{sessionList.length}}</span>
                                 </div>
                                 @if (summaryToggaled) {
                                 <div class="play-pause">
-                                    <!-- @if (!isPlaying) {
-                                    <button class="btn" (click)="playCitation('play')">
-                                        <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle"
-                                            width="30px" height="30px">
-                                    </button>
-                                    }@else {
-                                    <button class="btn" (click)="playCitation('pause')">
-                                        <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle"
-                                            width="24px" height="24px">
-                                    </button>
-                                    } -->
                                     @if (file_url) {
                                     <audio controls #audioPlayer *ngIf="file_url">
                                         <source [src]="file_url">

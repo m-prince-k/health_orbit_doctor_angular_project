@@ -26,7 +26,7 @@
                 </ng-container>
                 <ng-container matColumnDef="Created Date">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header="created_at"> Created Date</th>
-                    <td mat-cell *matCellDef="let element"> {{element.created_at | date : 'd-MMMM-y'}} </td>
+                    <td mat-cell *matCellDef="let element"> {{  dateService.formatToDDMMYYYY(element.created_at)}} </td>
                 </ng-container>
                 <ng-container matColumnDef="Actions">
                     <th mat-header-cell *matHeaderCellDef>Actions</th>
