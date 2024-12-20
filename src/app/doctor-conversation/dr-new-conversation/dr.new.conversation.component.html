@@ -54,7 +54,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at}}</mat-hint>
+                                    <mat-hint>{{selectedSession?.created_at ? (dateService.formatDateCustom(selectedSession?.created_at,'MMM d y, h:mm a')) : '--'}}</mat-hint>
                                     <!-- <span class="count">{{summaryDataList.length}}</span> -->
                                 </div>
                                 <div class="summary-btn">
@@ -349,7 +349,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at}}</mat-hint>
+                                    <mat-hint>{{selectedSession?.created_at ? (dateService.formatDateCustom(selectedSession?.created_at,'MMM d y, h:mm a')):'--'}}</mat-hint>
                                     <span class="count">{{sessionList.length}}</span>
                                 </div>
                                 @if (summaryToggaled) {
