@@ -1,2 +1,0 @@
-import{a}from"./chunk-A75RXDZZ.js";import"./chunk-F3UBPVQ3.js";import"./chunk-KYSCRSTM.js";import"./chunk-DRBHAYEB.js";import"./chunk-I4N6NFZ4.js";import"./chunk-M5SOGMIJ.js";import"./chunk-4PHMT632.js";import"./chunk-STL756VD.js";import"./chunk-MQHSEJMY.js";import"./chunk-U4NGX3IT.js";import"./chunk-GSFMDCVR.js";import"./chunk-YBDIHJU2.js";export{a as DoctorListComponent};
-//# sourceMappingURL=chunk-LNRM2QZR.js.map

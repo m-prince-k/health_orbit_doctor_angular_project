@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/home/doctor/home/home.component.scss"],
-  "sourcesContent": [".patientDashboard{\n    max-width: 1800px;\n    margin: 0 auto;\n}"],
-  "mappings": "AAAA,CAAA,iBACI,UAAA,OADJ,OAEI,EAAA",
-  "names": []
-}
