@@ -13,7 +13,7 @@
                     <li [ngClass]="(consultation?.id===modelDataValue?.id)?'active':''"
                         (click)="getConsultation(consultation)">
                         <div class="name">{{consultation?.title}}</div>
-                        <div class="time">{{dateService.formatDateCustom(consultation?.created_at,'MMM d y, h:mm a')}}</div>
+                        <div class="time">{{consultation?.created_at}}</div>
                     </li>
                     }
                     }@else {
