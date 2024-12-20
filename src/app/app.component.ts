@@ -1,4 +1,4 @@
-import { Component, HostBinding, HostListener, inject, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostBinding, HostListener, inject, Renderer2, TemplateRef, ViewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SharedModule } from './shared/shared.module';
 import { CookieComponent } from './shared/components/cookie/cookie.component';
@@ -20,18 +20,17 @@ import { ToasterComponent } from "./shared/components/toaster/toaster.component"
 export class AppComponent {
   title = 'HealtOrbit-UAE';
   dialogRef!: MatDialogRef<unknown>;
-  // @ViewChild('modalResponsive', { static: true }) modalResponsive!: TemplateRef<unknown>;
   @ViewChild('modalResponsive', { static: true })
   modalResponsive!: TemplateRef<any>;
   pendoService = inject(PendoService);
   commonService = inject(CommonService);
   toasterService = inject(ToasterService);
+  domRendere = inject(Renderer2);
   isShowCookies = false;
-  isModalVisible = false;
-  screenWidth: number = window.innerWidth; // Initial screen width
-  readonly modalBreakpoint = 768;
 
   @HostBinding('attr.app-version') appVersion = environment.appVersion;
+
+  @ViewChild('mobileAppModal') mobileAppModal!:ElementRef<any>;
   modalService = inject(MatDialog);
   closeHighlightBox(event: any) {
     const target = (event as HTMLElement);
@@ -50,6 +49,8 @@ export class AppComponent {
     this.commonService.logoutOnIdle();
   }
 
+
+
   showCookies() {
     const consentCookies = document.cookie;
     if (!consentCookies) {
@@ -60,27 +61,10 @@ export class AppComponent {
   closeCookies(event: boolean) {
     this.isShowCookies = event;
   }
-  showModal() {
-    this.dialogRef = this.modalService.open(this.modalResponsive, {
-      width: '550px',
-      height: '170px',
-      disableClose: true,
-    });
-    this.isModalVisible = true;
-    document.body.classList.add('cdk-overlay-dark-backdrop');
-  }
 
   hideModal() {
-    this.closeModel(false);
-    this.isModalVisible = false;
-    document.body.classList.remove('cdk-overlay-dark-backdrop');
+    console.log(this.mobileAppModal);
+    const appModal = this.mobileAppModal.nativeElement;
+    this.domRendere.setStyle(appModal,'display','none');
   }
-  closeModel(value: any) {
-    if (this.dialogRef) {
-      this.dialogRef.close(value);
-    } else {
-      console.error('Dialog reference is not defined');
-    }
-  }
-
 }

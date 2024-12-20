@@ -11,14 +11,15 @@
     <!-- Taoster Componenet -->
     <app-toaster></app-toaster>
 </div>
-<ng-template #modalResponsive let-message>
-    <div class="create-summary-model">
+
+<div class="createSummaryModalOverlay" #mobileAppModal>
+    <div class="createSummaryModal">
         <div class="close-btn d-flex justify-content-end"><img src="assets/icons/dr-home/patient-session/close.svg"
                 alt="close" (click)="hideModal()">
         </div>
         <div class="header">
-            <div class="name">Get the best experience with our Health Orbit app.</div>
-            <p class="info">Download our app now for seamless access and exclusive features!</p>
+            <h1 class="headline-bold">Get the best experience with our Health Orbit app.</h1>
+            <p class="body">Download our app now for seamless access and exclusive features!</p>
 
         </div>
         <div class="store d-flex justify-content-center align-items-center gap-3 p-3">
@@ -30,4 +31,5 @@
                         src="../assets/playstore.png" alt="play store" /></a></div>
         </div>
     </div>
-</ng-template>
+</div>
+    
