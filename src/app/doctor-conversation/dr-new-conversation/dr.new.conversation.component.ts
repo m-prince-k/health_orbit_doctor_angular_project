@@ -2027,11 +2027,6 @@ export class DrNewConversationComponent implements OnInit {
       this.patientService.postMedicalHistory(payload).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
-            this.toasterService.showToaster({
-              title: 'Success',
-              message:"Patient Details Updated"
-            }, 'success-light')
-           
           }
         }
       })}
