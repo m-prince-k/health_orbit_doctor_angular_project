@@ -54,7 +54,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at ? (dateService.formatDateCustom(selectedSession?.created_at,'MMM d y, h:mm a')) : '--'}}</mat-hint>
+                                    <mat-hint>{{selectedSession?.created_at ? (selectedSession?.created_at | date:'short') : '--'}}</mat-hint>
                                     <!-- <span class="count">{{summaryDataList.length}}</span> -->
                                 </div>
                                 <div class="summary-btn">
@@ -88,24 +88,6 @@
                         <div class="custom-scroll h-100 overflow-auto" id="scroll_top_for_note">
                             <main>
                                 @if (selectedSummary==='Summary') {
-                                <!-- <div class="p-3 summary-wrapper">
-                                        @for (item of summaryDataValue; track $index) {
-                                        @if(item){
-                                        @if(item.primary_key){
-                                        <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
-                                        }
-                                        @if(item.value){
-                                        <ul>
-                                            @for (subItem of item.value; track $index) {
-                                            <li class="body" [innerHTML]="subItem" (click)="highlightfromSummary($event)">
-                                            </li>
-                                            }
-                                        </ul>
-                                        }
-    
-                                        }
-                                        }
-                                    </div> -->  
                                 <ng-container>
                                     <div class="p-3 summary-wrapper">
                                         @if(summaryDataValue.length){
@@ -349,7 +331,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at ? (dateService.formatDateCustom(selectedSession?.created_at,'MMM d y, h:mm a')):'--'}}</mat-hint>
+                                    <mat-hint>{{selectedSession?.created_at ? (selectedSession?.created_at | date:'short'):'--'}}</mat-hint>
                                     <span class="count">{{sessionList.length}}</span>
                                 </div>
                                 @if (summaryToggaled) {
