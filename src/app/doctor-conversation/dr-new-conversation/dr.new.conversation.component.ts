@@ -1260,7 +1260,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   sendNotes() {
-    debugger;
     if(!this.notesInputValue){
  this.toasterService.showToaster({
         title: 'Error',
@@ -1297,6 +1296,7 @@ export class DrNewConversationComponent implements OnInit {
   update_note(note: string) {
     if (note) {
       this.notesValue = note;
+      this.notesInputValue=this.notesValue;
       this.hideNotesButton = false;
       this.conversationService.isTranslate.update(prevValue => prevValue = false);
     } else {
@@ -2059,8 +2059,10 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 cancelNotes(){
-   this.is_addNote = false;
-   this.notesInputValue="";
+  //  this.is_addNote = false;
+  this.hideNotesButton=true;
+  //  this.notesInputValue="";
+   this.is_addNote=false;
 }
   ngOnDestroy() {
     this.destroy$.next();
