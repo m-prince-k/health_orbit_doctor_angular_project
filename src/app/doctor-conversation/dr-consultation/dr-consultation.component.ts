@@ -101,6 +101,12 @@ export class DrConsultationComponent implements OnInit {
                 next: (res: any) => {
                     if (res && res.status === 200) {
                         this.consultationData = res.data;
+                        this.consultationData = this.consultationData.map((consultation:any)=>{
+                            return {
+                                ...consultation, 
+                                created_at:this.dateService.formatToFullDateWithTime(consultation.created_at)
+                            }
+                        })
                         if(this.modelData && this.modelData.modalType === 'consultationCard'){
                             this.getConsultationData(this.modelData.data);
                         }else if (this.modelData && this.modelData?.modalType === 'show_all'){

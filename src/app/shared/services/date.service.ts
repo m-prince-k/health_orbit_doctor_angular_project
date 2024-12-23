@@ -53,6 +53,11 @@ export class DateService {
     const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
     return formatDate(parsedDate, 'EEEE, MMMM d, y', locale);
   }
+   // Returns date in "EEEE, MMMM d, y" format (e.g., "Monday, January 1, 2024")
+   formatToFullDateWithTime(date: string | Date, locale: string = 'en-US'): string {
+    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
+    return formatDate(parsedDate, 'EEEE, MMM d, y, hh:mm a', locale);
+  }
 
   // Returns time in "HH:mm:ss a" format (e.g., "03:45:22 PM")
   formatToTime(date: string | Date, locale: string = 'en-US'): string {

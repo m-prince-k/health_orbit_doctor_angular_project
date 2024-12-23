@@ -1,5 +1,5 @@
 import {
-ChangeDetectorRef,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   inject,
@@ -33,7 +33,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { NgIf } from '@angular/common';
+import { formatDate, NgIf } from '@angular/common';
 import { PatientFormComponent } from '../../shared/components/patient-form/patient-form.component';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
@@ -562,6 +562,13 @@ export class DrNewConversationComponent implements OnInit {
               this.update_file_url(response?.data?.file_url);
               this.transcripttion_id = response?.data?.id;
               this.sessionList = response?.data?.sessions.sort((a: any, b: any) => a.id - b.id);
+              this.sessionList = this.sessionList.map((session: any) => {
+                return {
+                  ...session,
+                  created_at: this.dateService.formatToFullDateWithTime(session?.created_at)
+                }
+              })
+              console.log(this.selectedSession, "selectedSession");
               this.symptomsArray =
                 this.sessionList.map((session: any) => session?.symptoms)[0] &&
                 this.sessionList
@@ -570,6 +577,10 @@ export class DrNewConversationComponent implements OnInit {
               if (this.sessionList.length) {
                 this.selectedSession =
                   this.sessionList[this.sessionList.length - 1];
+                  this.selectedSession = { ...this.selectedSession, created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at) }
+                  console.log(this.selectedSession, "selected session");
+
+
               }
               this.is_summary_available = false;
               this.ngZone.run(() => {
@@ -643,7 +654,7 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: Optimize_Transcript_Response) => {
             if (response && response?.status === 200) {
               if (response?.data?.optimized_transcript) {
-                 this.postPatientHistory();
+                this.postPatientHistory();
                 this.toasterService.showToaster({
                   title: "Success",
                   message: 'Optimized Transcript generated successfully',
@@ -836,7 +847,7 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
-    console.log(this.transcripttion_id,"asdfghjk")
+    console.log(this.transcripttion_id, "asdfghjk")
     this.commonService.showLoader();
     setTimeout(() => {
       this.conversationService
@@ -929,11 +940,11 @@ export class DrNewConversationComponent implements OnInit {
 
       this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
-            const patientId=response?.data?.id;
+          const patientId = response?.data?.id;
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
-          if(response?.data?.patientmedical_history){
+          if (response?.data?.patientmedical_history) {
             this.medicalHistory = response?.data?.patientmedical_history[0] || null;
           }
         },
@@ -1010,8 +1021,17 @@ export class DrNewConversationComponent implements OnInit {
             if (sessionData.length) {
               this.appendData(sessionData[0]);
               this.sessionList = sessionData.sort((a: any, b: any) => a.id - b.id);
+              this.sessionList = this.sessionList.map((session: any) => {
+                return {
+                  ...session,
+                  created_at: this.dateService.formatToFullDateWithTime(session?.created_at)
+                }
+              });
+              console.log(this.sessionList, "sessionList");
               this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
               this.selectedSession = sessionData[sessionData.length - 1];
+              console.log(this.selectedSession, "selected session handle Complete")
+              this.selectedSession = { ...this.selectedSession, created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at) }
               this.doctorData.name = response?.data?.created_by?.full_name;
               this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
               this.selectedPrompt = sessionData[sessionData.length - 1]?.prompt;
@@ -1757,23 +1777,23 @@ export class DrNewConversationComponent implements OnInit {
     let highestScore = 0;
 
     array.forEach((item) => {
-        // Ensure item[key] is processed as an array
-        const values = Array.isArray(item[key]) ? item[key] : [item[key]];
-        values.forEach((value) => {
-            const text = value?.trim().toLowerCase();
-            if (text) {
-                const similarityScore = this.getCosineSimilarity(target, text);
+      // Ensure item[key] is processed as an array
+      const values = Array.isArray(item[key]) ? item[key] : [item[key]];
+      values.forEach((value) => {
+        const text = value?.trim().toLowerCase();
+        if (text) {
+          const similarityScore = this.getCosineSimilarity(target, text);
 
-                if (similarityScore > highestScore) {
-                    highestScore = similarityScore;
-                    mostSimilarItem = item;
-                }
-            }
-        });
+          if (similarityScore > highestScore) {
+            highestScore = similarityScore;
+            mostSimilarItem = item;
+          }
+        }
+      });
     });
 
     return highestScore >= 0.7 ? mostSimilarItem : null; // Threshold = 0.7
-}
+  }
 
 
   /**
@@ -2015,21 +2035,22 @@ export class DrNewConversationComponent implements OnInit {
     this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue)); // Restore original data
     this.dialogRef.close();
   }
-  
-   postPatientHistory() {
-      const consultation_id = this.encryptionService.getDecryptedData(
+
+  postPatientHistory() {
+    const consultation_id = this.encryptionService.getDecryptedData(
       'last_consultation_id'
     );
-    if(consultation_id){
-     const payload = {
-      id: consultation_id
-    };
+    if (consultation_id) {
+      const payload = {
+        id: consultation_id
+      };
       this.patientService.postMedicalHistory(payload).subscribe({
         next: (response: any) => {
           if (response && response?.status === 200) {
           }
         }
-      })}
+      })
+    }
   }
 
   ngOnDestroy() {
