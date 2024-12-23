@@ -618,7 +618,7 @@ export class DrNewConversationComponent implements OnInit {
       .sort((a: any, b: any) => a.id - b.id)
       .map((session: any) => ({
         ...session,
-        created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
+        created_at: this.dateService.formatToFullDateWithTime(session?.created_at.replace(' ','T')),
       }));
   
     this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
@@ -626,7 +626,7 @@ export class DrNewConversationComponent implements OnInit {
     if (this.sessionList.length) {
       this.selectedSession = {
         ...this.sessionList[this.sessionList.length - 1],
-        created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
+        created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at.replace(' ','T')),
       };
     }
   
@@ -1050,7 +1050,7 @@ export class DrNewConversationComponent implements OnInit {
             .sort((a: any, b: any) => (a.id ?? 0) - (b.id ?? 0))
             .map((session: any) => ({
               ...session,
-              created_at: this.dateService.formatToFullDateWithTime(session?.created_at ?? '')
+              created_at: this.dateService.formatToFullDateWithTime(session?.created_at.replace(' ','T') ?? '')
             }));
   
           console.log(this.sessionList, "sessionList");
@@ -1063,7 +1063,7 @@ export class DrNewConversationComponent implements OnInit {
           const latestSession = sessionData[sessionData.length - 1] ?? {};
           this.selectedSession = {
             ...latestSession,
-            created_at: this.dateService.formatToFullDateWithTime(latestSession?.created_at ?? '')
+            created_at: this.dateService.formatToFullDateWithTime(latestSession?.created_at.replace(' ','T') ?? '')
           };  
           // Extracting doctor data
           const createdBy = response?.data?.created_by ?? {};

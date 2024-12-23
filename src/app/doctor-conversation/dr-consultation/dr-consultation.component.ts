@@ -104,7 +104,7 @@ export class DrConsultationComponent implements OnInit {
                         this.consultationData = this.consultationData.map((consultation:any)=>{
                             return {
                                 ...consultation, 
-                                created_at:this.dateService.formatToFullDateWithTime(consultation.created_at)
+                                created_at:this.dateService.formatToFullDateWithTime(consultation.created_at.replace(' ','T'))
                             }
                         })
                         if(this.modelData && this.modelData.modalType === 'consultationCard'){
