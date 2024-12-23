@@ -63,7 +63,6 @@ export class AppComponent {
   }
 
   hideModal() {
-    console.log(this.mobileAppModal);
     const appModal = this.mobileAppModal.nativeElement;
     this.domRendere.setStyle(appModal,'display','none');
   }

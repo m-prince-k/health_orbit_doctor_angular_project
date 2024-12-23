@@ -270,55 +270,6 @@ export class DrNewConversationComponent implements OnInit {
     // Return flattened result
     return Object.values(result);
   }
-
-
-
-  // flattenNestedObject(parsedObj: any): Array<any> {
-  //   let result: any = {};
-  //   if (!parsedObj && typeof parsedObj !== 'object') return [];
-
-  //   function recursive(parentKey: string, parentObj: any, childObj: any) {
-  //     let tempArray = [];
-  //     for (const key2 in childObj) {
-  //       if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
-
-  //         // console.log(childObj[key2],"nested obj")
-  //         // checking value 
-
-  //         const childValue = childObj[key2]['value'];
-  //         if (childValue.length) {
-  //           for (const value of childValue) {
-  //             console.log(value)
-  //             if (typeof value === 'object') {
-  //               recursive(key2, childObj, value);
-  //             }
-  //           }
-  //         }
-  //         tempArray.push(childObj[key2]);
-  //         parentObj[parentKey]['value'] = tempArray;
-  //       }
-  //     }
-  //   }
-  //   for (const key in parsedObj) {
-  //     if (Object.prototype.hasOwnProperty.call(parsedObj, key)) {
-  //       if (Array.isArray(parsedObj[key]['value'])) {
-  //         const nestedObject = parsedObj[key]['value'];
-  //         if (nestedObject.length) {
-  //           for (const nestedobj of nestedObject) {
-  //             if (typeof nestedobj === 'object') {
-  //               recursive(key, parsedObj, nestedobj)
-  //             } else {
-  //             }
-  //           }
-  //         }
-  //       }
-  //       result[key] = parsedObj[key];
-  //     }
-  //   }
-
-  //   return Object.values(result);
-  // }
-
   checkObject(target: any) {
     return typeof (target) === 'object';
   }
@@ -869,7 +820,6 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
-    console.log(this.transcripttion_id, "asdfghjk")
     this.commonService.showLoader();
     setTimeout(() => {
       this.conversationService
@@ -974,7 +924,6 @@ export class DrNewConversationComponent implements OnInit {
         },
         complete: () => {
           const conversationType = this.encryptionService.getDecryptedData('session_type')! || this.conversationService.conversationType();
-          console.log(conversationType, "conversationType");
           if (conversationType !== conversationOptions.Follow_Up_Conversation) {
             this.handleComplete();
           }
@@ -1056,7 +1005,6 @@ export class DrNewConversationComponent implements OnInit {
               created_at: this.dateService.formatToFullDateWithTime(session?.created_at.replace(' ','T') ?? '')
             }));
   
-          console.log(this.sessionList, "sessionList");
   
           // Extracting symptoms from the first session
           const firstSessionSymptoms = this.sessionList[0]?.symptoms ?? '';
@@ -1171,7 +1119,6 @@ export class DrNewConversationComponent implements OnInit {
     if (data) {
       this.isCitationOff = false;
       this.selectedSession = data;
-      console.log(this.selectedSession, "data nunnnn")
       this.conversationService
         .getSessionData({
           session_id: data?.session_id,
@@ -1818,7 +1765,6 @@ export class DrNewConversationComponent implements OnInit {
   * @returns The most similar object or null.
   */
   findMostSimilarMatch(target: string, array: any[], key: string): any {
-    console.log(target, array, key);
     if (!target || !array || !key) return null;
 
     let mostSimilarItem = null;
@@ -2060,7 +2006,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   onSubChildBlur(event:Event, target:any){
-    console.log(event, target);
     const inputValue = (event.target as HTMLElement).textContent!.trim();
     if(inputValue){
       target.value = inputValue;
