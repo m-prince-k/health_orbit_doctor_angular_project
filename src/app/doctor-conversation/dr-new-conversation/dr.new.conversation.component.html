@@ -681,7 +681,7 @@
                                 </ul>
                                 @if(isSummaryEditable){
                                 <button class="btn" (click)="addNewSubChildItem(subChildItem.value)">
-                                    Add New Line
+                                    Add New Line 1
                                 </button>
                                 }
                                 }@else {
@@ -692,7 +692,7 @@
                                 <!-- subNested child Item -->
                                 }
                                 @if(isSummaryEditable){
-                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add New Line</button>
+                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add New Line 2</button>
                                 }
                             </ul>
                             <!-- nested item -->
@@ -708,16 +708,12 @@
                         </ul>
                         @if(isSummaryEditable && !checkObject(subItem.value[0]) ){
                         <button class="btn" (click)="addNewSubItem(mainIndex, parentIndex)">
-                            <p class="subtitle">Add New Line</p>
+                            <p class="subtitle">Add New Line 3</p>
                         </button>
                         }
                         }@else {
-                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable">
-                            {{subItem.value || ''}}</p>
-                        <button class="btn" (click)="addNewItem($index)">
-                            <p class="subtitle">Add New Line</p>
-                        </button>
-                        }
+                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable" (blur)="onSubChildBlur($event, subItem)">
+                            {{subItem.value || ''}}</p>}
 
                         }@else {
                         <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subItem || ''"
@@ -729,7 +725,7 @@
                     </ul>
                     @if(isSummaryEditable){
                     <button class="btn" (click)="addNewList($index)">
-                        <p class="subtitle">Add New Line</p>
+                        <p class="subtitle">Add New Line 5</p>
                     </button>
                     }
                     }

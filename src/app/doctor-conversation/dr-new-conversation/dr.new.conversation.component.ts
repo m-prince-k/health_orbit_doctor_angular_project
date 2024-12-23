@@ -645,6 +645,9 @@ export class DrNewConversationComponent implements OnInit {
     this.isCitationOff = false;
     this.transcriptOption = 'original';
     this.optimized_transcrip_value = '';
+    this.summaryToggaled = false;
+    this.summaryDataValue = [];
+    this.is_summary_available = false;
     this.handleOptimizeTranscript();
   }
 
@@ -2054,7 +2057,16 @@ export class DrNewConversationComponent implements OnInit {
     } else {
       targetList.splice(targetIndex, 1)
     }
+  }
 
+  onSubChildBlur(event:Event, target:any){
+    console.log(event, target);
+    const inputValue = (event.target as HTMLElement).textContent!.trim();
+    if(inputValue){
+      target.value = inputValue;
+    }else{
+      target.value = '';
+    }
   }
 
   saveEditedSummary() {
