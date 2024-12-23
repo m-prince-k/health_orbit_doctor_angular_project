@@ -25,6 +25,7 @@ export class DateService {
 
   // Handle invalid or missing date
   private handleInvalidDate(date: string | Date): Date | null {
+    console.log(date, "dateeee");
     if (!date) return null;
     if (typeof date === 'string') return this.parseDateString(date);
     return isNaN(date.getTime()) ? null : date;
