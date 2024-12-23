@@ -271,6 +271,7 @@ export interface Generate_Summary_Response {
     created_at: string
     updated_at: string
     deleted_at: any
+    task_id:string;
   }
   
   export interface CreatedBy {

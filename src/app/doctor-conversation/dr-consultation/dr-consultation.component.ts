@@ -207,8 +207,6 @@ export class DrConsultationComponent implements OnInit {
                         this.doctorData = created_by;
                         this.doctorData.patient_type = [{ name: patient_type }];
                         this.doctorData.symptoms = sessionData.symptoms  &&  sessionData.symptoms.split(',').map((el: any) => ({ name: el }));
-
-
                         try {
                             const parsedSummary = JSON.parse(sessionData.edited_summary || sessionData.summary);
                             this.summaryData = this.flattenNestedObject(parsedSummary);

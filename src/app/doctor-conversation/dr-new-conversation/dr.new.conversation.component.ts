@@ -43,6 +43,7 @@ import { AuthService } from '../../shared/services/auth.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import similarity from 'compute-cosine-similarity';
 import { ToasterService } from '../../shared/services/toaster.service';
+import { WebSocketServiceService } from '../../shared/services/web-socket-service.service';
 
 export interface uppendValue {
   summary: string;
@@ -247,7 +248,10 @@ export class DrNewConversationComponent implements OnInit {
   symptomsArray: string[] = [];
   selectedPromptId!: number;
   referralLetterData: { primary_key: string, value: string } | null = null;
+  taskStatus: string | null = null;
+  taskResult: string | null = null;
   constructor(
+    private wsService: WebSocketServiceService,
     private modalService: MatDialog,
     private patientService: PatientService,
     private conversationService: ConversationService,
@@ -258,6 +262,16 @@ export class DrNewConversationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+  this.wsService.onTaskStatus((data) => {
+      this.taskStatus = data.status;
+      this.taskResult = data.result;
+      console.log('Task status:', data);
+    });
+    this.wsService.onError((error) => {
+      console.error('Error:', error);
+    });
+
+
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
@@ -882,6 +896,11 @@ export class DrNewConversationComponent implements OnInit {
       next: (res: Generate_Summary_Response) => {
         if (res) {
           if (res && res?.status === 200) {
+            const taskId = res?.data?.task_id;
+
+            if (taskId) {
+              this.startWebSocketTask(taskId);
+            }
             this.toasterService.showToaster({
               title: "Success",
               message: 'Summary generated successfully',
@@ -920,6 +939,38 @@ export class DrNewConversationComponent implements OnInit {
     });
 
   }
+startWebSocketTask(taskId: string): void {
+  this.wsService.startTask(taskId);
+
+  this.wsService.onTaskStatus((data) => {
+    console.log('Task status:', data.status);
+
+    if (data.status === 'success') {
+      console.log('Summary generation completed successfully:', JSON.stringify(data));
+
+      this.toasterService.showToaster(
+        {
+          title: 'Success',
+          message: 'Task completed successfully!',
+        },
+        'success-light'
+      );
+      this.wsService.closeWebSocket();
+    }
+  });
+
+  this.wsService.onError((error) => {
+    console.error('WebSocket Error:', error.message);
+    this.toasterService.showToaster(
+      {
+        title: 'Error',
+        message: 'WebSocket Error: ' + error.message,
+      },
+      'error-light'
+    );
+    this.wsService.closeWebSocket();
+  });
+}
 
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
@@ -2079,6 +2130,7 @@ export class DrNewConversationComponent implements OnInit {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
+    this.wsService.closeWebSocket();
   }
 
 }
