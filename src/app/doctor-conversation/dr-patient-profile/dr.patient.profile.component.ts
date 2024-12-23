@@ -62,7 +62,7 @@ export class DrPatientProfileComponent implements OnInit {
         }
         this.consultationData = this.consultationData.map((consultation:any)=>{
             return {
-                ...consultation, created_at:this.dateService.formatToShortMonthDayYear(consultation?.created_at)
+                ...consultation, created_at:this.dateService.formatToShortMonthDateYear(consultation?.created_at)
             }
         })
     }

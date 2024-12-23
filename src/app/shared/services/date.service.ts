@@ -1,4 +1,3 @@
-import { formatDate } from '@angular/common';
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -8,114 +7,156 @@ export class DateService {
 
   constructor() { }
 
-  // Returns current date and time in ISO format
+  // Returns the current date and time in ISO format
   getCurrentISODate(): string {
     return new Date().toISOString();
   }
 
   // Parse date string to Date object
-  parseDateString(dateString: string): Date {
-    return new Date(dateString);
+  parseDateString(dateString: string): Date | null {
+    const parsedDate = new Date(dateString);
+    return isNaN(parsedDate.getTime()) ? null : parsedDate;
+  }
+
+  // Helper method to add leading zero for single-digit values
+  private pad(value: number): string {
+    return value < 10 ? `0${value}` : `${value}`;
+  }
+
+  // Handle invalid or missing date
+  private handleInvalidDate(date: string | Date): Date | null {
+    if (!date) return null;
+    if (typeof date === 'string') return this.parseDateString(date);
+    return isNaN(date.getTime()) ? null : date;
   }
 
   // Format date to "DD-MM-YYYY"
-  formatToDDMMYYYY(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'dd/MM/yyyy', locale);
+  formatToDDMMYYYY(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    return `${this.pad(validDate.getDate())}/${this.pad(validDate.getMonth() + 1)}/${validDate.getFullYear()}`;
   }
 
   // Format date to "MM-DD-YYYY"
-  formatToMMDDYYYY(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'MM-dd-yyyy', locale);
+  formatToMMDDYYYY(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    return `${this.pad(validDate.getMonth() + 1)}-${this.pad(validDate.getDate())}-${validDate.getFullYear()}`;
   }
 
   // Format date to "YYYY-MM-DD"
-  formatToYYYYMMDD(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'yyyy-MM-dd', locale);
+  formatToYYYYMMDD(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    return `${validDate.getFullYear()}-${this.pad(validDate.getMonth() + 1)}-${this.pad(validDate.getDate())}`;
   }
 
   // Format date and time to "DD-MM-YYYY HH:mm:ss"
-  formatToDDMMYYYYHHMMSS(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'dd-MM-yyyy HH:mm:ss', locale);
+  formatToDDMMYYYYHHMMSS(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    return `${this.formatToDDMMYYYY(validDate)} ${this.pad(validDate.getHours())}:${this.pad(validDate.getMinutes())}:${this.pad(validDate.getSeconds())}`;
   }
 
   // Format date and time to "YYYY-MM-DDTHH:mm:ss"
-  formatToISOWithoutTimezone(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, "yyyy-MM-dd'T'HH:mm:ss", locale);
+  formatToISOWithoutTimezone(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    return `${this.formatToYYYYMMDD(validDate)}T${this.pad(validDate.getHours())}:${this.pad(validDate.getMinutes())}:${this.pad(validDate.getSeconds())}`;
   }
 
-  // Returns date in "EEEE, MMMM d, y" format (e.g., "Monday, January 1, 2024")
-  formatToFullDate(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'EEEE, MMMM d, y', locale);
-  }
-   // Returns date in "EEEE, MMMM d, y" format (e.g., "Monday, January 1, 2024")
-   formatToFullDateWithTime(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'EEEE, MMM d, y, hh:mm a', locale);
+  // Returns date in "MMMM d, yyyy" format
+  formatToMonthDayYear(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+    return `${months[validDate.getMonth()]} ${validDate.getDate()}, ${validDate.getFullYear()}`;
   }
 
-  // Returns time in "HH:mm:ss a" format (e.g., "03:45:22 PM")
-  formatToTime(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'hh:mm:ss a', locale);
+  // Returns date in "EEE, MMM d, yyyy" format
+  formatToFullDate(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thur", "Fri", "Sat"];
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+    return `${days[validDate.getDay()]}, ${months[validDate.getMonth()]} ${validDate.getDate()}, ${validDate.getFullYear()}`;
   }
 
-  // Returns date in "MMMM d, y" format (e.g., "January 1, 2024")
-  formatToMonthDayYear(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'MMMM d, y', locale);
+  // Returns date and time in "EEE, MMM d, yyyy, hh:mm a"
+  formatToFullDateWithTime(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const time = this.formatTo12HourTime(validDate);
+    return `${this.formatToFullDate(validDate)}, ${time}`;
   }
 
-  // Returns date in "MMM d, y" format (e.g., "Jan 1, 2024")
-  formatToShortMonthDayYear(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'MMM d, y', locale);
+  // Returns time in "hh:mm:ss a" format
+  formatToTime(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const hours = validDate.getHours();
+    const minutes = this.pad(validDate.getMinutes());
+    const seconds = this.pad(validDate.getSeconds());
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    return `${this.pad(hours % 12 || 12)}:${minutes}:${seconds} ${ampm}`;
   }
 
-  // Returns date in "d MMM, y" format (e.g., "1 Jan, 2024")
-  formatToDayShortMonthYear(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'd MMM, y', locale);
+  // Returns time in 24-hour format "HH:mm"
+  formatTo24HourTime(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    return `${this.pad(validDate.getHours())}:${this.pad(validDate.getMinutes())}`;
   }
 
-  // Returns only month and year in "MMMM yyyy" format (e.g., "January 2024")
-  formatToMonthYear(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'MMMM yyyy', locale);
+  // Returns time in 12-hour clock format "hh:mm a"
+  formatTo12HourTime(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const hours = validDate.getHours();
+    const minutes = this.pad(validDate.getMinutes());
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    return `${this.pad(hours % 12 || 12)}:${minutes} ${ampm}`;
   }
 
-  // Returns only year in "yyyy" format
-  formatToYear(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'yyyy', locale);
+  // Returns date in "MMM d, yyyy" format
+  formatToShortMonthDateYear(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${months[validDate.getMonth()]} ${validDate.getDate()}, ${validDate.getFullYear()}`;
   }
 
-  // Returns only time in "HH:mm" format (24-hour clock)
-  formatTo24HourTime(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'HH:mm', locale);
+  // Returns date in "d MMM, yyyy" format
+  formatToDayShortMonthYear(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${validDate.getDate()} ${months[validDate.getMonth()]}, ${validDate.getFullYear()}`;
   }
 
-  // Returns time in 12-hour clock format "hh:mm a" (e.g., "03:45 PM")
-  formatTo12HourTime(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'hh:mm a', locale);
+  // Returns date in "MMMM yyyy" format
+  formatToMonthYear(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    return `${months[validDate.getMonth()]} ${validDate.getFullYear()}`;
   }
 
-   // Returns date and time in "MM/DD/YYYY, h:mm a" format (e.g., "09/24/2024, 9:30 am")
-   formatToCustomDateTime(date: string | Date, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, 'MM/dd/yyyy, h:mm a', locale);
+  // Returns date in "yyyy" format
+  formatToYear(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    return `${validDate.getFullYear()}`;
   }
 
-  // Generic date formatter for custom formats
-  formatDateCustom(date: string | Date, format: string, locale: string = 'en-US'): string {
-    const parsedDate = typeof date === 'string' ? this.parseDateString(date) : date;
-    return formatDate(parsedDate, format, locale);
+  // Returns date in "MM/dd/yyyy, h:mm a" format
+  formatToCustomDateTime(date: string | Date): string {
+    const validDate = this.handleInvalidDate(date);
+    if (!validDate) return 'Invalid Date';
+    const month = this.pad(validDate.getMonth() + 1);
+    const day = this.pad(validDate.getDate());
+    const year = validDate.getFullYear();
+    const time = this.formatTo12HourTime(validDate);
+    return `${month}/${day}/${year}, ${time}`;
   }
 }
