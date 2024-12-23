@@ -37,7 +37,7 @@ export enum conversationOptions{
 }
 
 
-export  type ComponentType = 'Form' | 'ModalForm';
+export  type ComponentType = 'Form' | 'ModalForm' | 'AddPatientModalForm';
 
 
 // 

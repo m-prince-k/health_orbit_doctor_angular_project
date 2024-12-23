@@ -10,6 +10,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { DatePipe } from '@angular/common';
 import { ToasterService } from '../../../shared/services/toaster.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-specialization-list',
@@ -28,6 +29,7 @@ export class SpecializationListComponent implements AfterViewChecked {
   modalService = inject(MatDialog)
   doctorService = inject(DoctorService)
   commonService = inject(PatientService)
+  dateService = inject(DateService);
   searchForm!: FormGroup;
   specializationForm!: FormGroup;
   cardBackgroundColor = ['rgb(244 232 255)', 'rgb(255 244 222)', 'rgb(220 252 231)', 'rgb(255 226 230)']

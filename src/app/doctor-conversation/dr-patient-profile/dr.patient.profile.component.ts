@@ -9,6 +9,7 @@ import { CommonService } from '../../shared/services/common.service';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { conversationOptions } from '../../shared/constant/options.modal';
+import { DateService } from '../../shared/services/date.service';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -31,6 +32,7 @@ export class DrPatientProfileComponent implements OnInit {
     encryptionService = inject(EncryptionService);
     modalService = inject(MatDialog);
     commonService = inject(CommonService);
+    dateService = inject(DateService);
     router = inject(Router)
     activeConsultation!: number;
     sessionType!: number;
@@ -44,7 +46,7 @@ export class DrPatientProfileComponent implements OnInit {
         day: 'numeric',
     }
 
-
+  @Input() medicalHistory!: any;
     @Input() patientData!: any;
     @Input() consultationData: any = [];
     @Input() doctorData!: any;
@@ -55,6 +57,14 @@ export class DrPatientProfileComponent implements OnInit {
 
     ngOnChanges(changes: SimpleChanges) {
         this.activeConsultation = this.consultationData[0]?.id;
+        if(this.medicalHistory){
+            this.medicalHistory = this.medicalHistory;
+        }
+        this.consultationData = this.consultationData.map((consultation:any)=>{
+            return {
+                ...consultation, created_at:this.dateService.formatToShortMonthDateYear(consultation?.created_at)
+            }
+        })
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');

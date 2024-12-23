@@ -13,6 +13,7 @@ import { debounceTime, switchMap } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { FormControl, FormGroup } from '@angular/forms';
 import { DatePipe, NgStyle } from '@angular/common';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-patient-history',
@@ -40,6 +41,7 @@ export class PatientHistoryComponent implements AfterViewInit {
   modalService = inject(MatDialog)
   patientService = inject(PatientService)
   activatedRoute = inject(ActivatedRoute);
+  dateService = inject(DateService);
   searchForm!: FormGroup;
   completedStatus:any = {
     "0":"Patient Added",

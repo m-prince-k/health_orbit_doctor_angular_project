@@ -53,6 +53,11 @@ export const DoctorRoutes: Routes = [
                 loadComponent: () => import('./dr-settings/dr.settings.component').then(m => m.DrSettingsComponent),
                 title: 'Settings',
             },
+            {
+                path:'market',
+                loadComponent: () => import('./market-place/market-place.component').then(m=>m.MarketPlaceComponent),
+                title:'Market Place'
+            }
         ]
     },
 

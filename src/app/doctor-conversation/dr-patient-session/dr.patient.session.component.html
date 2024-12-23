@@ -8,7 +8,7 @@
         <div class="file-data">
             <div class="file">
                 <div class="name-size">
-                    <span class="name">{{uploadedFile?.name}}</span>
+                    <span class="name" [matTooltip]="uploadedFile?.name">{{uploadedFile?.name}}</span>
                     @if (uploadProgress==100) {
                     <span class="size">{{(uploadedFile?.size / (1024 * 1024)).toFixed(2)}}mb</span>
                     }@else {
@@ -73,8 +73,8 @@
 @if(!startRecord){
 <div class="record-started-page">
     <div class="frame">
-        <div class="audio_wave"><img src="assets/icons/dr-home/patient-session/audio_wave.png" alt="audio_wave"></div>
-        <div class="wave"><img src="assets/icons/dr-home/patient-session/wave.png" alt="wave"></div>
+        <img src="assets/icons/dr-home/patient-session/audio_wave.png" alt="audio_wave">
+        <img src="assets/icons/dr-home/patient-session/wave.png" alt="wave">
     </div>
     <div class="timing-status">
         <div class="timing">{{recordingService.displayTime || '00:00'}}</div>
@@ -99,7 +99,7 @@
             </div>
         </div>
         <div class="model-body text-start">
-            <div class="d-flex gap-4 mb-3 justify-content-between">
+            <div class="patient-session d-flex gap-2 mb-3 justify-content-between flex-wrap">
                 <mat-label class="body">Does the patient participate in the conversation ?</mat-label>
                 <div class="button r m-0" id="button-1">
                     <input type="checkbox" class="checkbox" (change)="selectConversation($event)" />
@@ -108,7 +108,7 @@
                 </div>
             </div>
             @if(isRecording){
-            <div class="d-flex gap-4 justify-content-between" [ngClass]="!isConversationSelected ?'disabled':null">
+            <div class="d-flex gap-4 justify-content-between flex-wrap" [ngClass]="!isConversationSelected ?'disabled':null">
                 <mat-label class="body text-left">Do you have patient consent for recording the session ?</mat-label>
                 <div class="button r m-0" id="button-1">
                     <input type="checkbox" class="checkbox" [disabled]="!isConversationSelected"

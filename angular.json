@@ -79,6 +79,9 @@
               ]
             },
             "staging":{
+              "aot": true,
+              "sourceMap": false,
+              "optimization": true,
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "outputHashing": "bundles",
               "fileReplacements": [

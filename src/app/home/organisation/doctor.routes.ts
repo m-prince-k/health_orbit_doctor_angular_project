@@ -35,4 +35,10 @@ export const routes: Routes = [
         title:'Prompt List',
         canActivate:[roleGuard]
     },
+    {
+        path:'setting',
+        loadComponent:() => import('./../../doctor-conversation/dr-settings/dr.settings.component').then(m=>m.DrSettingsComponent),
+        title:'Setting',
+        
+    }
 ];

@@ -100,7 +100,6 @@ export class DrPatientSessionComponent implements OnInit {
             this.isConversationSelected = true;
             this.conversationService.selectConversation$.set(2);
         } else {
-            console.log(this.recordingConsent.nativeElement.checked)
             if(this.recordingConsent.nativeElement.checked){
                 this.recordingConsent.nativeElement.checked = false;
             }

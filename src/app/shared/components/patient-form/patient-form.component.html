@@ -498,6 +498,41 @@
         </div>
     </form>
 </ng-container>
+}@else if(componentType === 'AddPatientModalForm'){
+    <div class="editPatientModalWrapper">
+        <div class="modalHeader">
+            <h1 class="headline-medium">Create Patient</h1>
+            <button class="btn" mat-dialog-close>
+                <img src="../../../../assets/icons/close.svg" alt="close" />
+            </button>
+        </div>
+        <mat-dialog-content class="modalContent">
+            <form [formGroup]="addPatient" class="editForm">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-control-group">
+                            <mat-label class="custom-label body-medium">Patient Name (Enter first and last name) <span
+                                    class="text-danger">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="custom-form-field">
+                                <input type="text" name="name" id="name" matInput class="custom-form-control body"
+                                    formControlName="patientName">
+                            </mat-form-field>
+                        </div>
+                    </div>
+                </div>
+            </form>
+    </mat-dialog-content>
+    <div class="modalFooter">
+        <div class="ctaWrapper">
+            <button class="clearAll">
+                <p class="mb-0 body-medium" mat-dialog-close>Clear All</p>
+            </button>
+            <button class="updateCta" (click)="sendCreatePayload()">
+                <p class="mb-0 body-medium">Create</p>
+            </button>
+        </div>
+    </div>
+    </div>
 }@else {
 
 
@@ -539,7 +574,7 @@
                                         <mat-select class="custom-form-control body" formControlName="gender">
                                             <mat-option value="male">Male</mat-option>
                                             <mat-option value="female">Female</mat-option>
-                                            <mat-option value="other">other</mat-option>
+                                            <mat-option value="other">Other</mat-option>
                                         </mat-select>
                                     </mat-form-field>
                                 </div>
