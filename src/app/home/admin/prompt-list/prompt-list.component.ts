@@ -73,7 +73,7 @@ export class PromptListComponent implements AfterViewChecked{
         if(response){
           const list  = response as any;
           this.dataSource = list.data.map((promptList:any)=>{
-            return {id:promptList.id, state_id:promptList.state_id, promptName:promptList.key,text:promptList.value, createdAt:promptList.created_at, type:promptList.type, typeId:promptList.type_id,edit:'',status:''}
+            return {id:promptList.id, state_id:promptList.state_id, promptName:promptList.key,text:promptList.value, createdAt:promptList.created_at && this.dateService.formatToDDMMYYYY(promptList.created_at), type:promptList.type, typeId:promptList.type_id,edit:'',status:''}
           });
           this.pagination.page = list.meta.current_page;
           this.pagination.per_page = list.meta.per_page;

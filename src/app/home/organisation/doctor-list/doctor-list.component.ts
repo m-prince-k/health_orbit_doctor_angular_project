@@ -87,7 +87,7 @@ export class DoctorListComponent {
                 role: doctorList.role, 
                 specialities: doctorList.specialities, 
                 country:doctorList.country_name,
-                createdDate: doctorList.created_at,
+                createdDate: doctorList.created_at && this.dateService.formatToDDMMYYYY(doctorList.created_at),
                 orgName: doctorList.created_by ? doctorList.created_by : 'Individual' ,
                 actions: '' }
             });

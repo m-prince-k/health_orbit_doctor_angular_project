@@ -54,7 +54,7 @@ export class SpecializationListComponent implements AfterViewChecked {
         if (response) {
           const data = response?.data ? response?.data : [];
           const meta = response?.meta;
-          this.dataSource = data?.map((list: any) => { return { id: list.id, state_id: list.state_id, name: list.name, created_at: list.created_at, actions: '' } });
+          this.dataSource = data?.map((list: any) => { return { id: list.id, state_id: list.state_id, name: list.name, created_at: list.created_at && this.dateService.formatToDDMMYYYY(list.created_at), actions: '' } });
           this.pagination.page = meta?.current_page;
           this.pagination.per_page = meta?.per_page;
           this.totalCount = meta?.total;

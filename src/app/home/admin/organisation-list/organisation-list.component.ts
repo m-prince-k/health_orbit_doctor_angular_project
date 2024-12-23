@@ -73,7 +73,7 @@ export class OrganisationListComponent implements AfterViewChecked {
               email: doctorList.email,
               country: doctorList.country_name,
               role: doctorList.role,
-              createdDate: doctorList.created_at,
+              createdDate: doctorList.created_at && this.dateService.formatToDDMMYYYY(doctorList.created_at),
               edit: '',
               view: '',
               state_id: doctorList.state_id,
