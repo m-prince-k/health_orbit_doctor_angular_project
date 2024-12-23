@@ -618,7 +618,7 @@ export class DrNewConversationComponent implements OnInit {
       .sort((a: any, b: any) => a.id - b.id)
       .map((session: any) => ({
         ...session,
-        created_at: this.dateService.formatToFullDateWithTime(session?.created_at.replace(' ','T')),
+        created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
       }));
   
     this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
@@ -626,7 +626,7 @@ export class DrNewConversationComponent implements OnInit {
     if (this.sessionList.length) {
       this.selectedSession = {
         ...this.sessionList[this.sessionList.length - 1],
-        created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at.replace(' ','T')),
+        created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
       };
     }
   
