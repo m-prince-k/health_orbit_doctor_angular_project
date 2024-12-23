@@ -1260,7 +1260,15 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   sendNotes() {
-    const notevalue = this.notesInputValue || this.notesValue;
+    debugger;
+    if(!this.notesInputValue){
+ this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Please give some notes first!'
+      }, 'error-light');
+      return;
+    }
+     const notevalue = this.notesInputValue || this.notesValue;
     if (notevalue) {
       const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: notevalue };
       this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
@@ -1284,11 +1292,6 @@ export class DrNewConversationComponent implements OnInit {
             }, 'error-light')
           }
         });
-    } else {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: 'Please give some notes first!'
-      }, 'error-light');
     }
   }
   update_note(note: string) {
@@ -2055,7 +2058,10 @@ export class DrNewConversationComponent implements OnInit {
       })
     }
   }
-
+cancelNotes(){
+   this.is_addNote = false;
+   this.notesInputValue="";
+}
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
