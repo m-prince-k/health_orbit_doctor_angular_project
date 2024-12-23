@@ -171,8 +171,9 @@ export class DrNewConversationComponent implements OnInit {
         title: 'Error',
         message: 'Internet is not connected'
       }, 'error-light')
-
     });
+  this.currentTime = this.dateService.formatToFullDateWithTime(new Date().toISOString());
+
   }
 
   showDetail(event: any) {
