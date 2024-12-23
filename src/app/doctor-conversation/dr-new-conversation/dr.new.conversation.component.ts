@@ -1178,6 +1178,8 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: get_session_dataRespone) => {
             if (response?.status === 200 && response?.data.length) {
               const data: any = response?.data[0];
+              console.log(data, "data nunnnn")
+              this.selectedSession = {...data,created_at:this.dateService.formatToFullDateWithTime(data?.created_at.replace(' ','T'))};
               this.transcripttion_id = response?.data[0].transcription_id;
               this.selectedPrompt = response?.data[0]?.prompt;
               this.appendData(data);
