@@ -491,136 +491,155 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
-    if (isAudioRecorded && isAudioRecorded instanceof File) {
-      if (!navigator.onLine) {
-        this.toasterService.showToaster({
-          title: 'Internet Connection',
-          message: 'check your network connection ',
-        }, 'error-light')
-
-        return;
-      }
-      this.retryTranscriptPayload = isAudioRecorded;
-      this.transcriptOption = 'original';
-      const fileReader = new FileReader();
-      fileReader.readAsDataURL(isAudioRecorded);
-      if (this.summaryToggaled) {
-        this.summaryToggaled = false;
-        this.summaryDataValue = [];
-      }
-      this.is_addNote = false;
-      this.notesValue = '';
-      const formData = new FormData();
-      if (isRetry) {
-        formData.append('session_type', '2');
-        this.conversationService.startNewSession$.update(() => '0');
-      } else {
-        formData.append(
-          'session_type',
-          this.encryptionService.getDecryptedData('session_type') ===
-            conversationOptions.Start_New_Conversation
-            ? '1'
-            : '2'
-        );
-      }
-      formData.append(
-        'session_model_id',
-        this.encryptionService.getDecryptedData('last_session_modal_id')
-      );
-      formData.append('audio_file', isAudioRecorded);
-      formData.append('type_id', '1');
-      formData.append('language', this.conversationService.selectedLangugae());
-      formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$())
-      if (this.encryptionService.getDecryptedData('last_consultation_id')) {
-        formData.append(
-          'last_consultation_id',
-          this.encryptionService.getDecryptedData('last_consultation_id')
-        );
-      }
-      formData.append(
-        'conversation_type',
-        this.conversationService.selectConversation$().toString()
-      );
-      this.commonService.showLoader();
+    if (!(isAudioRecorded instanceof File)) {
+      return;
+    }
+  
+    if (!navigator.onLine) {
       this.toasterService.showToaster({
-        title: "In Progress",
-        message: 'Transcript is Generating',
-      }, 'info-light')
-      this.conversationService
-        .generateTranscript(formData)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (response: Generate_transcript_Response) => {
-            if (response.status === 200) {
-              const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
-              localStorage.setItem('session_type', encryptSession);
-              this.toasterService.showToaster({
-                title: "Success",
-                message: 'Transcript generated successfully',
-              }, 'success-light')
-              this.update_transcript(response?.data?.transcript);
-              this.update_file_url(response?.data?.file_url);
-              this.transcripttion_id = response?.data?.id;
-              this.sessionList = response?.data?.sessions.sort((a: any, b: any) => a.id - b.id);
-              this.sessionList = this.sessionList.map((session: any) => {
-                return {
-                  ...session,
-                  created_at: this.dateService.formatToFullDateWithTime(session?.created_at)
-                }
-              })
-              console.log(this.selectedSession, "selectedSession");
-              this.symptomsArray =
-                this.sessionList.map((session: any) => session?.symptoms)[0] &&
-                this.sessionList
-                  .map((session: any) => session?.symptoms)[0]
-                  .split(',');
-              if (this.sessionList.length) {
-                this.selectedSession =
-                  this.sessionList[this.sessionList.length - 1];
-                  this.selectedSession = { ...this.selectedSession, created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at) }
-                  console.log(this.selectedSession, "selected session");
-
-
-              }
-              this.is_summary_available = false;
-              this.ngZone.run(() => {
-                this.isTranscriptGenerated = true;
-
-                this.conversationService.isTranslate.set(false);
-              });
-              const last_consultation_id = this.encryptionService.encrypt(response?.data?.last_consultation_id);
-              localStorage.setItem('last_consultation_id', last_consultation_id);
-              this.handleOptimizeTranscript();
-            } else if (response.status === 500) {
-              this.toasterService.showToaster({
-                title: 'Error',
-                message: response.message
-              }, 'error-light')
-              this.showDownloadAudio(isAudioRecorded);
-            }
-          },
-          error: (error: HttpErrorResponse) => {
-            if (error) {
-              if (error.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
-                this.showDownloadAudio(isAudioRecorded);
-              } else {
-                this.showDownloadAudio(isAudioRecorded);
-                if (error?.error?.message) {
-                  this.toasterService.showToaster({
-                    title: 'Error',
-                    message: error?.error?.message
-                  }, 'error-light')
-                }
-              }
-            }
-          },
-          complete: () => {
-            this.optimized_transcrip_value = '';
-            this.commonService.hideLoader();
-          }
-        });
+        title: 'Internet Connection',
+        message: 'Check your network connection.',
+      }, 'error-light');
+      return;
+    }
+  
+    this.prepareTranscriptPayload(isAudioRecorded, isRetry);
+  
+    const formData = this.buildFormData(isAudioRecorded, isRetry);
+  
+    this.commonService.showLoader();
+    this.toasterService.showToaster({
+      title: 'In Progress',
+      message: 'Transcript is being generated.',
+    }, 'info-light');
+  
+    this.conversationService.generateTranscript(formData)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: Generate_transcript_Response) => this.handleTranscriptResponse(response, isAudioRecorded),
+        error: (error: HttpErrorResponse) => this.handleTranscriptError(error, isAudioRecorded),
+        complete: () => {
+          this.optimized_transcrip_value = '';
+          this.commonService.hideLoader();
+        },
+      });
+  }
+  
+  private prepareTranscriptPayload(isAudioRecorded: File, isRetry: boolean): void {
+    this.retryTranscriptPayload = isAudioRecorded;
+    this.transcriptOption = 'original';
+  
+    if (this.summaryToggaled) {
+      this.summaryToggaled = false;
+      this.summaryDataValue = [];
+    }
+  
+    this.is_addNote = false;
+    this.notesValue = '';
+  
+    if (isRetry) {
+      this.conversationService.startNewSession$.update(() => '0');
     }
   }
+  
+  private buildFormData(isAudioRecorded: File, isRetry: boolean): FormData {
+    const formData = new FormData();
+  
+    formData.append('session_type', isRetry ? '2' : this.getSessionType());
+    formData.append('session_model_id', this.getDecryptedData('last_session_modal_id'));
+    formData.append('audio_file', isAudioRecorded);
+    formData.append('type_id', '1');
+    formData.append('language', this.conversationService.selectedLangugae());
+    formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
+  
+    const lastConsultationId = this.getDecryptedData('last_consultation_id');
+    if (lastConsultationId) {
+      formData.append('last_consultation_id', lastConsultationId);
+    }
+  
+    formData.append('conversation_type', this.conversationService.selectConversation$().toString());
+  
+    return formData;
+  }
+  
+  private getSessionType(): string {
+    return this.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2';
+  }
+  
+  private getDecryptedData(key: string): string {
+    return this.encryptionService.getDecryptedData(key);
+  }
+  
+  private handleTranscriptResponse(response: Generate_transcript_Response, isAudioRecorded: File): void {
+    if (response.status === 200) {
+      this.handleSuccessfulTranscript(response);
+    } else if (response.status === 500) {
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: response.message,
+      }, 'error-light');
+      this.showDownloadAudio(isAudioRecorded);
+    }
+  }
+  
+  private handleTranscriptError(error: HttpErrorResponse, isAudioRecorded: File): void {
+    if (error?.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
+      this.showDownloadAudio(isAudioRecorded);
+    } else {
+      this.showDownloadAudio(isAudioRecorded);
+      if (error?.error?.message) {
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: error.error.message,
+        }, 'error-light');
+      }
+    }
+  }
+  
+  private handleSuccessfulTranscript(response: Generate_transcript_Response): void {
+    const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+    localStorage.setItem('session_type', encryptSession);
+  
+    this.toasterService.showToaster({
+      title: 'Success',
+      message: 'Transcript generated successfully.',
+    }, 'success-light');
+  
+    this.updateTranscriptData(response);
+    this.handleOptimizeTranscript();
+  }
+  
+  private updateTranscriptData(response: Generate_transcript_Response): void {
+    this.update_transcript(response?.data?.transcript);
+    this.update_file_url(response?.data?.file_url);
+    this.transcripttion_id = response?.data?.id;
+  
+    this.sessionList = response?.data?.sessions
+      .sort((a: any, b: any) => a.id - b.id)
+      .map((session: any) => ({
+        ...session,
+        created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
+      }));
+  
+    this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
+  
+    if (this.sessionList.length) {
+      this.selectedSession = {
+        ...this.sessionList[this.sessionList.length - 1],
+        created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
+      };
+    }
+  
+    this.is_summary_available = false;
+    this.ngZone.run(() => {
+      this.isTranscriptGenerated = true;
+      this.conversationService.isTranslate.set(false);
+    });
+  
+    const lastConsultationId = this.encryptionService.encrypt(response?.data?.last_consultation_id);
+    localStorage.setItem('last_consultation_id', lastConsultationId);
+  }
+  
 
   retryOptimizeTranscript() {
     this.isCitationOff = false;
@@ -1011,58 +1030,83 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private handleComplete() {
-    if (this.conversationService.startNewSession$() !== '1') {
-      let id = this.encryptionService.getDecryptedData('last_consultation_id');
-
-      this.conversationService.getAllConsultationDetail(id).pipe(takeUntil(this.destroy$)).subscribe({
+    if (this.conversationService.startNewSession$() === '1') return;
+  
+    const lastConsultationId = this.encryptionService.getDecryptedData('last_consultation_id');
+    
+    this.conversationService.getAllConsultationDetail(lastConsultationId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
         next: (response: any) => {
-          if (response && response.status === 200) {
-            const sessionData = response?.data?.sessions;
-            if (sessionData.length) {
-              this.appendData(sessionData[0]);
-              this.sessionList = sessionData.sort((a: any, b: any) => a.id - b.id);
-              this.sessionList = this.sessionList.map((session: any) => {
-                return {
-                  ...session,
-                  created_at: this.dateService.formatToFullDateWithTime(session?.created_at)
-                }
-              });
-              console.log(this.sessionList, "sessionList");
-              this.symptomsArray = this.sessionList.map((session: any) => session?.symptoms)[0] && this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
-              this.selectedSession = sessionData[sessionData.length - 1];
-              console.log(this.selectedSession, "selected session handle Complete")
-              this.selectedSession = { ...this.selectedSession, created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at) }
-              this.doctorData.name = response?.data?.created_by?.full_name;
-              this.doctorData.spaciality = response?.data?.created_by?.specialities.map((specialization: any) => ({ name: specialization?.name }));
-              this.selectedPrompt = sessionData[sessionData.length - 1]?.prompt;
-              this.selectedPromptId = this.templateList.filter((prompt: any) => prompt?.key === this.selectedPrompt)[0]?.id;
-              this.transcripttion_id = sessionData[sessionData.length - 1]?.transcription_id;
-              this.selectedSession.id = sessionData[sessionData.length - 1]?.id;
-              if (sessionData[sessionData.length - 1].proccess_highlight_response) {
-                try {
-                  const parsedHighlight = JSON.parse(sessionData[sessionData.length - 1].proccess_highlight_response);
-                  this.citaitonHighlightArray = parsedHighlight as Array<{
-                    summary: string;
-                    optimizeTranscript: string[];
-                  }>;
-                  this.isCitaionHighlightReady = true;
-                } catch (error) {
-                  this.toasterService.showToaster({
-                    title: "Error",
-                    message: "Unexpected Error occured"
-                  }, 'error-light')
-                }
-
-              }
-              if (!this.selectedSession?.optimized_transcript) {
-                this.optimizeTranscriptFailed = true;
-              }
+          if (!response || response.status !== 200) return;
+  
+          const sessionData = response?.data?.sessions ?? [];
+          if (sessionData.length === 0) return;
+  
+          this.appendData(sessionData[0]);
+  
+          // Sorting session list and formatting creation dates
+          this.sessionList = sessionData
+            .sort((a: any, b: any) => (a.id ?? 0) - (b.id ?? 0))
+            .map((session: any) => ({
+              ...session,
+              created_at: this.dateService.formatToFullDateWithTime(session?.created_at ?? '')
+            }));
+  
+          console.log(this.sessionList, "sessionList");
+  
+          // Extracting symptoms from the first session
+          const firstSessionSymptoms = this.sessionList[0]?.symptoms ?? '';
+          this.symptomsArray = firstSessionSymptoms.split(',').filter(Boolean);
+  
+          // Selecting the latest session
+          const latestSession = sessionData[sessionData.length - 1] ?? {};
+          this.selectedSession = {
+            ...latestSession,
+            created_at: this.dateService.formatToFullDateWithTime(latestSession?.created_at ?? '')
+          };  
+          // Extracting doctor data
+          const createdBy = response?.data?.created_by ?? {};
+          this.doctorData.name = createdBy?.full_name ?? '';
+          this.doctorData.spaciality = (createdBy?.specialities ?? []).map((specialization: any) => ({
+            name: specialization?.name ?? ''
+          }));
+  
+          // Selecting prompt and transcription details
+          this.selectedPrompt = latestSession?.prompt ?? '';
+          this.selectedPromptId = this.templateList.find((prompt: any) => prompt?.key === this.selectedPrompt)?.id ?? null;
+          this.transcripttion_id = latestSession?.transcription_id ?? null;
+  
+          // Highlight processing
+          if (latestSession.proccess_highlight_response) {
+            try {
+              const parsedHighlight = JSON.parse(latestSession.proccess_highlight_response);
+              this.citaitonHighlightArray = parsedHighlight as Array<{
+                summary: string;
+                optimizeTranscript: string[];
+              }>;
+              this.isCitaionHighlightReady = true;
+            } catch (error) {
+              this.toasterService.showToaster(
+                { title: "Error", message: "Unexpected error occurred while parsing highlights." },
+                'error-light'
+              );
             }
           }
+  
+          // Handling missing optimized transcript
+          this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
+        },
+        error: (err) => {
+          console.error("Error fetching consultation details:", err);
+          this.toasterService.showToaster(
+            { title: "Error", message: "Failed to fetch consultation details. Please try again later." },
+            'error-light'
+          );
         }
       });
-    }
   }
+  
   closeModel(value: any) {
 
     this.dialogRef.close(value);

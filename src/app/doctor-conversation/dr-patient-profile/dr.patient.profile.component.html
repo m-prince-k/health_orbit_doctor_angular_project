@@ -46,7 +46,7 @@
             <div class="co-list" [ngClass]="consultation.id===activeConsultation?'co-active':''"
                 (click)="getConsultation(consultation, i, 'consultationCard')">
                 <div class="co-date">
-                    <span class="date">{{dateService.formatToShortMonthDayYear(consultation?.created_at)}}</span>
+                    <span class="date">{{consultation?.created_at || ''}}</span>
                     @if (i===0) {
                     <span class="status-icon"></span>
                     }

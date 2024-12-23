@@ -60,6 +60,11 @@ export class DrPatientProfileComponent implements OnInit {
         if(this.medicalHistory){
             this.medicalHistory = this.medicalHistory;
         }
+        this.consultationData = this.consultationData.map((consultation:any)=>{
+            return {
+                ...consultation, created_at:this.dateService.formatToShortMonthDayYear(consultation?.created_at)
+            }
+        })
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
