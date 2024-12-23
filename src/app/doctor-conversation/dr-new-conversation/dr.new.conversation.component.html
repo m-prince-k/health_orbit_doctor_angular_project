@@ -54,7 +54,7 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{commonService.parseLocalDate(selectedSession?.created_at)| date:'EE, MMM d, h:mm a'}}</mat-hint>
+                                    <mat-hint>{{selectedSession?.created_at ? (selectedSession?.created_at) : '--'}}</mat-hint>
                                     <!-- <span class="count">{{summaryDataList.length}}</span> -->
                                 </div>
                                 <div class="summary-btn">
@@ -88,24 +88,6 @@
                         <div class="custom-scroll h-100 overflow-auto" id="scroll_top_for_note">
                             <main>
                                 @if (selectedSummary==='Summary') {
-                                <!-- <div class="p-3 summary-wrapper">
-                                        @for (item of summaryDataValue; track $index) {
-                                        @if(item){
-                                        @if(item.primary_key){
-                                        <p class="subtitle-medium title" style="color: #A5666C;">{{item.primary_key}}</p>
-                                        }
-                                        @if(item.value){
-                                        <ul>
-                                            @for (subItem of item.value; track $index) {
-                                            <li class="body" [innerHTML]="subItem" (click)="highlightfromSummary($event)">
-                                            </li>
-                                            }
-                                        </ul>
-                                        }
-    
-                                        }
-                                        }
-                                    </div> -->  
                                 <ng-container>
                                     <div class="p-3 summary-wrapper">
                                         @if(summaryDataValue.length){
@@ -178,63 +160,9 @@
                                 </ng-container>
                                 }
                                 @if (selectedSummary==='ICD Code') {
-                                <!-- <div class="icd-code-value">
-                                        @if (ICDCodes && ICDCodes.length) {
-                                        <div class="tableWrapper my-3 p-3">
-                                            <table mat-table [dataSource]="ICDCodes" matSort class="cptCodeTable">
-                                                <ng-container matColumnDef="Code">
-                                                    <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_name"
-                                                        style="color: #000; border-radius: 8px;"> ICD-10 Codes
-                                                    </th>
-                                                    <td mat-cell *matCellDef="let element"> {{element.code}} </td>
-                                                </ng-container>
-                                                <ng-container matColumnDef="Description">
-                                                    <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
-                                                        style="color: #000; border-radius: 8px;"> Description
-                                                    </th>
-                                                    <td mat-cell *matCellDef="let element"> {{element.description}} </td>
-                                                </ng-container>
-                                                <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
-                                                <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
-                                            </table>
-                                        </div>
-                                        }@else {
-                                        <div class="d-flex justify-content-center"><mat-spinner
-                                                [diameter]="50"></mat-spinner>
-                                        </div>
-                                        }
-                                    </div> -->
                                 <h2 class="text-center my-4">Coming Soon</h2>
                                 }
                                 @if (selectedSummary==='CPT Code') {
-                                <!-- <div class="cpt-code-value">
-                                        @if(CPTCodes && CPTCodes.length){
-                                        <div class="tableWrapper my-3 p-3">
-                                            <table mat-table [dataSource]="CPTCodes" matSort class="cptCodeTable">
-                                                <ng-container matColumnDef="Code">
-                                                    <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_name"
-                                                        style="color: #000;border-radius: 8px;">
-                                                        CPT Codes
-                                                    </th>
-                                                    <td mat-cell *matCellDef="let element"> {{element.code}} </td>
-                                                </ng-container>
-                                                <ng-container matColumnDef="Description">
-                                                    <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
-                                                        style="color: #000; border-radius: 8px;">
-                                                        Description
-                                                    </th>
-                                                    <td mat-cell *matCellDef="let element"> {{element.description}} </td>
-                                                </ng-container>
-                                                <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
-                                                <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
-                                            </table>
-                                        </div>
-                                        }@else {
-                                        <div class="d-flex justify-content-center"><mat-spinner
-                                                [diameter]="50"></mat-spinner>
-                                        </div>
-                                        }
-                                    </div> -->
                                 <h2 class="text-center my-4">Coming Soon</h2>
                                 }
                             </main>
@@ -247,7 +175,7 @@
                                     </div>
                                     <textarea name="add-notes" [value]="notesValue" (input)="getNotesvalue($event)"
                                         cols="4"></textarea>
-                                    <p class="time">{{ currentTime | date: 'shortTime' }}</p>
+                                    <p class="time">{{ currentTime}}</p>
                                     <button class="savebtn" (click)="sendNotes()">Save</button>
                                 </div>
                                 <div class="add-notes" *ngIf="!is_addNote && notesValue">
@@ -267,7 +195,7 @@
                                         </div>
                                     </div>
                                     <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                    <p class="time">{{ currentTime | date: 'shortTime' }}</p>
+                                    <p class="time">{{ currentTime}}</p>
                                 </div>
                             </div>
                         </div>
@@ -313,19 +241,6 @@
                                 <div class="summarySelectWrapper">
                                     <p class="headline-medium" style="color: #A5666C; padding: 12px 24px;">Follow-up
                                         Letter</p>
-                                    <!-- <mat-form-field>
-                                        <mat-select (valueChange)="getSelectedSummary($event)"
-                                            [value]="selectedSummary">
-                                            @for (items of summaryDataList; track items) {
-                                            <mat-option [value]="items">
-                                                <span>{{items === 'Summary' && selectedPrompt ? (items + ('
-                                                    ('+selectedPrompt+') ')) : items}}</span>
-                                            </mat-option>
-                                            }
-                                        </mat-select>
-                                    </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at | date:'EE, MMM d, h:mm a'}}</mat-hint> -->
-                                    <!-- <span class="count">{{summaryDataList.length}}</span> -->
                                 </div>
                                 <div class="summary-btn">
 
@@ -416,22 +331,11 @@
                                             }
                                         </mat-select>
                                     </mat-form-field>
-                                    <mat-hint>{{commonService.parseLocalDate(selectedSession?.created_at)| date:'EE, MMM d, h:mm a'}}</mat-hint>
+                                    <mat-hint>{{selectedSession?.created_at ? (selectedSession?.created_at):'--'}}</mat-hint>
                                     <span class="count">{{sessionList.length}}</span>
                                 </div>
                                 @if (summaryToggaled) {
                                 <div class="play-pause">
-                                    <!-- @if (!isPlaying) {
-                                    <button class="btn" (click)="playCitation('play')">
-                                        <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle"
-                                            width="30px" height="30px">
-                                    </button>
-                                    }@else {
-                                    <button class="btn" (click)="playCitation('pause')">
-                                        <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle"
-                                            width="24px" height="24px">
-                                    </button>
-                                    } -->
                                     @if (file_url) {
                                     <audio controls #audioPlayer *ngIf="file_url">
                                         <source [src]="file_url">
@@ -777,7 +681,7 @@
                                 </ul>
                                 @if(isSummaryEditable){
                                 <button class="btn" (click)="addNewSubChildItem(subChildItem.value)">
-                                    Add New Line
+                                    Add New Line 1
                                 </button>
                                 }
                                 }@else {
@@ -788,7 +692,7 @@
                                 <!-- subNested child Item -->
                                 }
                                 @if(isSummaryEditable){
-                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add New Line</button>
+                                <button class="btn" (click)="addSubChildItem(childItem.value)">Add New Line 2</button>
                                 }
                             </ul>
                             <!-- nested item -->
@@ -804,16 +708,12 @@
                         </ul>
                         @if(isSummaryEditable && !checkObject(subItem.value[0]) ){
                         <button class="btn" (click)="addNewSubItem(mainIndex, parentIndex)">
-                            <p class="subtitle">Add New Line</p>
+                            <p class="subtitle">Add New Line 3</p>
                         </button>
                         }
                         }@else {
-                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable">
-                            {{subItem.value || ''}}</p>
-                        <button class="btn" (click)="addNewItem($index)">
-                            <p class="subtitle">Add New Line</p>
-                        </button>
-                        }
+                        <p class="body" [class.editable]="isSummaryEditable" [contentEditable]="isSummaryEditable" (blur)="onSubChildBlur($event, subItem)">
+                            {{subItem.value || ''}}</p>}
 
                         }@else {
                         <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="subItem || ''"
@@ -825,7 +725,7 @@
                     </ul>
                     @if(isSummaryEditable){
                     <button class="btn" (click)="addNewList($index)">
-                        <p class="subtitle">Add New Line</p>
+                        <p class="subtitle">Add New Line 5</p>
                     </button>
                     }
                     }

@@ -16,6 +16,7 @@ import { PatientFormComponent } from '../../shared/components/patient-form/patie
 import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { RecodingService } from '../../shared/services/recoding.service';
+import { DateService } from '../../shared/services/date.service';
 
 
 @Component({
@@ -59,7 +60,8 @@ export class DrHomeComponent implements OnInit {
   chnageDetc = inject(ChangeDetectorRef);
   modalService = inject(MatDialog);
   patientFormService = inject(PatientFormService);
-  recordingService = inject(RecodingService)
+  recordingService = inject(RecodingService);
+  dateService = inject(DateService);
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
@@ -246,6 +248,12 @@ export class DrHomeComponent implements OnInit {
       next: (res) => {
         if (res?.data) {
           this.patientListData = res.data;
+          this.patientListData = this.patientListData.map((patientList:any)=>{
+            return {
+              ...patientList,
+              lastvisit:this.dateService.formatToDDMMYYYY(patientList?.lastvisit)
+            }
+          })
           this.patientListData.forEach(() => this.patientGradients.push(this.randomGradient()));
           this.backupPatientData = this.patientListData;
           this.dataSource = this.patientListData.map((data) => {
@@ -258,7 +266,7 @@ export class DrHomeComponent implements OnInit {
               weight: data.weight || 0,
               consultation_count: data?.consultation_count || '--',
               patient_type: data.patient_type || '--',
-              lastvisit: data.lastvisit || '--',
+              lastvisit: data?.lastvisit || '',
               last_activity: data?.last_activity || '--',
               patient_model_id: data.patient_model_id || '--',
               last_consultation_id: data.last_consultation_id || '--',

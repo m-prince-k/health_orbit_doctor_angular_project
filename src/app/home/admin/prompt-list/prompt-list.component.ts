@@ -11,6 +11,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { DatePipe } from '@angular/common';
 import { CreatePromptComponent } from '../create-prompt/create-prompt.component';
 import { ToasterService } from '../../../shared/services/toaster.service';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-prompt-list',
@@ -41,6 +42,7 @@ export class PromptListComponent implements AfterViewChecked{
   searchForm!:FormGroup;
   checked = false;
   toasterService = inject(ToasterService);
+  dateService = inject(DateService)
 
   constructor(private cdr: ChangeDetectorRef) { }
   

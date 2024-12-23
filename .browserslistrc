@@ -9,8 +9,8 @@
 #   npx browserslist
 
 last 2 Chrome versions
-last 2 Firefox version
+last 1 Firefox version
 last 2 Edge major versions
 last 2 Safari major versions
-last 4 iOS major versions
+last 3 iOS major versions
 Firefox ESR
