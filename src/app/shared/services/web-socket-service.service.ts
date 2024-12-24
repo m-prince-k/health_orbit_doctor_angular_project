@@ -2,26 +2,54 @@ import { Injectable } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class WebSocketServiceService {
-  private socket: Socket;
+export class WebSocketService {
+   socket!: Socket;
 
-  constructor() {
-    this.socket = io('https://stage-api.healthorbit.ai:3000/socket');
+  constructor() {}
+
+  initializeWebSocketConnection(): void {
+    this.socket = io('https://stage-api.healthorbit.ai:3000', {});
+
+    this.socket.on('connect', () => console.log('WebSocket connected.'));
+    this.socket.on('disconnect', (reason) =>
+      console.warn(`WebSocket disconnected: ${reason}`)
+    );
+    this.socket.on('connect_error', (error) =>
+      console.error('WebSocket connection error:', error)
+    );
+  }
+
+  sendPayload(event: string, payload: any): void {
+    this.socket.emit(event, payload);
+    // if (this.socket.connected) {
+    //   console.log(`Payload sent: Event - ${event}, Data -`, payload);
+    // } else {
+    //   console.error('WebSocket is not connected. Cannot send payload.');
+    // }
   }
 
   startTask(taskId: string): void {
-    this.socket.emit('start-task', taskId);
+    this.sendPayload('start-task', taskId);
   }
+
   onTaskStatus(callback: (data: any) => void): void {
-    this.socket.on('start-task', callback);
+    this.socket.on('task-status', callback);
   }
+
   onError(callback: (error: any) => void): void {
     this.socket.on('error', callback);
   }
+
   closeWebSocket(): void {
+    console.log(this.socket.connected);
+    if (this.socket.connected) {
       this.socket.disconnect();
       console.log('WebSocket connection closed.');
+    }
   }
+
+
+  
 }

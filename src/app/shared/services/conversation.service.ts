@@ -171,6 +171,10 @@ export class ConversationService {
   }
 
 
+  getResultBasedOnTaskId(payload:{task_id:string}){
+    return this.httpClient.post(`${environment.url}getFileDataUsingTaskId`,payload)
+  }
+
 
 }
 

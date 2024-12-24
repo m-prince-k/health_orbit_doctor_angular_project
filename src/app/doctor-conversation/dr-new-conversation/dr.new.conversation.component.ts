@@ -42,7 +42,7 @@ import { AuthService } from '../../shared/services/auth.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import similarity from 'compute-cosine-similarity';
 import { ToasterService } from '../../shared/services/toaster.service';
-import { WebSocketServiceService } from '../../shared/services/web-socket-service.service';
+import { WebSocketService } from '../../shared/services/web-socket-service.service';
 import { DateService } from '../../shared/services/date.service';
 
 export interface uppendValue {
@@ -157,8 +157,11 @@ export class DrNewConversationComponent implements OnInit {
   taskResult: string | null = null;
   medicalHistory: any;
   hideNotesButton: boolean = true;
+  private taskId = 'example-task-id';
+  private isTaskCompleted = false;
+  isAudioRecordedBackup!:File;
   constructor(
-    private wsService: WebSocketServiceService,
+    private wsService: WebSocketService,
     private modalService: MatDialog,
     private patientService: PatientService,
     private conversationService: ConversationService,
@@ -169,14 +172,14 @@ export class DrNewConversationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-  // this.wsService.onTaskStatus((data) => {
-  //     this.taskStatus = data.status;
-  //     this.taskResult = data.result;
-  //     console.log('Task status:', data);
-  //   });
-  //   this.wsService.onError((error) => {
-  //     console.error('Error:', error);
-  //   });
+    // this.wsService.onTaskStatus((data) => {
+    //     this.taskStatus = data.status;
+    //     this.taskResult = data.result;
+    //     console.log('Task status:', data);
+    //   });
+    //   this.wsService.onError((error) => {
+    //     console.error('Error:', error);
+    //   });
 
 
     this.callOnInit();
@@ -186,8 +189,10 @@ export class DrNewConversationComponent implements OnInit {
         message: 'Internet is not connected'
       }, 'error-light')
     });
-    this.wsService.closeWebSocket()
-  this.currentTime = this.dateService.formatToFullDateWithTime(new Date().toISOString());
+    this.currentTime = this.dateService.formatToFullDateWithTime(new Date().toISOString());
+    if(this.wsService.socket && this.wsService.socket.connected){
+      this.wsService.closeWebSocket();
+    }
 
   }
 
@@ -453,7 +458,13 @@ export class DrNewConversationComponent implements OnInit {
   retryTranscript() {
     if (this.retryTranscriptPayload) {
       this.isCitationOff = false;
-      this.checkAudioRecorded(this.retryTranscriptPayload, true);
+      this.transcriptOption = 'original';
+      this.optimized_transcrip_value = '';
+      if(this.taskId){
+        this.fetchTaskDetails(this.taskId,this.isAudioRecordedBackup);
+      }else{
+        this.checkAudioRecorded(this.retryTranscriptPayload, true);
+      }
     }
   }
 
@@ -461,7 +472,7 @@ export class DrNewConversationComponent implements OnInit {
     if (!(isAudioRecorded instanceof File)) {
       return;
     }
-  
+
     if (!navigator.onLine) {
       this.toasterService.showToaster({
         title: 'Internet Connection',
@@ -469,74 +480,84 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light');
       return;
     }
-  
+    this.isAudioRecordedBackup = isAudioRecorded;
     this.prepareTranscriptPayload(isAudioRecorded, isRetry);
-  
+
     const formData = this.buildFormData(isAudioRecorded, isRetry);
-  
+
     this.commonService.showLoader();
     this.toasterService.showToaster({
       title: 'In Progress',
       message: 'Transcript is being generated.',
     }, 'info-light');
-  
+
     this.conversationService.generateTranscript(formData)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (response: Generate_transcript_Response) => this.handleTranscriptResponse(response, isAudioRecorded),
+        next: (response: Generate_transcript_Response | any) => {
+
+          this.taskId = response?.task_id;
+          // this.taskId  = "5bb42350-14f8-4903-9aa8-95e0058d7a4a";
+          if (this.taskId) {
+            this.startWebSocketTask(this.taskId,isAudioRecorded);
+          }else{
+            this.handleTranscriptResponse(response, isAudioRecorded);
+          }
+
+        },
         error: (error: HttpErrorResponse) => this.handleTranscriptError(error, isAudioRecorded),
         complete: () => {
           this.optimized_transcrip_value = '';
-          this.commonService.hideLoader();
+          // this.commonService.hideLoader();
         },
       });
   }
-  
+
   private prepareTranscriptPayload(isAudioRecorded: File, isRetry: boolean): void {
     this.retryTranscriptPayload = isAudioRecorded;
     this.transcriptOption = 'original';
-  
+
     if (this.summaryToggaled) {
       this.summaryToggaled = false;
       this.summaryDataValue = [];
     }
-  
+
     this.is_addNote = false;
     this.notesValue = '';
-  
+
     if (isRetry) {
       this.conversationService.startNewSession$.update(() => '0');
     }
   }
-  
+
   private buildFormData(isAudioRecorded: File, isRetry: boolean): FormData {
     const formData = new FormData();
-  
+
     formData.append('session_type', isRetry ? '2' : this.getSessionType());
     formData.append('session_model_id', this.getDecryptedData('last_session_modal_id'));
     formData.append('audio_file', isAudioRecorded);
     formData.append('type_id', '1');
     formData.append('language', this.conversationService.selectedLangugae());
     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
-  
+
     const lastConsultationId = this.getDecryptedData('last_consultation_id');
     if (lastConsultationId) {
       formData.append('last_consultation_id', lastConsultationId);
     }
-  
+
     formData.append('conversation_type', this.conversationService.selectConversation$().toString());
-  
+
     return formData;
   }
-  
+
   private getSessionType(): string {
     return this.getDecryptedData('session_type') === conversationOptions.Start_New_Conversation ? '1' : '2';
   }
-  
+
   private getDecryptedData(key: string): string {
     return this.encryptionService.getDecryptedData(key);
   }
-  
+
   private handleTranscriptResponse(response: Generate_transcript_Response, isAudioRecorded: File): void {
     if (response.status === 200) {
       this.handleSuccessfulTranscript(response);
@@ -548,7 +569,7 @@ export class DrNewConversationComponent implements OnInit {
       this.showDownloadAudio(isAudioRecorded);
     }
   }
-  
+
   private handleTranscriptError(error: HttpErrorResponse, isAudioRecorded: File): void {
     if (error?.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
       this.showDownloadAudio(isAudioRecorded);
@@ -562,51 +583,51 @@ export class DrNewConversationComponent implements OnInit {
       }
     }
   }
-  
+
   private handleSuccessfulTranscript(response: Generate_transcript_Response): void {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-  
+
     this.toasterService.showToaster({
       title: 'Success',
       message: 'Transcript generated successfully.',
     }, 'success-light');
-  
+
     this.updateTranscriptData(response);
     this.handleOptimizeTranscript();
   }
-  
+
   private updateTranscriptData(response: Generate_transcript_Response): void {
     this.update_transcript(response?.data?.transcript);
     this.update_file_url(response?.data?.file_url);
     this.transcripttion_id = response?.data?.id;
-  
+
     this.sessionList = response?.data?.sessions
       .sort((a: any, b: any) => a.id - b.id)
       .map((session: any) => ({
         ...session,
         created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
       }));
-  
+
     this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
-  
+
     if (this.sessionList.length) {
       this.selectedSession = {
         ...this.sessionList[this.sessionList.length - 1],
         created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
       };
     }
-  
+
     this.is_summary_available = false;
     this.ngZone.run(() => {
       this.isTranscriptGenerated = true;
       this.conversationService.isTranslate.set(false);
     });
-  
+
     const lastConsultationId = this.encryptionService.encrypt(response?.data?.last_consultation_id);
     localStorage.setItem('last_consultation_id', lastConsultationId);
   }
-  
+
 
   retryOptimizeTranscript() {
     this.isCitationOff = false;
@@ -832,44 +853,92 @@ export class DrNewConversationComponent implements OnInit {
     });
 
   }
-startWebSocketTask(taskId: string): void {
-// this.wsService.initSocket();
-// this.wsService.socket.on('start-task',()=>{
-//   this.wsService.socket.send(JSON.stringify({event:'start-task', data:taskId}));
-// })
-this.wsService.onTaskStatus((data) => {
-  console.log('Task status:', data.status);
-  this.wsService.startTask(taskId);
+  startWebSocketTask(taskId: string, isAudioRecorded:File): void {
 
-    if (data.status === 'success') {
-      console.log('Summary generation completed successfully:', JSON.stringify(data));
+    // close socket if any existing 
+    // this.wsService.closeWebSocket();
 
+    this.commonService.showLoader();
+    this.wsService.initializeWebSocketConnection();
+    this.wsService.startTask(taskId);
+
+    // Handle task status updates
+    this.wsService.onTaskStatus((data) => {
+      console.log('Task status:', data.status);
+      switch (data.status) {
+        case "pending":
+          this.toasterService.showToaster(
+            {
+              title: data?.status,
+              message: data?.message,
+            },
+            'info-light'
+          );
+          break;
+        case "success":
+          this.commonService.hideLoader();
+          this.isTaskCompleted = true;
+          console.log('Summary generation completed successfully:', data);
+
+          // Show success message
+          this.toasterService.showToaster(
+            {
+              title: data?.status,
+              message: data?.message,
+            },
+            'success-light'
+          );
+          // Fetch details via API or other logic
+          this.fetchTaskDetails(data, isAudioRecorded);
+          break;
+        case "unknown":
+          this.commonService.hideLoader();
+          this.showDownloadAudio(isAudioRecorded);
+          this.toasterService.showToaster(
+            {
+              title: 'Unknown Error',
+              message: "An unknown error occured. Please try again",
+            },
+            'error-light'
+          );
+          break;
+      }
+    });
+
+    // Handle WebSocket errors
+    this.wsService.onError((error) => {
+      console.error('WebSocket Error:', error.message);
+
+      // Show error message
       this.toasterService.showToaster(
         {
-          title: 'Success',
-          message: 'Task completed successfully!',
+          title: 'Error',
+          message: 'WebSocket Error: ' + error.message,
         },
-        'success-light'
-      );
-      // this.wsService.closeWebSocket();
+        'error-light'
+      )
+    });
+  }
 
-      // call api to fetch details 
+  private fetchTaskDetails(data: any, isAudioRecorded:File): void {
+    // Call an API to fetch task details or handle further processing
+    console.log('Fetching details for task:', data.taskId);
+    const payload = {
+      task_id: this.taskId
     }
-  });
-
-  this.wsService.onError((error) => {
-    console.error('WebSocket Error:', error.message);
-    this.toasterService.showToaster(
-      {
-        title: 'Error',
-        message: 'WebSocket Error: ' + error.message,
+    this.conversationService.getResultBasedOnTaskId(payload).subscribe({
+      next: (response: any) => {
+        if (response) {
+          console.log(response);
+          this.handleTranscriptResponse(response, isAudioRecorded)
+        }
       },
-      'error-light'
-    );
-    this.wsService.closeWebSocket();
-  });
-}
-
+      error: (error: any) => {
+        console.log(error);
+      }
+    })
+    // Example API call logic can be added here.
+  }
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
@@ -1036,51 +1105,53 @@ this.wsService.onTaskStatus((data) => {
 
   private handleComplete() {
     if (this.conversationService.startNewSession$() === '1') return;
-  
+
     const lastConsultationId = this.encryptionService.getDecryptedData('last_consultation_id');
-    
+
     this.conversationService.getAllConsultationDetail(lastConsultationId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
           if (!response || response.status !== 200) return;
-  
+
           const sessionData = response?.data?.sessions ?? [];
           if (sessionData.length === 0) return;
-  
+
           this.appendData(sessionData[0]);
-  
+
           // Sorting session list and formatting creation dates
           this.sessionList = sessionData
             .sort((a: any, b: any) => (a.id ?? 0) - (b.id ?? 0))
             .map((session: any) => ({
               ...session,
-              created_at: this.dateService.formatToFullDateWithTime(session?.created_at.replace(' ','T') ?? '')
+              created_at: this.dateService.formatToFullDateWithTime(session?.created_at.replace(' ', 'T') ?? '')
             }));
-  
-  
+
+
           // Extracting symptoms from the first session
           const firstSessionSymptoms = this.sessionList[0]?.symptoms ?? '';
           this.symptomsArray = firstSessionSymptoms.split(',').filter(Boolean);
-  
+
           // Selecting the latest session
           const latestSession = sessionData[sessionData.length - 1] ?? {};
           this.selectedSession = {
             ...latestSession,
-            created_at: this.dateService.formatToFullDateWithTime(latestSession?.created_at.replace(' ','T') ?? '')
-          };  
+            created_at: this.dateService.formatToFullDateWithTime(latestSession?.created_at.replace(' ', 'T') ?? '')
+          };
+
+          this.taskId = this.selectedSession.task_id; 
           // Extracting doctor data
           const createdBy = response?.data?.created_by ?? {};
           this.doctorData.name = createdBy?.full_name ?? '';
           this.doctorData.spaciality = (createdBy?.specialities ?? []).map((specialization: any) => ({
             name: specialization?.name ?? ''
           }));
-  
+
           // Selecting prompt and transcription details
           this.selectedPrompt = latestSession?.prompt ?? '';
           this.selectedPromptId = this.templateList.find((prompt: any) => prompt?.key === this.selectedPrompt)?.id ?? null;
           this.transcripttion_id = latestSession?.transcription_id ?? null;
-  
+
           // Highlight processing
           if (latestSession.proccess_highlight_response) {
             try {
@@ -1097,7 +1168,7 @@ this.wsService.onTaskStatus((data) => {
               );
             }
           }
-  
+
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
         },
@@ -1110,7 +1181,7 @@ this.wsService.onTaskStatus((data) => {
         }
       });
   }
-  
+
   closeModel(value: any) {
 
     this.dialogRef.close(value);
@@ -2058,11 +2129,11 @@ this.wsService.onTaskStatus((data) => {
     }
   }
 
-  onSubChildBlur(event:Event, target:any){
+  onSubChildBlur(event: Event, target: any) {
     const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if(inputValue){
+    if (inputValue) {
       target.value = inputValue;
-    }else{
+    } else {
       target.value = '';
     }
   }
@@ -2111,6 +2182,10 @@ this.wsService.onTaskStatus((data) => {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
+
+    if(this.wsService.socket && this.wsService.socket.connected){
+      this.wsService.closeWebSocket();
+    }
   }
 
 }
