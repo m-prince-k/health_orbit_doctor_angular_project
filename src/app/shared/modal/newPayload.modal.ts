@@ -93,7 +93,8 @@ export interface PatientDetail {
     avtar: string[]
     state: string[]
     city: string[]
-    country: string[]
+    country: string[],
+    s2t_model:number| any,
 
 }
 

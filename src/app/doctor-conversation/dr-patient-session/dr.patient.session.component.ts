@@ -229,6 +229,14 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
 
+    updateInputChange(event:MatSelectChange){
+        console.log(event, "event");
+        if(event.value){
+            this.conversationService.inputLanguage$.update((prevValue)=>prevValue = event.value);
+        }
+    }
+
+
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();

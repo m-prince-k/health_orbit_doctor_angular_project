@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, WritableSignal, inject, signal } from '@angular/core';
+import { Injectable, Signal, WritableSignal, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { ADD_PATIENT, cookiesPayload, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response, saveSummaryResponse } from '../modal/newPayload.modal';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -30,6 +30,8 @@ export class ConversationService {
   summaryCreatedData$: WritableSignal<any> = signal(null);
   disableControl$: WritableSignal<boolean> = signal(false);
   startNewSession$: WritableSignal<string> = signal('0');
+  inputLanguage$:WritableSignal<string> = signal('en-US');
+  socketModalUsed$:WritableSignal<number> = signal(0);
 
   httpClient = inject(HttpClient);
 
@@ -174,7 +176,5 @@ export class ConversationService {
   getResultBasedOnTaskId(payload:{task_id:string}){
     return this.httpClient.post(`${environment.url}getFileDataUsingTaskId`,payload)
   }
-
-
 }
 

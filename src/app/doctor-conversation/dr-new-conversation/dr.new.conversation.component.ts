@@ -538,6 +538,7 @@ export class DrNewConversationComponent implements OnInit {
     formData.append('audio_file', isAudioRecorded);
     formData.append('type_id', '1');
     formData.append('language', this.conversationService.selectedLangugae());
+    formData.append('language_codes', this.conversationService.inputLanguage$());
     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
 
     const lastConsultationId = this.getDecryptedData('last_consultation_id');
@@ -1035,6 +1036,7 @@ export class DrNewConversationComponent implements OnInit {
       this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
           const patientId = response?.data?.id;
+          this.conversationService.socketModalUsed$.update((prevValue)=>prevValue = response?.data?.s2t_model);
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
