@@ -262,14 +262,14 @@ export class DrNewConversationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-  this.wsService.onTaskStatus((data) => {
-      this.taskStatus = data.status;
-      this.taskResult = data.result;
-      console.log('Task status:', data);
-    });
-    this.wsService.onError((error) => {
-      console.error('Error:', error);
-    });
+  // this.wsService.onTaskStatus((data) => {
+  //     this.taskStatus = data.status;
+  //     this.taskResult = data.result;
+  //     console.log('Task status:', data);
+  //   });
+  //   this.wsService.onError((error) => {
+  //     console.error('Error:', error);
+  //   });
 
 
     this.callOnInit();
@@ -280,6 +280,7 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light')
 
     });
+    this.wsService.closeWebSocket()
   }
 
   showDetail(event: any) {
@@ -657,6 +658,11 @@ export class DrNewConversationComponent implements OnInit {
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (response: Generate_transcript_Response) => {
+            const taskId = response?.task_id;
+
+          if (taskId) {
+            this.startWebSocketTask(taskId);
+          }
             if (response.status === 200) {
               this.toasterService.showToaster({
                 title: "Success",
@@ -896,11 +902,6 @@ export class DrNewConversationComponent implements OnInit {
       next: (res: Generate_Summary_Response) => {
         if (res) {
           if (res && res?.status === 200) {
-            const taskId = res?.data?.task_id;
-
-            if (taskId) {
-              this.startWebSocketTask(taskId);
-            }
             this.toasterService.showToaster({
               title: "Success",
               message: 'Summary generated successfully',
@@ -940,10 +941,13 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 startWebSocketTask(taskId: string): void {
+// this.wsService.initSocket();
+// this.wsService.socket.on('start-task',()=>{
+//   this.wsService.socket.send(JSON.stringify({event:'start-task', data:taskId}));
+// })
+this.wsService.onTaskStatus((data) => {
+  console.log('Task status:', data.status);
   this.wsService.startTask(taskId);
-
-  this.wsService.onTaskStatus((data) => {
-    console.log('Task status:', data.status);
 
     if (data.status === 'success') {
       console.log('Summary generation completed successfully:', JSON.stringify(data));
@@ -955,7 +959,9 @@ startWebSocketTask(taskId: string): void {
         },
         'success-light'
       );
-      this.wsService.closeWebSocket();
+      // this.wsService.closeWebSocket();
+
+      // call api to fetch details 
     }
   });
 
@@ -2130,7 +2136,6 @@ startWebSocketTask(taskId: string): void {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
-    this.wsService.closeWebSocket();
   }
 
 }

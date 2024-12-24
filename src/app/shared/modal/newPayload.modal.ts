@@ -99,6 +99,7 @@ export interface PatientDetail {
 
 
 export interface Generate_transcript_Response {
+  task_id?: string;
     message: string
     data: GenerateTranscriptData
     status: number
@@ -140,6 +141,7 @@ export interface GenerateTranscriptData {
     created_at: string
     updated_at: string
     deleted_at: any
+    task_id:string;
 }
 
 export interface CreatedBy {
