@@ -88,7 +88,8 @@ export interface PatientDetail {
     assign_to: any
     doctor_name: string
     specialization: string[]
-    consultations:any[]
+    consultations:any[],
+    patientmedical_history:any[]
     avtar: string[]
     state: string[]
     city: string[]

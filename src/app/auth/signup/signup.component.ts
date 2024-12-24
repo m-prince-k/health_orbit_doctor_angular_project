@@ -88,6 +88,7 @@ export class SignupComponent {
         Validators.minLength(10),
         Validators.maxLength(10),
       ]),
+      address: new FormControl(''),
       country: new FormControl('', [Validators.required]),
       password: new FormControl('', [
         Validators.required,
@@ -347,7 +348,9 @@ export class SignupComponent {
     }
   }
 
-
+navigateToLogin(){
+  this.router.navigate(['/login']);
+}
   sendOTPAgain() {
 
     if (this.registerOtp) {

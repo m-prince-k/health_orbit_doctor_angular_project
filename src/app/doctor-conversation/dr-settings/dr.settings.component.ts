@@ -14,6 +14,7 @@ import { TranslationService } from '../../shared/services/translation.service';
 import { mustMatch } from '../../shared/Validators/Validators';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { PatientService } from '../../shared/services/patient.service';
+import { Role } from '../../shared/enum/role';
 
 @Component({
     selector: 'app-dr-settings',
@@ -90,6 +91,7 @@ export class DrSettingsComponent {
     changePasswordForm!: FormGroup;
     langugageForm!: FormGroup;
     modalForm!: FormGroup;
+    organisationForm!: FormGroup;
     appSetting!: FormGroup;
     selectedSpecialization: string[] = [];
     pagination: any = { search_key: '', search_column: '', page: 1, per_page: 999, };
@@ -122,6 +124,10 @@ export class DrSettingsComponent {
         { name: 'False', value: '0' },
     ];
 
+
+    roles = Role;
+    orgProfile!: File |null;
+    profileImageUrl! :string | null;
 
 
     @ViewChild('changeConfirmationModal', { static: true }) changeConfirmationModal!: TemplateRef<any>;
@@ -364,6 +370,11 @@ export class DrSettingsComponent {
             specialization: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
         });
+        this.organisationForm = new FormGroup({
+            name: new FormControl('', [Validators.required]),
+            email: new FormControl('', [Validators.required]),
+            address: new FormControl('', [Validators.required])
+        })
         this.changePasswordForm = new FormGroup({
             current_password: new FormControl('', [Validators.required]),
             new_password: new FormControl('', [Validators.required, Validators.pattern(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/)]),
@@ -429,28 +440,43 @@ export class DrSettingsComponent {
 
     updateChanges() {
         const confirmatonPassword = this.confirmationPassword.nativeElement.value;
-        if (confirmatonPassword && this.profileForm.valid) {
+        if (confirmatonPassword && this.profileForm.valid && this.authService.loginRole === Role.ROLE_D) {
             const payload = { ...this.profileForm.value, current_password: confirmatonPassword, specialization: this.profileForm.value.specialization.join(",") };
-            firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
-                if (data && data?.status === 200) {
-                    this.toasterService.showToaster({
-                        title:'Success',
-                        message:data?.message
-                    },'success-light')
-                    this.fetchSettingDetails();
-                    this.modalRef.close();
-
-                }
-            }).catch((error: HttpErrorResponse) => {
-                if (error) {
-                    this.toasterService.showToaster({
-                        title:'Error',
-                        message:error?.error?.message
-                    },'error-light')
-                    this.modalRef.close();
-                }
-            })
+            this.updateDetails(payload);
+        }else if (confirmatonPassword && this.organisationForm.valid && this.authService.loginRole === Role.ROLE_O) {
+            const formData = new FormData();
+            formData.append('name', this.organisationForm.value.name)
+            formData.append('address', this.organisationForm.value.address)
+            formData.append('profile_file', this.orgProfile!);
+            formData.append('email', this.organisationForm.value.email);
+            formData.append('current_password', confirmatonPassword)
+            this.updateDetails(formData);
         }
+    }
+
+
+    updateDetails(payload: any) {
+        firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
+            if (data && data?.status === 200) {
+                this.fetchSettingDetails();
+                // this.toasterService.success(data?.message);
+                this.toasterService.showToaster({
+                    title: 'Success',
+                    message: data?.message
+                }, 'success-light');
+                this.modalRef.close();
+
+            }
+        }).catch((error: HttpErrorResponse) => {
+            if (error) {
+                this.modalRef.close();
+                // this.toasterService.error(error?.error?.message);
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: error?.error?.message
+                }, 'error-light');
+            }
+        })
     }
 
     updatePassword() {
@@ -557,6 +583,28 @@ export class DrSettingsComponent {
                 this.toasterService.showToaster({ title: 'Error', message: "Try again" }, 'error-light',);
             },
         });
+    }
+
+    uploadProfile(event: any) {
+        const file = event.target.files[0];
+        if (file) {
+            const validTypes = ['image/jpeg', 'image/png'];
+            if (!validTypes.includes(file.type)) {
+              this.toasterService.showToaster({
+                title:'Error',
+                message:'Invalid file type. Only JPG and PNG are allowed.',
+              },'error-light')
+              this.profileImageUrl = null;
+              return;
+            }
+            this.orgProfile = file;
+            // Use FileReader to create a local preview URL
+            const reader = new FileReader();
+            reader.onload = (e: any) => {
+                this.profileImageUrl = e.target.result; // Set the preview URL
+            };
+            reader.readAsDataURL(file);
+        }
     }
 
 

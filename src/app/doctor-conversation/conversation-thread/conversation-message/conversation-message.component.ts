@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, Input, TemplateRef, ViewChild, inject } f
 import { SharedModule } from '../../../shared/shared.module';
 import { ConversationService } from '../../../shared/services/conversation.service';
 import { InitialsPipe } from '../../../shared/pipe/initials.pipe';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-conversation-message',
@@ -15,7 +16,8 @@ export class ConversationMessageComponent {
   @Input() messages: any[] = [];
 
 
-  conversationService = inject(ConversationService)
+  conversationService = inject(ConversationService);
+  dateService = inject(DateService);
 
   getTemplate(type: string) {
     switch (type) {

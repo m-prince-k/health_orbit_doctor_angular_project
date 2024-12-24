@@ -13,6 +13,7 @@ import { TranscriptThredComponent } from '../../../shared/components/transcript-
 import { ToasterService } from '../../../shared/services/toaster.service';
 import { TranslationService } from '../../../shared/services/translation.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-patient-details',
@@ -27,7 +28,8 @@ export class PatientDetailsComponent {
   translationService = inject(TranslationService);
   commonService = inject(CommonService)
   modalService = inject(MatDialog);
-  changeDetector = inject(ChangeDetectorRef)
+  changeDetector = inject(ChangeDetectorRef);
+  dateService = inject(DateService)
   ngZone = inject(NgZone);
   patientId!: any;
   tableColumn: string[] = ['Patient Name', 'Patient Id', 'Patient Type', 'Prompt Type', 'Created Date'];

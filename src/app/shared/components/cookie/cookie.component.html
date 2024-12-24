@@ -7,33 +7,40 @@
                 <h3 class="title headline-medium">We value your privacy!</h3>
                 <p class="description body">We use cookies to enhance your experience, improve site performance, and
                     provide personalized content.</p>
-                <p class="description body">By clicking "Accept all below, you confirm that you understand and accept the
+                <p class="description body">By clicking "Accept all below, you confirm that you understand and accept
+                    the
                     terms of this GDPR compliance notice and consent to the collection and use of your personal health
-                    data in accordance with GDPR guidelines.You can also manage your preferences by clicking 'Cookie Settings'.
-                    <a class="cookiepolicyLink body-medium" href="https://healthorbit.ai/healthorbit-cookie-policy" target="_blank"> Cookie Policy</a>
+                    data in accordance with GDPR guidelines.You can also manage your preferences by clicking 'Cookie
+                    Settings'.
+                    <a class="cookiepolicyLink body-medium" href="https://healthorbit.ai/healthorbit-cookie-policy"
+                        target="_blank"> Cookie Policy</a>
                 </p>
 
             </div>
-            <button class="acceptbtn" (click)="acceptAllCookies()">
-                <p class="body-medium mb-0">Accept all cookies</p>
-            </button>
-            <button class="rejecttbtn" (click)="rejectNonEssentialCookies()">
-                <p class="body-medium mb-0">Reject non-essential cookies</p>
-            </button>
-            <button class="cookiesSetting" (click)="isManageCookies = true">
-                <img src="assets/icons/setting-2.svg" />
-            </button>
+            <div class="buttons d-block d-sm-block d-md-flex d-lg-flex d-xl-flex justify-content-around align-items-center gap-2 flex-wrap flex-sm-wrap flex-md-nowrap flex-lg-nowrap">
+                <button class="acceptbtn" (click)="acceptAllCookies()">
+                    <p class="body-medium mb-0">Accept all cookies</p>
+                </button>
+                <button class="rejecttbtn" (click)="rejectNonEssentialCookies()">
+                    <p class="body-medium mb-0">Reject non-essential cookies</p>
+                </button>
+                <button class="cookiesSetting" (click)="isManageCookies = true">
+                    <img src="assets/icons/setting-2.svg" />
+                </button>
+            </div>
+
         </ng-container>
         }@else {
         <ng-container>
             <div class="manageCookiePreference">
                 <div class="backBtnWrapper">
                     <Button class="backbtn" (click)="isManageCookies = false">
-                        <img src="../../../../assets/icons/backbtn.svg"/>
+                        <img src="../../../../assets/icons/backbtn.svg" />
                     </Button>
                 </div>
                 <h3 class="title headline-medium">Manage Your Cookie Preferences</h3>
-                <p class="description body">You can manage your cookie preferences by selecting which categories you wish to enable or disable.</p>
+                <p class="description body">You can manage your cookie preferences by selecting which categories you
+                    wish to enable or disable.</p>
 
                 <form class="cookiesPreferenceForm" [formGroup]="cookiesPreferenceForm">
                     <div class="cookiesToggleOption d-flex align-items-center justify-content-between">
@@ -41,28 +48,29 @@
                             <p class="subtitle w-75">These cookies are necessary for the website to function and cannot be switched off in our systems.</p>
                         </div> -->
                         <p class="body-medium mb-0">Essential Cookies</p>
-                        <mat-slide-toggle [color]="'#4121B3'" formControlName="essentialCookies" checked [disabled]="true"/>
+                        <mat-slide-toggle [color]="'#4121B3'" formControlName="essentialCookies" checked
+                            [disabled]="true" />
                     </div>
                     <div class="cookiesToggleOption d-flex align-items-center justify-content-between">
                         <!-- <div>
                             <p class="subtitle w-75">These cookies are necessary for the website to function and cannot be switched off in our systems.</p>
                         </div> -->
                         <p class="body-medium mb-0">Performance Cookies</p>
-                        <mat-slide-toggle [color]="'#4121B3'" formControlName="performanceCookies" checked/>
+                        <mat-slide-toggle [color]="'#4121B3'" formControlName="performanceCookies" checked />
                     </div>
                     <div class="cookiesToggleOption d-flex align-items-center justify-content-between">
                         <!-- <div>
                             <p class="subtitle w-75">These cookies are necessary for the website to function and cannot be switched off in our systems.</p>
                         </div> -->
                         <p class="body-medium mb-0">Functional Cookies</p>
-                        <mat-slide-toggle [color]="'#4121B3'" formControlName="functionalCookies" checked/>
+                        <mat-slide-toggle [color]="'#4121B3'" formControlName="functionalCookies" checked />
                     </div>
                     <div class="cookiesToggleOption d-flex align-items-center justify-content-between">
                         <!-- <div>
                             <p class="subtitle w-75">These cookies are necessary for the website to function and cannot be switched off in our systems.</p>
                         </div> -->
                         <p class="body-medium mb-0">Targeting/Advertising Cookies</p>
-                        <mat-slide-toggle [color]="'#4121B3'" formControlName="advertisingCookies" checked/>
+                        <mat-slide-toggle [color]="'#4121B3'" formControlName="advertisingCookies" checked />
                     </div>
                 </form>
                 <button class="confirmChoiceBtn" (click)="saveCookies()">

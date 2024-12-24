@@ -11,6 +11,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { DatePipe } from '@angular/common';
 import { CreatePromptComponent } from '../create-prompt/create-prompt.component';
 import { ToasterService } from '../../../shared/services/toaster.service';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-prompt-list',
@@ -41,6 +42,7 @@ export class PromptListComponent implements AfterViewChecked{
   searchForm!:FormGroup;
   checked = false;
   toasterService = inject(ToasterService);
+  dateService = inject(DateService)
 
   constructor(private cdr: ChangeDetectorRef) { }
   
@@ -71,7 +73,7 @@ export class PromptListComponent implements AfterViewChecked{
         if(response){
           const list  = response as any;
           this.dataSource = list.data.map((promptList:any)=>{
-            return {id:promptList.id, state_id:promptList.state_id, promptName:promptList.key,text:promptList.value, createdAt:promptList.created_at, type:promptList.type, typeId:promptList.type_id,edit:'',status:''}
+            return {id:promptList.id, state_id:promptList.state_id, promptName:promptList.key,text:promptList.value, createdAt:promptList.created_at && this.dateService.formatToDDMMYYYY(promptList.created_at), type:promptList.type, typeId:promptList.type_id,edit:'',status:''}
           });
           this.pagination.page = list.meta.current_page;
           this.pagination.per_page = list.meta.per_page;
