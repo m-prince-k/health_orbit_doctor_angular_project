@@ -169,42 +169,44 @@
                                 <h2 class="text-center my-4">Coming Soon</h2>
                                 }
                             </main>
-                            <div class="note-value" *ngIf="is_addNote || notesValue">
-                                <div class="add-notes" *ngIf="is_addNote">
-                                    <div class="header">
-                                        <div class="doctor">
-                                            <div class="name"><span>Doctor’s Note</span></div>
+                            <ng-container *ngIf="hideNotesForm">
+                                <div class="note-value" *ngIf="is_addNote || notesValue">
+                                    <div class="add-notes" *ngIf="is_addNote">
+                                        <div class="header">
+                                            <div class="doctor">
+                                                <div class="name"><span>Doctor’s Note</span></div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <textarea name="add-notes" [value]="notesValue" (input)="getNotesvalue($event)"
-                                        cols="4"></textarea>
-                                    <p class="time">{{ currentTime}}</p>
+                                        <textarea name="add-notes" [value]="tempNotesValue"
+                                            (input)="getNotesvalue($event)" cols="4"></textarea>
+                                        <!-- <p class="time">{{ currentTime | date: 'hh:mm a' }}</p> -->
 
-                                    <div class="d-flex justify-content-end align-items-center gap-2">
-                                        <button class="savebtn" (click)="sendNotes()">Save</button>
-                                        <button class="cancel" type="button" (click)="cancelNotes()">Cancel</button>
-                                    </div>
-                                </div>
-                                <div class="add-notes" *ngIf="!is_addNote && notesValue">
-                                    <div class="header">
-                                        <div class="doctor">
-                                            <div class="name"><span>Doctor’s Note</span></div>
-                                        </div>
-                                        <div style="display: flex; gap: 16px; margin-bottom: 12px;">
-                                            <div class="edit">
-                                                <img src="../../../assets/icons/edit.svg" alt="edit"
-                                                    (click)="is_addNote = true;" matTooltip="Edit Notes">
-                                            </div>
-                                            <div class="delete">
-                                                <img src="assets/icons/dr-home/patient-session/trash.svg" alt="trash"
-                                                    (click)="deleteNotes()" matTooltip="Remove Notes">
-                                            </div>
+                                        <div class="d-flex justify-content-end align-items-center gap-2">
+                                            <button class="savebtn" (click)="sendNotes()">Save</button>
+                                            <button class="cancel" type="button" (click)="cancelNotes()">Cancel</button>
                                         </div>
                                     </div>
-                                    <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
-                                    <p class="time">{{ currentTime}}</p>
+                                    <div class="add-notes" *ngIf="!is_addNote && notesValue">
+                                        <div class="header">
+                                            <div class="doctor">
+                                                <div class="name"><span>Doctor’s Note</span></div>
+                                            </div>
+                                            <div style="display: flex; gap: 16px; margin-bottom: 12px;">
+                                                <div class="edit">
+                                                    <img src="../../../assets/icons/edit.svg" alt="edit"
+                                                        (click)="editNotes()" matTooltip="Edit Notes">
+                                                </div>
+                                                <div class="delete">
+                                                    <img src="assets/icons/dr-home/patient-session/trash.svg"
+                                                        alt="trash" (click)="deleteNotes()" matTooltip="Remove Notes">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <textarea [value]="notesValue" name="add-notes" cols="4" disabled></textarea>
+                                        <p class="time">{{ currentTime | date: 'EEE MMM d, y, hh:mma' }}</p>
+                                    </div>
                                 </div>
-                            </div>
+                            </ng-container>
                         </div>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">

@@ -154,6 +154,9 @@ export class DrNewConversationComponent implements OnInit {
   referralLetterData: { primary_key: string, value: string } | null = null;
   medicalHistory: any;
   hideNotesButton: boolean = true;
+  hideNotesForm:boolean=false;
+  originalNotesValue: string='';
+  tempNotesValue: string = '';
   constructor(
     private modalService: MatDialog,
     private patientService: PatientService,
@@ -172,8 +175,10 @@ export class DrNewConversationComponent implements OnInit {
         message: 'Internet is not connected'
       }, 'error-light')
     });
-  this.currentTime = this.dateService.formatToFullDateWithTime(new Date().toISOString());
-
+  // this.currentTime = this.dateService.formatToFullDateWithTime(new Date().toISOString());
+    //  const now = new Date();
+  //  this.currentTime = now.toISOString(); 
+ 
   }
 
   showDetail(event: any) {
@@ -790,8 +795,10 @@ export class DrNewConversationComponent implements OnInit {
             this.update_report_url(res?.data?.report_url);
             this.update_file_url(res?.data?.file_url);
             this.dialogRef.close(true);
-            this.notesValue = '';
-            this.is_addNote = false;
+            this.checkNotesstatus();
+            // this.notesValue = '';
+            // this.is_addNote = false;
+
             this.processHighlightCitations();
           }
         }
@@ -1109,7 +1116,14 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   getSelectedSummary(event: any) {
-    this.selectedSummary = event;
+ this.selectedSummary = event;
+  if (this.selectedSummary === 'ICD Code' || this.selectedSummary === 'CPT Code') {
+    this.hideNotesButton = false;
+    this.hideNotesForm = false;
+  } else {
+    this.hideNotesButton = !this.notesValue;
+    this.hideNotesForm = this.notesValue ? true : false;
+  }
   }
 
   compareObjects(o1: any, o2: any): boolean {
@@ -1129,9 +1143,13 @@ export class DrNewConversationComponent implements OnInit {
         .subscribe({
           next: (response: get_session_dataRespone) => {
             if (response?.status === 200 && response?.data.length) {
+              // this.checkNotesstatus();
               const data: any = response?.data[0];
               this.transcripttion_id = response?.data[0].transcription_id;
               this.selectedPrompt = response?.data[0]?.prompt;
+                 this.notesInputValue = "";
+            this.notesValue = "";
+            this.cancelNotes();
               this.appendData(data);
             }
           },
@@ -1256,20 +1274,19 @@ export class DrNewConversationComponent implements OnInit {
 
   getNotesvalue(event: Event) {
     const inputElement = event.target as HTMLTextAreaElement;
-    this.notesInputValue = inputElement.value;
+    // this.notesInputValue = inputElement.value;
+     this.tempNotesValue = inputElement.value;
   }
 
   sendNotes() {
-    if(!this.notesInputValue){
+    if(!this.tempNotesValue){
  this.toasterService.showToaster({
         title: 'Error',
         message: 'Please give some notes first!'
       }, 'error-light');
       return;
     }
-     const notevalue = this.notesInputValue || this.notesValue;
-    if (notevalue) {
-      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: notevalue };
+      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: this.tempNotesValue  };
       this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
         {
           next: (response: any) => {
@@ -1282,6 +1299,7 @@ export class DrNewConversationComponent implements OnInit {
                 message: response?.message
               }, 'success-light')
               this.is_addNote = false;
+              this.tempNotesValue = '';
             }
           },
           error: (err) => {
@@ -1291,16 +1309,32 @@ export class DrNewConversationComponent implements OnInit {
             }, 'error-light')
           }
         });
-    }
   }
   update_note(note: string) {
-    if (note) {
+       if (note) {
       this.notesValue = note;
+      this.checkNotesstatus();
+        this.hideNotesForm = true;
       this.notesInputValue=this.notesValue;
       this.hideNotesButton = false;
       this.conversationService.isTranslate.update(prevValue => prevValue = false);
     } else {
       this.notesValue = '';
+      this.hideNotesButton=true;
+    }
+        if (this.selectedSummary === 'ICD Code' || this.selectedSummary === 'CPT Code') {
+         this.hideNotesButton = false;
+        this.hideNotesForm=false;
+   }
+
+
+  }
+  checkNotesstatus(){
+if (this.notesValue) {
+      this.hideNotesForm = true;
+    } else {
+      this.hideNotesForm = false;
+      this.hideNotesButton = true;
     }
   }
   deleteNotes() {
@@ -1337,6 +1371,7 @@ export class DrNewConversationComponent implements OnInit {
     this.dialogRef.close(true);
   }
   scroll_top(noteValue: string) {
+    this.hideNotesForm=true;
     this.is_addNote = true;
     this.hideNotesButton = false;
     // this.currentNote = noteValue || '';
@@ -2058,11 +2093,17 @@ export class DrNewConversationComponent implements OnInit {
       })
     }
   }
+  editNotes() {
+  this.is_addNote = true;
+  this.originalNotesValue = this.notesValue;
+  this.tempNotesValue = this.notesValue;
+}
 cancelNotes(){
-  //  this.is_addNote = false;
+    this.notesValue = this.originalNotesValue;
+     this.tempNotesValue = '';
+  this.is_addNote = false;
   this.hideNotesButton=true;
-  //  this.notesInputValue="";
-   this.is_addNote=false;
+
 }
   ngOnDestroy() {
     this.destroy$.next();
