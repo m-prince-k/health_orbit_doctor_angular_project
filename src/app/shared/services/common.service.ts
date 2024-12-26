@@ -354,6 +354,24 @@ export class CommonService {
     return this.http.get(`${environment.url}${this.VERSION_GET_URL}`);
   }
 
+  // delayUserResponse
+  delayUserResponse(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        resolve();
+      }, 500)
+    })
+  }
+  // delay bot response
+
+  delayBotResponse(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        resolve();
+      }, 2000)
+    })
+  }
+
 
 
 

@@ -27,6 +27,12 @@
         }
     </div>
     <div class="info">
+         @if(askAIService.isShowAskAi()){     
+            <button class="askAiBtn d-flex align-items-center btn" id="askAi" (click)="askAIService.toggleAskAi()">
+                <img src="assets/icons/christmas-stars.svg"/>
+                <p class="mb-0 subtitle">Ask AI</p>
+            </button>
+        }
         @if(conversationService.isTranslate() && authService.loginRole === 'Doctor'){
         <div class="translate">
             <img [src]="languageModel ? '../../../assets/icons/tranlate_active.svg': '../../../assets/icons/translateIcon.svg'"

@@ -43,6 +43,7 @@ import { RecodingService } from '../../shared/services/recoding.service';
 import similarity from 'compute-cosine-similarity';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { DateService } from '../../shared/services/date.service';
+import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 
 export interface uppendValue {
   summary: string;
@@ -139,6 +140,7 @@ export class DrNewConversationComponent implements OnInit {
   authService = inject(AuthService);
   recordingService = inject(RecodingService);
   dateService = inject(DateService);
+  askAiService = inject(AskAiService);
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
@@ -347,6 +349,7 @@ export class DrNewConversationComponent implements OnInit {
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
+      this.askAiService.isShowAskAi.update((prevValue) => prevValue = true);
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
