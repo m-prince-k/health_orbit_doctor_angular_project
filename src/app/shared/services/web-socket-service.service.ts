@@ -10,8 +10,8 @@ export class WebSocketService {
   constructor() {}
 
   initializeWebSocketConnection(): void {
-    // this.socket = io('https://stage-api.healthorbit.ai:3000', {});
-    this.socket = io('http://stage-api.healthorbit.ai:3000',{});
+    this.socket = io('https://stage-api.healthorbit.ai:3000', {});
+    // this.socket = io('http://stage-api.healthorbit.ai:3000',{});
 
     this.socket.on('connect', () => console.log('WebSocket connected.'));
     this.socket.on('disconnect', (reason) =>
