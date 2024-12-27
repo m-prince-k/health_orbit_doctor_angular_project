@@ -128,11 +128,12 @@
                 }@else{
                 <mat-label class="body">Select language for uploading file</mat-label>
                 }
-                <mat-select placeholder="language" id="language" (selectionChange)="updateInputChange($event)">
-                    <mat-option [value]="'en-US'">English</mat-option>
-                    <mat-option [value]="'ml-IN'">Malayalam</mat-option>
-                    <mat-option [value]="'hi-IN'">Hindi</mat-option>
-                    <mat-option [value]="'id-ID'">Indonesia</mat-option>
+                <mat-select placeholder="language" id="language" (selectionChange)="updateInputChange($event)"
+                    [value]="'en-US'">
+                    <mat-option [value]="'en-US'">English (en-US)</mat-option>
+                    <mat-option [value]="'ml-IN'">Malayalam (ml-IN)</mat-option>
+                    <mat-option [value]="'hi-IN'">Hindi (hi-IN)</mat-option>
+                    <mat-option [value]="'id-ID'">Indonesia (id-ID)</mat-option>
                 </mat-select>
             </div>
             }

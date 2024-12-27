@@ -172,15 +172,6 @@ export class DrNewConversationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    // this.wsService.onTaskStatus((data) => {
-    //     this.taskStatus = data.status;
-    //     this.taskResult = data.result;
-    //     console.log('Task status:', data);
-    //   });
-    //   this.wsService.onError((error) => {
-    //     console.error('Error:', error);
-    //   });
-
 
     this.callOnInit();
     window.addEventListener('offline', () => {
@@ -560,6 +551,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private handleTranscriptResponse(response: Generate_transcript_Response, isAudioRecorded: File): void {
+    ;
     if (response.status === 200) {
       this.handleSuccessfulTranscript(response);
     } else if (response.status === 500) {
@@ -588,7 +580,7 @@ export class DrNewConversationComponent implements OnInit {
   private handleSuccessfulTranscript(response: Generate_transcript_Response): void {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-
+;
     this.toasterService.showToaster({
       title: 'Success',
       message: 'Transcript generated successfully.',
@@ -855,7 +847,6 @@ export class DrNewConversationComponent implements OnInit {
 
   }
   startWebSocketTask(taskId: string, isAudioRecorded:File): void {
-
     // close socket if any existing 
     // this.wsService.closeWebSocket();
 
@@ -882,10 +873,12 @@ export class DrNewConversationComponent implements OnInit {
           console.log('Summary generation completed successfully:', data);
 
           // Show success message
+          ;
           this.toasterService.showToaster(
             {
               title: data?.status,
-              message: data?.message,
+              message: "Transcript generation completed successfully",
+              // message:data?.message
             },
             'success-light'
           );
@@ -911,6 +904,7 @@ export class DrNewConversationComponent implements OnInit {
       console.error('WebSocket Error:', error.message);
 
       // Show error message
+      
       this.toasterService.showToaster(
         {
           title: 'Error',
