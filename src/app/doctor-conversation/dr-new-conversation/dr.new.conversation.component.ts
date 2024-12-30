@@ -1,11 +1,13 @@
 import {
   ChangeDetectorRef,
   Component,
+  ComponentRef,
   ElementRef,
   inject,
   NgZone,
   OnInit,
   TemplateRef,
+  viewChild,
   ViewChild,
 } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
@@ -44,6 +46,7 @@ import similarity from 'compute-cosine-similarity';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { WebSocketService } from '../../shared/services/web-socket-service.service';
 import { DateService } from '../../shared/services/date.service';
+import { RegenerateConfirmationComponent } from '../../shared/components/regenerate-confirmation/regenerate-confirmation.component';
 
 export interface uppendValue {
   summary: string;
@@ -63,9 +66,7 @@ export interface uppendValue {
     DrPatientSessionComponent,
     DrPatientProfileComponent,
     PatientFormComponent,
-    NgIf,
-
-    MatDialogModule,
+    NgIf,MatDialogModule,
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -81,6 +82,101 @@ export class DrNewConversationComponent implements OnInit {
   selectedTemplateList: any[] = [];
   errors: any[] = [];
   summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
+  //   'a',
+  //   'an',
+  //   'the',
+  //   'and',
+  //   'but',
+  //   'or',
+  //   'so',
+  //   'yet',
+  //   'for',
+  //   'nor',
+  //   'with',
+  //   'on',
+  //   'in',
+  //   'at',
+  //   'to',
+  //   'from',
+  //   'by',
+  //   'as',
+  //   'of',
+  //   'if',
+  //   'is',
+  //   'are',
+  //   'was',
+  //   'were',
+  //   'be',
+  //   'being',
+  //   'been',
+  //   'do',
+  //   'does',
+  //   'did',
+  //   'have',
+  //   'has',
+  //   'had',
+  //   'i',
+  //   'you',
+  //   'he',
+  //   'she',
+  //   'it',
+  //   'we',
+  //   'they',
+  //   'my',
+  //   'your',
+  //   'his',
+  //   'her',
+  //   'its',
+  //   'our',
+  //   'their',
+  //   'this',
+  //   'that',
+  //   'these',
+  //   'those',
+  //   'there',
+  //   'here',
+  //   'who',
+  //   'whom',
+  //   'which',
+  //   'what',
+  //   'where',
+  //   'when',
+  //   'why',
+  //   'how',
+  //   'not',
+  //   'can',
+  //   'could',
+  //   'should',
+  //   'would',
+  //   'will',
+  //   'shall',
+  //   'may',
+  //   'might',
+  //   'must',
+  //   'about',
+  //   'because',
+  //   'during',
+  //   'while',
+  //   'before',
+  //   'after',
+  //   'over',
+  //   'under',
+  //   'into',
+  //   'upon',
+  //   'out',
+  //   'through',
+  //   'across',
+  //   'up',
+  //   'down',
+  //   'off',
+  //   'against',
+  //   'around',
+  //   'among',
+  //   'between',
+  //   'like',
+  //   'since',
+  //   'than',
+  // ];
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   tableColumn = ['Code', 'Description'];
@@ -447,16 +543,26 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   retryTranscript() {
-    if (this.retryTranscriptPayload) {
-      this.isCitationOff = false;
-      this.transcriptOption = 'original';
-      this.optimized_transcrip_value = '';
-      if(this.taskId){
-        this.fetchTaskDetails(this.taskId,this.isAudioRecordedBackup);
-      }else{
-        this.checkAudioRecorded(this.retryTranscriptPayload, true);
+    this.modalService.open(RegenerateConfirmationComponent, {
+      panelClass:'regenerateModal',
+      width:'550px',
+      data:{type:"transcript"}
+    }).afterClosed().subscribe({
+      next:(isRetry:boolean)=>{
+        if(isRetry){
+          if (this.retryTranscriptPayload) {
+            this.isCitationOff = false;
+            this.transcriptOption = 'original';
+            this.optimized_transcrip_value = '';
+            if(this.taskId){
+              this.fetchTaskDetails(this.taskId,this.isAudioRecordedBackup);
+            }else{
+              this.checkAudioRecorded(this.retryTranscriptPayload, true);
+            }
+          }
+        }
       }
-    }
+    });
   }
 
   checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
@@ -623,13 +729,23 @@ export class DrNewConversationComponent implements OnInit {
 
 
   retryOptimizeTranscript() {
-    this.isCitationOff = false;
-    this.transcriptOption = 'original';
-    this.optimized_transcrip_value = '';
-    this.summaryToggaled = false;
-    this.summaryDataValue = [];
-    this.is_summary_available = false;
-    this.handleOptimizeTranscript();
+    this.modalService.open(RegenerateConfirmationComponent, {
+      panelClass:'regenerateModal',
+      width:'550px',
+      data:{type:"optimize"}
+    }).afterClosed().subscribe({
+      next:(isRetry:boolean)=>{
+        if(isRetry){
+          this.isCitationOff = false;
+          this.transcriptOption = 'original';
+          this.optimized_transcrip_value = '';
+          this.summaryToggaled = false;
+          this.summaryDataValue = [];
+          this.is_summary_available = false;
+          this.handleOptimizeTranscript();
+        }
+      }
+    });
   }
 
   showDownloadAudio(AudioBlob: File) {
@@ -937,7 +1053,6 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
-    this.commonService.showLoader();
     setTimeout(() => {
       this.conversationService
         .processHighlightCitation(this.transcripttion_id || this.selectedSession?.transcription_id,).pipe(takeUntil(this.destroy$))
@@ -962,7 +1077,6 @@ export class DrNewConversationComponent implements OnInit {
             this.isCitaionHighlightReady = false;
           },
           complete: () => {
-            this.commonService.hideLoader();
           },
         });
     }, 0);

@@ -1,0 +1,31 @@
+@import '../../../../theme/color.scss';
+
+.regenrateModalWrapper {
+    .modalHeader{
+        padding: 8px 16px;
+        border-bottom: 1px solid $Neutral_400;
+        margin-bottom: 16px;
+    }
+
+    .modalBody{
+        padding: 0 16px;
+    }
+
+    .modalFooter {
+        padding: 8px;
+        gap: 8px;
+        border-top: 1px solid $Neutral_400;
+
+        .cancelBtn {
+            padding: 8px 16px;
+            color: $primary_blue_700;
+            background-color: transparent;
+        }
+
+        .confirmBtn {
+            padding: 8px 16px;
+            background-color: $primary_blue_700;
+            color: #fff;
+        }
+    }
+}
