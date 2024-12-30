@@ -82,101 +82,6 @@ export class DrNewConversationComponent implements OnInit {
   selectedTemplateList: any[] = [];
   errors: any[] = [];
   summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
-  //   'a',
-  //   'an',
-  //   'the',
-  //   'and',
-  //   'but',
-  //   'or',
-  //   'so',
-  //   'yet',
-  //   'for',
-  //   'nor',
-  //   'with',
-  //   'on',
-  //   'in',
-  //   'at',
-  //   'to',
-  //   'from',
-  //   'by',
-  //   'as',
-  //   'of',
-  //   'if',
-  //   'is',
-  //   'are',
-  //   'was',
-  //   'were',
-  //   'be',
-  //   'being',
-  //   'been',
-  //   'do',
-  //   'does',
-  //   'did',
-  //   'have',
-  //   'has',
-  //   'had',
-  //   'i',
-  //   'you',
-  //   'he',
-  //   'she',
-  //   'it',
-  //   'we',
-  //   'they',
-  //   'my',
-  //   'your',
-  //   'his',
-  //   'her',
-  //   'its',
-  //   'our',
-  //   'their',
-  //   'this',
-  //   'that',
-  //   'these',
-  //   'those',
-  //   'there',
-  //   'here',
-  //   'who',
-  //   'whom',
-  //   'which',
-  //   'what',
-  //   'where',
-  //   'when',
-  //   'why',
-  //   'how',
-  //   'not',
-  //   'can',
-  //   'could',
-  //   'should',
-  //   'would',
-  //   'will',
-  //   'shall',
-  //   'may',
-  //   'might',
-  //   'must',
-  //   'about',
-  //   'because',
-  //   'during',
-  //   'while',
-  //   'before',
-  //   'after',
-  //   'over',
-  //   'under',
-  //   'into',
-  //   'upon',
-  //   'out',
-  //   'through',
-  //   'across',
-  //   'up',
-  //   'down',
-  //   'off',
-  //   'against',
-  //   'around',
-  //   'among',
-  //   'between',
-  //   'like',
-  //   'since',
-  //   'than',
-  // ];
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   tableColumn = ['Code', 'Description'];
@@ -399,10 +304,24 @@ export class DrNewConversationComponent implements OnInit {
       this.summaryToggaled = false;
       this.transcriptToggaled = false;
     }
+
+    const showUnexpectedError = ()=>{
+      this.toasterService.showToaster({
+        title: "Unexpected Error",
+        message: 'An unexpected issue occurred while processing the AI response. Please try again.'
+      }, 'error-light');
+      hideSummary();
+    }
     this.summaryDataValue = [];
     if (data?.edited_summary) {
-      this.summaryDataValue = JSON.parse(data?.edited_summary);
-      showSummary();
+      try {
+        this.summaryDataValue = JSON.parse(data?.edited_summary);
+        if(this.summaryDataValue){
+          showSummary();
+        }
+      } catch (error) {
+        showUnexpectedError();
+      }
 
     } else if (data?.summary) {
       const originalSummary = data?.summary;
@@ -411,18 +330,13 @@ export class DrNewConversationComponent implements OnInit {
         if (parsedSummary) {
           this.summaryDataValue = this.flattenNestedObject(parsedSummary);
           showSummary();
-          // this.processHighlightCitations();
           this.removeHighlightAfterSummary();
 
           setTimeout(() => this.removeExistingHighlights(), 0);
           this.changeDetectionRef.detectChanges();
         }
       } catch (error) {
-        this.toasterService.showToaster({
-          title: "Unexpected Error",
-          message: 'An unexpected issue occurred while processing the AI response. Please try again.'
-        }, 'error-light');
-        hideSummary();
+        showUnexpectedError();
       }
     } else {
       this.is_summary_available = false;
@@ -1943,10 +1857,6 @@ export class DrNewConversationComponent implements OnInit {
       const value = target?.textContent?.trim().toLowerCase();
 
       // Highlight the clicked summary text
-      if (target && value) {
-        target.innerHTML = `<span class="highlight">${target.textContent}</span>`;
-      }
-
       if (this.citaitonHighlightArray.length) {
         // Find the most similar summary using cosine similarity
         const data = this.findMostSimilarMatch(value!, this.citaitonHighlightArray, 'summary');
@@ -1964,7 +1874,7 @@ export class DrNewConversationComponent implements OnInit {
                     .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
 
                   // Find if this transcript is similar enough to the matching summary
-                  if (this.getCosineSimilarity(innerText, text.trim().toLowerCase()) > 0.7) { // Threshold = 0.7
+                  if (this.getCosineSimilarity(innerText, text.trim().toLowerCase()) > 0.5) { // Threshold = 0.7
                     const textAfterReplace = this.wrapWithSpan(
                       innerText,
                       'highlight'
@@ -1973,6 +1883,8 @@ export class DrNewConversationComponent implements OnInit {
                     citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(
                       textAfterReplace
                     );
+                    target.innerHTML = `<span class="highlight">${target.textContent}</span>`;
+                    
 
                     const elementToScrollTo = document.querySelector('.doctorPatientConversation .highlight');
                     if (elementToScrollTo) {

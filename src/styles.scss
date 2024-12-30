@@ -825,6 +825,13 @@ input[type=number] {
 }
 
 
+
+.cdk-overlay-pane{
+    &:has(#demo-panel){
+        width: 200px !important;
+    }
+}
+
 // mat-menu cutomize
 
 .mat-mdc-menu-panel{
