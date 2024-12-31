@@ -496,9 +496,10 @@ export class DrSettingsComponent {
                         this.modalRef.close();
                     }
                 }).catch((error: HttpErrorResponse) => {
-                    if (error) {
-                        throw error;
-                    }
+                    this.toasterService.showToaster({
+                        title:'Error',
+                        message:error?.error?.message
+                    },'error-light')
                 });
             } catch (error: any) {
                 this.toasterService.showToaster({
