@@ -218,7 +218,7 @@
                             <div class="form-group">
                                 <mat-label class="control-label1">Country <span class="text-danger">*</span></mat-label>
                                 <mat-form-field appearance="outline" class="form-field small">
-                                    <mat-select formControlName="country" placeholder="Select country">
+                                    <mat-select formControlName="country" placeholder="Select country" >
                                         @for (country of countryList; track $index) {
                                         <mat-option [value]="country?.name">{{country?.name}}</mat-option>
                                         }

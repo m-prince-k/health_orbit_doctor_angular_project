@@ -36,14 +36,14 @@ export class SignupComponent {
   createDoctorForm!: FormGroup;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
-  countryList: { name: string; code: string }[] = [
-    { name: 'United States of America', code: '+1' },
-    { name: 'United Arab Emirates', code: '+971' },
-    { name: 'United Kingdom', code: '+44' },
-    { name: 'India', code: '+91' },
-    { name: 'Singapore', code: '+65' },
-    { name: 'Indonesia', code: '+62' },
-    { name: 'European Union', code: '' },
+  countryList: { name: string; code: string, timezone: string }[] = [
+    { name: 'United States of America', code: '+1', timezone: 'America/New_York' },
+    { name: 'United Arab Emirates', code: '+971', timezone: 'Asia/Dubai' },
+    { name: 'United Kingdom', code: '+44', timezone: 'Europe/London' },
+    { name: 'India', code: '+91', timezone: 'Asia/Kolkata' },
+    { name: 'Singapore', code: '+65', timezone: 'Asia/Singapore' },
+    { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta' },
+    { name: 'European Union', code: '', timezone: 'Europe/Brussels' }
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
@@ -76,6 +76,15 @@ export class SignupComponent {
     if (this.currentRoute === 'register-doctor') {
       this.specializationList();
     }
+  }
+
+  filterTimeZone(): string {
+    const selectedCountry = this.createDoctorForm.get('country')!.value;
+    let selectedTimeZone = '';
+    if (selectedCountry) {
+      selectedTimeZone = this.countryList.filter((list) => list.name === selectedCountry)[0]?.timezone;
+    }
+    return selectedTimeZone;
   }
 
   initForm() {
@@ -180,6 +189,7 @@ export class SignupComponent {
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
       role_id: RoleCode.ROLE_O,
+      timezone:this.filterTimeZone()
     };
     if (this.org_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
@@ -235,6 +245,7 @@ export class SignupComponent {
         .get('specialization')
         ?.value?.join(','),
       role_id: RoleCode.ROLE_D,
+      timezone:this.filterTimeZone()
     };
     if (this.dr_terms_condition) {
       this.authService.createOrgnDoc(payload).subscribe({
@@ -254,14 +265,14 @@ export class SignupComponent {
           }
         },
         error: (err) => {
-         this.toasterService.showToaster({
+          this.toasterService.showToaster({
             title: 'Error',
             message: err?.error?.message
           }, 'error-light')
         },
       });
     } else {
-    this.toasterService.showToaster({
+      this.toasterService.showToaster({
         title: 'Error',
         message: 'Please check Terms & Conditions'
       }, 'error-light')
@@ -279,26 +290,26 @@ export class SignupComponent {
       this.authService.validateOtp(payload).subscribe({
         next: (res) => {
           if (res?.status === 400) {
-           this.toasterService.showToaster({
-        title: 'Error',
-        message: res?.message
-      }, 'error-light')
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: res?.message
+            }, 'error-light')
           }
           if (res?.status === 200) {
-           this.toasterService.showToaster({
-        title: 'Success',
-        message: res?.message
-      }, 'success-light')
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
             this.router.navigateByUrl('login');
           } else {
-           this.toasterService.showToaster({
-        title: 'Error',
-        message: res?.message
-      }, 'error-light')
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: res?.message
+            }, 'error-light')
           }
         },
         error: (err) => {
-         this.toasterService.showToaster({
+          this.toasterService.showToaster({
             title: 'Error',
             message: err?.error?.message
           }, 'error-light')
@@ -348,9 +359,9 @@ export class SignupComponent {
     }
   }
 
-navigateToLogin(){
-  this.router.navigate(['/login']);
-}
+  navigateToLogin() {
+    this.router.navigate(['/login']);
+  }
   sendOTPAgain() {
 
     if (this.registerOtp) {
@@ -360,14 +371,14 @@ navigateToLogin(){
       this.authService.resendOtp(payload).subscribe({
         next: (res) => {
           if (res?.status === 200) {
-           this.toasterService.showToaster({
-        title: 'Success',
-        message: res?.message
-      }, 'success-light')
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
           }
         },
         error: (err) => {
-         this.toasterService.showToaster({
+          this.toasterService.showToaster({
             title: 'Error',
             message: err?.error?.message
           }, 'error-light')

@@ -345,9 +345,9 @@
                                 }@else {
                                 <div class="transcriptControlWrapper d-flex align-items-center flex-wrap">
                                     <div class="audioWrapper d-flex align-items-center">
-                                        <audio controls *ngIf="file_url">
-                                            <source [src]="file_url" />
-                                        </audio>
+                                            <audio controls >
+                                                <source [src]="file_url" *ngIf="file_url" />
+                                            </audio>
                                         <button class="transcriptBtn" matTooltip="Download Audio" *ngIf="file_url">
                                             <a download [href]="file_url">
                                                 <img src="assets/icons/dr-summary/import.svg"/>
@@ -363,7 +363,7 @@
                                             [ngClass]="transcriptOption==='optimised'?'active':''"
                                             [disabled]="!optimized_transcrip_value">
 
-                                            @if(!optimized_transcrip_value){
+                                            @if(!optimized_transcrip_value && !optimizeTranscriptFailed){
                                             <mat-spinner diameter="20"></mat-spinner>
                                             }@else {
                                             <p class="subtitle-medium m-0">

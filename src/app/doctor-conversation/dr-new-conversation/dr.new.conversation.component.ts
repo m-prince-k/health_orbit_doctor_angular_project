@@ -315,7 +315,7 @@ export class DrNewConversationComponent implements OnInit {
     this.summaryDataValue = [];
     if (data?.edited_summary) {
       try {
-        this.summaryDataValue = JSON.parse(data?.edited_summary);
+        this.summaryDataValue = this.commonService.handleAIResponse(data?.edited_summary);
         if(this.summaryDataValue){
           showSummary();
         }
@@ -326,7 +326,7 @@ export class DrNewConversationComponent implements OnInit {
     } else if (data?.summary) {
       const originalSummary = data?.summary;
       try {
-        const parsedSummary = JSON.parse(originalSummary);
+        const parsedSummary = this.commonService.handleAIResponse(originalSummary);
         if (parsedSummary) {
           this.summaryDataValue = this.flattenNestedObject(parsedSummary);
           showSummary();
@@ -388,20 +388,14 @@ export class DrNewConversationComponent implements OnInit {
           : 1;
         if (this.conversationType === 1 || this.conversationType === 2) {
           this.transcriptOption = 'optimised';
-          this.highlightTranscriptArrayErrors(
-            this.transcriptValue,
-            optimized_transcript
-          )
-            .then(
-              (modifiedTranscript: Array<{ start: string; text: string }>) => {
-                this.optimized_transcrip_value = modifiedTranscript.map(
-                  (item: { start: string; text: string }) => {
-                    return {
-                      start: item.start,
-                      text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
-                    };
-                  }
-                );
+          this.highlightTranscriptArrayErrors(this.transcriptValue,optimized_transcript).then((modifiedTranscript: Array<{ start: string; text: string }>) => {
+              this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string; text: string }) => {
+                return {
+                  start: item.start,
+                  text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
+                };
+              }
+            );
               }
             )
             .then(() => {
@@ -444,13 +438,12 @@ export class DrNewConversationComponent implements OnInit {
     this.file_url = '';
     if (file_url) {
       this.file_url = file_url;
-      this.commonService
-        .convertFileObjectFromUrl(this.file_url)
-        .then((data) => {
+      this.commonService.convertFileObjectFromUrl(this.file_url).then((data) => {
           if (data) {
             this.retryTranscriptPayload = data;
           }
         });
+      this.changeDetectionRef.detectChanges();
     } else {
       this.file_url = '';
     }
@@ -654,6 +647,7 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptOption = 'original';
           this.optimized_transcrip_value = '';
           this.summaryToggaled = false;
+          this.optimizeTranscriptFailed = false;
           this.summaryDataValue = [];
           this.is_summary_available = false;
           this.handleOptimizeTranscript();
@@ -673,17 +667,13 @@ export class DrNewConversationComponent implements OnInit {
 
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
+      this.optimizeTranscriptFailed = false;
       this.retryCount++;
       this.toasterService.showToaster({
         title: "In Progress",
         message: 'Optimize Transcript is Generating',
       }, 'info-light')
-      this.conversationService
-        .optimiseTranscript({
-          session_model_id: +this.selectedSession?.id,
-          transcription_id: this.transcripttion_id,
-        })
-        .subscribe({
+      this.conversationService.optimiseTranscript({session_model_id: +this.selectedSession?.id,transcription_id: this.transcripttion_id,}).subscribe({
           next: (response: Optimize_Transcript_Response) => {
             if (response && response?.status === 200) {
               if (response?.data?.optimized_transcript) {
@@ -707,7 +697,7 @@ export class DrNewConversationComponent implements OnInit {
             this.retryCount = 0;
             this.optimized_transcrip_value = '';
             this.optimizeTranscriptFailed = true;
-            this.transcriptOption = 'optimised';
+            this.transcriptOption = 'original';
             this.changeDetectionRef.detectChanges();
             this.toasterService.showToaster({
               title: 'Error',
@@ -852,6 +842,7 @@ export class DrNewConversationComponent implements OnInit {
             this.notesValue = '';
             this.is_addNote = false;
             this.processHighlightCitations();
+            this.removeExistingHighlights();
           }
         }
       },

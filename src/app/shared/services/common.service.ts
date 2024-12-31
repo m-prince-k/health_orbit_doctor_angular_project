@@ -355,6 +355,97 @@ export class CommonService {
   }
 
 
+  // helper function to fix invalid JSON to Valid JSON
+  // 1. Single Quotes Instead of Double Quotes
+  // 2. Missing Quotes Around Keys
+  // 3. Trailing Commas
+  // 4. Missing Closing Braces or Brackets
+  // 5. Comments in JSON
+  // 6. Invalid Nested Structures
+  // 7. Unfixable JSON Structures
+
+  handleAIResponse(aiResponse:string) {
+    // Helper function: Validate JSON
+    function isValidJSON(jsonString:string) {
+      try {
+        JSON.parse(jsonString);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  
+    // Helper function: Sanitize common issues
+    function sanitizeJSON(jsonString:string) {
+      let sanitized = jsonString;
+  
+      // Remove comments
+      sanitized = sanitized.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
+  
+      // Replace single quotes with double quotes
+      sanitized = sanitized.replace(/'([^']*?)'/g, '"$1"');
+  
+      // Quote keys if not quoted
+      sanitized = sanitized.replace(/([{,]\s*)([a-zA-Z0-9_]+)(\s*:)/g, '$1"$2"$3');
+  
+      // Remove trailing commas
+      sanitized = sanitized.replace(/,(\s*[}\]])/g, '$1');
+  
+      return sanitized;
+    }
+  
+    // Helper function: Fix structural issues
+    function fixMissingBracesOrBrackets(jsonString:string) {
+      const stack:any[] = [];
+      const braceMap:any = { '{': '}', '[': ']' };
+      const openers = Object.keys(braceMap);
+      const closers = Object.values(braceMap);
+  
+      // Track braces and brackets
+      for (const char of jsonString) {
+        if (openers.includes(char)) {
+          stack.push(char);
+        } else if (closers.includes(char)) {
+          if (stack.length === 0 || braceMap[stack.pop()] !== char) {
+            return null; // Cannot fix invalid structure
+          }
+        }
+      }
+  
+      // Add missing closers
+      let missingClosures = '';
+      while (stack.length > 0) {
+        missingClosures += braceMap[stack.pop()];
+      }
+  
+      return jsonString + missingClosures;
+    }
+  
+    // Step 1: Validate JSON
+    if (isValidJSON(aiResponse)) {
+      return JSON.parse(aiResponse);
+    }
+  
+    // Step 2: Sanitize response
+    const sanitized = sanitizeJSON(aiResponse);
+  
+    // Step 3: Validate or fix structure
+    if (isValidJSON(sanitized)) {
+      return JSON.parse(sanitized);
+    }
+  
+    const fixed = fixMissingBracesOrBrackets(sanitized);
+    if (fixed && isValidJSON(fixed)) {
+      return JSON.parse(fixed);
+    }
+  
+    // Step 4: Fallback
+    console.error("Unable to parse AI response:", aiResponse);
+    return { error: "Invalid JSON structure", rawResponse: aiResponse };
+  }
+  
+
+
 
 
 
