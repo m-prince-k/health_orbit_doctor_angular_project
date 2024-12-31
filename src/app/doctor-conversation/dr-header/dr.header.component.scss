@@ -39,6 +39,11 @@
         align-items: center;
         gap: 18px;
 
+        .askAiBtn{
+            background-color: $Neutral_100;
+            padding: 12px;
+        }
+
         .translate {
             img {
                 cursor: pointer;
