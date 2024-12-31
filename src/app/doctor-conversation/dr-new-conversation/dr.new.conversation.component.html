@@ -106,7 +106,7 @@
     
                                         }
                                         }
-                                    </div> -->  
+                                    </div> -->
                                 <ng-container>
                                     <div class="p-3 summary-wrapper">
                                         @if(summaryDataValue.length){
@@ -422,29 +422,27 @@
                                 </div>
                                 @if (summaryToggaled) {
                                 <div class="play-pause">
-                                    <!-- @if (!isPlaying) {
-                                    <button class="btn" (click)="playCitation('play')">
-                                        <img src="assets/icons/dr-summary/video-circle.svg" alt="video-circle"
-                                            width="30px" height="30px">
-                                    </button>
-                                    }@else {
-                                    <button class="btn" (click)="playCitation('pause')">
-                                        <img src="assets/icons/dr-summary/pause-button.svg" alt="video-circle"
-                                            width="24px" height="24px">
-                                    </button>
-                                    } -->
                                     @if (file_url) {
                                     <audio controls #audioPlayer *ngIf="file_url">
                                         <source [src]="file_url">
                                     </audio>
                                     }
                                 </div>
-                                }@else {
+                                }
+                                <!-- @else { -->
+                                @if (!summaryToggaled) {
                                 <div class="transcriptControlWrapper d-flex align-items-center flex-wrap">
-                                    <div class="audioWrapper">
-                                        <audio controls *ngIf="file_url">
-                                            <source [src]="file_url" />
-                                        </audio>
+                                    <div class="audioWrapper d-flex align-items-center">
+                                        8K
+                                        @if (file_url) {
+                                        <audio controls #audioPlayer *ngIf="file_url">
+                                            <source [src]="file_url">
+                                        </audio>}
+                                        <button class="transcriptBtn" matTooltip="Download Audio" *ngIf="file_url">
+                                            <a download [href]="file_url">
+                                                <img src="assets/icons/dr-summary/import.svg" />
+                                            </a>
+                                        </button>
                                     </div>
                                     <div class="ctaWrapper d-flex items-center">
                                         <button class="transcriptBtn" (click)="transcriptType('original')"
@@ -765,8 +763,7 @@
                                     @for (subChildItem2 of subChildItem.value; track $index; let subChildIndex2 =
                                     $index) {
                                     <li class="body" [class.editable]="isSummaryEditable"
-                                        [innerHTML]="subChildItem2 || ''"
-                                        [contentEditable]="isSummaryEditable"
+                                        [innerHTML]="subChildItem2 || ''" [contentEditable]="isSummaryEditable"
                                         (blur)="onNewSubChildItem($event, subChildItem.value,subChildIndex2)">
                                     </li>
                                     }
@@ -790,8 +787,8 @@
                             <!-- nested item -->
                             }@else {
                             @if(childItem !== '[not provided]'){
-                            <li class="body" [class.editable]="isSummaryEditable"
-                                [innerHTML]="childItem || ' '" [contentEditable]="isSummaryEditable"
+                            <li class="body" [class.editable]="isSummaryEditable" [innerHTML]="childItem || ' '"
+                                [contentEditable]="isSummaryEditable"
                                 (blur)="onSubItemItemBlur($event, parentIndex, subIndex)">{{item}}</li>
                             }
                             }
@@ -838,7 +835,8 @@
                             To add a new line, click the "Add List Line" button located below to the list.
                         </p>
                         <p class="example">
-                            Example: If you're editing a summary about "Subjective," click the "Add List Line" button to add new list.
+                            Example: If you're editing a summary about "Subjective," click the "Add List Line" button to
+                            add new list.
                         </p>
                     </div>
 
@@ -846,10 +844,12 @@
                     <div class="instructionItem">
                         <p class="body">Save Content for a Specific Line</p>
                         <p class="subtitle">
-                            To save the content of a specific line, click away or remove focus from the current line by clicking on another part of the screen.
+                            To save the content of a specific line, click away or remove focus from the current line by
+                            clicking on another part of the screen.
                         </p>
                         <p class="example">
-                            Example: After typing "Severe headache" under "Subjective," click anywhere outside the text box to automatically save the content.
+                            Example: After typing "Severe headache" under "Subjective," click anywhere outside the text
+                            box to automatically save the content.
                         </p>
                     </div>
 
@@ -857,10 +857,12 @@
                     <div class="instructionItem">
                         <p class="body">Save All Changes</p>
                         <p class="subtitle">
-                            To save all the changes you've made, click the "Save" button located at the bottom of the screen.
+                            To save all the changes you've made, click the "Save" button located at the bottom of the
+                            screen.
                         </p>
                         <p class="example">
-                            Example: After making updates to "Subjective" click the "Save" button to confirm and save all edits to the summary.
+                            Example: After making updates to "Subjective" click the "Save" button to confirm and save
+                            all edits to the summary.
                         </p>
                     </div>
 
@@ -868,10 +870,12 @@
                     <div class="instructionItem">
                         <p class="body">Cancel Changes</p>
                         <p class="subtitle">
-                            If you want to discard your edits, click the "Cancel" button located next to the "Apply" button. This will restore the content to its original state.
+                            If you want to discard your edits, click the "Cancel" button located next to the "Apply"
+                            button. This will restore the content to its original state.
                         </p>
                         <p class="example">
-                            Example: If you've added a new line by mistake under "Subjective," click "Cancel" to remove the changes.
+                            Example: If you've added a new line by mistake under "Subjective," click "Cancel" to remove
+                            the changes.
                         </p>
                     </div>
                 </div>
