@@ -441,14 +441,19 @@ export class DrNewConversationComponent implements OnInit {
     this.file_url = '';
     if (file_url) {
       this.file_url = file_url;
+      if (this.audioPlayer?.nativeElement) {
+        this.audioPlayer.nativeElement.load(); 
+    }
       this.commonService.convertFileObjectFromUrl(this.file_url).then((data) => {
           if (data) {
             this.retryTranscriptPayload = data;
+             this.changeDetectionRef.detectChanges();
           }
         });
       this.changeDetectionRef.detectChanges();
     } else {
       this.file_url = '';
+      this.changeDetectionRef.detectChanges();
     }
   }
 

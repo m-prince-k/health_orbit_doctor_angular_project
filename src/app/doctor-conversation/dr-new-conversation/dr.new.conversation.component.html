@@ -342,10 +342,12 @@
                                     </audio>
                                     }
                                 </div>
-                                }@else {
+                                }
+                                <!-- @else { -->
+                                @if (!summaryToggaled) {
                                 <div class="transcriptControlWrapper d-flex align-items-center flex-wrap">
                                     <div class="audioWrapper d-flex align-items-center">
-                                            <audio controls >
+                                            <audio controls  #audioPlayer >
                                                 <source [src]="file_url" *ngIf="file_url" />
                                             </audio>
                                         <button class="transcriptBtn" matTooltip="Download Audio" *ngIf="file_url">
