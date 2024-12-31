@@ -464,6 +464,8 @@ export class DrNewConversationComponent implements OnInit {
             this.isCitationOff = false;
             this.transcriptOption = 'original';
             this.optimized_transcrip_value = '';
+            this.summaryDataValue = [];
+            this.summaryToggaled = false;
             if(this.taskId){
               this.fetchTaskDetails(this.taskId,this.isAudioRecordedBackup);
             }else{
@@ -684,7 +686,7 @@ export class DrNewConversationComponent implements OnInit {
                 this.toasterService.showToaster({
                   title: "Success",
                   message: 'Optimized Transcript generated successfully',
-                }, 'success-light')
+                }, 'success-light');
                 this.optimizeTranscriptBackup =
                   response?.data?.optimized_transcript;
                 this.update_optimized_transcript(
