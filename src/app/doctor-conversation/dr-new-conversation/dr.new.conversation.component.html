@@ -347,8 +347,8 @@
                                 @if (!summaryToggaled) {
                                 <div class="transcriptControlWrapper d-flex align-items-center flex-wrap">
                                     <div class="audioWrapper d-flex align-items-center">
-                                            <audio controls  #audioPlayer >
-                                                <source [src]="file_url" *ngIf="file_url" />
+                                            <audio controls #audioPlayer >
+                                                <source [src]="file_url" />
                                             </audio>
                                         <button class="transcriptBtn" matTooltip="Download Audio" *ngIf="file_url">
                                             <a download [href]="file_url">
@@ -364,7 +364,6 @@
                                         <button class="transcriptBtn" (click)="transcriptType('optimised')"
                                             [ngClass]="transcriptOption==='optimised'?'active':''"
                                             [disabled]="!optimized_transcrip_value">
-
                                             @if(!optimized_transcrip_value && !optimizeTranscriptFailed){
                                             <mat-spinner diameter="20"></mat-spinner>
                                             }@else {

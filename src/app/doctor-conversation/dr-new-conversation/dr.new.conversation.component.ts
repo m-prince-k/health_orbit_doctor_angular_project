@@ -393,8 +393,9 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptOption = 'optimised';
           this.highlightTranscriptArrayErrors(this.transcriptValue,optimized_transcript).then((modifiedTranscript: Array<{ start: string; text: string }>) => {
               this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string; text: string }) => {
+               
                 return {
-                  start: item.start,
+                  start: this.commonService.processCitations(item.start),
                   text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
                 };
               }
@@ -1555,7 +1556,7 @@ export class DrNewConversationComponent implements OnInit {
               // Step 2: Apply word/phrase-level matching for errors and corrections
               sentence.text = sentence.text
                 .replace(errorRegex, (match: string) => {
-                  return `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${match}</span>`;
+                  return `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${error.correction}</span>`;
                 })
                 .replace(correctionRegex, (match: string) => {
                   return `<span class="error-highlight correction" data-id="${index}" data-key="${error.key}">${match}</span>`;
@@ -1667,29 +1668,28 @@ export class DrNewConversationComponent implements OnInit {
       errorTag.textContent = errorKey;
 
       // Add click event listener to correctText to replace error in optimized transcript
-      correctTextElement.addEventListener('click', () => {
+      correctTextElement.addEventListener('click', (event: any) => {
+        event.stopPropagation();
         this.replaceErrorWithCorrection(error, correctTextElement);
       });
 
-      errorTextElement.addEventListener('click', () => {
-        this.replaceCorrectionWithError(error, errorTextElement);
+      errorTextElement.addEventListener('click', (event: any) => {
+        event.stopPropagation();
+        this.replaceCorrectionWithError(error,  errorTextElement);
       });
     }
   }
 
-  replaceErrorWithCorrection(error: any, correctTextElement: any) {
+  replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement) {
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
       if (newSentence) {
-        // Update the DOM
-        const errorElements = document.querySelectorAll(
-          `.error-highlight[data-id="${errorIndex}"]`
-        );
-        errorElements.forEach((element) => {
-          element.textContent = newSentence;
-        });
-
+        // Update only the clicked span
+        const targetElement = (document.querySelector(`.error-highlight[data-id="${errorIndex}"]`) as HTMLSpanElement);
+        targetElement.textContent = newSentence;
+        console.log(targetElement,"targetElement")
+  
         // Update the optimized transcript
         if (this.optimiseTranscriptValue) {
           const errorCategory = error.key;
@@ -1703,25 +1703,22 @@ export class DrNewConversationComponent implements OnInit {
             errorObj.error = newSentence;
           }
         }
-
+  
         this.hideSuggestionBox();
       }
     }
   }
 
-  replaceCorrectionWithError(correction: any, errorTextElement: any) {
+  replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement) {
     const errorIndex = this.errors.indexOf(correction);
     if (errorIndex !== -1) {
       const newSentence = correction.error || correction.corrected;
       if (newSentence) {
-        // Update the DOM
-        const errorElements = document.querySelectorAll(
-          `.error-highlight[data-id="${errorIndex}"]`
-        );
-        errorElements.forEach((element) => {
-          element.textContent = newSentence;
-        });
+        // Update only the clicked span
+        const targetElement = (document.querySelector(`.error-highlight[data-id="${errorIndex}"]`) as HTMLSpanElement);
+        targetElement.textContent = newSentence;
 
+  
         // Update the optimized transcript
         if (this.optimiseTranscriptValue) {
           const errorCategory = correction.key;
@@ -1735,7 +1732,7 @@ export class DrNewConversationComponent implements OnInit {
             errorObj.error = newSentence;
           }
         }
-
+  
         this.hideSuggestionBox();
       }
     }
@@ -1754,12 +1751,12 @@ export class DrNewConversationComponent implements OnInit {
       this.errors[this.currentErrorIndex].correction = newSentence;
 
       // Update the DOM
-      const errorElements = document.querySelectorAll(
+      const errorElements = (document.querySelector(
         `.error-highlight[data-id="${this.currentErrorIndex}"]`
-      );
-      errorElements.forEach((element) => {
-        element.textContent = newSentence;
-      });
+      ) as HTMLSpanElement);
+      errorElements!.textContent = newSentence;
+      // errorElements.forEach((element) => {
+      // });
 
       // Update the optimized transcript
       if (this.optimiseTranscriptValue) {

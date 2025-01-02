@@ -296,6 +296,16 @@ export class CommonService {
     return obj;
   }
 
+processCitations(timeString: string){
+  const [minutes, seconds] = timeString.split(':').map(Number);
+  // Convert the total time to minutes (including seconds as fractions)
+  const totalTime =  minutes + (seconds / 60);
+
+  // Extract minutes and seconds
+  const cminutes = Math.floor(totalTime);
+  const mseconds = Math.round((totalTime - minutes) * 60);
+  return `${cminutes}m:${mseconds}s`;
+}
 
 
   async convertFileObjectFromUrl(fileUrl: string) {
