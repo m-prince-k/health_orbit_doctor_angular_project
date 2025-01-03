@@ -909,7 +909,7 @@ export class DrNewConversationComponent implements OnInit {
           this.toasterService.showToaster(
             {
               title: data?.status,
-              message: "Transcript generation completed successfully",
+              message: "Hold on transcript is generating  completed successfully",
               // message:data?.message
             },
             'success-light'

@@ -107,7 +107,8 @@ export class RecodingService {
   
   // Initialize the MediaRecorder
   private initMediaRecorder(stream: MediaStream) {
-    this.mediaRecorder = new MediaRecorder(stream);
+    const options = {mimeType:'audio/webm'}
+    this.mediaRecorder = new MediaRecorder(stream,options);
   
     if (!MediaRecorder.isTypeSupported(this.mediaRecorder.mimeType)) {
       this.showErrorToaster('Unsupported MIME Type', this.mediaRecorder.mimeType);
