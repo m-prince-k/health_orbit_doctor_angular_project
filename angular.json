@@ -70,7 +70,7 @@
               "optimization": false,
               "extractLicenses": false,
               "outputHashing": "bundles",
-              "sourceMap": true,
+              "sourceMap": false,
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
