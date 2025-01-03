@@ -77,7 +77,7 @@
                 }
                 <div class="summary py-4 w-100">
                     <mat-accordion>
-                        @if (summaryData) {
+                        @if (summaryData.length) {
                         <mat-expansion-panel [expanded]="true">
                             <mat-expansion-panel-header>
                                 <mat-panel-title>Summary</mat-panel-title>
@@ -158,11 +158,11 @@
                         }
                         @if(CPTCodes && CPTCodes.length){
                       
+                        }@else {
+                            <p class="text-center body m-0">No data available at the moment.</p>
+
                         }
                     </mat-accordion>
-                    @if (!summaryData&&!ICDCodes.length&&!CPTCodes.length) {
-                        <p class="text-center body m-0">No data available at the moment.</p>
-                    }
                     <div class="notes-and-options">
                         @if(notesValue){
                         <div class="add-notes">
