@@ -434,6 +434,11 @@ body {
 
 }
 
+.error-highlight-red{
+    background-color: $Error_200;
+    border-bottom:  2px solid $Error_500;
+}
+
 .hover-box {
     position: fixed;
     background-color: white;
