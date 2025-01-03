@@ -1512,13 +1512,13 @@ export class DrNewConversationComponent implements OnInit {
         resolve(transcript);
         return;
       }
-
+  
       const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
       if (!jsonTextIndex) {
         resolve(transcript);
         return;
       }
-
+  
       let errorData;
       try {
         errorData = optimizedTranscript['JSONText'];
@@ -1526,7 +1526,10 @@ export class DrNewConversationComponent implements OnInit {
         resolve(jsonTextIndex);
         return;
       }
-
+  
+      // Map to store indices for errors and corrections
+      const errorIndexMap: Record<string, number> = {};
+  
       for (const key in errorData) {
         if (key.toLowerCase() !== 'prescription') {
           this.errors.push(
@@ -1534,41 +1537,56 @@ export class DrNewConversationComponent implements OnInit {
           );
         }
       }
-      const highlightedTranscript = this.errors.reduce((acc: any[], error, index) => {
+  
+      const highlightedTranscript = this.errors.reduce((acc: any[], error) => {
+        // Ensure each error or correction gets a consistent index
+        const errorKey = `${error.key}:${error.error}`;
+        const correctionKey = `${error.key}:${error.correction}`;
+  
+        if (!(errorKey in errorIndexMap)) {
+          errorIndexMap[errorKey] = this.errors.indexOf(error);
+        }
+        if (!(correctionKey in errorIndexMap)) {
+          errorIndexMap[correctionKey] = this.errors.indexOf(error);
+        }
+  
+        const errorIndex = errorIndexMap[errorKey];
+  
         // Escape special characters for both error and correction
         const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-       // Error Regex with word boundaries, case-insensitive
-      const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
-
-      // Correction Regex with word boundaries, case-insensitive
-      const correctionRegex = new RegExp(`\\b${escapedCorrection}\\b`, 'gi');
-
+  
+        // Error Regex with word boundaries, case-insensitive
+        const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
+  
+        // Correction Regex with word boundaries, case-insensitive
+        const correctionRegex = new RegExp(`\\b${escapedCorrection}\\b`, 'gi');
+  
         return acc.map((sentence: any) => {
           if (sentence.text) {
             // Step 1: Check if the entire sentence matches the error exactly
             if (sentence.text.toLowerCase() === error.error.toLowerCase()) {
               // If the whole sentence is an error, wrap the entire sentence
-              sentence.text = `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${sentence.text}</span>`;
+              sentence.text = `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${sentence.text}</span>`;
             } else {
               // Step 2: Apply word/phrase-level matching for errors and corrections
               sentence.text = sentence.text
                 .replace(errorRegex, (match: string) => {
-                  return `<span class="error-highlight error" data-id="${index}" data-key="${error.key}">${error.correction}</span>`;
+                  return `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${error.correction}</span>`;
                 })
                 .replace(correctionRegex, (match: string) => {
-                  return `<span class="error-highlight correction" data-id="${index}" data-key="${error.key}">${match}</span>`;
+                  return `<span class="error-highlight correction" data-id="${errorIndex}" data-key="${error.key}">${match}</span>`;
                 });
             }
           }
           return sentence;
         });
       }, [...jsonTextIndex]);
-
+  
       resolve(highlightedTranscript);
     });
   }
+  
 
   addErrorEventListeners() {
     this.transcriptOption = 'optimised';
@@ -1608,9 +1626,10 @@ export class DrNewConversationComponent implements OnInit {
   showSuggestionBox(event: MouseEvent, errorIndex: number, showIndex: number) {
     this.currentErrorIndex = errorIndex;
     this.showIndex = showIndex;
+    console.log(this.currentErrorIndex, this.showIndex);
     const error = this.errors[errorIndex];
     const errorKey = this.errors[errorIndex]?.key;
-    this.updateHighlightboxContent(error, errorKey);
+    this.updateHighlightboxContent(error, errorKey, this.currentErrorIndex);
 
     const highlightbox = this.highlightboxWrapper
       .nativeElement as HTMLDivElement;
@@ -1650,7 +1669,7 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  updateHighlightboxContent(error: any, errorKey: string) {
+  updateHighlightboxContent(error: any, errorKey: string, showIndex:number) {
     const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
     const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
     const errorTag = this.highlightboxWrapper.nativeElement.querySelector('.errorTag')!;
@@ -1672,28 +1691,31 @@ export class DrNewConversationComponent implements OnInit {
       // Add click event listener to correctText to replace error in optimized transcript
       newCorrectTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
-        this.replaceErrorWithCorrection(error, newCorrectTextElement);
+        this.replaceErrorWithCorrection(error, newCorrectTextElement,showIndex);
       });
   
       newErrorTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
-        this.replaceCorrectionWithError(error, newErrorTextElement);
+        this.replaceCorrectionWithError(error, newErrorTextElement,showIndex);
       });
     }
   }
   
 
-  replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement) {
+  replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement, showIndex:number) {
+    console.log(showIndex, "this.showIndex")
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
       if (newSentence) {
         // Update only the clicked span
-        const targetElement = (document.querySelector(`.error-highlight[data-id="${errorIndex}"]`) as HTMLSpanElement);
-        targetElement.textContent = newSentence;
-        if(targetElement.classList.contains('error-highlight-red')){
-          targetElement.classList.remove('error-highlight-red')
-        }
+        const targetElement = (document.querySelectorAll(`.error-highlight[data-id="${showIndex}"]`) as NodeList);
+        targetElement.forEach((element:HTMLSpanElement | any)=>{
+          element.textContent = newSentence;
+          if(element.classList.contains('error-highlight-red')){
+            element.classList.remove('error-highlight-red')
+          }
+        })
         // Update the optimized transcript
         if (this.optimiseTranscriptValue) {
           const errorCategory = error.key;
@@ -1713,15 +1735,18 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement) {
+  replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement,showIndex:number) {
+    console.log(showIndex, "this.showIndex")
     const errorIndex = this.errors.indexOf(correction);
     if (errorIndex !== -1) {
       const newSentence = correction.error || correction.corrected;
       if (newSentence) {
         // Update only the clicked span
-        const targetElement = (document.querySelector(`.error-highlight[data-id="${errorIndex}"]`) as HTMLSpanElement);
-        targetElement.textContent = newSentence;
-        targetElement.classList.add('error-highlight-red')
+        const targetElement = (document.querySelectorAll(`.error-highlight[data-id="${showIndex}"]`) as NodeList);
+        targetElement.forEach((element:HTMLSpanElement|any)=>{
+          element.textContent = newSentence;
+          element.classList.add('error-highlight-red')
+        })
 
   
         // Update the optimized transcript
@@ -1791,7 +1816,7 @@ export class DrNewConversationComponent implements OnInit {
 
     const nextError = this.errors[this.currentErrorIndex];
     const errorKey = this.errors[this.currentErrorIndex]?.key;
-    this.updateHighlightboxContent(nextError, errorKey);
+    this.updateHighlightboxContent(nextError, errorKey, this.showIndex);
     this.moveSuggestionBoxToError(this.currentErrorIndex);
   }
 
@@ -1805,7 +1830,7 @@ export class DrNewConversationComponent implements OnInit {
 
     const prevError = this.errors[this.currentErrorIndex];
     const errorKey = this.errors[this.currentErrorIndex]?.key;
-    this.updateHighlightboxContent(prevError, errorKey);
+    this.updateHighlightboxContent(prevError, errorKey, this.showIndex);
     this.moveSuggestionBoxToError(this.currentErrorIndex);
   }
 
