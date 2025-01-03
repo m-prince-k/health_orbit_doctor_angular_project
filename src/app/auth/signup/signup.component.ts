@@ -36,14 +36,14 @@ export class SignupComponent {
   createDoctorForm!: FormGroup;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
-  countryList: { name: string; code: string }[] = [
-    { name: 'United States of America', code: '+1' },
-    { name: 'United Arab Emirates', code: '+971' },
-    { name: 'United Kingdom', code: '+44' },
-    { name: 'India', code: '+91' },
-    { name: 'Singapore', code: '+65' },
-    { name: 'Indonesia', code: '+62' },
-    { name: 'European Union', code: '' },
+  countryList: { name: string; code: string , flag:string }[] = [
+    { name: 'United States of America', code: '+1' , flag:'assets/flags/us.svg' },
+    { name: 'United Arab Emirates', code: '+971', flag:'assets/flags/ae.svg' },
+    { name: 'United Kingdom', code: '+44' , flag:'assets/flags/gb.svg'},
+    { name: 'India', code: '+91' , flag:'assets/flags/in.svg'},
+    { name: 'Singapore', code: '+65', flag:'assets/flags/sg.svg' },
+    { name: 'Indonesia', code: '+62', flag:'assets/flags/id.svg' },
+    { name: 'European Union', code: '', flag:'assets/flags/eu.svg' },
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
