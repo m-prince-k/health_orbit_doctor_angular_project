@@ -83,14 +83,16 @@
                 </div>
 
                 <div class="cardAction">
-                    <button class="actionbtn btn" (click)="startNewConsulation(patient,i)">
+                    <button class="actionbtn btn" (click)="startNewConsulation(patient,i)" [ngStyle]="{width: !patient?.last_consultation_id && '50%'}">
                         <img src="assets/icons/consultation.svg" alt=""><span class="mb-0 subtitle">Start Consultation</span>
                     </button>
-                    <button class="actionbtn btn" (click)="showConsulatation(patient)">
-                        <img src="assets/icons/note-add.svg" alt=""><span class="mb-0 subtitle">Consultation
-                            History</span>
-                    </button>
-                    <button class="actionbtn btn" [matMenuTriggerFor]="showDetailMenu">
+                    @if(patient?.last_consultation_id){
+                        <button class="actionbtn btn" (click)="showConsulatation(patient)">
+                            <img src="assets/icons/note-add.svg" alt=""><span class="mb-0 subtitle">Consultation
+                                History</span>
+                        </button>
+                    }
+                    <button class="actionbtn btn" [matMenuTriggerFor]="showDetailMenu" [ngStyle]="{width: !patient?.last_consultation_id && '50%'}">
                         <img src="assets/icons/vertical-dots.svg" alt=""><span class="mb-0 subtitle">More</span>
                     </button>
                     <mat-menu #showDetailMenu="matMenu" yPosition="above" xPosition="before"

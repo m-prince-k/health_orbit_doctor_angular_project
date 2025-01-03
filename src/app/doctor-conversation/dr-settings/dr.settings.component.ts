@@ -480,33 +480,54 @@ export class DrSettingsComponent {
     }
 
     updatePassword() {
+
         if (this.changePasswordForm.valid) {
             const payload = {
                 current_password: this.changePasswordForm.value.current_password,
                 password: this.changePasswordForm.value.new_password,
                 password_confirmation: this.changePasswordForm.value.confirm_password
             }
-            try {
-                firstValueFrom(this.conversationService.updatePasswordDetails(payload)).then((data: any) => {
-                    if (data && data?.status === 200) {
-                        this.toasterService.showToaster({
-                            title:'Success',
-                            message:data?.message
-                        },'success-light')
-                        this.modalRef.close();
-                    }
-                }).catch((error: HttpErrorResponse) => {
-                    this.toasterService.showToaster({
-                        title:'Error',
-                        message:error?.error?.message
-                    },'error-light')
-                });
-            } catch (error: any) {
-                this.toasterService.showToaster({
-                    title:'Error',
-                    message:error?.error?.message
-                },'error-light')
-            }
+             firstValueFrom(this.conversationService.updatePasswordDetails(payload))
+            .then((data: any) => {
+                if (data?.status === 200) {
+                    
+                    this.toasterService.showToaster(
+                        {
+                            title: 'Success',
+                            message: data?.message || 'Password updated successfully.'
+                        },
+                        'success-light'
+                    );
+                    // this.modalRef.close();
+                } else {
+                    
+                    this.toasterService.showToaster(
+                        {
+                            title: 'Error',
+                            message: data?.message || 'An unexpected error occurred.'
+                        },
+                        'error-light'
+                    );
+                }
+            })
+            .catch((error: HttpErrorResponse) => {
+                
+                this.toasterService.showToaster(
+                    {
+                        title: 'Error',
+                        message: error?.error?.message || 'Failed to update password. Please try again.'
+                    },
+                    'error-light'
+                );
+            });
+    } else {
+        this.toasterService.showToaster(
+            {
+                title: 'Error',
+                message: 'Please fill out all required fields correctly.'
+            },
+            'error-light'
+        );
         }
     }
 

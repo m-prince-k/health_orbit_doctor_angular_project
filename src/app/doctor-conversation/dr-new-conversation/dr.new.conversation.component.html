@@ -398,7 +398,7 @@
                                             </p>
                                             }
                                             @if(item.text){
-                                            <p class="speaker body" [innerHTML]="item.text"></p>
+                                            <p class="speaker body" [innerHTML]="item.text | safeHTML"></p>
                                             }
                                         </li>
                                         }
