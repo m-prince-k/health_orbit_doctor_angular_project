@@ -37,13 +37,13 @@ export class SignupComponent {
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
   countryList: { name: string; code: string, timezone: string , flag:string }[] = [
-    { name: 'United States of America', code: '+1', timezone: 'America/New_York' , flag:'assets/flags/us.svg' },
-    { name: 'United Arab Emirates', code: '+971', timezone: 'Asia/Dubai', flag:'assets/flags/ae.svg' },
-    { name: 'United Kingdom', code: '+44', timezone: 'Europe/London' , flag:'assets/flags/gb.svg'},
-    { name: 'India', code: '+91', timezone: 'Asia/Kolkata' , flag:'assets/flags/in.svg'},
-    { name: 'Singapore', code: '+65', timezone: 'Asia/Singapore', flag:'assets/flags/sg.svg' },
-    { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta', flag:'assets/flags/id.svg' },
-    { name: 'European Union', code: '', flag:'assets/flags/eu.svg', timezone: 'Europe/Brussels' }
+    { name: 'United States of America', code: '+1', timezone: 'America/New_York' , flag:'assets/flags/us.png' },
+    { name: 'United Arab Emirates', code: '+971', timezone: 'Asia/Dubai', flag:'assets/flags/ae.png' },
+    { name: 'United Kingdom', code: '+44', timezone: 'Europe/London' , flag:'assets/flags/gb.png'},
+    { name: 'India', code: '+91', timezone: 'Asia/Kolkata' , flag:'assets/flags/in.png'},
+    { name: 'Singapore', code: '+65', timezone: 'Asia/Singapore', flag:'assets/flags/sg.png' },
+    { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta', flag:'assets/flags/id.png' },
+    { name: 'European Union', code: '', flag:'assets/flags/eu.png', timezone: 'Europe/Brussels' }
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
