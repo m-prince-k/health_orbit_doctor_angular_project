@@ -53,7 +53,7 @@ export class DrSettingsComponent {
     protected settingOptions = [
         {
             label: 'Account Details',
-            description: 'Info about you and your preferences.'
+            description: 'Information about you and your preferences.'
         }
     ];
 

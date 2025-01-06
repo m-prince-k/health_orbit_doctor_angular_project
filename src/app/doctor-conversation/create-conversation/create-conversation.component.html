@@ -18,15 +18,19 @@
                     @for (option of userOption; track $index) {
                     <button class="optionBtn" [class.highlight]="isHighlightOption.includes($index)"
                         (click)="startSession($index, option.label)" [class.active]="activeIndex === $index">
-                        <p class="body-medium  optionTitle">{{option.label}}
-                            @if(option.isComingSoon){
-                            <span class="comingSoon subtitle-medium">Coming Soon</span>
-                            }
-                        </p>
-                        <p class="subtitle m-0">{{option.description}}</p>
+                        <div class="optionContent">
+                            <p class="body-medium optionTitle">
+                                {{option.label}}
+                                @if(option.isComingSoon){
+                                <span class="comingSoon subtitle-medium">Coming Soon</span>
+                                }
+                            </p>
+                            <p class="subtitle m-0">{{option.description}}</p>
+                        </div>
                     </button>
                     }
                 </div>
+
                 <!-- <div class="optionsWrapper">
                     @for (option of userOption; track $index) {
                     <button class="optionBtn" [class.highlight]="isHighlightOption.includes($index)"
@@ -90,7 +94,7 @@
                         </ng-container>
                         }@else {
                         <div id="promptinput" class="promptinput" (click)="startConversation()">
-                            <p class="m-0 body">Select any option to get started</p>
+                            <p class="m-0 body">Select any option from above to get started</p>
                         </div>
                         <button class="btn p-0">
                             <img src="../../../assets/icons/dr-home/patient-session/go.svg" alt="generatebtn"

@@ -28,7 +28,7 @@
                         <div class="profileInfoWrapper">
                             <mat-expansion-panel [expanded]="true">
                                 <mat-expansion-panel-header>
-                                    <mat-panel-title>AI Modal's Info</mat-panel-title>
+                                    <mat-panel-title>AI Modal's Information</mat-panel-title>
                                 </mat-expansion-panel-header>
                                 <div class="expension-panel-body">
 
@@ -159,7 +159,8 @@
                                         </div>
                                         <div class="profileDetails">
                                             <p class="headline-bold mb-0">{{settingDetails.userDetails.name}}</p>
-                                            <p class="subtitle mb-0">{{settingDetails.userDetails.role}},HealthOrbit</p>
+                                            <p class="subtitle mb-0">{{settingDetails.userDetails.role}}, HealthOrbit
+                                            </p>
                                             @if(settingDetails.userDetails.profileSpecialization){
                                             <p class="patientSymptoms m-0"
                                                 [matTooltip]="settingDetails.userDetails.profileSpecialization.join(',')">
@@ -760,7 +761,7 @@
         </div>
         <div class="modalBody">
             <div class="form-group">
-                <mat-label class="body-medium form-label">Enter HO password</mat-label>
+                <mat-label class="body-medium form-label">Enter HealthOrbit password</mat-label>
                 <mat-form-field appearance="outline" class="form-field">
                     <input matInput placeholder="Enter password" [type]="!isCPasswordVisible ? 'password' : 'text'"
                         class="input-control" #confirmationPassword>
