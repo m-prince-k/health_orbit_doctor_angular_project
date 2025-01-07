@@ -4,9 +4,27 @@ export enum USERCHOICE {
 }
 
 
+export enum ASKAI_TYPE {
+    patientContext = 'patient Context',
+    globalContext = 'global Context',
+}
+
+
 
 export enum ASKAIFEATURES {
-    REFERRALLETTER ='Referral Letter',
+    REFERRALLETTER = 'Referral Letter',
     CORONERrEPORT = 'Coroner Report',
     DISCHARGESUMMARY = 'Discharge Summary'
+}
+
+
+
+export interface ASKAI_PATIENTDETAILS{
+    name:string | null, 
+    age:string|null,
+    gender:string|null,
+    activeConsultation:string | null, 
+    activeConsultationId:number | null,
+    activeRecording:string|null,
+    activeRecordingId:number|null 
 }

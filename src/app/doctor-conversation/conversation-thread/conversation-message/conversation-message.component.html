@@ -161,6 +161,17 @@
 <ng-template #question let-message>
   <div class="user-message">
     <p class="body m-0">{{message.message}}</p>
+    @if(message.isFile){
+      @if(message.fileName.length > 0){
+
+        @for (item of message.fileName; track $index) {
+          <div class="fileWrapper">
+            <p class="body">{{item}}</p>
+          </div>
+        }
+
+      }
+    }
   </div>
 </ng-template>
 

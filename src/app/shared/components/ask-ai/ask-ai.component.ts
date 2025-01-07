@@ -18,7 +18,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 @Component({
   selector: 'app-ask-ai',
   standalone: true,
-  imports: [CommonModule, MatMenuModule, ConversationThreadComponent, ConversationMessageComponent],
+  imports: [CommonModule, MatMenuModule, ConversationThreadComponent, ConversationMessageComponent, InitialsPipe],
   templateUrl: './ask-ai.component.html',
   styleUrl: './ask-ai.component.scss',
 })
@@ -28,6 +28,7 @@ export class AskAiComponent {
   dataToSend = 'Hello from Standalone Component!';
   chatMessages: any[] = [];
   selectedFiles: any = [];
+  selectedFile!: File;
   selectedFileName: string[] = [];
   userName = 'User';
   consultationName = 'Consultation 1';
@@ -60,7 +61,7 @@ export class AskAiComponent {
   doctorData: any;
   typedOutputHtml: any;
 
-  modalRef!:MatDialogRef<any>;
+  modalRef!: MatDialogRef<any>;
 
 
   @Output() valueChange = new EventEmitter<boolean>();
@@ -87,13 +88,13 @@ export class AskAiComponent {
       console.log(featureChoice)
       if (featureChoice === ASKAIFEATURES.REFERRALLETTER) {
         this.showUserResponse('Generate Referral Letter');
-        this.showAIResponse('Sure! Referral Letter for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? ', ["Yes, Proceed!", "No, Add more details"])
+        this.showAIResponse('Sure! Referral Letter for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? ', ["Yes, Proceed!"])
       } else if (featureChoice === ASKAIFEATURES.DISCHARGESUMMARY) {
         this.showUserResponse('Generate Discharge Summary');
-        this.showAIResponse('Sure! Discharge Summary for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? ', ["Yes, Proceed!", "No, Add more details"])
+        this.showAIResponse('Sure! Discharge Summary for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? ', ["Yes, Proceed!"])
       } else if (featureChoice === ASKAIFEATURES.CORONERrEPORT) {
         this.showUserResponse('Generate Coroner Report');
-        this.showAIResponse('Sure! Coroner Report for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Please provide me some data to generate report. ', ["Yes, Proceed!", "No, Add more details"])
+        this.showAIResponse('Sure! Coroner Report for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Please provide me some data to generate report. ', ["Yes, Proceed!"])
       }
     });
 
@@ -108,7 +109,7 @@ export class AskAiComponent {
         this.showUserResponse(USERCHOICE.YES);
         this.showAILoading();
         this.generateDischargeLetter();
-      } else if (featureChoice === ASKAIFEATURES.CORONERrEPORT && userChoice === USERCHOICE.YES){
+      } else if (featureChoice === ASKAIFEATURES.CORONERrEPORT && userChoice === USERCHOICE.YES) {
         this.showUserResponse(USERCHOICE.YES);
         this.generateCoronalReport();
       }
@@ -257,11 +258,11 @@ export class AskAiComponent {
   }
 
 
-  openUploadModal(){
-   this.modalRef =  this.matDialoge.open(this.uploadModal, {
-      width:'720px',
-      height:'400px',
-      panelClass:'fileUploadModal'
+  openUploadModal() {
+    this.modalRef = this.matDialoge.open(this.uploadModal, {
+      width: '720px',
+      height: '400px',
+      panelClass: 'fileUploadModal'
     })
   }
 
@@ -482,16 +483,17 @@ export class AskAiComponent {
         console.error('No thread ID available. Please create a thread first.');
         return;
       }
+
+      this.showUserResponse(messageText, true);
+      this.showAILoading();
       this.clearInputFields();
       this.clearInput();
-      this.showUserResponse(messageText);
-      this.showAILoading();
       this.askAIservice.uploadFilesAndQuery(formData, this.threadId).subscribe(
         (response: any) => {
           this.chatMessage.pop();
-          this.showAIResponse( this.extractHTMLFromMarkdown(`${response?.answer}`), [], true);
+          this.showAIResponse(this.extractHTMLFromMarkdown(`${response?.answer}`), [], true);
           this.loadMessagesForThread();
-
+         
         },
         (error: HttpErrorResponse) => {
           this.toasterService.error(error?.error?.message);
@@ -502,14 +504,15 @@ export class AskAiComponent {
       const payload = {
         query: messageText,
       };
+      this.showUserResponse(messageText);
       this.clearInputFields();
       this.clearInput();
-      this.showUserResponse(messageText);
       this.askAIservice
         .uploadQueryWithoutFile(payload, this.threadId).subscribe(
           (response: any) => {
             this.showAIResponse(this.extractHTMLFromMarkdown(`${response?.answer}`), [], true);
             this.loadMessagesForThread();
+           
           },
           (error: HttpErrorResponse) => {
             this.toasterService.error(error?.error?.message);
@@ -520,11 +523,17 @@ export class AskAiComponent {
 
 
 
-  showUserResponse(userMessage: string) {
+  showUserResponse(userMessage: string, isFile: boolean = false) {
+    let fileName = [];
+    if(isFile && this.selectedFiles.length > 0){
+       fileName =  this.selectedFiles.map((file:any)=>file.name)
+    }
     this.commonService.delayUserResponse().then(() => {
       this.chatMessage.push({
         type: 'question',
-        message: userMessage
+        message: userMessage,
+        isFile: isFile,
+        fileName: fileName
       })
     });
   }

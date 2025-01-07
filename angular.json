@@ -79,7 +79,7 @@
               ]
             },
             "staging":{
-              "sourceMap": false,
+              "sourceMap": true,
               "optimization": true,
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "outputHashing": "all",

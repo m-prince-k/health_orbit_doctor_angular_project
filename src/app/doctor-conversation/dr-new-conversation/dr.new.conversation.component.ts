@@ -69,7 +69,6 @@ export interface uppendValue {
     DrPatientProfileComponent,
     PatientFormComponent,
     NgIf,MatDialogModule,
-    SafeHTMLPipe
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -1083,6 +1082,15 @@ export class DrNewConversationComponent implements OnInit {
     this.consultationData = data?.consultations || null;
     this.currentConsultation = data?.myConsultation || null;
     this.patientData.name = data?.name || null;
+    this.askAiService.patientDetails$.update((prevValue)=>prevValue = {
+      name:data?.name,
+      age:data?.age,
+      gender:data?.gender,
+      activeConsultation:this.currentConsultation?.title,
+      activeConsultationId:this.currentConsultation?.id,
+      activeRecording:null,
+      activeRecordingId:null
+    })
     this.patientData.avtar = data?.avtar || null;
     this.patientData.city = data?.city || null;
     this.patientData.country = data?.country || null;
