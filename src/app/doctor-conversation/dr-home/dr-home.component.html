@@ -9,22 +9,26 @@
                 <form [formGroup]="searchForm" class="w-100">
 
                     <input type="search" class="searchBar body" id="patientSearch"
-                    placeholder="Search for patient (eg : list of patients I consulted last week, list of female patients) "  formControlName="search" />
+                        placeholder="Search for patient (eg : list of patients I consulted last week, list of female patients) "
+                        formControlName="search" />
                 </form>
-                    <button class="btn" id="searchButton">
-                        <img src="assets/icons/search.svg" alt="search">
-                    </button>
+                <button class="btn" id="searchButton">
+                    <img src="assets/icons/search.svg" alt="search">
+                </button>
             </div>
             <div class="layoutWrapper">
                 <button class="btn active" (click)="toggleLayout('card')" [class.active]="selectedLayout === 'card'">
-                    <img [src]="selectedLayout === 'card' ? '../../../assets/icons/cardActive.svg' : '../../../assets/icons/card-active.svg'" />
+                    <img
+                        [src]="selectedLayout === 'card' ? '../../../assets/icons/cardActive.svg' : '../../../assets/icons/card-active.svg'" />
                 </button>
                 <button class="btn" (click)="toggleLayout('table')" [class.active]="selectedLayout === 'table'">
-                    <img [src]="selectedLayout === 'table'  ? '../../../assets/icons/textalign-leftActive.svg': '../../../assets/icons/textalign-left-inactive.svg'" />
+                    <img
+                        [src]="selectedLayout === 'table'  ? '../../../assets/icons/textalign-leftActive.svg': '../../../assets/icons/textalign-left-inactive.svg'" />
                 </button>
             </div>
             <button class="btn addPatientBtn" (click)="addPatient()">
-                <p class="body mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg" alt="addPatient"> Add New Patient</p>
+                <p class="body mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg" alt="addPatient"> Add
+                    New Patient</p>
             </button>
         </div>
     </div>
@@ -48,7 +52,9 @@
                                 <p class="id-gender-age d-flex align-items-center"><span class="id">ID: {{
                                         patient?.patient_id?patient?.patient_id:'--'}}</span>|<span class="gender">{{
                                         (patient?.gender?patient?.gender:'--') | titlecase}}</span> ,
-                                    <span class="age">{{ patient?.age?patient?.age + 'years':'--' }}</span>
+
+                                    <span class="age" style="margin-left:3px;">{{ patient?.age?patient?.age +
+                                        'years':'--' }}</span>
                                 </p>
                             </div>
                         </div>
@@ -83,35 +89,36 @@
                 </div>
 
                 <div class="cardAction">
-                    <button class="actionbtn btn" (click)="startNewConsulation(patient,i)" [ngStyle]="{width: !patient?.last_consultation_id && '50%'}">
-                        <img src="assets/icons/consultation.svg" alt=""><span class="mb-0 subtitle">Start Consultation</span>
+                    <button class="actionbtn btn" (click)="startNewConsulation(patient,i)"
+                        [ngStyle]="{width: !patient?.last_consultation_id && '50%'}">
+                        <img src="assets/icons/consultation.svg" alt=""><span class="mb-0 subtitle">Start
+                            Consultation</span>
                     </button>
                     @if(patient?.last_consultation_id){
-                        <button class="actionbtn btn" (click)="showConsulatation(patient)">
-                            <img src="assets/icons/note-add.svg" alt=""><span class="mb-0 subtitle">Consultation
-                                History</span>
-                        </button>
+                    <button class="actionbtn btn" (click)="showConsulatation(patient)">
+                        <img src="assets/icons/note-add.svg" alt=""><span class="mb-0 subtitle">Consultation
+                            History</span>
+                    </button>
                     }
-                    <button class="actionbtn btn" [matMenuTriggerFor]="showDetailMenu" [ngStyle]="{width: !patient?.last_consultation_id && '50%'}">
+                    <button class="actionbtn btn" [matMenuTriggerFor]="showDetailMenu"
+                        [ngStyle]="{width: !patient?.last_consultation_id && '50%'}">
                         <img src="assets/icons/vertical-dots.svg" alt=""><span class="mb-0 subtitle">More</span>
                     </button>
-                    <mat-menu #showDetailMenu="matMenu" yPosition="above" xPosition="before"
-                                class="showMoreMenu">
-                                @if(patient?.last_consultation_id){
-                                    <button type="button" (click)="startNewSession(patient)" mat-menu-item id="newRecording"
-                                        class="newRecording">Start New
-                                        Recording</button>
-                                    }
-                                <button mat-menu-item (click)="editPatientDetails(i, patient)" id="editPatientDetails"
-                                    class="editPatientDetails">
-                                    <span>Edit Patient Details</span>
-                                </button>
-                               
-                                <button mat-menu-item (click)="removePatient(patient)" id="removePatient"
-                                    class="removePatient">
-                                    <span>Remove</span>
-                                </button>
-                            </mat-menu>
+                    <mat-menu #showDetailMenu="matMenu" yPosition="above" xPosition="before" class="showMoreMenu">
+                        @if(patient?.last_consultation_id){
+                        <button type="button" (click)="startNewSession(patient)" mat-menu-item id="newRecording"
+                            class="newRecording">Start New
+                            Recording</button>
+                        }
+                        <button mat-menu-item (click)="editPatientDetails(i, patient)" id="editPatientDetails"
+                            class="editPatientDetails">
+                            <span>Edit Patient Details</span>
+                        </button>
+
+                        <button mat-menu-item (click)="removePatient(patient)" id="removePatient" class="removePatient">
+                            <span>Remove</span>
+                        </button>
+                    </mat-menu>
 
                 </div>
                 <!-- <div class="start-new-consultation">
@@ -135,7 +142,8 @@
     <ng-container>
         <!-- tableView -->
         <div class="tableLayout custom-scroll">
-            <table mat-table [dataSource]="dataSource" matSort  class="patientLisiting" *ngIf="dataSource?.length > 0; else noDataTemplate">
+            <table mat-table [dataSource]="dataSource" matSort class="patientLisiting"
+                *ngIf="dataSource?.length > 0; else noDataTemplate">
                 <!-- Position Column -->
                 <!-- <ng-container matColumnDef="Sr no">
                       <th mat-header-cell *matHeaderCellDef> Sr no </th>
@@ -269,9 +277,9 @@
             </table>
             <ng-template #noDataTemplate>
                 <div class="no-data">
-                  <p class="text-center body-bold">No data found</p>
+                    <p class="text-center body-bold">No data found</p>
                 </div>
-              </ng-template>
+            </ng-template>
         </div>
     </ng-container>
     }
