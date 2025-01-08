@@ -371,7 +371,6 @@ export class DrNewConversationComponent implements OnInit {
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
-      this.askAiService.isShowAskAi.update((prevValue) => prevValue = true);
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;

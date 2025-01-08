@@ -16,7 +16,7 @@ interface ASKAICHATRESPONSE {
 })
 export class AskAiService {
   isOpenASKAI: WritableSignal<Boolean> = signal(false);
-  isShowAskAi: WritableSignal<Boolean> = signal(false);
+  isShowAskAi: WritableSignal<Boolean> = signal(true);
   patientDetails$: WritableSignal<ASKAI_PATIENTDETAILS | null> = signal(null);
   httpClient = inject(HttpClient);
   private base: string = 'https://rag.healthorbit.ai';

@@ -38,37 +38,39 @@
 
 
                 <div class="askAiChatWrapper">
-                    <header class="chatHeader">
-                        <!-- Patient Details -->
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="activePatientDetailsWrapper h-100">
-                                    <div class="patientDetails d-flex align-items-center">
-                                        <div
-                                            class="patientProfile d-flex align-items-center justify-content-center body-bold">
-                                            {{askAIservice.patientDetails$()?.name! | initials}}
-                                        </div>
-                                        <div class="details">
-                                            <p class="patientName body-medium ms-2 mb-0">
-                                                {{askAIservice.patientDetails$()?.name!}}</p>
-                                            <p class="patientName body ms-2 mb-0">{{askAIservice.patientDetails$()?.gender!
-                                                ||
-                                                '--'}}
-                                                <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
-                                            </p>
+                    @if(askAIservice.patientDetails$()){
+                        <header class="chatHeader">
+                            <!-- Patient Details -->
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="activePatientDetailsWrapper h-100">
+                                        <div class="patientDetails d-flex align-items-center">
+                                            <div
+                                                class="patientProfile d-flex align-items-center justify-content-center body-bold">
+                                                {{askAIservice.patientDetails$()?.name! | initials}}
+                                            </div>
+                                            <div class="details">
+                                                <p class="patientName body-medium ms-2 mb-0">
+                                                    {{askAIservice.patientDetails$()?.name!}}</p>
+                                                <p class="patientName body ms-2 mb-0">{{askAIservice.patientDetails$()?.gender!
+                                                    ||
+                                                    '--'}}
+                                                    <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="activePatientDetailsWrapper h-100">
-                                    <p class="body mb-0"><span class="body-bold">Active Consultation</span>:
-                                        {{askAIservice.patientDetails$()?.activeConsultation! ||'--'}}</p>
+                                <div class="col-6">
+                                    <div class="activePatientDetailsWrapper h-100">
+                                        <p class="body mb-0"><span class="body-bold">Active Consultation</span>:
+                                            {{askAIservice.patientDetails$()?.activeConsultation! ||'--'}}</p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </header>
-                    <main class="chatMain">
+                        </header>
+                    }
+                    <main class="chatMain" [ngStyle]="{'height': askAIservice.patientDetails$() && 'calc(100% - 80px)'}">
                         <div class="initialChatWrapper">
                             @if(queryList && !onlyGenerateQuery){
                             <div *ngIf="queryList && !onlyGenerateQuery" class="">
