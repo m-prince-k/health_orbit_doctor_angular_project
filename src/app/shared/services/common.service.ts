@@ -59,7 +59,7 @@ export class CommonService {
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
-    let resetIntraction:ReturnType<typeof setTimeout> | null = null; 
+    let resetIntraction: ReturnType<typeof setTimeout> | null = null;
 
     const timeoutDuration = 6 * 60 * 60 * 1000; // 6 hours
     const warningDuration = 1 * 60 * 60 * 1000; // 1 hour
@@ -80,10 +80,10 @@ export class CommonService {
         this.dialogRef = this.dialogService.open(SessionOutComponent, {
           panelClass: 'logout-modal'
         });
-        resetIntraction = setTimeout(()=>{
+        resetIntraction = setTimeout(() => {
           this.dialogRef.close()
           logoutUser()
-        },10 * 1000)
+        }, 10 * 1000)
       }
     };
 
@@ -104,7 +104,7 @@ export class CommonService {
         }, 'info-light');
         if (time) clearTimeout(time);
         if (warningTimeout) clearTimeout(warningTimeout);
-        if(resetIntraction) clearTimeout(resetIntraction);
+        if (resetIntraction) clearTimeout(resetIntraction);
         return;
       }
       userActive = true; // Mark user as active
@@ -192,8 +192,8 @@ export class CommonService {
 
 
   parseLocalDate(targetDate: string) {
-   return new Date(targetDate);
-    
+    return new Date(targetDate);
+
   }
 
 
@@ -296,16 +296,16 @@ export class CommonService {
     return obj;
   }
 
-processCitations(timeString: string){
-  const [minutes, seconds] = timeString.split(':').map(Number);
-  // Convert the total time to minutes (including seconds as fractions)
-  const totalTime =  minutes + (seconds / 60);
+  processCitations(timeString: string) {
+    const [minutes, seconds] = timeString.split(':').map(Number);
+    // Convert the total time to minutes (including seconds as fractions)
+    const totalTime = minutes + (seconds / 60);
 
-  // Extract minutes and seconds
-  const cminutes = Math.floor(totalTime);
-  const mseconds = Math.round((totalTime - minutes) * 60);
-  return `${cminutes}m:${mseconds}s`;
-}
+    // Extract minutes and seconds
+    const cminutes = Math.floor(totalTime);
+    const mseconds = Math.round((totalTime - minutes) * 60);
+    return `${cminutes}m:${mseconds}s`;
+  }
 
 
   async convertFileObjectFromUrl(fileUrl: string) {
@@ -392,9 +392,9 @@ processCitations(timeString: string){
   // 6. Invalid Nested Structures
   // 7. Unfixable JSON Structures
 
-  handleAIResponse(aiResponse:string) {
+  handleAIResponse(aiResponse: string) {
     // Helper function: Validate JSON
-    function isValidJSON(jsonString:string) {
+    function isValidJSON(jsonString: string) {
       try {
         JSON.parse(jsonString);
         return true;
@@ -402,33 +402,33 @@ processCitations(timeString: string){
         return false;
       }
     }
-  
+
     // Helper function: Sanitize common issues
-    function sanitizeJSON(jsonString:string) {
+    function sanitizeJSON(jsonString: string) {
       let sanitized = jsonString;
-  
+
       // Remove comments
       sanitized = sanitized.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
-  
+
       // Replace single quotes with double quotes
       sanitized = sanitized.replace(/'([^']*?)'/g, '"$1"');
-  
+
       // Quote keys if not quoted
       sanitized = sanitized.replace(/([{,]\s*)([a-zA-Z0-9_]+)(\s*:)/g, '$1"$2"$3');
-  
+
       // Remove trailing commas
       sanitized = sanitized.replace(/,(\s*[}\]])/g, '$1');
-  
+
       return sanitized;
     }
-  
+
     // Helper function: Fix structural issues
-    function fixMissingBracesOrBrackets(jsonString:string) {
-      const stack:any[] = [];
-      const braceMap:any = { '{': '}', '[': ']' };
+    function fixMissingBracesOrBrackets(jsonString: string) {
+      const stack: any[] = [];
+      const braceMap: any = { '{': '}', '[': ']' };
       const openers = Object.keys(braceMap);
       const closers = Object.values(braceMap);
-  
+
       // Track braces and brackets
       for (const char of jsonString) {
         if (openers.includes(char)) {
@@ -439,39 +439,56 @@ processCitations(timeString: string){
           }
         }
       }
-  
+
       // Add missing closers
       let missingClosures = '';
       while (stack.length > 0) {
         missingClosures += braceMap[stack.pop()];
       }
-  
+
       return jsonString + missingClosures;
     }
-  
+
     // Step 1: Validate JSON
     if (isValidJSON(aiResponse)) {
       return JSON.parse(aiResponse);
     }
-  
+
     // Step 2: Sanitize response
     const sanitized = sanitizeJSON(aiResponse);
-  
+
     // Step 3: Validate or fix structure
     if (isValidJSON(sanitized)) {
       return JSON.parse(sanitized);
     }
-  
+
     const fixed = fixMissingBracesOrBrackets(sanitized);
     if (fixed && isValidJSON(fixed)) {
       return JSON.parse(fixed);
     }
-  
+
     // Step 4: Fallback
     console.error("Unable to parse AI response:", aiResponse);
     return { error: "Invalid JSON structure", rawResponse: aiResponse };
   }
-  
+
+
+
+  parseOptimizeTranscriptForSave(optimizeTranscript: Array<{ start: string, text: any }>): Array<{ start: string, text: string }> | undefined {
+    let payload;
+    if (optimizeTranscript.length) {
+      payload = optimizeTranscript.map((item: { start: string, text: { changingThisBreaksApplicationSecurity: string } }) => {
+        return {
+          start: item.start,
+          text: item.text.changingThisBreaksApplicationSecurity!.replaceAll(/<span[^>]*>(.*?)<\/span>/g, '$1').trim()
+        }
+      });
+      console.log(payload, "payload")
+      return payload;
+    }
+    return undefined;
+  }
+
 
 
 

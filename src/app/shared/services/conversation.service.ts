@@ -60,7 +60,8 @@ export class ConversationService {
   private refer_letter = 'referral-letter';
   private fetchAdminSdetting = 'app-settings';
   private postAdmin_appSetting = 'app-settings'
-  private save_edit_summary = 'edit-summary'
+  private save_edit_summary = 'edit-summary';
+  private save_optimizeTranscript = 'save/optimize-transcript';
 
   constructor() { }
 
@@ -176,5 +177,9 @@ export class ConversationService {
   getResultBasedOnTaskId(payload:{task_id:string}){
     return this.httpClient.post(`${environment.url}getFileDataUsingTaskId`,payload)
   }
+
+  saveOptimizeTranscript(payload:{transcription_id:string, optimized_transcript:string}){
+    return this.httpClient.post(`${environment.url}${this.save_optimizeTranscript}`,payload);
+ }
 }
 

@@ -381,6 +381,19 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
+  saveOptimizeTranscript(optimize_transcript:Array<{start:string, text:string}> | undefined){
+    if(!optimize_transcript) return;
+    const payload = {
+      transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
+      optimized_transcript:JSON.stringify({
+        OptimizedTranscription:optimize_transcript
+      })
+    }
+    this.conversationService.saveOptimizeTranscript(payload).subscribe({
+      next:(response:any)=>{}
+    })
+  }
+
   update_optimized_transcript(optimized_transcript_input: string) {
     if (optimized_transcript_input) {
       this.optimizeTranscriptBackup = optimized_transcript_input;
@@ -402,6 +415,10 @@ export class DrNewConversationComponent implements OnInit {
                 };
               }
             );}).then(() => {
+              if(this.optimized_transcrip_value){
+                const oTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+                this.saveOptimizeTranscript(oTranscript);
+              }
               this.transcriptOption = 'optimised';
               this.changeDetectionRef.detectChanges();
               this.addErrorEventListeners();
@@ -1703,7 +1720,6 @@ export class DrNewConversationComponent implements OnInit {
   
 
   replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement, showIndex:number) {
-    console.log(showIndex, "this.showIndex")
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
@@ -1736,7 +1752,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement,showIndex:number) {
-    console.log(showIndex, "this.showIndex")
     const errorIndex = this.errors.indexOf(correction);
     if (errorIndex !== -1) {
       const newSentence = correction.error || correction.corrected;
@@ -1752,10 +1767,8 @@ export class DrNewConversationComponent implements OnInit {
         // Update the optimized transcript
         if (this.optimiseTranscriptValue) {
           const errorCategory = correction.key;
-          const errorList =
-            this.optimiseTranscriptValue['JSONText:'][errorCategory] ||
-            this.optimiseTranscriptValue[errorCategory];
-          const errorObj = errorList.find(
+          const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
+            const errorObj = errorList.find(
             (err: any) => err.error === correction.error
           );
           if (errorObj) {
@@ -1764,6 +1777,7 @@ export class DrNewConversationComponent implements OnInit {
         }
   
         this.hideSuggestionBox();
+
       }
     }
   }
