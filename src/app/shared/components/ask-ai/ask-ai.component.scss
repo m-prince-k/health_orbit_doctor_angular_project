@@ -53,6 +53,7 @@
       .title {
         color: $Secondary_500;
       }
+      
 
       .ctaWrapper {
 
@@ -149,6 +150,25 @@
           width: 100%;
           max-width: 740px;
           margin: auto auto 40px auto;
+
+          .toggleswitch{
+            background-color: $Neutral_300;
+            margin-bottom: 8px;
+    
+            &:first-of-type{
+              border-top-right-radius: 0;
+              border-bottom-right-radius: 0;
+            }
+    
+            &:last-of-type{
+              border-top-left-radius: 0;
+              border-bottom-left-radius: 0;
+            }
+            &.active{
+              background-color: $primary_blue_600 !important;
+              color: #fff !important;
+            }
+          }
 
           .userInputWrapper{
             background-color: $Neutral_200;

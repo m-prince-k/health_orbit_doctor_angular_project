@@ -15,6 +15,12 @@
     <p class="successMessage m-0 body"> <span class="body-medium">Success! </span>{{message.message}}</p>
   </div>
 </ng-template>
+
+<ng-template #botErrorTemplate let-message>
+  <div class="botSuccess">
+    <p class="errorMessage m-0 body"> <span class="body-medium">Error! </span>{{message.message}}</p>
+  </div>
+</ng-template>
 <!-- Template for message with patient details prompt -->
 
 <ng-template #patientDetailsPrompt let-message>

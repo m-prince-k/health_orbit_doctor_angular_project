@@ -176,7 +176,7 @@ export class DrNewConversationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-
+    this.askAiService.askAIContext$.update((prevValue)=>prevValue = this.askAiService.context.patientContext);
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
@@ -624,6 +624,8 @@ export class DrNewConversationComponent implements OnInit {
       }));
 
     this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
+    this.askAiService.activeSessionId$.update((prevValue)=>prevValue =  this.sessionList[0]?.id);
+
 
     if (this.sessionList.length) {
       this.selectedSession = {
@@ -1166,6 +1168,8 @@ export class DrNewConversationComponent implements OnInit {
 
           // Selecting the latest session
           const latestSession = sessionData[sessionData.length - 1] ?? {};
+          console.log(latestSession?.id,"latestSession")
+          this.askAiService.activeSessionId$.update((prevValue)=>prevValue =  latestSession?.id);
           this.selectedSession = {
             ...latestSession,
             created_at: this.dateService.formatToFullDateWithTime(latestSession?.created_at.replace(' ', 'T') ?? '')
@@ -2237,6 +2241,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    this.askAiService.askAIContext$.update((prevValue)=>prevValue = this.askAiService.context.globalContext);
     this.destroy$.next();
     this.destroy$.complete();
 

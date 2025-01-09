@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal, Signal, WritableSignal } from '@angular/core';
 import { GenericResponse } from '../../modal/payload.modal';
 import { single } from 'rxjs';
-import { ASKAI_PATIENTDETAILS } from '../../enum/askAI';
+import { ASKAI_PATIENTDETAILS, ASKAI_TYPE } from '../../enum/askAI';
 
 
 interface ASKAICHATRESPONSE {
@@ -19,6 +19,9 @@ export class AskAiService {
   isShowAskAi: WritableSignal<Boolean> = signal(true);
   patientDetails$: WritableSignal<ASKAI_PATIENTDETAILS | null> = signal(null);
   httpClient = inject(HttpClient);
+  context = ASKAI_TYPE;
+  askAIContext$: WritableSignal<ASKAI_TYPE> = signal(this.context.globalContext);
+  activeSessionId$:WritableSignal<number> = signal(0);
   private base: string = 'https://rag.healthorbit.ai';
   constructor() { }
   private Generate_Refer_letter = 'upload_and_query';
@@ -82,6 +85,10 @@ export class AskAiService {
   }
   sendOnlyQuery(payload: any) {
     return this.httpClient.post(`${this.base}/api/api/query/`, payload);
+  }
+
+  sendPatientQuery(payload:{question:string, doctor_id:string}){
+    return this.httpClient.post(`${this.base}/api/api/doctor-query/`, payload);
   }
 
 
