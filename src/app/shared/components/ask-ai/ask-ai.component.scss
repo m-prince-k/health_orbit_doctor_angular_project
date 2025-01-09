@@ -53,6 +53,7 @@
       .title {
         color: $Secondary_500;
       }
+      
 
       .ctaWrapper {
 
@@ -77,12 +78,38 @@
       }
     }
 
+    
+    
+
     .askAiChatWrapper {
-      border-radius: 12px;
       height: calc(100% - 70px);
       padding: 12px;
-      display: flex;
-      
+
+
+      .chatHeader{
+        .activePatientDetailsWrapper{
+          flex: 0 0 250px;
+          background-color: $Neutral_200;
+          border: 1px solid $Neutral_300;
+          border-radius: 8px;
+          padding: 12px;
+          .patientProfile{
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border-radius: 100%;
+            color: #fff;
+            background: linear-gradient(142.13deg, #D7A6E3 14.78%, #A494F2 33.06%, #592DE8 90.34%);
+          }
+    
+        }
+      }
+
+      .chatMain{
+        border-radius: 12px;
+        display: flex;
+        height: 100%;
+      }
       .initialChatWrapper {
         display: flex;
         align-items: center;
@@ -92,9 +119,10 @@
         height: 100%;
         position: relative;
         margin-right: 12px;
+        margin-top: 12px;
         border-radius: 12px;
         flex: 1;
-
+        padding: 12px;
         .availableFeaturesListWrapper {
           margin-top: 50px;
 
@@ -122,6 +150,25 @@
           width: 100%;
           max-width: 740px;
           margin: auto auto 40px auto;
+
+          .toggleswitch{
+            background-color: $Neutral_300;
+            margin-bottom: 8px;
+    
+            &:first-of-type{
+              border-top-right-radius: 0;
+              border-bottom-right-radius: 0;
+            }
+    
+            &:last-of-type{
+              border-top-left-radius: 0;
+              border-bottom-left-radius: 0;
+            }
+            &.active{
+              background-color: $primary_blue_600 !important;
+              color: #fff !important;
+            }
+          }
 
           .userInputWrapper{
             background-color: $Neutral_200;
@@ -347,8 +394,9 @@
       width: 100%;
     }
 
-    .go {
+    .sendCta {
       cursor: pointer;
+      border: none;
       // width: 60px;
     }
 

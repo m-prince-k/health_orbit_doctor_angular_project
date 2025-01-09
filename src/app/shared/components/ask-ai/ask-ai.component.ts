@@ -13,12 +13,12 @@ import { ConversationThreadComponent } from '../../../doctor-conversation/conver
 import { ConversationMessageComponent } from '../../../doctor-conversation/conversation-thread/conversation-message/conversation-message.component';
 import { CommonService } from '../../services/common.service';
 import { ConversationService } from '../../services/conversation.service';
-import { ASKAIFEATURES, USERCHOICE } from '../../enum/askAI';
+import { ASKAI_TYPE, ASKAIFEATURES, USERCHOICE } from '../../enum/askAI';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 @Component({
   selector: 'app-ask-ai',
   standalone: true,
-  imports: [CommonModule, MatMenuModule, ConversationThreadComponent, ConversationMessageComponent],
+  imports: [CommonModule, MatMenuModule, ConversationThreadComponent, ConversationMessageComponent, InitialsPipe],
   templateUrl: './ask-ai.component.html',
   styleUrl: './ask-ai.component.scss',
 })
@@ -28,6 +28,7 @@ export class AskAiComponent {
   dataToSend = 'Hello from Standalone Component!';
   chatMessages: any[] = [];
   selectedFiles: any = [];
+  selectedFile!: File;
   selectedFileName: string[] = [];
   userName = 'User';
   consultationName = 'Consultation 1';
@@ -43,6 +44,12 @@ export class AskAiComponent {
   queryList!: [];
   chatMessage: any[] = [];
   askAiMsg = [];
+
+  threadPagination = {
+    page:1,
+    page_size:10,
+    totelItems:0
+  }
 
   askAIservice = inject(AskAiService)
   toasterService = inject(ToastrService);
@@ -60,7 +67,10 @@ export class AskAiComponent {
   doctorData: any;
   typedOutputHtml: any;
 
-  modalRef!:MatDialogRef<any>;
+  modalRef!: MatDialogRef<any>;
+
+
+  ASKAI_Context = ASKAI_TYPE;
 
 
   @Output() valueChange = new EventEmitter<boolean>();
@@ -87,13 +97,13 @@ export class AskAiComponent {
       console.log(featureChoice)
       if (featureChoice === ASKAIFEATURES.REFERRALLETTER) {
         this.showUserResponse('Generate Referral Letter');
-        this.showAIResponse('Sure! Referral Letter for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? ', ["Yes, Proceed!", "No, Add more details"])
+        this.showAIResponse(`Sure! Referral Letter for ${this.askAIservice.patientDetails$()?.name} ${this.askAIservice.patientDetails$()?.activeConsultation} with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? `, ["Yes, Proceed!"])
       } else if (featureChoice === ASKAIFEATURES.DISCHARGESUMMARY) {
         this.showUserResponse('Generate Discharge Summary');
-        this.showAIResponse('Sure! Discharge Summary for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? ', ["Yes, Proceed!", "No, Add more details"])
+        this.showAIResponse(`Sure! Discharge Summary for ${this.askAIservice.patientDetails$()?.name} ${this.askAIservice.patientDetails$()?.activeConsultation} with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? `, ["Yes, Proceed!"])
       } else if (featureChoice === ASKAIFEATURES.CORONERrEPORT) {
         this.showUserResponse('Generate Coroner Report');
-        this.showAIResponse('Sure! Coroner Report for Jenny Wilson ‘s Consultation 9 with all the recordings will be generated. Please provide me some data to generate report. ', ["Yes, Proceed!", "No, Add more details"])
+        this.showAIResponse(`Sure! Coroner Report for ${this.askAIservice.patientDetails$()?.name} ${this.askAIservice.patientDetails$()?.activeConsultation} with all the recordings will be generated. Please provide me some data to generate report. `, ["Yes, Proceed!"])
       }
     });
 
@@ -108,7 +118,7 @@ export class AskAiComponent {
         this.showUserResponse(USERCHOICE.YES);
         this.showAILoading();
         this.generateDischargeLetter();
-      } else if (featureChoice === ASKAIFEATURES.CORONERrEPORT && userChoice === USERCHOICE.YES){
+      } else if (featureChoice === ASKAIFEATURES.CORONERrEPORT && userChoice === USERCHOICE.YES) {
         this.showUserResponse(USERCHOICE.YES);
         this.generateCoronalReport();
       }
@@ -135,6 +145,12 @@ export class AskAiComponent {
   }
 
 
+  toggleContext(context:any){
+    this.askAIservice.askAIContext$.update((prevValue)=> prevValue = context);
+    console.log(this.askAIservice.askAIContext$())
+  }
+
+
 
 
   // Initialize Thread for new conversation 
@@ -146,10 +162,12 @@ export class AskAiComponent {
     this.clearInput();
     this.chatMessage = [];
     this.selectedFiles = [];
+   console.log(this.askAIservice.userChoice$())
   }
 
   iniiateFeatures(featureName: string) {
-    this.askAIservice.userChoice$.set(featureName);
+    this.askAIservice.userChoice$.update((prevValue)=>prevValue = '');
+    this.askAIservice.userChoice$.update((prevValue)=>prevValue = featureName);
   }
 
 
@@ -161,48 +179,44 @@ export class AskAiComponent {
 
 
 
-  parseDynamicReport(response: any) {
-    // Initialize an empty object to hold the report
+  parseDynamicReport(response: string): any {
+    // Initialize an empty object to hold the parsed report
     const report: any = {};
 
-    // Split the response into sections using regex for the headings
-    const sections = response.split(/##\s*\d+\.\s*/).filter((section: any) => section.trim() !== "");
+    // Use a DOM parser to process the HTML content
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(response, "text/html");
+    console.log(doc)
 
-    // Parse each section
-    sections.forEach((section: any) => {
-      // Split lines and trim whitespace
-      const lines = section.split('\n').map((line: any) => line.trim()).filter((line: any) => line);
+    // Extract sections using headings (e.g., <h2> for main sections)
+    const sections = doc.querySelectorAll("h2");
 
-      // The first line is the title, use it as a key in the report
-      const title = lines[0].replace(/[\*\-]/g, '').trim();
-      report[title] = {};
+    sections.forEach((section) => {
+        const title = section.textContent?.trim();
+        if (!title) return;
 
-      // Parse lines within the section
-      lines.slice(1).forEach((line: any) => {
-        // If the line starts with '-', it is an item in an array
-        if (line.startsWith('- ')) {
-          const item = line.replace(/^\-\s*/, '').trim();
-          // Create a new array if it doesn't exist already
-          if (!report[title].items) {
-            report[title].items = [];
-          }
-          report[title].items.push(item);
-        } else if (line.includes(':')) {
-          // If the line contains ':', split into key-value pairs
-          const [key, value] = line.split(':').map((part: any) => part.trim());
-          report[title][key] = value;
-        } else {
-          // If it doesn't match the above, it may be additional info to be captured
-          if (!report[title].other) {
-            report[title].other = [];
-          }
-          report[title].other.push(line);
+        // Initialize the section in the report object
+        report[title] = {};
+
+        // Find the content under the section (next elements until a new heading)
+        let currentElement = section.nextElementSibling;
+        while (currentElement && currentElement.tagName !== "H2") {
+            if (currentElement.tagName === "UL") {
+                const items = Array.from(currentElement.querySelectorAll("li")).map((li) => {
+                    const keyValue = li.innerHTML.split(/<strong>|<\/strong>/).map((part) => part.trim());
+                    if (keyValue.length > 1) {
+                        return { [keyValue[1]]: keyValue[2] };
+                    }
+                    return li.textContent?.trim();
+                });
+                report[title].items = items;
+            }
+            currentElement = currentElement.nextElementSibling;
         }
-      });
     });
 
     return report;
-  }
+}
   generateReferLetter() {
     const session_modal_id = this.encryptionService.getDecryptedData('last_session_modal_id')!;
     const doctorId = localStorage.getItem('doctorId');
@@ -215,7 +229,7 @@ export class AskAiComponent {
       // }
       const payload = {
         "created_by_id": +doctorId,
-        "session_model_id": session_modal_id!
+        "session_model_id": this.askAIservice.activeSessionId$()!
       }
       this.askAIservice.generateReferalLetter(payload).subscribe({
         next: (response: any) => {
@@ -257,11 +271,11 @@ export class AskAiComponent {
   }
 
 
-  openUploadModal(){
-   this.modalRef =  this.matDialoge.open(this.uploadModal, {
-      width:'720px',
-      height:'400px',
-      panelClass:'fileUploadModal'
+  openUploadModal() {
+    this.modalRef = this.matDialoge.open(this.uploadModal, {
+      width: '720px',
+      height: '400px',
+      panelClass: 'fileUploadModal'
     })
   }
 
@@ -273,12 +287,12 @@ export class AskAiComponent {
     if (session_modal_id && doctorId) {
       const payload = {
         "created_by_id": +doctorId,
-        "session_model_id": session_modal_id!
+        "session_model_id": this.askAIservice.activeSessionId$()!
       }
       this.askAIservice.generateDischargeSummary(payload).subscribe({
         next: (response: any) => {
           if (response) {
-            console.log(response, this.parseDynamicReport(response?.summary));
+            console.log(this.parseDynamicReport(response?.summary));
             this.chatMessage.pop();
             this.showAIResponse(this.parseDynamicReport(response?.summary), [], true);
           }
@@ -336,9 +350,10 @@ export class AskAiComponent {
     this.askAIservice.getThread(this.doctorID).subscribe(
       (response: any) => {
         if (response) {
+          this.threadPagination.page = response?.page;
+          this.threadPagination.page_size = response?.page_size,
+          this.threadPagination.totelItems = response?.total;
           this.threadsData = response?.results;
-          console.log(this.threadsData, "aaaaaaaa")
-
           this.threads = this.threadsData.map((thread: any) => ({
             id: thread.thread_id,
             name: thread.thread_name,
@@ -482,49 +497,87 @@ export class AskAiComponent {
         console.error('No thread ID available. Please create a thread first.');
         return;
       }
-      this.clearInputFields();
-      this.clearInput();
-      this.showUserResponse(messageText);
+
+      this.showUserResponse(messageText, true);
       this.showAILoading();
-      this.askAIservice.uploadFilesAndQuery(formData, this.threadId).subscribe(
-        (response: any) => {
-          this.chatMessage.pop();
-          this.showAIResponse( this.extractHTMLFromMarkdown(`${response?.answer}`), [], true);
-          this.loadMessagesForThread();
-
-        },
-        (error: HttpErrorResponse) => {
-          this.toasterService.error(error?.error?.message);
-        }
-      );
-    } else {
-
-      const payload = {
-        query: messageText,
-      };
       this.clearInputFields();
       this.clearInput();
-      this.showUserResponse(messageText);
-      this.askAIservice
-        .uploadQueryWithoutFile(payload, this.threadId).subscribe(
+
+        this.askAIservice.uploadFilesAndQuery(formData, this.threadId).subscribe(
           (response: any) => {
+            this.chatMessage.pop();
             this.showAIResponse(this.extractHTMLFromMarkdown(`${response?.answer}`), [], true);
             this.loadMessagesForThread();
+
           },
           (error: HttpErrorResponse) => {
             this.toasterService.error(error?.error?.message);
           }
         );
+
+    } else {
+
+      if (this.askAIservice.askAIContext$() === this.askAIservice.context.globalContext) {
+        const payload = {
+          query: messageText,
+        };
+        this.showUserResponse(messageText);
+        this.clearInputFields();
+        this.clearInput();
+        this.askAIservice
+          .uploadQueryWithoutFile(payload, this.threadId).subscribe(
+            (response: any) => {
+              this.showAIResponse(this.extractHTMLFromMarkdown(`${response?.answer}`), [], true);
+              this.loadMessagesForThread();
+
+            },
+            (error: HttpErrorResponse) => {
+              this.toasterService.error(error?.error?.message);
+            }
+          );
+      } else {
+        console.log(this.askAIservice.askAIContext$());
+        const payload = {
+          question: messageText,
+          doctor_id: this.doctorID.toString()
+        }
+        this.showUserResponse(messageText);
+        this.clearInputFields();
+        this.clearInput();
+        this.askAIservice.sendPatientQuery(payload).subscribe({
+          next: (response: any) => {
+            console.log(response, "response");
+            const aiData = response?.response;
+            if(aiData.length){
+              console.log(aiData, "aiDataa")
+            }
+          },
+          error:(error:HttpErrorResponse)=>{
+            if(error.status === 404){
+              this.showAIError('No Record Found')
+            } 
+          }
+        })
+
+
+      }
+
     }
   }
 
 
 
-  showUserResponse(userMessage: string) {
+  showUserResponse(userMessage: string, isFile: boolean = false) {
+    let fileName = [];
+    if (isFile && this.selectedFiles.length > 0) {
+      fileName = this.selectedFiles.map((file: any) => file.name)
+    }
     this.commonService.delayUserResponse().then(() => {
       this.chatMessage.push({
         type: 'question',
-        message: userMessage
+        message: userMessage,
+        isFile: isFile,
+        fileName: fileName
       })
     });
   }
@@ -553,6 +606,13 @@ export class AskAiComponent {
   showAISuccess(successMessage: string) {
     this.chatMessage.push({
       type: 'botSuccess',
+      message: successMessage
+    });
+  }
+
+  showAIError(successMessage: string) {
+    this.chatMessage.push({
+      type: 'botError',
       message: successMessage
     });
   }

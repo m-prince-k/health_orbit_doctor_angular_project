@@ -15,6 +15,12 @@
     <p class="successMessage m-0 body"> <span class="body-medium">Success! </span>{{message.message}}</p>
   </div>
 </ng-template>
+
+<ng-template #botErrorTemplate let-message>
+  <div class="botSuccess">
+    <p class="errorMessage m-0 body"> <span class="body-medium">Error! </span>{{message.message}}</p>
+  </div>
+</ng-template>
 <!-- Template for message with patient details prompt -->
 
 <ng-template #patientDetailsPrompt let-message>
@@ -161,6 +167,17 @@
 <ng-template #question let-message>
   <div class="user-message">
     <p class="body m-0">{{message.message}}</p>
+    @if(message.isFile){
+      @if(message.fileName.length > 0){
+
+        @for (item of message.fileName; track $index) {
+          <div class="fileWrapper">
+            <p class="body">{{item}}</p>
+          </div>
+        }
+
+      }
+    }
   </div>
 </ng-template>
 

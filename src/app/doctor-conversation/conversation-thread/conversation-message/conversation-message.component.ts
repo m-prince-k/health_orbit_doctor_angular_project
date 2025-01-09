@@ -31,8 +31,10 @@ export class ConversationMessageComponent {
           return this.questionTemplate;
       case 'answer':
         return this.answerTemplate;
-        case 'aiLoading':
+      case 'aiLoading':
           return this.askAILoadingTemplate;
+      case 'botError':
+        return this.botErrorTemplate;
       default:
         return this.defaultTemplate;
     }
@@ -44,6 +46,7 @@ export class ConversationMessageComponent {
   defaultTemplate!: TemplateRef<any>;
   successTemplate!: TemplateRef<any>;
   botSuccessTemplate!: TemplateRef<any>;
+  botErrorTemplate!: TemplateRef<any>;
   questionTemplate!:TemplateRef<any>;
   answerTemplate!: TemplateRef<any>;
   askAILoadingTemplate!: TemplateRef<any>;
@@ -51,8 +54,10 @@ export class ConversationMessageComponent {
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnChanges() {
+    console.log(this.messages, "a=message")
   }
   ngOnInit() {
+    
   }
 
 
@@ -80,6 +85,9 @@ export class ConversationMessageComponent {
   }
 
   @ViewChild('botSuccessTemplate', { static: true }) set botSuccess(template: TemplateRef<any>) {
+    this.botSuccessTemplate = template;
+  }
+  @ViewChild('botErrorTemplate', { static: true }) set botError(template: TemplateRef<any>) {
     this.botSuccessTemplate = template;
   }
 

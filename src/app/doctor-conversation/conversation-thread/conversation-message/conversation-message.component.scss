@@ -165,7 +165,7 @@
 }
 
 .user-message {
-    text-align: right;
+    text-align: left;
     padding: 24px;
     border-radius: 12px;
     width: fit-content;
@@ -173,6 +173,10 @@
     margin-left: auto;
     margin-top: 24px;
     margin-bottom: 24px;
+
+    .fileWrapper{
+        margin-bottom: 8px;
+    }
 }
 
 .botSuccess {
@@ -188,6 +192,13 @@
         padding: inherit;
         border-radius: inherit;
         background: $Success_100;
+    }
+    .errorMessage{
+        padding: inherit;
+        border-radius: inherit;
+        background: $Error_200;
+        color: #000;
+
     }
 
 }

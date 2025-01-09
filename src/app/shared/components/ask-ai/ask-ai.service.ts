@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal, Signal, WritableSignal } from '@angular/core';
 import { GenericResponse } from '../../modal/payload.modal';
 import { single } from 'rxjs';
+import { ASKAI_PATIENTDETAILS, ASKAI_TYPE } from '../../enum/askAI';
 
 
 interface ASKAICHATRESPONSE {
-
   userName: 'System' | 'User',
   type: string,
   text: string,
@@ -16,13 +16,17 @@ interface ASKAICHATRESPONSE {
 })
 export class AskAiService {
   isOpenASKAI: WritableSignal<Boolean> = signal(false);
-  isShowAskAi: WritableSignal<Boolean> = signal(false);
+  isShowAskAi: WritableSignal<Boolean> = signal(true);
+  patientDetails$: WritableSignal<ASKAI_PATIENTDETAILS | null> = signal(null);
   httpClient = inject(HttpClient);
+  context = ASKAI_TYPE;
+  askAIContext$: WritableSignal<ASKAI_TYPE> = signal(this.context.globalContext);
+  activeSessionId$:WritableSignal<number> = signal(0);
   private base: string = 'https://rag.healthorbit.ai';
   constructor() { }
   private Generate_Refer_letter = 'upload_and_query';
 
-  userChoice$:WritableSignal<string> = signal('');
+  userChoice$: WritableSignal<string> = signal('');
 
   askAiChatProcesss: WritableSignal<ASKAICHATRESPONSE[]> = signal([])
 
@@ -83,6 +87,10 @@ export class AskAiService {
     return this.httpClient.post(`${this.base}/api/api/query/`, payload);
   }
 
+  sendPatientQuery(payload:{question:string, doctor_id:string}){
+    return this.httpClient.post(`${this.base}/api/api/doctor-query/`, payload);
+  }
+
 
   generateReferalLetter(payload: { created_by_id: number, session_model_id: number }) {
     return this.httpClient.post(`${this.base}/api/api/referral-summary/`, payload, {
@@ -96,7 +104,7 @@ export class AskAiService {
     })
   }
 
-  saveThread(threadId:string, payload:{question:string, answer:string}){
+  saveThread(threadId: string, payload: { question: string, answer: string }) {
     return this.httpClient.post(`${this.base}/api/threads/${threadId}/text-question-answer`, payload);
   }
 }
