@@ -177,6 +177,7 @@ export class DrNewConversationComponent implements OnInit {
 
   ngOnInit(): void {
     this.askAiService.askAIContext$.update((prevValue)=>prevValue = this.askAiService.context.patientContext);
+    this.askAiService.isTabEnable$.update((prevValue)=>prevValue = true);
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
@@ -2242,6 +2243,8 @@ export class DrNewConversationComponent implements OnInit {
 
   ngOnDestroy() {
     this.askAiService.askAIContext$.update((prevValue)=>prevValue = this.askAiService.context.globalContext);
+    this.askAiService.isTabEnable$.update((prevValue)=>prevValue = false);
+
     this.destroy$.next();
     this.destroy$.complete();
 

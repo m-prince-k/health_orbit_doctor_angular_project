@@ -88,7 +88,7 @@ export class ConversationMessageComponent {
     this.botSuccessTemplate = template;
   }
   @ViewChild('botErrorTemplate', { static: true }) set botError(template: TemplateRef<any>) {
-    this.botSuccessTemplate = template;
+    this.botErrorTemplate = template;
   }
 
   @ViewChild('question', { static: true }) set question(template: TemplateRef<any>) {

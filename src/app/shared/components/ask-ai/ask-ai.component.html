@@ -16,12 +16,12 @@
                         </div>
                         <button class="askAiOption" id="addNewThread" (click)="clearThread()">
                             <p class="subtitle d-flex align-items-center mb-0">
-                                <img src="assets/icons/add.svg" />
+                                <img src="assets/icons/addDark.svg" />
                                 New Chat
                             </p>
                         </button>
                         <button class="historyToggle" id="history" (click)="showChatHistory()">
-                            <img src="../../../../assets/icons/togglebtn.svg" />
+                            <img src="../../../../assets/icons/History.svg" />
                         </button>
                         <button class="closeBtn" id="close" (click)="askAIservice.closeAskAi()">
                             <img src="assets/icons/close.svg" />
@@ -41,30 +41,32 @@
 
                 <div class="askAiChatWrapper">
                     @if(askAIservice.patientDetails$() && askAIservice.askAIContext$() !== ASKAI_Context.globalContext){
-                        <header class="chatHeader">
-                            <!-- Patient Details -->
-                            <div class="row">
-                                <div class="col-6">
-                                    <div class="activePatientDetailsWrapper h-100">
-                                        <div class="patientDetails d-flex align-items-center">
-                                            <div
-                                                class="patientProfile d-flex align-items-center justify-content-center body-bold">
-                                                {{askAIservice.patientDetails$()?.name! | initials}}
-                                            </div>
-                                            <div class="details">
-                                                <p class="patientName body-medium ms-2 mb-0">
-                                                    {{askAIservice.patientDetails$()?.name!}}</p>
-                                                <p class="patientName body ms-2 mb-0">{{askAIservice.patientDetails$()?.gender!||'--'}}
-                                                    <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
-                                                </p>
-                                            </div>
+                    <header class="chatHeader">
+                        <!-- Patient Details -->
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="activePatientDetailsWrapper h-100">
+                                    <div class="patientDetails d-flex align-items-center">
+                                        <div
+                                            class="patientProfile d-flex align-items-center justify-content-center body-bold">
+                                            {{askAIservice.patientDetails$()?.name! | initials}}
+                                        </div>
+                                        <div class="details">
+                                            <p class="patientName body-medium ms-2 mb-0">
+                                                {{askAIservice.patientDetails$()?.name!}}</p>
+                                            <p class="patientName body ms-2 mb-0">
+                                                {{askAIservice.patientDetails$()?.gender!||'--'}}
+                                                <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </header>
+                        </div>
+                    </header>
                     }
-                    <main class="chatMain" [ngStyle]="{'height': askAIservice.askAIContext$() === askAIservice.context.patientContext ? 'calc(100% - 80px)' : '100%'}">
+                    <main class="chatMain"
+                        [ngStyle]="{'height': askAIservice.askAIContext$() === askAIservice.context.patientContext ? 'calc(100% - 80px)' : '100%'}">
                         <div class="initialChatWrapper">
                             @if(queryList && !onlyGenerateQuery){
                             <div *ngIf="queryList && !onlyGenerateQuery" class="">
@@ -73,7 +75,7 @@
                                     <li style="list-style:none">{{item}}</li>
                                     }
                                 </ul>
-    
+
                             </div>
                             }
                             @if(chatMessage.length){
@@ -87,37 +89,45 @@
                                 <img src="../../../../assets/askAiGraphic.svg" />
                                 <p class="body text-center mb-0">Let Healthorbit.ai help you with your tasks today!</p>
                                 <p class="body text-center mb-0">Select any option below to get started!</p>
-    
+
                                 @if(askAIservice.askAIContext$() !== ASKAI_Context.globalContext){
-                                    <div class="availableFeaturesListWrapper">
-                                        <ul
-                                            class="availableFeaturesList d-flex justify-content-between align-items-center gap-3">
-                                            @for (features of availableFeatures; track $index) {
-                                            <li class="availableFeaturesListItem">
-                                                <button class="availableFeaturesBtn" (click)="iniiateFeatures(features)">
-                                                    <p class="mb-0 subtitle">{{features}}</p>
-                                                    <input type="file" #coronerfileInput
-                                                        (change)="onSelectedCoronerReported($event)" multiple
-                                                        style="display: none;">
-                                                </button>
-                                            </li>
-                                            }
-                                        </ul>
-                                    </div>
+                                <div class="availableFeaturesListWrapper">
+                                    <ul
+                                        class="availableFeaturesList d-flex justify-content-between align-items-center gap-3">
+                                        @for (features of availableFeatures; track $index) {
+                                        <li class="availableFeaturesListItem">
+                                            <button class="availableFeaturesBtn" (click)="iniiateFeatures(features)">
+                                                <p class="mb-0 subtitle">{{features}}</p>
+                                                <input type="file" #coronerfileInput
+                                                    (change)="onSelectedCoronerReported($event)" multiple
+                                                    style="display: none;">
+                                            </button>
+                                        </li>
+                                        }
+                                    </ul>
+                                </div>
                                 }
-    
+
                             </div>
                             }
-    
+
                             @if(onlyGenerateQuery){
                             <ng-container>
                                 <div class="promptBox input-field">
-                                        <button class="btn toggleswitch subtitle-medium" [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext" (click)="toggleContext(askAIservice.context.globalContext)">Global</button>
-                                        <button class="btn toggleswitch subtitle-medium" [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext" (click)="toggleContext(askAIservice.context.patientContext)">Patient Specific</button>
+                                    @if(askAIservice.isTabEnable$()){
+
+                                    <button class="btn toggleswitch subtitle-medium"
+                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext"
+                                        (click)="toggleContext(askAIservice.context.globalContext)">Global</button>
+                                    <button class="btn toggleswitch subtitle-medium"
+                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
+                                        (click)="toggleContext(askAIservice.context.patientContext)">Patient
+                                        Specific</button>
+                                    }
                                     <div class="userInputWrapper">
                                         <textarea name="userInput" id="userInput" class="userInputControl body" rows="2"
                                             #inputMessage placeholder="Select any option to get started"></textarea>
-    
+
                                         @if(selectedFileName.length){
                                         @for (file of selectedFileName; track $index) {
                                         <div class="uploadedFile">
@@ -129,21 +139,22 @@
                                         }
                                     </div>
                                     <div class="toolBar d-flex align-items-center justify-content-between">
-                                       
+
                                         <div class="leftWrapper d-flex align-items-center">
                                             <button class="uploadBtn btn d-flex align-items-center "
                                                 (click)="openUploadModal()">
                                                 <img src="../../../../assets/icons/document-upload.svg">
                                                 <p class="mb-0 subtitle ms-2">Upload</p>
                                             </button>
-                                            <input #fileInput type="file" (change)="onFileSelected($event)" accept=".pdf"
-                                                multiple style="display: none;" />
+                                            <input #fileInput type="file" (change)="onFileSelected($event)"
+                                                accept=".pdf" multiple style="display: none;" />
                                         </div>
-    
-                                            <button class="sendCta btn" (click)="startAiConversation(inputMessage.value)" [disabled]="!inputMessage.value">
-                                                <img src="../../../assets/icons/dr-home/patient-session/go-active.svg"
-                                                    alt="go">
-                                            </button>
+
+                                        <button class="sendCta btn" (click)="startAiConversation(inputMessage.value)"
+                                            [disabled]="!inputMessage.value">
+                                            <img src="../../../assets/icons/dr-home/patient-session/go-active.svg"
+                                                alt="go">
+                                        </button>
                                     </div>
                                 </div>
                             </ng-container>
@@ -157,8 +168,8 @@
                                             src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg"
                                             alt="ai" class="ai">
                                         <div class="rightWrapper go">
-                                            <img src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go"
-                                                class="go" (click)="sendOnlyQuery(inputQueryMessage.value)">
+                                            <img src="../../../assets/icons/dr-home/patient-session/go-active.svg"
+                                                alt="go" class="go" (click)="sendOnlyQuery(inputQueryMessage.value)">
                                         </div>
                                     </div>
                                 </div>
@@ -178,10 +189,11 @@
                                             <p class="body-medium">{{thread?.thread_name}}</p>
                                             <span>{{thread?.created_date | date:'dd/MM/YYYY'}}</span>
                                         </button>
-                                        <button class="moreOption" id="menuOptions" [matMenuTriggerFor]="threadMoreOption">
+                                        <button class="moreOption" id="menuOptions"
+                                            [matMenuTriggerFor]="threadMoreOption">
                                             <img src="../../../../assets/icons/sidebar/more.svg" alt="more" />
                                         </button>
-    
+
                                         <mat-menu #threadMoreOption="matMenu" yPosition="below" xPosition="after"
                                             class="showMoreMenu">
                                             <button mat-menu-item id="removePatient" class="removePatient"
@@ -190,13 +202,17 @@
                                             </button>
                                         </mat-menu>
                                     </li>
-    
+
                                     }
                                     }
                                 </ul>
-                                <div class="historyPagination">
-                                    <button class="prev"></button>
-                                    <button class="prev"></button>
+                                <div class="historyPagination d-flex align-items-center justify-content-between">
+                                    <button class="prev btn">
+                                        <img src="assets/icons/backbtn.svg" />
+                                    </button>
+                                    <button class="next btn">
+                                        <img src="assets/icons/forward.svg" />
+                                    </button>
                                 </div>
                             </div>
                         </ng-container>

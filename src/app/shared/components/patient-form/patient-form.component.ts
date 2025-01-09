@@ -196,6 +196,11 @@ export class PatientFormComponent {
 
 
   sendCreatePayload() {
+    if(this.addPatient.invalid){
+      this.addPatient.markAllAsTouched();
+      this.addPatient.markAsDirty();
+      return;
+    }
     if (this.isExistingPatient) {
       this.router.navigateByUrl('doctor/home/' + this.addPatientForm.get('patient_id')?.value);
     } else {
@@ -407,7 +412,7 @@ export class PatientFormComponent {
   initForm() {
     if (this.componentType === 'Form') {
       this.addPatientForm = new FormGroup({
-        name: new FormControl(),
+        name: new FormControl('', [Validators.required]),
         patient_id: new FormControl(),
         gender: new FormControl(),
         age: new FormControl({ value: '', disabled: true }),
@@ -420,13 +425,13 @@ export class PatientFormComponent {
       })
     } else if (this.componentType === 'AddPatientModalForm') {
       this.addPatient = new FormGroup({
-        patientName: new FormControl(),
+        patientName: new FormControl('', [Validators.required]),
         patient_id:new FormControl(),
       })
     } else {
       this.editForm = new FormGroup({
         patient_id: new FormControl(''),
-        name: new FormControl(''),
+        name: new FormControl('', [Validators.required]),
         gender: new FormControl(''),
         age: new FormControl({ value: '', disabled: true }),
         height: new FormControl(''),
@@ -442,8 +447,8 @@ export class PatientFormComponent {
     return Object.values(this.addPatientForm.controls).some(control => control.value);
   }
 
-  isInvalidInput(control: string, validby: string): boolean {
-    return !!(this.addPatientForm.get(control)?.hasError(validby) && this.addPatientForm.get(control)?.touched)
+  isInvalidInput(control: string, validby: string, formName:FormGroup): boolean {
+    return !!(formName.get(control)?.hasError(validby) && formName.get(control)?.touched)
   }
 
 
@@ -509,6 +514,11 @@ export class PatientFormComponent {
   }
 
   sendEditPayload() {
+    if(this.editForm.invalid){
+      this.editForm.markAllAsTouched();
+      this.editForm.markAsDirty();
+      return;
+    }
     this.editFormValue = { ...this.editForm.value, age: this.age || 0, id: this.patientDetails?.id };
     this.emitPatientDetails.emit(this.editFormValue);
   }

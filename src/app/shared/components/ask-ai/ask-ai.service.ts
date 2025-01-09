@@ -22,6 +22,7 @@ export class AskAiService {
   context = ASKAI_TYPE;
   askAIContext$: WritableSignal<ASKAI_TYPE> = signal(this.context.globalContext);
   activeSessionId$:WritableSignal<number> = signal(0);
+  isTabEnable$:WritableSignal<boolean> = signal(false);
   private base: string = 'https://rag.healthorbit.ai';
   constructor() { }
   private Generate_Refer_letter = 'upload_and_query';

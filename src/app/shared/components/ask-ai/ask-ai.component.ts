@@ -97,13 +97,13 @@ export class AskAiComponent {
       console.log(featureChoice)
       if (featureChoice === ASKAIFEATURES.REFERRALLETTER) {
         this.showUserResponse('Generate Referral Letter');
-        this.showAIResponse(`Sure! Referral Letter for ${this.askAIservice.patientDetails$()?.name} ${this.askAIservice.patientDetails$()?.activeConsultation} with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? `, ["Yes, Proceed!"])
+        this.showAIResponse(`Sure! Referral Letter for ${this.askAIservice.patientDetails$()?.name} will be generated.`, ["Yes, Proceed!"])
       } else if (featureChoice === ASKAIFEATURES.DISCHARGESUMMARY) {
         this.showUserResponse('Generate Discharge Summary');
-        this.showAIResponse(`Sure! Discharge Summary for ${this.askAIservice.patientDetails$()?.name} ${this.askAIservice.patientDetails$()?.activeConsultation} with all the recordings will be generated. Let me know if I can proceed or would you like to add any details? `, ["Yes, Proceed!"])
+        this.showAIResponse(`Sure! Discharge Summary for ${this.askAIservice.patientDetails$()?.name} will be generated.`, ["Yes, Proceed!"])
       } else if (featureChoice === ASKAIFEATURES.CORONERrEPORT) {
         this.showUserResponse('Generate Coroner Report');
-        this.showAIResponse(`Sure! Coroner Report for ${this.askAIservice.patientDetails$()?.name} ${this.askAIservice.patientDetails$()?.activeConsultation} with all the recordings will be generated. Please provide me some data to generate report. `, ["Yes, Proceed!"])
+        this.showAIResponse(`Sure! Coroner Report for ${this.askAIservice.patientDetails$()?.name} will be generated. `, ["Yes, Proceed!"])
       }
     });
 
@@ -222,11 +222,6 @@ export class AskAiComponent {
     const doctorId = localStorage.getItem('doctorId');
     console.log(session_modal_id, doctorId);
     if (session_modal_id && doctorId) {
-      // const payload = `created_by_id=${doctorId}&session_modal_id=${session_modal_id}`
-      // const payload = {
-      //   "created_by_id": 153,
-      //   "session_model_id": 57
-      // }
       const payload = {
         "created_by_id": +doctorId,
         "session_model_id": this.askAIservice.activeSessionId$()!
@@ -235,16 +230,20 @@ export class AskAiComponent {
         next: (response: any) => {
           if (response) {
             console.log(response, "responseeeee");
-            this.commonService.delayBotResponse().then(() => {
-              this.chatMessage.pop();
-              this.showAISuccess('Success! Referral letter is successfully generated');
-              this.showAIResponse(this.extractHTMLFromMarkdown(`${response?.summary}`), [], true)
-            });
+           
+              this.commonService.delayBotResponse().then(() => {
+                this.chatMessage.pop();
+                this.showAISuccess('Success! Referral letter is successfully generated');
+                this.showAIResponse(this.extractHTMLFromMarkdown(`${response?.summary}`), [], true)
+              });
           }
         },
         error: (error: HttpErrorResponse) => {
-          this.toasterService.error(error?.error?.message);
-          this.showAIResponse(error?.error?.message);
+          this.chatMessage.pop();
+          if(error.status === 404){
+            this.showAIError("No SOAP notes found for the specified patient.");
+          }
+          
         },
         complete: () => {
           this.saveThreadMessage();
@@ -298,7 +297,9 @@ export class AskAiComponent {
           }
         },
         error: (error: HttpErrorResponse) => {
-          this.toasterService.error(error?.error?.message);
+          if(error.status === 404){
+            this.showAIError("No SOAP notes found for the specified patient.");
+          }
         }
       })
     }
@@ -611,10 +612,12 @@ export class AskAiComponent {
   }
 
   showAIError(successMessage: string) {
-    this.chatMessage.push({
-      type: 'botError',
-      message: successMessage
-    });
+    this.commonService.delayBotResponse().then(()=>{
+      this.chatMessage.push({
+        type: 'botError',
+        message: successMessage
+      });
+    })
   }
 
 
@@ -680,7 +683,9 @@ export class AskAiComponent {
         this.clearInput();
       },
       (error: HttpErrorResponse) => {
-        this.toasterService.error(error?.error?.message);
+        if(error.status === 404){
+          this.showAIError("No SOAP notes found for the specified patient.");
+        }
       }
     );
   }
