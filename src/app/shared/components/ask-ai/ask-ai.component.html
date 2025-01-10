@@ -1,6 +1,6 @@
 <ng-container>
     <div class="askAiContainerOverlay" [class.show]="askAIservice.isOpenASKAI()">
-        <div class="askAiContainer" [class.show]="askAIservice.isOpenASKAI()" [class.showHistory]="isShowHistory">
+        <div class="askAiContainer" [class.show]="askAIservice.isOpenASKAI()">
             <div class="header d-flex align-items-center justify-content-between">
                 <ng-container>
                     <div>
@@ -12,17 +12,17 @@
                                 Report</button> -->
                             <input type="file" #coronerfileInput (change)="onSelectedCoronerReported($event)" multiple
                                 style="display: none;">
+                                @if(askAIservice.isTabEnable$()){
+                                    <button class="btn toggleswitch subtitle-medium"
+                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext"
+                                        (click)="toggleContext(askAIservice.context.globalContext)">Global</button>
+                                    <button class="btn toggleswitch subtitle-medium"
+                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
+                                        (click)="toggleContext(askAIservice.context.patientContext)">Patient
+                                        Specific</button>
+                                    }
 
                         </div>
-                        <button class="askAiOption" id="addNewThread" (click)="clearThread()">
-                            <p class="subtitle d-flex align-items-center mb-0">
-                                <img src="assets/icons/addDark.svg" />
-                                New Chat
-                            </p>
-                        </button>
-                        <button class="historyToggle" id="history" (click)="showChatHistory()">
-                            <img src="../../../../assets/icons/History.svg" />
-                        </button>
                         <button class="closeBtn" id="close" (click)="askAIservice.closeAskAi()">
                             <img src="assets/icons/close.svg" />
                         </button>
@@ -40,34 +40,76 @@
 
 
                 <div class="askAiChatWrapper">
-                    @if(askAIservice.patientDetails$() && askAIservice.askAIContext$() !== ASKAI_Context.globalContext){
-                    <header class="chatHeader">
-                        <!-- Patient Details -->
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="activePatientDetailsWrapper h-100">
-                                    <div class="patientDetails d-flex align-items-center">
-                                        <div
-                                            class="patientProfile d-flex align-items-center justify-content-center body-bold">
-                                            {{askAIservice.patientDetails$()?.name! | initials}}
-                                        </div>
-                                        <div class="details">
-                                            <p class="patientName body-medium ms-2 mb-0">
-                                                {{askAIservice.patientDetails$()?.name!}}</p>
-                                            <p class="patientName body ms-2 mb-0">
-                                                {{askAIservice.patientDetails$()?.gender!||'--'}}
-                                                <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
-                                            </p>
+                   
+                    <main class="chatMain h-100">
+                        <ng-container>
+                            <div class="leftPannel">
+                                @if(askAIservice.patientDetails$() && askAIservice.askAIContext$() !== ASKAI_Context.globalContext){
+                                    <div class="activePatientDetailsWrapper">
+                                        <div class="patientDetails d-flex align-items-center">
+                                            <div
+                                                class="patientProfile d-flex align-items-center justify-content-center body-bold">
+                                                {{askAIservice.patientDetails$()?.name! | initials}}
+                                            </div>
+                                            <div class="details">
+                                                <p class="patientName body-medium ms-2 mb-0">
+                                                    {{askAIservice.patientDetails$()?.name!}}</p>
+                                                <p class="patientName body ms-2 mb-0">
+                                                    {{askAIservice.patientDetails$()?.gender!||'--'}}
+                                                    <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
+                                }
+                                <div class="histroyWrapper">
+                                    <header class="d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <p class="body-medium title mb-0">History</p>
+                                            <p class="subtitle mb-0">{{this.threadPagination.totelItems}} Items</p>
+                                        </div>
+                                        <button class="btn newChat" (click)="clearThread()">
+                                            <img src="assets/icons/add.svg" alt="new chat">
+                                        </button>
+                                    </header>
+                                    @if(threadsData && threadsData.length > 0){
+                                    <ul class="chatHistoryList mt-3 custom-scroll">
+                                        @for (thread of threadsData; track $index) {
+                                        <li class="chatHistoryListItem">
+                                            <button class="charHistoryBtn" (click)="selectThread(thread)">
+                                                <p class="body-medium">{{thread?.thread_name}}</p>
+                                                <span>{{thread?.created_date | date:'dd/MM/YYYY'}}</span>
+                                            </button>
+                                            <button class="moreOption" id="menuOptions"
+                                                [matMenuTriggerFor]="threadMoreOption">
+                                                <img src="../../../../assets/icons/sidebar/more.svg" alt="more" />
+                                            </button>
+
+                                            <mat-menu #threadMoreOption="matMenu" yPosition="below" xPosition="after"
+                                                class="showMoreMenu">
+                                                <button mat-menu-item id="removePatient" class="removePatient"
+                                                    (click)="removeThread(thread)">
+                                                    <span>Remove</span>
+                                                </button>
+                                            </mat-menu>
+                                        </li>
+
+                                        }
+                                    </ul>
+                                    <div class="historyPagination d-flex align-items-center justify-content-between">
+                                        <button class="prev btn">
+                                            <img src="assets/icons/backbtn.svg" />
+                                        </button>
+                                        <button class="next btn">
+                                            <img src="assets/icons/forward.svg" />
+                                        </button>
+                                    </div>
+                                }
                                 </div>
                             </div>
-                        </div>
-                    </header>
-                    }
-                    <main class="chatMain"
-                        [ngStyle]="{'height': askAIservice.askAIContext$() === askAIservice.context.patientContext ? 'calc(100% - 80px)' : '100%'}">
+                        </ng-container>
                         <div class="initialChatWrapper">
+                            <!-- History new Design -->
                             @if(queryList && !onlyGenerateQuery){
                             <div *ngIf="queryList && !onlyGenerateQuery" class="">
                                 <ul style="list-style:none">
@@ -114,16 +156,7 @@
                             @if(onlyGenerateQuery){
                             <ng-container>
                                 <div class="promptBox input-field">
-                                    @if(askAIservice.isTabEnable$()){
-
-                                    <button class="btn toggleswitch subtitle-medium"
-                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext"
-                                        (click)="toggleContext(askAIservice.context.globalContext)">Global</button>
-                                    <button class="btn toggleswitch subtitle-medium"
-                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
-                                        (click)="toggleContext(askAIservice.context.patientContext)">Patient
-                                        Specific</button>
-                                    }
+                                    
                                     <div class="userInputWrapper">
                                         <textarea name="userInput" id="userInput" class="userInputControl body" rows="2"
                                             #inputMessage placeholder="Select any option to get started"></textarea>
@@ -179,41 +212,7 @@
                         @if(isShowHistory){
                         <ng-container>
                             <div class="askAIHistoryWrapper">
-                                <p class="body-medium title">History</p>
-                                <p class="subtitle">{{this.threadPagination.totelItems}} Items</p>
-                                <ul class="chatHistoryList custom-scroll">
-                                    @if(threadsData && threadsData.length > 0){
-                                    @for (thread of threadsData; track $index) {
-                                    <li class="chatHistoryListItem">
-                                        <button class="charHistoryBtn" (click)="selectThread(thread)">
-                                            <p class="body-medium">{{thread?.thread_name}}</p>
-                                            <span>{{thread?.created_date | date:'dd/MM/YYYY'}}</span>
-                                        </button>
-                                        <button class="moreOption" id="menuOptions"
-                                            [matMenuTriggerFor]="threadMoreOption">
-                                            <img src="../../../../assets/icons/sidebar/more.svg" alt="more" />
-                                        </button>
 
-                                        <mat-menu #threadMoreOption="matMenu" yPosition="below" xPosition="after"
-                                            class="showMoreMenu">
-                                            <button mat-menu-item id="removePatient" class="removePatient"
-                                                (click)="removeThread(thread)">
-                                                <span>Remove</span>
-                                            </button>
-                                        </mat-menu>
-                                    </li>
-
-                                    }
-                                    }
-                                </ul>
-                                <div class="historyPagination d-flex align-items-center justify-content-between">
-                                    <button class="prev btn">
-                                        <img src="assets/icons/backbtn.svg" />
-                                    </button>
-                                    <button class="next btn">
-                                        <img src="assets/icons/forward.svg" />
-                                    </button>
-                                </div>
                             </div>
                         </ng-container>
                         }

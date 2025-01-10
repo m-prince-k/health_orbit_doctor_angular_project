@@ -1,6 +1,5 @@
 @import "../../../../theme/color.scss";
 
-
 .askAiContainerOverlay {
   position: fixed;
   inset: 0;
@@ -15,35 +14,15 @@
   .askAiContainer {
     position: fixed;
     width: 100%;
-    max-width: calc(1220px - 290px);
+    max-width: 1220px;
     right: -100%;
     top: 0;
     bottom: 0;
-    z-index: 999;
     background-color: #fff;
     transition: all 0.3s ease-in;
-    z-index: 999;
-
-    
 
     &.show {
       right: 0;
-    }
-
-    &.showHistory{
-      max-width: 1220px !important;
-    }
-
-    .createThread {
-      font-size: 10px;
-      background-color: #574bfa;
-      color: white;
-    }
-
-    .main-content {
-      // flex-grow: 1;
-      padding-left: 6px;
-      // max-width: 600px;
     }
 
     .header {
@@ -53,407 +32,247 @@
       .title {
         color: $Secondary_500;
       }
-      
 
       .ctaWrapper {
+        display: flex;
+        gap: 12px;
 
         .askAiOption,
         .historyToggle,
         .closeBtn {
-          background-color: $Neutral_100;
           border-radius: 8px;
-          margin-right: 12px;
           border: none;
           padding: 10px 12px;
         }
 
         .historyToggle {
-          border-right: 1px solid $Neutral_100 !important;
+          border-right: 1px solid $Neutral_100;
         }
 
-        .closeBtn,
-        .historyToggle {
+        .closeBtn {
           margin-right: 0;
         }
       }
     }
 
-    
-    
-
     .askAiChatWrapper {
       height: calc(100% - 70px);
       padding: 12px;
 
+      .chatMain {
+        display: flex;
+        height: 100%;
+        gap: 24px;
 
-      .chatHeader{
-        .activePatientDetailsWrapper{
-          flex: 0 0 250px;
+        .newChat{
+          background-color: $primary_blue_600;
+        }
+
+        .leftPannel {
+          flex: 0 0 310px;
+        }
+
+        .activePatientDetailsWrapper {
           background-color: $Neutral_200;
           border: 1px solid $Neutral_300;
           border-radius: 8px;
           padding: 12px;
-          .patientProfile{
+
+          .patientProfile {
             width: 40px;
             height: 40px;
-            flex: 0 0 40px;
-            border-radius: 100%;
+            flex-shrink: 0;
+            border-radius: 50%;
             color: #fff;
             background: linear-gradient(142.13deg, #D7A6E3 14.78%, #A494F2 33.06%, #592DE8 90.34%);
           }
-    
+        }
+
+        .histroyWrapper {
+          margin-top: 24px;
+          height: calc(100% - 200px);
+
+          .title {
+            color: $Secondary_500;
+          }
+
+          .chatHistoryList {
+            padding: 0;
+            list-style: none;
+            border: 1px solid $Neutral_200;
+            background-color: $Neutral_50;
+            border-radius: 12px;
+            overflow-y: auto;
+            height: 100%;
+
+            .chatHistoryListItem {
+              padding: 12px;
+              border-bottom: 1px solid $Neutral_200;
+              position: relative;
+
+              &:hover {
+                background-color: $Neutral_200;
+              }
+
+              .moreOption {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                background: none;
+                border: none;
+              }
+            }
+
+            .charHistoryBtn {
+              border: none;
+              background: none;
+              width: 100%;
+              height: 100%;
+              text-align: left;
+            }
+          }
+
+          .clearAllHistory {
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 12px;
+            color: $Error_500;
+            background-color: $Neutral_100;
+          }
         }
       }
 
-      .chatMain{
-        border-radius: 12px;
-        display: flex;
-        height: 100%;
-      }
       .initialChatWrapper {
         display: flex;
-        align-items: center;
-        background-color: $Neutral_200;
-        // justify-content: center;
         flex-direction: column;
-        height: 100%;
-        position: relative;
-        margin-right: 12px;
-        margin-top: 12px;
+        align-items: center;
+        justify-content: center;
+        background-color: $Neutral_200;
         border-radius: 12px;
         flex: 1;
         padding: 12px;
+
         .availableFeaturesListWrapper {
           margin-top: 50px;
 
           .availableFeaturesList {
             list-style: none;
             padding: 0;
-          }
 
-          .availableFeaturesListItem {
-            .availableFeaturesBtn {
-              border: none;
-              padding: 10px 18px;
+            .availableFeaturesListItem .availableFeaturesBtn {
               border: 1px solid $Neutral_800;
               border-radius: 64px;
               background-color: #fff;
+              padding: 10px 18px;
             }
           }
         }
 
         .promptBox {
-          // position: absolute;
           background-color: #fff;
           border-radius: 8px;
           padding: 12px;
           width: 100%;
           max-width: 740px;
-          margin: auto auto 40px auto;
+          margin: auto auto 40px;
 
-          .toggleswitch{
-            background-color: $Neutral_300;
-            margin-bottom: 8px;
-    
-            &:first-of-type{
-              border-top-right-radius: 0;
-              border-bottom-right-radius: 0;
-            }
-    
-            &:last-of-type{
-              border-top-left-radius: 0;
-              border-bottom-left-radius: 0;
-            }
-            &.active{
-              background-color: $primary_blue_600 !important;
-              color: #fff !important;
-            }
-          }
+          
 
-          .userInputWrapper{
+          .userInputWrapper {
             background-color: $Neutral_200;
             padding: 8px 12px;
             border-radius: inherit;
-            .uploadedFile{
+
+            .uploadedFile {
               padding: 9px 6px;
-              border-radius: inherit;
               border: 1px solid $Neutral_500;
               background-color: $Neutral_300;
-              width: fit-content;
               display: flex;
               align-items: center;
               margin-bottom: 8px;
             }
-            
           }
+
           .userInputControl {
             width: 100%;
             border: none;
             resize: none;
-            border-radius: inherit;
             padding: 8px 12px;
             background-color: transparent;
+            border-radius: inherit;
           }
         }
       }
-
-      .createThread {
-        font-size: 14px;
-        background-color: #574bfa;
-        color: white;
-      }
-
-      .letterHeader {
-
-        .title {
-          background-color: $Neutral_100;
-          color: $Secondary_500;
-        }
-      }
-
-
-      .askAIHistoryWrapper {
-        height: calc(100% - 30px);
-        display: flex;
-        flex-direction: column;
-        flex: 0 0 290px;
-  
-        .title {
-          color: $Secondary_500;
-        }
-  
-        .chatHistoryList {
-          padding: 0;
-          list-style: none;
-          border: 1px solid $Neutral_200;
-          background-color: $Neutral_50;
-          border-radius: 12px;
-          overflow-y: auto;
-  
-          .chatHistoryListItem {
-            padding: 12px;
-            border-bottom: 1px solid $Neutral_200;
-            position: relative;
-
-            &:hover{
-              background-color: $Neutral_200;
-            }
-
-            .moreOption{
-              position: absolute;
-              top: 12px;
-              right: 12px;
-              border: none;
-              background-color: transparent;
-            }
-          }
-  
-          .charHistoryBtn {
-            border: none;
-            background-color: transparent;
-            width: 100%;
-            height: 100%;
-            text-align: left;
-          }
-        }
-  
-        .clearAllHistory {
-          width: 100%;
-          padding: 12px;
-          text-align: center;
-          margin-bottom: 12px;
-          color: $Error_500;
-          background-color: $Neutral_100;
-        }
-      }
-    }
-
-    .user-message {
-      background-color: #5953ca;
-      // color: white;
-      align-self: flex-end;
-      border-radius: 10px;
-    }
-
-    .system-message {
-      background-color: #f5f5f5;
-      color: #a5666c;
-      align-self: flex-start;
-      border-radius: 10px;
-      margin-right: 10px;
-    }
-
-    .chat-messages-container {
-      display: flex;
-      flex-direction: column;
-
-    }
-
-    .message {
-      padding: 10px;
-      border-radius: 15px;
-      word-wrap: break-word;
-    }
-
-    .user-message .message {
-      border-radius: 15px 15px 15px 0;
-    }
-
-    .system-message .message {
-      border-radius: 15px 15px 15px 0;
-    }
-
-    .closebutton {
-      position: absolute;
-      top: -9px;
-      right: -10px;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
-
-    .closebutton img {
-      width: 35px;
-      height: 35px;
     }
 
     .chat-message {
       display: flex;
       align-items: flex-start;
-      padding: 10px;
-      margin-bottom: 20px;
-      margin-left: auto;
-      width: fit-content;
       padding: 12px 24px;
       background-color: $warning_200;
       border-radius: 12px;
       position: relative;
 
-      
       &.system-message {
         margin-right: auto;
         background-color: #fff;
-        margin-left: unset;
-        &::after{
+
+        &::after {
           content: '';
           position: absolute;
           background: url(../../../../assets/icons/askAI.svg) no-repeat;
-          display: block;
           width: 40px;
           height: 40px;
           left: -40px;
           bottom: 0;
-          z-index: 99;
         }
       }
-
-      .editMessageBTN {
-        position: absolute;
-        bottom: -40px;
-        left: 0;
-        z-index: 999;
-      }
     }
-
-    .message-content {
-      display: flex;
-      align-items: center;
-    }
-
-    .AI-avatar {
-      width: 30px;
-      height: 30px;
-      margin-right: 10px;
-    }
-
-    .user-avatar {
-      width: 30px;
-      height: 30px;
-      margin-right: 10px;
-      border-radius: 50%;
-      border: 1px solid gray;
-    }
-
-    .user-message .message-text {
-      color: #000;
-      align-self: flex-end;
-
-    }
-
-    .system-message .message-text {
-      // background-color: #f5f5f5;
-      // color: #a5666c;
-      color: #000;
-    }
-
-    .chat-messages-container {
-      // flex: 1;
-      overflow-y: auto;
-      margin-bottom: 15px;
-      padding: 60px;
-      width: 100%;
-    }
-
-    .sendCta {
-      cursor: pointer;
-      border: none;
-      // width: 60px;
-    }
-
-
   }
 }
 
-textarea:focus {
-  outline: none;
-  border: none;
+
+.toggleswitch {
+  background-color: $Neutral_300;
+  padding: 10px 12px;
+
+  &.active {
+    background-color: $primary_blue_600;
+    color: #fff;
+  }
 }
 
+textarea:focus,
 .removeFocus {
   outline: none;
   border: none;
 }
 
-.thread-list .active {
-  background-color: #e0e0e0;
-  border: 0.5px solid #e0e0e0;
-  border-radius: 7px;
-}
-
-.selected-file {
-  width: 270px;
-  // margin-left: 113px;
-  font-size: 10px;
-  color: #333;
-  // position: absolute;
-  overflow-x: auto;
-  overflow-y: auto;
-  height: 40px;
-}
-
-.fileUploadModalWrapper{
+.fileUploadModalWrapper {
   padding: 12px;
   height: 100%;
-  .header{
+
+  .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .fileUploadArea{
+
+  .fileUploadArea {
     border: 1px dashed $Neutral_600;
     background-color: $Neutral_200;
     height: calc(100% - 40px);
-    position: relative;
     display: flex;
     justify-content: center;
-    flex-direction: column;
     align-items: center;
+    flex-direction: column;
     border-radius: 12px;
-    .fileuploadControl{
+
+    .fileuploadControl {
       position: absolute;
       inset: 0;
       opacity: 0;
-      z-index: 999;
     }
   }
 }

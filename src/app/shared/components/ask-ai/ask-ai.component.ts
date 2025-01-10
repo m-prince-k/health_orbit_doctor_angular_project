@@ -146,6 +146,7 @@ export class AskAiComponent {
 
 
   toggleContext(context:any){
+    this.clearThread();
     this.askAIservice.askAIContext$.update((prevValue)=> prevValue = context);
     console.log(this.askAIservice.askAIContext$())
   }
@@ -355,7 +356,7 @@ export class AskAiComponent {
           this.threadPagination.page_size = response?.page_size,
           this.threadPagination.totelItems = response?.total;
           this.threadsData = response?.results;
-          this.threads = this.threadsData.map((thread: any) => ({
+          this.threads = this.threadsData.sort((a:any,b:any)=>a.id - b.id).map((thread: any) => ({
             id: thread.thread_id,
             name: thread.thread_name,
           }));
@@ -768,10 +769,5 @@ export class AskAiComponent {
       this.chatMessage.forEach((message: any) => console.log(message))
       // this.askAIservice.saveThread(this.threadId, )
     }
-  }
-
-
-  showChatHistory() {
-    this.isShowHistory = !this.isShowHistory;
   }
 }

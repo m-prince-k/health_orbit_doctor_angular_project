@@ -15,7 +15,7 @@ interface ASKAICHATRESPONSE {
   providedIn: 'root',
 })
 export class AskAiService {
-  isOpenASKAI: WritableSignal<Boolean> = signal(false);
+  isOpenASKAI: WritableSignal<Boolean> = signal(true);
   isShowAskAi: WritableSignal<Boolean> = signal(true);
   patientDetails$: WritableSignal<ASKAI_PATIENTDETAILS | null> = signal(null);
   httpClient = inject(HttpClient);
