@@ -184,7 +184,7 @@
 <ng-template #answer let-message>
   <div class="askAiResponse">
     <div>
-      <p class="body" [innerHTML]="message.message"></p>
+      <p class="body" [innerHTML]="domSanitizer.bypassSecurityTrustHtml(message.message)"></p>
     </div>
 
     @if(message.options){

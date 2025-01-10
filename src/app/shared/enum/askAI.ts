@@ -20,6 +20,7 @@ export enum ASKAIFEATURES {
 
 
 export interface ASKAI_PATIENTDETAILS{
+    id:number|null,
     name:string | null, 
     age:string|null,
     gender:string|null,

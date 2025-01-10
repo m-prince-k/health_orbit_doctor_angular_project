@@ -77,7 +77,7 @@ export class DrPatientProfileComponent implements OnInit {
         const last_consultation_id = this.encryptionService.encrypt(data?.id);
         localStorage.setItem('last_consultation_id', last_consultation_id);
         this.activeConsultation = data.id;
-        this.askAIService.patientDetails$.update((pravValue)=>pravValue = {name:this.patientData?.name, age:this.patientData?.age, gender:this.patientData?.gender, activeConsultation:data?.title, activeConsultationId:null, activeRecording:null, activeRecordingId:null})
+        this.askAIService.patientDetails$.update((pravValue)=>pravValue = {id:data?.id,name:this.patientData?.name, age:this.patientData?.age, gender:this.patientData?.gender, activeConsultation:data?.title, activeConsultationId:null, activeRecording:null, activeRecordingId:null})
         this.conversationService.getAllConsultationDetail(data.id).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             if (res && res.status === 200) {
                 this.showDetail.emit(res?.data);

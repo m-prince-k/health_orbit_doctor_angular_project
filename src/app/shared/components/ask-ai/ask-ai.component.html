@@ -47,8 +47,7 @@
                                 @if(askAIservice.patientDetails$() && askAIservice.askAIContext$() !== ASKAI_Context.globalContext){
                                     <div class="activePatientDetailsWrapper">
                                         <div class="patientDetails d-flex align-items-center">
-                                            <div
-                                                class="patientProfile d-flex align-items-center justify-content-center body-bold">
+                                            <div class="patientProfile d-flex align-items-center justify-content-center body-bold">
                                                 {{askAIservice.patientDetails$()?.name! | initials}}
                                             </div>
                                             <div class="details">
@@ -71,6 +70,7 @@
                                         <button class="btn newChat" (click)="clearThread()">
                                             <img src="assets/icons/add.svg" alt="new chat">
                                         </button>
+
                                     </header>
                                     @if(threadsData && threadsData.length > 0){
                                     <ul class="chatHistoryList mt-3 custom-scroll">
@@ -108,7 +108,7 @@
                                 </div>
                             </div>
                         </ng-container>
-                        <div class="initialChatWrapper">
+                        <div class="initialChatWrapper w-100">
                             <!-- History new Design -->
                             @if(queryList && !onlyGenerateQuery){
                             <div *ngIf="queryList && !onlyGenerateQuery" class="">
@@ -140,9 +140,9 @@
                                         <li class="availableFeaturesListItem">
                                             <button class="availableFeaturesBtn" (click)="iniiateFeatures(features)">
                                                 <p class="mb-0 subtitle">{{features}}</p>
-                                                <input type="file" #coronerfileInput
+                                                <!-- <input type="file" #coronerfileInput
                                                     (change)="onSelectedCoronerReported($event)" multiple
-                                                    style="display: none;">
+                                                    style="display: none;"> -->
                                             </button>
                                         </li>
                                         }
@@ -156,7 +156,6 @@
                             @if(onlyGenerateQuery){
                             <ng-container>
                                 <div class="promptBox input-field">
-                                    
                                     <div class="userInputWrapper">
                                         <textarea name="userInput" id="userInput" class="userInputControl body" rows="2"
                                             #inputMessage placeholder="Select any option to get started"></textarea>

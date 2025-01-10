@@ -1102,6 +1102,7 @@ export class DrNewConversationComponent implements OnInit {
     this.currentConsultation = data?.myConsultation || null;
     this.patientData.name = data?.name || null;
     this.askAiService.patientDetails$.update((prevValue)=>prevValue = {
+      id:data?.id,
       name:data?.name,
       age:data?.age,
       gender:data?.gender,

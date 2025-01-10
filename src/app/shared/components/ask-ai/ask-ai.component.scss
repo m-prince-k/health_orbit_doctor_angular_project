@@ -153,6 +153,11 @@
         flex: 1;
         padding: 12px;
 
+        .chat-messages-container{
+          overflow-y: auto;
+          width: 80%;
+        }
+
         .availableFeaturesListWrapper {
           margin-top: 50px;
 

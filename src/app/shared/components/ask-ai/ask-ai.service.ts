@@ -15,8 +15,8 @@ interface ASKAICHATRESPONSE {
   providedIn: 'root',
 })
 export class AskAiService {
-  isOpenASKAI: WritableSignal<Boolean> = signal(true);
-  isShowAskAi: WritableSignal<Boolean> = signal(true);
+  isOpenASKAI: WritableSignal<Boolean> = signal(false);
+  isShowAskAi: WritableSignal<Boolean> = signal(false);
   patientDetails$: WritableSignal<ASKAI_PATIENTDETAILS | null> = signal(null);
   httpClient = inject(HttpClient);
   context = ASKAI_TYPE;
@@ -88,7 +88,7 @@ export class AskAiService {
     return this.httpClient.post(`${this.base}/api/api/query/`, payload);
   }
 
-  sendPatientQuery(payload:{question:string, doctor_id:string}){
+  sendPatientQuery(payload:{question:string, doctor_id:string, patient_id:string}){
     return this.httpClient.post(`${this.base}/api/api/doctor-query/`, payload);
   }
 

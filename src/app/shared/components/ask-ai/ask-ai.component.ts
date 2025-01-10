@@ -294,7 +294,7 @@ export class AskAiComponent {
           if (response) {
             console.log(this.parseDynamicReport(response?.summary));
             this.chatMessage.pop();
-            this.showAIResponse(this.parseDynamicReport(response?.summary), [], true);
+            this.showAIResponse(this.extractHTMLFromMarkdown(response?.summary), [], true);
           }
         },
         error: (error: HttpErrorResponse) => {
@@ -541,21 +541,26 @@ export class AskAiComponent {
         console.log(this.askAIservice.askAIContext$());
         const payload = {
           question: messageText,
-          doctor_id: this.doctorID.toString()
+          doctor_id: this.doctorID.toString(),
+          patient_id:this.askAIservice.patientDetails$()?.id?.toString()!
         }
         this.showUserResponse(messageText);
         this.clearInputFields();
         this.clearInput();
+        this.showAILoading();
         this.askAIservice.sendPatientQuery(payload).subscribe({
           next: (response: any) => {
             console.log(response, "response");
-            const aiData = response?.response;
-            if(aiData.length){
+            const aiData = response?.response?.choices[0]?.message?.content;
+            if(aiData){
+              this.chatMessage.pop();
+              this.showAIResponse(this.extractHTMLFromMarkdown(aiData))
               console.log(aiData, "aiDataa")
             }
           },
           error:(error:HttpErrorResponse)=>{
             if(error.status === 404){
+              this.chatMessage.pop();
               this.showAIError('No Record Found')
             } 
           }

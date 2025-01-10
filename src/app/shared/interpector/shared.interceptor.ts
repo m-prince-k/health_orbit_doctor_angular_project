@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 
 export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
   const loaderService = inject(CommonService);
-  const hideLoaderUrl = ['get-language', 'optimize-transcript', 'generate-codes', 'fetch-patient-session', 'get-prompt-data','fetch-patient', 'generate-transcript', 'generate-summary','process-highlight','threads','continue-chat', 'discharge-summary' ,'referral-summary', 'upload_and_query'];
+  const hideLoaderUrl = ['get-language', 'optimize-transcript', 'generate-codes', 'fetch-patient-session', 'get-prompt-data','fetch-patient', 'generate-transcript', 'generate-summary','process-highlight','threads','continue-chat', 'discharge-summary' ,'referral-summary', 'upload_and_query','doctor-query'];
   if (!hideLoaderUrl.some(url => req.url.includes(url))) {
     loaderService.showLoader();
   }
