@@ -141,6 +141,7 @@ export class DrSettingsComponent {
     toasterService = inject(ToasterService);
     doctorService = inject(DoctorService);
     patientService = inject(PatientService);
+    filteredOptimiseModal: any[] = [];
     ngOnInit() {
         this.activeIndex = 0;
         this.initForm();
@@ -171,10 +172,12 @@ export class DrSettingsComponent {
                         title:'Success',
                         message:response?.message
                     },'success-light')
-                    const audioModalValue = response?.data?.filter((modal: any) => modal.model_category === 1)[0].name;
-                    const chatCompletionValue = response?.data?.filter((modal: any) => modal.model_category === 2)[0].name;
+                    const audioModalValue = response?.data?.filter((modal: any) => modal.model_category === 1)[0]?.name;
+                    const chatCompletionValue = response?.data?.filter((modal: any) => modal.model_category === 2)[0]?.name;
+                    const optimiseSummaryModal = response?.data?.filter((modal: any) => modal.model_category === 3)[0]?.name;
                     this.modalForm.get('audioModal')?.setValue(audioModalValue);
                     this.modalForm.get('chatCompletionModal')?.setValue(chatCompletionValue);
+                    this.modalForm.get('optimizeAiModal')?.setValue(optimiseSummaryModal);
                 }
             },
             error: (error: HttpErrorResponse) => {
@@ -196,6 +199,7 @@ export class DrSettingsComponent {
                     },'success-light')
                     this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
                     this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
+                     this.filteredOptimiseModal = response?.data?.filter((item: { model_category_id: any; }) => item.model_category_id === 3);
                 }
             },
             error: (error: HttpErrorResponse) => {
@@ -265,7 +269,8 @@ export class DrSettingsComponent {
     updateAIModal() {
         const audioModalData = this.audioAIModal.filter((modal: any) => modal.name === this.modalForm.value.audioModal);
         const chatCompletionModalData = this.chatCompletionAIModal.filter((modal: any) => modal.name === this.modalForm.value.chatCompletionModal);
-        const payload = [...audioModalData, ...chatCompletionModalData];
+  const optimizeAiModalData = this.filteredOptimiseModal.filter((modal: any) => modal.name === this.modalForm.value.optimizeAiModal);
+        const payload = [...audioModalData, ...chatCompletionModalData,...optimizeAiModalData];
         this.doctorService.storeModal(payload).subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
@@ -388,7 +393,8 @@ export class DrSettingsComponent {
         });
         this.modalForm = new FormGroup({
             audioModal: new FormControl('', [Validators.required]),
-            chatCompletionModal: new FormControl('', [Validators.required])
+            chatCompletionModal: new FormControl('', [Validators.required]),
+             optimizeAiModal: new FormControl('', [Validators.required])
         });
         this.appSetting = new FormGroup({
             maintainance_mode: new FormControl('', [Validators.required]),
@@ -480,7 +486,6 @@ export class DrSettingsComponent {
     }
 
     updatePassword() {
-
         if (this.changePasswordForm.valid) {
             const payload = {
                 current_password: this.changePasswordForm.value.current_password,
