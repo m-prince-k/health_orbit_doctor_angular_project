@@ -48,8 +48,6 @@ export class DrPatientSessionComponent implements OnInit {
         "aiff",  // AIFF
         "aif",   // AIFF (alternative extension)
         "mpeg",
-        "x-m4a",
-        "mp4"
     ];
 
     constructor(
