@@ -527,9 +527,10 @@ export class DrNewConversationComponent implements OnInit {
         next: (response: Generate_transcript_Response | any) => {
 
           this.taskId = response?.task_id;
+          const modalType = response?.model_type;
           // this.taskId  = "5bb42350-14f8-4903-9aa8-95e0058d7a4a";
           if (this.taskId) {
-            this.startWebSocketTask(this.taskId,isAudioRecorded);
+            this.startWebSocketTask(this.taskId,isAudioRecorded,modalType);
           }else{
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -895,13 +896,13 @@ export class DrNewConversationComponent implements OnInit {
     });
 
   }
-  startWebSocketTask(taskId: string, isAudioRecorded:File): void {
+  startWebSocketTask(taskId: string, isAudioRecorded:File, modalType:number): void {
     // close socket if any existing 
     // this.wsService.closeWebSocket();
 
     this.commonService.showLoader();
     this.wsService.initializeWebSocketConnection();
-    this.wsService.startTask(taskId);
+    this.wsService.startTask(taskId,modalType);
 
     // Handle task status updates
     this.wsService.onTaskStatus((data) => {
@@ -920,17 +921,6 @@ export class DrNewConversationComponent implements OnInit {
           this.commonService.hideLoader();
           this.isTaskCompleted = true;
           console.log('Summary generation completed successfully:', data);
-
-          // Show success message
-          ;
-          // this.toasterService.showToaster(
-          //   {
-          //     title: data?.status,
-          //     message: "Hold on transcript is generating  completed successfully",
-          //     // message:data?.message
-          //   },
-          //   'success-light'
-          // );
           // Fetch details via API or other logic
           this.fetchTaskDetails(data, isAudioRecorded);
           break;

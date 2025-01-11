@@ -22,8 +22,8 @@ export class WebSocketService {
     );
   }
 
-  sendPayload(event: string, payload: any): void {
-    this.socket.emit(event, payload);
+  sendPayload(event: string, payload: string, modalType:number): void {
+    this.socket.emit(event, payload,modalType);
     // if (this.socket.connected) {
     //   console.log(`Payload sent: Event - ${event}, Data -`, payload);
     // } else {
@@ -31,8 +31,8 @@ export class WebSocketService {
     // }
   }
 
-  startTask(taskId: string): void {
-    this.sendPayload('start-task', taskId);
+  startTask(taskId: string, modalType:number): void {
+    this.sendPayload('start-task', taskId,modalType);
   }
 
   onTaskStatus(callback: (data: any) => void): void {
