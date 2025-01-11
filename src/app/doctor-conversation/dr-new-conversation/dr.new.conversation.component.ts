@@ -923,14 +923,14 @@ export class DrNewConversationComponent implements OnInit {
 
           // Show success message
           ;
-          this.toasterService.showToaster(
-            {
-              title: data?.status,
-              message: "Hold on transcript is generating  completed successfully",
-              // message:data?.message
-            },
-            'success-light'
-          );
+          // this.toasterService.showToaster(
+          //   {
+          //     title: data?.status,
+          //     message: "Hold on transcript is generating  completed successfully",
+          //     // message:data?.message
+          //   },
+          //   'success-light'
+          // );
           // Fetch details via API or other logic
           this.fetchTaskDetails(data, isAudioRecorded);
           break;
@@ -974,11 +974,26 @@ export class DrNewConversationComponent implements OnInit {
       next: (response: any) => {
         if (response) {
           console.log(response);
+          this.toasterService.showToaster(
+            {
+              title: data?.status,
+              message: "Hold on transcript is generating  completed successfully",
+            },
+            'success-light'
+          );
           this.handleTranscriptResponse(response, isAudioRecorded)
         }
       },
-      error: (error: any) => {
+      error: (error: HttpErrorResponse) => {
         console.log(error);
+        
+        this.toasterService.showToaster(
+          {
+            title: 'Error',
+            message: error.error.message,
+          },
+          'error-light'
+        );
       }
     })
     // Example API call logic can be added here.
