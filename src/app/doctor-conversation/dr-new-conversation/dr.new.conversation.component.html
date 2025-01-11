@@ -350,7 +350,7 @@
                                             <audio controls #audioPlayer >
                                                 <source [src]="file_url" />
                                             </audio>
-                                        <button class="transcriptBtn" matTooltip="Download Audio" *ngIf="   ">
+                                        <button class="transcriptBtn" matTooltip="Download Audio" *ngIf="file_url">
                                             <a download [href]="file_url">
                                                 <img src="assets/icons/dr-summary/import.svg"/>
                                             </a> 
