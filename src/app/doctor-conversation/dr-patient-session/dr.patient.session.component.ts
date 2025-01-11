@@ -48,6 +48,7 @@ export class DrPatientSessionComponent implements OnInit {
         "aiff",  // AIFF
         "aif",   // AIFF (alternative extension)
         "mpeg",
+        "x-m4a"
     ];
 
     constructor(
@@ -172,6 +173,7 @@ export class DrPatientSessionComponent implements OnInit {
         this.uploadedSize = 0;
         const file: File = event.target.files[0];
         const fileExtension = file.type.split('/')[1];
+        console.log(file, fileExtension)
         if (this.supportedFileExtensions.indexOf(fileExtension) === -1) {
             this.toasterService.showToaster({
                 title: 'Error',
