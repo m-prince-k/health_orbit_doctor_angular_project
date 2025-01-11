@@ -28,13 +28,13 @@
                         <div class="profileInfoWrapper">
                             <mat-expansion-panel [expanded]="true">
                                 <mat-expansion-panel-header>
-                                    <mat-panel-title>AI Modal's Information</mat-panel-title>
+                                    <mat-panel-title>AI Model's Information</mat-panel-title>
                                 </mat-expansion-panel-header>
                                 <div class="expension-panel-body">
 
                                     <form class="profileForm" [formGroup]="modalForm">
                                         <div class="form-group">
-                                            <mat-label class="body-medium form-label">Audio AI Modal</mat-label>
+                                            <mat-label class="body-medium form-label">Audio AI Model</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <mat-select value="Healthorbit AI" formControlName="audioModal">
                                                     @if(audioAIModal.length){
@@ -47,13 +47,26 @@
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Chat Completion AI
-                                                Modal</mat-label>
+                                                Model</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <mat-select value="Healthorbit AI"
                                                     formControlName="chatCompletionModal">
                                                     @if(chatCompletionAIModal.length){
                                                     @for (item of chatCompletionAIModal; track $index) {
                                                     <mat-option [value]="item.name">{{item?.name}}</mat-option>
+                                                    }
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Optimise transcript
+                                                Model</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <mat-select value="Healthorbit AI" formControlName="optimizeAiModal">
+                                                    @if(filteredOptimiseModal.length){
+                                                    @for (item of filteredOptimiseModal; track $index) {
+                                                    <mat-option [value]="item.name">{{item?.type}}</mat-option>
                                                     }
                                                     }
                                                 </mat-select>
