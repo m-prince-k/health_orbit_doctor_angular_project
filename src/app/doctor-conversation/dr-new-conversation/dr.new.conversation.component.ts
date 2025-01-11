@@ -976,7 +976,7 @@ export class DrNewConversationComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         console.log(error);
-        
+        this.showDownloadAudio(isAudioRecorded);
         this.toasterService.showToaster(
           {
             title: 'Error',
