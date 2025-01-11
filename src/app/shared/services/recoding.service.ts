@@ -277,7 +277,8 @@ export class RecodingService {
       return `${yyyy}-${MM}-${dd}_${hh}-${mm}-${ss}_${microseconds}_${randomDigits}`;
     };
     const fileName = `HO_${formatDateTime()}`
-    const file = new File([audioBlob], fileName, { type: 'audio/mpeg' });
+    const file = new File([audioBlob], fileName + '.mp3', { type: 'audio/mpeg' });
+    console.log(file);
     this.audioBlob$.set(file);
   }
 
