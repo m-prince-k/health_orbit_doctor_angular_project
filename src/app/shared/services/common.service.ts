@@ -169,16 +169,18 @@ export class CommonService {
   showLoader() {
     this.activeRequests++;
     if (this.activeRequests === 1) {
-      return this.isLoading.next(true);
+      this.isLoading.next(true);
     }
   }
 
   hideLoader() {
     this.activeRequests = Math.max(0, this.activeRequests - 1); // Prevent negative values
     if (this.activeRequests === 0) {
-      return this.isLoading.next(false);
+      this.isLoading.next(false);
     }
   }
+
+  
 
   get AudioFile() {
     return this.audioURL;
