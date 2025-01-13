@@ -514,13 +514,11 @@ export class DrNewConversationComponent implements OnInit {
     this.prepareTranscriptPayload(isAudioRecorded, isRetry);
 
     const formData = this.buildFormData(isAudioRecorded, isRetry);
-
-    this.commonService.showLoader();
     this.toasterService.showToaster({
       title: 'In Progress',
       message: 'Transcript is being generated.',
     }, 'info-light');
-
+    this.commonService.showLoader();
     this.conversationService.generateTranscript(formData)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -539,7 +537,6 @@ export class DrNewConversationComponent implements OnInit {
         error: (error: HttpErrorResponse) => this.handleTranscriptError(error, isAudioRecorded),
         complete: () => {
           this.optimized_transcrip_value = '';
-          // this.commonService.hideLoader();
         },
       });
   }
@@ -604,6 +601,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private handleTranscriptError(error: HttpErrorResponse, isAudioRecorded: File): void {
+    this.commonService.hideLoader();
     if (error?.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
       this.showDownloadAudio(isAudioRecorded);
     } else {
@@ -620,7 +618,7 @@ export class DrNewConversationComponent implements OnInit {
   private handleSuccessfulTranscript(response: Generate_transcript_Response): void {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-;
+    this.commonService.hideLoader();
     this.toasterService.showToaster({
       title: 'Success',
       message: 'Transcript generated successfully.',
@@ -847,7 +845,6 @@ export class DrNewConversationComponent implements OnInit {
     }
     this.isreferralLetter = false;
     this.referralLetterData = null;
-    this.commonService.showLoader();
     this.toasterService.showToaster({
       title: "In Progress",
       message: 'Summary is Generating',
@@ -883,13 +880,11 @@ export class DrNewConversationComponent implements OnInit {
           this.is_summary_available = false;
           this.summaryToggaled = false;
           this.transcriptToggaled = false;
-          this.commonService.hideLoader();
       },
       complete: () => {
         this.hideSuggestionBox();
         this.summaryToggaled = true;
         this.removeHighlightAfterSummary();
-        this.commonService.hideLoader();
 
       }
     });
@@ -899,7 +894,6 @@ export class DrNewConversationComponent implements OnInit {
     // close socket if any existing 
     // this.wsService.closeWebSocket();
 
-    this.commonService.showLoader();
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId,modalType);
 
@@ -917,14 +911,12 @@ export class DrNewConversationComponent implements OnInit {
           );
           break;
         case "success":
-          this.commonService.hideLoader();
           this.isTaskCompleted = true;
           console.log('Summary generation completed successfully:', data);
           // Fetch details via API or other logic
           this.fetchTaskDetails(data, isAudioRecorded);
           break;
         case "unknown":
-          this.commonService.hideLoader();
           this.showDownloadAudio(isAudioRecorded);
           this.toasterService.showToaster(
             {
@@ -974,7 +966,7 @@ export class DrNewConversationComponent implements OnInit {
         }
       },
       error: (error: HttpErrorResponse) => {
-        console.log(error);
+        this.commonService.hideLoader();
         this.showDownloadAudio(isAudioRecorded);
         this.toasterService.showToaster(
           {
@@ -990,10 +982,6 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
-    console.log(this.commonService.isLoading.getValue())
-    if(!this.commonService.isLoading.getValue()){
-      this.commonService.showLoader();
-    }
     this.conversationService
       .processHighlightCitation(this.transcripttion_id || this.selectedSession?.transcription_id,).pipe(takeUntil(this.destroy$))
       .subscribe({

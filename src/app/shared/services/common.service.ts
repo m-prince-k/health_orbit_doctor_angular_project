@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, Signal, WritableSignal, inject, signal } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ConfirmComponent } from '../components/confirm/confirm.component';
@@ -30,7 +30,8 @@ export class CommonService {
 
 
 
-  isLoading: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  isLoading: WritableSignal<boolean> = signal<boolean>(false);
+  private ongoingRequests = new Set<string>();
   $onCloseConfirm: Subject<cnfModel> = new Subject<cnfModel>;
 
   loaderMessage = signal<string>('')
@@ -166,18 +167,21 @@ export class CommonService {
 
 
 
-  showLoader() {
-    this.activeRequests++;
-    if (this.activeRequests === 1) {
-      this.isLoading.next(true);
-    }
+  showLoader(requestId?: string) {
+    this.ongoingRequests.add(requestId!);
+    this.updateLoaderState();
+    console.log(`Request Added: ${requestId}, Ongoing Requests: ${this.ongoingRequests.size}`);
   }
 
-  hideLoader() {
-    this.activeRequests = Math.max(0, this.activeRequests - 1); // Prevent negative values
-    if (this.activeRequests === 0) {
-      this.isLoading.next(false);
-    }
+  hideLoader(requestId?: string) {
+    this.ongoingRequests.delete(requestId!);
+    this.updateLoaderState();
+    console.log(`Request Removed: ${requestId}, Ongoing Requests: ${this.ongoingRequests.size}`);
+  }
+
+  private updateLoaderState() {
+    this.isLoading.set(this.ongoingRequests.size > 0);
+    console.log(`Loader State Updated: ${this.isLoading()}`);
   }
 
   

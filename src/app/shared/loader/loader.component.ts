@@ -12,9 +12,8 @@ import { SharedModule } from '../shared.module';
 })
 export class LoaderComponent implements OnInit{
 
-  isLoading = this.loaderService.isLoading; // Subscribe to the loader state
-
-  constructor(private loaderService: CommonService) {}
+  loaderService = inject(CommonService);
+  constructor() {}
 
   ngOnInit(): void {}
 
