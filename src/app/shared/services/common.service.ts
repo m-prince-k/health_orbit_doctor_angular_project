@@ -71,7 +71,6 @@ export class CommonService {
 
     const currentURL = this.router.url;
     if (this.idlePreventRoutes.includes(currentURL)) {
-      console.log("True")
       return;
     }
 
@@ -297,14 +296,12 @@ export class CommonService {
   }
 
   processCitations(timeString: string) {
-    const [minutes, seconds] = timeString.split(':').map(Number);
-    // Convert the total time to minutes (including seconds as fractions)
-    const totalTime = minutes + (seconds / 60);
-
-    // Extract minutes and seconds
-    const cminutes = Math.floor(totalTime);
-    const mseconds = Math.round((totalTime - minutes) * 60);
-    return `${cminutes}m:${mseconds}s`;
+    const [hours, minute, seconds] = timeString.split(':').map(Number);
+    if(hours > 0){
+      return  `${hours}h ${minute}m ${seconds}s`;
+    }else{
+      return `${minute}m ${seconds}s`;
+    }
   }
 
 
@@ -483,7 +480,6 @@ export class CommonService {
           text: item.text.changingThisBreaksApplicationSecurity!.replaceAll(/<span[^>]*>(.*?)<\/span>/g, '$1').trim()
         }
       });
-      console.log(payload, "payload")
       return payload;
     }
     return undefined;
