@@ -870,7 +870,7 @@ export class DrNewConversationComponent implements OnInit {
             this.dialogRef.close(true);
             this.notesValue = '';
             this.is_addNote = false;
-            // this.processHighlightCitations();
+            this.processHighlightCitations();
             this.removeExistingHighlights();
           }
         }
@@ -991,33 +991,35 @@ export class DrNewConversationComponent implements OnInit {
   /* ********************** Process Citation for highlighting matching content ************************** ******* */
 
   processHighlightCitations() {
-    setTimeout(() => {
-      this.conversationService
-        .processHighlightCitation(this.transcripttion_id || this.selectedSession?.transcription_id,).pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (response: any) => {
-            if (response) {
-              try {
-                const parsedResponse = JSON.parse(`${response.data}`);
-                if (parsedResponse.length) {
-                  this.citaitonHighlightArray = parsedResponse as Array<{
-                    summary: string;
-                    optimizeTranscript: string[];
-                  }>;
-                  this.isCitaionHighlightReady = true;
-                }
-              } catch (error) {
-                this.isCitaionHighlightReady = false;
+    console.log(this.commonService.isLoading.getValue())
+    if(!this.commonService.isLoading.getValue()){
+      this.commonService.showLoader();
+    }
+    this.conversationService
+      .processHighlightCitation(this.transcripttion_id || this.selectedSession?.transcription_id,).pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          if (response) {
+            try {
+              const parsedResponse = JSON.parse(`${response.data}`);
+              if (parsedResponse.length) {
+                this.citaitonHighlightArray = parsedResponse as Array<{
+                  summary: string;
+                  optimizeTranscript: string[];
+                }>;
+                this.isCitaionHighlightReady = true;
               }
+            } catch (error) {
+              this.isCitaionHighlightReady = false;
             }
-          },
-          error: (error) => {
-            this.isCitaionHighlightReady = false;
-          },
-          complete: () => {
-          },
-        });
-    }, 0);
+          }
+        },
+        error: (error) => {
+          this.isCitaionHighlightReady = false;
+        },
+        complete: () => {
+        },
+      });
   }
 
   removeHighlightAfterSummary() {
