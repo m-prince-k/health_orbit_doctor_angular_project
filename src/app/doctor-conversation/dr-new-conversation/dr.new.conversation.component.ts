@@ -870,7 +870,7 @@ export class DrNewConversationComponent implements OnInit {
             this.dialogRef.close(true);
             this.notesValue = '';
             this.is_addNote = false;
-            this.processHighlightCitations();
+            // this.processHighlightCitations();
             this.removeExistingHighlights();
           }
         }

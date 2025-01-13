@@ -86,8 +86,8 @@ export class AskAiComponent {
 
     effect(() => {
       const isOpenASKAI = this.askAIservice.isOpenASKAI();
-      console.log(isOpenASKAI);
       if (isOpenASKAI) {
+        this.loadMessagesForThread();
         this.threadId = '';
         this.clearThread();
       }
@@ -141,14 +141,12 @@ export class AskAiComponent {
     this.doctorID = storedDoctorID ? Number(storedDoctorID) : 0;
     this.clearThread();
     this.doctorData = this.encryptionService.getDecryptedData('userData');
-    this.loadMessagesForThread();
   }
 
 
   toggleContext(context:any){
     this.clearThread();
     this.askAIservice.askAIContext$.update((prevValue)=> prevValue = context);
-    console.log(this.askAIservice.askAIContext$())
   }
 
 
@@ -163,7 +161,6 @@ export class AskAiComponent {
     this.clearInput();
     this.chatMessage = [];
     this.selectedFiles = [];
-   console.log(this.askAIservice.userChoice$())
   }
 
   iniiateFeatures(featureName: string) {
@@ -174,7 +171,6 @@ export class AskAiComponent {
 
 
   generateCoronalReport() {
-    console.log(this.coronerfileInput, "coroner file input");
     this.coronerfileInput.nativeElement.click();
   }
 
@@ -187,7 +183,6 @@ export class AskAiComponent {
     // Use a DOM parser to process the HTML content
     const parser = new DOMParser();
     const doc = parser.parseFromString(response, "text/html");
-    console.log(doc)
 
     // Extract sections using headings (e.g., <h2> for main sections)
     const sections = doc.querySelectorAll("h2");
@@ -221,7 +216,6 @@ export class AskAiComponent {
   generateReferLetter() {
     const session_modal_id = this.encryptionService.getDecryptedData('last_session_modal_id')!;
     const doctorId = localStorage.getItem('doctorId');
-    console.log(session_modal_id, doctorId);
     if (session_modal_id && doctorId) {
       const payload = {
         "created_by_id": +doctorId,
@@ -229,9 +223,7 @@ export class AskAiComponent {
       }
       this.askAIservice.generateReferalLetter(payload).subscribe({
         next: (response: any) => {
-          if (response) {
-            console.log(response, "responseeeee");
-           
+          if (response) {           
               this.commonService.delayBotResponse().then(() => {
                 this.chatMessage.pop();
                 this.showAISuccess('Success! Referral letter is successfully generated');
@@ -283,7 +275,6 @@ export class AskAiComponent {
   generateDischargeLetter() {
     const session_modal_id = this.encryptionService.getDecryptedData('last_session_modal_id')!;
     const doctorId = localStorage.getItem('doctorId');
-    console.log(session_modal_id, doctorId);
     if (session_modal_id && doctorId) {
       const payload = {
         "created_by_id": +doctorId,
@@ -292,7 +283,6 @@ export class AskAiComponent {
       this.askAIservice.generateDischargeSummary(payload).subscribe({
         next: (response: any) => {
           if (response) {
-            console.log(this.parseDynamicReport(response?.summary));
             this.chatMessage.pop();
             this.showAIResponse(this.extractHTMLFromMarkdown(response?.summary), [], true);
           }
@@ -323,12 +313,10 @@ export class AskAiComponent {
         });
       }
       this.isShowHistory = false;
-      console.log(this.chatMessages, "aaaaaaaa")
     }
   }
 
   editMsg(index: number) {
-    console.log(index)
     if (index) {
       this.editIndex = true;
     }
@@ -344,7 +332,6 @@ export class AskAiComponent {
         thread.thread_id === SelectedthreadId &&
         thread.thread_name === SelectedthreadName
     );
-    console.log(matchedThread)
     return matchedThread ? matchedThread.messages : [];
   }
 
@@ -370,7 +357,6 @@ export class AskAiComponent {
             this.selectedFiles = [];
           }
 
-          console.log('Messages loaded:', this.chatMessages);
         } else {
           console.error('Failed to load messages:', response.message);
         }
@@ -388,8 +374,6 @@ export class AskAiComponent {
       this.selectedFileName = this.selectedFiles.map(
         (file: { name: string }) => file.name
       );
-
-      console.log('Files selected:', this.selectedFiles);
     }
     event.target.value = '';
     this.modalRef.close();
@@ -419,7 +403,6 @@ export class AskAiComponent {
 
         this.askAIservice.createThread(threadData).subscribe(
           (response: any) => {
-            console.log('Thread created:', response);
             this.threadId = response.thread_id;
             this.threadName = response.threadName;
             this.chatMessage = [];
@@ -451,7 +434,6 @@ export class AskAiComponent {
 
       this.askAIservice.createThread(threadData).subscribe(
         (response: any) => {
-          console.log('Thread created:', response);
           this.threadId = response.thread_id;
           this.threadName = response.threadName;
           const featureChoice = this.askAIservice.userChoice$();
@@ -471,7 +453,6 @@ export class AskAiComponent {
 
   startAiConversation(messageText: string) {
     if (messageText) {
-      console.log(messageText, "asdfg", this.threadId, "thread id");
       this.intializeThread(messageText);
 
     }
@@ -538,7 +519,6 @@ export class AskAiComponent {
             }
           );
       } else {
-        console.log(this.askAIservice.askAIContext$());
         const payload = {
           question: messageText,
           doctor_id: this.doctorID.toString(),
@@ -550,12 +530,10 @@ export class AskAiComponent {
         this.showAILoading();
         this.askAIservice.sendPatientQuery(payload).subscribe({
           next: (response: any) => {
-            console.log(response, "response");
             const aiData = response?.response?.choices[0]?.message?.content;
             if(aiData){
               this.chatMessage.pop();
               this.showAIResponse(this.extractHTMLFromMarkdown(aiData))
-              console.log(aiData, "aiDataa")
             }
           },
           error:(error:HttpErrorResponse)=>{
@@ -643,7 +621,6 @@ export class AskAiComponent {
   }
   deleteThread(data: any) {
     this.threads = this.threads.filter((t) => t.id !== data.id);
-    console.log('Thread deleted:', data.id);
     this.askAIservice.deleteThread(data.id).subscribe(
       (response: any) => {
         if (response?.success) {
@@ -734,7 +711,6 @@ export class AskAiComponent {
           userName: 'System',
           text: response.response,
         });
-        console.log(this.chatMessages)
         // this.doctorID = response?.user_id;
         this.clearInputFields();
         this.clearInput();
@@ -753,11 +729,9 @@ export class AskAiComponent {
 
 
   removeThread(thread: any) {
-    console.log(thread, 'thread history')
     this.askAIservice.deleteThread(thread?.thread_id).subscribe({
       next: (response: any) => {
         if (response) {
-          console.log(response);
           this.loadMessagesForThread();
         }
       },
@@ -769,7 +743,6 @@ export class AskAiComponent {
 
 
   saveThreadMessage() {
-    console.log(this.chatMessage);
     if (this.chatMessage.length) {
       this.chatMessage.forEach((message: any) => console.log(message))
       // this.askAIservice.saveThread(this.threadId, )
