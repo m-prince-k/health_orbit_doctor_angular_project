@@ -1,8 +1,8 @@
-import { Component, EventEmitter, inject, input, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, inject, input, Input, OnInit, Output, SimpleChanges, TemplateRef, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { CommonService } from '../../shared/services/common.service';
@@ -11,11 +11,12 @@ import { Subject, takeUntil } from 'rxjs';
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { DateService } from '../../shared/services/date.service';
 import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
     selector: 'dr-patient-profile',
     standalone: true,
-    imports: [SharedModule, InitialsPipe],
+    imports: [SharedModule, InitialsPipe,],
     templateUrl: './dr.patient.profile.component.html',
     styleUrl: './dr.patient.profile.component.scss',
 })
@@ -29,6 +30,7 @@ export class DrPatientProfileComponent implements OnInit {
         validity: "06 Aug, 2024",
         price: "$10.4"
     };
+     dialogRef!: MatDialogRef<TemplateRef<any>>;
     conversationService = inject(ConversationService);
     encryptionService = inject(EncryptionService);
     modalService = inject(MatDialog);
@@ -38,7 +40,8 @@ export class DrPatientProfileComponent implements OnInit {
     router = inject(Router)
     activeConsultation!: number;
     sessionType!: number;
-
+@ViewChild('previewDocument', { static: true }) previewDocument!: TemplateRef<any>;
+@ViewChild('showAllDocument', { static: true }) showAllDocument!: TemplateRef<any>;
     private destroy$: Subject<void> = new Subject<void>();
 
     dateOptions = {
@@ -47,7 +50,21 @@ export class DrPatientProfileComponent implements OnInit {
         month: 'short',
         day: 'numeric',
     }
-
+demoData = [
+  { id: 1, created_at: 'Jan 10, 2025', title: 'Document A', file: '../../../assets/report-2024-12-27_12-26-09.pdf' },
+  { id: 2, created_at: 'Jan 11, 2025', title: 'Document B', file: '../../../assets/report-2024-12-27_12-26-09.pdf'  },
+  { id: 3, created_at: 'Jan 12, 2025', title: 'Document C', file: '../../../assets/report-2024-12-27_12-26-09.pdf'  },
+  { id: 4, created_at: 'Jan 14, 2025', title: 'Document D', file:'../../../assets/report-2024-12-27_12-26-09.pdf'  },
+  { id: 1, created_at: 'Jan 10, 2025', title: 'Document A', file: '../../../assets/report-2024-12-27_12-26-09.pdf' },
+  { id: 2, created_at: 'Jan 11, 2025', title: 'Document B', file: '../../../assets/report-2024-12-27_12-26-09.pdf'  },
+  { id: 3, created_at: 'Jan 12, 2025', title: 'Document C', file: '../../../assets/report-2024-12-27_12-26-09.pdf'  },
+  { id: 4, created_at: 'Jan 14, 2025', title: 'Document D', file:'../../../assets/report-2024-12-27_12-26-09.pdf'  },
+  { id: 1, created_at: 'Jan 10, 2025', title: 'Document A', file: '../../../assets/report-2024-12-27_12-26-09.pdf' },
+  { id: 2, created_at: 'Jan 11, 2025', title: 'Document B', file: '../../../assets/report-2024-12-27_12-26-09.pdf'  },
+  { id: 3, created_at: 'Jan 12, 2025', title: 'Document C', file: '../../../assets/report-2024-12-27_12-26-09.pdf'  },
+  { id: 4, created_at: 'Jan 14, 2025', title: 'Document D', file:'../../../assets/report-2024-12-27_12-26-09.pdf'  }
+];
+  selectedFile: string | null = null;
   @Input() medicalHistory!: any;
     @Input() patientData!: any;
     @Input() consultationData: any = [];
@@ -68,6 +85,10 @@ export class DrPatientProfileComponent implements OnInit {
             }
         })
     }
+  selectedDocument: SafeResourceUrl | null = null; // URL of the selected document
+  selectedDocumentTitle: string | null = null; // Title of the selected document
+
+  constructor(private sanitizer: DomSanitizer) {}
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
     }
@@ -105,7 +126,33 @@ export class DrPatientProfileComponent implements OnInit {
     showEditForm(){
         this.showEditPatientForm.emit(true);
     }
-
+ showDocument(file: string): void {
+    this.selectedFile = file;
+  }
+   viewDocument(file: string): void {
+    this.selectedDocument = this.sanitizer.bypassSecurityTrustResourceUrl(file);
+      this.dialogRef = this.modalService.open(this.previewDocument, {
+      width: '700px',
+      disableClose: true,
+    });
+  }
+  cancel() {
+    this.dialogRef.close(false);
+  }
+  showDcoumentAll(data: any, modalType: string){
+       this.dialogRef = this.modalService.open(this.showAllDocument, {
+      width: '65vw',
+            height: '60vh',
+            disableClose: true,
+            data: { modalType: modalType, data: data }
+    });
+  }
+  downloadDocument(file: string, title: string): void {
+    const link = document.createElement('a');
+    link.href = file;
+    link.download = `${title}.pdf`;
+    link.click();
+  }
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();

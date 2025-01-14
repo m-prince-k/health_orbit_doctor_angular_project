@@ -426,3 +426,81 @@
         }
     }
 }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 8px 8px 16px;
+    border-bottom: 1px solid #e3dfe7;
+    // margin-bottom: 16px;
+
+    .name {
+      font-family: Poppins;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 27px;
+      text-align: left;
+      color: #000000;
+    }
+
+  
+  }
+    .cancel {
+      padding: 0px;
+      border-radius: 50%;
+      background-color: transparent;
+      border: none;
+      transition: all ease 0.5s;
+
+      &:hover {
+        background-color: #00000014;
+      }
+    }
+    .create-summary-model{
+ overflow: hidden;
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    }
+    .AllDocuemnt{
+          overflow-y: auto; /* Ensure vertical scrolling */
+    overflow-x: hidden; /* Prevent horizontal scrolling */
+    flex: 1; /* Allow this section to expand within the modal */
+    padding: 1rem;
+    max-height: calc(100vh - 100px); /* Adjust to fit the viewport */
+    }
+     .allDocuments{width:100%;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        // height: 80vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        align-content: flex-start;
+    //     overflow: auto;
+    // max-height: 100%; /* Inherit height constraints */
+    }
+        .allList{
+            background-color: #FCFCFD;
+            border: 1px solid #EAE7EE;
+            border-radius: 12px;
+            width: 100%;
+            transition: all ease 0.5s;
+            position: relative;
+            flex: 0 0 422px;
+               min-width: 207px;
+    max-width: 308px;
+    padding: 15px;
+        }
+        .document-date{
+              font-size: 15px;
+    font-weight: 500;
+        }
+        .document-name{
+              font-size: 15px;
+    font-weight: 500;
+    color:gray;
+        }
+      
