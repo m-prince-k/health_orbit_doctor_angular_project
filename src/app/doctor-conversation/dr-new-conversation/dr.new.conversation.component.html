@@ -71,16 +71,14 @@
                                             matTooltip="Copy summary"></button>
                                     <button class="action-btn editSummary" (click)="editSummary()"
                                         matTooltip="Edit summary">
-                                        <img src="../../../assets/icons/edit.svg" alt="editSummary"
-                                            matTooltip="Edit summary">
+                                        <img src="../../../assets/icons/edit.svg" alt="editSummary">
                                     </button>
 
                                     @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
                                     (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
 
-                                    <button class="action-btn" (click)="dowanloadPdf()">
-                                        <img src="assets/icons/dr-summary/import.svg" alt="import"
-                                            matTooltip="Download Report">
+                                    <button class="action-btn" (click)="dowanloadPdf()" matTooltip="Download Report">
+                                        <img src="assets/icons/dr-summary/import.svg" alt="import">
                                     </button>
                                     }@else{
                                     <a [href]="report_url || null" download class="action-btn"
@@ -670,7 +668,7 @@
                     <p class="headline-bold title" style="color: #A5666C;">{{item.primary_key}}
                     </p>
                     }
-                    @if(item.value){
+                    @if(checkArray(item.value)){
                     <ul>
                         @for (subItem of item.value; track $index; let parentIndex = $index) {
                         @if(checkObject(subItem)){
@@ -752,6 +750,9 @@
                         <p class="subtitle">Add New Line</p>
                     </button>
                     }
+                    }@else {
+                        <p class="body" [class.editable]="isSummaryEditable" [innerHTML]="item.value || ''"
+                        [contentEditable]="isSummaryEditable" (blur)="onItemBlur($event,mainIndex)"></p>
                     }
                     }
                     }
