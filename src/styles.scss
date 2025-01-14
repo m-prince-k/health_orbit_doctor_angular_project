@@ -20,7 +20,6 @@ body {
     height: 100vh;
     scroll-behavior: smooth;
     width: 100vw;
-    background-color: #fff;
     position: relative;
     overflow-x: hidden;
 
@@ -47,6 +46,11 @@ body {
         &::after {
             display: block;
         }
+    }
+
+    @media screen and (max-width:576px) {
+        overflow-y: auto;
+        height: 100dvh;
     }
 
 
@@ -214,6 +218,66 @@ body {
     }
 }
 
+
+.mat-mdc-table{
+    &:is(.patientLisiting){
+        background-color: transparent !important;
+        border-collapse: separate;
+
+        thead {
+            tr {
+                background-color: #fff;
+                color: #000;
+                border-radius: 8px;
+                margin-bottom: 2px;
+                border: 1px solid $Neutral_300;
+    
+                th {
+                    padding: 20px 16px;
+                    border: 0;
+                    font-family: 'Poppins', sans-serif !important;
+                    color: $Neutral_600;
+                    &:first-child{
+                        border-top-left-radius: 8px;
+                        border-bottom-left-radius: 8px;
+                    }
+                    &:last-child{
+                        border-top-right-radius: 8px;
+                        border-bottom-right-radius: 8px;
+                    }
+                    .mat-sort-header-arrow {
+                        color: #9E9E9E;
+                    }
+                }
+            }
+        }
+
+        tbody{
+            tr{
+                td{
+                    padding: 20px 16px;
+                    border: 0;
+                    color: $Neutral_800;
+                    font-family: 'Poppins', sans-serif !important;
+                    &:first-child{
+                        border-top-left-radius: 8px;
+                        border-bottom-left-radius: 8px;
+                    }
+                    &:last-child{
+                        border-top-right-radius: 8px;
+                        border-bottom-right-radius: 8px;
+                    }
+                }
+                &:nth-child(odd){
+                    background-color: $primary_blue_50;
+                }
+                &:nth-child(even){
+                    background-color: #fff;
+                }
+            }
+        }
+    }
+}
 .mat-mdc-paginator-container {
     background-color: rgb(220 218 231 / 10%);
 }
@@ -370,6 +434,11 @@ body {
 
 }
 
+.error-highlight-red{
+    background-color: $Error_200;
+    border-bottom:  2px solid $Error_500;
+}
+
 .hover-box {
     position: fixed;
     background-color: white;
@@ -401,37 +470,6 @@ audio {
     &::-webkit-media-controls-panel {
         background-color: #8f71fa69;
     }
-
-    // &::-webkit-media-controls-mute-button {
-    //     color: #fff;
-
-    // }
-
-    // &::-webkit-media-controls-play-button {
-    //     color: #fff;
-
-    // }
-
-
-    // &::-webkit-media-controls-current-time-display {
-    //     color: #fff;
-
-    // }
-
-    // &::-webkit-media-controls-time-remaining-display {
-    //     color: #fff;
-
-    // }
-
-    // &::-webkit-media-controls-timeline {
-    //     color: #fff;
-
-    // }
-
-    // &::-webkit-media-controls-volume-slider {
-    //     color: #fff;
-
-    // }
 }
 
 .fix-highlight {
@@ -792,6 +830,13 @@ input[type=number] {
 }
 
 
+
+.cdk-overlay-pane{
+    &:has(#demo-panel){
+        width: 200px !important;
+    }
+}
+
 // mat-menu cutomize
 
 .mat-mdc-menu-panel{
@@ -813,3 +858,45 @@ input[type=number] {
         }
     }
 }
+@media (max-width: 768px) {
+    .highlightboxWrapper {
+            left: 132px;
+    top: 294.4px;
+    padding: 10px;
+    background: #fff;
+    width: 400px;
+        margin-top: -160px!important;
+         margin-left: -16px!important;
+  }
+
+}
+@media (max-width: 576px) {
+    .highlightboxWrapper {
+            left: 132px;
+    top: 294.4px;
+    padding: 10px;
+    width: 350px;
+        margin-top: -160px!important;
+         margin-left: -16px!important;
+  }
+}
+@media (max-width: 425px) {
+    .highlightboxWrapper {
+            left: 132px;
+    top: 294.4px;
+    padding: 5px;
+    width: 280px;
+    margin-top: -160px!important;
+            margin-left: -16px!important;
+  }
+}
+.cancel {
+        background: transparent;
+        padding: 8px 20px;
+        border-radius: 8px;
+        border: none;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 23.8px;
+        color: #4121b3;
+      }

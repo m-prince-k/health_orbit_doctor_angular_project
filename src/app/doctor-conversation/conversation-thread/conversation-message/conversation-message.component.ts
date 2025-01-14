@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, Input, TemplateRef, ViewChild, inject } f
 import { SharedModule } from '../../../shared/shared.module';
 import { ConversationService } from '../../../shared/services/conversation.service';
 import { InitialsPipe } from '../../../shared/pipe/initials.pipe';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-conversation-message',
@@ -15,7 +16,8 @@ export class ConversationMessageComponent {
   @Input() messages: any[] = [];
 
 
-  conversationService = inject(ConversationService)
+  conversationService = inject(ConversationService);
+  domSanitizer = inject(DomSanitizer)
 
   getTemplate(type: string) {
     switch (type) {
@@ -27,6 +29,14 @@ export class ConversationMessageComponent {
         return this.successTemplate;
       case 'botSuccess':
         return this.botSuccessTemplate;
+        case 'question':
+          return this.questionTemplate;
+      case 'answer':
+        return this.answerTemplate;
+      case 'aiLoading':
+          return this.askAILoadingTemplate;
+      case 'botError':
+        return this.botErrorTemplate;
       default:
         return this.defaultTemplate;
     }
@@ -38,12 +48,17 @@ export class ConversationMessageComponent {
   defaultTemplate!: TemplateRef<any>;
   successTemplate!: TemplateRef<any>;
   botSuccessTemplate!: TemplateRef<any>;
+  botErrorTemplate!: TemplateRef<any>;
+  questionTemplate!:TemplateRef<any>;
+  answerTemplate!: TemplateRef<any>;
+  askAILoadingTemplate!: TemplateRef<any>;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnChanges() {
   }
   ngOnInit() {
+    
   }
 
 
@@ -72,5 +87,20 @@ export class ConversationMessageComponent {
 
   @ViewChild('botSuccessTemplate', { static: true }) set botSuccess(template: TemplateRef<any>) {
     this.botSuccessTemplate = template;
+  }
+  @ViewChild('botErrorTemplate', { static: true }) set botError(template: TemplateRef<any>) {
+    this.botErrorTemplate = template;
+  }
+
+  @ViewChild('question', { static: true }) set question(template: TemplateRef<any>) {
+    this.questionTemplate = template;
+  }
+
+  @ViewChild('answer', { static: true }) set askAI(template: TemplateRef<any>) {
+    this.answerTemplate = template;
+  }
+
+  @ViewChild('aiLoading', { static: true }) set askAILoading(template: TemplateRef<any>) {
+    this.askAILoadingTemplate = template;
   }
 }

@@ -315,7 +315,7 @@ export class LoginComponent implements AfterViewChecked {
         error: (err) => {
           this.toasterService.showToaster({
             title: 'Error',
-            message: err.error.message
+            message: err?.error?.error
           }, 'error-light')
         }
       });
@@ -424,8 +424,9 @@ export class LoginComponent implements AfterViewChecked {
       nextInput.nativeElement.focus();
     }
   }
-
-
+navigateToLogin(){
+  this.routerService.navigate(['/login']);
+}
   onPaste(event: ClipboardEvent, index: number) {
     event.preventDefault();
     const clipboardData = event.clipboardData?.getData('text');

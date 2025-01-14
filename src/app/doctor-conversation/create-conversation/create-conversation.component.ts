@@ -460,7 +460,7 @@ export class CreateConversationComponent implements OnInit {
   }
   startSession(index: number, optionType: string) {
     this.userSelectOption = optionType;
-    if (optionType === 'Quick Referral Letter' || optionType === 'Nurse Copilot' || optionType === 'Clinical Trials' || optionType === 'Summarize') return;
+    if (optionType === 'Quick Referral Letter' || optionType === 'Clinical Trials' || optionType === 'Summarize' || optionType === 'Nurse Copilot') return;
     if (optionType === 'Add New Patient') {
       this.isSessionStart = true;
       this.isShowForm = true;

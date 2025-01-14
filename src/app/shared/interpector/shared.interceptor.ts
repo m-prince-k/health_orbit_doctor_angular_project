@@ -7,12 +7,29 @@ import { Router } from '@angular/router';
 
 export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
   const loaderService = inject(CommonService);
-  const hideLoaderUrl = ['get-language', 'optimize-transcript', 'generate-codes', 'fetch-patient-session', 'get-prompt-data','fetch-patient', 'generate-transcript', 'generate-summary','process-highlight'];
-  if (!hideLoaderUrl.some(url => req.url.includes(url))) {
-    loaderService.showLoader();
+  const hideLoaderUrl = [
+    'get-language', 'generate-transcript', 'optimize-transcript', 'generate-codes',
+    'fetch-patient-session', 'get-prompt-data', 'fetch-patient', 'process-highlight',
+    'threads', 'continue-chat', 'discharge-summary',
+    'referral-summary', 'upload_and_query', 'doctor-query','medical-history'];
+
+  const shouldHideLoader = hideLoaderUrl.some(url => req.url.includes(url));
+  const requestId = `req-${Math.floor(Math.random() * 10)}-${Date.now()}`;
+
+  if (!shouldHideLoader) {
+    loaderService.showLoader(requestId);
   }
-  return next(req).pipe(finalize(() => loaderService.hideLoader()));
+
+  return next(req).pipe(
+    finalize(() => {
+      if (!shouldHideLoader) {
+        loaderService.hideLoader(requestId);
+      }
+    })
+  );
+
 };
+
 
 
 export const AuthTokenInterceptor: HttpInterceptorFn = (req, next) => {

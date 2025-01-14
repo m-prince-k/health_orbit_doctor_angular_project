@@ -1,0 +1,45 @@
+@switch (loaderType) {
+    @case ('line') {
+    <ng-container>
+        @for (width of lineWidths; track $index) {
+        <div class="skeleton-line" [ngStyle]="{ 'width': width, 'height': lineHeight, 'border-radius': borderRadius }">
+        </div>
+        }
+    </ng-container>
+    }
+    
+    @case('chips'){
+    <ng-container>
+        <div class="chips-wrapper">
+            <span class="chips-skeleton"></span>
+            <span class="chips-skeleton"></span>
+            <span class="chips-skeleton"></span>
+        </div>
+    </ng-container>
+    }
+    
+    @case('summary'){
+    <ng-container>
+        <span class="skeleton-line summary"></span>
+        @for (width of lineWidths; track $index) {
+        <div class="skeleton-line" [ngStyle]="{ 'width': width, 'height': lineHeight, 'border-radius': borderRadius }">
+        </div>
+        }
+        <span class="skeleton-line summary"></span>
+        @for (width of lineWidths; track $index) {
+        <div class="skeleton-line" [ngStyle]="{ 'width': width, 'height': lineHeight, 'border-radius': borderRadius }">
+        </div>
+        }
+        <span class="skeleton-line summary"></span>
+        @for (width of lineWidths; track $index) {
+        <div class="skeleton-line" [ngStyle]="{ 'width': width, 'height': lineHeight, 'border-radius': borderRadius }">
+        </div>
+        }
+        <span class="skeleton-line summary"></span>
+        @for (width of lineWidths; track $index) {
+        <div class="skeleton-line" [ngStyle]="{ 'width': width, 'height': lineHeight, 'border-radius': borderRadius }">
+        </div>
+        }
+    </ng-container>
+    }
+    }

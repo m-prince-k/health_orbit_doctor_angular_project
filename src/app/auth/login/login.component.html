@@ -5,9 +5,9 @@
             <mat-icon class="goBack" matTooltip="Back to login" matTooltipPosition="above"
                 (click)="loginOTP = !loginOTP; loginForm.get('otp')?.reset()">arrow_back</mat-icon>
             }
-            <h1 class="title">
-                <img src="../../../assets/icons/sidebar/logo.svg" class="formLogo" />
-            </h1>
+            <a routerLink="/login" class="title">
+                <img src="../../../assets/icons/logo.svg" class="formLogo" />
+            </a>
         </div>
         <div class="formWrapper">
             <div>
@@ -60,7 +60,7 @@
 
                     }
                     @if(loginOTP){
-                    <form [formGroup]="otpForm">
+                    <form [formGroup]="otpForm" class="formWrapper">
                         <div class="form-group my-3">
                             <mat-label class="control-label1">Enter OTP</mat-label>
                             <div class="otp-container">
@@ -78,6 +78,10 @@
                         </div>
                         <button type="submit" class="submit-button my-2" (click)="loginValidateOTP()"
                             [disabled]="otpForm.invalid">Validate OTP</button>
+                        <p class="mb-0 mt-3 subtitle-medium text-center">Did not get OTP? <span class="resend_it"
+                                (click)="resendOtp(loginOTP)">Resend
+                                it</span>
+                        </p>
                     </form>
                     }
                 </form>
@@ -174,7 +178,7 @@
                             <div class="form-group">
                                 <mat-label class="control-label1">Confirm new password</mat-label>
                                 <mat-form-field appearance="outline" class="form-field">
-                                    <input matInput type="password" placeholder="Re-Enter new password"
+                                    <input matInput type="password" placeholder="Re-enter new password"
                                         formControlName="c_new_assword" autocomplete="off"
                                         [type]="!isConfirmPasswordVisible ? 'password' : 'text'" />
                                     <mat-icon matSuffix
@@ -221,6 +225,11 @@
                     @if(ResetOTP) {
                     <button mat-flat-button color="primary" type="submit" class="loginBtn my-2"
                         (click)="resetPass()">Reset</button>
+                    <div class="mt-3 dont-have-an-account">
+                        @if(currentRoute==='forgot-password'){
+                        <p class="back-to-login"><a routerLink="/login">Back to Login</a></p>
+                        }
+                    </div>
                     }
                 </form>
                 }

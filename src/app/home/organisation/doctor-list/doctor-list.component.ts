@@ -13,6 +13,7 @@ import { DatePipe } from '@angular/common';
 import { FeaturesFlagComponent } from '../../../shared/components/features-flag/features-flag.component';
 import { CommonService } from '../../../shared/services/common.service';
 import { AuthService } from '../../../shared/services/auth.service';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-doctor-list',
@@ -42,6 +43,7 @@ export class DoctorListComponent {
   activatedRoute = inject(ActivatedRoute);
   commonService = inject(CommonService);
   authService = inject(AuthService);
+  dateService = inject(DateService);
 
   ngOnInit() {
     this.searchForm = new FormGroup({
@@ -85,7 +87,7 @@ export class DoctorListComponent {
                 role: doctorList.role, 
                 specialities: doctorList.specialities, 
                 country:doctorList.country_name,
-                createdDate: doctorList.created_at,
+                createdDate: doctorList.created_at && this.dateService.formatToDDMMYYYY(doctorList.created_at),
                 orgName: doctorList.created_by ? doctorList.created_by : 'Individual' ,
                 actions: '' }
             });

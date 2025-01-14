@@ -29,7 +29,7 @@
 
         @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
             width: 75%;
-        }  
+        }
 
         .patientProfile {
             padding: 20px 24px;
@@ -108,9 +108,10 @@
                 gap: 10px;
                 margin-top: 12px;
                 justify-content: center;
+
                 @media only screen and (min-device-width: 768px) and (max-device-width: 1366px) and (orientation:'landscape') {
                     justify-content: flex-start;
-                }  
+                }
 
                 .meta {
                     padding: 10px;
@@ -164,7 +165,7 @@
 }
 
 .user-message {
-    text-align: right;
+    text-align: left;
     padding: 24px;
     border-radius: 12px;
     width: fit-content;
@@ -172,9 +173,13 @@
     margin-left: auto;
     margin-top: 24px;
     margin-bottom: 24px;
+
+    .fileWrapper{
+        margin-bottom: 8px;
+    }
 }
 
-.botSuccess{
+.botSuccess {
     padding: 12px;
     border-radius: 12px;
     width: 60%;
@@ -183,12 +188,42 @@
     margin-bottom: 24px;
     margin-right: auto;
 
-    .successMessage{
+    .successMessage {
         padding: inherit;
         border-radius: inherit;
         background: $Success_100;
     }
+    .errorMessage{
+        padding: inherit;
+        border-radius: inherit;
+        background: $Error_200;
+        color: #000;
 
+    }
+
+}
+
+.askAiResponse {
+    background-color: #fff;
+    padding: 24px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 600px;
+    overflow: auto;
+    margin-bottom: 24px;
+    position: relative;
+
+    &::before {
+        content: '';
+        display: block;
+        background: url(../../../../assets/icons/aibotlogo.svg) no-repeat;
+        background-size: cover;
+        width: 44px;
+        height: 44px;
+        position: absolute;
+        left: -52px;
+        bottom: 0;
+    }
 }
 
 
@@ -207,11 +242,19 @@
     border: none;
     outline: none;
     background: none;
+    padding: 0;
     color: $primary_blue_600;
 }
 
-.truncate{
+.truncate {
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
+}
+
+.aiLoading {
+    background:  linear-gradient(#AFA3BC,#696073,#C8BFD1,#6B6275);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+
 }

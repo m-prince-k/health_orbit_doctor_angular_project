@@ -10,6 +10,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { DatePipe } from '@angular/common';
 import { ToasterService } from '../../../shared/services/toaster.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-specialization-list',
@@ -28,6 +29,7 @@ export class SpecializationListComponent implements AfterViewChecked {
   modalService = inject(MatDialog)
   doctorService = inject(DoctorService)
   commonService = inject(PatientService)
+  dateService = inject(DateService);
   searchForm!: FormGroup;
   specializationForm!: FormGroup;
   cardBackgroundColor = ['rgb(244 232 255)', 'rgb(255 244 222)', 'rgb(220 252 231)', 'rgb(255 226 230)']
@@ -52,7 +54,7 @@ export class SpecializationListComponent implements AfterViewChecked {
         if (response) {
           const data = response?.data ? response?.data : [];
           const meta = response?.meta;
-          this.dataSource = data?.map((list: any) => { return { id: list.id, state_id: list.state_id, name: list.name, created_at: list.created_at, actions: '' } });
+          this.dataSource = data?.map((list: any) => { return { id: list.id, state_id: list.state_id, name: list.name, created_at: list.created_at && this.dateService.formatToDDMMYYYY(list.created_at), actions: '' } });
           this.pagination.page = meta?.current_page;
           this.pagination.per_page = meta?.per_page;
           this.totalCount = meta?.total;

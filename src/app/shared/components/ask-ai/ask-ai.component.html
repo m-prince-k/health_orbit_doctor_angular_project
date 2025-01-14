@@ -1,0 +1,241 @@
+<ng-container>
+    <div class="askAiContainerOverlay" [class.show]="askAIservice.isOpenASKAI()">
+        <div class="askAiContainer" [class.show]="askAIservice.isOpenASKAI()">
+            <div class="header d-flex align-items-center justify-content-between">
+                <ng-container>
+                    <div>
+                        <p class="headline-medium title mb-0">Ask AI</p>
+                    </div>
+                    <div class="ctaWrapper d-flex gap-4">
+                        <div class="mt-2">
+                            <!-- <button class="btn createThread" (click)="coronerfileInput.click()">Create Coroner
+                                Report</button> -->
+                            <input type="file" #coronerfileInput (change)="onSelectedCoronerReported($event)" multiple
+                                style="display: none;">
+                                @if(askAIservice.isTabEnable$()){
+                                    <button class="btn toggleswitch subtitle-medium"
+                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext"
+                                        (click)="toggleContext(askAIservice.context.globalContext)">Global</button>
+                                    <button class="btn toggleswitch subtitle-medium"
+                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
+                                        (click)="toggleContext(askAIservice.context.patientContext)">Patient
+                                        Specific</button>
+                                    }
+
+                        </div>
+                        <button class="closeBtn" id="close" (click)="askAIservice.closeAskAi()">
+                            <img src="assets/icons/close.svg" />
+                        </button>
+                    </div>
+                </ng-container>
+
+            </div>
+
+
+
+
+
+            <!-- Chat Container -->
+            <ng-container>
+
+
+                <div class="askAiChatWrapper">
+                   
+                    <main class="chatMain h-100">
+                        <ng-container>
+                            <div class="leftPannel">
+                                @if(askAIservice.patientDetails$() && askAIservice.askAIContext$() !== ASKAI_Context.globalContext){
+                                    <div class="activePatientDetailsWrapper">
+                                        <div class="patientDetails d-flex align-items-center">
+                                            <div class="patientProfile d-flex align-items-center justify-content-center body-bold">
+                                                {{askAIservice.patientDetails$()?.name! | initials}}
+                                            </div>
+                                            <div class="details">
+                                                <p class="patientName body-medium ms-2 mb-0">
+                                                    {{askAIservice.patientDetails$()?.name!}}</p>
+                                                <p class="patientName body ms-2 mb-0">
+                                                    {{askAIservice.patientDetails$()?.gender!||'--'}}
+                                                    <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <div class="histroyWrapper">
+                                    <header class="d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <p class="body-medium title mb-0">History</p>
+                                            <p class="subtitle mb-0">{{this.threadPagination.totelItems}} Items</p>
+                                        </div>
+                                        <button class="btn newChat" (click)="clearThread()">
+                                            <img src="assets/icons/add.svg" alt="new chat">
+                                        </button>
+
+                                    </header>
+                                    @if(threadsData && threadsData.length > 0){
+                                    <ul class="chatHistoryList mt-3 custom-scroll">
+                                        @for (thread of threadsData; track $index) {
+                                        <li class="chatHistoryListItem">
+                                            <button class="charHistoryBtn" (click)="selectThread(thread)">
+                                                <p class="body-medium">{{thread?.thread_name}}</p>
+                                                <span>{{thread?.created_date | date:'dd/MM/YYYY'}}</span>
+                                            </button>
+                                            <button class="moreOption" id="menuOptions"
+                                                [matMenuTriggerFor]="threadMoreOption">
+                                                <img src="../../../../assets/icons/sidebar/more.svg" alt="more" />
+                                            </button>
+
+                                            <mat-menu #threadMoreOption="matMenu" yPosition="below" xPosition="after"
+                                                class="showMoreMenu">
+                                                <button mat-menu-item id="removePatient" class="removePatient"
+                                                    (click)="removeThread(thread)">
+                                                    <span>Remove</span>
+                                                </button>
+                                            </mat-menu>
+                                        </li>
+
+                                        }
+                                    </ul>
+                                    <div class="historyPagination d-flex align-items-center justify-content-between">
+                                        <button class="prev btn">
+                                            <img src="assets/icons/backbtn.svg" />
+                                        </button>
+                                        <button class="next btn">
+                                            <img src="assets/icons/forward.svg" />
+                                        </button>
+                                    </div>
+                                }
+                                </div>
+                            </div>
+                        </ng-container>
+                        <div class="initialChatWrapper w-100">
+                            <!-- History new Design -->
+                            @if(queryList && !onlyGenerateQuery){
+                            <div *ngIf="queryList && !onlyGenerateQuery" class="">
+                                <ul style="list-style:none">
+                                    @for (item of queryList; track $index) {
+                                    <li style="list-style:none">{{item}}</li>
+                                    }
+                                </ul>
+
+                            </div>
+                            }
+                            @if(chatMessage.length){
+                            <div class="chat-messages-container custom-scroll">
+                                <app-conversation-thread>
+                                    <app-conversation-message [messages]="chatMessage"></app-conversation-message>
+                                </app-conversation-thread>
+                            </div>
+                            }@else {
+                            <div>
+                                <img src="../../../../assets/askAiGraphic.svg" />
+                                <p class="body text-center mb-0">Let Healthorbit.ai help you with your tasks today!</p>
+                                <p class="body text-center mb-0">Select any option below to get started!</p>
+
+                                @if(askAIservice.askAIContext$() !== ASKAI_Context.globalContext){
+                                <div class="availableFeaturesListWrapper">
+                                    <ul
+                                        class="availableFeaturesList d-flex justify-content-between align-items-center gap-3">
+                                        @for (features of availableFeatures; track $index) {
+                                        <li class="availableFeaturesListItem">
+                                            <button class="availableFeaturesBtn" (click)="iniiateFeatures(features)">
+                                                <p class="mb-0 subtitle">{{features}}</p>
+                                                <!-- <input type="file" #coronerfileInput
+                                                    (change)="onSelectedCoronerReported($event)" multiple
+                                                    style="display: none;"> -->
+                                            </button>
+                                        </li>
+                                        }
+                                    </ul>
+                                </div>
+                                }
+
+                            </div>
+                            }
+
+                            @if(onlyGenerateQuery){
+                            <ng-container>
+                                <div class="promptBox input-field">
+                                    <div class="userInputWrapper">
+                                        <textarea name="userInput" id="userInput" class="userInputControl body" rows="2"
+                                            #inputMessage placeholder="Select any option to get started"></textarea>
+
+                                        @if(selectedFileName.length){
+                                        @for (file of selectedFileName; track $index) {
+                                        <div class="uploadedFile">
+                                            <p class="subtitle-medium mb-0">{{file}}</p>
+                                            <img src="../../../../assets/icons/close.svg" alt="remove"
+                                                (click)="deleteSelectedFile($index)" />
+                                        </div>
+                                        }
+                                        }
+                                    </div>
+                                    <div class="toolBar d-flex align-items-center justify-content-between">
+
+                                        <div class="leftWrapper d-flex align-items-center">
+                                            <button class="uploadBtn btn d-flex align-items-center "
+                                                (click)="openUploadModal()">
+                                                <img src="../../../../assets/icons/document-upload.svg">
+                                                <p class="mb-0 subtitle ms-2">Upload</p>
+                                            </button>
+                                            <input #fileInput type="file" (change)="onFileSelected($event)"
+                                                accept=".pdf" multiple style="display: none;" />
+                                        </div>
+
+                                        <button class="sendCta btn" (click)="startAiConversation(inputMessage.value)"
+                                            [disabled]="!inputMessage.value">
+                                            <img src="../../../assets/icons/dr-home/patient-session/go-active.svg"
+                                                alt="go">
+                                        </button>
+                                    </div>
+                                </div>
+                            </ng-container>
+                            }@else {
+                            <ng-container>
+                                <div class="userInputWrapper input-field">
+                                    <textarea name="userInput" id="userInput" class="userInputControl body" rows="3"
+                                        #inputQueryMessage placeholder="Give me patient name"></textarea>
+                                    <div class="toolBar d-flex align-items-center justify-content-between">
+                                        <img style="height:30px"
+                                            src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg"
+                                            alt="ai" class="ai">
+                                        <div class="rightWrapper go">
+                                            <img src="../../../assets/icons/dr-home/patient-session/go-active.svg"
+                                                alt="go" class="go" (click)="sendOnlyQuery(inputQueryMessage.value)">
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                            }
+                        </div>
+                        @if(isShowHistory){
+                        <ng-container>
+                            <div class="askAIHistoryWrapper">
+
+                            </div>
+                        </ng-container>
+                        }
+                    </main>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+</ng-container>
+
+
+<ng-template #fileUploadModal>
+    <div class="fileUploadModalWrapper">
+        <div class="header">
+            <p class="headline-medium">Upload File</p>
+            <button class="btn" (click)="modalRef.close()">
+                <img src="../../../../assets/icons/close.svg" />
+            </button>
+        </div>
+        <div class="fileUploadArea">
+            <p class="headline-medium">Drag & Drop a File</p>
+            <p class="body">or, click to browse and upload a file (4 MB max)</p>
+            <input #fileInput type="file" class="fileuploadControl" (change)="onFileSelected($event)" accept=".pdf"
+                multiple />
+        </div>
+    </div>
+</ng-template>

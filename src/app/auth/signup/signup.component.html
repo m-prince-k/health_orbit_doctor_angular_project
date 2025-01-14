@@ -1,41 +1,42 @@
 <div class="signupFormWrapper">
-    <div class="signupForm"
+    <div class="signupForm custom-scroll"
         [ngStyle]="{'max-width': currentRoute==='register-organization'?'540px':currentRoute==='register-doctor'?'540px':'480px'}">
-       <div class="header">
-        @if(registerOtp){
+        <div class="header">
+            @if(registerOtp){
             <mat-icon class="goBack" matTooltip="Back to login" matTooltipPosition="above"
                 (click)="registerOtp = !registerOtp; otpForm.get('otp')?.reset()">arrow_back</mat-icon>
             }
-        <h1 class="title">
-            <img src="../../../assets/icons/sidebar/logo.svg" class="formLogo" />
-        </h1>
+            <a routerLink="/login" class="title">
+                <img src="../../../assets/icons/logo.svg" class="formLogo" />
+            </a>
 
-        <p class="font42-500 m-0">Join HealthOrbit</p>
-        <p class="body">Register to access our AI-powered healthcare platform. Whether you're a doctor or an
-            organisation, HealthOrbit simplifies patient care and streamlines consultations.</p>
-        <div class="option" hidden>
-            <div class="doctororganization">
-                @if(currentRoute==='register-doctor'){
+            <p class="font42-500 m-0">Join HealthOrbit</p>
+            <p class="body">Register to access our AI-powered healthcare platform. Whether you're a doctor or an
+                organisation, HealthOrbit simplifies patient care and streamlines consultations.</p>
+            <!-- <div class="option" hidden>
+                <div class="doctororganization">
+                    @if(currentRoute==='register-doctor'){
                     <a routerLink="/register-doctor" [ngClass]="currentRoute==='register-doctor'?'active':''">
                         <img src="../../../assets/icons/auth/{{currentRoute==='register-doctor'?'doctor-active.svg':'doctor.svg'}}"
                             alt="doctor">
                         <span>Register as Doctor</span>
                     </a>
-                }@else if(currentRoute==='register-organization'){
-                    <a routerLink="/register-organization" [ngClass]="currentRoute==='register-organization'?'active':''">
+                    }@else if(currentRoute==='register-organization'){
+                    <a routerLink="/register-organization"
+                        [ngClass]="currentRoute==='register-organization'?'active':''">
                         <img src="../../../assets/icons/auth/{{currentRoute==='register-organization'?'hospital-active.svg':'hospital.svg'}}"
                             alt="organization">
                         <span>Register as Organization</span>
                     </a>
-                }
-              
-                
-            </div>
-        </div>
-       </div>
+                    }
 
-       <div class="formWrapper">
-        @if(currentRoute==='register-organization'){
+
+                </div>
+            </div> -->
+        </div>
+
+        <div class="formWrapper">
+            @if(currentRoute==='register-organization'){
             <div class="org-form">
                 <form [formGroup]="createOrgainsationForm">
                     <div class="patientCard">
@@ -45,8 +46,8 @@
                                     <mat-label class="control-label1">Organization Name <span
                                             class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput placeholder="Enter organization name" formControlName="full_name"
-                                            autocomplete="off" />
+                                        <input matInput placeholder="Enter organization name"
+                                            formControlName="full_name" autocomplete="off" />
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('full_name')?.hasError('required') &&
                                     createOrgainsationForm.get('full_name')?.touched){
@@ -56,11 +57,17 @@
                             </div>
                             <div class="col-12 mt-2">
                                 <div class="form-group">
-                                    <mat-label class="control-label1">Country <span class="text-danger">*</span></mat-label>
+                                    <mat-label class="control-label1">Country <span
+                                            class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
                                         <mat-select formControlName="country" placeholder="Select country">
                                             @for (country of countryList; track $index) {
-                                            <mat-option [value]="country?.name">{{country?.name}}</mat-option>
+                                            <mat-option [value]="country?.name">
+                                                <div class="d-flex align-items-center">
+                                                    <img [src]="country.flag" width="30px" height="20px" />
+                                                    <p class="body mb-0 ms-2">{{country?.name}}</p>
+                                                </div>
+                                            </mat-option>
                                             }
                                         </mat-select>
                                     </mat-form-field>
@@ -72,7 +79,8 @@
                             </div>
                             <div class="col-12 mt-2">
                                 <div class="form-group">
-                                    <mat-label class="control-label1">Phone<span class="text-danger">*</span></mat-label>
+                                    <mat-label class="control-label1">Phone<span
+                                            class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
                                         <input matInput placeholder="Enter phone number" formControlName="contact_no"
                                             autocomplete="off" />
@@ -97,7 +105,8 @@
                             </div>
                             <div class="col-12 mt-2">
                                 <div class="form-group">
-                                    <mat-label class="control-label1">Email <span class="text-danger">*</span></mat-label>
+                                    <mat-label class="control-label1">Email <span
+                                            class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
                                         <input matInput type="email" placeholder="Email" formControlName="email"
                                             autocomplete="off" />
@@ -114,10 +123,12 @@
                             </div>
                             <div class="col-12 mt-2">
                                 <div class="form-group">
-                                    <mat-label class="control-label1">Password <span class="text-danger">*</span></mat-label>
+                                    <mat-label class="control-label1">Password <span
+                                            class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput type="password" placeholder="Password" formControlName="password"
-                                            autocomplete="off" [type]="!isPasswordVisible ? 'password' : 'text'" />
+                                        <input matInput type="password" placeholder="Password"
+                                            formControlName="password" autocomplete="off"
+                                            [type]="!isPasswordVisible ? 'password' : 'text'" />
                                         <mat-icon matSuffix
                                             (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
                                             'visibility':'visibility_off'}} </mat-icon>
@@ -134,7 +145,8 @@
                                     <mat-error class="error-msg">Your password is weak</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('minlength')){
-                                    <mat-error class="error-msg">Password should be greater than 12 characters!</mat-error>
+                                    <mat-error class="error-msg">Password should be greater than 12
+                                        characters!</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('maxlength')){
                                     <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
@@ -145,155 +157,178 @@
                                     }
                                 </div>
                             </div>
+                            <div class="col-12 mt-2">
+                                <div class="form-group">
+                                    <mat-label class="control-label1">Address</mat-label>
+                                    <mat-form-field appearance="outline" class="form-field small">
+                                        <textarea matInput placeholder="Enter your address" formControlName="address"
+                                            autocomplete="off"></textarea>
+                                    </mat-form-field>
+                                    @if(createOrgainsationForm.get('address')?.hasError('required') &&
+                                    createOrgainsationForm.get('address')?.touched){
+                                    <mat-error class="error-msg">Address is required</mat-error>
+                                    }
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </form>
             </div>
             <div class="mt-2 terms-conditions">
-                <mat-checkbox class="mb-0" [checked]="org_terms_condition" color="primary" (change)="termsCondition($event, 'org')">I agree with the <a
-                        routerLink="/login">Terms & Conditions</a> </mat-checkbox>
+                <mat-checkbox class="mb-0" [checked]="org_terms_condition" color="primary"
+                    (change)="termsCondition($event, 'org')">I agree with the <a routerLink="/login">Terms &
+                        Conditions</a> </mat-checkbox>
             </div>
             <button class="submit-button mt-1" (click)="createOrg()">Signup</button>
-                <div class="already-have">
-                    <p class="mb-0 body-medium mt-4">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
-                </div>
+            <div class="already-have">
+                <p class="mb-0 body-medium mt-4">Do you already have an account? <a routerLink="/login"
+                        class="body-medium">Login</a></p>
+            </div>
             }
-    
-            @if(currentRoute==='register-doctor'){
 
-                @if(!registerOtp){
-                    <div class="doctor-form">
-                        <form [formGroup]="createDoctorForm">
-                            <div class="patientCard row">
-                                <div class="form-group mt-2 col-12">
-                                    <mat-label class="control-label1">Username <span class="text-danger">*</span></mat-label>
-                                    <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput placeholder="Enter full name" formControlName="full_name" />
-                                    </mat-form-field>
-                                    @if(createDoctorForm.get('full_name')?.hasError('required') &&
-                                    createDoctorForm.get('full_name')?.touched){
-                                    <mat-error class="error-msg">Doctor Name is required</mat-error>
-                                    }
-                                </div>
-                                <div class="form-group mt-2 col-12">
-                                    <mat-label class="control-label1">Specialization <span class="text-danger">*</span></mat-label>
-                                    <mat-form-field appearance="outline" class="form-field small">
-                                        <mat-select formControlName="specialization" placeholder="Select specialization"
-                                            multiple="true">
-                                            <!-- <input matInput placeholder="Search"> -->
-                                            @for (item of specializationData; track $index) {
-                                            <mat-option [value]="item.id">{{item.name | titlecase}}</mat-option>
-                                            }
-                                        </mat-select>
-                                    </mat-form-field>
-                                    @if(createDoctorForm.get('specialization')?.hasError('required') &&
-                                    createDoctorForm.get('specialization')?.touched){
-                                    <mat-error class="error-msg">Specialization is required</mat-error>
-                                    }
-                                </div>
-                                <div class="form-group mt-2 col-12">
-                                    <div class="form-group">
-                                        <mat-label class="control-label1">Country <span class="text-danger">*</span></mat-label>
-                                        <mat-form-field appearance="outline" class="form-field small">
-                                            <mat-select formControlName="country" placeholder="Select country">
-                                                @for (country of countryList; track $index) {
-                                                <mat-option [value]="country?.name">{{country?.name}}</mat-option>
-                                                }
-                                            </mat-select>
-                                        </mat-form-field>
-                                        @if(createDoctorForm.get('country')?.hasError('required') &&
-                                        createDoctorForm.get('country')?.touched){
-                                        <mat-error class="error-msg">Country is required</mat-error>
-                                        }
-                                    </div>
-                                </div>
-                                <div class="form-group mt-2 col-12">
-                                    <mat-label class="control-label1">Email <span class="text-danger">*</span></mat-label>
-                                    <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput type="email" placeholder="Email" formControlName="email" />
-                                    </mat-form-field>
-                                    @if(createDoctorForm.get('email')?.hasError('required') &&
-                                    createDoctorForm.get('email')?.touched){
-                                    <mat-error class="error-msg">Email is required</mat-error>
-                                    }
-                                    @if(createDoctorForm.get('email')?.hasError('email') &&
-                                    createDoctorForm.get('email')?.touched){
-                                    <mat-error class="error-msg">Invalid Email</mat-error>
-                                    }
-            
-                                </div>
-                                <div class="form-group mt-2 col-12">
-                                    <mat-label class="control-label1">Password <span class="text-danger">*</span></mat-label>
-                                    <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput placeholder="Password" formControlName="password"
-                                            [type]="!isPasswordVisible ? 'password' : 'text'" />
-                                        <mat-icon matSuffix (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
-                                            'visibility':'visibility_off'}} </mat-icon>
-                                    </mat-form-field>
-                                    @if(createDoctorForm.get('password')?.hasError('required') &&
-                                    createDoctorForm.get('password')?.touched){
-                                    <mat-error class="error-msg">Password is required</mat-error>
-                                    }
-                                    @if(createDoctorForm.get('password')?.hasError('upp') ||
-                                    createDoctorForm.get('password')?.hasError('lowe') ||
-                                    createDoctorForm.get('password')?.hasError('numb') ||
-                                    createDoctorForm.get('password')?.hasError('speci') &&
-                                    createDoctorForm.get('password')?.touched){
-                                    <mat-error class="error-msg">Your password is weak</mat-error>
-                                    }
-                                    @if(createDoctorForm.get('password')?.hasError('minlength')){
-                                    <mat-error class="error-msg">Password should be greater than 12 characters!</mat-error>
-                                    }
-                                    @if(createDoctorForm.get('password')?.hasError('maxlength')){
-                                    <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
-                                    }
-                                    @if(createDoctorForm.get('password')?.hasError('space') &&
-                                    createDoctorForm.get('password')?.touched){
-                                    <mat-error class="error-msg">Space not allowed</mat-error>
-                                    }
-                                </div>
-                            </div>
-                        </form>
-                        <div class="mt-2 terms-conditions">
-                            <mat-checkbox class="mb-0" [checked]="dr_terms_condition" color="primary" (change)="termsCondition($event, 'dr')">I agree with the <a
-                                    href="https://healthorbit.ai/healthorbit-ai-terms-of-use" target="_blank">Terms & Conditions</a> </mat-checkbox>
-                        </div>
-                        <button class="submit-button mt-1" (click)="createDr()">Signup</button>
-                    </div>
-                }@else if(registerOtp) {
-                    <form [formGroup]="otpForm">
-                        <div class="form-group my-3">
-                            <mat-label class="control-label1">Enter OTP</mat-label>
-                            <div class="otp-container">
-                                @for (otp of otpControlArray; track i; let i = $index;) {
-                                <mat-form-field class="form-field" appearance="outline" class="form-field">
-                                    <input matInput type="number" maxlength="1" class="otp_input_fields" [formControlName]="'otp' + i"
-                                        (keydown)="onKeyDown($event, i)" (input)="onInput($event, i)"
-                                        (paste)="onPaste($event, i)" #otpInput>
-                                </mat-form-field>
-                                }
-                            </div>
-                            @if(otpForm.invalid && otpForm.touched){
-                            <mat-error class="error-msg">OTP is required</mat-error>
+            @if(currentRoute==='register-doctor'){
+            @if(!registerOtp){
+            <div class="doctor-form">
+                <form [formGroup]="createDoctorForm">
+                    <div class="patientCard row">
+                        <div class="form-group mt-2 col-12">
+                            <mat-label class="control-label1">Username <span class="text-danger">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="form-field small">
+                                <input matInput placeholder="Enter full name" formControlName="full_name" />
+                            </mat-form-field>
+                            @if(createDoctorForm.get('full_name')?.hasError('required') &&
+                            createDoctorForm.get('full_name')?.touched){
+                            <mat-error class="error-msg">Doctor Name is required</mat-error>
                             }
                         </div>
-                        <button type="submit" class="submit-button my-2"
-                            (click)="loginValidateOTP()" [disabled]="otpForm.invalid">Validate OTP</button>
-                    </form>
-                } @else if(resendOtp)      {
+                        <div class="form-group mt-2 col-12">
+                            <mat-label class="control-label1">Specialization <span
+                                    class="text-danger">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="form-field small">
+                                <mat-select formControlName="specialization" placeholder="Select specialization"
+                                    multiple="true">
+                                    <!-- <input matInput placeholder="Search"> -->
+                                    @for (item of specializationData; track $index) {
+                                    <mat-option [value]="item.id">{{item.name | titlecase}}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                            @if(createDoctorForm.get('specialization')?.hasError('required') &&
+                            createDoctorForm.get('specialization')?.touched){
+                            <mat-error class="error-msg">Specialization is required</mat-error>
+                            }
+                        </div>
+                        <div class="form-group mt-2 col-12">
+                            <div class="form-group">
+                                <mat-label class="control-label1">Country <span class="text-danger">*</span></mat-label>
+                                <mat-form-field appearance="outline" class="form-field small">
+                                    <mat-select formControlName="country" placeholder="Select country" >
+                                        @for (country of countryList; track $index) {
+                                        <mat-option [value]="country?.name">
+                                            <div class="d-flex align-items-center">
+                                                <img [src]="country.flag" width="30px" height="20px" />
+                                                <p class="body mb-0 ms-2">{{country?.name}}</p>
+                                            </div>
+                                        </mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                                @if(createDoctorForm.get('country')?.hasError('required') &&
+                                createDoctorForm.get('country')?.touched){
+                                <mat-error class="error-msg">Country is required</mat-error>
+                                }
+                            </div>
+                        </div>
+                        <div class="form-group mt-2 col-12">
+                            <mat-label class="control-label1">Email <span class="text-danger">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="form-field small">
+                                <input matInput type="email" placeholder="Email" formControlName="email" />
+                            </mat-form-field>
+                            @if(createDoctorForm.get('email')?.hasError('required') &&
+                            createDoctorForm.get('email')?.touched){
+                            <mat-error class="error-msg">Email is required</mat-error>
+                            }
+                            @if(createDoctorForm.get('email')?.hasError('email') &&
+                            createDoctorForm.get('email')?.touched){
+                            <mat-error class="error-msg">Invalid Email</mat-error>
+                            }
 
-                }    
+                        </div>
+                        <div class="form-group mt-2 col-12">
+                            <mat-label class="control-label1">Password <span class="text-danger">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="form-field small">
+                                <input matInput placeholder="Password" formControlName="password"
+                                    [type]="!isPasswordVisible ? 'password' : 'text'" />
+                                <mat-icon matSuffix
+                                    (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
+                                    'visibility':'visibility_off'}} </mat-icon>
+                            </mat-form-field>
+                            @if(createDoctorForm.get('password')?.hasError('required') &&
+                            createDoctorForm.get('password')?.touched){
+                            <mat-error class="error-msg">Password is required</mat-error>
+                            }
+                            @if(createDoctorForm.get('password')?.hasError('upp') ||
+                            createDoctorForm.get('password')?.hasError('lowe') ||
+                            createDoctorForm.get('password')?.hasError('numb') ||
+                            createDoctorForm.get('password')?.hasError('speci') &&
+                            createDoctorForm.get('password')?.touched){
+                            <mat-error class="error-msg">Your password is weak</mat-error>
+                            }
+                            @if(createDoctorForm.get('password')?.hasError('minlength')){
+                            <mat-error class="error-msg">Password should be greater than 12 characters!</mat-error>
+                            }
+                            @if(createDoctorForm.get('password')?.hasError('maxlength')){
+                            <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
+                            }
+                            @if(createDoctorForm.get('password')?.hasError('space') &&
+                            createDoctorForm.get('password')?.touched){
+                            <mat-error class="error-msg">Space not allowed</mat-error>
+                            }
+                        </div>
+                    </div>
+                </form>
+                <div class="mt-2 terms-conditions">
+                    <mat-checkbox class="mb-0" [checked]="dr_terms_condition" color="primary"
+                        (change)="termsCondition($event, 'dr')">I agree with the <a
+                            href="https://healthorbit.ai/healthorbit-ai-terms-of-use" target="_blank">Terms &
+                            Conditions</a> </mat-checkbox>
+                </div>
+                <button class="submit-button mt-1" (click)="createDr()">Signup</button>
+            </div>
+            }@else if(registerOtp) {
+            <form [formGroup]="otpForm">
+                <div class="form-group my-3">
+                    <mat-label class="control-label1">Enter OTP</mat-label>
+                    <div class="otp-container">
+                        @for (otp of otpControlArray; track i; let i = $index;) {
+                        <mat-form-field class="form-field" appearance="outline" class="form-field">
+                            <input matInput type="number" maxlength="1" class="otp_input_fields"
+                                [formControlName]="'otp' + i" (keydown)="onKeyDown($event, i)"
+                                (input)="onInput($event, i)" (paste)="onPaste($event, i)" #otpInput>
+                        </mat-form-field>
+                        }
+                    </div>
+                    @if(otpForm.invalid && otpForm.touched){
+                    <mat-error class="error-msg">OTP is required</mat-error>
+                    }
+                </div>
+                <button type="submit" class="submit-button my-2" (click)="loginValidateOTP()"
+                    [disabled]="otpForm.invalid">Validate OTP</button>
+            </form>
+            } @else if(resendOtp) {
+
             }
-       </div>
-       @if(registerOtp){
-      
-        }
-        <div class="already-have">
-            @if(registerOtp){
-                <p class="mb-0 body">Did not get OTP? <a (click)="sendOTPAgain()"><span class="body-medium">Resend it</span></a>
+            <div class="already-have">
+                @if(registerOtp){
+                <p class="mb-0 body">Did not get OTP? <a (click)="sendOTPAgain()"><span class="body-medium">Resend
+                            it</span></a>
                 </p>
-            }@else {
-                <p class="mb-0 body">Do you already have an account? <a routerLink="/login" class="body-medium">Login</a></p>
+                }@else {
+                <p class="mb-0 body-medium mt-4">Do you already have an account? <a routerLink="/login"
+                        class="body-medium">Login</a></p>
+                }
+            </div>
             }
         </div>
     </div>

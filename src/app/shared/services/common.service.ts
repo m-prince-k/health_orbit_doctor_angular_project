@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, Signal, WritableSignal, inject, signal } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ConfirmComponent } from '../components/confirm/confirm.component';
@@ -26,11 +26,12 @@ export class CommonService {
 
   private activeRequests: number = 0;
 
-  idlePreventRoutes = ['/','/login']
+  idlePreventRoutes = ['/login']
 
 
 
-  isLoading: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  isLoading: WritableSignal<boolean> = signal<boolean>(false);
+  private ongoingRequests = new Set<string>();
   $onCloseConfirm: Subject<cnfModel> = new Subject<cnfModel>;
 
   loaderMessage = signal<string>('')
@@ -59,17 +60,18 @@ export class CommonService {
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;
+    let resetIntraction: ReturnType<typeof setTimeout> | null = null;
 
     const timeoutDuration = 6 * 60 * 60 * 1000; // 6 hours
     const warningDuration = 1 * 60 * 60 * 1000; // 1 hour
 
     let userActive = false;
 
-    let mediaRecorder: MediaRecorder;
+    let mediaRecorder!: MediaRecorder;
 
 
     const currentURL = this.router.url;
-    if(this.idlePreventRoutes.includes(currentURL)){
+    if (this.idlePreventRoutes.includes(currentURL)) {
       return;
     }
 
@@ -77,13 +79,18 @@ export class CommonService {
       if (!userActive) {
         this.dialogRef = this.dialogService.open(SessionOutComponent, {
           panelClass: 'logout-modal'
-        })
+        });
+        resetIntraction = setTimeout(() => {
+          this.dialogRef.close()
+          logoutUser()
+        }, 10 * 1000)
       }
     };
 
     const logoutUser = () => {
       this.authService.logoutUser().subscribe(() => {
         stopIdleTimer();
+        this.dialogRef.close();
         this.logoutIfInActive();
         // Optionally redirect or perform other actions after logout
       });
@@ -97,6 +104,7 @@ export class CommonService {
         }, 'info-light');
         if (time) clearTimeout(time);
         if (warningTimeout) clearTimeout(warningTimeout);
+        if (resetIntraction) clearTimeout(resetIntraction);
         return;
       }
       userActive = true; // Mark user as active
@@ -149,7 +157,7 @@ export class CommonService {
 
 
   logoutIfInActive() {
-    this.dialogRef.close();
+    this.modalService.closeAll();
     this.authService.logoutUser();
     this.authService.clearSessionData();
     this.authService.clearLocalStorage();
@@ -159,19 +167,21 @@ export class CommonService {
 
 
 
-  showLoader() {
-    this.activeRequests++;
-    if (this.activeRequests === 1) {
-      return this.isLoading.next(true);
-    }
+  showLoader(requestId?: string) {
+    this.ongoingRequests.add(requestId!);
+    this.updateLoaderState();
   }
 
-  hideLoader() {
-    this.activeRequests = Math.max(0, this.activeRequests - 1); // Prevent negative values
-    if (this.activeRequests === 0) {
-      return this.isLoading.next(false);
-    }
+  hideLoader(requestId?: string) {
+    this.ongoingRequests.delete(requestId!);
+    this.updateLoaderState();
   }
+
+  private updateLoaderState() {
+    this.isLoading.set(this.ongoingRequests.size > 0);
+  }
+
+  
 
   get AudioFile() {
     return this.audioURL;
@@ -182,6 +192,11 @@ export class CommonService {
     window.location.reload();
   }
 
+
+  parseLocalDate(targetDate: string) {
+    return new Date(targetDate);
+
+  }
 
 
   translateLanguage(objectsArray: any[], targetLanguage: string, summaryBackup: string): Promise<any>[] {
@@ -283,6 +298,14 @@ export class CommonService {
     return obj;
   }
 
+  processCitations(timeString: string) {
+    const [hours, minute, seconds] = timeString.split(':').map(Number);
+    if(hours > 0){
+      return  `${hours}h ${minute}m ${seconds}s`;
+    }else{
+      return `${minute}m ${seconds}s`;
+    }
+  }
 
 
   async convertFileObjectFromUrl(fileUrl: string) {
@@ -340,6 +363,131 @@ export class CommonService {
   getWebVersion() {
     return this.http.get(`${environment.url}${this.VERSION_GET_URL}`);
   }
+
+  // delayUserResponse
+  delayUserResponse(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        resolve();
+      }, 500)
+    })
+  }
+  // delay bot response
+
+  delayBotResponse(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        resolve();
+      }, 2000)
+    })
+  }
+
+
+  // helper function to fix invalid JSON to Valid JSON
+  // 1. Single Quotes Instead of Double Quotes
+  // 2. Missing Quotes Around Keys
+  // 3. Trailing Commas
+  // 4. Missing Closing Braces or Brackets
+  // 5. Comments in JSON
+  // 6. Invalid Nested Structures
+  // 7. Unfixable JSON Structures
+
+  handleAIResponse(aiResponse: string) {
+    // Helper function: Validate JSON
+    function isValidJSON(jsonString: string) {
+      try {
+        JSON.parse(jsonString);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    // Helper function: Sanitize common issues
+    function sanitizeJSON(jsonString: string) {
+      let sanitized = jsonString;
+
+      // Remove comments
+      sanitized = sanitized.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
+
+      // Replace single quotes with double quotes
+      sanitized = sanitized.replace(/'([^']*?)'/g, '"$1"');
+
+      // Quote keys if not quoted
+      sanitized = sanitized.replace(/([{,]\s*)([a-zA-Z0-9_]+)(\s*:)/g, '$1"$2"$3');
+
+      // Remove trailing commas
+      sanitized = sanitized.replace(/,(\s*[}\]])/g, '$1');
+
+      return sanitized;
+    }
+
+    // Helper function: Fix structural issues
+    function fixMissingBracesOrBrackets(jsonString: string) {
+      const stack: any[] = [];
+      const braceMap: any = { '{': '}', '[': ']' };
+      const openers = Object.keys(braceMap);
+      const closers = Object.values(braceMap);
+
+      // Track braces and brackets
+      for (const char of jsonString) {
+        if (openers.includes(char)) {
+          stack.push(char);
+        } else if (closers.includes(char)) {
+          if (stack.length === 0 || braceMap[stack.pop()] !== char) {
+            return null; // Cannot fix invalid structure
+          }
+        }
+      }
+
+      // Add missing closers
+      let missingClosures = '';
+      while (stack.length > 0) {
+        missingClosures += braceMap[stack.pop()];
+      }
+
+      return jsonString + missingClosures;
+    }
+
+    // Step 1: Validate JSON
+    if (isValidJSON(aiResponse)) {
+      return JSON.parse(aiResponse);
+    }
+
+    // Step 2: Sanitize response
+    const sanitized = sanitizeJSON(aiResponse);
+
+    // Step 3: Validate or fix structure
+    if (isValidJSON(sanitized)) {
+      return JSON.parse(sanitized);
+    }
+
+    const fixed = fixMissingBracesOrBrackets(sanitized);
+    if (fixed && isValidJSON(fixed)) {
+      return JSON.parse(fixed);
+    }
+
+    // Step 4: Fallback
+    console.error("Unable to parse AI response:", aiResponse);
+    return { error: "Invalid JSON structure", rawResponse: aiResponse };
+  }
+
+
+
+  parseOptimizeTranscriptForSave(optimizeTranscript: Array<{ start: string, text: any }>): Array<{ start: string, text: string }> | undefined {
+    let payload;
+    if (optimizeTranscript.length) {
+      payload = optimizeTranscript.map((item: { start: string, text: { changingThisBreaksApplicationSecurity: string } }) => {
+        return {
+          start: item.start,
+          text: item.text.changingThisBreaksApplicationSecurity!.replaceAll(/<span[^>]*>(.*?)<\/span>/g, '$1').trim()
+        }
+      });
+      return payload;
+    }
+    return undefined;
+  }
+
 
 
 

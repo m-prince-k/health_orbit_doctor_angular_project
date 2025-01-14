@@ -21,7 +21,7 @@ export class DrPatientSessionComponent implements OnInit {
     startRecord: boolean = true;
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>;
     @ViewChild('audioControl') audioControl!: ElementRef<any>;
-    @ViewChild('recordingConsent') recordingConsent!:ElementRef<HTMLInputElement>;
+    @ViewChild('recordingConsent') recordingConsent!: ElementRef<HTMLInputElement>;
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
     changeDetection = inject(ChangeDetectorRef);
@@ -48,13 +48,12 @@ export class DrPatientSessionComponent implements OnInit {
         "aiff",  // AIFF
         "aif",   // AIFF (alternative extension)
         "mpeg",
-        "x-m4a",
-        "mp4"
+        "x-m4a"
     ];
 
     constructor(
         private modalService: MatDialog,
-        private toasterService:ToasterService
+        private toasterService: ToasterService
     ) {
 
         effect(() => {
@@ -100,8 +99,7 @@ export class DrPatientSessionComponent implements OnInit {
             this.isConversationSelected = true;
             this.conversationService.selectConversation$.set(2);
         } else {
-            console.log(this.recordingConsent.nativeElement.checked)
-            if(this.recordingConsent.nativeElement.checked){
+            if (this.recordingConsent.nativeElement.checked) {
                 this.recordingConsent.nativeElement.checked = false;
             }
             this.isConversationSelected = false;
@@ -118,8 +116,8 @@ export class DrPatientSessionComponent implements OnInit {
             if (this.isConversationSelected && !this.isPatientInConversation && this.isRecording) {
                 this.toasterService.showToaster({
                     title: 'Error',
-                    message:'Patient consent is required'
-                  }, 'error-light')
+                    message: 'Patient consent is required'
+                }, 'error-light')
             } else {
                 this.dialogRef.close(value);
             }
@@ -178,8 +176,8 @@ export class DrPatientSessionComponent implements OnInit {
         if (this.supportedFileExtensions.indexOf(fileExtension) === -1) {
             this.toasterService.showToaster({
                 title: 'Error',
-                message:"Unsupported file format"
-              }, 'error-light')
+                message: "Unsupported file format"
+            }, 'error-light')
             return
         } else {
             const maxSizeInBytes = 25 * 1024 * 1024;
@@ -187,8 +185,8 @@ export class DrPatientSessionComponent implements OnInit {
             if (file.size <= 0) {
                 this.toasterService.showToaster({
                     title: 'Error',
-                    message:"File must be greater than 0 mb"
-                  }, 'error-light')
+                    message: "File must be greater than 0 mb"
+                }, 'error-light')
             } else {
                 this.processRecordedORUploadAudio(file);
 
@@ -214,19 +212,35 @@ export class DrPatientSessionComponent implements OnInit {
     showConsenModal() {
         this.conversationService.selectConversation$.set(1);
         this.isRecording = false;
-        this.dialogRef = this.modalService.open(this.PatientConsentModel, {
-            width: '550px',
-            disableClose: true
-        })
-        this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: boolean) => {
-            if (res) {
-                if (this.audioControl.nativeElement) {
-                    const targetElement = (this.audioControl.nativeElement as HTMLInputElement);
-                    targetElement.addEventListener('click', (event: MouseEvent) => event.stopPropagation());
-                    targetElement.click();
-                }
+        const initUploadControl = () => {
+            if (this.audioControl.nativeElement) {
+                const targetElement = (this.audioControl.nativeElement as HTMLInputElement);
+                targetElement.addEventListener('click', (event: MouseEvent) => event.stopPropagation());
+                targetElement.click();
             }
-        })
+        }
+        if (this.conversationService.socketModalUsed$() === 7) {
+            initUploadControl();
+        } else {
+            this.dialogRef = this.modalService.open(this.PatientConsentModel, {
+                width: '550px',
+                disableClose: true
+            })
+            this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: boolean) => {
+                if (res) {
+                    initUploadControl();
+                }
+            })
+        }
+
+
+    }
+
+
+    updateInputChange(event: MatSelectChange) {
+        if (event.value) {
+            this.conversationService.inputLanguage$.update((prevValue) => prevValue = event.value);
+        }
     }
 
 
