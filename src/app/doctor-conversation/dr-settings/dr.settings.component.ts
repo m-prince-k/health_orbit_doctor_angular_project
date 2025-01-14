@@ -177,7 +177,6 @@ export class DrSettingsComponent {
                     const optimiseSummaryModal = response?.data?.filter((modal: any) => modal.model_category === 3)[0]?.name;
                     this.modalForm.get('audioModal')?.setValue(audioModalValue);
                     this.modalForm.get('chatCompletionModal')?.setValue(chatCompletionValue);
-                    this.modalForm.get('optimizeAiModal')?.setValue(optimiseSummaryModal);
                 }
             },
             error: (error: HttpErrorResponse) => {
@@ -393,7 +392,6 @@ export class DrSettingsComponent {
         this.modalForm = new FormGroup({
             audioModal: new FormControl('', [Validators.required]),
             chatCompletionModal: new FormControl('', [Validators.required]),
-             optimizeAiModal: new FormControl('', [Validators.required])
         });
         this.appSetting = new FormGroup({
             maintainance_mode: new FormControl('', [Validators.required]),
