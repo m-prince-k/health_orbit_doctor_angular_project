@@ -68,7 +68,7 @@ export interface uppendValue {
     DrPatientSessionComponent,
     DrPatientProfileComponent,
     PatientFormComponent,
-    NgIf,MatDialogModule,
+    NgIf, MatDialogModule,
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -163,9 +163,9 @@ export class DrNewConversationComponent implements OnInit {
   hideNotesButton: boolean = true;
   private taskId = 'example-task-id';
   private isTaskCompleted = false;
-  isAudioRecordedBackup!:File;
-  hideNotesForm:boolean=false;
-  originalNotesValue: string='';
+  isAudioRecordedBackup!: File;
+  hideNotesForm: boolean = false;
+  originalNotesValue: string = '';
   tempNotesValue: string = '';
   constructor(
     private wsService: WebSocketService,
@@ -179,8 +179,8 @@ export class DrNewConversationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.askAiService.askAIContext$.update((prevValue)=>prevValue = this.askAiService.context.patientContext);
-    this.askAiService.isTabEnable$.update((prevValue)=>prevValue = true);
+    this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.patientContext);
+    this.askAiService.isTabEnable$.update((prevValue) => prevValue = true);
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
@@ -189,7 +189,7 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light')
     });
     this.currentTime = this.dateService.formatToFullDateWithTime(new Date().toISOString());
-    if(this.wsService.socket && this.wsService.socket.connected){
+    if (this.wsService.socket && this.wsService.socket.connected) {
       this.wsService.closeWebSocket();
     }
 
@@ -319,7 +319,7 @@ export class DrNewConversationComponent implements OnInit {
       this.transcriptToggaled = false;
     }
 
-    const showUnexpectedError = ()=>{
+    const showUnexpectedError = () => {
       this.toasterService.showToaster({
         title: "Unexpected Error",
         message: 'An unexpected issue occurred while processing the AI response. Please try again.'
@@ -330,7 +330,7 @@ export class DrNewConversationComponent implements OnInit {
     if (data?.edited_summary) {
       try {
         this.summaryDataValue = this.commonService.handleAIResponse(data?.edited_summary);
-        if(this.summaryDataValue){
+        if (this.summaryDataValue) {
           this.removeHighlightAfterSummary();
           setTimeout(() => this.removeExistingHighlights(), 0);
           showSummary();
@@ -392,24 +392,47 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  saveOptimizeTranscript(optimize_transcript:Array<{start:string, text:string}> | undefined){
-    if(!optimize_transcript) return;
+  saveOptimizeTranscript(optimize_transcript: Array<{ start: string, text: string }> | undefined) {
+    if (!optimize_transcript) return;
     const payload = {
       transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
-      optimized_transcript:JSON.stringify({
-        OptimizedTranscription:optimize_transcript
+      optimized_transcript: JSON.stringify({
+        OptimizedTranscription: optimize_transcript
       })
     }
     this.conversationService.saveOptimizeTranscript(payload).subscribe({
-      next:(response:any)=>{}
+      next: (response: any) => { }
     })
   }
 
   update_optimized_transcript(optimized_transcript_input: string) {
+    let formatedResponse;
     if (optimized_transcript_input) {
       this.optimizeTranscriptBackup = optimized_transcript_input;
       try {
         const optimized_transcript = JSON.parse(optimized_transcript_input);
+        console.log(optimized_transcript["OptimizedTranscription"])
+        const optimized_transcript_array = optimized_transcript["OptimizedTranscription"];
+        if (optimized_transcript_array.length) {
+          let data = optimized_transcript_array.map((data: { start: string, text: string, speaker?: string }) => {
+            if ("speaker" in data) {
+              return {
+                start: data.start,
+                text: data.speaker + ": " + data.text
+              }
+            } else {
+              return {
+                start: data.start,
+                text: data.text
+              }
+            }
+          });
+          formatedResponse = {
+            JSONText: optimized_transcript["JSONText"],
+            OptimizedTranscription: data
+          }
+          console.log(formatedResponse, "data");
+        }
         this.conversationType = Array.isArray(
           optimized_transcript?.OptimizedTranscription
         )
@@ -417,23 +440,24 @@ export class DrNewConversationComponent implements OnInit {
           : 1;
         if (this.conversationType === 1 || this.conversationType === 2) {
           this.transcriptOption = 'optimised';
-          this.highlightTranscriptArrayErrors(this.transcriptValue,optimized_transcript).then((modifiedTranscript: Array<{ start: string; text: string }>) => {
-              this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string; text: string }) => {
-               
-                return {
-                  start: this.commonService.processCitations(item.start),
-                  text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
-                };
-              }
-            );}).then(() => {
-              if(this.optimized_transcrip_value){
-                const oTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
-                this.saveOptimizeTranscript(oTranscript);
-              }
-              this.transcriptOption = 'optimised';
-              this.changeDetectionRef.detectChanges();
-              this.addErrorEventListeners();
-            });
+          this.highlightTranscriptArrayErrors(this.transcriptValue, formatedResponse).then((modifiedTranscript: Array<{ start: string; text: string }>) => {
+            this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string; text: string }) => {
+
+              return {
+                start: this.commonService.processCitations(item.start),
+                text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
+              };
+            }
+            );
+          }).then(() => {
+            if (this.optimized_transcrip_value) {
+              const oTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+              this.saveOptimizeTranscript(oTranscript);
+            }
+            this.transcriptOption = 'optimised';
+            this.changeDetectionRef.detectChanges();
+            this.addErrorEventListeners();
+          });
         }
         const defaultTemplate =
           this.encryptionService.getDecryptedData('defaultTemplate');
@@ -470,14 +494,14 @@ export class DrNewConversationComponent implements OnInit {
     if (file_url) {
       this.file_url = file_url;
       if (this.audioPlayer?.nativeElement) {
-        this.audioPlayer.nativeElement.load(); 
-    }
+        this.audioPlayer.nativeElement.load();
+      }
       this.commonService.convertFileObjectFromUrl(this.file_url).then((data) => {
-          if (data) {
-            this.retryTranscriptPayload = data;
-             this.changeDetectionRef.detectChanges();
-          }
-        });
+        if (data) {
+          this.retryTranscriptPayload = data;
+          this.changeDetectionRef.detectChanges();
+        }
+      });
       this.changeDetectionRef.detectChanges();
     } else {
       this.file_url = '';
@@ -487,21 +511,21 @@ export class DrNewConversationComponent implements OnInit {
 
   retryTranscript() {
     this.modalService.open(RegenerateConfirmationComponent, {
-      panelClass:'regenerateModal',
-      width:'550px',
-      data:{type:"transcript"}
+      panelClass: 'regenerateModal',
+      width: '550px',
+      data: { type: "transcript" }
     }).afterClosed().subscribe({
-      next:(isRetry:boolean)=>{
-        if(isRetry){
+      next: (isRetry: boolean) => {
+        if (isRetry) {
           if (this.retryTranscriptPayload) {
             this.isCitationOff = false;
             this.transcriptOption = 'original';
             this.optimized_transcrip_value = '';
             this.summaryDataValue = [];
             this.summaryToggaled = false;
-            if(this.taskId){
-              this.fetchTaskDetails(this.taskId,this.isAudioRecordedBackup);
-            }else{
+            if (this.taskId) {
+              this.fetchTaskDetails(this.taskId, this.isAudioRecordedBackup);
+            } else {
               this.checkAudioRecorded(this.retryTranscriptPayload, true);
             }
           }
@@ -540,8 +564,8 @@ export class DrNewConversationComponent implements OnInit {
           const modalType = response?.model_type;
           // this.taskId  = "5bb42350-14f8-4903-9aa8-95e0058d7a4a";
           if (this.taskId) {
-            this.startWebSocketTask(this.taskId,isAudioRecorded,modalType);
-          }else{
+            this.startWebSocketTask(this.taskId, isAudioRecorded, modalType);
+          } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
 
@@ -653,7 +677,7 @@ export class DrNewConversationComponent implements OnInit {
       }));
 
     this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
-    this.askAiService.activeSessionId$.update((prevValue)=>prevValue =  this.sessionList[0]?.id);
+    this.askAiService.activeSessionId$.update((prevValue) => prevValue = this.sessionList[0]?.id);
 
 
     if (this.sessionList.length) {
@@ -676,12 +700,12 @@ export class DrNewConversationComponent implements OnInit {
 
   retryOptimizeTranscript() {
     this.modalService.open(RegenerateConfirmationComponent, {
-      panelClass:'regenerateModal',
-      width:'550px',
-      data:{type:"optimize"}
+      panelClass: 'regenerateModal',
+      width: '550px',
+      data: { type: "optimize" }
     }).afterClosed().subscribe({
-      next:(isRetry:boolean)=>{
-        if(isRetry){
+      next: (isRetry: boolean) => {
+        if (isRetry) {
           this.isCitationOff = false;
           this.transcriptOption = 'original';
           this.optimized_transcrip_value = '';
@@ -712,43 +736,43 @@ export class DrNewConversationComponent implements OnInit {
         title: "In Progress",
         message: 'Optimize Transcript is Generating',
       }, 'info-light')
-      this.conversationService.optimiseTranscript({session_model_id: +this.selectedSession?.id,transcription_id: this.transcripttion_id,}).subscribe({
-          next: (response: Optimize_Transcript_Response) => {
-            if (response && response?.status === 200) {
-              if (response?.data?.optimized_transcript) {
-                this.postPatientHistory();
-                this.toasterService.showToaster({
-                  title: "Success",
-                  message: 'Optimized Transcript generated successfully',
-                }, 'success-light');
-                this.optimizeTranscriptBackup =
-                  response?.data?.optimized_transcript;
-                this.update_optimized_transcript(
-                  response?.data?.optimized_transcript
-                );
-                this.optimizeTranscriptFailed = false;
-              } else {
-                this.optimizeTranscriptFailed = true;
-              }
+      this.conversationService.optimiseTranscript({ session_model_id: +this.selectedSession?.id, transcription_id: this.transcripttion_id, }).subscribe({
+        next: (response: Optimize_Transcript_Response) => {
+          if (response && response?.status === 200) {
+            if (response?.data?.optimized_transcript) {
+              this.postPatientHistory();
+              this.toasterService.showToaster({
+                title: "Success",
+                message: 'Optimized Transcript generated successfully',
+              }, 'success-light');
+              this.optimizeTranscriptBackup =
+                response?.data?.optimized_transcript;
+              this.update_optimized_transcript(
+                response?.data?.optimized_transcript
+              );
+              this.optimizeTranscriptFailed = false;
+            } else {
+              this.optimizeTranscriptFailed = true;
             }
-          },
-          error: (error: HttpErrorResponse) => {
-            this.retryCount = 0;
-            this.optimized_transcrip_value = '';
-            this.optimizeTranscriptFailed = true;
-            this.transcriptOption = 'original';
-            this.changeDetectionRef.detectChanges();
-            this.toasterService.showToaster({
-              title: 'Error',
-              message: error?.error?.message
-            }, 'error-light')
-          },
-          complete: () => {
-            this.transcriptOption = 'optimised';
-            this.retryCount = 1;
-            this.changeDetectionRef.detectChanges();
-          },
-        });
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          this.retryCount = 0;
+          this.optimized_transcrip_value = '';
+          this.optimizeTranscriptFailed = true;
+          this.transcriptOption = 'original';
+          this.changeDetectionRef.detectChanges();
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: error?.error?.message
+          }, 'error-light')
+        },
+        complete: () => {
+          this.transcriptOption = 'optimised';
+          this.retryCount = 1;
+          this.changeDetectionRef.detectChanges();
+        },
+      });
     } else {
       this.toasterService.showToaster({
         title: 'Error',
@@ -887,13 +911,13 @@ export class DrNewConversationComponent implements OnInit {
         }
       },
       error: (error: HttpErrorResponse) => {
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: error?.error?.message
-          }, 'error-light');
-          this.is_summary_available = false;
-          this.summaryToggaled = false;
-          this.transcriptToggaled = false;
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: error?.error?.message
+        }, 'error-light');
+        this.is_summary_available = false;
+        this.summaryToggaled = false;
+        this.transcriptToggaled = false;
       },
       complete: () => {
         this.hideSuggestionBox();
@@ -904,12 +928,12 @@ export class DrNewConversationComponent implements OnInit {
     });
 
   }
-  startWebSocketTask(taskId: string, isAudioRecorded:File, modalType:number): void {
+  startWebSocketTask(taskId: string, isAudioRecorded: File, modalType: number): void {
     // close socket if any existing 
     // this.wsService.closeWebSocket();
 
     this.wsService.initializeWebSocketConnection();
-    this.wsService.startTask(taskId,modalType);
+    this.wsService.startTask(taskId, modalType);
 
     // Handle task status updates
     this.wsService.onTaskStatus((data) => {
@@ -948,7 +972,7 @@ export class DrNewConversationComponent implements OnInit {
       console.error('WebSocket Error:', error.message);
 
       // Show error message
-      
+
       this.toasterService.showToaster(
         {
           title: 'Error',
@@ -959,7 +983,7 @@ export class DrNewConversationComponent implements OnInit {
     });
   }
 
-  private fetchTaskDetails(data: any, isAudioRecorded:File): void {
+  private fetchTaskDetails(data: any, isAudioRecorded: File): void {
     // Call an API to fetch task details or handle further processing
     console.log('Fetching details for task:', data.taskId);
     const payload = {
@@ -1085,7 +1109,7 @@ export class DrNewConversationComponent implements OnInit {
       this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
           const patientId = response?.data?.id;
-          this.conversationService.socketModalUsed$.update((prevValue)=>prevValue = response?.data?.s2t_model);
+          this.conversationService.socketModalUsed$.update((prevValue) => prevValue = response?.data?.s2t_model);
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
@@ -1109,15 +1133,15 @@ export class DrNewConversationComponent implements OnInit {
     this.consultationData = data?.consultations || null;
     this.currentConsultation = data?.myConsultation || null;
     this.patientData.name = data?.name || null;
-    this.askAiService.patientDetails$.update((prevValue)=>prevValue = {
-      id:data?.id,
-      name:data?.name,
-      age:data?.age,
-      gender:data?.gender,
-      activeConsultation:this.currentConsultation?.title,
-      activeConsultationId:this.currentConsultation?.id,
-      activeRecording:null,
-      activeRecordingId:null
+    this.askAiService.patientDetails$.update((prevValue) => prevValue = {
+      id: data?.id,
+      name: data?.name,
+      age: data?.age,
+      gender: data?.gender,
+      activeConsultation: this.currentConsultation?.title,
+      activeConsultationId: this.currentConsultation?.id,
+      activeRecording: null,
+      activeRecordingId: null
     })
     this.patientData.avtar = data?.avtar || null;
     this.patientData.city = data?.city || null;
@@ -1195,14 +1219,14 @@ export class DrNewConversationComponent implements OnInit {
 
           // Selecting the latest session
           const latestSession = sessionData[sessionData.length - 1] ?? {};
-          console.log(latestSession?.id,"latestSession")
-          this.askAiService.activeSessionId$.update((prevValue)=>prevValue =  latestSession?.id);
+          console.log(latestSession?.id, "latestSession")
+          this.askAiService.activeSessionId$.update((prevValue) => prevValue = latestSession?.id);
           this.selectedSession = {
             ...latestSession,
             created_at: this.dateService.formatToFullDateWithTime(latestSession?.created_at.replace(' ', 'T') ?? '')
           };
 
-          this.taskId = this.selectedSession.task_id; 
+          this.taskId = this.selectedSession.task_id;
           // Extracting doctor data
           const createdBy = response?.data?.created_by ?? {};
           this.doctorData.name = createdBy?.full_name ?? '';
@@ -1295,14 +1319,14 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   getSelectedSummary(event: any) {
- this.selectedSummary = event;
-  if (this.selectedSummary === 'ICD Code' || this.selectedSummary === 'CPT Code') {
-    this.hideNotesButton = false;
-    this.hideNotesForm = false;
-  } else {
-    this.hideNotesButton = !this.notesValue;
-    this.hideNotesForm = this.notesValue ? true : false;
-  }
+    this.selectedSummary = event;
+    if (this.selectedSummary === 'ICD Code' || this.selectedSummary === 'CPT Code') {
+      this.hideNotesButton = false;
+      this.hideNotesForm = false;
+    } else {
+      this.hideNotesButton = !this.notesValue;
+      this.hideNotesForm = this.notesValue ? true : false;
+    }
   }
 
   compareObjects(o1: any, o2: any): boolean {
@@ -1325,7 +1349,7 @@ export class DrNewConversationComponent implements OnInit {
               const data: any = response?.data[0];
               this.transcripttion_id = response?.data[0].transcription_id;
               this.selectedPrompt = response?.data[0]?.prompt;
-              this.taskId  = response?.data[0]?.task_id;
+              this.taskId = response?.data[0]?.task_id;
               this.notesInputValue = "";
               this.notesValue = "";
               this.cancelNotes();
@@ -1454,62 +1478,62 @@ export class DrNewConversationComponent implements OnInit {
   getNotesvalue(event: Event) {
     const inputElement = event.target as HTMLTextAreaElement;
     // this.notesInputValue = inputElement.value;
-     this.tempNotesValue = inputElement.value;
+    this.tempNotesValue = inputElement.value;
   }
 
   sendNotes() {
-    if(!this.tempNotesValue){
- this.toasterService.showToaster({
+    if (!this.tempNotesValue) {
+      this.toasterService.showToaster({
         title: 'Error',
         message: 'Please enter some text first.'
       }, 'error-light');
       return;
     }
-      const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: this.tempNotesValue  };
-      this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
-        {
-          next: (response: any) => {
-            if (response?.status === 200) {
-              this.currentTime = new Date().toISOString();
+    const payload = { id: this.transcripttion_id || this.selectedSession?.transcription_id, text: this.tempNotesValue };
+    this.patientService.addNotes(payload).pipe(takeUntil(this.destroy$)).subscribe(
+      {
+        next: (response: any) => {
+          if (response?.status === 200) {
+            this.currentTime = new Date().toISOString();
 
-              this.update_note(response?.data);
-              this.toasterService.showToaster({
-                title: 'Success',
-                message: response?.message
-              }, 'success-light')
-              this.is_addNote = false;
-              this.tempNotesValue = '';
-            }
-          },
-          error: (err) => {
+            this.update_note(response?.data);
             this.toasterService.showToaster({
-              title: 'Error',
-              message: err?.error?.message
-            }, 'error-light')
+              title: 'Success',
+              message: response?.message
+            }, 'success-light')
+            this.is_addNote = false;
+            this.tempNotesValue = '';
           }
-        });
+        },
+        error: (err) => {
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
+        }
+      });
   }
   update_note(note: string) {
-       if (note) {
+    if (note) {
       this.notesValue = note;
       this.checkNotesstatus();
-        this.hideNotesForm = true;
-      this.notesInputValue=this.notesValue;
+      this.hideNotesForm = true;
+      this.notesInputValue = this.notesValue;
       this.hideNotesButton = false;
       this.conversationService.isTranslate.update(prevValue => prevValue = false);
     } else {
       this.notesValue = '';
-      this.hideNotesButton=true;
+      this.hideNotesButton = true;
     }
-        if (this.selectedSummary === 'ICD Code' || this.selectedSummary === 'CPT Code') {
-         this.hideNotesButton = false;
-        this.hideNotesForm=false;
-   }
+    if (this.selectedSummary === 'ICD Code' || this.selectedSummary === 'CPT Code') {
+      this.hideNotesButton = false;
+      this.hideNotesForm = false;
+    }
 
 
   }
-  checkNotesstatus(){
-if (this.notesValue) {
+  checkNotesstatus() {
+    if (this.notesValue) {
       this.hideNotesForm = true;
     } else {
       this.hideNotesForm = false;
@@ -1530,9 +1554,9 @@ if (this.notesValue) {
             this.is_addNote = false;
             this.notesInputValue = "";
             this.notesValue = "";
-             this.notesValue = '';
-     this.tempNotesValue = '';
-     this.originalNotesValue='';
+            this.notesValue = '';
+            this.tempNotesValue = '';
+            this.originalNotesValue = '';
             this.toasterService.showToaster({
               title: 'Success',
               message: response?.message
@@ -1553,7 +1577,7 @@ if (this.notesValue) {
     this.dialogRef.close(true);
   }
   scroll_top(noteValue: string) {
-    this.hideNotesForm=true;
+    this.hideNotesForm = true;
     this.is_addNote = true;
     this.hideNotesButton = false;
     // this.currentNote = noteValue || '';
@@ -1584,13 +1608,13 @@ if (this.notesValue) {
         resolve(transcript);
         return;
       }
-  
+
       const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
       if (!jsonTextIndex) {
         resolve(transcript);
         return;
       }
-  
+
       let errorData;
       try {
         errorData = optimizedTranscript['JSONText'];
@@ -1598,10 +1622,10 @@ if (this.notesValue) {
         resolve(jsonTextIndex);
         return;
       }
-  
+
       // Map to store indices for errors and corrections
       const errorIndexMap: Record<string, number> = {};
-  
+
       for (const key in errorData) {
         if (key.toLowerCase() !== 'prescription') {
           this.errors.push(
@@ -1609,31 +1633,31 @@ if (this.notesValue) {
           );
         }
       }
-  
+
       const highlightedTranscript = this.errors.reduce((acc: any[], error) => {
         // Ensure each error or correction gets a consistent index
         const errorKey = `${error.key}:${error.error}`;
         const correctionKey = `${error.key}:${error.correction}`;
-  
+
         if (!(errorKey in errorIndexMap)) {
           errorIndexMap[errorKey] = this.errors.indexOf(error);
         }
         if (!(correctionKey in errorIndexMap)) {
           errorIndexMap[correctionKey] = this.errors.indexOf(error);
         }
-  
+
         const errorIndex = errorIndexMap[errorKey];
-  
+
         // Escape special characters for both error and correction
         const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  
+
         // Error Regex with word boundaries, case-insensitive
         const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
-  
+
         // Correction Regex with word boundaries, case-insensitive
         const correctionRegex = new RegExp(`\\b${escapedCorrection}\\b`, 'gi');
-  
+
         return acc.map((sentence: any) => {
           if (sentence.text) {
             // Step 1: Check if the entire sentence matches the error exactly
@@ -1654,11 +1678,11 @@ if (this.notesValue) {
           return sentence;
         });
       }, [...jsonTextIndex]);
-  
+
       resolve(highlightedTranscript);
     });
   }
-  
+
 
   addErrorEventListeners() {
     this.transcriptOption = 'optimised';
@@ -1741,49 +1765,49 @@ if (this.notesValue) {
     }
   }
 
-  updateHighlightboxContent(error: any, errorKey: string, showIndex:number) {
+  updateHighlightboxContent(error: any, errorKey: string, showIndex: number) {
     const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
     const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
     const errorTag = this.highlightboxWrapper.nativeElement.querySelector('.errorTag')!;
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
-  
+
     if (errorTextElement && correctTextElement && inputElement && errorTag) {
       errorTextElement.textContent = error.error;
       correctTextElement.textContent = error.correction;
       inputElement.value = '';
       errorTag.textContent = errorKey;
-  
+
       // Remove previous event listeners by cloning the elements
       const newCorrectTextElement = correctTextElement.cloneNode(true) as HTMLSpanElement;
       const newErrorTextElement = errorTextElement.cloneNode(true) as HTMLSpanElement;
-  
+
       correctTextElement.parentNode?.replaceChild(newCorrectTextElement, correctTextElement);
       errorTextElement.parentNode?.replaceChild(newErrorTextElement, errorTextElement);
-  
+
       // Add click event listener to correctText to replace error in optimized transcript
       newCorrectTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
-        this.replaceErrorWithCorrection(error, newCorrectTextElement,showIndex);
+        this.replaceErrorWithCorrection(error, newCorrectTextElement, showIndex);
       });
-  
+
       newErrorTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
-        this.replaceCorrectionWithError(error, newErrorTextElement,showIndex);
+        this.replaceCorrectionWithError(error, newErrorTextElement, showIndex);
       });
     }
   }
-  
 
-  replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement, showIndex:number) {
+
+  replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement, showIndex: number) {
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
       if (newSentence) {
         // Update only the clicked span
         const targetElement = (document.querySelectorAll(`.error-highlight[data-id="${showIndex}"]`) as NodeList);
-        targetElement.forEach((element:HTMLSpanElement | any)=>{
+        targetElement.forEach((element: HTMLSpanElement | any) => {
           element.textContent = newSentence;
-          if(element.classList.contains('error-highlight-red')){
+          if (element.classList.contains('error-highlight-red')) {
             element.classList.remove('error-highlight-red')
           }
         })
@@ -1800,37 +1824,37 @@ if (this.notesValue) {
             errorObj.error = newSentence;
           }
         }
-  
+
         this.hideSuggestionBox();
       }
     }
   }
 
-  replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement,showIndex:number) {
+  replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement, showIndex: number) {
     const errorIndex = this.errors.indexOf(correction);
     if (errorIndex !== -1) {
       const newSentence = correction.error || correction.corrected;
       if (newSentence) {
         // Update only the clicked span
         const targetElement = (document.querySelectorAll(`.error-highlight[data-id="${showIndex}"]`) as NodeList);
-        targetElement.forEach((element:HTMLSpanElement|any)=>{
+        targetElement.forEach((element: HTMLSpanElement | any) => {
           element.textContent = newSentence;
           element.classList.add('error-highlight-red')
         })
 
-  
+
         // Update the optimized transcript
         if (this.optimiseTranscriptValue) {
           const errorCategory = correction.key;
           const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
-            const errorObj = errorList.find(
+          const errorObj = errorList.find(
             (err: any) => err.error === correction.error
           );
           if (errorObj) {
             errorObj.error = newSentence;
           }
         }
-  
+
         this.hideSuggestionBox();
 
       }
@@ -1981,7 +2005,7 @@ if (this.notesValue) {
                       textAfterReplace
                     );
                     target.innerHTML = `<span class="highlight">${target.textContent}</span>`;
-                    
+
 
                     const elementToScrollTo = document.querySelector('.doctorPatientConversation .highlight');
                     if (elementToScrollTo) {
@@ -2298,26 +2322,26 @@ if (this.notesValue) {
     }
   }
   editNotes() {
-  this.is_addNote = true;
-  this.originalNotesValue = this.notesValue;
-  this.tempNotesValue = this.notesValue;
-}
-cancelNotes(){
-    this.notesValue = this.originalNotesValue;
-     this.tempNotesValue = '';
-  this.is_addNote = false;
-  if(!this.notesValue) {
-  this.hideNotesButton=true;
+    this.is_addNote = true;
+    this.originalNotesValue = this.notesValue;
+    this.tempNotesValue = this.notesValue;
   }
-}
+  cancelNotes() {
+    this.notesValue = this.originalNotesValue;
+    this.tempNotesValue = '';
+    this.is_addNote = false;
+    if (!this.notesValue) {
+      this.hideNotesButton = true;
+    }
+  }
   ngOnDestroy() {
-    this.askAiService.askAIContext$.update((prevValue)=>prevValue = this.askAiService.context.globalContext);
-    this.askAiService.isTabEnable$.update((prevValue)=>prevValue = false);
+    this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);
+    this.askAiService.isTabEnable$.update((prevValue) => prevValue = false);
 
     this.destroy$.next();
     this.destroy$.complete();
 
-    if(this.wsService.socket && this.wsService.socket.connected){
+    if (this.wsService.socket && this.wsService.socket.connected) {
       this.wsService.closeWebSocket();
     }
   }
