@@ -1461,7 +1461,7 @@ export class DrNewConversationComponent implements OnInit {
     if(!this.tempNotesValue){
  this.toasterService.showToaster({
         title: 'Error',
-        message: 'Please give some notes first!'
+        message: 'Please enter some text first.'
       }, 'error-light');
       return;
     }
@@ -1530,6 +1530,9 @@ if (this.notesValue) {
             this.is_addNote = false;
             this.notesInputValue = "";
             this.notesValue = "";
+             this.notesValue = '';
+     this.tempNotesValue = '';
+     this.originalNotesValue='';
             this.toasterService.showToaster({
               title: 'Success',
               message: response?.message
@@ -2303,8 +2306,9 @@ cancelNotes(){
     this.notesValue = this.originalNotesValue;
      this.tempNotesValue = '';
   this.is_addNote = false;
+  if(!this.notesValue) {
   this.hideNotesButton=true;
-
+  }
 }
   ngOnDestroy() {
     this.askAiService.askAIContext$.update((prevValue)=>prevValue = this.askAiService.context.globalContext);
