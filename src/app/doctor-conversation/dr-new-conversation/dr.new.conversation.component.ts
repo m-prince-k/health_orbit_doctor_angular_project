@@ -2223,6 +2223,16 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
+  onItemBlur(event:Event, parentIndex:number){
+    const inputValue = (event.target as HTMLElement).textContent!.trim();
+    if (inputValue) {
+      this.backupSummaryData[parentIndex].value = [inputValue];
+    } else {
+      this.backupSummaryData[parentIndex].value = ['']
+
+    }
+  }
+
 
   onListItemBlur(event: Event, parentIndex: number, subIndex: number) {
     const inputValue = (event.target as HTMLElement).textContent!.trim();

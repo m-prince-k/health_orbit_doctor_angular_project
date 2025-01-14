@@ -753,6 +753,10 @@
                     </button>
                     }
                     }
+                    @else {
+                        <p class="body" [class.editable]="isSummaryEditable" [innerHTML]="item.value || ''"
+                        [contentEditable]="isSummaryEditable" (blur)="onItemBlur($event,mainIndex)"></p>
+                    }
                     }
                     }
                     }
