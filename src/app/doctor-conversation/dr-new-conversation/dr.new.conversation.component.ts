@@ -1322,13 +1322,13 @@ export class DrNewConversationComponent implements OnInit {
         .subscribe({
           next: (response: get_session_dataRespone) => {
             if (response?.status === 200 && response?.data.length) {
-              // this.checkNotesstatus();
               const data: any = response?.data[0];
               this.transcripttion_id = response?.data[0].transcription_id;
               this.selectedPrompt = response?.data[0]?.prompt;
-                 this.notesInputValue = "";
-            this.notesValue = "";
-            this.cancelNotes();
+              this.taskId  = response?.data[0]?.task_id;
+              this.notesInputValue = "";
+              this.notesValue = "";
+              this.cancelNotes();
               this.appendData(data);
             }
           },

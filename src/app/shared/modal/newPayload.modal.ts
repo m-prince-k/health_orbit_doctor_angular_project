@@ -326,6 +326,7 @@ export interface get_session_dataRespone {
     language_code: string
     summary: any
     type: any
+    task_id:string
     transcription: string
     optimized_transcript: string,
     transcription_id:number

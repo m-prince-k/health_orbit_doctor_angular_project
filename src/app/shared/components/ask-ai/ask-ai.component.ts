@@ -541,6 +541,9 @@ export class AskAiComponent {
               this.chatMessage.pop();
               this.showAIError('No Record Found')
             } 
+          },
+          complete:()=>{
+            this.loadMessagesForThread();
           }
         })
 
