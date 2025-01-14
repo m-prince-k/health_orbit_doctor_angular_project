@@ -223,13 +223,20 @@ export class DrNewConversationComponent implements OnInit {
 
   appendData(data: uppendValue) {
     if (data) {
-      this.update_summary(data);
-      this.update_codes(data?.codes);
-      this.update_note(data?.note);
-      this.update_transcript(data?.transcript);
-      this.update_optimized_transcript(data?.optimized_transcript);
-      this.update_report_url(data?.report_url);
+      // first process audio file url
       this.update_file_url(data?.file_url);
+      //  process report url
+      this.update_report_url(data?.report_url);
+      //  process transcript
+      this.update_transcript(data?.transcript);
+      //  process optimize transcrip
+      this.update_optimized_transcript(data?.optimized_transcript);
+      // process summary
+      this.update_summary(data);
+      // process codes
+      this.update_codes(data?.codes);
+      // process notes
+      this.update_note(data?.note);
     }
 
   }
@@ -324,7 +331,10 @@ export class DrNewConversationComponent implements OnInit {
       try {
         this.summaryDataValue = this.commonService.handleAIResponse(data?.edited_summary);
         if(this.summaryDataValue){
+          this.removeHighlightAfterSummary();
+          setTimeout(() => this.removeExistingHighlights(), 0);
           showSummary();
+          this.changeDetectionRef.detectChanges();
         }
       } catch (error) {
         showUnexpectedError();
@@ -336,10 +346,9 @@ export class DrNewConversationComponent implements OnInit {
         const parsedSummary = this.commonService.handleAIResponse(originalSummary);
         if (parsedSummary) {
           this.summaryDataValue = this.flattenNestedObject(parsedSummary);
-          showSummary();
           this.removeHighlightAfterSummary();
-
           setTimeout(() => this.removeExistingHighlights(), 0);
+          showSummary();
           this.changeDetectionRef.detectChanges();
         }
       } catch (error) {

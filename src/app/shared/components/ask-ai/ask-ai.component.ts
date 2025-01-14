@@ -499,7 +499,6 @@ export class AskAiComponent {
         );
 
     } else {
-
       if (this.askAIservice.askAIContext$() === this.askAIservice.context.globalContext) {
         const payload = {
           query: messageText,
@@ -530,10 +529,11 @@ export class AskAiComponent {
         this.showAILoading();
         this.askAIservice.sendPatientQuery(payload).subscribe({
           next: (response: any) => {
-            const aiData = response?.response?.choices[0]?.message?.content;
+            const aiData = response?.response.replace(/^```html\n/, '').replace(/\n```$/, '');;
+            console.log(aiData);
             if(aiData){
               this.chatMessage.pop();
-              this.showAIResponse(this.extractHTMLFromMarkdown(aiData))
+              this.showAIResponse(aiData)
             }
           },
           error:(error:HttpErrorResponse)=>{
