@@ -411,7 +411,7 @@ export class DrNewConversationComponent implements OnInit {
       this.optimizeTranscriptBackup = optimized_transcript_input;
       try {
         const optimized_transcript = JSON.parse(optimized_transcript_input);
-        console.log(optimized_transcript["OptimizedTranscription"])
+        console.log(optimized_transcript[""])
         const optimized_transcript_array = optimized_transcript["OptimizedTranscription"];
         if (optimized_transcript_array.length) {
           let data = optimized_transcript_array.map((data: { start: string, text: string, speaker?: string }) => {
@@ -562,7 +562,6 @@ export class DrNewConversationComponent implements OnInit {
 
           this.taskId = response?.task_id;
           const modalType = response?.model_type;
-          // this.taskId  = "5bb42350-14f8-4903-9aa8-95e0058d7a4a";
           if (this.taskId) {
             this.startWebSocketTask(this.taskId, isAudioRecorded, modalType);
           } else {
@@ -937,7 +936,6 @@ export class DrNewConversationComponent implements OnInit {
 
     // Handle task status updates
     this.wsService.onTaskStatus((data) => {
-      console.log('Task status:', data.status);
       switch (data.status) {
         case "pending":
           this.toasterService.showToaster(
@@ -950,7 +948,6 @@ export class DrNewConversationComponent implements OnInit {
           break;
         case "success":
           this.isTaskCompleted = true;
-          console.log('Summary generation completed successfully:', data);
           // Fetch details via API or other logic
           this.fetchTaskDetails(data, isAudioRecorded);
           break;
@@ -985,7 +982,6 @@ export class DrNewConversationComponent implements OnInit {
 
   private fetchTaskDetails(data: any, isAudioRecorded: File): void {
     // Call an API to fetch task details or handle further processing
-    console.log('Fetching details for task:', data.taskId);
     const payload = {
       task_id: this.taskId
     }
