@@ -94,7 +94,6 @@ export class AskAiComponent {
     })
     effect(() => {
       const featureChoice = this.askAIservice.userChoice$();
-      console.log(featureChoice)
       if (featureChoice === ASKAIFEATURES.REFERRALLETTER) {
         this.showUserResponse('Generate Referral Letter');
         this.showAIResponse(`Sure! Referral Letter for ${this.askAIservice.patientDetails$()?.name} will be generated.`, ["Yes, Proceed!"])
@@ -128,7 +127,6 @@ export class AskAiComponent {
 
 
   startThread() {
-    console.log(this.conversationService.userChoice$())
   }
 
   toggleAskAI() {
@@ -530,7 +528,6 @@ export class AskAiComponent {
         this.askAIservice.sendPatientQuery(payload).subscribe({
           next: (response: any) => {
             const aiData = response?.response.replace(/^```html\n/, '').replace(/\n```$/, '');;
-            console.log(aiData);
             if(aiData){
               this.chatMessage.pop();
               this.showAIResponse(aiData)
@@ -747,7 +744,7 @@ export class AskAiComponent {
 
   saveThreadMessage() {
     if (this.chatMessage.length) {
-      this.chatMessage.forEach((message: any) => console.log(message))
+      this.chatMessage.forEach((message: any) =>message)
       // this.askAIservice.saveThread(this.threadId, )
     }
   }

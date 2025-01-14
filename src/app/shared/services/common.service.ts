@@ -170,18 +170,15 @@ export class CommonService {
   showLoader(requestId?: string) {
     this.ongoingRequests.add(requestId!);
     this.updateLoaderState();
-    console.log(`Request Added: ${requestId}, Ongoing Requests: ${this.ongoingRequests.size}`);
   }
 
   hideLoader(requestId?: string) {
     this.ongoingRequests.delete(requestId!);
     this.updateLoaderState();
-    console.log(`Request Removed: ${requestId}, Ongoing Requests: ${this.ongoingRequests.size}`);
   }
 
   private updateLoaderState() {
     this.isLoading.set(this.ongoingRequests.size > 0);
-    console.log(`Loader State Updated: ${this.isLoading()}`);
   }
 
   

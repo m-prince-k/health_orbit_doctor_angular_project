@@ -56,7 +56,6 @@ export class ConversationMessageComponent {
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnChanges() {
-    console.log(this.messages, "a=message")
   }
   ngOnInit() {
     

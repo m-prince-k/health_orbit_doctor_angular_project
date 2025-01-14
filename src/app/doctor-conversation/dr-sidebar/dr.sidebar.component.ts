@@ -116,7 +116,6 @@ export class DrSidebarComponent implements OnInit {
                     this.authService.clearSessionData();
                     this.authService.clearLocalStorage();
                     this.router.navigateByUrl('/login')
-                    window.location.href = '/login'
                 }
             }
         });

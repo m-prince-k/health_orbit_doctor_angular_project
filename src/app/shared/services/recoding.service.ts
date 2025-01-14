@@ -72,7 +72,6 @@ export class RecodingService {
   private async ensureMicrophoneAccess() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      console.log('Microphone access granted:', stream);
   
       this.toasterService.showToaster(
         {
@@ -145,7 +144,6 @@ export class RecodingService {
     await new Promise((resolve) => setTimeout(resolve, 200));
   
     const audioDetected = await this.checkAudioActivity(analyser, data);
-    console.log('Audio detected:', audioDetected);
   
     if (!audioDetected) {
       this.showErrorToaster('Audio Input Error', 'No audio detected. Ensure the microphone is functioning and unmuted.');

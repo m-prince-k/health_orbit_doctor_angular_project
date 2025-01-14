@@ -13,7 +13,7 @@ export class WebSocketService {
     this.socket = io('https://stage-api.healthorbit.ai:3000', {});
     // this.socket = io('http://stage-api.healthorbit.ai:3000',{});
 
-    this.socket.on('connect', () => console.log('WebSocket connected.'));
+    this.socket.on('connect', () =>{});
     this.socket.on('disconnect', (reason) =>
       console.warn(`WebSocket disconnected: ${reason}`)
     );
@@ -24,11 +24,6 @@ export class WebSocketService {
 
   sendPayload(event: string, payload: string, modalType:number): void {
     this.socket.emit(event, payload,modalType);
-    // if (this.socket.connected) {
-    //   console.log(`Payload sent: Event - ${event}, Data -`, payload);
-    // } else {
-    //   console.error('WebSocket is not connected. Cannot send payload.');
-    // }
   }
 
   startTask(taskId: string, modalType:number): void {
@@ -44,10 +39,8 @@ export class WebSocketService {
   }
 
   closeWebSocket(): void {
-    console.log(this.socket.connected);
     if (this.socket.connected) {
       this.socket.disconnect();
-      console.log('WebSocket connection closed.');
     }
   }
 
