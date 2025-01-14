@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ export class WebSocketService {
   constructor() {}
 
   initializeWebSocketConnection(): void {
-    this.socket = io('https://stage-api.healthorbit.ai:3000', {});
+    this.socket = io(environment.socket, {});
     // this.socket = io('http://stage-api.healthorbit.ai:3000',{});
 
     this.socket.on('connect', () =>{});
