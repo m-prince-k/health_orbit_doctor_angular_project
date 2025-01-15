@@ -570,7 +570,6 @@ export class DrNewConversationComponent implements OnInit {
         error: (error: HttpErrorResponse) => this.handleTranscriptError(error, isAudioRecorded),
         complete: () => {
           this.optimized_transcrip_value = '';
-          this.commonService.hideLoader();
         },
       });
   }
@@ -1020,6 +1019,9 @@ export class DrNewConversationComponent implements OnInit {
           },
           'error-light'
         );
+      },
+      complete:()=>{
+        this.commonService.hideLoader();
       }
     })
     // Example API call logic can be added here.
