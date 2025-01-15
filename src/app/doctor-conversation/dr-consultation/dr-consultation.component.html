@@ -91,7 +91,7 @@
                                     <p class="headline-bold title" style="color: #A5666C;">{{item.primary_key}}
                                     </p>
                                     }
-                                    @if(item.value){
+                                    @if(checkArray(item.value)){
                                     <ul>
                                         @for (subItem of item.value; track $index) {
                                         @if(checkObject(subItem)){
