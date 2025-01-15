@@ -1,4 +1,4 @@
-import { Component, effect, HostListener, inject, OnInit } from '@angular/core';
+import { Component, effect, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { MatSelectChange } from '@angular/material/select';
@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { OutsideClickDirective } from '../../shared/directives/outside-click.directive';
 import { AuthService } from '../../shared/services/auth.service';
+import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 
 @Component({
     selector: 'app-dr-header',
@@ -20,7 +21,8 @@ import { AuthService } from '../../shared/services/auth.service';
 export class DrHeaderComponent implements OnInit {
 
 
-    authService = inject(AuthService)
+    authService = inject(AuthService);
+    askAIService = inject(AskAiService);
     constructor(
         private encryptionService: EncryptionService,
         private translationService: TranslationService

@@ -10,6 +10,7 @@ import { debounceTime } from 'rxjs';
 import { FormGroup, FormControl } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { ToasterService } from '../../../shared/services/toaster.service';
+import { DateService } from '../../../shared/services/date.service';
 
 @Component({
   selector: 'app-organisation-list',
@@ -34,6 +35,7 @@ export class OrganisationListComponent implements AfterViewChecked {
   modalService = inject(MatDialog);
   doctorService = inject(DoctorService);
   toasterService = inject(ToasterService);
+  dateService = inject(DateService)
   searchForm!: FormGroup;
   private dialogRef = inject(MatDialogRef<CreateOrganisationComponent>, { optional: true });
   constructor(private cdr: ChangeDetectorRef) { }
@@ -71,7 +73,7 @@ export class OrganisationListComponent implements AfterViewChecked {
               email: doctorList.email,
               country: doctorList.country_name,
               role: doctorList.role,
-              createdDate: doctorList.created_at,
+              createdDate: doctorList.created_at && this.dateService.formatToDDMMYYYY(doctorList.created_at),
               edit: '',
               view: '',
               state_id: doctorList.state_id,

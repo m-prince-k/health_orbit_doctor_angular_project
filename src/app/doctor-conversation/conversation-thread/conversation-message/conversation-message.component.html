@@ -13,7 +13,12 @@
 <ng-template #botSuccessTemplate let-message>
   <div class="botSuccess">
     <p class="successMessage m-0 body"> <span class="body-medium">Success! </span>{{message.message}}</p>
-   
+  </div>
+</ng-template>
+
+<ng-template #botErrorTemplate let-message>
+  <div class="botSuccess">
+    <p class="errorMessage m-0 body"> <span class="body-medium">Error! </span>{{message.message}}</p>
   </div>
 </ng-template>
 <!-- Template for message with patient details prompt -->
@@ -121,15 +126,17 @@
     </ul>
 
     @if(!message.followUp){
-      @if(!message.isEdited){
-        <div>
-          <button class="optioncta body-medium" (click)="emitUserOption('Add Patient Details')" [disabled]="conversationService.disableControl$()">Add Patient
-            Details {{message.isEdited}}</button>
-        </div>
-      }
-      <div>
-        <button class="optioncta body-medium" (click)="emitUserOption('Set an Appointment')">Start new consultation</button>
-      </div>
+    @if(!message.isEdited){
+    <div>
+      <button class="optioncta body-medium" (click)="emitUserOption('Add Patient Details')"
+        [disabled]="conversationService.disableControl$()">Add Patient
+        Details {{message.isEdited}}</button>
+    </div>
+    }
+    <div>
+      <button class="optioncta body-medium" (click)="emitUserOption('Set an Appointment')">Start new
+        consultation</button>
+    </div>
     }
     <!-- @if(message.doctorName && message.symptoms && message.symptoms.length && !message.followUp){
       } -->
@@ -151,5 +158,53 @@
         <p class="subtitle m-0">Appointment for {{message.patientName}} has been saved.</p>
       </div>
     </div>
+  </div>
+</ng-template>
+
+
+<!-- ASK AI Conversation Thread -->
+
+<ng-template #question let-message>
+  <div class="user-message">
+    <p class="body m-0">{{message.message}}</p>
+    @if(message.isFile){
+      @if(message.fileName.length > 0){
+
+        @for (item of message.fileName; track $index) {
+          <div class="fileWrapper">
+            <p class="body">{{item}}</p>
+          </div>
+        }
+
+      }
+    }
+  </div>
+</ng-template>
+
+<ng-template #answer let-message>
+  <div class="askAiResponse">
+    <div>
+      <p class="body" [innerHTML]="domSanitizer.bypassSecurityTrustHtml(message.message)"></p>
+    </div>
+
+    @if(message.options){
+    <ul class="optionList">
+      <li class="optionlistItem mb-0" *ngFor="let option of message.options">
+        <button class="optioncta body-medium" (click)="emitUserOption(option)">{{option}}</button>
+      </li>
+    </ul>
+    }
+  </div>
+  @if(message.isEdit){
+  <button class="btn">
+    <img src="../../../../assets/icons/edit.svg" alt="edit">
+  </button>
+  }
+</ng-template>
+
+<ng-template #aiLoading let-message>
+  <div class="d-flex align-items-center">
+      <img src="../../../../assets/icons/askAIGenerating.svg" alt="ailoading"/>
+      <p class="body-bold aiLoading">AI is generating......</p>
   </div>
 </ng-template>

@@ -88,17 +88,20 @@ export interface PatientDetail {
     assign_to: any
     doctor_name: string
     specialization: string[]
-    consultations:any[]
+    consultations:any[],
+    patientmedical_history:any[]
     avtar: string[]
     state: string[]
     city: string[]
-    country: string[]
+    country: string[],
+    s2t_model:number| any,
 
 }
 
 
 
 export interface Generate_transcript_Response {
+  task_id?: string;
     message: string
     data: GenerateTranscriptData
     status: number
@@ -140,6 +143,7 @@ export interface GenerateTranscriptData {
     created_at: string
     updated_at: string
     deleted_at: any
+    task_id:string;
 }
 
 export interface CreatedBy {
@@ -271,6 +275,7 @@ export interface Generate_Summary_Response {
     created_at: string
     updated_at: string
     deleted_at: any
+    task_id:string;
   }
   
   export interface CreatedBy {
@@ -321,6 +326,7 @@ export interface get_session_dataRespone {
     language_code: string
     summary: any
     type: any
+    task_id:string
     transcription: string
     optimized_transcript: string,
     transcription_id:number

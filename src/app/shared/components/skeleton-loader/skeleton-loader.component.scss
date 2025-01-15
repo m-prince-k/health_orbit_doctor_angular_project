@@ -1,0 +1,41 @@
+.skeleton-line {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    margin: 8px 0;
+    
+    &.summary{
+      border-radius: 8px;
+      display: inline-block;
+      width: 50px;
+      height: 10px;
+      
+    }
+  }
+  
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+  
+    100% {
+      background-position: 200% 0;
+    }
+  }
+  
+  
+  .chips-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    .chips-skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 64px;
+      padding: 8px 18px;
+      display: inline-block;
+      width: 150px;
+      height: 18px;
+    }
+  }

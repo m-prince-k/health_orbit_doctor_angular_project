@@ -1,6 +1,6 @@
 {
   "name": "healt-orbit-uae",
-  "version": "1.1.5",
+  "version": "1.2.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --configuration preprod",
@@ -28,6 +28,7 @@
     "rollup": "^4.22.4",
     "rxjs": "~7.8.0",
     "send": "^0.19.0",
+    "socket.io-client": "^4.8.1",
     "tslib": "^2.7.0",
     "zone.js": "^0.14.10"
   },

@@ -1,37 +1,15 @@
-
-<div class="doctorWrapper h-100">
-    <!-- Header Row -->
-            <app-dr-header></app-dr-header>
-
-    <!-- Header Row End -->
-
-
-    <!-- Main Row -->
-
+<div class="doctorWrapper">
+    <app-dr-header></app-dr-header>
     <main class="mainLayoutWrapper">
         <div class="sideBar">
-        <app-dr-sidebar></app-dr-sidebar>
+            <app-dr-sidebar></app-dr-sidebar>
         </div>
         <div class="routerWrapper">
             <router-outlet></router-outlet>
+            <app-ask-ai></app-ask-ai>
         </div>
     </main>
-    <!-- Main Row End -->
-
-
-
-
-    <!-- <div class="row"> -->
-        <!-- <div class="sidebarWrapper">
-                <div class="sidebar h-100">
-                    <app-dr-sidebar></app-dr-sidebar>
-                </div>
-        </div> -->
-        <!-- <div class="col-12 col-sm-12 col-md-12 col-lg-11"> -->
-            <!-- <div class="doctor-cotent-header">
-                <div class="header"><app-dr-header></app-dr-header></div>
-                <div class="doctor-cotent"><router-outlet></router-outlet></div>
-            </div> -->
-        <!-- </div> -->
-    <!-- </div> -->
+    <div class="mobileSideBar">
+        <app-dr-sidebar></app-dr-sidebar>
+    </div>
 </div>

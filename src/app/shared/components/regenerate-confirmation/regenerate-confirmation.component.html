@@ -1,0 +1,27 @@
+<div class="regenrateModalWrapper">
+    <div class="modalHeader d-flex align-items-center justify-content-between">
+       
+        @if(modalData.type === 'transcript'){
+            <h1 class="headline-medium">Regenerate Transcript</h1>
+        }@else {
+            <h1 class="headline-medium">Regenerate Optimize Transcript</h1>
+
+        }
+        <button class="btn" mat-dialog-close><img src="../../../assets/icons/close.svg"></button>
+    </div>
+    <div class="modalBody">
+        @if(modalData.type === 'transcript'){
+            <p class="body">Are you sure you want to regenerate the transcript? This action will overwrite the current transcript, optimize transcript and summary.</p>
+        }@else {
+            <p class="body">Are you sure you want to regenerate the optimize transcript ? This action will overwrite the current optimize transcript and summary.</p>
+        }
+    </div>
+    <div class="modalFooter d-flex align-items-center justify-content-end">
+        <button class="cancelBtn btn" mat-dialog-close>
+            <p class="body-medium mb-0">No</p>
+        </button>
+        <button class="confirmBtn btn" [mat-dialog-close]="true">
+            <p class="body-medium mb-0">Yes</p>
+        </button>
+    </div>
+</div>

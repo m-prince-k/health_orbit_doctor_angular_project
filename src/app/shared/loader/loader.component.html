@@ -1,9 +1,5 @@
 
-@if(isShowLoader){
-    <div class="loaderWrapper">
+    <div class="loaderWrapper" *ngIf="loaderService.isLoading()">
         <div class="loader"></div>
-        <!-- @if(loaderService.loaderMessage()){
-            <h2>{{loaderService.loaderMessage()}}</h2>
-        } -->
     </div>
-}
+            

@@ -1,4 +1,4 @@
-import { Component, HostBinding, HostListener, inject } from '@angular/core';
+import { Component, ElementRef, HostBinding, HostListener, inject, Renderer2, TemplateRef, ViewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SharedModule } from './shared/shared.module';
 import { CookieComponent } from './shared/components/cookie/cookie.component';
@@ -6,30 +6,32 @@ import { PendoService } from './shared/services/pendo.service';
 import { LoaderComponent } from './shared/loader/loader.component';
 import { CommonService } from './shared/services/common.service';
 import { environment } from '../environments/environment';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ToasterService } from './shared/services/toaster.service';
 import { ToasterComponent } from "./shared/components/toaster/toaster.component";
-import { SessionOutComponent } from "./shared/components/session-out/session-out.component";
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SharedModule, LoaderComponent, CookieComponent, ToasterComponent, SessionOutComponent],
+  imports: [RouterOutlet, SharedModule, LoaderComponent, CookieComponent, ToasterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
   title = 'HealtOrbit-UAE';
-
+  dialogRef!: MatDialogRef<unknown>;
+  @ViewChild('modalResponsive', { static: true })
+  modalResponsive!: TemplateRef<any>;
   pendoService = inject(PendoService);
   commonService = inject(CommonService);
   toasterService = inject(ToasterService);
+  domRendere = inject(Renderer2);
   isShowCookies = false;
-
-
 
   @HostBinding('attr.app-version') appVersion = environment.appVersion;
 
-  @HostListener('click', ['$event.target'])
+  @ViewChild('mobileAppModal') mobileAppModal!:ElementRef<any>;
+  modalService = inject(MatDialog);
   closeHighlightBox(event: any) {
     const target = (event as HTMLElement);
     const highlightBox = document.querySelector('.highlightboxWrapper');
@@ -45,8 +47,9 @@ export class AppComponent {
     this.pendoService.initializePendo();
     this.showCookies();
     this.commonService.logoutOnIdle();
-    // this.storeVersion();
   }
+
+
 
   showCookies() {
     const consentCookies = document.cookie;
@@ -59,21 +62,8 @@ export class AppComponent {
     this.isShowCookies = event;
   }
 
-
-
-  storeVersion() {
-    const payload = {
-      version: environment.appVersion.split("--")[0],
-      type: environment.type
-    }
-    this.commonService.saveWebVersion(payload).subscribe({
-      next: (response: any) => {
-        if (response) {
-          return;
-        }
-      }
-    })
+  hideModal() {
+    const appModal = this.mobileAppModal.nativeElement;
+    this.domRendere.setStyle(appModal,'display','none');
   }
-
-
 }

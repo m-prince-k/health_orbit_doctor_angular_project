@@ -47,6 +47,12 @@ export class DrSidebarComponent implements OnInit {
             icon: 'assets/icons/sidebar/category.svg',
             activeRouteClass: ['active-route'],
             url: 'doctor/doctor-list'
+        },
+        {
+            label: 'Setting',
+            icon: 'assets/icons/sidebar/setting.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/doctor/setting'
         }
     ]
 
@@ -110,7 +116,6 @@ export class DrSidebarComponent implements OnInit {
                     this.authService.clearSessionData();
                     this.authService.clearLocalStorage();
                     this.router.navigateByUrl('/login')
-                    window.location.href = '/login'
                 }
             }
         });

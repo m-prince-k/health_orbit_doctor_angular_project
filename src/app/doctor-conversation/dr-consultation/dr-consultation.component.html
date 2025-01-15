@@ -13,7 +13,7 @@
                     <li [ngClass]="(consultation?.id===modelDataValue?.id)?'active':''"
                         (click)="getConsultation(consultation)">
                         <div class="name">{{consultation?.title}}</div>
-                        <div class="time">{{consultation?.created_at | date:'EE, MMM d, h:mm a'}}</div>
+                        <div class="time">{{consultation?.created_at || ''}}</div>
                     </li>
                     }
                     }@else {
@@ -24,49 +24,7 @@
             <div class="consultations-detail custom-scroll">
                 <div class="title">Consultation Detail</div>
                 @if (modelDataValue) {
-                <!-- @if(doctorData){
-                <div class="doctor-profile">
-                    <div class="profile-pic">
-                        <div class="pic">
-                            <span class="body-medium">{{doctorData?.full_name | initials}}</span>
-                        </div>
-                        <div class="profile">
-                            <p class="dr-name">{{doctorData?.full_name}}</p>
-                            <p class="dr-spaciality">
-                                @for (spaciality of doctorData?.specialities; track $index;let last = $last) {
-                                <span>{{spaciality?.name}}{{last?'':','}} </span>
-                                }
-                            </p>
-                        </div>
-                    </div>
-                    @if (doctorData?.patient_type?.length) {
-                    <p class="patient-type">Patient type</p>
-                    <div class="patient-type-list type-list-data">
-                        @for (item of doctorData?.patient_type; track $index) {
-                        <span class="type-list chip-style">{{item?.name}}</span>
-                        }
-                    </div>
-                    }
-                    @if (doctorData?.symptoms?.length) {
-                    <p class="symptoms-type">Symptoms</p>
-                    <div class="symptoms-type-list type-list-data">
-                        @for (item of doctorData?.symptoms; track $index) {
-                        <span class="type-list chip-style">{{item?.name}}</span>
-                        }
-                    </div>
-                    }
-                    @if (doctorData?.current_medication?.length) {
-                    <p class="medication-type">Current Medication</p>
-                    <div class="medication-type-list type-list-data">
-                        @for (item of doctorData?.current_medication; track $index) {
-                        <span class="type-list chip-style"><span>{{item?.name}}</span>
-                            <img class="ms-2" src="assets/icons/dr-home/info-circle.svg" alt="info">
-                        </span>
-                        }
-                    </div>
-                    }
-                </div>
-                } -->
+              
                 @if (patientData) {
                 <div class="patient-profile mt-2">
                     <div class="header">
@@ -104,7 +62,7 @@
                         <div class="visit">
                             <div class="title">Last Visit:</div>
                             <div class="value">
-                                {{patientData?.lastvisit ? (patientData?.lastvisit | date:'shortDate'):'---' }}
+                                {{patientData?.lastvisit ?  (patientData?.lastvisit |date:'short'):'---' }}
                             </div>
                         </div>
                         <div class="type">
@@ -119,17 +77,12 @@
                 }
                 <div class="summary py-4 w-100">
                     <mat-accordion>
-                        @if (summaryData) {
+                        @if (summaryData && summaryData.length) {
                         <mat-expansion-panel [expanded]="true">
                             <mat-expansion-panel-header>
                                 <mat-panel-title>Summary</mat-panel-title>
                             </mat-expansion-panel-header>
-                            <!-- <p class="body">
-                                {{summaryData}}
-                            </p> -->
-                            <!-- <textarea class="body summary w-100" [value]="summaryData"
-                                style="border: none; resize: none; padding: 16px; border-radius: 8px;" rows="15"
-                                disabled></textarea> -->
+                        
                                 <div class="p-3 summary-wrapper">
                                     @if(summaryData.length){
                                     @for (item of summaryData; track $index) {
@@ -191,6 +144,8 @@
                                         }
                                         }
                                     </ul>
+                                    } @else{
+                                        <p  class="body my-2"  [innerHTML]="item.value"></p>
                                     }
                                     }
                                     }
@@ -199,68 +154,17 @@
                                 </div>
 
                         </mat-expansion-panel>
+                        }@else {
+                            <p class="text-center body m-0">No data available at the moment.</p>
+
                         }
                         @if (ICDCodes && ICDCodes.length) {
-                        <!-- <mat-expansion-panel>
-                            <mat-expansion-panel-header>
-                                <mat-panel-title>ICD-10 Code</mat-panel-title>
-                            </mat-expansion-panel-header>
-                            <div class="body">
-                                <div class="tableWrapper my-3">
-                                    <table mat-table [dataSource]="ICDCodes" matSort class="cptCodeTable">
-                                        <ng-container matColumnDef="Code">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_name"
-                                                style="color: #000; border-radius: 8px;"> ICD-10 Codes
-                                            </th>
-                                            <td mat-cell *matCellDef="let element"> {{element.code}} </td>
-                                        </ng-container>
-                                        <ng-container matColumnDef="Description">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
-                                                style="color: #000; border-radius: 8px;"> Description
-                                            </th>
-                                            <td mat-cell *matCellDef="let element"> {{element.description}} </td>
-                                        </ng-container>
-                                        <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
-                                        <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
-                                    </table>
-                                </div>
-                            </div>
-                        </mat-expansion-panel> -->
+                       
                         }
                         @if(CPTCodes && CPTCodes.length){
-                        <!-- <mat-expansion-panel>
-                            <mat-expansion-panel-header>
-                                <mat-panel-title>CPT Code</mat-panel-title>
-                            </mat-expansion-panel-header>
-                            <div class="body">
-                                <div class="tableWrapper my-3">
-                                    <table mat-table [dataSource]="CPTCodes" matSort class="cptCodeTable">
-                                        <ng-container matColumnDef="Code">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_name"
-                                                style="color: #000;border-radius: 8px;">
-                                                CPT Codes
-                                            </th>
-                                            <td mat-cell *matCellDef="let element"> {{element.code}} </td>
-                                        </ng-container>
-                                        <ng-container matColumnDef="Description">
-                                            <th mat-header-cell *matHeaderCellDef mat-sort-header="patient_id"
-                                                style="color: #000; border-radius: 8px;">
-                                                Description
-
-                                            </th>
-                                            <td mat-cell *matCellDef="let element"> {{element.description}} </td>
-                                        </ng-container>
-                                        <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
-                                        <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
-                                    </table>
-                                </div>
-                            </div>
-                        </mat-expansion-panel> -->
+                      
                         }
                     </mat-accordion>
-                    @if (!summaryData&&!ICDCodes.length&&!CPTCodes.length) {
-                        <p class="text-center body m-0">No data available at the moment.</p>
-                    }
                     <div class="notes-and-options">
                         @if(notesValue){
                         <div class="add-notes">

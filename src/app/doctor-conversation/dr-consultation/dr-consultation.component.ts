@@ -6,6 +6,8 @@ import { EncryptionService } from '../../shared/services/encryption-service';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from '../../shared/services/common.service';
+import { conversationOptions } from '../../shared/constant/options.modal';
+import { DateService } from '../../shared/services/date.service';
 
 @Component({
     selector: 'app-dr-consultation',
@@ -27,7 +29,8 @@ export class DrConsultationComponent implements OnInit {
     modelDataValue: any;
     show_details_disabled = false;
     private destroy$:Subject<void> = new Subject<void>();
-    commonService = inject(CommonService)
+    commonService = inject(CommonService);
+    dateService = inject(DateService);
     dateOptions = {
         weekday: 'short',   
 
@@ -83,6 +86,8 @@ export class DrConsultationComponent implements OnInit {
     }
 
     showDetail() {
+        const encryptedSessionType = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+        localStorage.setItem('session_type',encryptedSessionType);
         this.close({ data: this.modelDataValue, consultation: this.modelData});
     }
 
@@ -96,6 +101,12 @@ export class DrConsultationComponent implements OnInit {
                 next: (res: any) => {
                     if (res && res.status === 200) {
                         this.consultationData = res.data;
+                        this.consultationData = this.consultationData.map((consultation:any)=>{
+                            return {
+                                ...consultation, 
+                                created_at:this.dateService.formatToFullDateWithTime(consultation.created_at.replace(' ','T'))
+                            }
+                        })
                         if(this.modelData && this.modelData.modalType === 'consultationCard'){
                             this.getConsultationData(this.modelData.data);
                         }else if (this.modelData && this.modelData?.modalType === 'show_all'){
@@ -107,9 +118,7 @@ export class DrConsultationComponent implements OnInit {
                         }
                     }
                 },  
-                complete: () => {
-                    
-                }
+                complete: () => {}
             });
         }
     }
@@ -207,13 +216,11 @@ export class DrConsultationComponent implements OnInit {
                         this.doctorData = created_by;
                         this.doctorData.patient_type = [{ name: patient_type }];
                         this.doctorData.symptoms = sessionData.symptoms  &&  sessionData.symptoms.split(',').map((el: any) => ({ name: el }));
-
-
                         try {
                             const parsedSummary = JSON.parse(sessionData.edited_summary || sessionData.summary);
                             this.summaryData = this.flattenNestedObject(parsedSummary);
                         } catch (e) {
-                            this.summaryData = sessionData.summary;
+                            this.summaryData = (sessionData?.edited_summary || sessionData?.summary);
                         }
 
                         this.notesValue = sessionData.note;

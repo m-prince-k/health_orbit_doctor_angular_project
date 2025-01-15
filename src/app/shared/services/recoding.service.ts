@@ -72,7 +72,6 @@ export class RecodingService {
   private async ensureMicrophoneAccess() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      console.log('Microphone access granted:', stream);
   
       this.toasterService.showToaster(
         {
@@ -107,6 +106,7 @@ export class RecodingService {
   
   // Initialize the MediaRecorder
   private initMediaRecorder(stream: MediaStream) {
+    const options = {mimeType:'audio/webm'}
     this.mediaRecorder = new MediaRecorder(stream);
   
     if (!MediaRecorder.isTypeSupported(this.mediaRecorder.mimeType)) {
@@ -144,7 +144,6 @@ export class RecodingService {
     await new Promise((resolve) => setTimeout(resolve, 200));
   
     const audioDetected = await this.checkAudioActivity(analyser, data);
-    console.log('Audio detected:', audioDetected);
   
     if (!audioDetected) {
       this.showErrorToaster('Audio Input Error', 'No audio detected. Ensure the microphone is functioning and unmuted.');
@@ -276,7 +275,7 @@ export class RecodingService {
       return `${yyyy}-${MM}-${dd}_${hh}-${mm}-${ss}_${microseconds}_${randomDigits}`;
     };
     const fileName = `HO_${formatDateTime()}`
-    const file = new File([audioBlob], fileName, { type: 'audio/mpeg' });
+    const file = new File([audioBlob], fileName + '.mp3', { type: 'audio/mpeg' });
     this.audioBlob$.set(file);
   }
 

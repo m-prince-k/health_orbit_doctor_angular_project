@@ -1,5 +1,7 @@
 <ng-container>
     <div class="suggestionBoxBorderWrapper" [ngStyle]="{height: !isShowForm ? '453px' : 'auto'}">
+        <!-- <div class="suggestionBoxBorderWrapper"
+        [ngClass]="{ suggestionBoxFixedHeight: !isShowForm, suggestionBoxAutoHeight: isShowForm }"> -->
         <div class="suggestionBoxWrapper h-100">
             @if(!isShowForm){
             <form [formGroup]="searchForm">
@@ -29,12 +31,12 @@
                                 <p class="m-0 body-bold">{{patient.name | initials}}</p>
                                 }
                             </div>
-                            <div class="userInfo" >
+                            <div class="userInfo">
                                 <p class="patientName body-medium" [class.skeleton]="isLoading">
                                     @if(!isLoading){
-                                        {{patient.name}}
+                                    {{patient.name}}
                                     }
-                                    </p>
+                                </p>
                                 <p class="patientInfo subtitle" [class.skeleton]="isLoading">
                                     <span class="patientId">@if(!isLoading){
                                         ID: {{patient.patient_id ? patient.patient_id : '--'}}<span

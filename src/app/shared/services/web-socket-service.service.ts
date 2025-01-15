@@ -12,7 +12,6 @@ export class WebSocketService {
 
   initializeWebSocketConnection(): void {
     this.socket = io(environment.socket, {});
-    // this.socket = io('http://stage-api.healthorbit.ai:3000',{});
 
     this.socket.on('connect', () =>{});
     this.socket.on('disconnect', (reason) =>
