@@ -933,6 +933,19 @@ export class DrNewConversationComponent implements OnInit {
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId, modalType);
 
+     // handle error on disconnect
+
+     this.wsService.onDisconnect((error) => {
+      this.wsService.closeWebSocket();
+      console.log(this.wsService.socket.connected)
+      this.showDownloadAudio(isAudioRecorded);
+    });
+
+    this.wsService.onConnectError((error) => {
+      this.wsService.closeWebSocket();
+      this.showDownloadAudio(isAudioRecorded);
+    })
+
     // Handle task status updates
     this.wsService.onTaskStatus((data) => {
       switch (data.status) {
