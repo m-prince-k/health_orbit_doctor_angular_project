@@ -936,7 +936,6 @@ export class DrNewConversationComponent implements OnInit {
 
      this.wsService.onDisconnect((error) => {
       this.wsService.closeWebSocket();
-      console.log(this.wsService.socket.connected)
       this.showDownloadAudio(isAudioRecorded);
     });
 
@@ -963,6 +962,7 @@ export class DrNewConversationComponent implements OnInit {
           this.fetchTaskDetails(data, isAudioRecorded);
           break;
         case "unknown":
+          this.wsService.closeWebSocket();
           this.showDownloadAudio(isAudioRecorded);
           this.toasterService.showToaster(
             {
@@ -1021,7 +1021,8 @@ export class DrNewConversationComponent implements OnInit {
         );
       },
       complete: ()=>{
-        this.commonService.hideLoader()
+        this.wsService.closeWebSocket();
+        this.commonService.hideLoader();
       }
     })
     // Example API call logic can be added here.
