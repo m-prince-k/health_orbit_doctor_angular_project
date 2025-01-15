@@ -17,6 +17,7 @@ import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import { DateService } from '../../shared/services/date.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 
 @Component({
@@ -286,15 +287,14 @@ export class DrHomeComponent implements OnInit {
           this.chnageDetc.detectChanges();
         }
       },
-      error: (err) => {
-        this.patientListData = err?.error?.data;
-        if (!this.patientListData.length) {
-          this.router.navigate([`/doctor/new-conversation`]);
-          this.patientListData = this.backupPatientData;
+      error: (err:HttpErrorResponse) => {
+        if(err.status === 404){
           this.toasterService.showToaster({
             title: 'Error',
             message:'You do not have any patient yet!'
           }, 'error-light')
+          this.patientListData = [];
+          this.chnageDetc.detectChanges();
         }
       },
     });
