@@ -932,27 +932,6 @@ export class DrNewConversationComponent implements OnInit {
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId, modalType);
 
-     // handle error on disconnect
-
-     this.wsService.onDisconnect((error) => {
-      this.wsService.closeWebSocket();
-      this.showDownloadAudio(isAudioRecorded);
-    });
-
-    this.wsService.onConnectError((error) => {
-      this.wsService.closeWebSocket();
-      this.showDownloadAudio(isAudioRecorded);
-    })
-
-
-    // handle error on disconnect
-
-    this.wsService.onDisconnect((error) => {
-      this.wsService.closeWebSocket();
-      console.log(this.wsService.socket.connected)
-      this.showDownloadAudio(isAudioRecorded);
-    });
-
     this.wsService.onConnectError((error) => {
       this.wsService.closeWebSocket();
       this.showDownloadAudio(isAudioRecorded);
@@ -994,6 +973,8 @@ export class DrNewConversationComponent implements OnInit {
       console.error('WebSocket Error:', error.message);
 
       // Show error message
+     this.wsService.closeWebSocket();
+      this.showDownloadAudio(isAudioRecorded);
       this.toasterService.showToaster(
         {
           title: 'Error',
@@ -1034,7 +1015,6 @@ export class DrNewConversationComponent implements OnInit {
         );
       },
       complete: ()=>{
-        this.wsService.closeWebSocket();
         this.commonService.hideLoader();
       }
     })
