@@ -570,6 +570,7 @@ export class DrNewConversationComponent implements OnInit {
         error: (error: HttpErrorResponse) => this.handleTranscriptError(error, isAudioRecorded),
         complete: () => {
           this.optimized_transcrip_value = '';
+          this.commonService.hideLoader();
         },
       });
   }
@@ -717,6 +718,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDownloadAudio(AudioBlob: File) {
+    this.commonService.hideLoader();
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
     this.toasterService.showToaster({
