@@ -1,33 +1,39 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
+import { environment } from '../../../environments/environment';
+import { CommonService } from './common.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WebSocketService {
-   socket!: Socket;
+  socket!: Socket;
+  commonService = inject(CommonService);
 
-  constructor() {}
+  constructor() { }
 
   initializeWebSocketConnection(): void {
-    this.socket = io('https://stage-api.healthorbit.ai:3000', {});
-    // this.socket = io('http://stage-api.healthorbit.ai:3000',{});
+    this.socket = io(environment.socket, {});
 
-    this.socket.on('connect', () =>{});
-    this.socket.on('disconnect', (reason) =>
-      console.warn(`WebSocket disconnected: ${reason}`)
-    );
-    this.socket.on('connect_error', (error) =>
-      console.error('WebSocket connection error:', error)
-    );
+    this.socket.on('connect', () => { });
+
   }
 
-  sendPayload(event: string, payload: string, modalType:number): void {
-    this.socket.emit(event, payload,modalType);
+
+  onDisconnect(callBack: (data: any) => void): void {
+    this.socket.on('disconnect', callBack);
   }
 
-  startTask(taskId: string, modalType:number): void {
-    this.sendPayload('start-task', taskId,modalType);
+
+  onConnectError(callBack: (data: any) => void): void {
+    this.socket.on('connect_error', callBack);
+  }
+  sendPayload(event: string, payload: string, modalType: number): void {
+    this.socket.emit(event, payload, modalType);
+  }
+
+  startTask(taskId: string, modalType: number): void {
+    this.sendPayload('start-task', taskId, modalType);
   }
 
   onTaskStatus(callback: (data: any) => void): void {
@@ -39,11 +45,9 @@ export class WebSocketService {
   }
 
   closeWebSocket(): void {
-    if (this.socket.connected) {
-      this.socket.disconnect();
-    }
+    this.socket.disconnect();
   }
 
 
-  
+
 }

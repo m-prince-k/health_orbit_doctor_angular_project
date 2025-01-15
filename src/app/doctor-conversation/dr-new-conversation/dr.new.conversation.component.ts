@@ -717,6 +717,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDownloadAudio(AudioBlob: File) {
+    this.commonService.hideLoader();
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
     this.toasterService.showToaster({
@@ -931,6 +932,11 @@ export class DrNewConversationComponent implements OnInit {
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId, modalType);
 
+    this.wsService.onConnectError((error) => {
+      this.wsService.closeWebSocket();
+      this.showDownloadAudio(isAudioRecorded);
+    })
+
     // Handle task status updates
     this.wsService.onTaskStatus((data) => {
       switch (data.status) {
@@ -949,6 +955,7 @@ export class DrNewConversationComponent implements OnInit {
           this.fetchTaskDetails(data, isAudioRecorded);
           break;
         case "unknown":
+          this.wsService.closeWebSocket();
           this.showDownloadAudio(isAudioRecorded);
           this.toasterService.showToaster(
             {
@@ -966,7 +973,8 @@ export class DrNewConversationComponent implements OnInit {
       console.error('WebSocket Error:', error.message);
 
       // Show error message
-
+     this.wsService.closeWebSocket();
+      this.showDownloadAudio(isAudioRecorded);
       this.toasterService.showToaster(
         {
           title: 'Error',
@@ -1005,6 +1013,9 @@ export class DrNewConversationComponent implements OnInit {
           },
           'error-light'
         );
+      },
+      complete: ()=>{
+        this.commonService.hideLoader();
       }
     })
     // Example API call logic can be added here.
