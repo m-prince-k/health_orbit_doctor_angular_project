@@ -64,6 +64,7 @@ export class AskAiComponent {
   editIndex: boolean = false;
   onlyGenerateQuery: boolean = true;
   isThreadStarted: boolean = false;
+  isEnableQuery:boolean = false;
   doctorData: any;
   typedOutputHtml: any;
 
@@ -687,6 +688,13 @@ export class AskAiComponent {
       this.onlyGenerateQuery = false;
     }
   }
+
+  enableQuery(){
+    this.onlyGenerateQuery = !this.onlyGenerateQuery;
+  }
+
+
+  
   sendOnlyQuery(messageText: string) {
     messageText = messageText.trim();
     if (!messageText && this.selectedFiles.length === 0) {

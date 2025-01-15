@@ -12,16 +12,18 @@
                                 Report</button> -->
                             <input type="file" #coronerfileInput (change)="onSelectedCoronerReported($event)" multiple
                                 style="display: none;">
-                                @if(askAIservice.isTabEnable$()){
-                                    <button class="btn toggleswitch subtitle-medium"
-                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext"
-                                        (click)="toggleContext(askAIservice.context.globalContext)">Global</button>
-                                    <button class="btn toggleswitch subtitle-medium"
-                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
-                                        (click)="toggleContext(askAIservice.context.patientContext)">Patient
-                                        Specific</button>
-                                    }
-
+                            @if(askAIservice.isTabEnable$()){
+                            <button class="btn toggleswitch subtitle-medium"
+                                [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext"
+                                (click)="toggleContext(askAIservice.context.globalContext)">Global</button>
+                            <button class="btn toggleswitch subtitle-medium"
+                                [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
+                                (click)="toggleContext(askAIservice.context.patientContext)">Patient
+                                Specific</button>
+                            }
+                            <button class="btn toggleswitch subtitle-medium"
+                                [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
+                                (click)="enableQuery()">Query</button>
                         </div>
                         <button class="closeBtn" id="close" (click)="askAIservice.closeAskAi()">
                             <img src="assets/icons/close.svg" />
@@ -40,26 +42,28 @@
 
 
                 <div class="askAiChatWrapper">
-                   
+
                     <main class="chatMain h-100">
                         <ng-container>
                             <div class="leftPannel">
-                                @if(askAIservice.patientDetails$() && askAIservice.askAIContext$() !== ASKAI_Context.globalContext){
-                                    <div class="activePatientDetailsWrapper">
-                                        <div class="patientDetails d-flex align-items-center">
-                                            <div class="patientProfile d-flex align-items-center justify-content-center body-bold">
-                                                {{askAIservice.patientDetails$()?.name! | initials}}
-                                            </div>
-                                            <div class="details">
-                                                <p class="patientName body-medium ms-2 mb-0">
-                                                    {{askAIservice.patientDetails$()?.name!}}</p>
-                                                <p class="patientName body ms-2 mb-0">
-                                                    {{askAIservice.patientDetails$()?.gender!||'--'}}
-                                                    <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
-                                                </p>
-                                            </div>
+                                @if(askAIservice.patientDetails$() && askAIservice.askAIContext$() !==
+                                ASKAI_Context.globalContext){
+                                <div class="activePatientDetailsWrapper">
+                                    <div class="patientDetails d-flex align-items-center">
+                                        <div
+                                            class="patientProfile d-flex align-items-center justify-content-center body-bold">
+                                            {{askAIservice.patientDetails$()?.name! | initials}}
+                                        </div>
+                                        <div class="details">
+                                            <p class="patientName body-medium ms-2 mb-0">
+                                                {{askAIservice.patientDetails$()?.name!}}</p>
+                                            <p class="patientName body ms-2 mb-0">
+                                                {{askAIservice.patientDetails$()?.gender!||'--'}}
+                                                <span>|</span> {{askAIservice.patientDetails$()?.age! || '--'}}
+                                            </p>
                                         </div>
                                     </div>
+                                </div>
                                 }
                                 <div class="histroyWrapper">
                                     <header class="d-flex align-items-center justify-content-between">
@@ -104,7 +108,7 @@
                                             <img src="assets/icons/forward.svg" />
                                         </button>
                                     </div>
-                                }
+                                    }
                                 </div>
                             </div>
                         </ng-container>
@@ -171,7 +175,6 @@
                                         }
                                     </div>
                                     <div class="toolBar d-flex align-items-center justify-content-between">
-
                                         <div class="leftWrapper d-flex align-items-center">
                                             <button class="uploadBtn btn d-flex align-items-center "
                                                 (click)="openUploadModal()">
@@ -192,17 +195,18 @@
                             </ng-container>
                             }@else {
                             <ng-container>
-                                <div class="userInputWrapper input-field">
-                                    <textarea name="userInput" id="userInput" class="userInputControl body" rows="3"
-                                        #inputQueryMessage placeholder="Give me patient name"></textarea>
+                                <div class="promptBox">
+                                    <div class="userInputWrapper input-field">
+                                        <textarea name="userInput" id="userInput" class="userInputControl body" rows="3"
+                                            #inputQueryMessage placeholder="Give me patient name"></textarea>
+                                    </div>
                                     <div class="toolBar d-flex align-items-center justify-content-between">
-                                        <img style="height:30px"
-                                            src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg"
-                                            alt="ai" class="ai">
-                                        <div class="rightWrapper go">
+                                        <button class="sendCta btn"
+                                            (click)="sendOnlyQuery(inputQueryMessage.value)"
+                                            [disabled]="!inputQueryMessage.value">
                                             <img src="../../../assets/icons/dr-home/patient-session/go-active.svg"
-                                                alt="go" class="go" (click)="sendOnlyQuery(inputQueryMessage.value)">
-                                        </div>
+                                                alt="go">
+                                        </button>
                                     </div>
                                 </div>
                             </ng-container>
