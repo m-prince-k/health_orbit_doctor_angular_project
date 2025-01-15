@@ -56,7 +56,7 @@ export class ConversationService {
   private fetch_setting_details = 'profile';
   private save_cookies = 'save-cookie';
   private start_consultation = 'patient/separate-consultation';
-  private template_url = 'df/';
+  private template_url = 'download-pdf/';
   private refer_letter = 'referral-letter';
   private fetchAdminSdetting = 'app-settings';
   private postAdmin_appSetting = 'app-settings'
