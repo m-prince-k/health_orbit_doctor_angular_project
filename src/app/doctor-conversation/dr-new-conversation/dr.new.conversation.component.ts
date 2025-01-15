@@ -573,6 +573,7 @@ export class DrNewConversationComponent implements OnInit {
         error: (error: HttpErrorResponse) => this.handleTranscriptError(error, isAudioRecorded),
         complete: () => {
           this.optimized_transcrip_value = '';
+          this.commonService.hideLoader();
         },
       });
   }
@@ -720,6 +721,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDownloadAudio(AudioBlob: File) {
+    this.commonService.hideLoader();
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
     this.toasterService.showToaster({
@@ -934,6 +936,21 @@ export class DrNewConversationComponent implements OnInit {
 
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId, modalType);
+
+    // handle error on disconnect
+
+    this.wsService.onDisconnect((error) => {
+      this.wsService.closeWebSocket();
+      console.log(this.wsService.socket.connected)
+      this.showDownloadAudio(isAudioRecorded);
+    });
+
+    this.wsService.onConnectError((error) => {
+      this.wsService.closeWebSocket();
+      this.showDownloadAudio(isAudioRecorded);
+    })
+
+
 
     // Handle task status updates
     this.wsService.onTaskStatus((data) => {
