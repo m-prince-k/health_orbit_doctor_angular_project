@@ -393,7 +393,6 @@ export class DrSettingsComponent {
         this.modalForm = new FormGroup({
             audioModal: new FormControl('', [Validators.required]),
             chatCompletionModal: new FormControl('', [Validators.required]),
-             optimizeAiModal: new FormControl('', [Validators.required])
         });
         this.appSetting = new FormGroup({
             maintainance_mode: new FormControl('', [Validators.required]),
