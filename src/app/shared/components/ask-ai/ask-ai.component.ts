@@ -291,6 +291,7 @@ export class AskAiComponent {
         },
         error: (error: HttpErrorResponse) => {
           if(error.status === 404){
+            this.chatMessage.pop();
             this.showAIError("No SOAP notes found for the specified patient.");
           }
         }
@@ -349,7 +350,6 @@ export class AskAiComponent {
             id: thread.thread_id,
             name: thread.thread_name,
           }));
-
           if (this.threads.length > 0) {
             this.selectedThread = this.threads[0];
             this.threadId = this.selectedThread?.id;
@@ -704,25 +704,17 @@ export class AskAiComponent {
     }
     const formData = new FormData();
 
-    if (messageText) {
-      formData.append('question', messageText);
-    }
-
-    if (this.doctorID) {
-      formData.append('doctor_id', this.doctorID.toString());
-    }
-    this.askAIservice.sendOnlyQuery(formData).subscribe(
+    if (messageText && this.doctorID) {
+      const payload = {
+        question: messageText,
+        doctor_id: this.doctorID.toString(),
+      }
+      this.showUserResponse(messageText);
+      this.showAILoading();
+    this.askAIservice.sendOnlyQuery(payload).subscribe(
       (response: any) => {
-        this.chatMessages = [];
-        // this.queryList = response?.response;
-        this.chatMessages?.push({
-          userName: this.userName,
-          text: messageText,
-        });
-        this.chatMessages?.push({
-          userName: 'System',
-          text: response.response,
-        });
+        this.chatMessage.pop();
+        this.showAIResponse(this.extractHTMLFromMarkdown(response.response))
         // this.doctorID = response?.user_id;
         this.clearInputFields();
         this.clearInput();
@@ -732,6 +724,7 @@ export class AskAiComponent {
         this.toasterService.error(error?.error?.message);
       }
     );
+  }
   }
 
 

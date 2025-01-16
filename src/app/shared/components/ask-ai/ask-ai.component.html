@@ -51,16 +51,19 @@
                                             [src]="askAIservice.askAIContext$() === askAIservice.context.globalContext ? 'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg' : 'assets/icons/dr-home/patient-session/artificial-intelligence.svg' ">
                                         <p class="subtitle-medium mb-0 ms-2">Ask Anything</p>
                                     </button>
-                                    <button class="btn toggleswitch d-flex align-items-center"
-                                        [class.active]="onlyGenerateQuery" (click)="enableQuery()">
-                                        <img
-                                            [src]="onlyGenerateQuery ? 
-                                            'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg':'assets/icons/dr-home/patient-session/artificial-intelligence.svg'">
-                                        <p class="subtitle-medium mb-0 ms-2">Ask Query</p>
-                                    </button>   
+                                    @if (askAIservice.askAIContext$() === askAIservice.context.patientContext && askAIservice.askAIContext$() !== askAIservice.context.globalContext) {
+
+                                        <button class="btn toggleswitch d-flex align-items-center"
+                                            [class.active]="!onlyGenerateQuery" (click)="enableQuery()">
+                                            <img
+                                                [src]="!onlyGenerateQuery ? 
+                                                'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg':'assets/icons/dr-home/patient-session/artificial-intelligence.svg'">
+                                            <p class="subtitle-medium mb-0 ms-2">Ask Query</p>
+                                        </button>   
+                                    }
                                     }
 
-                                    @if (askAIservice.askAIContext$() === askAIservice.context.globalContext ) {
+                                    @if (askAIservice.askAIContext$() === askAIservice.context.globalContext) {
                                         <button class="btn toggleswitch d-flex align-items-center"
                                         [class.active]="!onlyGenerateQuery" (click)="onlyGenerateQuery = !onlyGenerateQuery">
                                         <img
