@@ -34,7 +34,7 @@
                     <main class="chatMain h-100">
                         <ng-container>
                             <div class="leftPannel">
-                                <div class="tabsWrapper d-flex my-3 gap-3">
+                                <div class="tabsWrapper d-flex my-3 gap-3 flex-wrap">
                                     @if(askAIservice.isTabEnable$()){
                                     <button class="btn toggleswitch d-flex align-items-center"
                                         [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
