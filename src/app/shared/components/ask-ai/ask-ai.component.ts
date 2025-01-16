@@ -147,8 +147,12 @@ export class AskAiComponent {
 
 
   toggleContext(context:any){
+    if(!this.onlyGenerateQuery){
+      this.onlyGenerateQuery  = true;
+    }
     this.clearThread();
     this.askAIservice.askAIContext$.update((prevValue)=> prevValue = context);
+    
   }
 
 
