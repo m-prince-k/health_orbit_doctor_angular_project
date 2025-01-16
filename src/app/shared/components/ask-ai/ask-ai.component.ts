@@ -91,6 +91,7 @@ export class AskAiComponent {
         this.loadMessagesForThread();
         this.threadId = '';
         this.clearThread();
+        this.onlyGenerateQuery = true;
       }
     })
     effect(() => {

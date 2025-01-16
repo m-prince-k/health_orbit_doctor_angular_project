@@ -63,80 +63,6 @@ export class DrPatientProfileComponent implements OnInit {
     month: 'short',
     day: 'numeric',
   };
-  // demoData = [
-  //   {
-  //     id: 1,
-  //     created_at: 'Jan 10, 2025',
-  //     title: 'Document A',
-  //     file: 'https://nursecopilot.healthorbit.ai/api/pdf_reports/Junaid_33_report.pdf',
-  //   },
-  //   {
-  //     id: 2,
-  //     created_at: 'Jan 11, 2025',
-  //     title: 'Document B',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 3,
-  //     created_at: 'Jan 12, 2025',
-  //     title: 'Document C',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 4,
-  //     created_at: 'Jan 14, 2025',
-  //     title: 'Document D',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 1,
-  //     created_at: 'Jan 10, 2025',
-  //     title: 'Document A',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 2,
-  //     created_at: 'Jan 11, 2025',
-  //     title: 'Document B',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 3,
-  //     created_at: 'Jan 12, 2025',
-  //     title: 'Document C',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 4,
-  //     created_at: 'Jan 14, 2025',
-  //     title: 'Document D',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 1,
-  //     created_at: 'Jan 10, 2025',
-  //     title: 'Document A',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 2,
-  //     created_at: 'Jan 11, 2025',
-  //     title: 'Document B',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 3,
-  //     created_at: 'Jan 12, 2025',
-  //     title: 'Document C',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  //   {
-  //     id: 4,
-  //     created_at: 'Jan 14, 2025',
-  //     title: 'Document D',
-  //     file: '../../../assets/report-2024-12-27_12-26-09.pdf',
-  //   },
-  // ];
   selectedFile: string | null = null;
   @Input() medicalHistory!: any;
   @Input() patientData!: any;
@@ -145,13 +71,11 @@ export class DrPatientProfileComponent implements OnInit {
   @Input() symptomsArray: string[] = [];
 
   @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
-  @Output() showEditPatientForm: EventEmitter<boolean> = new EventEmitter(
-    false
-  );
+  @Output() showEditPatientForm: EventEmitter<boolean> = new EventEmitter(false);
   selectedIndex: number = 0;
-  uuuid: string | null = null;
 
   ngOnChanges(changes: SimpleChanges) {
+    console.log(this.patientData, "pateint data")
     this.activeConsultation = this.consultationData[0]?.id;
     if (this.medicalHistory) {
       this.medicalHistory = this.medicalHistory;
@@ -164,6 +88,10 @@ export class DrPatientProfileComponent implements OnInit {
         ),
       };
     });
+
+    if(this.patientData.uuid){
+      this.getAllDocuments(this.patientData.uuid);
+    }
   }
   selectedDocument: SafeResourceUrl | null = null;
   selectedDocumentTitle: string | null = null;
@@ -172,15 +100,11 @@ export class DrPatientProfileComponent implements OnInit {
     private sanitizer: DomSanitizer,
     private activatedRoute: ActivatedRoute
   ) {
-    this.uuuid = this.encryptionService.getDecryptedData('patientId');
   }
   ngOnInit(): void {
     this.activeConsultation = +this.encryptionService.getDecryptedData(
       'last_consultation_id'
     );
-    if (this.uuuid) {
-      this.getAllDocuments();
-    }
   }
   getConsultation(data: any, index: number, modalType: string) {
     const last_consultation_id = this.encryptionService.encrypt(data?.id);
@@ -188,16 +112,16 @@ export class DrPatientProfileComponent implements OnInit {
     this.activeConsultation = data.id;
     this.askAIService.patientDetails$.update(
       (pravValue) =>
-        (pravValue = {
-          id: data?.id,
-          name: this.patientData?.name,
-          age: this.patientData?.age,
-          gender: this.patientData?.gender,
-          activeConsultation: data?.title,
-          activeConsultationId: null,
-          activeRecording: null,
-          activeRecordingId: null,
-        })
+      (pravValue = {
+        id: data?.id,
+        name: this.patientData?.name,
+        age: this.patientData?.age,
+        gender: this.patientData?.gender,
+        activeConsultation: data?.title,
+        activeConsultationId: null,
+        activeRecording: null,
+        activeRecordingId: null,
+      })
     );
     this.conversationService
       .getAllConsultationDetail(data.id)
@@ -243,6 +167,7 @@ export class DrPatientProfileComponent implements OnInit {
     this.selectedDocument = this.sanitizer.bypassSecurityTrustResourceUrl(file);
     this.dialogRefViewDocument = this.modalService.open(this.previewDocument, {
       width: '700px',
+      height:'calc(100dvh - 50px)',
       disableClose: true,
     });
   }
@@ -283,28 +208,26 @@ export class DrPatientProfileComponent implements OnInit {
       });
   }
 
-  getAllDocuments() {
-    if (this.uuuid) {
-      this.conversationService
-        .getDocumentsList(this.uuuid)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (response: any) => {
-            if (response?.status === 'success' && response?.data) {
-              console.log('Documents:', response.data);
-              this.demoData = response?.data;
-            } else {
-              console.log('No documents found or invalid response.');
-            }
-          },
-          error: (err) => {
-            console.error('Error fetching documents:', err);
-          },
-        });
-    } else {
-      console.warn('UUID is not defined. Unable to fetch documents.');
-    }
+  getAllDocuments(uuid: string) {
+    this.conversationService
+      .getDocumentsList(uuid)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          if (response?.status === 'success' && response?.data) {
+            console.log('Documents:', response.data);
+            this.demoData = response?.data;
+          } else {
+            console.log('No documents found or invalid response.');
+          }
+        },
+        error: (err) => {
+          console.error('Error fetching documents:', err);
+        },
+      });
+
   }
+
 
   selectedDocumentBox(index: number): void {
     this.selectedIndex = index;

@@ -938,12 +938,6 @@ export class DrNewConversationComponent implements OnInit {
 
     // handle error on disconnect
 
-    this.wsService.onDisconnect((error) => {
-      this.wsService.closeWebSocket();
-      console.log(this.wsService.socket.connected)
-      this.showDownloadAudio(isAudioRecorded);
-    });
-
     this.wsService.onConnectError((error) => {
       this.wsService.closeWebSocket();
       this.showDownloadAudio(isAudioRecorded);
@@ -1171,6 +1165,7 @@ export class DrNewConversationComponent implements OnInit {
     this.patientData.patient_id = data?.patient_id || null;
     this.patientData.id = data?.id || null;
     this.patientData.date = data?.date || null;
+    this.patientData.uuid = data?.uuid || null;
     this.symptomsArray = data?.symptoms && data?.symptoms.split(',');
   }
 

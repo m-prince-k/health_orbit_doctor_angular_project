@@ -12,18 +12,6 @@
                                 Report</button> -->
                             <input type="file" #coronerfileInput (change)="onSelectedCoronerReported($event)" multiple
                                 style="display: none;">
-                            @if(askAIservice.isTabEnable$()){
-                            <button class="btn toggleswitch subtitle-medium"
-                                [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext"
-                                (click)="toggleContext(askAIservice.context.globalContext)">Global</button>
-                            <button class="btn toggleswitch subtitle-medium"
-                                [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
-                                (click)="toggleContext(askAIservice.context.patientContext)">Patient
-                                Specific</button>
-                            }
-                            <button class="btn toggleswitch subtitle-medium"
-                                [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
-                                (click)="enableQuery()">Query</button>
                         </div>
                         <button class="closeBtn" id="close" (click)="askAIservice.closeAskAi()">
                             <img src="assets/icons/close.svg" />
@@ -46,6 +34,43 @@
                     <main class="chatMain h-100">
                         <ng-container>
                             <div class="leftPannel">
+                                <div class="tabsWrapper d-flex my-3 gap-3">
+                                    @if(askAIservice.isTabEnable$()){
+                                    <button class="btn toggleswitch d-flex align-items-center"
+                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.patientContext"
+                                        (click)="toggleContext(askAIservice.context.patientContext)">
+                                        <img
+                                            [src]="askAIservice.askAIContext$() === askAIservice.context.patientContext ? 
+                                        'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg':'assets/icons/dr-home/patient-session/artificial-intelligence.svg'">
+                                        <p class="subtitle-medium mb-0 ms-2">Patient Insights</p>
+                                    </button>
+                                    <button class="btn toggleswitch d-flex align-items-center"
+                                        [class.active]="askAIservice.askAIContext$() === askAIservice.context.globalContext"
+                                        (click)="toggleContext(askAIservice.context.globalContext)">
+                                        <img
+                                            [src]="askAIservice.askAIContext$() === askAIservice.context.globalContext ? 'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg' : 'assets/icons/dr-home/patient-session/artificial-intelligence.svg' ">
+                                        <p class="subtitle-medium mb-0 ms-2">Ask Anything</p>
+                                    </button>
+                                    <button class="btn toggleswitch d-flex align-items-center"
+                                        [class.active]="onlyGenerateQuery" (click)="enableQuery()">
+                                        <img
+                                            [src]="onlyGenerateQuery ? 
+                                            'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg':'assets/icons/dr-home/patient-session/artificial-intelligence.svg'">
+                                        <p class="subtitle-medium mb-0 ms-2">Ask Query</p>
+                                    </button>   
+                                    }
+
+                                    @if (askAIservice.askAIContext$() === askAIservice.context.globalContext ) {
+                                        <button class="btn toggleswitch d-flex align-items-center"
+                                        [class.active]="!onlyGenerateQuery" (click)="onlyGenerateQuery = !onlyGenerateQuery">
+                                        <img
+                                            [src]="!onlyGenerateQuery ? 
+                                            'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg':'assets/icons/dr-home/patient-session/artificial-intelligence.svg'">
+                                        <p class="subtitle-medium mb-0 ms-2">Ask Query</p>
+                                    </button>   
+                                    }
+
+                                </div>
                                 @if(askAIservice.patientDetails$() && askAIservice.askAIContext$() !==
                                 ASKAI_Context.globalContext){
                                 <div class="activePatientDetailsWrapper">
@@ -200,9 +225,8 @@
                                         <textarea name="userInput" id="userInput" class="userInputControl body" rows="3"
                                             #inputQueryMessage placeholder="Give me patient name"></textarea>
                                     </div>
-                                    <div class="toolBar d-flex align-items-center justify-content-between">
-                                        <button class="sendCta btn"
-                                            (click)="sendOnlyQuery(inputQueryMessage.value)"
+                                    <div class="toolBar d-flex align-items-center justify-content-end">
+                                        <button class="sendCta btn" (click)="sendOnlyQuery(inputQueryMessage.value)"
                                             [disabled]="!inputQueryMessage.value">
                                             <img src="../../../assets/icons/dr-home/patient-session/go-active.svg"
                                                 alt="go">

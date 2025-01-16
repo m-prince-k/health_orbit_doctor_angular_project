@@ -240,10 +240,12 @@
 
 .toggleswitch {
   background-color: $Neutral_300;
-  padding: 10px 12px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  flex: 1;
 
   &.active {
-    background-color: $primary_blue_600;
+    background-color: $primary_blue_900;
     color: #fff;
   }
 }
