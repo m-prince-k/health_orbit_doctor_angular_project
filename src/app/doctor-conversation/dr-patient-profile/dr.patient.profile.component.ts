@@ -286,7 +286,7 @@ export class DrPatientProfileComponent implements OnInit {
   getAllDocuments() {
     if (this.uuuid) {
       this.conversationService
-        .getDocumentsList('123e4567-e89b-12d3-a456-4266141741malik005')
+        .getDocumentsList(this.uuuid)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (response: any) => {

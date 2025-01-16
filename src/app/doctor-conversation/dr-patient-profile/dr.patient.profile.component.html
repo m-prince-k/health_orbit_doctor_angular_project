@@ -31,12 +31,13 @@
         </button>
     </div>
     }
+    @if (demoData) {
+
     <div class="consultation">
         <div class="heading">
             <div class="co-title">Document</div>
         </div>
         <div class="consultation-list">
-            @if (demoData) {
             <div class="documentShow">
                 <div class="doc-date">
                     <span class="date">{{demoData?.timestamp | date: ' MMM d, y'}}</span>
@@ -54,7 +55,6 @@
                 </div>
                 <div class="doc-name">{{demoData?.pdf_name}}</div>
             </div>
-            }
             <!-- }@else {
             <div class="co-list co-active">
                 <div class="co-date">
@@ -66,6 +66,8 @@
 
         </div>
     </div>
+    }
+
     <!-- <div class="consultation">
         <div class="heading">
             <div class="co-title">Document(s)</div>
