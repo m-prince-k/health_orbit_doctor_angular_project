@@ -90,7 +90,14 @@
 
         .histroyWrapper {
           margin-top: 24px;
-          height: calc(100% - 200px);
+
+          &.patient{
+            height: calc(100% - 350px);
+          }
+
+          &.global{
+            height: calc(100% - 200px);
+          }
 
           .title {
             color: $Secondary_500;

@@ -15,6 +15,7 @@ import { CommonService } from '../../services/common.service';
 import { ConversationService } from '../../services/conversation.service';
 import { ASKAI_TYPE, ASKAIFEATURES, USERCHOICE } from '../../enum/askAI';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { SharedModule } from '../../shared.module';
 @Component({
   selector: 'app-ask-ai',
   standalone: true,
@@ -24,6 +25,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
     ConversationThreadComponent,
     ConversationMessageComponent,
     InitialsPipe,
+    SharedModule,
   ],
   templateUrl: './ask-ai.component.html',
   styleUrl: './ask-ai.component.scss',
@@ -54,6 +56,7 @@ export class AskAiComponent {
   queryList!: [];
   chatMessage: any[] = [];
   askAiMsg = [];
+  isHistoryLoading: boolean = true;
 
   threadPagination = {
     page: 1,
@@ -98,9 +101,9 @@ export class AskAiComponent {
       const isOpenASKAI = this.askAIservice.isOpenASKAI();
       if (isOpenASKAI) {
         this.loadMessagesForThread();
-        this.threadId = '';
-        this.clearThread();
+        this.startNewThread();
         this.onlyGenerateQuery = true;
+        this.threadPagination.page = 1;
       }
     });
     effect(() => {
@@ -109,24 +112,21 @@ export class AskAiComponent {
       if (featureChoice === ASKAIFEATURES.REFERRALLETTER) {
         this.showUserResponse('Generate Referral Letter');
         this.showAIResponse(
-          `Sure! Referral Letter for ${
-            this.askAIservice.patientDetails$()?.name
+          `Sure! Referral Letter for ${this.askAIservice.patientDetails$()?.name
           } will be generated.`,
           ['Yes, Proceed!']
         );
       } else if (featureChoice === ASKAIFEATURES.DISCHARGESUMMARY) {
         this.showUserResponse('Generate Discharge Summary');
         this.showAIResponse(
-          `Sure! Discharge Summary for ${
-            this.askAIservice.patientDetails$()?.name
+          `Sure! Discharge Summary for ${this.askAIservice.patientDetails$()?.name
           } will be generated.`,
           ['Yes, Proceed!']
         );
       } else if (featureChoice === ASKAIFEATURES.CORONERrEPORT) {
         this.showUserResponse('Generate Coroner Report');
         this.showAIResponse(
-          `Sure! Coroner Report for ${
-            this.askAIservice.patientDetails$()?.name
+          `Sure! Coroner Report for ${this.askAIservice.patientDetails$()?.name
           } will be generated. `,
           ['Yes, Proceed!']
         );
@@ -187,6 +187,11 @@ export class AskAiComponent {
   }
 
   // Initialize Thread for new conversation
+
+  startNewThread() {
+    this.threadId = '';
+    this.clearThread();
+  }
 
   // Create thread on click of new chat or on init
   clearThread() {
@@ -381,33 +386,59 @@ export class AskAiComponent {
     return matchedThread ? matchedThread.messages : [];
   }
 
+
+  loadMoreThreads(event: any) {
+    if (event.target.scrollHeight - event.target.scrollTop === event.target.clientHeight) {
+      if (this.threadPagination.page * this.threadPagination.page_size < this.threadPagination.totelItems) {
+        this.isHistoryLoading = true;
+        this.threadPagination.page++;
+        this.askAIservice.getThread(this.doctorID, this.threadPagination.page).subscribe({
+          next: (response: any) => {
+            if (response?.results) {
+              const newThreads = response.results.map((thread: any) => ({
+                id: thread.thread_id,
+                name: thread.thread_name,
+              }));
+              this.threads = [...this.threads, ...newThreads];
+              this.threadsData = [...this.threadsData, ...response.results];
+              this.isHistoryLoading = false;
+            }
+          },
+          error: (error: HttpErrorResponse) => {
+            this.isHistoryLoading = false;
+            this.toasterService.error(error?.error?.message);
+          }
+        });
+      }
+    }
+  }
+
   loadMessagesForThread() {
-    this.askAIservice.getThread(this.doctorID).subscribe(
+    this.askAIservice.getThread(this.doctorID, this.threadPagination.page).subscribe(
       (response: any) => {
         if (response) {
+          this.isHistoryLoading = false;
           this.threadPagination.page = response?.page;
           (this.threadPagination.page_size = response?.page_size),
             (this.threadPagination.totelItems = response?.total);
           this.threadsData = response?.results;
-          this.threads = this.threadsData
-            .sort((a: any, b: any) => a.id - b.id)
-            .map((thread: any) => ({
-              id: thread.thread_id,
-              name: thread.thread_name,
-            }));
+          this.threads = this.threadsData.sort((a: any, b: any) => a.id - b.id).map((thread: any) => ({
+            id: thread.thread_id,
+            name: thread.thread_name,
+          }));
           if (this.threads.length > 0) {
             this.selectedThread = this.threads[0];
-            this.threadId = this.selectedThread?.id;
-            // this.selectThread(this.selectedThread);
           } else {
             this.chatMessages = [];
             this.selectedFiles = [];
           }
         } else {
+          this.isHistoryLoading = false;
           console.error('Failed to load messages:', response.message);
         }
       },
       (error: HttpErrorResponse) => {
+        this.isHistoryLoading = false;
         this.toasterService.error(error?.error?.message);
       }
     );
@@ -425,48 +456,6 @@ export class AskAiComponent {
     this.modalRef.close();
   }
 
-  sendMessage(messageText: string) {
-    if (messageText) {
-      this.commonService.delayUserResponse().then(() => {
-        this.chatMessage.push({
-          type: '',
-          message: messageText,
-        });
-        this.clearInput();
-        this.clearInputFields();
-      });
-      if (!this.isThreadStarted) {
-        if (this.threads?.length > 5) {
-          this.toasterService.error(
-            'You have reached the maximum limit of threads'
-          );
-          return;
-        }
-        const threadData = {
-          doctor_name: this.doctorData?.full_name,
-          doctor_id: this.doctorID,
-          thread_name: messageText,
-          content: messageText,
-        };
-
-        this.askAIservice.createThread(threadData).subscribe(
-          (response: any) => {
-            this.threadId = response.thread_id;
-            this.threadName = response.threadName;
-            this.chatMessage = [];
-            this.selectedFiles = [];
-            this.threadCount += 1;
-            // this.sendMessageAfterThreadCreate(messageText)
-          },
-          (error) => {
-            console.error('Error creating thread:', error);
-          }
-        );
-      } else {
-        // this.sendMessageAfterThreadCreate(messageText)
-      }
-    }
-  }
 
   intializeThread(messageText: string) {
     if (!this.threadId) {
@@ -503,102 +492,168 @@ export class AskAiComponent {
     this.isThreadStarted = true;
     messageText = messageText.trim();
 
-    if (!messageText && this.selectedFiles.length === 0) {
-      this.toasterService.error('Please Upload a File or Enter Text');
-      return;
-    }
-    if (this.selectedFiles.length > 0) {
-      const formData = new FormData();
-      if (messageText) {
-        formData.append('query', messageText);
-      }
-      this.selectedFiles.forEach((file: File | Blob) => {
-        formData.append('files', file, (file as File).name);
-      });
-      if (this.threadId) {
-        formData.append('thread_id', this.threadId);
-      } else {
-        console.error('No thread ID available. Please create a thread first.');
+    if (this.onlyGenerateQuery) {
+      if (!messageText && this.selectedFiles.length === 0) {
+        this.toasterService.error('Please Upload a File or Enter Text');
         return;
       }
-
-      this.showUserResponse(messageText, true);
-      this.showAILoading();
-      this.clearInputFields();
-      this.clearInput();
-
-      this.askAIservice.uploadFilesAndQuery(formData, this.threadId).subscribe(
-        (response: any) => {
-          this.chatMessage.pop();
-          this.showAIResponse(
-            this.extractHTMLFromMarkdown(`${response?.answer}`),
-            [],
-            true
-          );
-          this.loadMessagesForThread();
-        },
-        (error: HttpErrorResponse) => {
-          this.toasterService.error(error?.error?.message);
+      if (this.selectedFiles.length > 0) {
+        const formData = new FormData();
+        if (messageText) {
+          formData.append('query', messageText);
         }
-      );
-    } else {
-      if (
-        this.askAIservice.askAIContext$() ===
-        this.askAIservice.context.globalContext
-      ) {
-        const payload = {
-          query: messageText,
-        };
-        this.showUserResponse(messageText);
+        this.selectedFiles.forEach((file: File | Blob) => {
+          formData.append('files', file, (file as File).name);
+        });
+        if (this.threadId) {
+          formData.append('thread_id', this.threadId);
+        } else {
+          console.error('No thread ID available. Please create a thread first.');
+          return;
+        }
+
+        this.showUserResponse(messageText, true);
+        this.showAILoading();
         this.clearInputFields();
         this.clearInput();
-        this.askAIservice
-          .uploadQueryWithoutFile(payload, this.threadId)
-          .subscribe(
-            (response: any) => {
-              this.showAIResponse(
-                this.extractHTMLFromMarkdown(`${response?.answer}`),
-                [],
-                true
-              );
+
+        this.askAIservice.uploadFilesAndQuery(formData, this.threadId).subscribe(
+          (response: any) => {
+            this.chatMessage.pop();
+            this.showAIResponse(
+              this.extractHTMLFromMarkdown(`${response?.answer}`),
+              [],
+              true
+            );
+            this.loadMessagesForThread();
+          },
+          (error: HttpErrorResponse) => {
+            this.toasterService.error(error?.error?.message);
+          }
+        );
+      } else {
+        if (
+          this.askAIservice.askAIContext$() ===
+          this.askAIservice.context.globalContext
+        ) {
+          const payload = {
+            query: messageText,
+          };
+          this.showUserResponse(messageText);
+          this.clearInputFields();
+          this.clearInput();
+          this.askAIservice
+            .uploadQueryWithoutFile(payload, this.threadId)
+            .subscribe(
+              (response: any) => {
+                this.showAIResponse(
+                  this.extractHTMLFromMarkdown(`${response?.answer}`),
+                  [],
+                  true
+                );
+                this.loadMessagesForThread();
+              },
+              (error: HttpErrorResponse) => {
+                this.toasterService.error(error?.error?.message);
+              }
+            );
+        } else {
+          const payload = {
+            question: messageText,
+            doctor_id: this.doctorID.toString(),
+            patient_id: this.askAIservice.patientDetails$()?.id?.toString()!,
+            thread_id: this.threadId,
+          };
+          this.showUserResponse(messageText);
+          this.clearInputFields();
+          this.clearInput();
+          this.showAILoading();
+          this.askAIservice.sendPatientQuery(payload).subscribe({
+            next: (response: any) => {
+              const aiData = response?.response
+                .replace(/^```html\n/, '')
+                .replace(/\n```$/, '');
+              console.log(aiData);
+              if (aiData) {
+                this.chatMessage.pop();
+                this.showAIResponse(aiData);
+              }
+            },
+            error: (error: HttpErrorResponse) => {
+              if (error.status === 404) {
+                this.chatMessage.pop();
+                this.showAIError('No Record Found');
+              }
+            },
+            complete: () => {
               this.loadMessagesForThread();
             },
-            (error: HttpErrorResponse) => {
-              this.toasterService.error(error?.error?.message);
-            }
-          );
-      } else {
+          });
+        }
+      }
+    } else {
+      if (messageText && this.doctorID) {
         const payload = {
           question: messageText,
           doctor_id: this.doctorID.toString(),
-          patient_id: this.askAIservice.patientDetails$()?.id?.toString()!,
+          thread_id: this.threadId,
         };
         this.showUserResponse(messageText);
-        this.clearInputFields();
-        this.clearInput();
         this.showAILoading();
-        this.askAIservice.sendPatientQuery(payload).subscribe({
-          next: (response: any) => {
-            const aiData = response?.response
-              .replace(/^```html\n/, '')
-              .replace(/\n```$/, '');
-            console.log(aiData);
-            if (aiData) {
-              this.chatMessage.pop();
-              this.showAIResponse(aiData);
+        this.askAIservice.sendOnlyQuery(payload).subscribe(
+          (response: any) => {
+            this.chatMessage.pop();
+            if (Array.isArray(response.response.result)) {
+              const responseArray = response.response?.result;
+              const div = document.createElement('div');
+              const p = document.createElement('p');
+              p.innerHTML = response.response?.message;
+              const ul = document.createElement('ul');
+              for (let i = 0; i < responseArray.length; i++) {
+                const li = document.createElement('li');
+                li.innerHTML = responseArray[i];
+                ul.appendChild(li);
+              }
+              div.appendChild(p);
+              div.appendChild(ul);
+              this.showAIResponse(div.innerHTML);
+            } else {
+              this.showAIResponse(
+                this.extractHTMLFromMarkdown(response.response)
+              );
+              setTimeout(() => {
+                this.bindClickOnMoreDetails();
+              }, 2000);
             }
+            this.clearInputFields();
+            this.clearInput();
+            this.inputQueryMessage.nativeElement.value = '';
           },
-          error: (error: HttpErrorResponse) => {
+          (error: HttpErrorResponse) => {
+            // console.error('Error uploading files or sending message:', error);
             if (error.status === 404) {
               this.chatMessage.pop();
               this.showAIError('No Record Found');
             }
-          },
-          complete: () => {
-            this.loadMessagesForThread();
-          },
-        });
+            this.toasterService.error(error?.error?.message);
+          }
+        );
       }
+    }
+  }
+
+  bindClickOnMoreDetails() {
+    const elementArray = document.querySelectorAll('#actionable');
+    if (elementArray.length) {
+      console.log(elementArray)
+      elementArray.forEach((element) => {
+        element.removeAttribute('href');
+        element.addEventListener('click', (event) => {
+          const targetElement = event.target as HTMLElement;
+          console.log(targetElement.getAttribute('data-id'));
+          console.log(targetElement.getAttribute('data-question'));
+        });
+      });
     }
   }
 
@@ -737,62 +792,10 @@ export class AskAiComponent {
   }
 
   enableQuery() {
+    if (this.onlyGenerateQuery) {
+      this.startNewThread();
+    }
     this.onlyGenerateQuery = !this.onlyGenerateQuery;
-  }
-
-  sendOnlyQuery(messageText: string) {
-    messageText = messageText.trim();
-    if (!messageText && this.selectedFiles.length === 0) {
-      this.toasterService.error('Please upload a file or enter text.');
-      return;
-    }
-    const formData = new FormData();
-
-    if (messageText && this.doctorID) {
-      const payload = {
-        question: messageText,
-        doctor_id: this.doctorID.toString(),
-      };
-      this.showUserResponse(messageText);
-      this.showAILoading();
-      this.inputQueryMessage.nativeElement.value = '';
-      this.askAIservice.sendOnlyQuery(payload).subscribe(
-        (response: any) => {
-          this.chatMessage.pop();
-          if (Array.isArray(response.response.result)) {
-            const responseArray = response.response?.result;
-            const div = document.createElement('div');
-            const p = document.createElement('p');
-            p.innerHTML = response.response?.message;
-            const ul = document.createElement('ul');
-            for (let i = 0; i < responseArray.length; i++) {
-              const li = document.createElement('li');
-              li.innerHTML = responseArray[i];
-              ul.appendChild(li);
-            }
-            div.appendChild(p);
-            div.appendChild(ul);
-            this.showAIResponse(div.innerHTML);
-          } else {
-            this.showAIResponse(
-              this.extractHTMLFromMarkdown(response.response)
-            );
-          }
-          // this.doctorID = response?.user_id;
-          this.clearInputFields();
-          this.clearInput();
-          this.inputQueryMessage.nativeElement.value = '';
-        },
-        (error: HttpErrorResponse) => {
-          // console.error('Error uploading files or sending message:', error);
-          if (error.status === 404) {
-            this.chatMessage.pop();
-            this.showAIError('No Record Found');
-          }
-          this.toasterService.error(error?.error?.message);
-        }
-      );
-    }
   }
 
   checkResponseArray(data: any) {

@@ -51,26 +51,27 @@
                                             [src]="askAIservice.askAIContext$() === askAIservice.context.globalContext ? 'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg' : 'assets/icons/dr-home/patient-session/artificial-intelligence.svg' ">
                                         <p class="subtitle-medium mb-0 ms-2">Ask Anything</p>
                                     </button>
-                                    @if (askAIservice.askAIContext$() === askAIservice.context.patientContext && askAIservice.askAIContext$() !== askAIservice.context.globalContext) {
+                                    @if (askAIservice.askAIContext$() === askAIservice.context.patientContext &&
+                                    askAIservice.askAIContext$() !== askAIservice.context.globalContext) {
 
-                                        <button class="btn toggleswitch d-flex align-items-center"
-                                            [class.active]="!onlyGenerateQuery" (click)="enableQuery()">
-                                            <img
-                                                [src]="!onlyGenerateQuery ? 
+                                    <button class="btn toggleswitch d-flex align-items-center"
+                                        [class.active]="!onlyGenerateQuery" (click)="enableQuery()">
+                                        <img
+                                            [src]="!onlyGenerateQuery ? 
                                                 'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg':'assets/icons/dr-home/patient-session/artificial-intelligence.svg'">
-                                            <p class="subtitle-medium mb-0 ms-2">Ask Query</p>
-                                        </button>   
+                                        <p class="subtitle-medium mb-0 ms-2">Ask Query</p>
+                                    </button>
                                     }
                                     }
 
                                     @if (askAIservice.askAIContext$() === askAIservice.context.globalContext) {
-                                        <button class="btn toggleswitch d-flex align-items-center"
-                                        [class.active]="!onlyGenerateQuery" (click)="onlyGenerateQuery = !onlyGenerateQuery">
+                                    <button class="btn toggleswitch d-flex align-items-center"
+                                        [class.active]="!onlyGenerateQuery" (click)="enableQuery()">
                                         <img
                                             [src]="!onlyGenerateQuery ? 
                                             'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg':'assets/icons/dr-home/patient-session/artificial-intelligence.svg'">
                                         <p class="subtitle-medium mb-0 ms-2">Ask Query</p>
-                                    </button>   
+                                    </button>
                                     }
 
                                 </div>
@@ -93,19 +94,21 @@
                                     </div>
                                 </div>
                                 }
-                                <div class="histroyWrapper">
+                                <div class="histroyWrapper" [ngStyle]="{'height': askAIservice.askAIContext$() !==
+                                ASKAI_Context.globalContext ? 'calc(100% - 350px)' : 'calc(100% - 200px)'}">
                                     <header class="d-flex align-items-center justify-content-between">
                                         <div>
                                             <p class="body-medium title mb-0">History</p>
                                             <p class="subtitle mb-0">{{this.threadPagination.totelItems}} Items</p>
                                         </div>
-                                        <button class="btn newChat" (click)="clearThread()">
+                                        <button class="btn newChat" (click)="startNewThread()">
                                             <img src="assets/icons/add.svg" alt="new chat">
                                         </button>
 
                                     </header>
+
                                     @if(threadsData && threadsData.length > 0){
-                                    <ul class="chatHistoryList mt-3 custom-scroll">
+                                    <ul class="chatHistoryList mt-3 custom-scroll" (scroll)="loadMoreThreads($event)">
                                         @for (thread of threadsData; track $index) {
                                         <li class="chatHistoryListItem">
                                             <button class="charHistoryBtn" (click)="selectThread(thread)">
@@ -125,17 +128,14 @@
                                                 </button>
                                             </mat-menu>
                                         </li>
-
+                                        }
+                                        @if(isHistoryLoading){
+                                        <div
+                                            class="historyLoader d-flex   justify-content-center align-items-center p-3">
+                                            <mat-spinner diameter="20"></mat-spinner>
+                                        </div>
                                         }
                                     </ul>
-                                    <div class="historyPagination d-flex align-items-center justify-content-between">
-                                        <button class="prev btn">
-                                            <img src="assets/icons/backbtn.svg" />
-                                        </button>
-                                        <button class="next btn">
-                                            <img src="assets/icons/forward.svg" />
-                                        </button>
-                                    </div>
                                     }
                                 </div>
                             </div>
@@ -185,7 +185,6 @@
                             </div>
                             }
 
-                            @if(onlyGenerateQuery){
                             <ng-container>
                                 <div class="promptBox input-field">
                                     <div class="userInputWrapper">
@@ -202,7 +201,9 @@
                                         }
                                         }
                                     </div>
-                                    <div class="toolBar d-flex align-items-center justify-content-between">
+                                    <div class="toolBar d-flex align-items-center"
+                                        [ngClass]="onlyGenerateQuery ? 'justify-content-between': 'justify-content-end'">
+                                        @if(onlyGenerateQuery){
                                         <div class="leftWrapper d-flex align-items-center">
                                             <button class="uploadBtn btn d-flex align-items-center "
                                                 (click)="openUploadModal()">
@@ -212,6 +213,7 @@
                                             <input #fileInput type="file" (change)="onFileSelected($event)"
                                                 accept=".pdf" multiple style="display: none;" />
                                         </div>
+                                        }
 
                                         <button class="sendCta btn" (click)="startAiConversation(inputMessage.value)"
                                             [disabled]="!inputMessage.value">
@@ -221,23 +223,6 @@
                                     </div>
                                 </div>
                             </ng-container>
-                            }@else {
-                            <ng-container>
-                                <div class="promptBox">
-                                    <div class="userInputWrapper input-field">
-                                        <textarea name="userInput" id="userInput" class="userInputControl body" rows="3"
-                                            #inputQueryMessage placeholder="Give me patient name"></textarea>
-                                    </div>
-                                    <div class="toolBar d-flex align-items-center justify-content-end">
-                                        <button class="sendCta btn" (click)="sendOnlyQuery(inputQueryMessage.value)"
-                                            [disabled]="!inputQueryMessage.value">
-                                            <img src="../../../assets/icons/dr-home/patient-session/go-active.svg"
-                                                alt="go">
-                                        </button>
-                                    </div>
-                                </div>
-                            </ng-container>
-                            }
                         </div>
                         @if(isShowHistory){
                         <ng-container>

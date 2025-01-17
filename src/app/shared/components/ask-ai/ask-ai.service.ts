@@ -68,9 +68,9 @@ export class AskAiService {
     });
   }
 
-  getThread(id: any) {
+  getThread(id: any, page:number) {
     return this.httpClient.get<GenericResponse>(
-      `${this.base}/api/threads/?doctor_id=${id}`
+      `${this.base}/api/threads/?doctor_id=${id}&page=${page}`
     );
   }
   deleteThread(thread_id: number | string) {
