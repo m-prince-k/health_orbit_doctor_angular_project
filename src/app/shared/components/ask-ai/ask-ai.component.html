@@ -27,8 +27,6 @@
 
             <!-- Chat Container -->
             <ng-container>
-
-
                 <div class="askAiChatWrapper">
                     <main class="chatMain h-100">
                         <ng-container>
@@ -141,7 +139,7 @@
                             </div>
                             }
                             @if(chatMessage.length){
-                            <div class="chat-messages-container custom-scroll" id="aiResponseContainer">
+                            <div class="chat-messages-container custom-scroll" id="aiResponseContainer" #messagesContainer>
                                 <app-conversation-thread>
                                     <app-conversation-message [messages]="chatMessage"></app-conversation-message>
                                 </app-conversation-thread>

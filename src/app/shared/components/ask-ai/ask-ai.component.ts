@@ -96,6 +96,7 @@ export class AskAiComponent {
   @ViewChild('coronerfileInput')
   coronerfileInput!: ElementRef<HTMLInputElement>;
   @ViewChild('fileUploadModal') uploadModal!: TemplateRef<any>;
+  @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
   constructor() {
     effect(() => {
@@ -175,6 +176,14 @@ export class AskAiComponent {
     this.doctorID = storedDoctorID ? Number(storedDoctorID) : 0;
     this.clearThread();
     this.doctorData = this.encryptionService.getDecryptedData('userData');
+  }
+
+  private scrollToBottom(): void {
+    try {
+      this.messagesContainer.nativeElement.scrollTop = this.messagesContainer.nativeElement.scrollHeight;
+    } catch (err) {
+      console.error('Failed to scroll:', err);
+    }
   }
 
   toggleContext(context: any) {
@@ -278,6 +287,7 @@ export class AskAiComponent {
                 [],
                 true
               );
+              this.scrollToBottom();
             });
           }
         },
@@ -338,6 +348,7 @@ export class AskAiComponent {
               [],
               true
             );
+            this.scrollToBottom();
           }
         },
         error: (error: HttpErrorResponse) => {
@@ -529,6 +540,7 @@ export class AskAiComponent {
               true
             );
             this.loadMessagesForThread();
+            this.scrollToBottom();
           },
           (error: HttpErrorResponse) => {
             this.toasterService.error(error?.error?.message);
@@ -555,6 +567,7 @@ export class AskAiComponent {
                   true
                 );
                 this.loadMessagesForThread();
+                this.scrollToBottom();
               },
               (error: HttpErrorResponse) => {
                 this.toasterService.error(error?.error?.message);
@@ -580,12 +593,16 @@ export class AskAiComponent {
               if (aiData) {
                 this.chatMessage.pop();
                 this.showAIResponse(aiData);
+                this.scrollToBottom();
               }
             },
             error: (error: HttpErrorResponse) => {
               if (error.status === 404) {
                 this.chatMessage.pop();
                 this.showAIError('No Record Found');
+              }else{
+                this.chatMessage.pop();
+                this.showAIError('Failed to respond');
               }
             },
             complete: () => {
@@ -604,66 +621,73 @@ export class AskAiComponent {
         this.showUserResponse(messageText);
         this.showAILoading();
         this.askAIservice.sendOnlyQuery(payload).subscribe(
-          (response: any) => {
-            this.chatMessage.pop();
-            if (Array.isArray(response.response.result)) {
-              const responseArray = response.response?.result;
-              const div = document.createElement('div');
-              const p = document.createElement('p');
-              p.innerHTML = response.response?.message;
-              const ul = document.createElement('ul');
-              for (let i = 0; i < responseArray.length; i++) {
-                const li = document.createElement('li');
-                li.innerHTML = responseArray[i];
-                ul.appendChild(li);
-              }
-              div.appendChild(p);
-              div.appendChild(ul);
-              this.showAIResponse(div.innerHTML);
-            } else {
-              const domParser = new DOMParser();
-              let parsedHTML = domParser.parseFromString(this.extractHTMLFromMarkdown(response.response), 'text/html');
-              console.log(parsedHTML.body.innerHTML, "Parsed HTML")
-              this.showAIResponse(this.extractHTMLFromMarkdown(parsedHTML.body.innerHTML));
-              // Event delegation setup
-              const container = (document.querySelector('#aiResponseContainer') as HTMLDivElement); // Adjust the selector based on your DOM
-              if (container) {
-                container.addEventListener('click', (event: MouseEvent) => {
-                  const target = event.target as HTMLElement;
-                  if (target && target.id === 'actionable') { // Adjust the condition if needed
-                    const id = target.getAttribute('data-id');
-                    const question = target.getAttribute('data-question');
-                    if(id && question)
-                    this.handleQuestionResponseOnQuery(question, id);
-                  }
-                });
-              }
-            }
-            this.clearInputFields();
-            this.clearInput();
-          },
-          (error: HttpErrorResponse) => {
-            // console.error('Error uploading files or sending message:', error);
-            if (error.status === 404) {
+          {
+            next: (response: any) => {
               this.chatMessage.pop();
-              this.showAIError('No Record Found');
+              if (Array.isArray(response.response.result)) {
+                const responseArray = response.response?.result;
+                const div = document.createElement('div');
+                const p = document.createElement('p');
+                p.innerHTML = response.response?.message;
+                const ul = document.createElement('ul');
+                for (let i = 0; i < responseArray.length; i++) {
+                  const li = document.createElement('li');
+                  li.innerHTML = responseArray[i];
+                  ul.appendChild(li);
+                }
+                div.appendChild(p);
+                div.appendChild(ul);
+                this.showAIResponse(div.innerHTML);
+              } else {
+                const domParser = new DOMParser();
+                let parsedHTML = domParser.parseFromString(this.extractHTMLFromMarkdown(response.response), 'text/html');
+                console.log(parsedHTML.body.innerHTML, "Parsed HTML")
+                this.showAIResponse(this.extractHTMLFromMarkdown(parsedHTML.body.innerHTML));
+                // Event delegation setup
+                const container = (document.querySelector('#aiResponseContainer') as HTMLDivElement); // Adjust the selector based on your DOM
+                if (container) {
+                  container.addEventListener('click', (event: MouseEvent) => {
+                    const target = event.target as HTMLElement;
+                    if (target && target.id === 'actionable') { // Adjust the condition if needed
+                      const id = target.getAttribute('data-id');
+                      const question = target.getAttribute('data-question');
+                      if (id && question)
+                        this.handleQuestionResponseOnQuery(question, id);
+                    }
+                  });
+                }
+              }
+              this.clearInputFields();
+              this.clearInput();
+              this.scrollToBottom();
+            },
+            error: (error: HttpErrorResponse) => {
+              // console.error('Error uploading files or sending message:', error);
+              if (error.status === 404) {
+                this.chatMessage.pop();
+                this.showAIError('No Record Found');
+              }
+              this.toasterService.error(error?.error?.message);
+            },
+
+            complete: () => {
+              this.loadMessagesForThread();
             }
-            this.toasterService.error(error?.error?.message);
           }
         );
       }
     }
   }
 
-  handleQuestionResponseOnQuery(question:string, Id:string){
-    const patientChecks = ["patients list","patient list","patient's list"];
+  handleQuestionResponseOnQuery(question: string, Id: string) {
+    const patientChecks = ["patients list", "patient list", "patient's list"];
     const consultationChecks = ['consultations details', 'consultation details'];
-    const transcriptsCheck = ["transcripts", "transcript" ,"transcripts details", "transcript details"];
-    if(patientChecks.some((checks:string)=>question.toLowerCase().includes(checks))){
+    const transcriptsCheck = ["transcripts", "transcript", "transcripts details", "transcript details"];
+    if (patientChecks.some((checks: string) => question.toLowerCase().includes(checks))) {
       this.inputMessage.nativeElement.value = "Provide me consultation details of this patient Id-" + Id;
-    }else if (consultationChecks.some((checks:string)=>question.toLowerCase().includes(checks))){
+    } else if (consultationChecks.some((checks: string) => question.toLowerCase().includes(checks))) {
       this.inputMessage.nativeElement.value = "Provide me summary details of this patient Id-" + Id;
-    }else if (transcriptsCheck.some((checks:string)=>question.toLowerCase().includes(checks))){
+    } else if (transcriptsCheck.some((checks: string) => question.toLowerCase().includes(checks))) {
       this.inputMessage.nativeElement.value = "Provide me transcript detail of this transcript Id-" + Id;
     }
   }
@@ -693,7 +717,7 @@ export class AskAiComponent {
         type: 'answer',
         message: aiMessage,
         options: options || [],
-        isEdit: isEditResponse,
+        isEdit: false,
       });
     });
   }
