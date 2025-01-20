@@ -1,4 +1,4 @@
-import { Component, effect, inject, TemplateRef } from '@angular/core';
+import { ChangeDetectorRef, Component, effect, inject, NgZone, TemplateRef } from '@angular/core';
 import { AskAiService } from './ask-ai.service';
 import { CommonModule } from '@angular/common';
 import { ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
@@ -70,8 +70,9 @@ export class AskAiComponent {
   commonService = inject(CommonService);
   conversationService = inject(ConversationService);
   askAiService = inject(AskAiService);
-
   matDialoge = inject(MatDialog);
+  ngZone = inject(NgZone);
+  changeDetectorRef = inject(ChangeDetectorRef);
 
   isShowHistory: boolean = false;
   editIndex: boolean = false;
@@ -431,6 +432,8 @@ export class AskAiComponent {
           } else {
             this.chatMessages = [];
             this.selectedFiles = [];
+            this.clearThread();
+            this.changeDetectorRef.detectChanges();
           }
         } else {
           this.isHistoryLoading = false;
@@ -618,16 +621,26 @@ export class AskAiComponent {
               div.appendChild(ul);
               this.showAIResponse(div.innerHTML);
             } else {
-              this.showAIResponse(
-                this.extractHTMLFromMarkdown(response.response)
-              );
-              setTimeout(() => {
-                this.bindClickOnMoreDetails();
-              }, 2000);
+              const domParser = new DOMParser();
+              let parsedHTML = domParser.parseFromString(this.extractHTMLFromMarkdown(response.response), 'text/html');
+              console.log(parsedHTML.body.innerHTML, "Parsed HTML")
+              this.showAIResponse(this.extractHTMLFromMarkdown(parsedHTML.body.innerHTML));
+              // Event delegation setup
+              const container = (document.querySelector('#aiResponseContainer') as HTMLDivElement); // Adjust the selector based on your DOM
+              if (container) {
+                container.addEventListener('click', (event: MouseEvent) => {
+                  const target = event.target as HTMLElement;
+                  if (target && target.id === 'actionable') { // Adjust the condition if needed
+                    const id = target.getAttribute('data-id');
+                    const question = target.getAttribute('data-question');
+                    if(id && question)
+                    this.handleQuestionResponseOnQuery(question, id);
+                  }
+                });
+              }
             }
             this.clearInputFields();
             this.clearInput();
-            this.inputQueryMessage.nativeElement.value = '';
           },
           (error: HttpErrorResponse) => {
             // console.error('Error uploading files or sending message:', error);
@@ -642,18 +655,16 @@ export class AskAiComponent {
     }
   }
 
-  bindClickOnMoreDetails() {
-    const elementArray = document.querySelectorAll('#actionable');
-    if (elementArray.length) {
-      console.log(elementArray)
-      elementArray.forEach((element) => {
-        element.removeAttribute('href');
-        element.addEventListener('click', (event) => {
-          const targetElement = event.target as HTMLElement;
-          console.log(targetElement.getAttribute('data-id'));
-          console.log(targetElement.getAttribute('data-question'));
-        });
-      });
+  handleQuestionResponseOnQuery(question:string, Id:string){
+    const patientChecks = ["patients list","patient list","patient's list"];
+    const consultationChecks = ['consultations details', 'consultation details'];
+    const transcriptsCheck = ["transcripts", "transcript" ,"transcripts details", "transcript details"];
+    if(patientChecks.some((checks:string)=>question.toLowerCase().includes(checks))){
+      this.inputMessage.nativeElement.value = "Provide me consultation details of this patient Id-" + Id;
+    }else if (consultationChecks.some((checks:string)=>question.toLowerCase().includes(checks))){
+      this.inputMessage.nativeElement.value = "Provide me summary details of this patient Id-" + Id;
+    }else if (transcriptsCheck.some((checks:string)=>question.toLowerCase().includes(checks))){
+      this.inputMessage.nativeElement.value = "Provide me transcript detail of this transcript Id-" + Id;
     }
   }
 
@@ -806,7 +817,6 @@ export class AskAiComponent {
     this.askAIservice.deleteThread(thread?.thread_id).subscribe({
       next: (response: any) => {
         if (response) {
-          this.loadMessagesForThread();
         }
       },
       complete: () => {

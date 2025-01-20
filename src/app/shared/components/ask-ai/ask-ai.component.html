@@ -30,7 +30,6 @@
 
 
                 <div class="askAiChatWrapper">
-
                     <main class="chatMain h-100">
                         <ng-container>
                             <div class="leftPannel">
@@ -51,17 +50,6 @@
                                             [src]="askAIservice.askAIContext$() === askAIservice.context.globalContext ? 'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg' : 'assets/icons/dr-home/patient-session/artificial-intelligence.svg' ">
                                         <p class="subtitle-medium mb-0 ms-2">Ask Anything</p>
                                     </button>
-                                    @if (askAIservice.askAIContext$() === askAIservice.context.patientContext &&
-                                    askAIservice.askAIContext$() !== askAIservice.context.globalContext) {
-
-                                    <button class="btn toggleswitch d-flex align-items-center"
-                                        [class.active]="!onlyGenerateQuery" (click)="enableQuery()">
-                                        <img
-                                            [src]="!onlyGenerateQuery ? 
-                                                'assets/icons/dr-home/patient-session/artificial-intelligence-active.svg':'assets/icons/dr-home/patient-session/artificial-intelligence.svg'">
-                                        <p class="subtitle-medium mb-0 ms-2">Ask Query</p>
-                                    </button>
-                                    }
                                     }
 
                                     @if (askAIservice.askAIContext$() === askAIservice.context.globalContext) {
@@ -95,7 +83,7 @@
                                 </div>
                                 }
                                 <div class="histroyWrapper" [ngStyle]="{'height': askAIservice.askAIContext$() !==
-                                ASKAI_Context.globalContext ? 'calc(100% - 350px)' : 'calc(100% - 200px)'}">
+                                ASKAI_Context.globalContext ? 'calc(100% - 200px)' : 'calc(100% - 200px)'}">
                                     <header class="d-flex align-items-center justify-content-between">
                                         <div>
                                             <p class="body-medium title mb-0">History</p>
@@ -153,7 +141,7 @@
                             </div>
                             }
                             @if(chatMessage.length){
-                            <div class="chat-messages-container custom-scroll">
+                            <div class="chat-messages-container custom-scroll" id="aiResponseContainer">
                                 <app-conversation-thread>
                                     <app-conversation-message [messages]="chatMessage"></app-conversation-message>
                                 </app-conversation-thread>

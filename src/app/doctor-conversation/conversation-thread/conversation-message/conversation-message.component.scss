@@ -253,8 +253,9 @@
 }
 
 .aiLoading {
-    background:  linear-gradient(#AFA3BC,#696073,#C8BFD1,#6B6275);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #000;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #fff;
 
 }
