@@ -18,6 +18,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { AuthService } from '../../shared/services/auth.service';
+import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 
 @Component({
   selector: 'app-create-conversation',
@@ -136,7 +137,8 @@ export class CreateConversationComponent implements OnInit {
   modalService = inject(MatDialog);
   ngZone = inject(NgZone);
   toasterService = inject(ToasterService);
-  authService = inject(AuthService)
+  authService = inject(AuthService);
+  askAiService = inject(AskAiService)
 
   dummyMessages: any[] = [];
   userSymtopms: any[] = [];

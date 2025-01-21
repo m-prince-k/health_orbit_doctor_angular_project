@@ -17,6 +17,7 @@ import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import { DateService } from '../../shared/services/date.service';
+import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 
 
 @Component({
@@ -62,6 +63,7 @@ export class DrHomeComponent implements OnInit {
   patientFormService = inject(PatientFormService);
   recordingService = inject(RecodingService);
   dateService = inject(DateService);
+  askAiService = inject(AskAiService);
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
@@ -89,6 +91,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.askAiService.isOnlyQueryEnable.update((prevValue) => prevValue = true);
     this.newConsultationForm();
     this.conversationService.isTranslate.set(true);
     this.searchForm = new FormGroup({

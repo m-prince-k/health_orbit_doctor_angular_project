@@ -50,7 +50,7 @@
                                     </button>
                                     }
 
-                                    @if (askAIservice.askAIContext$() === askAIservice.context.globalContext) {
+                                    @if (askAIservice.isOnlyQueryEnable()) {
                                     <button class="btn toggleswitch d-flex align-items-center"
                                         [class.active]="!onlyGenerateQuery" (click)="enableQuery()">
                                         <img

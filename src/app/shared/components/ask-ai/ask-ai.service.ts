@@ -23,11 +23,12 @@ export class AskAiService {
   askAIContext$: WritableSignal<ASKAI_TYPE> = signal(this.context.globalContext);
   activeSessionId$:WritableSignal<number> = signal(0);
   isTabEnable$:WritableSignal<boolean> = signal(false);
+  isOnlyQueryEnable:WritableSignal<boolean> = signal(false);
   private base: string = 'https://rag.healthorbit.ai';
   constructor() { }
   private Generate_Refer_letter = 'upload_and_query';
 
-  userChoice$: WritableSignal<string> = signal('');
+  userChoice$: WritableSignal<string | null> = signal(null);
 
   askAiChatProcesss: WritableSignal<ASKAICHATRESPONSE[]> = signal([])
 
