@@ -1,1 +1,0 @@
-import{Nb as o,Ob as a,ic as p,ob as i}from"./chunk-YY2CHYTW.js";import"./chunk-WWX6BADO.js";var s=(()=>{let e=class e{};e.\u0275fac=function(n){return new(n||e)},e.\u0275cmp=i({type:e,selectors:[["app-market-place"]],decls:2,vars:0,template:function(n,c){n&1&&(o(0,"p"),p(1,"Market Place"),a())},encapsulation:2});let t=e;return t})();export{s as MarketPlaceComponent};
