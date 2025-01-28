@@ -74,17 +74,10 @@
                                         <img src="../../../assets/icons/edit.svg" alt="editSummary">
                                     </button>
 
-                                    @if((selectedPromptId === 28 || selectedPrompt === 'medical discharge summary') ||
-                                    (selectedPromptId === 29 || selectedPrompt === 'medical summary imcu' )){
-
-                                    <button class="action-btn" (click)="dowanloadPdf()" matTooltip="Download Report">
-                                        <img src="assets/icons/dr-summary/import.svg" alt="import">
-                                    </button>
-                                    }@else{
+                                   
                                     <a [href]="report_url || null" download class="action-btn"
                                         matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
                                             alt="import"></a>
-                                    }
                                     }
                                 </div>
                             </div>
