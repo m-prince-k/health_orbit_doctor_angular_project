@@ -18,7 +18,7 @@ import { ToasterService } from '../../shared/services/toaster.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [SharedModule, CookieComponent],
+  imports: [SharedModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
