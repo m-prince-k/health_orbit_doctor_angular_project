@@ -8,7 +8,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 @Component({
   selector: 'app-conversation-message',
   standalone: true,
-  imports: [NgClass, NgIf, NgFor, SharedModule, InitialsPipe],
+  imports: [NgClass, NgFor, SharedModule, InitialsPipe],
   templateUrl: './conversation-message.component.html',
   styleUrl: './conversation-message.component.scss'
 })
@@ -56,7 +56,6 @@ export class ConversationMessageComponent {
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnChanges() {
-    console.log(this.messages, "a=message")
   }
   ngOnInit() {
     

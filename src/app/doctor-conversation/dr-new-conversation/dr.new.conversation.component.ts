@@ -412,14 +412,13 @@ export class DrNewConversationComponent implements OnInit {
       this.optimizeTranscriptBackup = optimized_transcript_input;
       try {
         const optimized_transcript = JSON.parse(optimized_transcript_input);
-        console.log(optimized_transcript["OptimizedTranscription"])
         const optimized_transcript_array = optimized_transcript["OptimizedTranscription"];
         if (optimized_transcript_array.length) {
           let data = optimized_transcript_array.map((data: { start: string, text: string, speaker?: string }) => {
             if ("speaker" in data) {
               return {
                 start: data.start,
-                text: data.speaker + ": " + data.text
+                text: data.speaker ? data.speaker + ": " + data.text : data.text
               }
             } else {
               return {
@@ -432,7 +431,6 @@ export class DrNewConversationComponent implements OnInit {
             JSONText: optimized_transcript["JSONText"],
             OptimizedTranscription: data
           }
-          console.log(formatedResponse, "data");
         }
         this.conversationType = Array.isArray(
           optimized_transcript?.OptimizedTranscription
@@ -563,7 +561,6 @@ export class DrNewConversationComponent implements OnInit {
 
           this.taskId = response?.task_id;
           const modalType = response?.model_type;
-          // this.taskId  = "5bb42350-14f8-4903-9aa8-95e0058d7a4a";
           if (this.taskId) {
             this.startWebSocketTask(this.taskId, isAudioRecorded, modalType);
           } else {
@@ -742,7 +739,6 @@ export class DrNewConversationComponent implements OnInit {
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
             if (response?.data?.optimized_transcript) {
-              this.postPatientHistory();
               this.toasterService.showToaster({
                 title: "Success",
                 message: 'Optimized Transcript generated successfully',
@@ -937,18 +933,13 @@ export class DrNewConversationComponent implements OnInit {
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId, modalType);
 
-    // handle error on disconnect
-
     this.wsService.onConnectError((error) => {
       this.wsService.closeWebSocket();
       this.showDownloadAudio(isAudioRecorded);
     })
 
-
-
     // Handle task status updates
     this.wsService.onTaskStatus((data) => {
-      console.log('Task status:', data.status);
       switch (data.status) {
         case "pending":
           this.toasterService.showToaster(
@@ -961,11 +952,11 @@ export class DrNewConversationComponent implements OnInit {
           break;
         case "success":
           this.isTaskCompleted = true;
-          console.log('Summary generation completed successfully:', data);
           // Fetch details via API or other logic
           this.fetchTaskDetails(data, isAudioRecorded);
           break;
         case "unknown":
+          this.wsService.closeWebSocket();
           this.showDownloadAudio(isAudioRecorded);
           this.toasterService.showToaster(
             {
@@ -983,7 +974,8 @@ export class DrNewConversationComponent implements OnInit {
       console.error('WebSocket Error:', error.message);
 
       // Show error message
-
+     this.wsService.closeWebSocket();
+      this.showDownloadAudio(isAudioRecorded);
       this.toasterService.showToaster(
         {
           title: 'Error',
@@ -996,14 +988,12 @@ export class DrNewConversationComponent implements OnInit {
 
   private fetchTaskDetails(data: any, isAudioRecorded: File): void {
     // Call an API to fetch task details or handle further processing
-    console.log('Fetching details for task:', data.taskId);
     const payload = {
       task_id: this.taskId
     }
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {
         if (response) {
-          console.log(response);
           this.toasterService.showToaster(
             {
               title: data?.status,
@@ -1024,6 +1014,9 @@ export class DrNewConversationComponent implements OnInit {
           },
           'error-light'
         );
+      },
+      complete: ()=>{
+        this.commonService.hideLoader();
       }
     })
     // Example API call logic can be added here.
@@ -1231,7 +1224,6 @@ export class DrNewConversationComponent implements OnInit {
 
           // Selecting the latest session
           const latestSession = sessionData[sessionData.length - 1] ?? {};
-          console.log(latestSession?.id, "latestSession")
           this.askAiService.activeSessionId$.update((prevValue) => prevValue = latestSession?.id);
           this.selectedSession = {
             ...latestSession,
@@ -1734,7 +1726,6 @@ export class DrNewConversationComponent implements OnInit {
   showSuggestionBox(event: MouseEvent, errorIndex: number, showIndex: number) {
     this.currentErrorIndex = errorIndex;
     this.showIndex = showIndex;
-    console.log(this.currentErrorIndex, this.showIndex);
     const error = this.errors[errorIndex];
     const errorKey = this.errors[errorIndex]?.key;
     this.updateHighlightboxContent(error, errorKey, this.currentErrorIndex);

@@ -269,8 +269,7 @@ export class DrSettingsComponent {
     updateAIModal() {
         const audioModalData = this.audioAIModal.filter((modal: any) => modal.name === this.modalForm.value.audioModal);
         const chatCompletionModalData = this.chatCompletionAIModal.filter((modal: any) => modal.name === this.modalForm.value.chatCompletionModal);
-  const optimizeAiModalData = this.filteredOptimiseModal.filter((modal: any) => modal.name === this.modalForm.value.optimizeAiModal);
-        const payload = [...audioModalData, ...chatCompletionModalData,...optimizeAiModalData];
+        const payload = [...audioModalData, ...chatCompletionModalData];
         this.doctorService.storeModal(payload).subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
@@ -394,7 +393,6 @@ export class DrSettingsComponent {
         this.modalForm = new FormGroup({
             audioModal: new FormControl('', [Validators.required]),
             chatCompletionModal: new FormControl('', [Validators.required]),
-             optimizeAiModal: new FormControl('', [Validators.required])
         });
         this.appSetting = new FormGroup({
             maintainance_mode: new FormControl('', [Validators.required]),

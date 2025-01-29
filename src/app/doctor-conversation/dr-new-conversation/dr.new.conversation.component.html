@@ -77,7 +77,7 @@
                                    
                                     <a [href]="report_url || null" download class="action-btn"
                                         matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
-                                            alt="import"></a>
+                                            alt="import"></a>  
                                     }
                                 </div>
                             </div>
@@ -348,11 +348,16 @@
                                     <span class="count">{{sessionList.length}}</span>
                                 </div>
                                 @if (summaryToggaled) {
-                                <div class="play-pause">
+                                <div class="play-pause d-flex align-items-center">
                                     @if (file_url) {
                                     <audio controls #audioPlayer *ngIf="file_url">
                                         <source [src]="file_url">
                                     </audio>
+                                    <button class="transcriptBtn" matTooltip="Download Audio" *ngIf="file_url">
+                                        <a download [href]="file_url">
+                                            <img src="assets/icons/dr-summary/import.svg" />
+                                        </a>
+                                    </button>
                                     }
                                 </div>
                                 }
@@ -743,7 +748,8 @@
                         <p class="subtitle">Add New Line</p>
                     </button>
                     }
-                    }@else {
+                    }
+                    @else {
                         <p class="body" [class.editable]="isSummaryEditable" [innerHTML]="item.value || ''"
                         [contentEditable]="isSummaryEditable" (blur)="onItemBlur($event,mainIndex)"></p>
                     }
