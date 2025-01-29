@@ -93,6 +93,15 @@ export class DrSidebarComponent implements OnInit {
             activeRouteClass: ['active-route'],
             url: '/home/organisation/settings'
         }
+    ];
+
+    salesRole = [
+        {
+            label: 'User List',
+            icon: 'assets/icons/sidebar/category.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/sales/user-list'
+        },
     ]
 
     authService = inject(AuthService);

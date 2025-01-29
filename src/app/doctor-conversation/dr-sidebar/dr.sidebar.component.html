@@ -14,18 +14,27 @@
             }
         </ul>
         }@else if(authService.loginRole === 'Admin'){
-            <ul>
-                @for (item of adminRoutes ; track $index) {
-                <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
-                    <img [src]="item.icon" alt="logo">
-                    <p>{{item.label}}</p>
-                </li>
-                }
-            </ul>
-        }@else {
+        <ul>
+            @for (item of adminRoutes ; track $index) {
+            <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
+                <img [src]="item.icon" alt="logo">
+                <p>{{item.label}}</p>
+            </li>
+            }
+        </ul>
+        }@else if(authService.loginRole === 'Organization') {
         <ul>
             @for (item of organizationRoutes ; track $index) {
             <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
+                <img [src]="item.icon" alt="logo">
+                <p>{{item.label}}</p>
+            </li>
+            }
+        </ul>
+        }@else {
+        <ul>
+            @for (item of salesRole; track $index) {
+            <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass">
                 <img [src]="item.icon" alt="logo">
                 <p>{{item.label}}</p>
             </li>
