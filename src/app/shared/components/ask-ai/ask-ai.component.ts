@@ -97,17 +97,34 @@ export class AskAiComponent {
   coronerfileInput!: ElementRef<HTMLInputElement>;
   @ViewChild('fileUploadModal') uploadModal!: TemplateRef<any>;
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
+  questionText: string="";
+  dischargeThread_id: any;
+  referalThreadId: any;
 
   constructor() {
+    // effect(() => {
+    //   const isOpenASKAI = this.askAIservice.isOpenASKAI();
+    //   if (isOpenASKAI) {
+    //     this.loadMessagesForThread();
+    //     this.startNewThread();
+    //     this.onlyGenerateQuery = true;
+    //     this.threadPagination.page = 1;
+    //   }
+    // },);
     effect(() => {
-      const isOpenASKAI = this.askAIservice.isOpenASKAI();
-      if (isOpenASKAI) {
-        this.loadMessagesForThread();
-        this.startNewThread();
-        this.onlyGenerateQuery = true;
-        this.threadPagination.page = 1;
-      }
+  const isOpenASKAI = this.askAIservice.isOpenASKAI();
+  if (isOpenASKAI) {
+    this.loadMessagesForThread();
+
+    // Defer signal modifications
+    queueMicrotask(() => {
+      this.startNewThread();
+      this.onlyGenerateQuery = true;
+      this.threadPagination.page = 1;
     });
+  }
+});
+
     effect(() => {
       const featureChoice = this.askAIservice.userChoice$();
       console.log(featureChoice);
@@ -217,6 +234,7 @@ export class AskAiComponent {
   }
 
   iniiateFeatures(featureName: string) {
+    
     this.askAIservice.userChoice$.update((prevValue) => (prevValue = ''));
     this.askAIservice.userChoice$.update(
       (prevValue) => (prevValue = featureName)
@@ -236,6 +254,7 @@ export class AskAiComponent {
       const payload = {
         created_by_id: +doctorId,
         session_model_id: this.askAIservice.activeSessionId$()!,
+          question: "create referal summary this patient?"
       };
       this.askAIservice.generateReferalLetter(payload).subscribe({
         next: (response: any) => {
@@ -245,8 +264,10 @@ export class AskAiComponent {
               this.showAISuccess(
                 'Success! Referral letter is successfully generated'
               );
+               this.referalThreadId=response?.thread_id;
+            // this.continueReferalLetter(threadId)
               this.showAIResponse(
-                this.extractHTMLFromMarkdown(`${response?.summary}`),
+                this.extractHTMLFromMarkdown(`${response?.response}`),
                 [],
                 true
               );
@@ -283,6 +304,22 @@ export class AskAiComponent {
     }
     return inputString; // Return empty if no HTML found
   }
+// extractHTMLFromMarkdown(inputString: string | undefined | null) {
+//   if (!inputString) {
+//     console.error('extractHTMLFromMarkdown: inputString is undefined or null');
+//     return ''; // Return empty string to avoid errors
+//   }
+
+//   // Use regex to match HTML content within triple backticks and remove escape sequences
+//   const htmlMatch = inputString.match(/```html\n([\s\S]*?)\n```/);
+
+//   if (htmlMatch) {
+//     // Remove any \n and backslashes from within the HTML
+//     return htmlMatch[1].replace(/\\n/g, '').replace(/\\"/g, '"');
+//   }
+
+//   return inputString; // Return the original string if no HTML is found
+// }
 
   openUploadModal() {
     this.modalRef = this.matDialoge.open(this.uploadModal, {
@@ -293,7 +330,47 @@ export class AskAiComponent {
   }
 
   generateDischargeLetter() {
+    
     this.intializeThread('Generate Discharge Summary', true);
+    const session_modal_id = this.encryptionService.getDecryptedData(
+      'last_session_modal_id'
+    )!;
+    
+    const doctorId = localStorage.getItem('doctorId');
+    if (session_modal_id && doctorId) {
+      const payload = {
+        created_by_id: +doctorId,
+        session_model_id: this.askAIservice.activeSessionId$()!,
+        question: 'create discharge summary ?',
+      };
+      this.askAIservice.generateDischargeSummary(payload).subscribe({
+        next: (response: any) => {
+          if (response) {
+                        
+            this.dischargeThread_id=response?.thread_id;
+            // this.continueDischargeLetter(threadId) 
+            this.chatMessage.pop();
+            this.showAIResponse(
+              this.extractHTMLFromMarkdown(response?.response),
+              [],
+              true
+            );
+            this.scrollToBottom();
+
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          if (error.status === 404) {
+            this.chatMessage.pop();
+            this.showAIError('No SOAP notes found for the specified patient.');
+          }
+        },
+      });
+    }
+  }
+  continueDischargeLetter(messageText: string) { 
+    
+    // this.intializeThread('Generate Discharge Summary', true);
     const session_modal_id = this.encryptionService.getDecryptedData(
       'last_session_modal_id'
     )!;
@@ -302,13 +379,15 @@ export class AskAiComponent {
       const payload = {
         created_by_id: +doctorId,
         session_model_id: this.askAIservice.activeSessionId$()!,
+        question:messageText,
+        thread_id:this.dischargeThread_id,
       };
-      this.askAIservice.generateDischargeSummary(payload).subscribe({
+      this.askAIservice.continueOnThreadDischargeSummary(payload).subscribe({
         next: (response: any) => {
           if (response) {
             this.chatMessage.pop();
             this.showAIResponse(
-              this.extractHTMLFromMarkdown(response?.summary),
+              this.extractHTMLFromMarkdown(response?.response),
               [],
               true
             );
@@ -324,7 +403,46 @@ export class AskAiComponent {
       });
     }
   }
-
+    continueReferalLetter(message:string){ 
+      
+    // this.intializeThread('Generate Discharge Summary', true);
+    // const session_modal_id = this.encryptionService.getDecryptedData(
+    //   'last_session_modal_id'
+    // )!;
+    // const doctorId = localStorage.getItem('doctorId');
+    // if (session_modal_id && doctorId) {
+      const session_modal_id = this.encryptionService.getDecryptedData(
+      'last_session_modal_id'
+    )!;
+    const doctorId = localStorage.getItem('doctorId');
+    if (session_modal_id && doctorId) {
+      const payload = {
+        created_by_id: +doctorId,
+        session_model_id: this.askAIservice.activeSessionId$()!,
+        question:message,
+        thread_id:this.referalThreadId,
+      };
+      this.askAIservice.continueOnThreadReferalLetter(payload).subscribe({
+        next: (response: any) => {
+          if (response) {
+            this.chatMessage.pop();
+            this.showAIResponse(
+              this.extractHTMLFromMarkdown(response?.response),
+              [],
+              true
+            );
+            this.scrollToBottom();
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          if (error.status === 404) {
+            this.chatMessage.pop();
+            this.showAIError('No SOAP notes found for the specified patient.');
+          }
+        },
+      });
+    }
+  }
   selectThread(thread: any) {
     this.chatMessage = [];
     this.threadId = thread?.thread_id;
@@ -440,6 +558,7 @@ export class AskAiComponent {
 
 
   intializeThread(messageText: string, isReturn: boolean = false) {
+    
     if (!this.threadId) {
       const threadData = {
         doctor_name: this.doctorData?.full_name,
@@ -471,11 +590,38 @@ export class AskAiComponent {
     }
   }
 
+  // startAiConversation(messageText: string) {
+  //   
+  //   if (messageText) {
+  //     this.intializeThread(messageText);
+  //      this.continueDischargeLetter(messageText);
+  //      this.continueReferalLetter(messageText);
+
+  //     // this.questionText = messageText;
+  //   }
+  // }
   startAiConversation(messageText: string) {
-    if (messageText) {
+  
+  if (messageText) {
+    const featureChoice = this.askAIservice.userChoice$();
+
+    if (
+      featureChoice !== ASKAIFEATURES.REFERRALLETTER &&
+      featureChoice !== ASKAIFEATURES.DISCHARGESUMMARY
+    ) {
       this.intializeThread(messageText);
     }
+
+
+    if (featureChoice === ASKAIFEATURES.DISCHARGESUMMARY) {
+      this.continueDischargeLetter(messageText);
+    } else if (featureChoice === ASKAIFEATURES.REFERRALLETTER) {
+      this.continueReferalLetter(messageText);
+    } 
   }
+}
+
+
 
   provideInnerHtmlFromResponse(response: any) { 
     const domParser = new DOMParser();
@@ -485,6 +631,7 @@ export class AskAiComponent {
   }
 
   sendMessageAfterThreadCreate(messageText: string) {
+    
     this.isThreadStarted = true;
     messageText = messageText.trim();
 
@@ -674,7 +821,7 @@ export class AskAiComponent {
               this.chatMessage.pop();
               this.showAIError('No Record Found');
             }
-            this.toasterService.error(error?.error?.message);
+            this.toasterService.error("Error! No Record Found");
           },
 
           complete: () => {

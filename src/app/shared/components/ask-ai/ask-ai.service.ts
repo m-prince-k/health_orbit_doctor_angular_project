@@ -94,13 +94,14 @@ export class AskAiService {
   }
 
 
-  generateReferalLetter(payload: { created_by_id: number, session_model_id: number }) {
+  generateReferalLetter(payload: { created_by_id: number, session_model_id: number,question:string }) {
+    
     return this.httpClient.post(`${this.base}/api/api/referral-summary/`, payload, {
       headers: { 'Content-Type': 'application/json' },
     })
   }
 
-  generateDischargeSummary(payload: { created_by_id: number, session_model_id: number }) {
+  generateDischargeSummary(payload: { created_by_id: number, session_model_id: number,question:string }) {
     return this.httpClient.post(`${this.base}/api/api/discharge-summary/ `, payload, {
       headers: { 'Content-Type': 'application/json' },
     })
@@ -108,5 +109,15 @@ export class AskAiService {
 
   saveThread(threadId: string, payload: { question: string, answer: string }) {
     return this.httpClient.post(`${this.base}/api/threads/${threadId}/text-question-answer`, payload);
+  }
+   continueOnThreadDischargeSummary(payload: { created_by_id: number, session_model_id: number,question:string,thread_id:string }) {
+    return this.httpClient.post(`${this.base}/api/api/discharge-summary/ `, payload, {
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+   continueOnThreadReferalLetter(payload: { created_by_id: number, session_model_id: number,question:string,thread_id:string }) {
+    return this.httpClient.post(`${this.base}/api/api/referral-summary/`, payload, {
+      headers: { 'Content-Type': 'application/json' },
+    })
   }
 }
