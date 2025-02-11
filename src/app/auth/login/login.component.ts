@@ -120,6 +120,8 @@ export class LoginComponent implements AfterViewChecked {
               } else if (res?.data?.role_id === RoleCode.ROLE_D) {
                 localStorage.setItem('doctorId', res.data.id.toString());
                 this.routerService.navigateByUrl('/doctor/home');
+              }else if (res?.data?.role_id === RoleCode.ROLE_S){
+                this.routerService.navigateByUrl('/home/sales/user-list');
               }
             } else {
               this.toasterService.showToaster({

@@ -49,6 +49,7 @@ import { DateService } from '../../shared/services/date.service';
 import { RegenerateConfirmationComponent } from '../../shared/components/regenerate-confirmation/regenerate-confirmation.component';
 import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { SafeHTMLPipe } from '../../shared/pipe/safe-html.pipe';
+import { CodesComponent } from './codes/codes.component';
 
 export interface uppendValue {
   summary: string;
@@ -59,6 +60,7 @@ export interface uppendValue {
   optimized_transcript: string;
   report_url: string;
   file_url: string;
+  mcd_codes: string,
 }
 @Component({
   selector: 'app-dr-home',
@@ -69,6 +71,7 @@ export interface uppendValue {
     DrPatientProfileComponent,
     PatientFormComponent,
     NgIf, MatDialogModule,
+    CodesComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -83,9 +86,10 @@ export class DrNewConversationComponent implements OnInit {
   selectedSessionList: any[] = [];
   selectedTemplateList: any[] = [];
   errors: any[] = [];
-  summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
+  summaryDataList: string[] = ['Summary', 'ICD-10 Code', 'CPT Code', 'SNOMED CT Code'];
   CPTCodes: [] = [];
   ICDCodes: [] = [];
+  snowMedCode: [] = [];
   tableColumn = ['Code', 'Description'];
   isTranscriptGenerated: boolean = false;
   summaryToggaled: boolean = false;
@@ -235,7 +239,7 @@ export class DrNewConversationComponent implements OnInit {
       // process summary
       this.update_summary(data);
       // process codes
-      this.update_codes(data?.codes);
+      this.update_codes(data?.codes || data?.mcd_codes);
       // process notes
       this.update_note(data?.note);
     }
@@ -363,19 +367,15 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   update_codes(codes: string) {
+    console.log(codes)
     if (codes) {
-      const icd = JSON.parse(codes)?.icd;
-      const cpt = JSON.parse(codes)?.cpt;
-      if (icd) {
-        this.ICDCodes = icd;
-      } else {
-        this.ICDCodes = [];
-      }
-      if (cpt) {
-        this.CPTCodes = cpt;
-      } else {
-        this.CPTCodes = [];
-      }
+      const icd = JSON.parse(codes)?.icd?.value;
+      const cpt = JSON.parse(codes)?.cpt?.value;
+      const snomed = JSON.parse(codes)?.snomed?.value;
+      console.log(icd, cpt, snomed)
+      icd ? this.ICDCodes = icd : [];
+      cpt ? this.CPTCodes = cpt : [];
+      snomed ? this.snowMedCode = snomed : [];
     }
   }
 
@@ -745,6 +745,7 @@ export class DrNewConversationComponent implements OnInit {
               }, 'success-light');
               this.optimizeTranscriptBackup =
                 response?.data?.optimized_transcript;
+              this.generateCodes();
               this.update_optimized_transcript(
                 response?.data?.optimized_transcript
               );
@@ -974,7 +975,7 @@ export class DrNewConversationComponent implements OnInit {
       console.error('WebSocket Error:', error.message);
 
       // Show error message
-     this.wsService.closeWebSocket();
+      this.wsService.closeWebSocket();
       this.showDownloadAudio(isAudioRecorded);
       this.toasterService.showToaster(
         {
@@ -1015,7 +1016,7 @@ export class DrNewConversationComponent implements OnInit {
           'error-light'
         );
       },
-      complete: ()=>{
+      complete: () => {
         this.commonService.hideLoader();
       }
     })
@@ -2236,7 +2237,7 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  onItemBlur(event:Event, parentIndex:number){
+  onItemBlur(event: Event, parentIndex: number) {
     const inputValue = (event.target as HTMLElement).textContent!.trim();
     if (inputValue) {
       this.backupSummaryData[parentIndex].value = [inputValue];
@@ -2346,6 +2347,32 @@ export class DrNewConversationComponent implements OnInit {
     if (!this.notesValue) {
       this.hideNotesButton = true;
     }
+  }
+
+  generateCodes() {
+    this.ICDCodes = [];
+    this.CPTCodes = [];
+    this.snowMedCode = [];
+    const payload = {
+      transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id
+    }
+    this.conversationService.generateCodes(payload).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          ;
+          this.toasterService.showToaster({
+            title: "Success",
+            message: response?.message,
+          }, 'success-light')
+          const parsedCodes = JSON.parse(response?.data?.mcd_code);
+          this.ICDCodes = parsedCodes["icd"]?.value;
+          this.CPTCodes = parsedCodes["cpt"]?.value;
+          this.snowMedCode = parsedCodes["snomed"]?.value;
+          this.changeDetectionRef.detectChanges();
+          console.log(response, "ICD and CPT codes")
+        }
+      }
+    })
   }
   ngOnDestroy() {
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);

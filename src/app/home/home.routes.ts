@@ -21,6 +21,10 @@ export const routes: Routes = [
             {
                 path: 'organisation',
                 loadChildren: () => import('./admin/organisation.routes').then(m => m.routes),
+            },
+            {
+                path:'sales',
+                loadChildren:()=>import('./sales/sales.routes').then(m=>m.routes)
             }
         ]
     },

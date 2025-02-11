@@ -164,12 +164,21 @@
                                     </div>
                                 </ng-container>
                                 }
-                                @if (selectedSummary==='ICD Code') {
-                                <h2 class="text-center my-4">Coming Soon</h2>
-                                }
-                                @if (selectedSummary==='CPT Code') {
-                                <h2 class="text-center my-4">Coming Soon</h2>
-                                }
+                                @if (selectedSummary==='ICD-10 Code') {
+                                    <h2 class="text-center my-4">
+                                        <app-codes [codeValue]="ICDCodes" [codeType]="'ICD'"></app-codes>
+                                    </h2>
+                                    }
+                                    @if (selectedSummary==='CPT Code') {
+                                    <h2 class="text-center my-4">
+                                        <app-codes [codeValue]="CPTCodes" [codeType]="'CPT'"></app-codes>
+                                    </h2>
+                                    }
+                                    @if (selectedSummary==='SNOMED CT Code') {
+                                    <h2 class="text-center my-4">
+                                        <app-codes [codeValue]="snowMedCode" [codeType]="'snomed'"></app-codes>
+                                    </h2>
+                                    }
                             </main>
                             <ng-container *ngIf="hideNotesForm">
                                 <div class="note-value" *ngIf="is_addNote || notesValue">
