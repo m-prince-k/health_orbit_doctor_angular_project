@@ -743,8 +743,7 @@ export class DrNewConversationComponent implements OnInit {
                 title: "Success",
                 message: 'Optimized Transcript generated successfully',
               }, 'success-light');
-              this.optimizeTranscriptBackup =
-                response?.data?.optimized_transcript;
+              this.optimizeTranscriptBackup = response?.data?.optimized_transcript;
               this.generateCodes();
               this.update_optimized_transcript(
                 response?.data?.optimized_transcript
