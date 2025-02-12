@@ -79,6 +79,11 @@
                                         matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
                                             alt="import"></a>  
                                     }
+
+                                    @if (selectedSummary!=='Summary') {
+                                        <button class="action-btn"><img src="assets/icons/rotate-left.svg"
+                                                (click)="generateCodes()" alt="copy" matTooltip="Regenerate Codes"></button>
+                                        }
                                 </div>
                             </div>
                         </header>
