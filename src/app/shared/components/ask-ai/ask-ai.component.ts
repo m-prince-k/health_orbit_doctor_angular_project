@@ -382,6 +382,8 @@ export class AskAiComponent {
         question:messageText,
         thread_id:this.dischargeThread_id,
       };
+      this.showUserResponse(messageText);
+      this.showAILoading();
       this.askAIservice.continueOnThreadDischargeSummary(payload).subscribe({
         next: (response: any) => {
           if (response) {
@@ -422,6 +424,8 @@ export class AskAiComponent {
         question:message,
         thread_id:this.referalThreadId,
       };
+      this.showUserResponse(message);
+      this.showAILoading();
       this.askAIservice.continueOnThreadReferalLetter(payload).subscribe({
         next: (response: any) => {
           if (response) {
