@@ -2372,8 +2372,8 @@ export class DrNewConversationComponent implements OnInit {
             title: "Success",
             message: response?.message,
           }, 'success-light');
-          if(response?.data?.mcd_code){
-            this.update_codes(response?.data?.mcd_code);
+          if(response?.data?.mcd_codes){
+            this.update_codes(response?.data?.mcd_codes);
           }
           
         }
