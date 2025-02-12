@@ -82,7 +82,7 @@
 
                                     @if (selectedSummary!=='Summary') {
                                         <button class="action-btn"><img src="assets/icons/rotate-left.svg"
-                                                (click)="generateCodes()" alt="copy" matTooltip="Regenerate Codes"></button>
+                                                (click)="retryCodes()" alt="copy" matTooltip="Regenerate Codes"></button>
                                         }
                                 </div>
                             </div>
@@ -171,7 +171,7 @@
                                 }
                                 @if (selectedSummary==='ICD-10 Code') {
                                     <h2 class="text-center my-4">
-                                        <app-codes [codeValue]="ICDCodes" [codeType]="'ICD'"></app-codes>
+                                        <app-codes [codeValue]="ICDCodes" [codeType]="'ICD-10'"></app-codes>
                                     </h2>
                                     }
                                     @if (selectedSummary==='CPT Code') {
@@ -181,7 +181,7 @@
                                     }
                                     @if (selectedSummary==='SNOMED CT Code') {
                                     <h2 class="text-center my-4">
-                                        <app-codes [codeValue]="snowMedCode" [codeType]="'snomed'"></app-codes>
+                                        <app-codes [codeValue]="snowMedCode" [codeType]="'SNOMED CT'"></app-codes>
                                     </h2>
                                     }
                             </main>
