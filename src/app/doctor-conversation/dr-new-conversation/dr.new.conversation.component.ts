@@ -2349,6 +2349,14 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
+
+  retryCodes(){
+    this.toasterService.showToaster({
+      title:"In Progress",
+      message:"Retrying to generate codes"
+    },'info-light');
+    this.generateCodes();
+  }
   generateCodes() {
     this.ICDCodes = [];
     this.CPTCodes = [];
