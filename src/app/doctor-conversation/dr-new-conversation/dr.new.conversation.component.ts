@@ -732,6 +732,7 @@ export class DrNewConversationComponent implements OnInit {
 
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
+      this.generateCodes();
       this.optimizeTranscriptFailed = false;
       this.retryCount++;
       this.toasterService.showToaster({
@@ -747,7 +748,6 @@ export class DrNewConversationComponent implements OnInit {
                 message: 'Optimized Transcript generated successfully',
               }, 'success-light');
               this.postPatientHistory();
-              this.generateCodes();
               this.optimizeTranscriptBackup =
                 response?.data?.optimized_transcript;
               this.update_optimized_transcript(
@@ -2367,8 +2367,8 @@ export class DrNewConversationComponent implements OnInit {
             title: "Success",
             message: response?.message,
           }, 'success-light');
-          if(response?.data?.mcd_code){
-            this.update_codes(response?.data?.mcd_code);
+          if(response?.data?.mcd_codes){
+            this.update_codes(response?.data?.mcd_codes);
           }
           
         }
