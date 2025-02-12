@@ -368,6 +368,9 @@ export class DrNewConversationComponent implements OnInit {
   update_codes(codes: string) {
     console.log(codes)
     if (codes) {
+      this.ICDCodes = [];
+      this.CPTCodes = [];
+      this.snowMedCode = [];
       const icd = JSON.parse(codes)?.icd?.value;
       const cpt = JSON.parse(codes)?.cpt?.value;
       const snomed = JSON.parse(codes)?.snomed?.value;
@@ -1205,9 +1208,6 @@ export class DrNewConversationComponent implements OnInit {
 
           const sessionData = response?.data?.sessions ?? [];
           if (sessionData.length === 0) return;
-
-          this.appendData(sessionData[0]);
-
           // Sorting session list and formatting creation dates
           this.sessionList = sessionData
             .sort((a: any, b: any) => (a.id ?? 0) - (b.id ?? 0))
@@ -1261,6 +1261,8 @@ export class DrNewConversationComponent implements OnInit {
 
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
+          this.appendData(sessionData[0]);
+
         },
         error: (err) => {
           console.error("Error fetching consultation details:", err);
@@ -2361,13 +2363,11 @@ export class DrNewConversationComponent implements OnInit {
           this.toasterService.showToaster({
             title: "Success",
             message: response?.message,
-          }, 'success-light')
-          const parsedCodes = JSON.parse(response?.data?.mcd_code);
-          this.ICDCodes = parsedCodes["icd"]?.value;
-          this.CPTCodes = parsedCodes["cpt"]?.value;
-          this.snowMedCode = parsedCodes["snomed"]?.value;
-          this.changeDetectionRef.detectChanges();
-          console.log(response, "ICD and CPT codes")
+          }, 'success-light');
+          if(response?.data?.mcd_code){
+            this.update_codes(response?.data?.mcd_code);
+          }
+          
         }
       }
     })
