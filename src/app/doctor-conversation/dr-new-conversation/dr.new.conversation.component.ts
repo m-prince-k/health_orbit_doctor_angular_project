@@ -632,22 +632,16 @@ export class DrNewConversationComponent implements OnInit {
         title: 'Error',
         message: response.message,
       }, 'error-light');
-      this.showDownloadAudio(isAudioRecorded);
+      this.showDownloadAudio(isAudioRecorded,response.message);
     }
   }
 
   private handleTranscriptError(error: HttpErrorResponse, isAudioRecorded: File): void {
     this.commonService.hideLoader();
     if (error?.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
-      this.showDownloadAudio(isAudioRecorded);
+      this.showDownloadAudio(isAudioRecorded,error.message);
     } else {
-      this.showDownloadAudio(isAudioRecorded);
-      if (error?.error?.message) {
-        this.toasterService.showToaster({
-          title: 'Error',
-          message: error.error.message,
-        }, 'error-light');
-      }
+      this.showDownloadAudio(isAudioRecorded,error.error.message || error.message);
     }
   }
 
@@ -936,8 +930,6 @@ export class DrNewConversationComponent implements OnInit {
 
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
-      console.log('WebSocket connection error, attempting reconnection...');
-      // this.reconnectWebSocket(taskId, modalType,isAudioRecorded);
       if(this.socketRetryCount === this.maxSocketRetryCount){
         this.fetchTaskDetails(taskId, isAudioRecorded);
         this.socketRetryCount = 0;
@@ -946,9 +938,8 @@ export class DrNewConversationComponent implements OnInit {
     });
 
     this.wsService.onError((error) => {
-      console.log('WebSocket Error:', error.message);
       this.wsService.closeWebSocket();
-      this.showDownloadAudio(isAudioRecorded);
+      this.showDownloadAudio(isAudioRecorded, error.message);
       this.toasterService.showToaster(
         {
           title: 'Error',
@@ -964,7 +955,6 @@ export class DrNewConversationComponent implements OnInit {
 
 // Separate function to handle task status updates
 private handleTaskStatus(data: any, isAudioRecorded: File): void {
-    console.log(data, "task status");
     switch (data.status) {
         case "pending":
             this.toasterService.showToaster(
@@ -978,24 +968,9 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
             break;
         case "failed":
             this.wsService.closeWebSocket();
-            this.showDownloadAudio(isAudioRecorded);
-            this.toasterService.showToaster(
-                { title: 'Unknown Error', message:data.message },
-                'error-light'
-            );
+            this.showDownloadAudio(isAudioRecorded,data.message);
             break;
     }
-}
-
-// Reconnect WebSocket with necessary setup
-private reconnectWebSocket(taskId: string, modalType: number,isAudioRecorded:File): void {
-    this.wsService.closeWebSocket();
-    this.wsService.initializeWebSocketConnection();
-    this.wsService.startTask(taskId, modalType);
-
-    // Ensure task status updates continue after reconnection
-    this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded));
-    // retry every 10000
 }
 
 
@@ -1007,11 +982,13 @@ private reconnectWebSocket(taskId: string, modalType: number,isAudioRecorded:Fil
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {
         if (response) {
-          this.wsService.closeWebSocket(); 
+          if(this.wsService.socket && this.wsService.socket.connected){
+            this.wsService.closeWebSocket(); 
+          }
           this.toasterService.showToaster(
             {
               title: data?.status,
-              message: "Hold on transcript is generating  completed successfully",
+              message: "Transcript generated successfully",
             },
             'success-light'
           );
@@ -1019,8 +996,7 @@ private reconnectWebSocket(taskId: string, modalType: number,isAudioRecorded:Fil
         }
       },
       error: (error: HttpErrorResponse) => {
-        console.log(error)
-        if(error.status ===302){
+        if(error.status === 302){
           this.toasterService.showToaster({
             title:"In Progress",
             message:error.error.message
