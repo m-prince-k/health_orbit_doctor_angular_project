@@ -955,12 +955,13 @@ export class DrNewConversationComponent implements OnInit {
 
 // Separate function to handle task status updates
 private handleTaskStatus(data: any, isAudioRecorded: File): void {
+  console.log(data.status)
     switch (data.status) {
         case "pending":
+          console.log(data.status)
             this.toasterService.showToaster(
                 { title: data?.status, message: data?.message },
-                'processing-light'
-            );
+                'processing-light');
             break;
         case "success":
             this.isTaskCompleted = true;
