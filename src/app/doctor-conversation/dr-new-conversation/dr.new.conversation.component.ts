@@ -990,9 +990,10 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {
         if (response) {
-          if(this.wsService.socket && this.wsService.socket.connected){
+          console.log(this.wsService.socket);
+          if(this.wsService.socket){
             this.wsService.closeWebSocket(); 
-          }
+          } 
           this.toasterService.showToaster(
             {
               title: data?.status,
@@ -1010,6 +1011,9 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
             message:error.error.message
           },'processing-light')
         }else{
+          if(this.wsService.socket){
+            this.wsService.closeWebSocket(); 
+          }
           this.commonService.hideLoader();
           this.showDownloadAudio(isAudioRecorded, error.error.message);
         }
