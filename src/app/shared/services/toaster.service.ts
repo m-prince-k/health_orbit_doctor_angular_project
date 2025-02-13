@@ -21,7 +21,7 @@ export class ToasterService {
     this.toasterConfig.update((prevValue) => prevValue = { ...toasterConfig })
     this.isShowToast.update((prevValue) => prevValue = true);
     this.toasterType.update((prevValue) => prevValue = toasterType);
-    this.closeToaster(duration || 3000)
+    this.closeToaster(duration || 6000)
   }
 
   closeToaster(closeDuration: number) {

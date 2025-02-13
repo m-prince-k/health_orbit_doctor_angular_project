@@ -75,4 +75,17 @@
             }
         }
     }
+
+    &.processing-light{
+        background-color: $primary_blue_700;
+        .contentWrapper {
+            .toastTitle {
+                color: #fff;
+            }
+
+            .toastMsg {
+                color: #fff;
+            }
+        }
+    }
 }

@@ -554,7 +554,7 @@ export class DrNewConversationComponent implements OnInit {
     this.toasterService.showToaster({
       title: 'In Progress',
       message: 'Transcript is being generated.',
-    }, 'info-light');
+    }, 'processing-light');
     this.commonService.showLoader();
     this.conversationService.generateTranscript(formData)
       .pipe(takeUntil(this.destroy$))
@@ -736,7 +736,7 @@ export class DrNewConversationComponent implements OnInit {
       this.toasterService.showToaster({
         title: "In Progress",
         message: 'Optimize Transcript is Generating',
-      }, 'info-light')
+      }, 'processing-light')
       this.conversationService.optimiseTranscript({ session_model_id: +this.selectedSession?.id, transcription_id: this.transcripttion_id, }).subscribe({
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
@@ -937,8 +937,12 @@ export class DrNewConversationComponent implements OnInit {
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
       console.log('WebSocket connection error, attempting reconnection...');
-      
-      this.reconnectWebSocket(taskId, modalType,isAudioRecorded);
+      // this.reconnectWebSocket(taskId, modalType,isAudioRecorded);
+      if(this.socketRetryCount === this.maxSocketRetryCount){
+        this.fetchTaskDetails(taskId, isAudioRecorded);
+        this.socketRetryCount = 0;
+      }
+      this.socketRetryCount++;
     });
 
     this.wsService.onError((error) => {
@@ -965,7 +969,7 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
         case "pending":
             this.toasterService.showToaster(
                 { title: data?.status, message: data?.message },
-                'info-light'
+                'processing-light'
             );
             break;
         case "success":
@@ -992,11 +996,6 @@ private reconnectWebSocket(taskId: string, modalType: number,isAudioRecorded:Fil
     // Ensure task status updates continue after reconnection
     this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded));
     // retry every 10000
-    setTimeout(()=>{this.toasterService.showToaster({
-      title:"In Progress",
-      message:"Transcript is in progress"
-    },'info-light');
-    this.fetchTaskDetails(taskId, isAudioRecorded)},10000)
 }
 
 
@@ -1021,9 +1020,15 @@ private reconnectWebSocket(taskId: string, modalType: number,isAudioRecorded:Fil
       },
       error: (error: HttpErrorResponse) => {
         console.log(error)
-        this.commonService.hideLoader();
-        this.wsService.closeWebSocket(); 
-        this.showDownloadAudio(isAudioRecorded, error.error.message);
+        if(error.status ===302){
+          this.toasterService.showToaster({
+            title:"In Progress",
+            message:error.error.message
+          },'processing-light')
+        }else{
+          this.commonService.hideLoader();
+          this.showDownloadAudio(isAudioRecorded, error.error.message);
+        }
       },
       complete: () => {
         this.commonService.hideLoader();
