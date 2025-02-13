@@ -956,10 +956,8 @@ export class DrNewConversationComponent implements OnInit {
 
 // Separate function to handle task status updates
 private handleTaskStatus(data: any, isAudioRecorded: File): void {
-  console.log(data.status)
     switch (data.status) {
         case "pending":
-          console.log(data.status)
             this.toasterService.showToaster(
                 { title: data?.status, message: data?.message },
                 'processing-light');
@@ -1259,7 +1257,6 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
         },
         error: (err) => {
-          console.error("Error fetching consultation details:", err);
           this.toasterService.showToaster(
             { title: "Error", message: "Failed to fetch consultation details. Please try again later." },
             'error-light'
