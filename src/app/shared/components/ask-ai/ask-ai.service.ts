@@ -80,6 +80,7 @@ export class AskAiService {
     });
   }
   createCorneryReport(payload: any) {
+  
     return this.httpClient.post(
       `${this.base}/api/api/upload_and_query/`,
       payload
@@ -108,16 +109,23 @@ export class AskAiService {
   }
 
   saveThread(threadId: string, payload: { question: string, answer: string }) {
-    return this.httpClient.post(`${this.base}/api/threads/${threadId}/text-question-answer`, payload);
+    return this.httpClient.post(`${this.base}/api/threads/${threadId}/text-question-answer/`, payload);
   }
-   continueOnThreadDischargeSummary(payload: { created_by_id: number, session_model_id: number,question:string,thread_id:string }) {
-    return this.httpClient.post(`${this.base}/api/api/discharge-summary/ `, payload, {
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-   continueOnThreadReferalLetter(payload: { created_by_id: number, session_model_id: number,question:string,thread_id:string }) {
-    return this.httpClient.post(`${this.base}/api/api/referral-summary/`, payload, {
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
+  //  continueOnThreadDischargeSummary(payload: { created_by_id: number, session_model_id: number,question:string,thread_id:string }) {
+  //   return this.httpClient.post(`${this.base}/api/api/discharge-summary/ `, payload, {
+  //     headers: { 'Content-Type': 'application/json' },
+  //   })
+  // }
+  //  continueOnThreadReferalLetter(payload: { created_by_id: number, session_model_id: number,question:string,thread_id:string }) {
+  //   return this.httpClient.post(`${this.base}/api/api/referral-summary/`, payload, {
+  //     headers: { 'Content-Type': 'application/json' },
+  //   })
+  // }
+  // continueCreateCorneryReport(payload: any) {
+  // 
+  //   return this.httpClient.post(
+  //     `${this.base}/api/api/upload_and_query/`,
+  //     payload
+  //   );
+  // }
 }

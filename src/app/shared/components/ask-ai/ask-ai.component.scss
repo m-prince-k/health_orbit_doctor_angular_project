@@ -288,11 +288,14 @@ textarea:focus,
     align-items: center;
     flex-direction: column;
     border-radius: 12px;
+    position: relative;
 
-    .fileuploadControl {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-    }
+  .fileuploadControl {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
   }
 }
