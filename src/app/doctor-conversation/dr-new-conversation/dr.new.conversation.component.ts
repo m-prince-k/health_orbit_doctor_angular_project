@@ -128,6 +128,9 @@ export class DrNewConversationComponent implements OnInit {
     page: 1,
     per_page: 10,
   };
+
+  socketRetryCount: number = 0;
+  maxSocketRetryCount: number = 5;
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
@@ -716,13 +719,13 @@ export class DrNewConversationComponent implements OnInit {
     });
   }
 
-  showDownloadAudio(AudioBlob: File) {
+  showDownloadAudio(AudioBlob: File, errorMessage: string = "Please try again") {
     this.commonService.hideLoader();
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
     this.toasterService.showToaster({
       title: 'Error',
-      message: "Unfortunately, we couldn't upload your file due to a temporary issue. Please download the recording to keep it safe and avoid any data loss."
+      message: errorMessage
     }, 'error-light')
   }
 
@@ -925,55 +928,22 @@ export class DrNewConversationComponent implements OnInit {
     });
 
   }
+  
   startWebSocketTask(taskId: string, isAudioRecorded: File, modalType: number): void {
-    // close socket if any existing 
-    // this.wsService.closeWebSocket();
-
+    // Ensure the WebSocket is initialized
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId, modalType);
 
-    this.wsService.onConnectError((error) => {
-      this.wsService.closeWebSocket();
-      this.showDownloadAudio(isAudioRecorded);
-    })
-
-    // Handle task status updates
-    this.wsService.onTaskStatus((data) => {
-      switch (data.status) {
-        case "pending":
-          this.toasterService.showToaster(
-            {
-              title: data?.status,
-              message: data?.message,
-            },
-            'info-light'
-          );
-          break;
-        case "success":
-          this.isTaskCompleted = true;
-          // Fetch details via API or other logic
-          this.fetchTaskDetails(data, isAudioRecorded);
-          break;
-        case "unknown":
-          this.wsService.closeWebSocket();
-          this.showDownloadAudio(isAudioRecorded);
-          this.toasterService.showToaster(
-            {
-              title: 'Unknown Error',
-              message: "An unknown error occured. Please try again",
-            },
-            'error-light'
-          );
-          break;
-      }
+    // Handle WebSocket errors
+    this.wsService.onConnectError(() => {
+      console.log('WebSocket connection error, attempting reconnection...');
+      
+      this.reconnectWebSocket(taskId, modalType,isAudioRecorded);
     });
 
-    // Handle WebSocket errors
     this.wsService.onError((error) => {
-      console.error('WebSocket Error:', error.message);
-
-      // Show error message
-     this.wsService.closeWebSocket();
+      console.log('WebSocket Error:', error.message);
+      this.wsService.closeWebSocket();
       this.showDownloadAudio(isAudioRecorded);
       this.toasterService.showToaster(
         {
@@ -981,9 +951,54 @@ export class DrNewConversationComponent implements OnInit {
           message: 'WebSocket Error: ' + error.message,
         },
         'error-light'
-      )
+      );
     });
-  }
+
+    // Handle task status updates
+    this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded));
+}
+
+// Separate function to handle task status updates
+private handleTaskStatus(data: any, isAudioRecorded: File): void {
+    console.log(data, "task status");
+    switch (data.status) {
+        case "pending":
+            this.toasterService.showToaster(
+                { title: data?.status, message: data?.message },
+                'info-light'
+            );
+            break;
+        case "success":
+            this.isTaskCompleted = true;
+            this.fetchTaskDetails(data, isAudioRecorded);
+            break;
+        case "failed":
+            this.wsService.closeWebSocket();
+            this.showDownloadAudio(isAudioRecorded);
+            this.toasterService.showToaster(
+                { title: 'Unknown Error', message:data.message },
+                'error-light'
+            );
+            break;
+    }
+}
+
+// Reconnect WebSocket with necessary setup
+private reconnectWebSocket(taskId: string, modalType: number,isAudioRecorded:File): void {
+    this.wsService.closeWebSocket();
+    this.wsService.initializeWebSocketConnection();
+    this.wsService.startTask(taskId, modalType);
+
+    // Ensure task status updates continue after reconnection
+    this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded));
+    // retry every 10000
+    setTimeout(()=>{this.toasterService.showToaster({
+      title:"In Progress",
+      message:"Transcript is in progress"
+    },'info-light');
+    this.fetchTaskDetails(taskId, isAudioRecorded)},10000)
+}
+
 
   private fetchTaskDetails(data: any, isAudioRecorded: File): void {
     // Call an API to fetch task details or handle further processing
@@ -993,6 +1008,7 @@ export class DrNewConversationComponent implements OnInit {
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {
         if (response) {
+          this.wsService.closeWebSocket(); 
           this.toasterService.showToaster(
             {
               title: data?.status,
@@ -1004,17 +1020,12 @@ export class DrNewConversationComponent implements OnInit {
         }
       },
       error: (error: HttpErrorResponse) => {
+        console.log(error)
         this.commonService.hideLoader();
-        this.showDownloadAudio(isAudioRecorded);
-        this.toasterService.showToaster(
-          {
-            title: 'Error',
-            message: error.error.message,
-          },
-          'error-light'
-        );
+        this.wsService.closeWebSocket(); 
+        this.showDownloadAudio(isAudioRecorded, error.error.message);
       },
-      complete: ()=>{
+      complete: () => {
         this.commonService.hideLoader();
       }
     })
@@ -2234,7 +2245,7 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  onItemBlur(event:Event, parentIndex:number){
+  onItemBlur(event: Event, parentIndex: number) {
     const inputValue = (event.target as HTMLElement).textContent!.trim();
     if (inputValue) {
       this.backupSummaryData[parentIndex].value = [inputValue];
