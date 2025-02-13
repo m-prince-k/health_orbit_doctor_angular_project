@@ -217,6 +217,7 @@ export class DrNewConversationComponent implements OnInit {
         this.sessionList.map((session: any) => session?.symptoms)[0] &&
         this.sessionList.map((session: any) => session?.symptoms)[0].split(',');
       this.selectedSession = this.sessionList[0];
+      this.taskId = this.selectedSession?.task_id;
       this.appendData(event?.sessions[0]);
       if (this.selectedSession?.optimized_transcript) {
         this.optimizeTranscriptFailed = false;
