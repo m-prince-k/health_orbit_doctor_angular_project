@@ -100,6 +100,7 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
+  isHasError:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -658,7 +659,7 @@ export class DrNewConversationComponent implements OnInit {
       title: 'Success',
       message: 'Transcript generated successfully.',
     }, 'success-light');
-
+    this.isHasError = response?.data?.has_error;
     this.updateTranscriptData(response);
     this.handleOptimizeTranscript();
   }
@@ -962,10 +963,8 @@ export class DrNewConversationComponent implements OnInit {
 
 // Separate function to handle task status updates
 private handleTaskStatus(data: any, isAudioRecorded: File): void {
-  console.log(data.status)
     switch (data.status) {
         case "pending":
-          console.log(data.status)
             this.toasterService.showToaster(
                 { title: data?.status, message: data?.message },
                 'processing-light');
@@ -990,7 +989,6 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {
         if (response) {
-          console.log(this.wsService.socket);
           if(this.wsService.socket){
             this.wsService.closeWebSocket(); 
           } 
@@ -1209,6 +1207,8 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
 
           const sessionData = response?.data?.sessions ?? [];
           if (sessionData.length === 0) return;
+
+
           // Sorting session list and formatting creation dates
           this.sessionList = sessionData
             .sort((a: any, b: any) => (a.id ?? 0) - (b.id ?? 0))
@@ -1260,13 +1260,12 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
             }
           }
 
+          this.isHasError = sessionData[0]?.has_error;
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
           this.appendData(sessionData[0]);
-
         },
         error: (err) => {
-          console.error("Error fetching consultation details:", err);
           this.toasterService.showToaster(
             { title: "Error", message: "Failed to fetch consultation details. Please try again later." },
             'error-light'
@@ -1353,6 +1352,7 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
           next: (response: get_session_dataRespone) => {
             if (response?.status === 200 && response?.data.length) {
               const data: any = response?.data[0];
+              this.isHasError = response?.data[0]?.has_error;
               this.transcripttion_id = response?.data[0].transcription_id;
               this.selectedPrompt = response?.data[0]?.prompt;
               this.taskId = response?.data[0]?.task_id;
