@@ -96,6 +96,7 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
+  isHasError:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -654,7 +655,7 @@ export class DrNewConversationComponent implements OnInit {
       title: 'Success',
       message: 'Transcript generated successfully.',
     }, 'success-light');
-
+    this.isHasError = response?.data?.has_error;
     this.updateTranscriptData(response);
     this.handleOptimizeTranscript();
   }
@@ -1200,7 +1201,6 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
           const sessionData = response?.data?.sessions ?? [];
           if (sessionData.length === 0) return;
 
-          this.appendData(sessionData[0]);
 
           // Sorting session list and formatting creation dates
           this.sessionList = sessionData
@@ -1253,8 +1253,10 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
             }
           }
 
+          this.isHasError = sessionData[0]?.has_error;
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
+          this.appendData(sessionData[0]);
         },
         error: (err) => {
           this.toasterService.showToaster(
@@ -1343,6 +1345,7 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
           next: (response: get_session_dataRespone) => {
             if (response?.status === 200 && response?.data.length) {
               const data: any = response?.data[0];
+              this.isHasError = response?.data[0]?.has_error;
               this.transcripttion_id = response?.data[0].transcription_id;
               this.selectedPrompt = response?.data[0]?.prompt;
               this.taskId = response?.data[0]?.task_id;

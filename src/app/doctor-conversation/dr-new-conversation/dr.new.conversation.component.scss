@@ -1035,3 +1035,13 @@
     margin-left: 6px;
   }
 }
+
+.noteBanner{
+  background-color: $Error_200;
+  padding: 8px;
+  border-radius: 8px;
+
+  .noteBannerText{
+    color: $Error_500;
+  }
+}
