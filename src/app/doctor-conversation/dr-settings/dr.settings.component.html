@@ -220,7 +220,7 @@
                                             <mat-label class="body-medium form-label">Email</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <input type="email" matInput class="w-100" value="amanroy@gmail.com"
-                                                    formControlName="email">
+                                                    formControlName="email" readonly>
                                             </mat-form-field>
                                         </div>
 
@@ -511,14 +511,14 @@
                                             <mat-label class="body-medium form-label">Email</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <input type="email" matInput class="w-100" value="amanroy@gmail.com"
-                                                    formControlName="email" placeholder="johndoe@gmail.com">
+                                                    formControlName="email" placeholder="johndoe@gmail.com" readonly>
                                             </mat-form-field>
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Phone number</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="email" matInput class="w-100" value="amanroy@gmail.com"
-                                                    formControlName="email" placeholder="johndoe@gmail.com">
+                                                <input type="number" matInput class="w-100" value="amanroy@gmail.com"
+                                                    formControlName="number" placeholder="johndoe@gmail.com">
                                             </mat-form-field>
                                         </div>
                                         <div class="form-group">
@@ -790,7 +790,7 @@
                 <button class="cancelBtn btn" (click)="modalRef.close()">
                     <p class="body-medium mb-0">Cancel</p>
                 </button>
-                <button class="updateBtn btn" (click)="updateChanges()">
+                <button class="updateBtn btn" (click)="updateChanges()" [disabled]="!confirmationPassword.value">
                     <p class="body-medium mb-0">Update</p>
                 </button>
             </div>

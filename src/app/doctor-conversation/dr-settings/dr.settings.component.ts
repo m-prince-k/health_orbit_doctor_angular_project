@@ -185,7 +185,7 @@ export class DrSettingsComponent {
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.mess
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
         })
@@ -208,7 +208,7 @@ export class DrSettingsComponent {
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.message
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
         });
@@ -229,7 +229,7 @@ export class DrSettingsComponent {
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.message
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
         })
@@ -261,7 +261,7 @@ export class DrSettingsComponent {
         } catch (error: any) {
             this.toasterService.showToaster({
                 title:'Error',
-                message:error?.error?.message
+                message:error?.error?.message || error.error || error.error
             },'error-light')
         }
 
@@ -286,7 +286,7 @@ export class DrSettingsComponent {
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.message
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
         })
@@ -317,7 +317,7 @@ export class DrSettingsComponent {
         }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
                 title:'Error',
-                message:error?.error?.message
+                message:error?.error?.message || error.error || error.error
             },'error-light')
         });
     }
@@ -351,7 +351,7 @@ export class DrSettingsComponent {
         }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
                 title:'Error',
-                message:error?.error?.message
+                message:error?.error?.message || error.error || error.error
             },'error-light')
         });
     }
@@ -365,7 +365,7 @@ export class DrSettingsComponent {
         }).catch((error:HttpErrorResponse)=>{
             this.toasterService.showToaster({
                 title:'Error',
-                message:error?.error?.message
+                message:error?.error?.message || error.error || error.error
             },'error-light')
         });
     }
@@ -381,7 +381,8 @@ export class DrSettingsComponent {
         this.organisationForm = new FormGroup({
             name: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
-            address: new FormControl('', [Validators.required])
+            address: new FormControl('', [Validators.required]),
+            number:new FormControl('')
         })
         this.changePasswordForm = new FormGroup({
             current_password: new FormControl('', [Validators.required]),
@@ -479,10 +480,10 @@ export class DrSettingsComponent {
         }).catch((error: HttpErrorResponse) => {
             if (error) {
                 this.modalRef.close();
-                // this.toasterService.error(error?.error?.message);
+                // this.toasterService.error(error?.error?.message || error.error);
                 this.toasterService.showToaster({
                     title: 'Error',
-                    message: error?.error?.message
+                    message: error?.error?.message || error.error || error.error
                 }, 'error-light');
             }
         })
@@ -523,7 +524,7 @@ export class DrSettingsComponent {
                 this.toasterService.showToaster(
                     {
                         title: 'Error',
-                        message: error?.error?.message || 'Failed to update password. Please try again.'
+                        message: error?.error?.message || error.error || error.error || 'Failed to update password. Please try again.'
                     },
                     'error-light'
                 );
@@ -559,7 +560,7 @@ export class DrSettingsComponent {
                     if (error) {
                         this.toasterService.showToaster({
                             title:'Error',
-                            message:error?.error?.message
+                            message:error?.error?.message || error.error || error.error
                         },'error-light')
                         throw error;
                     }
@@ -567,7 +568,7 @@ export class DrSettingsComponent {
             } catch (error: any) {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.message
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
 
@@ -609,8 +610,8 @@ export class DrSettingsComponent {
                     this.toasterService.showToaster({ title: 'Success!', message: 'App settings updated successfully' }, 'success-light');
                 }
             },
-            error: (err) => {
-                this.toasterService.showToaster({ title: 'Error', message: "Try again" }, 'error-light',);
+            error: (error:HttpErrorResponse) => {
+                this.toasterService.showToaster({ title: 'Error', message: error?.error?.message || error.error || error.error }, 'error-light',);
             },
         });
     }

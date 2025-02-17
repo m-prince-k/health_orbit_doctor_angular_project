@@ -997,7 +997,7 @@ resetUserChoice() {
         }
       },
       (error: HttpErrorResponse) => {
-        this.toasterService.error(error?.error?.message);
+        this.toasterService.error(error?.error?.message || error.error);
       }
     );
   }
