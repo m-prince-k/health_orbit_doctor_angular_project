@@ -225,7 +225,7 @@ export class DrHomeComponent implements OnInit {
       error: (error) => {
         this.toasterService.showToaster({
         title: 'Error',
-        message: error?.error?.message
+        message: error?.error?.message || error.error
       }, 'error-light')
       },
       complete: () => {
@@ -331,7 +331,7 @@ export class DrHomeComponent implements OnInit {
         error: (error) => {
           this.toasterService.showToaster({
         title: 'Error',
-        message: error?.error?.message
+        message: error?.error?.message || error.error
       }, 'error-light')
         },
         complete: () => {
