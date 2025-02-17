@@ -59,6 +59,19 @@
                                                 </mat-select>
                                             </mat-form-field>
                                         </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Code Generation Model</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <mat-select value="Healthorbit AI"
+                                                    formControlName="codeGenerationModal">
+                                                    @if(codeGenerationModal.length){
+                                                    @for (item of codeGenerationModal; track $index) {
+                                                    <mat-option [value]="item.name">{{item?.name}}</mat-option>
+                                                    }
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
                                         <button type="button" class="action-btn" (click)="updateAIModal()"
                                             [disabled]="modalForm.invalid">
                                             <p class="body-medium mb-0">Update</p>

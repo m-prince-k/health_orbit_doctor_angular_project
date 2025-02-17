@@ -58,7 +58,7 @@ export class DrPatientProfileComponent implements OnInit {
     @Output() showEditPatientForm:EventEmitter<boolean> = new EventEmitter(false);
 
     ngOnChanges(changes: SimpleChanges) {
-        this.activeConsultation = this.consultationData[0]?.id;
+        // this.activeConsultation = this.consultationData[0]?.id;
         if(this.medicalHistory){
             this.medicalHistory = this.medicalHistory;
         }

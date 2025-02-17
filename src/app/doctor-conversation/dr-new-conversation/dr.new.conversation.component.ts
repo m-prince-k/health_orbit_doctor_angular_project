@@ -233,7 +233,7 @@ export class DrNewConversationComponent implements OnInit {
       //  process report url
       this.update_report_url(data?.report_url);
       //  process transcript
-      this.update_transcript(data?.transcript);
+      this.update_transcript(data?.transcript, data?.file_url);
       //  process optimize transcrip
       this.update_optimized_transcript(data?.optimized_transcript);
       // process summary
@@ -383,13 +383,23 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  update_transcript(transcript: string) {
-    if (transcript) {
+  update_transcript(transcript: string, fileURL?:string) {
+    if (transcript && fileURL) {
       this.transcript_value = transcript;
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
-    } else {
+    } else if (!transcript && fileURL){
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Your file could not be processed. Please try again or upload another file.'
+      }, 'error-light')
+      this.isTranscriptGenerated = false;
+      this.transcriptToggaled = false;
+      this.collapse_btn = false;
+      this.isTranscriptGenerated = false;
+      this.downloadableFileUrl = fileURL;
+    }else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
       this.collapse_btn = false;
@@ -661,7 +671,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private updateTranscriptData(response: Generate_transcript_Response): void {
-    this.update_transcript(response?.data?.transcript);
+    this.update_transcript(response?.data?.transcript, response?.data?.file_url);
     this.update_file_url(response?.data?.file_url);
     this.transcripttion_id = response?.data?.id;
 
