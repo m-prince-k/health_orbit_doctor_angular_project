@@ -40,6 +40,8 @@ export class DrPatientProfileComponent implements OnInit {
     validity: '06 Aug, 2024',
     price: '$10.4',
   };
+
+  selectedDocument!:any;
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
@@ -47,6 +49,7 @@ export class DrPatientProfileComponent implements OnInit {
   commonService = inject(CommonService);
   dateService = inject(DateService);
   askAIService = inject(AskAiService);
+  sanitizer = inject(DomSanitizer);
   router = inject(Router);
   activeConsultation!: number;
   sessionType!: number;
@@ -74,88 +77,49 @@ export class DrPatientProfileComponent implements OnInit {
   @Output() showEditPatientForm: EventEmitter<boolean> = new EventEmitter(false);
   selectedIndex: number = 0;
 
-  ngOnChanges(changes: SimpleChanges) {
-    console.log(this.patientData, "pateint data")
-    this.activeConsultation = this.consultationData[0]?.id;
-    if (this.medicalHistory) {
-      this.medicalHistory = this.medicalHistory;
-    }
-    this.consultationData = this.consultationData.map((consultation: any) => {
-      return {
-        ...consultation,
-        created_at: this.dateService.formatToShortMonthDateYear(
-          consultation?.created_at
-        ),
-      };
-    });
-
-    if(this.patientData.uuid){
-      this.getAllDocuments(this.patientData.uuid);
-    }
-  }
-  selectedDocument: SafeResourceUrl | null = null;
-  selectedDocumentTitle: string | null = null;
-
-  constructor(
-    private sanitizer: DomSanitizer,
-    private activatedRoute: ActivatedRoute
-  ) {
-  }
-  ngOnInit(): void {
-    this.activeConsultation = +this.encryptionService.getDecryptedData(
-      'last_consultation_id'
-    );
-  }
-  getConsultation(data: any, index: number, modalType: string) {
-    const last_consultation_id = this.encryptionService.encrypt(data?.id);
-    localStorage.setItem('last_consultation_id', last_consultation_id);
-    this.activeConsultation = data.id;
-    this.askAIService.patientDetails$.update(
-      (pravValue) =>
-      (pravValue = {
-        id: data?.id,
-        name: this.patientData?.name,
-        age: this.patientData?.age,
-        gender: this.patientData?.gender,
-        activeConsultation: data?.title,
-        activeConsultationId: null,
-        activeRecording: null,
-        activeRecordingId: null,
-      })
-    );
-    this.conversationService
-      .getAllConsultationDetail(data.id)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res: any) => {
-        if (res && res.status === 200) {
-          this.showDetail.emit(res?.data);
-          const encryptedSessionModalId = this.encryptionService.encrypt(
-            res?.data?.sessions[0]?.id
-          );
-          localStorage.setItem(
-            'last_session_modal_id',
-            encryptedSessionModalId
-          );
+    ngOnChanges(changes: SimpleChanges) {
+        // this.activeConsultation = this.consultationData[0]?.id;
+        if(this.medicalHistory){
+            this.medicalHistory = this.medicalHistory;
         }
-      });
-  }
-  showConsultationModel(data: any, modalType: string) {
-    const dialogRef = this.modalService.open(DrConsultationComponent, {
-      width: '80vw',
-      height: '80vh',
-      disableClose: true,
-      data: { modalType: modalType, data: data },
-    });
-    dialogRef
-      .afterClosed()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((res: any) => {
-        if (res) {
-          this.activeConsultation = res?.data?.id;
-          this.showDetail.emit(res?.data);
-        }
-      });
-  }
+        this.consultationData = this.consultationData.map((consultation:any)=>{
+            return {
+                ...consultation, created_at:this.dateService.formatToShortMonthDateYear(consultation?.created_at)
+            }
+        })
+    }
+    ngOnInit(): void {
+        this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
+    }
+
+
+    getConsultation(data: any, index: number, modalType: string) {
+        const last_consultation_id = this.encryptionService.encrypt(data?.id);
+        localStorage.setItem('last_consultation_id', last_consultation_id);
+        this.activeConsultation = data.id;
+        this.askAIService.patientDetails$.update((pravValue)=>pravValue = {id:data?.id,name:this.patientData?.name, age:this.patientData?.age, gender:this.patientData?.gender, activeConsultation:data?.title, activeConsultationId:null, activeRecording:null, activeRecordingId:null})
+        this.conversationService.getAllConsultationDetail(data.id).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+            if (res && res.status === 200) {
+                this.showDetail.emit(res?.data);
+                const encryptedSessionModalId = this.encryptionService.encrypt(res?.data?.sessions[0]?.id);
+                localStorage.setItem('last_session_modal_id',encryptedSessionModalId);
+            }
+        });
+    }
+    showConsultationModel(data: any, modalType: string) {
+        const dialogRef = this.modalService.open(DrConsultationComponent, {
+            width: '80vw',
+            height: '80vh',
+            disableClose: true,
+            data: { modalType: modalType, data: data }
+        });
+        dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+            if (res) {
+                this.activeConsultation = res?.data?.id;
+                this.showDetail.emit(res?.data);
+            }
+        });
+    }
 
   showEditForm() {
     this.showEditPatientForm.emit(true);

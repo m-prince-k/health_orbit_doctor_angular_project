@@ -202,7 +202,7 @@ export class DrSettingsComponent {
                     this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
                     this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
                     this.codeGenerationModal = response?.data?.filter((data: any) => data?.model_category_id === 3);
-                    // this.filteredOptimiseModal = response?.data?.filter((item: { model_category_id: any; }) => item.model_category_id === 3);
+                    this.filteredOptimiseModal = response?.data?.filter((item: { model_category_id: any; }) => item.model_category_id === 3);
                 }
             },
             error: (error: HttpErrorResponse) => {
