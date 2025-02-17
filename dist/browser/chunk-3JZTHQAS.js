@@ -1,1 +1,0 @@
-import{a}from"./chunk-XGSHCLUA.js";import"./chunk-4XDECZMN.js";import"./chunk-KHRIAJVZ.js";import"./chunk-JGIDK272.js";import"./chunk-2YYKUJAM.js";import"./chunk-RGNDWIHZ.js";import"./chunk-JABQCPUS.js";import"./chunk-HHBDFBVI.js";import"./chunk-5AJGSK4H.js";import"./chunk-WWX6BADO.js";export{a as CreateOrganisationComponent};

@@ -915,7 +915,7 @@ export class DrNewConversationComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.toasterService.showToaster({
           title: 'Error',
-          message: error?.error?.message
+          message: error?.error?.message || error.error
         }, 'error-light');
         this.is_summary_available = false;
         this.summaryToggaled = false;
@@ -1013,7 +1013,7 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
             this.wsService.closeWebSocket(); 
           }
           this.commonService.hideLoader();
-          this.showDownloadAudio(isAudioRecorded, error.error.message);
+          this.showDownloadAudio(isAudioRecorded, error.error.message || error.error);
         }
       },
       complete: () => {
@@ -2378,6 +2378,12 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
           }
           
         }
+      },
+      error:(error:HttpErrorResponse)=>{
+        this.toasterService.showToaster({
+          title:"Error",
+          message:error?.error?.message || error.error
+        },'error-light')
       }
     })
   }
