@@ -105,7 +105,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 18px;
-        height: 80vh;
+        height: calc(100% - 80px);
         overflow-y: auto;
         overflow-x: hidden;
         align-content: flex-start;
