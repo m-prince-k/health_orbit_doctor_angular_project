@@ -326,8 +326,8 @@ export class LoginComponent implements AfterViewChecked {
   }
 
   resendOtp(loginOTP: boolean) {
-    this.loginForm.get('otp')?.reset();
-    this.forgotPassForm.get('otp')?.reset();
+     this.loginForm.get('otp')?.reset();  
+  this.forgotPassForm.get('otp')?.reset(); 
     const email = loginOTP ? this.loginForm.get('email')!.value : this.forgotPassForm.get('email')!.value;
     const payload = {
       email: email,
@@ -420,12 +420,33 @@ export class LoginComponent implements AfterViewChecked {
     }
   }
 
-  onInput(event: Event, index: number) {
+onInput(event: Event, index: number) {
+  const input = event.target as HTMLInputElement;
+  let value = input.value;
+
+  // Keep only the last entered digit (replace the previous one automatically)
+  if (value.length > 1) {
+    value = value.charAt(value.length - 1); // Take the latest entered digit
+  }
+
+  // Allow only a single digit (0-9)
+  if (/^\d$/.test(value)) {
+    this.otpControlArray[index].setValue(value); // Replace the existing value
+  } else {
+    this.otpControlArray[index].setValue(''); // Reset if invalid input
+    return;
+  }
+
+  // Move to the next input field automatically
+  if (index < this.otpControlArray.length - 1) {
     const nextInput = this.otpInputs.toArray()[index + 1];
     if (nextInput) {
       nextInput.nativeElement.focus();
     }
   }
+}
+
+
 navigateToLogin(){
   this.routerService.navigate(['/login']);
 }
