@@ -5,16 +5,16 @@
             <mat-icon class="goBack" matTooltip="Back to login" matTooltipPosition="above"
                 (click)="loginOTP = !loginOTP; loginForm.get('otp')?.reset()">arrow_back</mat-icon>
             }
-            <a routerLink="/login" class="title">
-                <img src="../../../assets/icons/logo.svg" class="formLogo" />
+            <a routerLink="/login" class="title text-center">
+                <img src="../../../assets/icons/healthorbit-logo.svg" class="formLogo" />
             </a>
         </div>
         <div class="formWrapper">
             <div>
                 @if(currentRoute==='login'){
-                <p class="font42-500 m-0">Welcome</p>
-                <p class="body">Streamline your consultations with HealthOrbit. Easily set up and manage patient
-                    interactions. Log in to experience the future of healthcare.</p>
+                <p class="font42-500 m-0 text-center">Sign in to continue</p>
+                <p class="body text-center mb-0">login to HealthOrbit AI to continue</p>
+                <p class="body text-center">HealthOrbit Web App.</p>
                 <form [formGroup]="loginForm">
                     @if(!loginOTP){
                     <div class="form-group my-3">
@@ -87,9 +87,8 @@
                 </form>
                 }
                 @if(currentRoute==='forgot-password'){
-                <p class="subText1">Sorry to hear that</p>
-                <p class="subText2">No worries! we’ll help you out. Please enter your registered email to receive
-                    instructions on how to reset your password. We'll help you get back into your account quickly.</p>
+                <p class="subText1 text-center">Sorry to hear that :(</p>
+                <p class="subText2 text-center">Enter your email to receive a reset link. </p>
                 <form [formGroup]="forgotPassForm">
                     <div class="form-group row">
                         @if(sentOtp || validateForgPass){
