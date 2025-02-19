@@ -96,6 +96,7 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
+  isOptimizeTranscriptEditable:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -106,6 +107,7 @@ export class DrNewConversationComponent implements OnInit {
   transcriptValue: string = '';
   summaryDataValue: Array<{ primary_key: string, value: string[] | any[] }> = [];
   backupSummaryData: Array<{ primary_key: string, value: string[] | any[] }> = [];
+  backupOptimizeData!:any;
   notesValue: string = '';
   notesInputValue: string = '';
   currentTime: string = new Date().toISOString();
@@ -136,6 +138,7 @@ export class DrNewConversationComponent implements OnInit {
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
   @ViewChild('editPatientModal', { static: true }) editForm!: TemplateRef<any>;
   @ViewChild('editSummaryModal', { static: true }) editSummaryModal!: TemplateRef<any>;
+  @ViewChild('editoptimizeTranscript', { static: true }) editoptimizeTranscript!: TemplateRef<any>;
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
@@ -405,7 +408,35 @@ export class DrNewConversationComponent implements OnInit {
       })
     }
     this.conversationService.saveOptimizeTranscript(payload).subscribe({
-      next: (response: any) => { }
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          if (response?.data?.optimized_transcript) {
+            this.toasterService.showToaster({
+              title: "Success",
+              message: 'Optimized Transcript saved successfully',
+            }, 'success-light');
+            this.optimizeTranscriptBackup =
+              response?.data?.optimized_transcript;
+              if(this.optimized_transcrip_value){
+                this.optimized_transcrip_value = [];
+                this.update_optimized_transcript(response?.data?.optimized_transcript);
+              }
+            this.optimizeTranscriptFailed = false;
+          } else {
+            this.optimizeTranscriptFailed = true;
+          }
+          if(this.dialogRef){
+            this.dialogRef.close();
+          }
+        } 
+
+      },
+      error:(error:HttpErrorResponse)=>{
+        this.toasterService.showToaster({
+          title: "Error",
+          message: error.error || error.error.message,
+        }, 'error-light');
+      }
     })
   }
 
@@ -452,10 +483,6 @@ export class DrNewConversationComponent implements OnInit {
             }
             );
           }).then(() => {
-            if (this.optimized_transcrip_value) {
-              const oTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
-              this.saveOptimizeTranscript(oTranscript);
-            }
             this.transcriptOption = 'optimised';
             this.changeDetectionRef.detectChanges();
             this.addErrorEventListeners();
@@ -2215,6 +2242,38 @@ export class DrNewConversationComponent implements OnInit {
     this.isSummaryEditable = true;
   }
 
+  editOptimizeTranscript(){
+    this.isOptimizeTranscriptEditable = true;
+    this.dialogRef = this.modalService.open(this.editoptimizeTranscript, {
+      width: '1200px',
+      panelClass: 'editoptimizeTranscript',
+      height:'calc(100% - 100px)',
+      autoFocus: false
+    });
+  }
+
+
+  onSaveChanges(event:any, index:number){
+    const target = event.target as HTMLParagraphElement;
+    this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+    console.log(this.backupOptimizeData, "parsedOPtimize");
+    if(this.backupOptimizeData.length){
+      this.backupOptimizeData[index].start = this.backupOptimizeData[index].start;
+      this.backupOptimizeData[index].text = target.textContent!;
+      console.log(this.backupOptimizeData, "parsedOPtimize");
+    }
+
+  }
+
+  closeOptimizeTranscriptEdit(){
+    this.dialogRef.close();
+  }
+
+  saveOptimizeTranscriptOnEdit(){
+    if(this.backupOptimizeData.length){
+      this.saveOptimizeTranscript(this.backupOptimizeData);
+    }
+  }
   editSummary() {
     this.isSummaryEditable = true;
     this.dialogRef = this.modalService.open(this.editSummaryModal, {
