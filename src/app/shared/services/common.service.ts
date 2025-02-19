@@ -480,9 +480,13 @@ export class CommonService {
       payload = optimizeTranscript.map((item: { start: string, text: { changingThisBreaksApplicationSecurity: string } }) => {
         return {
           start: item.start,
-          text: item.text.changingThisBreaksApplicationSecurity!.replaceAll(/<span[^>]*>(.*?)<\/span>/g, '$1').trim()
+          text: item.text.changingThisBreaksApplicationSecurity
+          ?.replaceAll(/<span[^>]*?>/g, '') // Remove opening <span>
+          .replaceAll(/<\/span>/g, '') // Remove closing </span>
+          .trim()
         }
       });
+      console.log('payload', payload)
       return payload;
     }
     return undefined;

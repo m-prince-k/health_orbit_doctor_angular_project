@@ -633,16 +633,16 @@ export class DrNewConversationComponent implements OnInit {
         title: 'Error',
         message: response.message,
       }, 'error-light');
-      this.showDownloadAudio(isAudioRecorded,response.message);
+      this.showDownloadAudio(isAudioRecorded, response.message);
     }
   }
 
   private handleTranscriptError(error: HttpErrorResponse, isAudioRecorded: File): void {
     this.commonService.hideLoader();
     if (error?.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
-      this.showDownloadAudio(isAudioRecorded,error.message);
+      this.showDownloadAudio(isAudioRecorded, error.message);
     } else {
-      this.showDownloadAudio(isAudioRecorded,error.error.message || error.message);
+      this.showDownloadAudio(isAudioRecorded, error.error.message || error.message);
     }
   }
 
@@ -923,7 +923,7 @@ export class DrNewConversationComponent implements OnInit {
     });
 
   }
-  
+
   startWebSocketTask(taskId: string, isAudioRecorded: File, modalType: number): void {
     // Ensure the WebSocket is initialized
     this.wsService.initializeWebSocketConnection();
@@ -931,7 +931,7 @@ export class DrNewConversationComponent implements OnInit {
 
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
-      if(this.socketRetryCount === this.maxSocketRetryCount){
+      if (this.socketRetryCount === this.maxSocketRetryCount) {
         this.fetchTaskDetails(taskId, isAudioRecorded);
         this.socketRetryCount = 0;
       }
@@ -952,26 +952,26 @@ export class DrNewConversationComponent implements OnInit {
 
     // Handle task status updates
     this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded));
-}
+  }
 
-// Separate function to handle task status updates
-private handleTaskStatus(data: any, isAudioRecorded: File): void {
+  // Separate function to handle task status updates
+  private handleTaskStatus(data: any, isAudioRecorded: File): void {
     switch (data.status) {
-        case "pending":
-            this.toasterService.showToaster(
-                { title: data?.status, message: data?.message },
-                'processing-light');
-            break;
-        case "success":
-            this.isTaskCompleted = true;
-            this.fetchTaskDetails(data, isAudioRecorded);
-            break;
-        case "failed":
-            this.wsService.closeWebSocket();
-            this.showDownloadAudio(isAudioRecorded,data.message);
-            break;
+      case "pending":
+        this.toasterService.showToaster(
+          { title: data?.status, message: data?.message },
+          'processing-light');
+        break;
+      case "success":
+        this.isTaskCompleted = true;
+        this.fetchTaskDetails(data, isAudioRecorded);
+        break;
+      case "failed":
+        this.wsService.closeWebSocket();
+        this.showDownloadAudio(isAudioRecorded, data.message);
+        break;
     }
-}
+  }
 
 
   private fetchTaskDetails(data: any, isAudioRecorded: File): void {
@@ -982,8 +982,8 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {
         if (response) {
-          if(this.wsService.socket){
-            this.wsService.closeWebSocket(); 
+          if (this.wsService.socket) {
+            this.wsService.closeWebSocket();
           }
           this.toasterService.showToaster(
             {
@@ -996,14 +996,14 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
         }
       },
       error: (error: HttpErrorResponse) => {
-        if(error.status === 302){
+        if (error.status === 302) {
           this.toasterService.showToaster({
-            title:"In Progress",
-            message:error.error.message
-          },'processing-light')
-        }else{
-          if(this.wsService.socket){
-            this.wsService.closeWebSocket(); 
+            title: "In Progress",
+            message: error.error.message
+          }, 'processing-light')
+        } else {
+          if (this.wsService.socket) {
+            this.wsService.closeWebSocket();
           }
           this.commonService.hideLoader();
           this.showDownloadAudio(isAudioRecorded, error.error.message);
@@ -1794,6 +1794,20 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
 
 
   replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement, showIndex: number) {
+    console.log(error, "replaceErrorWithCorrection");
+    let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+
+    if (parsedOptimizeTranscript) {
+      parsedOptimizeTranscript.forEach((element: { start: string, text: string }) => {
+       element.text = element.text.replace(error.error, error.correction);
+      });
+
+      console.log(parsedOptimizeTranscript, "after replacing error with correction");
+      this.saveOptimizeTranscript(parsedOptimizeTranscript);
+
+      // Reassign the modified transcript back
+      // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
+    }
     const errorIndex = this.errors.indexOf(error);
     if (errorIndex !== -1) {
       const newSentence = error.correction || error.corrected;
@@ -1826,6 +1840,22 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
   }
 
   replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement, showIndex: number) {
+    console.log(correction, "replaceCorrectionWithError");
+    let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+
+    if (parsedOptimizeTranscript) {
+      // Escape special regex characters in correction.correction
+      parsedOptimizeTranscript.forEach((element: { start: string, text: string }) => {
+        element.text = element.text.replace(correction.correction, correction.error);
+      });
+
+      console.log(parsedOptimizeTranscript, "after replacing correction with error");
+      this.saveOptimizeTranscript(parsedOptimizeTranscript);
+      // Reassign the modified transcript back
+      // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
+    }
+
+
     const errorIndex = this.errors.indexOf(correction);
     if (errorIndex !== -1) {
       const newSentence = correction.error || correction.corrected;
@@ -1862,8 +1892,23 @@ private handleTaskStatus(data: any, isAudioRecorded: File): void {
     ) as HTMLInputElement;
     const newSentence = inputElement.value;
     if (newSentence) {
+      console.log
       const error = this.errors[this.currentErrorIndex];
       const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
+      console.log(error, )
+      let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+
+      if (parsedOptimizeTranscript) {
+        // Escape special regex characters in correction.correction
+        parsedOptimizeTranscript.forEach((element: { start: string, text: string }) => {
+          element.text = element.text.replace(error.correction, newSentence);
+        });
+  
+        this.saveOptimizeTranscript(parsedOptimizeTranscript);
+  
+        // Reassign the modified transcript back
+        // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
+      }
 
       // Update the error correction in the errors array and optimized transcript
       this.errors[this.currentErrorIndex].correction = newSentence;
