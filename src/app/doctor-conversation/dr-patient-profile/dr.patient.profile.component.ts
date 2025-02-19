@@ -87,10 +87,19 @@ export class DrPatientProfileComponent implements OnInit {
                 ...consultation, created_at:this.dateService.formatToShortMonthDateYear(consultation?.created_at)
             }
         })
+        if(this.patientData && this.patientData.uuid){
+          this.getAllDocuments(this.patientData.uuid);
+        }
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
+      // if(this.uuid){
+      //   this.getAllDocuments(this.uuid);
+      // }
+        
     }
+
+    
 
 
     getConsultation(data: any, index: number, modalType: string) {
