@@ -299,12 +299,18 @@ export class CommonService {
   }
 
   processCitations(timeString: string) {
+    let formatedTime;
     const [hours, minute, seconds] = timeString.split(':').map(Number);
-    if(hours > 0){
-      return  `${hours}h ${minute}m ${seconds}s`;
+    if(hours || minute || seconds){
+      if(hours > 0){
+        formatedTime =   `${hours}h ${minute}m ${seconds}s`;
+      }else{
+        formatedTime = `${minute}m ${seconds}s`;
+      }
     }else{
-      return `${minute}m ${seconds}s`;
+      formatedTime = timeString;
     }
+    return formatedTime;
   }
 
 

@@ -475,13 +475,12 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptOption = 'optimised';
           this.highlightTranscriptArrayErrors(this.transcriptValue, formatedResponse).then((modifiedTranscript: Array<{ start: string; text: string }>) => {
             this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string; text: string }) => {
-
               return {
                 start: this.commonService.processCitations(item.start),
                 text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
               };
             }
-            );
+          );
           }).then(() => {
             this.transcriptOption = 'optimised';
             this.changeDetectionRef.detectChanges();
