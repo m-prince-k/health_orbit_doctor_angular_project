@@ -481,6 +481,7 @@ export class DrNewConversationComponent implements OnInit {
               };
             }
           );
+          this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
           }).then(() => {
             this.transcriptOption = 'optimised';
             this.changeDetectionRef.detectChanges();
@@ -2252,17 +2253,16 @@ export class DrNewConversationComponent implements OnInit {
   }
 
 
-  onSaveChanges(event:any, index:number){
+  onSaveChanges(event: any, index: number) {
     const target = event.target as HTMLParagraphElement;
-    this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
-    console.log(this.backupOptimizeData, "parsedOPtimize");
-    if(this.backupOptimizeData.length){
-      this.backupOptimizeData[index].start = this.backupOptimizeData[index].start;
-      this.backupOptimizeData[index].text = target.textContent!;
-      console.log(this.backupOptimizeData, "parsedOPtimize");
+
+    // Ensure backupOptimizeData exists and update the respective index
+    if (this.backupOptimizeData && this.backupOptimizeData[index]) {
+        this.backupOptimizeData[index].text = target.textContent!.trim();
     }
 
-  }
+    console.log(this.backupOptimizeData, "Updated Optimize Data");
+}
 
   closeOptimizeTranscriptEdit(){
     this.dialogRef.close();

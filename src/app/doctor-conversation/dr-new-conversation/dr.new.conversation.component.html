@@ -667,9 +667,9 @@
         <main class="modal-body custom-scroll">
             <div class="contentWrapper">
                 <div class="p-3 summary-wrapper">
-                    @if (optimized_transcrip_value) {
+                    @if (backupOptimizeData) {
                         <ul class="doctorPatientConversation p-0 custom-scroll">
-                            @for (item of optimized_transcrip_value; track $index; let mainIndex = $index) {
+                            @for (item of backupOptimizeData; track $index; let mainIndex = $index) {
                             <li class="doctor mb-3">
                                 @if(item.start){
                                 <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff" >
