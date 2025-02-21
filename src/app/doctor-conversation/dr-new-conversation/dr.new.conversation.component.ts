@@ -1631,13 +1631,13 @@ export class DrNewConversationComponent implements OnInit {
         resolve(transcript);
         return;
       }
-
+  
       const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
       if (!jsonTextIndex) {
         resolve(transcript);
         return;
       }
-
+  
       let errorData;
       try {
         errorData = optimizedTranscript['JSONText'];
@@ -1645,63 +1645,47 @@ export class DrNewConversationComponent implements OnInit {
         resolve(jsonTextIndex);
         return;
       }
-
-      // Map to store indices for errors and corrections
+  
       const errorIndexMap: Record<string, number> = {};
-
+      const errorsList: any[] = [];
+  
       for (const key in errorData) {
         if (key.toLowerCase() !== 'prescription') {
-          this.errors.push(
-            ...errorData[key].map((err: any) => ({ ...err, key: key }))
+          errorsList.push(
+            ...errorData[key].map((err: any) => ({ ...err, key }))
           );
         }
       }
-
-      const highlightedTranscript = this.errors.reduce((acc: any[], error) => {
-        // Ensure each error or correction gets a consistent index
-        const errorKey = `${error.key}:${error.error}`;
-        const correctionKey = `${error.key}:${error.correction}`;
-
-        if (!(errorKey in errorIndexMap)) {
-          errorIndexMap[errorKey] = this.errors.indexOf(error);
-        }
-        if (!(correctionKey in errorIndexMap)) {
-          errorIndexMap[correctionKey] = this.errors.indexOf(error);
-        }
-
-        const errorIndex = errorIndexMap[errorKey];
-
-        // Escape special characters for both error and correction
-        const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-        // Error Regex with word boundaries, case-insensitive
-        const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
-
-        // Correction Regex with word boundaries, case-insensitive
-        const correctionRegex = new RegExp(`\\b${escapedCorrection}\\b`, 'gi');
-
-        return acc.map((sentence: any) => {
-          if (sentence.text) {
-            // Step 1: Check if the entire sentence matches the error exactly
-            if (sentence.text.toLowerCase() === error.error.toLowerCase()) {
-              // If the whole sentence is an error, wrap the entire sentence
-              sentence.text = `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${sentence.text}</span>`;
-            } else {
-              // Step 2: Apply word/phrase-level matching for errors and corrections
-              sentence.text = sentence.text
-                .replace(errorRegex, (match: string) => {
-                  return `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${error.correction}</span>`;
-                })
-                .replace(correctionRegex, (match: string) => {
-                  return `<span class="error-highlight correction" data-id="${errorIndex}" data-key="${error.key}">${match}</span>`;
-                });
-            }
+  
+      const highlightedTranscript = jsonTextIndex.map((sentence: any) => {
+        if (!sentence.text) return sentence;
+  
+        let modifiedText = sentence.text;
+  
+        errorsList.forEach((error, index) => {
+          const errorKey = `${error.key}:${error.error}`;
+          if (!(errorKey in errorIndexMap)) {
+            errorIndexMap[errorKey] = index;
           }
-          return sentence;
+  
+          const errorIndex = errorIndexMap[errorKey];
+  
+          // Escape special characters
+          const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  
+          // Regex for the error
+          const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
+  
+          // Check if the error exists in the text and replace it only if it hasn't been corrected already
+          modifiedText = modifiedText.replace(errorRegex, (match: string) => {
+            return `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${error.correction}</span>`;
+          });
         });
-      }, [...jsonTextIndex]);
-
+  
+        return { ...sentence, text: modifiedText };
+      });
+  
       resolve(highlightedTranscript);
     });
   }
