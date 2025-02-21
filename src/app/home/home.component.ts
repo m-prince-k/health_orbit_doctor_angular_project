@@ -9,7 +9,7 @@ import { DrSidebarComponent } from '../doctor-conversation/dr-sidebar/dr.sidebar
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [HeaderComponent, SharedModule, SidebarComponent, DrHeaderComponent, DrSidebarComponent],
+  imports: [SharedModule, DrHeaderComponent, DrSidebarComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })

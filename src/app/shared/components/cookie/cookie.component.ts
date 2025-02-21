@@ -72,7 +72,7 @@ export class CookieComponent {
       error: (error: HttpErrorResponse) => {
         this.toasterService.showToaster({
         title: 'Error',
-        message: error?.error?.message
+        message: error?.error?.message || error.error
       }, 'error-light')
       }
     });

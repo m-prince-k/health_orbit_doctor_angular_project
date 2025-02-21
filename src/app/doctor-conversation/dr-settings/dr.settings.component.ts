@@ -119,6 +119,7 @@ export class DrSettingsComponent {
 
     audioAIModal: any[] = [];
     chatCompletionAIModal: any[] = [];
+    codeGenerationModal:any[] = [];
     maintainanceMode: any[] = [
         { name: 'True', value: '1' },
         { name: 'False', value: '0' },
@@ -175,14 +176,16 @@ export class DrSettingsComponent {
                     const audioModalValue = response?.data?.filter((modal: any) => modal.model_category === 1)[0]?.name;
                     const chatCompletionValue = response?.data?.filter((modal: any) => modal.model_category === 2)[0]?.name;
                     const optimiseSummaryModal = response?.data?.filter((modal: any) => modal.model_category === 3)[0]?.name;
+                    const codeGenerationModal = response?.data?.filter((modal: any) => modal.model_category === 3)[0]?.name;
                     this.modalForm.get('audioModal')?.setValue(audioModalValue);
                     this.modalForm.get('chatCompletionModal')?.setValue(chatCompletionValue);
+                    this.modalForm.get('codeGenerationModal')?.setValue(codeGenerationModal);
                 }
             },
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.mess
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
         })
@@ -198,13 +201,14 @@ export class DrSettingsComponent {
                     },'success-light')
                     this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
                     this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
-                     this.filteredOptimiseModal = response?.data?.filter((item: { model_category_id: any; }) => item.model_category_id === 3);
+                    this.codeGenerationModal = response?.data?.filter((data: any) => data?.model_category_id === 3);
+                    this.filteredOptimiseModal = response?.data?.filter((item: { model_category_id: any; }) => item.model_category_id === 3);
                 }
             },
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.message
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
         });
@@ -225,7 +229,7 @@ export class DrSettingsComponent {
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.message
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
         })
@@ -257,7 +261,7 @@ export class DrSettingsComponent {
         } catch (error: any) {
             this.toasterService.showToaster({
                 title:'Error',
-                message:error?.error?.message
+                message:error?.error?.message || error.error || error.error
             },'error-light')
         }
 
@@ -268,7 +272,8 @@ export class DrSettingsComponent {
     updateAIModal() {
         const audioModalData = this.audioAIModal.filter((modal: any) => modal.name === this.modalForm.value.audioModal);
         const chatCompletionModalData = this.chatCompletionAIModal.filter((modal: any) => modal.name === this.modalForm.value.chatCompletionModal);
-        const payload = [...audioModalData, ...chatCompletionModalData];
+        const codeGenerationModal = this.codeGenerationModal.filter((modal:any)=>modal.name === this.modalForm.value.codeGenerationModal)
+        const payload = [...audioModalData, ...chatCompletionModalData,...codeGenerationModal];
         this.doctorService.storeModal(payload).subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
@@ -281,7 +286,7 @@ export class DrSettingsComponent {
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.message
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
         })
@@ -312,7 +317,7 @@ export class DrSettingsComponent {
         }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
                 title:'Error',
-                message:error?.error?.message
+                message:error?.error?.message || error.error || error.error
             },'error-light')
         });
     }
@@ -346,7 +351,7 @@ export class DrSettingsComponent {
         }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
                 title:'Error',
-                message:error?.error?.message
+                message:error?.error?.message || error.error || error.error
             },'error-light')
         });
     }
@@ -360,7 +365,7 @@ export class DrSettingsComponent {
         }).catch((error:HttpErrorResponse)=>{
             this.toasterService.showToaster({
                 title:'Error',
-                message:error?.error?.message
+                message:error?.error?.message || error.error || error.error
             },'error-light')
         });
     }
@@ -376,7 +381,8 @@ export class DrSettingsComponent {
         this.organisationForm = new FormGroup({
             name: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
-            address: new FormControl('', [Validators.required])
+            address: new FormControl('', [Validators.required]),
+            number:new FormControl('')
         })
         this.changePasswordForm = new FormGroup({
             current_password: new FormControl('', [Validators.required]),
@@ -392,6 +398,7 @@ export class DrSettingsComponent {
         this.modalForm = new FormGroup({
             audioModal: new FormControl('', [Validators.required]),
             chatCompletionModal: new FormControl('', [Validators.required]),
+            codeGenerationModal:new FormControl('',[Validators.required])
         });
         this.appSetting = new FormGroup({
             maintainance_mode: new FormControl('', [Validators.required]),
@@ -473,10 +480,10 @@ export class DrSettingsComponent {
         }).catch((error: HttpErrorResponse) => {
             if (error) {
                 this.modalRef.close();
-                // this.toasterService.error(error?.error?.message);
+                // this.toasterService.error(error?.error?.message || error.error);
                 this.toasterService.showToaster({
                     title: 'Error',
-                    message: error?.error?.message
+                    message: error?.error?.message || error.error || error.error
                 }, 'error-light');
             }
         })
@@ -517,7 +524,7 @@ export class DrSettingsComponent {
                 this.toasterService.showToaster(
                     {
                         title: 'Error',
-                        message: error?.error?.message || 'Failed to update password. Please try again.'
+                        message: error?.error?.message || error.error || error.error || 'Failed to update password. Please try again.'
                     },
                     'error-light'
                 );
@@ -553,7 +560,7 @@ export class DrSettingsComponent {
                     if (error) {
                         this.toasterService.showToaster({
                             title:'Error',
-                            message:error?.error?.message
+                            message:error?.error?.message || error.error || error.error
                         },'error-light')
                         throw error;
                     }
@@ -561,7 +568,7 @@ export class DrSettingsComponent {
             } catch (error: any) {
                 this.toasterService.showToaster({
                     title:'Error',
-                    message:error?.error?.message
+                    message:error?.error?.message || error.error || error.error
                 },'error-light')
             }
 
@@ -603,8 +610,8 @@ export class DrSettingsComponent {
                     this.toasterService.showToaster({ title: 'Success!', message: 'App settings updated successfully' }, 'success-light');
                 }
             },
-            error: (err) => {
-                this.toasterService.showToaster({ title: 'Error', message: "Try again" }, 'error-light',);
+            error: (error:HttpErrorResponse) => {
+                this.toasterService.showToaster({ title: 'Error', message: error?.error?.message || error.error || error.error }, 'error-light',);
             },
         });
     }

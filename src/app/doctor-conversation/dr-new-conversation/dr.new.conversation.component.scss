@@ -588,27 +588,6 @@
             border-right: none;
           }
         }
-
-        .transcriptBtn {
-          padding: 8px 18px;
-          border-radius: 64px;
-          border: 1px solid $Neutral_300;
-          color: #000;
-
-          &.active {
-            background-color: $Neutral_800;
-            border: 1px solid $Neutral_800;
-            color: #fff;
-          }
-
-          &:first-child {
-            margin-right: 6px;
-          }
-
-          &:last-child {
-            margin-left: 6px;
-          }
-        }
       }
     }
 
@@ -1032,5 +1011,37 @@
       line-height: 23.8px;
       color: #4121b3;
     }
+  }
+}
+
+
+.transcriptBtn {
+  padding: 8px 18px;
+  border-radius: 64px;
+  border: 1px solid $Neutral_300;
+  color: #000;
+
+  &.active {
+    background-color: $Neutral_800;
+    border: 1px solid $Neutral_800;
+    color: #fff;
+  }
+
+  &:first-child {
+    margin-right: 6px;
+  }
+
+  &:last-child {
+    margin-left: 6px;
+  }
+}
+
+.noteBanner{
+  background-color: $Error_200;
+  padding: 8px;
+  border-radius: 8px;
+
+  .noteBannerText{
+    color: $Error_500;
   }
 }

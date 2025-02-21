@@ -1,64 +1,84 @@
-import { Component, EventEmitter, inject, input, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  input,
+  Input,
+  OnInit,
+  Output,
+  SimpleChanges,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { CommonService } from '../../shared/services/common.service';
-import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Subject, takeUntil, filter } from 'rxjs';
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { DateService } from '../../shared/services/date.service';
 import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
-    selector: 'dr-patient-profile',
-    standalone: true,
-    imports: [SharedModule, InitialsPipe],
-    templateUrl: './dr.patient.profile.component.html',
-    styleUrl: './dr.patient.profile.component.scss',
+  selector: 'dr-patient-profile',
+  standalone: true,
+  imports: [SharedModule, InitialsPipe],
+  templateUrl: './dr.patient.profile.component.html',
+  styleUrl: './dr.patient.profile.component.scss',
 })
 export class DrPatientProfileComponent implements OnInit {
+  patientImageCode!: string;
+  policyEnrolledData: any = {
+    pic: 'assets/image/profile/drprofile.jpg',
+    name: 'One Medical - Primary healthcare',
+    type: 'Cedars Sinai',
+    validity: '06 Aug, 2024',
+    price: '$10.4',
+  };
 
-    patientImageCode!: string
-    policyEnrolledData: any = {
-        pic: "assets/image/profile/drprofile.jpg",
-        name: "One Medical - Primary healthcare",
-        type: "Cedars Sinai",
-        validity: "06 Aug, 2024",
-        price: "$10.4"
-    };
-    conversationService = inject(ConversationService);
-    encryptionService = inject(EncryptionService);
-    modalService = inject(MatDialog);
-    commonService = inject(CommonService);
-    dateService = inject(DateService);
-    askAIService = inject(AskAiService);
-    router = inject(Router)
-    activeConsultation!: number;
-    sessionType!: number;
-
-    private destroy$: Subject<void> = new Subject<void>();
-
-    dateOptions = {
-        weekday: 'short',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    }
-
+  selectedDocument!:any;
+  dialogRef!: MatDialogRef<TemplateRef<any>>;
+  conversationService = inject(ConversationService);
+  encryptionService = inject(EncryptionService);
+  modalService = inject(MatDialog);
+  commonService = inject(CommonService);
+  dateService = inject(DateService);
+  askAIService = inject(AskAiService);
+  sanitizer = inject(DomSanitizer);
+  router = inject(Router);
+  activeConsultation!: number;
+  sessionType!: number;
+  @ViewChild('previewDocument', { static: true })
+  previewDocument!: TemplateRef<any>;
+  @ViewChild('showAllDocument', { static: true })
+  showAllDocument!: TemplateRef<any>;
+  private destroy$: Subject<void> = new Subject<void>();
+  dialogRefViewDocument!: MatDialogRef<TemplateRef<any>>;
+  demoData: any;
+  dateOptions = {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  };
+  selectedFile: string | null = null;
   @Input() medicalHistory!: any;
-    @Input() patientData!: any;
-    @Input() consultationData: any = [];
-    @Input() doctorData!: any;
-    @Input() symptomsArray:string[] = [];
+  @Input() patientData!: any;
+  @Input() consultationData: any = [];
+  @Input() doctorData!: any;
+  @Input() symptomsArray: string[] = [];
 
-    @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
-    @Output() showEditPatientForm:EventEmitter<boolean> = new EventEmitter(false);
+  @Output() showDetail: EventEmitter<any> = new EventEmitter<any>();
+  @Output() showEditPatientForm: EventEmitter<boolean> = new EventEmitter(false);
+  selectedIndex: number = 0;
 
     ngOnChanges(changes: SimpleChanges) {
-        this.activeConsultation = this.consultationData[0]?.id;
+        // this.activeConsultation = this.consultationData[0]?.id;
         if(this.medicalHistory){
             this.medicalHistory = this.medicalHistory;
         }
@@ -67,10 +87,19 @@ export class DrPatientProfileComponent implements OnInit {
                 ...consultation, created_at:this.dateService.formatToShortMonthDateYear(consultation?.created_at)
             }
         })
+        if(this.patientData && this.patientData.uuid){
+          this.getAllDocuments(this.patientData.uuid);
+        }
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
+      // if(this.uuid){
+      //   this.getAllDocuments(this.uuid);
+      // }
+        
     }
+
+    
 
 
     getConsultation(data: any, index: number, modalType: string) {
@@ -101,14 +130,83 @@ export class DrPatientProfileComponent implements OnInit {
         });
     }
 
+  showEditForm() {
+    this.showEditPatientForm.emit(true);
+  }
+  showDocument(file: string): void {
+    this.selectedFile = file;
+  }
+  viewDocument(file: string): void {
+    this.selectedDocument = this.sanitizer.bypassSecurityTrustResourceUrl(file);
+    this.dialogRefViewDocument = this.modalService.open(this.previewDocument, {
+      width: '700px',
+      height:'calc(100dvh - 50px)',
+      disableClose: true,
+    });
+  }
+  cancelShowAllDocument() {
+    this.dialogRef.close(false);
+  }
+  cancel() {
+    this.dialogRefViewDocument.close(false);
+  }
+  showDcoumentAll(data: any, modalType: string) {
+    this.dialogRef = this.modalService.open(this.showAllDocument, {
+      width: '65vw',
+      height: '60vh',
+      disableClose: true,
+      // data: { modalType: modalType, data: data }
+    });
+  }
+  downloadDocument(file: string, title: string): void {
+    fetch(file, { method: 'GET' })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.blob();
+      })
+      .then((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${this.demoData.pdf_name}`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      })
+      .catch((error) => {
+        console.error('Error downloading the file:', error);
+      });
+  }
 
-    showEditForm(){
-        this.showEditPatientForm.emit(true);
-    }
+  getAllDocuments(uuid: string) {
+    this.conversationService
+      .getDocumentsList(uuid)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          if (response?.status === 'success' && response?.data) {
+            console.log('Documents:', response.data);
+            this.demoData = response?.data;
+          } else {
+            console.log('No documents found or invalid response.');
+          }
+        },
+        error: (err) => {
+          console.error('Error fetching documents:', err);
+        },
+      });
 
-    ngOnDestroy() {
-        this.destroy$.next();
-        this.destroy$.complete();
-    }
+  }
 
+
+  selectedDocumentBox(index: number): void {
+    this.selectedIndex = index;
+  }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 }

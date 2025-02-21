@@ -66,5 +66,21 @@
             </button>
         </div>
     </ng-container>
+    }@case('processing-light'){
+        <ng-container>
+            <div class="toasterWrapper processing-light" [class.show]="toasterService.isShowToast()">
+                <img src="assets/icons/progressToast.svg" alt="toasterIcon" class="toastIcon">
+                <div class="contentWrapper">
+                    @if(toasterService.toasterConfig().title){
+        
+                    <p class="mb-0 body-medium toastTitle">{{toasterService.toasterConfig().title}}</p>
+                    }
+                    <p class="mb-0 body toastMsg">{{toasterService.toasterConfig().message}}</p>
+                </div>
+                <button class="closeBtn btn">
+                    <img src="assets/icons/close.svg" alt="closeIcon">
+                </button>
+            </div>
+        </ng-container>
     }
     }

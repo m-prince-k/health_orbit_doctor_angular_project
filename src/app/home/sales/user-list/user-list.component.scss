@@ -1,0 +1,26 @@
+@import '../../../../theme/color.scss';
+
+.doctorListWrapper{
+    max-width: 1800px;
+    margin: 0 auto;
+    .action{
+        .filterToolbar{
+            margin-right: 12px;
+        }
+        .exportToCSV, .add-doctor{
+            border: 1px solid  $Neutral_700;
+            border-radius: 64px;
+            margin-right:12px;
+            padding: 8px 12px;
+            mat-icon{
+                margin-right: 8px;
+            }
+
+            &:hover{
+                background: $primary_blue_600;
+                border: 1px solid $primary_blue_600;
+                color: #fff;
+            }
+        }
+    }
+}

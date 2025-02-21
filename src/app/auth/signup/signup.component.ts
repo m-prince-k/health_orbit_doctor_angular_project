@@ -43,7 +43,10 @@ export class SignupComponent {
     { name: 'India', code: '+91', timezone: 'Asia/Kolkata' , flag:'assets/flags/in.png'},
     { name: 'Singapore', code: '+65', timezone: 'Asia/Singapore', flag:'assets/flags/sg.png' },
     { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta', flag:'assets/flags/id.png' },
-    { name: 'European Union', code: '', flag:'assets/flags/eu.png', timezone: 'Europe/Brussels' }
+    { name: 'Kenya', code: '+254', timezone: 'East Africa Time (EAT)', flag:'assets/flags/ke.png' },
+    { name: 'Qatar ', code: '+974', timezone: 'Arabian Standard Time', flag:'assets/flags/qa.png' },
+    { name: 'European Union', code: '', flag:'assets/flags/eu.png', timezone: 'Europe/Brussels' },
+    { name: 'Other', code: '', flag:'', timezone: '' }
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
@@ -329,12 +332,34 @@ export class SignupComponent {
     }
   }
 
+  // onInput(event: Event, index: number) {
+  //   const nextInput = this.otpInputs.toArray()[index + 1];
+  //   if (nextInput) {
+  //     nextInput.nativeElement.focus();
+  //   }
+  // }
   onInput(event: Event, index: number) {
+  const input = event.target as HTMLInputElement;
+  let value = input.value;
+  if (value.length > 1) {
+    value = value.charAt(value.length - 1); 
+  }
+
+  // Allow only a single digit (0-9)
+  if (/^\d$/.test(value)) {
+    this.otpControlArray[index].setValue(value);
+  } else {
+    this.otpControlArray[index].setValue(''); 
+    return;
+  }
+
+  if (index < this.otpControlArray.length - 1) {
     const nextInput = this.otpInputs.toArray()[index + 1];
     if (nextInput) {
       nextInput.nativeElement.focus();
     }
   }
+}
 
 
   onPaste(event: ClipboardEvent, index: number) {
