@@ -32,7 +32,19 @@ export class DrSidebarComponent implements OnInit {
             icon: 'assets/icons/sidebar/setting.svg',
             activeRouteClass: ['active-route'],
             url: 'settings'
-        }
+        },
+        {
+            label: 'Template',
+            icon: 'assets/icons/task-square.svg',
+            activeRouteClass: ['active-route'],
+            url: 'templatelist'
+        },
+         {
+            label: 'Community',
+            icon: 'assets/icons/global.svg',
+            activeRouteClass: ['active-route'],
+            url: 'community'
+        },
     ];
 
     organizationRoutes = [
@@ -47,6 +59,12 @@ export class DrSidebarComponent implements OnInit {
             icon: 'assets/icons/sidebar/category.svg',
             activeRouteClass: ['active-route'],
             url: 'doctor/doctor-list'
+        },
+        {
+            label: 'Template',
+            icon: 'assets/icons/task-square.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/doctor/templatelist'
         },
         {
             label: 'Setting',
@@ -88,20 +106,18 @@ export class DrSidebarComponent implements OnInit {
             url: '/home/organisation/specialization-list'
         },
         {
+            label: 'Template',
+            icon: 'assets/icons/task-square.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/templatelist'
+        },
+        {
             label: 'Setting',
             icon: 'assets/icons/sidebar/setting.svg',
             activeRouteClass: ['active-route'],
             url: '/home/organisation/settings'
-        }
-    ];
-
-    salesRole = [
-        {
-            label: 'User List',
-            icon: 'assets/icons/sidebar/category.svg',
-            activeRouteClass: ['active-route'],
-            url: '/home/sales/user-list'
         },
+      
     ]
 
     authService = inject(AuthService);
