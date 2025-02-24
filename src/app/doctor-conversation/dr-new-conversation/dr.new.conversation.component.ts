@@ -101,6 +101,7 @@ export class DrNewConversationComponent implements OnInit {
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
   isHasError:boolean = false;
+  isOptimizeTranscriptEditable:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -111,6 +112,7 @@ export class DrNewConversationComponent implements OnInit {
   transcriptValue: string = '';
   summaryDataValue: Array<{ primary_key: string, value: string[] | any[] }> = [];
   backupSummaryData: Array<{ primary_key: string, value: string[] | any[] }> = [];
+  backupOptimizeData!:any;
   notesValue: string = '';
   notesInputValue: string = '';
   currentTime: string = new Date().toISOString();
@@ -141,6 +143,7 @@ export class DrNewConversationComponent implements OnInit {
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
   @ViewChild('editPatientModal', { static: true }) editForm!: TemplateRef<any>;
   @ViewChild('editSummaryModal', { static: true }) editSummaryModal!: TemplateRef<any>;
+  @ViewChild('editoptimizeTranscript', { static: true }) editoptimizeTranscript!: TemplateRef<any>;
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
@@ -420,7 +423,35 @@ export class DrNewConversationComponent implements OnInit {
       })
     }
     this.conversationService.saveOptimizeTranscript(payload).subscribe({
-      next: (response: any) => { }
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          if (response?.data?.optimized_transcript) {
+            this.toasterService.showToaster({
+              title: "Success",
+              message: 'Optimized Transcript saved successfully',
+            }, 'success-light');
+            this.optimizeTranscriptBackup =
+              response?.data?.optimized_transcript;
+              if(this.optimized_transcrip_value){
+                this.optimized_transcrip_value = [];
+                this.update_optimized_transcript(response?.data?.optimized_transcript);
+              }
+            this.optimizeTranscriptFailed = false;
+          } else {
+            this.optimizeTranscriptFailed = true;
+          }
+          if(this.dialogRef){
+            this.dialogRef.close();
+          }
+        } 
+
+      },
+      error:(error:HttpErrorResponse)=>{
+        this.toasterService.showToaster({
+          title: "Error",
+          message: error.error || error.error.message,
+        }, 'error-light');
+      }
     })
   }
 
@@ -459,18 +490,14 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptOption = 'optimised';
           this.highlightTranscriptArrayErrors(this.transcriptValue, formatedResponse).then((modifiedTranscript: Array<{ start: string; text: string }>) => {
             this.optimized_transcrip_value = modifiedTranscript.map((item: { start: string; text: string }) => {
-
               return {
                 start: this.commonService.processCitations(item.start),
                 text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
               };
             }
-            );
+          );
+          this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
           }).then(() => {
-            if (this.optimized_transcrip_value) {
-              const oTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
-              this.saveOptimizeTranscript(oTranscript);
-            }
             this.transcriptOption = 'optimised';
             this.changeDetectionRef.detectChanges();
             this.addErrorEventListeners();
@@ -1624,13 +1651,13 @@ export class DrNewConversationComponent implements OnInit {
         resolve(transcript);
         return;
       }
-
+  
       const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
       if (!jsonTextIndex) {
         resolve(transcript);
         return;
       }
-
+  
       let errorData;
       try {
         errorData = optimizedTranscript['JSONText'];
@@ -1638,63 +1665,47 @@ export class DrNewConversationComponent implements OnInit {
         resolve(jsonTextIndex);
         return;
       }
-
-      // Map to store indices for errors and corrections
+  
       const errorIndexMap: Record<string, number> = {};
-
+      const errorsList: any[] = [];
+  
       for (const key in errorData) {
         if (key.toLowerCase() !== 'prescription') {
-          this.errors.push(
-            ...errorData[key].map((err: any) => ({ ...err, key: key }))
+          errorsList.push(
+            ...errorData[key].map((err: any) => ({ ...err, key }))
           );
         }
       }
-
-      const highlightedTranscript = this.errors.reduce((acc: any[], error) => {
-        // Ensure each error or correction gets a consistent index
-        const errorKey = `${error.key}:${error.error}`;
-        const correctionKey = `${error.key}:${error.correction}`;
-
-        if (!(errorKey in errorIndexMap)) {
-          errorIndexMap[errorKey] = this.errors.indexOf(error);
-        }
-        if (!(correctionKey in errorIndexMap)) {
-          errorIndexMap[correctionKey] = this.errors.indexOf(error);
-        }
-
-        const errorIndex = errorIndexMap[errorKey];
-
-        // Escape special characters for both error and correction
-        const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-        // Error Regex with word boundaries, case-insensitive
-        const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
-
-        // Correction Regex with word boundaries, case-insensitive
-        const correctionRegex = new RegExp(`\\b${escapedCorrection}\\b`, 'gi');
-
-        return acc.map((sentence: any) => {
-          if (sentence.text) {
-            // Step 1: Check if the entire sentence matches the error exactly
-            if (sentence.text.toLowerCase() === error.error.toLowerCase()) {
-              // If the whole sentence is an error, wrap the entire sentence
-              sentence.text = `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${sentence.text}</span>`;
-            } else {
-              // Step 2: Apply word/phrase-level matching for errors and corrections
-              sentence.text = sentence.text
-                .replace(errorRegex, (match: string) => {
-                  return `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${error.correction}</span>`;
-                })
-                .replace(correctionRegex, (match: string) => {
-                  return `<span class="error-highlight correction" data-id="${errorIndex}" data-key="${error.key}">${match}</span>`;
-                });
-            }
+  
+      const highlightedTranscript = jsonTextIndex.map((sentence: any) => {
+        if (!sentence.text) return sentence;
+  
+        let modifiedText = sentence.text;
+  
+        errorsList.forEach((error, index) => {
+          const errorKey = `${error.key}:${error.error}`;
+          if (!(errorKey in errorIndexMap)) {
+            errorIndexMap[errorKey] = index;
           }
-          return sentence;
+  
+          const errorIndex = errorIndexMap[errorKey];
+  
+          // Escape special characters
+          const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  
+          // Regex for the error
+          const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
+  
+          // Check if the error exists in the text and replace it only if it hasn't been corrected already
+          modifiedText = modifiedText.replace(errorRegex, (match: string) => {
+            return `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${error.correction}</span>`;
+          });
         });
-      }, [...jsonTextIndex]);
-
+  
+        return { ...sentence, text: modifiedText };
+      });
+  
       resolve(highlightedTranscript);
     });
   }
@@ -2235,6 +2246,37 @@ export class DrNewConversationComponent implements OnInit {
     this.isSummaryEditable = true;
   }
 
+  editOptimizeTranscript(){
+    this.isOptimizeTranscriptEditable = true;
+    this.dialogRef = this.modalService.open(this.editoptimizeTranscript, {
+      width: '1200px',
+      panelClass: 'editoptimizeTranscript',
+      height:'calc(100% - 100px)',
+      autoFocus: false
+    });
+  }
+
+
+  onSaveChanges(event: any, index: number) {
+    const target = event.target as HTMLParagraphElement;
+
+    // Ensure backupOptimizeData exists and update the respective index
+    if (this.backupOptimizeData && this.backupOptimizeData[index]) {
+        this.backupOptimizeData[index].text = target.textContent!.trim();
+    }
+
+    console.log(this.backupOptimizeData, "Updated Optimize Data");
+}
+
+  closeOptimizeTranscriptEdit(){
+    this.dialogRef.close();
+  }
+
+  saveOptimizeTranscriptOnEdit(){
+    if(this.backupOptimizeData.length){
+      this.saveOptimizeTranscript(this.backupOptimizeData);
+    }
+  }
   editSummary() {
     this.isSummaryEditable = true;
     this.dialogRef = this.modalService.open(this.editSummaryModal, {
