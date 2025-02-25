@@ -420,9 +420,16 @@
                                     <div class="d-flex align-items-center justify-content-between">
                                         <p class="subtitle-medium title">Optimised Transcript</p>
                                         <div class="d-flex align-items-center">
+                                            <ng-container>
+                                                <button class="action-btn editSummary bg-transparent btn" matTooltip="Edit Optimize Transcript" (click)="editOptimizeTranscript()">
+                                        <img src="../../../assets/icons/edit.svg" alt="edit optimize transcript">
+                                    </button>
+                                            </ng-container>
+                                           <ng-container>
                                             <p class="subtitle-medium mb-0 me-3">Timestamp</p>
                                             <mat-slide-toggle color="primary" (change)="hideCitation($event)"
                                                 [checked]="isCitationOff"></mat-slide-toggle>
+                                           </ng-container>
                                         </div>
                                     </div>
                                     @if (optimized_transcrip_value) {
@@ -663,8 +670,54 @@
     </div>
 </ng-template>
 
-<!-- edit clinical Summary -->
+<!-- edit optimize transcript -->
 
+
+<ng-template #editoptimizeTranscript>
+    <div class="editSummaryModalWrapper">
+        <header class="modal-header d-flex align-items-center justify-content-between">
+            <p class="headline-medium">Edit Optimize Transcript</p>
+            <button class="btn" (click)="closeOptimizeTranscriptEdit()">
+                <img src="assets/icons/close.svg" alt="close">
+            </button>
+        </header>
+        <main class="modal-body custom-scroll">
+            <div class="contentWrapper">
+                <div class="p-3 summary-wrapper">
+                    @if (backupOptimizeData) {
+                        <ul class="doctorPatientConversation p-0 custom-scroll">
+                            @for (item of backupOptimizeData; track $index; let mainIndex = $index) {
+                            <li class="doctor mb-3">
+                                @if(item.start){
+                                <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff" >
+                                </p>
+                                }
+                                @if(item.text){
+                                <p class="speaker body" [innerHTML]="item.text" [class.editable]="isOptimizeTranscriptEditable" [contentEditable]="isOptimizeTranscriptEditable" (blur)="onSaveChanges($event, mainIndex)"></p>
+                                }
+                            </li>
+                            }
+                        </ul>
+                        }
+                </div>
+            </div>
+
+        </main>
+        <footer class="modal-footer">
+            <div class="ctaWrapper">
+
+                <button class="btn cancel" (click)="closeOptimizeTranscriptEdit()">
+                    <p class="mb-0">Cancel</p>
+                </button>
+                <button class="btn savebtn" (click)="saveOptimizeTranscriptOnEdit()">
+                    <p class="mb-0">Save</p>
+                </button>
+            </div>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- edit clinical Summary -->
 
 <ng-template #editSummaryModal>
     <div class="editSummaryModalWrapper">
