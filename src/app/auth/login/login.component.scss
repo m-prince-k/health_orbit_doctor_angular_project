@@ -257,3 +257,6 @@ mat-form-field.form-field {
 .formLogo:hover{
     cursor: pointer;
 }
+::ng-deep.form-field .mdc-text-field {
+    padding: 7px !important;
+}
