@@ -360,7 +360,7 @@ export class AskAiComponent {
         }
       },
       (error: HttpErrorResponse) => {
-        this.toasterService.error(error?.error?.message);
+        this.toasterService.error(error?.error?.message || error.error);
       }
     );
   }
@@ -492,7 +492,7 @@ export class AskAiComponent {
 
           },
           (error: HttpErrorResponse) => {
-            this.toasterService.error(error?.error?.message);
+            this.toasterService.error(error?.error?.message || error.error);
           }
         );
 
@@ -512,7 +512,7 @@ export class AskAiComponent {
 
             },
             (error: HttpErrorResponse) => {
-              this.toasterService.error(error?.error?.message);
+              this.toasterService.error(error?.error?.message || error.error);
             }
           );
       } else {
@@ -630,7 +630,7 @@ export class AskAiComponent {
         }
       },
       (error: HttpErrorResponse) => {
-        this.toasterService.error(error?.error?.message);
+        this.toasterService.error(error?.error?.message || error.error);
       }
     );
   }
@@ -717,7 +717,7 @@ export class AskAiComponent {
       },
       (error: HttpErrorResponse) => {
         // console.error('Error uploading files or sending message:', error);
-        this.toasterService.error(error?.error?.message);
+        this.toasterService.error(error?.error?.message || error.error);
       }
     );
   }

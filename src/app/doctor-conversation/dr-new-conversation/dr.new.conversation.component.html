@@ -25,7 +25,6 @@
                 <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)"
                     [downloadBackupURL]="downloadableFileUrl"></dr-patient-session>
                 }@else {
-
                 <div class="patient-session-summary">
                     @if (summaryToggaled) {
 
@@ -399,6 +398,11 @@
                         <main class="h-100 overflow-auto custom-scroll output-container">
                             <div class="show-transcript h-100">
                                 <div class="contentbody h-100">
+                                    @if(isHasError){
+                                        <div class="noteBanner my-3">
+                                            <p class="noteBannerText body-medium m-0">Audio not processed completely. Please try again with clearer sound. Thanks!</p>
+                                        </div> 
+                                    }
                                     @if (transcriptOption==='optimised') {
                                     <div class="d-flex align-items-center justify-content-between">
                                         <p class="subtitle-medium title">Optimised Transcript</p>
