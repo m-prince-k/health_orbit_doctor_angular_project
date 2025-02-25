@@ -161,7 +161,7 @@ export class CreateConversationComponent implements OnInit {
     {
       label: 'Nurse Copilot',
       description: 'Our AI agent will speak to your new patients and pre-fill all the data required to add a new patient',
-      isComingSoon: false
+      isComingSoon: true
     },
     {
       label: 'Clinical Trials',
@@ -462,7 +462,7 @@ export class CreateConversationComponent implements OnInit {
   }
   startSession(index: number, optionType: string) {
     this.userSelectOption = optionType;
-    if (optionType === 'Quick Referral Letter' || optionType === 'Clinical Trials' || optionType === 'Summarize') return;
+    if (optionType === 'Quick Referral Letter' || optionType === 'Clinical Trials' || optionType === 'Summarize' ||  optionType === 'Nurse Copilot') return;
     if (optionType === 'Add New Patient') {
       this.isSessionStart = true;
       this.isShowForm = true;
@@ -471,10 +471,6 @@ export class CreateConversationComponent implements OnInit {
       this.activeIndex = index;
       this.patientFormStatus = AddPaitent.ADD_PATIENT;
       this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
-
-    } else if(optionType === 'Nurse Copilot') {
-      const token = localStorage.getItem('token')
-      window.open(`https://nursecopilot.healthorbit.ai/?key=${token}`, '_blank')
     }else {
       this.isSessionStart = true;
       this.activeIndex = index;
@@ -482,6 +478,11 @@ export class CreateConversationComponent implements OnInit {
       this.isShowResult = false;
       this.isHighlightOption = [];
     }
+
+    // else if() {
+    //   const token = localStorage.getItem('token')
+    //   window.open(`https://nursecopilot.healthorbit.ai/?key=${token}`, '_blank')
+    // }
   }
 
 
