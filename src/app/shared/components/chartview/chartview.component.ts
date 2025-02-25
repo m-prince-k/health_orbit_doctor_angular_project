@@ -9,7 +9,7 @@ import { ToasterService } from '../../services/toaster.service';;
 @Component({
   selector: 'app-chartview',
   standalone: true,
-  imports: [SharedModule , NgIf],
+  imports: [SharedModule],
   templateUrl: './chartview.component.html',
   styleUrl: './chartview.component.scss',
 })

@@ -299,12 +299,18 @@ export class CommonService {
   }
 
   processCitations(timeString: string) {
+    let formatedTime;
     const [hours, minute, seconds] = timeString.split(':').map(Number);
-    if(hours > 0){
-      return  `${hours}h ${minute}m ${seconds}s`;
+    if(hours || minute || seconds){
+      if(hours > 0){
+        formatedTime =   `${hours}h ${minute}m ${seconds}s`;
+      }else{
+        formatedTime = `${minute}m ${seconds}s`;
+      }
     }else{
-      return `${minute}m ${seconds}s`;
+      formatedTime = timeString;
     }
+    return formatedTime;
   }
 
 
@@ -480,9 +486,13 @@ export class CommonService {
       payload = optimizeTranscript.map((item: { start: string, text: { changingThisBreaksApplicationSecurity: string } }) => {
         return {
           start: item.start,
-          text: item.text.changingThisBreaksApplicationSecurity!.replaceAll(/<span[^>]*>(.*?)<\/span>/g, '$1').trim()
+          text: item.text.changingThisBreaksApplicationSecurity
+          ?.replaceAll(/<span[^>]*?>/g, '') // Remove opening <span>
+          .replaceAll(/<\/span>/g, '') // Remove closing </span>
+          .trim()
         }
       });
+      console.log('payload', payload)
       return payload;
     }
     return undefined;

@@ -3,7 +3,7 @@ import { SharedModule } from '../../shared.module';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { nameValidatorWithSpace, idValidator } from '../../Validators/Validators';
+import { nameValidatorWithSpace, idValidator, capitalizeValidator } from '../../Validators/Validators';
 import { MaxLengthDirective } from '../../directives/max-length.directive';
 import { SearchDropdownComponent } from '../search-dropdown/search-dropdown.component';
 import { MatInputModule } from '@angular/material/input';
@@ -279,7 +279,7 @@ export class PatientFormComponent {
                   error: (error) => {
                     this.toasterService.showToaster({
                       title: 'Error',
-                      message: error?.error?.message
+                      message: error?.error?.message || error.error
                     }, 'error-light')
                   },
                   complete: () => {
@@ -293,7 +293,7 @@ export class PatientFormComponent {
           error: (error: HttpErrorResponse) => {
             if (error?.status === 422) {
               this.isExistingPatient = true;
-              this.responseMessage = error?.error?.message;
+              this.responseMessage = error?.error?.message || error.error;
             }
           }
         })
@@ -318,7 +318,7 @@ export class PatientFormComponent {
           error: (error) => {
             this.toasterService.showToaster({
               title: 'Error',
-              message: error?.error?.message
+              message: error?.error?.message || error.error
             }, 'error-light')
           },
           complete: () => {
@@ -371,7 +371,7 @@ export class PatientFormComponent {
           error: (error: HttpErrorResponse) => {
             if (error?.status === 422) {
               this.isExistingPatient = true;
-              this.responseMessage = error?.error?.message;
+              this.responseMessage = error?.error?.message || error.error;
             }
           }
         })
@@ -395,7 +395,7 @@ export class PatientFormComponent {
           error: (error) => {
             this.toasterService.showToaster({
               title: 'Error',
-              message: error?.error?.message
+              message: error?.error?.message || error.error
             }, 'error-light')
           },
           complete: () => {
@@ -412,7 +412,7 @@ export class PatientFormComponent {
   initForm() {
     if (this.componentType === 'Form') {
       this.addPatientForm = new FormGroup({
-        name: new FormControl('', [Validators.required]),
+        name: new FormControl('', [Validators.required,capitalizeValidator()]),
         patient_id: new FormControl(),
         gender: new FormControl(),
         age: new FormControl({ value: '', disabled: true }),
@@ -425,13 +425,13 @@ export class PatientFormComponent {
       })
     } else if (this.componentType === 'AddPatientModalForm') {
       this.addPatient = new FormGroup({
-        patientName: new FormControl('', [Validators.required]),
+        patientName: new FormControl('', [Validators.required ,capitalizeValidator()]),
         patient_id:new FormControl(),
       })
     } else {
       this.editForm = new FormGroup({
         patient_id: new FormControl(''),
-        name: new FormControl('', [Validators.required]),
+        name: new FormControl('', [Validators.required,capitalizeValidator()]),
         gender: new FormControl(''),
         age: new FormControl({ value: '', disabled: true }),
         height: new FormControl(''),

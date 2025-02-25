@@ -221,12 +221,12 @@
                             <div class="form-group">
                                 <mat-label class="control-label1">Country <span class="text-danger">*</span></mat-label>
                                 <mat-form-field appearance="outline" class="form-field small">
-                                    <mat-select formControlName="country" placeholder="Select country" >
+                                    <mat-select formControlName="country" placeholder="Select country">
                                         @for (country of countryList; track $index) {
                                         <mat-option [value]="country?.name">
                                             <div class="d-flex align-items-center">
                                                 @if(country.flag){
-                                                    <img [src]="country.flag" width="30px" height="20px" />
+                                                <img [src]="country.flag" width="30px" height="20px" />
                                                 }
                                                 <p class="body mb-0 ms-2">{{country?.name}}</p>
                                             </div>
@@ -303,7 +303,7 @@
                     <div class="otp-container">
                         @for (otp of otpControlArray; track i; let i = $index;) {
                         <mat-form-field class="form-field" appearance="outline" class="form-field">
-                            <input matInput type="number" maxlength="1" class="otp_input_fields"
+                            <input matInput type="text" maxlength="1" class="otp_input_fields"
                                 [formControlName]="'otp' + i" (keydown)="onKeyDown($event, i)"
                                 (input)="onInput($event, i)" (paste)="onPaste($event, i)" #otpInput>
                         </mat-form-field>
@@ -321,7 +321,8 @@
             }
             <div class="already-have">
                 @if(registerOtp){
-                <p class="mb-0 body">Did not get OTP? <a (click)="sendOTPAgain()"><span class="body-medium">Resend
+                <p class="mb-0 body">Did not get OTP? <a (click)="sendOTPAgain()"><span
+                            class="body-medium resend">Resend
                             it</span></a>
                 </p>
                 }@else {

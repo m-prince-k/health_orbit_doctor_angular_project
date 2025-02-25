@@ -157,6 +157,22 @@ export const emailValidator: ValidatorFn = (control: AbstractControl): Validatio
       event.preventDefault();
     }
   }
+
+
+
+  export function capitalizeValidator(): ValidatorFn {
+    return (control: AbstractControl) => {
+      if (control.value && typeof control.value === 'string') {
+        const capitalizedValue = control.value.replace(/\b\w/g, (l: string) => l.toUpperCase());
+  
+        if (control.value !== capitalizedValue) {
+          // Automatically correct the value
+          control.setValue(capitalizedValue, { emitEvent: false });
+        }
+      }
+      return null; // No validation error, just formatting
+    };
+  }
   
 
 

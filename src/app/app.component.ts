@@ -36,7 +36,7 @@ export class AppComponent {
     const target = (event as HTMLElement);
     const highlightBox = document.querySelector('.highlightboxWrapper');
     const outputContainer = document.querySelector('.output-container')!;
-    if (highlightBox && highlightBox.classList.contains('show') && !target.closest('.highlightboxWrapper') && !target.classList.contains('error-highlight')) {
+    if (highlightBox && highlightBox.classList.contains('show') && !target.closest('.highlightboxWrapper') && !target.classList.contains('error-highlight') && outputContainer) {
       highlightBox.classList.remove('show');
       outputContainer.classList.replace('overflow-hidden', 'overflow-auto')
     }
