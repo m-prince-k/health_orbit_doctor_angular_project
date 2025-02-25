@@ -258,7 +258,6 @@ export class SignupComponent {
               title: 'Success',
               message: res.message
             }, 'success-light');
-            // this.router.navigate(['/login']);
             this.registerOtp = true;
           } else {
             this.toasterService.showToaster({
@@ -331,13 +330,28 @@ export class SignupComponent {
       }
     }
   }
-
   onInput(event: Event, index: number) {
+  const input = event.target as HTMLInputElement;
+  let value = input.value;
+  if (value.length > 1) {
+    value = value.charAt(value.length - 1); 
+  }
+
+  // Allow only a single digit (0-9)
+  if (/^\d$/.test(value)) {
+    this.otpControlArray[index].setValue(value);
+  } else {
+    this.otpControlArray[index].setValue(''); 
+    return;
+  }
+
+  if (index < this.otpControlArray.length - 1) {
     const nextInput = this.otpInputs.toArray()[index + 1];
     if (nextInput) {
       nextInput.nativeElement.focus();
     }
   }
+}
 
 
   onPaste(event: ClipboardEvent, index: number) {

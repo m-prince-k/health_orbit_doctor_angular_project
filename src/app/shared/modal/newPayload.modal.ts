@@ -144,6 +144,7 @@ export interface GenerateTranscriptData {
     updated_at: string
     deleted_at: any
     task_id:string;
+    has_error:boolean
 }
 
 export interface CreatedBy {
@@ -335,6 +336,7 @@ export interface get_session_dataRespone {
     prompt:string;
     codes: any
     note: any
+    has_error:boolean
   }
 
 
