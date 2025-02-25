@@ -768,7 +768,7 @@ export class DrNewConversationComponent implements OnInit {
 
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
-      this.generateCodes();
+      // this.generateCodes();
       this.optimizeTranscriptFailed = false;
       this.retryCount++;
       this.toasterService.showToaster({
@@ -2453,7 +2453,7 @@ export class DrNewConversationComponent implements OnInit {
       title:"In Progress",
       message:"Retrying to generate codes"
     },'info-light');
-    this.generateCodes();
+    // this.generateCodes();
   }
   generateCodes() {
     this.ICDCodes = [];
