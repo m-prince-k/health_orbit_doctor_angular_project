@@ -1283,7 +1283,7 @@ export class DrNewConversationComponent implements OnInit {
           this.isHasError = sessionData[0]?.has_error;
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
-          this.appendData(sessionData[0]);
+          this.appendData(latestSession);
         },
         error: (err) => {
           this.toasterService.showToaster(
