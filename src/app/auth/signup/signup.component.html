@@ -1,17 +1,16 @@
 <div class="signupFormWrapper">
     <div class="signupForm custom-scroll"
         [ngStyle]="{'max-width': currentRoute==='register-organization'?'540px':currentRoute==='register-doctor'?'540px':'480px'}">
-        <div class="header">
             @if(registerOtp){
             <mat-icon class="goBack" matTooltip="Back to login" matTooltipPosition="above"
                 (click)="registerOtp = !registerOtp; otpForm.get('otp')?.reset()">arrow_back</mat-icon>
             }
             <a routerLink="/login" class="title">
-                <img src="../../../assets/icons/logo.svg" class="formLogo" />
+                <img src="../../../assets/icons/healthorbit-logo.svg" class="formLogo" />
             </a>
 
             <p class="font42-500 m-0">Join HealthOrbit</p>
-            <p class="body">Register to access our AI-powered healthcare platform. Whether you're a doctor or an
+            <p class="body text-center">Register to access our AI-powered healthcare platform. Whether you're a doctor or an
                 organisation, HealthOrbit simplifies patient care and streamlines consultations.</p>
             <!-- <div class="option" hidden>
                 <div class="doctororganization">
@@ -33,7 +32,6 @@
 
                 </div>
             </div> -->
-        </div>
 
         <div class="formWrapper">
             @if(currentRoute==='register-organization'){
