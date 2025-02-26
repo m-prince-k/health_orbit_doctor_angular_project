@@ -1657,6 +1657,7 @@ export class DrNewConversationComponent implements OnInit {
           errorsList.push(
             ...errorData[key].map((err: any) => ({ ...err, key }))
           );
+          this.errors = errorsList;
         }
       }
   
