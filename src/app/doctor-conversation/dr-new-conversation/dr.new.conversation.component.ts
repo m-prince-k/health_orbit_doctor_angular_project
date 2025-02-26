@@ -100,8 +100,8 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
-  isHasError:boolean = false;
   isOptimizeTranscriptEditable:boolean = false;
+  isHasError:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -1300,7 +1300,7 @@ export class DrNewConversationComponent implements OnInit {
           this.isHasError = sessionData[0]?.has_error;
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
-          this.appendData(sessionData[0]);
+          this.appendData(latestSession);
         },
         error: (err) => {
           this.toasterService.showToaster(
@@ -1674,6 +1674,7 @@ export class DrNewConversationComponent implements OnInit {
           errorsList.push(
             ...errorData[key].map((err: any) => ({ ...err, key }))
           );
+          this.errors = errorsList;
         }
       }
   
