@@ -258,7 +258,6 @@ export class SignupComponent {
               title: 'Success',
               message: res.message
             }, 'success-light');
-            // this.router.navigate(['/login']);
             this.registerOtp = true;
           } else {
             this.toasterService.showToaster({
@@ -331,13 +330,6 @@ export class SignupComponent {
       }
     }
   }
-
-  // onInput(event: Event, index: number) {
-  //   const nextInput = this.otpInputs.toArray()[index + 1];
-  //   if (nextInput) {
-  //     nextInput.nativeElement.focus();
-  //   }
-  // }
   onInput(event: Event, index: number) {
   const input = event.target as HTMLInputElement;
   let value = input.value;
