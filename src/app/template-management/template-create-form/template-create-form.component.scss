@@ -1,0 +1,34 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+ 
+.template_listing {
+  background-color: #F2F0F4;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #EAE7EE;
+  height: 100%;
+  overflow: hidden;
+}
+ 
+.tableLayout {
+  height: calc(100% - 50px);
+  overflow: auto;}
+
+  .body-medium{
+    color:#A5666C;
+  }
+  .form-group{
+    background-color:white;
+    padding: 20px;
+  }
+  .deleteBtn {
+        border: 1px solid #4B26D2;
+        padding: 8px 20px;
+        border-radius: 8px;
+        //   background-color: $primary_blue_700;
+        color: #4B26D2;
+        font-size: 14px;
+      }
+ textarea{
+// resize: none;
+ }
