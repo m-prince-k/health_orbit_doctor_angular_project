@@ -1,0 +1,15 @@
+
+@use "../../../../theme/color.scss" as *;
+@use "../../../../theme/typography.scss" as *;
+
+.dropdownWrapper {
+
+    .controlLabel {
+        color: $Secondary_500;
+    }   
+
+    .dropdownTrigger {
+
+    }
+
+}
