@@ -2260,14 +2260,20 @@ export class DrNewConversationComponent implements OnInit {
 
   onSaveChanges(event: any, index: number) {
     const target = event.target as HTMLParagraphElement;
+    const textContent = target.textContent?.trim() || '';
 
-    // Ensure backupOptimizeData exists and update the respective index
-    if (this.backupOptimizeData && this.backupOptimizeData[index]) {
-        this.backupOptimizeData[index].text = target.textContent!.trim();
+    if (this.backupOptimizeData) {
+        if (textContent) {
+            // Update the text if it's not empty
+            this.backupOptimizeData[index].text = textContent;
+        } else {
+            // Remove the object if textContent is empty
+            this.backupOptimizeData.splice(index, 1);
+        }
     }
-
     console.log(this.backupOptimizeData, "Updated Optimize Data");
 }
+
 
   closeOptimizeTranscriptEdit(){
     this.dialogRef.close();
