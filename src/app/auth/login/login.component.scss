@@ -4,11 +4,8 @@
     height: 100%;
     // background-color: #f5f7fb;
     padding: 24px;
-    background: url(../../../assets/loginBackground.png) no-repeat center center fixed;
+    background: url(../../../assets/background.gif) no-repeat center center fixed;
     background-size: cover;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
     @media screen and (max-width:768px) {
         padding: 20px;
@@ -24,12 +21,11 @@
         background: rgba(255, 255, 255, 0.9);
         width: 100%;
         max-width: 500px;
+        height: 100%;
+        border-radius: 12px;
         padding: 24px;
         display: flex;
-        align-items: center;
         flex-direction: column;
-        border-top-left-radius: 32px;
-        border-bottom-right-radius: 32px;
 
         .formWrapper {
             max-width: 430px;
@@ -256,7 +252,4 @@ mat-form-field.form-field {
 }
 .formLogo:hover{
     cursor: pointer;
-}
-::ng-deep.form-field .mdc-text-field {
-    padding: 7px !important;
 }
