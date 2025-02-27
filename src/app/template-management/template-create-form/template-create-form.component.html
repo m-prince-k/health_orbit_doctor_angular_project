@@ -39,7 +39,7 @@
 
                                     <mat-form-field appearance="outline" class="w-100 form-field mt-3">
                                         <input type="text" name="Description" id="name" class="formControl patientId"
-                                            placeholder="Template Description..." formControlName="TemplateDescription"
+                                            placeholder="Brief Description..." formControlName="TemplateDescription"
                                             matInput matInput class="formControl" (keydown)="onKeydown($event)">
                                     </mat-form-field>
                                 </div>
@@ -159,8 +159,16 @@
                         </div>
                         <div class="permissionButton mt-5">
                             <button class="deleteBtn" (click)="setPermission()">
-                                <p class="mb-0">Manage Permissios & Access</p>
+                                <p class="mb-0">Manage Permissions & Access</p>
                             </button>
+                        </div>
+                        <div class="mt-5">
+                            <div class="head d-flex justify-content-between">
+                                <h1 class="headline-medium">Manage Permissions & Access</h1>
+                                <button class="btn"><img src="../../../assets/icons/edit-notes.svg"></button>
+
+                            </div>
+
                         </div>
                     </form>
                 </div>
@@ -197,13 +205,178 @@
                     } -->
             </div>
         </div>
-        <div class="modalFooter">
-            <div class="ctaWrapper d-flex align-items-center justify-content-end">
-                <!-- <button class="deleteBtn" (click)="generateTemplate()">
-                        <p class="body-medium mb-0">Create</p>
-                    </button> -->
-            </div>
-        </div>
     </div>
     <!-- </ng-template> -->
+    <ng-template #createTemplate>
+        <div class="createTemplateModal">
+            <div class="modalHeader d-flex align-items-center justify-content-between">
+                <h1 class="headline-medium">Manage Permissions & Access</h1>
+                <button class="closeBtn btn" id="closeDelete" (click)="closeDialog()">
+                    <img src="assets/icons/close.svg" />
+                </button>
+            </div>
+            <div class="modalBody pt-3 custom-scroll">
+                <div class="d-flex gap-4 p-1">
+                    <div class="">
+                        <form class="form-group" [formGroup]="createTemplateForm">
+                            <div class="row">
+                                @if (authService.loginRole === loginRole.ROLE_A || authService.loginRole ===
+                                loginRole.ROLE_O) {
+
+                                <div class="col-12">
+                                    <div class="form-control-group">
+                                        <mat-label class="custom-label body-medium">
+                                            Template Permission<span class="text-danger">*</span>
+                                        </mat-label>
+                                        <mat-radio-group aria-labelledby="example-radio-group-label"
+                                            class="custom-form-field" formControlName="permission" color="primary"
+                                            (change)="onPermissionChange($event)">
+                                            @for (permission of templatePermission; track permission) {
+                                            <mat-radio-button class="example-radio-button pr-2" [value]="permission"
+                                                [checked]="permission === 'Public'">
+                                                {{ permission }}
+                                            </mat-radio-button>
+                                            }
+                                        </mat-radio-group>
+                                    </div>
+                                </div>
+                                @if(this.selectedPermission==='Public') {<div class="col-12">
+                                    <div class="form-control-group">
+                                        <span class="note">Note :</span> <span class="note" style="color:#4121B3">This
+                                            template can
+                                            be access by everyone.</span>
+                                    </div>
+                                </div>}
+                                @switch (selectedPermission) {
+                                @case ('Individual') {
+                                <div class="col-12">
+                                    <div class="">
+                                        <mat-label class="body-medium form-label">Select Doctor<span
+                                                class="text-danger">*</span></mat-label>
+                                        <mat-form-field appearance="outline" class="w-100 form-field">
+                                            <mat-select placeholder="Select Doctors"
+                                                formControlName="Individual_doctors" multiple>
+                                                @for (doctor of doctorList; track $index) {
+                                                <mat-option [value]="doctor.id">{{ doctor.name }}</mat-option>
+
+                                                }
+                                            </mat-select>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                                }
+                                @case ('Organisation') {
+                                <div class="">
+                                    <div class="">
+                                        <mat-label class="body-medium form-label">Select Organizations<span
+                                                class="text-danger">*</span></mat-label>
+                                        <mat-form-field appearance="outline" class="w-100">
+                                            <mat-select formControlName="organization"
+                                                placeholder="Select Organisations" multiple
+                                                (selectionChange)="onOrganizationsChange($event.value)">
+                                                <mat-option *ngFor="let organization of organizationList"
+                                                    [value]="organization.id">
+                                                    {{ organization.name }}
+                                                </mat-option>
+                                            </mat-select>
+                                        </mat-form-field>
+                                    </div>
+
+                                    <div class="mt-4"
+                                        *ngIf="createTemplateForm.controls['organizationDoctors']?.enabled">
+                                        <mat-label class="body-medium form-label">Select Doctors</mat-label>
+                                        <mat-form-field appearance="outline" class="w-100">
+                                            <mat-select formControlName="organizationDoctors"
+                                                placeholder="Select Organisation Doctors" multiple>
+                                                <mat-option *ngFor="let doctor of selectedDoctors" [value]="doctor.id">
+                                                    {{ doctor.name }}
+                                                </mat-option>
+                                            </mat-select>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                                }
+                                @case ('Speciality') {
+                                <div class="col-12">
+                                    <div class="">
+                                        <mat-label class="body-medium form-label">Select Speciality<span
+                                                class="text-danger">*</span></mat-label>
+                                        <mat-form-field appearance="outline" class="w-100">
+                                            <mat-select formControlName="speciality" placeholder="Select Organizations"
+                                                multiple (selectionChange)="onSpeciallityChange($event.value)">
+                                                <mat-option *ngFor="let speciality of specialityList"
+                                                    [value]="speciality.id">
+                                                    {{ speciality.name }}
+                                                </mat-option>
+                                            </mat-select>
+                                        </mat-form-field>
+                                    </div>
+
+                                    <div class="mt-4" *ngIf="createTemplateForm.controls['specialityDoctors']?.enabled">
+                                        <mat-label class="body-medium form-label">Select Doctors</mat-label>
+                                        <mat-form-field appearance="outline" class="w-100">
+                                            <mat-select formControlName="specialityDoctors"
+                                                placeholder="Select Speciality Doctors" multiple>
+                                                <mat-option *ngFor="let doctor of selectedDoctors" [value]="doctor.id">
+                                                    {{ doctor.name }}
+                                                </mat-option>
+                                            </mat-select>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                                }
+                                }
+                                }
+                            </div>
+                        </form>
+                    </div>
+                    @if (authService.loginRole !== loginRole.ROLE_A) {
+                    <div style="width: 95%;">
+                        <p class="">Section headings
+                            Write headings & sections in plain text to reflect your personal note or document writing
+                            style.
+                            e.g. Subjective</p>
+
+                        <p class="">
+                            Placeholders
+                            If you use a placeholder Healthorbit will try to write into it. If you’re happy for your
+                            sections to
+                            be more flexibly composed
+                            or excluded, using Instructions instead will perform better.
+                            e.g. [Mention patient’s past medical history]</p>
+
+                        <p class="">
+                            Verbatim
+                            Wrap text with “ ” to include terms word-for-word every time. This is helpful for things
+                            like
+                            note signatures and
+                            intros.
+                            e.g. “P. Sherman, 42 Wallaby Way, Sydney.”</p>
+
+                        <p class="">
+                            Instructions
+                            Wrap instructions in round brackets to indicate how Healthorbit should treat information
+                            that is
+                            / is
+                            not mentioned in your
+                            session.
+                            e.g. (only include if explicitly mentioned in the transcript, contextual notes or clinical
+                            note,
+                            otherwise leave blank.)</p>
+                    </div>
+                    }
+                </div>
+            </div>
+            <div class="modalFooter">
+                <div class="ctaWrapper d-flex align-items-center justify-content-end">
+                    <button class="cancelBtn" (click)="closeDialog()">
+                        <p class=" mb-0">Cancel</p>
+                    </button>
+                    <button class="save" (click)="generateTemplate()">
+                        <p class=" mb-0">Save</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
 </div>
