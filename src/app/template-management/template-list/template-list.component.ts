@@ -9,6 +9,7 @@ import { DoctorService } from '../../shared/services/doctor.service';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 interface Doctor {
    id: number;
   name: string;
@@ -117,7 +118,7 @@ selectedPermission!:string;
  
  
  
-  constructor(private conversationService: ConversationService,
+  constructor(private conversationService: ConversationService,private router:Router,
       private toasterService: ToasterService,) { }
   ngOnInit(): void {
     this.intitializeTemplateForm();
@@ -143,11 +144,12 @@ selectedPermission!:string;
   }
  
   addTemplate() {
-    this.modalService.open(this.createTemplate, {
-      panelClass: 'createTemplate',
-      width: '1120px',
-      disableClose: true,
-    })
+    // this.modalService.open(this.createTemplate, {
+    //   panelClass: 'createTemplate',
+    //   width: '1120px',
+    //   disableClose: true,
+    // })
+    this.router.navigate(['/home/organisation/templatelist/template-form']);
   }
   intitializeTemplateForm() {
     this.createTemplateForm = new FormGroup({

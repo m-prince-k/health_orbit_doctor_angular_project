@@ -1,0 +1,164 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+ 
+.template_listing {
+  background-color: #F2F0F4;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #EAE7EE;
+  height: 100%;
+  overflow: hidden;
+}
+ 
+.tableLayout {
+  height: calc(100% - 50px);
+  overflow: auto;}
+
+  .body-medium{
+    color:#A5666C;
+  }
+  .form-group{
+    background-color:white;
+    padding: 20px;
+  }
+  .deleteBtn {
+        border: 1px solid #4B26D2;
+        padding: 8px 20px;
+        border-radius: 8px;
+        //   background-color: $primary_blue_700;
+        color: #4B26D2;
+        font-size: 14px;
+      }
+ textarea{
+   textarea {
+      resize: none;
+      min-height: 180px;
+    }
+ }
+
+ .createTemplateModal {
+  .modalHeader {
+    padding: 10px 12px;
+    border-bottom: 1px solid $Neutral_400;
+  }
+ 
+  .modalBody {
+    max-height: 70vh;
+    overflow: auto;
+ 
+    .form-control-group {
+      margin-bottom: 18px;
+    }
+ 
+    p {
+      font-size: 12px;
+    }
+ 
+    .custom-label {
+      display: block;
+    }
+ 
+    .custom-form-field {
+      width: 100%;
+ 
+      .mat-mdc-text-field-wrapper {
+        width: 100%;
+ 
+        &.mdc-text-field {
+          width: 100%;
+        }
+ 
+        &.mdc-text-field--focused {
+          &.mdc-text-field {
+            border: none !important;
+          }
+        }
+ 
+        &:hover {}
+ 
+        .mat-mdc-form-field-focus-overlay {}
+ 
+        .mat-mdc-form-field-flex {
+          .mat-mdc-form-field-infix {
+            padding: 0 !important;
+ 
+            input {
+              width: 100%;
+            }
+ 
+            .mat-mdc-select {
+              width: 100%;
+              border: 1px solid $Neutral_500 !important;
+              // outline: none;
+              border-radius: 8px;
+              background: $Neutral_50;
+              padding: 10px 12px;
+            }
+ 
+            .mdc-floating-label.mat-mdc-floating-label {
+              color: $Neutral_900;
+              font-family: "Poppins", sans-serif;
+            }
+ 
+            .mat-mdc-input-element {
+              &::placeholder {
+                color: $Neutral_800;
+                font-family: "Poppins", sans-serif;
+              }
+            }
+          }
+        }
+      }
+ 
+      .custom-form-control {
+        width: 100%;
+        border: 1px solid $Neutral_500 !important;
+        outline: none;
+        border-radius: 8px;
+        background: $Neutral_50;
+        padding: 10px 12px;
+        font-size: 1.4rem !important;
+        font-weight: 400 !important;
+        color: #000 !important;
+      }
+    }
+ 
+    textarea {
+      resize: none;
+      min-height: 180px;
+    }
+  }
+ 
+  .modalFooter {
+    padding: 12px;
+ 
+    .ctaWrapper {
+      gap: 8px;
+ 
+      .cancelBtn,
+      
+ 
+      .cancelBtn {
+        color: $primary_blue_700;
+        background-color: transparent;
+        border: none;
+         font-size: 14px;
+      }
+ 
+      .save {
+        padding: 11px;
+    background-color: #4121B3;
+    color: #fff;
+    font-size: 14px;
+    border-radius: 8px;
+        padding: 8px 20px;
+        border-radius: 8px;
+      }
+    }
+  }
+  .note{
+       font-size: 14px;
+    font-weight: 500;
+
+  }
+}
