@@ -52,7 +52,7 @@ export class SignupComponent {
   currentRoute: string = '';
   dr_terms_condition: boolean = false;
   org_terms_condition: boolean = false;
-  registerOtp: boolean = true;
+  registerOtp: boolean = false;
   resendOtp: boolean = false;
   otpForm!: FormGroup;
   otpBox: string[] = new Array(6).fill('');
