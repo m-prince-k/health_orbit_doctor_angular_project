@@ -11,4 +11,18 @@ import { FormGroup } from '@angular/forms';
 export class PermissionDropdownComponent {
 
   @Input() formGroup!: FormGroup;
+
+  isDropdownOpen:boolean = false;
+
+  doctors = [
+    {
+      id:"HODEV-1",
+      name:"Jack Jamees"
+    }
+  ]
+
+
+  toggleDropdown(){
+    this.isDropdownOpen = !this.isDropdownOpen;
+  }
 }
