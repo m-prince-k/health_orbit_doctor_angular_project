@@ -9,7 +9,7 @@ export class TemplateService {
 
   constructor() { }
 
-  private createTemplateURL = '/template/create';
+  private createTemplateURL = 'templates/create';
   http = inject(HttpClient);
 
 

@@ -11,6 +11,7 @@ import { ToasterService } from '../../shared/services/toaster.service';
 import { MatRadioChange } from '@angular/material/radio';
 import { PermissionDropdownComponent } from '../../shared/components/permission-dropdown/permission-dropdown.component';
 import { TemplateService } from '../template.service';
+import { HttpErrorResponse } from '@angular/common/http';
 interface Doctor {
   id: number;
   name: string;
@@ -40,9 +41,9 @@ export class TemplateCreateFormComponent {
   specialityList!: Array<{ id: number, name: string, doctors: [] }>;
   selectedDoctors: any[] = [];
 
-  templatePermission: string[] = ['Public', 'Individual', 'Organisation', 'Speciality'];
+  templatePermission: string[] = ['Global', 'Doctor', 'Organisation', 'Speciality'];
 
-  selectedPermission: string = 'Public';
+  selectedPermission: string = 'Global';
 
 
 
@@ -85,10 +86,10 @@ export class TemplateCreateFormComponent {
   }
   intitializeTemplateForm() {
     this.createTemplateForm = new FormGroup({
-      TemplateName: new FormControl('', [Validators.required]),
-      TemplateInstruction: new FormControl('', [Validators.required]),
-      TemplateDescription: new FormControl('', [Validators.required]),
-      permission: new FormControl('Public', [Validators.required]), //
+      name: new FormControl('', [Validators.required]),
+      content: new FormControl('', [Validators.required]),
+      description: new FormControl('', [Validators.required]),
+      template_type: new FormControl('Global', [Validators.required]), //
       organizations: new FormControl(),
       speciality: new FormControl(),
       visibility_to: new FormControl(),
@@ -114,9 +115,6 @@ export class TemplateCreateFormComponent {
       visibility_to: [],
       organizations: [],
       speciality: [],
-      organizationDoctors: [],
-      specialityDoctors: []
-
     });
 
     this.createTemplateForm.get('visibility_to')?.clearValidators();
@@ -138,9 +136,8 @@ export class TemplateCreateFormComponent {
 
 
     this.createTemplateForm.get('visibility_to')?.updateValueAndValidity();
-    this.createTemplateForm.get('organization')?.updateValueAndValidity();
+    this.createTemplateForm.get('organizations')?.updateValueAndValidity();
     this.createTemplateForm.get('speciality')?.updateValueAndValidity();
-    this.createTemplateForm.get('organizationDoctors')?.updateValueAndValidity();
   }
   closeDialog() {
     this.createTemplateForm.reset();
@@ -148,7 +145,7 @@ export class TemplateCreateFormComponent {
   }
   onOrganizationsChange(selectedOrganizationIds: number[]): void {
 
-    const organizationDoctorsControl = this.createTemplateForm.get('organizationDoctors');
+    const organizationDoctorsControl = this.createTemplateForm.get('visibility_to');
 
     if (!organizationDoctorsControl) {
       console.error('Form control organizationDoctors is not defined.');
@@ -223,6 +220,19 @@ export class TemplateCreateFormComponent {
     }
     console.log(payload);
     this.closeDialog();
+    this.templateService.createTemplate(payload).subscribe({
+      next:(response:any)=>{
+        if(response){
+          console.log(response,"response")
+        }
+      },
+      error:(error:HttpErrorResponse)=>{
+
+      },
+      complete:()=>{
+
+      }
+    })
   }
   private fetchList(roleId: number) {
     const payload = {

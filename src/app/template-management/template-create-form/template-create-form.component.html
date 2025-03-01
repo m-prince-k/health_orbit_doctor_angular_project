@@ -17,7 +17,7 @@
                             <mat-form-field appearance="outline" class="w-100 form-field mt-3">
                                 <input type="text" name="name" id="name
                                                             " class="formControl" placeholder="Template Name..."
-                                    formControlName="TemplateName" matInput matInput class="w-100"
+                                    formControlName="name" matInput matInput class="w-100"
                                     (keydown)="onKeydown($event)">
                             </mat-form-field>
                         </div>
@@ -30,7 +30,7 @@
 
                             <mat-form-field appearance="outline" class="w-100 form-field mt-3">
                                 <input type="text" name="Description" id="name" class="formControl patientId"
-                                    placeholder="Brief Description..." formControlName="TemplateDescription" matInput
+                                    placeholder="Brief Description..." formControlName="description" matInput
                                     matInput class="formControl" (keydown)="onKeydown($event)">
                             </mat-form-field>
                         </div>
@@ -42,7 +42,7 @@
                                     class="text-danger">*</span></mat-label>
                             <mat-form-field appearance="outline" class="w-100 form-field mt-3">
                                 <textarea class="formControl Instruction" placeholder="Template Content..."
-                                    formControlName="TemplateInstruction" matInput matInput class="w-100"
+                                    formControlName="content" matInput matInput class="w-100"
                                     autocomplete="off"></textarea>
                             </mat-form-field>
                         </div>
@@ -83,7 +83,7 @@
                                             Template Permission<span class="text-danger">*</span>
                                         </mat-label>
                                         <mat-radio-group aria-labelledby="example-radio-group-label"
-                                            class="custom-form-field" formControlName="permission" color="primary"
+                                            class="custom-form-field" formControlName="template_type" color="primary"
                                             (change)="onPermissionChange($event)">
                                             @for (permission of templatePermission; track permission) {
                                             <mat-radio-button class="example-radio-button pr-2" [value]="permission"
@@ -124,7 +124,7 @@
                                         <mat-label class="body-medium form-label">Select Organizations<span
                                                 class="text-danger">*</span></mat-label>
                                         <mat-form-field appearance="outline" class="w-100">
-                                            <mat-select formControlName="organization"
+                                            <mat-select formControlName="organizations"
                                                 placeholder="Select Organisations" multiple
                                                 (selectionChange)="onOrganizationsChange($event.value)">
                                                 <mat-option *ngFor="let organization of organizationList"
@@ -136,7 +136,7 @@
                                     </div>
 
                                     <div class="mt-4"
-                                        *ngIf="createTemplateForm.controls['organizationDoctors']?.enabled">
+                                        *ngIf="createTemplateForm.controls['organizations']?.value">
                                         <mat-label class="body-medium form-label">Select Doctors</mat-label>
                                         <mat-form-field appearance="outline" class="w-100">
                                             <mat-select formControlName="visibility_to"
