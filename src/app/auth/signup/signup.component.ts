@@ -79,8 +79,15 @@ export class SignupComponent {
     if (this.currentRoute === 'register-doctor') {
       this.specializationList();
     }
+    this.sortCountryList();
   }
-
+sortCountryList() {
+  this.countryList = this.countryList.sort((a, b) => {
+    if (a.name.trim() === "Other") return 1; 
+    if (b.name.trim() === "Other") return -1;
+    return a.name.trim().localeCompare(b.name.trim());
+  });
+}
   filterTimeZone(): string {
     const selectedCountry = this.createDoctorForm.get('country')!.value;
     let selectedTimeZone = '';
