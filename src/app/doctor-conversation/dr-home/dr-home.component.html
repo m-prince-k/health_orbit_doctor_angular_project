@@ -151,22 +151,20 @@
                     </ng-container> -->
 
                 <!-- Name Column -->
+                <ng-container matColumnDef="PatientName">
+                    <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Name </th>
+                    <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
+                        <div class="patientName d-flex align-items-center">
+                            <span>{{element.name|| '--'}} </span>
+                        </div>
+                    </td>
+                </ng-container>
                 <ng-container matColumnDef="PatientId">
                     <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Id </th>
                     <td mat-cell *matCellDef="let element" class="body-medium"> {{element.patient_id}} </td>
                 </ng-container>
 
                 <!-- Weight Column -->
-                <ng-container matColumnDef="PatientName">
-                    <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Name </th>
-                    <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
-                        <div class="patientName d-flex align-items-center">
-                            <span class="patientProfile subtitle-medium"
-                                [ngStyle]="{'background': patientGradients[i]}">{{element.patientName | initials}}
-                            </span> {{element.name}}
-                        </div>
-                    </td>
-                </ng-container>
 
                 <!-- Symbol Column -->
 

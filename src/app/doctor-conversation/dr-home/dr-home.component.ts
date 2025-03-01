@@ -54,7 +54,7 @@ export class DrHomeComponent implements OnInit {
 
   // tableConfiguration 
 
-  tableColumn: string[] = ['PatientId', 'PatientName', 'Gender', 'Age', 'Blood', 'Weight', 'Consultations', 'PatientType', 'Lastvisit', 'LastActivity', 'Action'];
+  tableColumn: string[] = ['PatientName','PatientId','Gender', 'Age', 'Blood', 'Weight', 'Consultations', 'PatientType', 'Lastvisit', 'LastActivity', 'Action'];
   dataSource: any = [];
 
 
