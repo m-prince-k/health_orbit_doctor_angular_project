@@ -30,71 +30,104 @@
     </div>
     <div class="tableLayout custom-scroll">
         <table mat-table [dataSource]="dataSource" matSort class="patientLisiting"
-            *ngIf="dataSource!.length > 0; else noDataTemplate">
-            <ng-container matColumnDef="Template Name">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Template Name</th>
-                <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
-                    <div class="patientName d-flex align-items-center">
-                        {{ element.name }}
-                    </div>
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="Description">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Description</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.description }}
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="Visibility">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Visibility</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.visibility}}
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="Created By">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Created By</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.createdBy || '--' }}
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="Created At">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Create At</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.createdAt !== 'Invalid Date' ? element.createdAt : '---' }}
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="Action">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Action</th>
-                <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
-                    <button class="btn" [matMenuTriggerFor]="showDetailMenu">
-                        <img src="assets/icons/Union.svg" alt="more" />
-                    </button>
-                    <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
-                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails">
-                            <span>Edit</span>
-                        </button>
-                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails">
-                            <span>Duplicate</span>
-                        </button>
-                        <button mat-menu-item id="addToCommunity" class="editPatientDetails">
-                            Add to Community
-                        </button>
-                        <button mat-menu-item class="new-consultationBtn btn" id="newConsultation">
-                            Add to Favorites
-                        </button>
-                        <button mat-menu-item class="new-consultationBtn btn" id="newConsultation">
-                            Preview
-                        </button>
-                        <button mat-menu-item id="removePatient" class="removePatient">
-                            <span>Delete</span>
-                        </button>
-                    </mat-menu>
-                </td>
-            </ng-container>
+        *ngIf="dataSource!.length > 0; else noDataTemplate">
+        <ng-container matColumnDef="ID">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">ID</th>
+            <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
+                <div class="patientName d-flex align-items-center">
+                    {{ element.id }}
+                </div>
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="Template Name">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Template Name</th>
+            <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
+                <div class="patientName d-flex align-items-center">
+                    {{ element.name }}
+                </div>
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="Status">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Status</th>
+            <td mat-cell *matCellDef="let element" class="body-medium"
+                [ngStyle]="{'color': element.status === 'Active' ? 'green' : (element.status === 'In-active' ? 'red' : '##554864')}">
+                {{ element.status }}
+            </td>
+        </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
-            <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
-        </table>
+        <ng-container matColumnDef="Template Specialty">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Template Specialty</th>
+            <td mat-cell *matCellDef="let element" class="body-medium">
+                {{ element.TemplateSpecialty }}
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="Organization">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Organization</th>
+            <td mat-cell *matCellDef="let element" class="body-medium">
+                {{ element.organization }}
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="Permission">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Permission</th>
+            <td mat-cell *matCellDef="let element" class="body-medium">
+                {{ element.permission}}
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="Created At">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Created at</th>
+            <td mat-cell *matCellDef="let element" class="body-medium">
+                {{ element.createdAt !== 'Invalid Date' ? element.createdAt : '---' }}
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="Created By">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Created by</th>
+            <td mat-cell *matCellDef="let element" class="body-medium">
+                {{ element.createdBy}}
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="Visibility">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Visibility</th>
+            <td mat-cell *matCellDef="let element" class="body-medium">
+                <section class="example-section">
+                    <mat-slide-toggle color="primary" class="example-margin custom-slide-toggle"
+                        [checked]="element.visibility === 'true'" [disabled]="element.status === 'Draft'">
+                    </mat-slide-toggle>
+                </section>
+
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="Action">
+            <th mat-header-cell *matHeaderCellDef class="body-bold">Action</th>
+            <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
+                <button class="btn" [matMenuTriggerFor]="showDetailMenu">
+                    <img src="assets/icons/Union.svg" alt="more" />
+                </button>
+                <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
+                    <button mat-menu-item id="editPatientDetails" class="editPatientDetails">
+                        <span>Edit</span>
+                    </button>
+                    <button mat-menu-item id="editPatientDetails" class="editPatientDetails">
+                        <span>Duplicate</span>
+                    </button>
+                    <button mat-menu-item id="addToCommunity" class="editPatientDetails">
+                        Add to Community
+                    </button>
+                    <button mat-menu-item class="new-consultationBtn btn" id="newConsultation">
+                        Add to Favorites
+                    </button>
+                    <button mat-menu-item class="new-consultationBtn btn" id="newConsultation">
+                        Preview
+                    </button>
+                    <button mat-menu-item id="removePatient" class="removePatient">
+                        <span>Delete</span>
+                    </button>
+                </mat-menu>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
+        <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
+    </table>
 
         <ng-template #noDataTemplate>
             <div class="no-data">

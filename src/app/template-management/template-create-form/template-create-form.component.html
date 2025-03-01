@@ -16,9 +16,9 @@
 
                             <mat-form-field appearance="outline" class="w-100 form-field mt-3">
                                 <input type="text" name="name" id="name
-                                                            " class="formControl"
-                                    placeholder="Template Name..." formControlName="TemplateName" matInput
-                                    matInput class="w-100" (keydown)="onKeydown($event)">
+                                                            " class="formControl" placeholder="Template Name..."
+                                    formControlName="TemplateName" matInput matInput class="w-100"
+                                    (keydown)="onKeydown($event)">
                             </mat-form-field>
                         </div>
 
@@ -30,8 +30,8 @@
 
                             <mat-form-field appearance="outline" class="w-100 form-field mt-3">
                                 <input type="text" name="Description" id="name" class="formControl patientId"
-                                    placeholder="Brief Description..." formControlName="TemplateDescription"
-                                    matInput matInput class="formControl" (keydown)="onKeydown($event)">
+                                    placeholder="Brief Description..." formControlName="TemplateDescription" matInput
+                                    matInput class="formControl" (keydown)="onKeydown($event)">
                             </mat-form-field>
                         </div>
                     </div>
@@ -48,9 +48,9 @@
                         </div>
                     </div>
                 </div>
-                    <button class="deleteBtn" (click)="setPermission()">
-                        <p class="mb-0 body-medium">Manage Permissions & Access</p>
-                    </button>
+                <button class="deleteBtn" (click)="setPermission()">
+                    <p class="mb-0 body-medium">Manage Permissions & Access</p>
+                </button>
                 <div hidden>
                     <div class="head d-flex justify-content-between">
                         <h1 class="headline-medium">Manage Permissions & Access</h1>
@@ -96,9 +96,9 @@
                                 </div>
                                 @if(this.selectedPermission==='Public') {
                                 <div class="col-12">
-                                    <app-permission-dropdown [formGroup]="createTemplateForm"></app-permission-dropdown>
                                     <div class="form-control-group">
-                                        <p class="body-bold">Note : <span class="subtitle">This template can be access by everyone.</span></p>
+                                        <p class="body-bold">Note : <span class="subtitle">This template can be access
+                                                by everyone.</span></p>
                                     </div>
                                 </div>}
                                 @switch (selectedPermission) {
@@ -109,10 +109,9 @@
                                                 class="text-danger">*</span></mat-label>
                                         <mat-form-field appearance="outline" class="w-100 form-field">
                                             <mat-select placeholder="Select Doctors"
-                                                formControlName="Individual_doctors" multiple>
+                                                formControlName="visibility_to" multiple>
                                                 @for (doctor of doctorList; track $index) {
-                                                <mat-option [value]="doctor.id">{{ doctor.name }}</mat-option>
-
+                                                <mat-option [value]="doctor.id">{{ doctor.full_name }}</mat-option>
                                                 }
                                             </mat-select>
                                         </mat-form-field>
@@ -130,7 +129,7 @@
                                                 (selectionChange)="onOrganizationsChange($event.value)">
                                                 <mat-option *ngFor="let organization of organizationList"
                                                     [value]="organization.id">
-                                                    {{ organization.name }}
+                                                    {{ organization.full_name }}
                                                 </mat-option>
                                             </mat-select>
                                         </mat-form-field>
@@ -140,10 +139,10 @@
                                         *ngIf="createTemplateForm.controls['organizationDoctors']?.enabled">
                                         <mat-label class="body-medium form-label">Select Doctors</mat-label>
                                         <mat-form-field appearance="outline" class="w-100">
-                                            <mat-select formControlName="organizationDoctors"
+                                            <mat-select formControlName="visibility_to"
                                                 placeholder="Select Organisation Doctors" multiple>
                                                 <mat-option *ngFor="let doctor of selectedDoctors" [value]="doctor.id">
-                                                    {{ doctor.name }}
+                                                    {{ doctor.full_name }}
                                                 </mat-option>
                                             </mat-select>
                                         </mat-form-field>
@@ -169,7 +168,7 @@
                                     <div class="mt-4" *ngIf="createTemplateForm.controls['specialityDoctors']?.enabled">
                                         <mat-label class="body-medium form-label">Select Doctors</mat-label>
                                         <mat-form-field appearance="outline" class="w-100">
-                                            <mat-select formControlName="specialityDoctors"
+                                            <mat-select formControlName="visibility_to"
                                                 placeholder="Select Speciality Doctors" multiple>
                                                 <mat-option *ngFor="let doctor of selectedDoctors" [value]="doctor.id">
                                                     {{ doctor.name }}

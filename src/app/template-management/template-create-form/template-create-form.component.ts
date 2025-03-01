@@ -10,6 +10,7 @@ import { DoctorService } from '../../shared/services/doctor.service';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { MatRadioChange } from '@angular/material/radio';
 import { PermissionDropdownComponent } from '../../shared/components/permission-dropdown/permission-dropdown.component';
+import { TemplateService } from '../template.service';
 interface Doctor {
   id: number;
   name: string;
@@ -18,7 +19,7 @@ interface Doctor {
 @Component({
   selector: 'app-template-create-form',
   standalone: true,
-  imports: [SharedModule, PermissionDropdownComponent],
+  imports: [SharedModule],
   templateUrl: './template-create-form.component.html',
   styleUrl: './template-create-form.component.scss'
 })
@@ -31,12 +32,13 @@ export class TemplateCreateFormComponent {
   createTemplateForm!: FormGroup;
   authService = inject(AuthService);
   doctorService = inject(DoctorService);
+  templateService = inject(TemplateService);
   loginRole = Role;
 
-  doctorList!: Array<{ id: number, name: string }>;
-  organizationList!: Array<{ id: number, name: string, doctors: [] }>;
+  doctorList!: Array<{ id: number, full_name: string }>;
+  organizationList!: Array<{ id: number, full_name: string, doctors: [] }>;
   specialityList!: Array<{ id: number, name: string, doctors: [] }>;
-  selectedDoctors: Doctor[] = [];
+  selectedDoctors: any[] = [];
 
   templatePermission: string[] = ['Public', 'Individual', 'Organisation', 'Speciality'];
 
@@ -49,10 +51,7 @@ export class TemplateCreateFormComponent {
     private toasterService: ToasterService,) { }
   ngOnInit(): void {
     this.intitializeTemplateForm();
-    // this.intitializeOtpForm();
     this.fetchDoctorList();
-    this.fetchOrganizationList();
-    this.fetchSpecialityList();
 
 
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
@@ -90,12 +89,9 @@ export class TemplateCreateFormComponent {
       TemplateInstruction: new FormControl('', [Validators.required]),
       TemplateDescription: new FormControl('', [Validators.required]),
       permission: new FormControl('Public', [Validators.required]), //
-      organization: new FormControl(null, [Validators.required]),
-      organizationDoctors: new FormControl({ value: [], disabled: true },),
-      specialityDoctors: new FormControl({ value: [], disabled: true },),
-      speciality: new FormControl(null, [Validators.required]),
-      Individual_doctors: new FormControl(null, [Validators.required]),
-      public: new FormControl([], [Validators.required])
+      organizations: new FormControl(),
+      speciality: new FormControl(),
+      visibility_to: new FormControl(),
     })
   }
   setPermission() {
@@ -106,50 +102,48 @@ export class TemplateCreateFormComponent {
     })
   }
   onPermissionChange(event: MatRadioChange) {
+    if(event.value === "Individual"){
+      this.fetchDoctorList();
+    }else if(event.value === 'Organisation'){
+      this.fetchOrganizationList();
+    }
     this.selectedDoctors = [];
     this.selectedPermission = event.value;
 
     this.createTemplateForm.patchValue({
-      Individual_doctors: null,
-      organization: null,
-      speciality: null,
+      visibility_to: [],
+      organizations: [],
+      speciality: [],
       organizationDoctors: [],
       specialityDoctors: []
 
     });
 
-    this.createTemplateForm.get('Individual_doctors')?.clearValidators();
-    this.createTemplateForm.get('organization')?.clearValidators();
+    this.createTemplateForm.get('visibility_to')?.clearValidators();
+    this.createTemplateForm.get('organizations')?.clearValidators();
     this.createTemplateForm.get('speciality')?.clearValidators();
 
     // Apply validator only for the selected field
     if (this.selectedPermission === 'Individual') {
-      this.createTemplateForm.get('Individual_doctors')?.setValidators([Validators.required]);
-      this.createTemplateForm.get('organizationDoctors')?.disable();
-      this.createTemplateForm.get('specialityDoctors')?.disable();
+      this.createTemplateForm.get('visibility_to')?.setValidators([Validators.required]);
     } else if (this.selectedPermission === 'Organisation') {
-      this.createTemplateForm.get('specialityDoctors')?.disable();
-      this.createTemplateForm.get('organization')?.setValidators([Validators.required]);
+      this.createTemplateForm.get('organizations')?.setValidators([Validators.required]);
     } else if (this.selectedPermission === 'Speciality') {
       this.createTemplateForm.get('speciality')?.setValidators([Validators.required]);
-      this.createTemplateForm.get('organizationDoctors')?.disable();
     } else if (this.selectedPermission === 'Public') {
-      this.createTemplateForm.get('organizationDoctors')?.disable();
-      this.createTemplateForm.get('specialityDoctors')?.disable();
-      this.createTemplateForm.get('Individual_doctors')?.clearValidators();
-      this.createTemplateForm.get('organization')?.clearValidators();
+      this.createTemplateForm.get('visibility_to')?.clearValidators();
+      this.createTemplateForm.get('organizations')?.clearValidators();
       this.createTemplateForm.get('speciality')?.clearValidators();
     }
 
 
-    this.createTemplateForm.get('Individual_doctors')?.updateValueAndValidity();
+    this.createTemplateForm.get('visibility_to')?.updateValueAndValidity();
     this.createTemplateForm.get('organization')?.updateValueAndValidity();
     this.createTemplateForm.get('speciality')?.updateValueAndValidity();
     this.createTemplateForm.get('organizationDoctors')?.updateValueAndValidity();
   }
   closeDialog() {
     this.createTemplateForm.reset();
-    this.onPermissionChange({ value: 'Public' } as MatRadioChange);
     this.modalService.closeAll();
   }
   onOrganizationsChange(selectedOrganizationIds: number[]): void {
@@ -195,11 +189,11 @@ export class TemplateCreateFormComponent {
   }
   generateTemplate() {
     if (this.selectedPermission === "Public") {
-      this.createTemplateForm.get('Individual_doctors')?.clearValidators();
-      this.createTemplateForm.get('organization')?.clearValidators();
+      this.createTemplateForm.get('visibility_to')?.clearValidators();
+      this.createTemplateForm.get('organizations')?.clearValidators();
       this.createTemplateForm.get('speciality')?.clearValidators();
-      this.createTemplateForm.get('Individual_doctors')?.updateValueAndValidity();
-      this.createTemplateForm.get('organization')?.updateValueAndValidity();
+      this.createTemplateForm.get('visibility_to')?.updateValueAndValidity();
+      this.createTemplateForm.get('organizations')?.updateValueAndValidity();
       this.createTemplateForm.get('speciality')?.updateValueAndValidity();
       this.createTemplateForm.get('permission')?.setValue("Public");
     }
@@ -211,11 +205,11 @@ export class TemplateCreateFormComponent {
     if (this.authService.loginRole === this.loginRole.ROLE_O || this.authService.loginRole === this.loginRole.ROLE_A) {
       const payload = this.createTemplateForm.value;
       if (this.selectedPermission === 'Individual') {
-        payload.Individual_doctors = this.createTemplateForm.value.Individual_doctors;
+        payload.visibility_to = this.createTemplateForm.value.visibility_to || [];
       } else if (this.selectedPermission === 'Organisation') {
-        payload.organization = this.createTemplateForm.value.organization;
+        payload.organizations = this.createTemplateForm.value.organizations || [];
       } else if (this.selectedPermission === 'Speciality') {
-        payload.speciality = this.createTemplateForm.value.speciality;
+        payload.speciality = this.createTemplateForm.value.speciality || [];
       } else {
         payload.permission = 'Public';
 
@@ -223,8 +217,8 @@ export class TemplateCreateFormComponent {
     } else {
       delete payload.permission;
       delete payload.speciality;
-      delete payload.organization;
-      delete payload.Individual_doctors;
+      delete payload.organizations;
+      delete payload.visibility_to;
 
     }
     console.log(payload);
@@ -246,59 +240,25 @@ export class TemplateCreateFormComponent {
     this.fetchList(2).subscribe({
       next: (response: any) => {
         if (response) {
-          this.doctorList = response.data.map((doctorList: any) => {
-            return {
-              id: doctorList?.id,
-              name: doctorList?.full_name
-            }
-          });
+          this.doctorList = response.data.filter((doctorList: any) => doctorList.role === Role.ROLE_D);
+          console.log(this.doctorList,"dsflkkl")
         }
       }
     });
   }
+
 
   fetchOrganizationList() {
     this.fetchList(1).subscribe({
       next: (response: any) => {
         if (response) {
-          ;
-          this.organizationList = response.data.map((organizationList: any) => {
-            return {
-              id: organizationList.id,
-              name: organizationList.full_name,
-              doctors: organizationList.doctors.map((doctor: any) => {
-                return {
-                  id: doctor?.id,
-                  name: doctor?.full_name,
-                  email: doctor?.email
-                }
-              })
-            }
-          });
+          this.organizationList = response.data.filter((doctorList: any) => doctorList.role === Role.ROLE_O);
         }
       }
     });
   }
 
-  fetchSpecialityList() {
-    this.doctorService.retrieveSpecialization({ search_key: '', search_column: '', page: 1, per_page: 9999 }).subscribe({
-      next: (response: any) => {
-        if (response) {
-          this.specialityList = response.data.map((speciallityList: any) => {
-            return {
-              id: speciallityList.id,
-              name: speciallityList.name,
-              doctors: speciallityList.doctors.map((doctor: any) => {
-                return {
-                  id: doctor?.id,
-                  name: doctor?.name,
-                  email: doctor?.email
-                }
-              })
-            }
-          });
-        }
-      }
-    });
-  }
+ 
+
+
 }

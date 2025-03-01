@@ -25,76 +25,108 @@ interface Doctor {
 export class TemplateListComponent {
   dataSource = [
     {
+      id:'1',
       name: 'SOAP',
-      description: 'Template to create Soap Note',
+      status: 'Active',
+      TemplateSpecialty:'Summary',
       createdBy: 'Doctor Aman',
-      visibility: "Private",
-      createdAt: '09/24/2024, 9:30am'
+      permission: "Private",
+      organization:'Hospital O',
+      createdAt: '09/24/2024, 9:30am',
+      visibility:'false'
     },
-    {
+    {id:'2',
       name: 'CHAP',
-      description: 'Template to create Soap Note',
+    status: 'Draft',
+    TemplateSpecialty:'Ortho',
       createdBy: 'Doctor Aman',
-      visibility: "Public",
-      createdAt: '09/24/2024, 9:30am'
+      organization:'Hospital U',
+      permission: "Public",
+      createdAt: '09/24/2024, 9:30am',
+           visibility:'false'
     },
-    {
+    {id:'3',
       name: 'Discharge Summary',
-      description: 'Template to create Soap Note',
+      status: 'Draft',
+      TemplateSpecialty:'Neurosergon',
       createdBy: 'Doctor Aman',
-      visibility: "Public",
-      createdAt: '09/24/2024, 9:30am'
+      organization:'Hospital E',
+      permission: "Public",
+      createdAt: '09/24/2024, 9:30am',
+           visibility:'true',
     },
-    {
+    {id:'4',
       name: 'IMCU',
-      description: 'Template to create Soap Note',
+      status: 'In-active',
+      TemplateSpecialty:'Psychatric',
       createdBy: 'Doctor Aman',
-      visibility: "Private",
-      createdAt: '09/24/2024, 9:30am'
+      organization:'Hospital ANVIAM',
+      permission: "Private",
+      createdAt: '09/24/2024, 9:30am',
+           visibility:'false'
     },
-    {
+    {id:'5',
       name: 'SOAP',
-      description: 'Template to create Soap Note',
+    status: 'Draft',
+    TemplateSpecialty:'ENT',
       createdBy: 'Doctor Aman',
-      visibility: "Private",
-      createdAt: '09/24/2024, 9:30am'
+      organization:'Hospital L',
+      permission: "Organisation",
+      createdAt: '09/24/2024, 9:30am',
+           visibility:'false'
     },
-    {
+    {id:'6',
       name: 'CHAP',
-      description: 'Template to create Soap Note',
+       status: 'In-active',
+       TemplateSpecialty:'Summary',
       createdBy: 'Doctor Aman',
-      visibility: "Private",
-      createdAt: '09/24/2024, 9:30am'
+      organization:'Hospital K',
+      permission: "Private",
+      createdAt: '09/24/2024, 9:30am',
+           visibility:'true'
     },
-    {
+    {id:'7',
       name: 'Discharge Summary',
-      description: 'Template to create Soap Note',
+      status: 'Active',
+      TemplateSpecialty:'Summary',
+      organization:'Hospital B',
       createdBy: 'Doctor Aman',
-      visibility: "Private",
-      createdAt: '09/24/2024, 9:30am'
+      permission: "Private",
+      createdAt: '09/24/2024, 9:30am',
+           visibility:'true'
     },
-    {
+    {id:'8',
       name: 'IMCU',
-      description: 'Template to create Soap Note',
+       status: 'Draft',
+       TemplateSpecialty:'Summary',
+       organization:'Hospital A',
       createdBy: 'Doctor Aman',
-      visibility: "Private",
-      createdAt: '09/24/2024, 9:30am'
+      permission: "Individual",
+      createdAt: '09/24/2024, 9:30am',
+           visibility:'true'
     }
   ];
+  // Column definitions for the table
+  tableColumn = [
+    'ID',
+    'Template Name',
+    'Status',
+    'Template Specialty',
+    'Organization',
+    'Created By',
+     'Created At',
+    'Permission',
+    'Visibility',
+    'Action',
+  ];
+
+  checked = false;
+  disabled = false;
   modalService = inject(MatDialog);
   @ViewChild('createTemplate', { static: true }) createTemplate!: TemplateRef<unknown>;
   @ViewChild('changeToCommunity', { static: true }) changeToCommunity!: TemplateRef<unknown>;
   @ViewChildren('otpInput') otpInputs!: QueryList<ElementRef>
   // Column definitions for the table
-  tableColumn = [
-    'Template Name',
-    'Description',
-    'Created By',
-    'Visibility',
-    'Created At',
-    'Action',
-  ];
- 
  
   doctorList!: Array<{ id: number, name: string }>;
   organizationList!: Array<{ id: number, name: string,doctors:[] }>;
