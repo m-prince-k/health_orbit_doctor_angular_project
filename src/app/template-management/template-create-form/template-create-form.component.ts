@@ -41,9 +41,9 @@ export class TemplateCreateFormComponent {
   specialityList!: Array<{ id: number, name: string, doctors: [] }>;
   selectedDoctors: any[] = [];
 
-  templatePermission: string[] = ['Global', 'Doctor', 'Organisation', 'Speciality'];
+  templatePermission: string[] = ['global', 'doctor', 'organisation', 'speciality'];
 
-  selectedPermission: string = 'Global';
+  selectedPermission: string = 'global';
 
 
 
@@ -56,7 +56,7 @@ export class TemplateCreateFormComponent {
 
 
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
-      this.templatePermission = ['Individual', 'Speciality'];
+      this.templatePermission = ['doctor', 'speciality'];
     }
   }
   onKeydown(event: KeyboardEvent) {

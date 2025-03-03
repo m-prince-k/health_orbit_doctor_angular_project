@@ -94,7 +94,7 @@
                                         </mat-radio-group>
                                     </div>
                                 </div>
-                                @if(this.selectedPermission==='Public') {
+                                @if(this.selectedPermission==='global') {
                                 <div class="col-12">
                                     <div class="form-control-group">
                                         <p class="body-bold">Note : <span class="subtitle">This template can be access
@@ -102,7 +102,7 @@
                                     </div>
                                 </div>}
                                 @switch (selectedPermission) {
-                                @case ('Individual') {
+                                @case ('doctor') {
                                 <div class="col-12">
                                     <div class="">
                                         <mat-label class="body-medium form-label">Select Doctor<span
@@ -118,7 +118,7 @@
                                     </div>
                                 </div>
                                 }
-                                @case ('Organisation') {
+                                @case ('organisation') {
                                 <div class="">
                                     <div class="">
                                         <mat-label class="body-medium form-label">Select Organizations<span
@@ -149,7 +149,7 @@
                                     </div>
                                 </div>
                                 }
-                                @case ('Speciality') {
+                                @case ('speciality') {
                                 <div class="col-12">
                                     <div class="">
                                         <mat-label class="body-medium form-label">Select Speciality<span
