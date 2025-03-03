@@ -28,7 +28,7 @@
                 <p class="subtitle dropdownTitle">{{searchByLabel}}</p>
                 <div class="dropDownSearch">
                     <img src="../../../../assets/icons/search.svg" alt="dropdownSearch">
-                    <input type="text" placeholder="Search by name" class="searchInput body"
+                    <input type="text" [placeholder]="searchByLabel" class="searchInput body"
                         (keydown)="filterOption($event)" />
                 </div>
                 <div class="dropdownOptionWrapper custom-scroll">
