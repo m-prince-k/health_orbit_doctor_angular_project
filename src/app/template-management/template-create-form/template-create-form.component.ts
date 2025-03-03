@@ -89,7 +89,7 @@ export class TemplateCreateFormComponent {
       name: new FormControl('', [Validators.required]),
       content: new FormControl('', [Validators.required]),
       description: new FormControl('', [Validators.required]),
-      template_type: new FormControl('Global', [Validators.required]), //
+      template_type: new FormControl('global', [Validators.required]), //
       organizations: new FormControl(),
       speciality: new FormControl(),
       visibility_to: new FormControl(),
@@ -103,9 +103,9 @@ export class TemplateCreateFormComponent {
     })
   }
   onPermissionChange(event: MatRadioChange) {
-    if(event.value === "Individual"){
+    if(event.value === "doctor"){
       this.fetchDoctorList();
-    }else if(event.value === 'Organisation'){
+    }else if(event.value === 'organisation'){
       this.fetchOrganizationList();
     }
     this.selectedDoctors = [];
