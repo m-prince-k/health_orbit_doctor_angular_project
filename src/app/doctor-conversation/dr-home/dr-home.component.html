@@ -47,16 +47,25 @@
                                 <span>{{ patient?.name | initials}}</span>
                             </div>
                             <div class="detail">
-                                <p class="name" [matTooltip]="patient?.name && patient?.name">{{
-                                    patient?.name?patient?.name:'Patient name' }}</p>
-                                <p class="id-gender-age d-flex align-items-center"><span class="id">ID: {{
-                                        patient?.patient_id?patient?.patient_id:'--'}}</span>|<span class="gender">{{
-                                        (patient?.gender?patient?.gender:'--') | titlecase}}</span> ,
+                                <p class="name" *ngIf="patient?.name" [matTooltip]="patient.name">{{ patient.name }}</p>
 
-                                    <span class="age" style="margin-left:3px;">{{ patient?.age?patient?.age +
-                                        'years':'--' }}</span>
+                                <p class="id-gender-age d-flex align-items-center">
+                                    <ng-container *ngIf="patient?.patient_id">
+                                        <span class="id">ID: {{ patient.patient_id }}</span>
+                                        <span *ngIf="patient.gender || patient.age">|</span>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="patient?.gender">
+                                        <span class="gender">{{ patient.gender | titlecase }}</span>
+                                        <span *ngIf="patient.age">,</span>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="patient?.age">
+                                        <span class="age" style="margin-left:3px;">{{ patient.age }} years</span>
+                                    </ng-container>
                                 </p>
                             </div>
+
                         </div>
                     </div>
                     <div class="blood-height-weight">
