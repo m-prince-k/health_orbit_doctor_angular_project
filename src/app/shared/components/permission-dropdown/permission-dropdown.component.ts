@@ -1,28 +1,134 @@
-import { Component, Input } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, forwardRef, Output, ViewChild } from '@angular/core';
 import { SharedModule } from '../../shared.module';
-import { FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
   selector: 'app-permission-dropdown',
+  standalone: true,
   imports: [SharedModule],
   templateUrl: './permission-dropdown.component.html',
-  styleUrl: './permission-dropdown.component.scss'
-})
-export class PermissionDropdownComponent {
-
-  @Input() formGroup!: FormGroup;
-
-  isDropdownOpen:boolean = false;
-
-  doctors = [
+  styleUrl: './permission-dropdown.component.scss',
+  providers:[
     {
-      id:"HODEV-1",
-      name:"Jack Jamees"
+      provide:NG_VALUE_ACCESSOR,
+      useValue:forwardRef(()=>PermissionDropdownComponent),
+      multi:true
     }
   ]
+})
+export class PermissionDropdownComponent {
+  @Input() formGroup!: FormGroup;
+  @Input() formControlName!: string;
+  @Input() controlLabel!: string;
+  @Input() placeholder!: string;
+  @Input() dropdownOption!: any;
+  @Input() searchByLabel!:string;
+  control!: FormControl;
+
+  @ViewChild('dropdownTriggerButton') dropdownTriggerButton!: ElementRef;
+
+  @Output() isValueSelected = new EventEmitter<Array<any>>();
+
+  triggerButtonWidth!: string;
+  isDropdownOpen: boolean = false;
 
 
-  toggleDropdown(){
-    this.isDropdownOpen = !this.isDropdownOpen;
+  backupDropdownOption: any[] = [];
+  selectedOptions: Set<any> = new Set();  // Store the full object
+  isAllSelected: boolean = false;
+
+  selectedValues: any[] = [];  // Store full objects instead of IDs
+
+
+  ngOnChanges() {
+    if (this.dropdownOption) {
+      this.dropdownOption = [...this.dropdownOption];
+    }
+  }
+
+  ngOnInit() {
+    this.initControl();
+    this.backupDropdownOption = [...this.dropdownOption];
+  }
+
+  initControl() {
+    this.control = this.formGroup.get(this.formControlName) as FormControl;
+  }
+
+  toggleDropdown() {
+    setTimeout(() => {
+      this.isDropdownOpen = !this.isDropdownOpen;
+      this.triggerButtonWidth = this.dropdownTriggerButton.nativeElement.offsetWidth + 'px';
+    },0);
+  }
+
+  /**
+   * Select or deselect all options
+   */
+  selectAll() {
+    if (this.isAllSelected) {
+      this.selectedOptions.clear();
+      this.isValueSelected.emit(Array.from(this.selectedOptions));
+    } else {
+      this.dropdownOption.forEach((option: any) => this.selectedOptions.add(option));
+      if(this.selectedOptions.size > 0){
+        this.isValueSelected.emit(Array.from(this.selectedOptions));
+      }
+    }
+    this.isAllSelected = !this.isAllSelected;
+    this.updateFormControl();
+  }
+
+  /**
+   * Toggle selection for a single option
+   */
+  toggleSelection(option: any) {
+    if (this.selectedOptions.has(option)) {
+      this.selectedOptions.delete(option);
+      this.isValueSelected.emit(Array.from(this.selectedOptions));
+    } else {
+      this.selectedOptions.add(option);
+      if(this.selectedOptions.size > 0){
+        this.isValueSelected.emit(Array.from(this.selectedOptions));
+      }
+    }
+    this.isAllSelected = this.selectedOptions.size === this.dropdownOption.length;
+    this.updateFormControl();
+  }
+
+  removeChip(option: any) {
+    console.log(option)
+    this.selectedOptions.delete(option);
+
+    // Find and remove the option from selectedValues
+    const index = this.selectedValues.findIndex(o => o.id === option.id);
+    if (index !== -1) {
+      this.selectedValues.splice(index, 1);
+    }
+
+    this.updateFormControl();
+  }
+
+
+  /**
+   * Search Filter
+   */
+  filterOption(event: any) {
+    let value = event.target.value.trim().toLowerCase();
+    this.dropdownOption = value
+      ? this.backupDropdownOption.filter(option => option.full_name.toLowerCase().includes(value))
+      : [...this.backupDropdownOption];
+  }
+
+  /**
+   * Updates FormControl with selected values
+   */
+  updateFormControl() {
+    this.control.setValue(Array.from(this.selectedOptions));
+    this.selectedValues = Array.from(this.selectedOptions);
+  }
+
+  closeDropdown() {
+    this.isDropdownOpen = false;
   }
 }

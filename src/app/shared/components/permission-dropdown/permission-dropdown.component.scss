@@ -4,11 +4,24 @@
 .dropdownWrapper {
 
     position: relative;
+    margin-top: 12px;
 
     .controlLabel {
         color: $Secondary_500;
         display: block;
         margin-bottom: 12px;
+    }
+
+    .selectedChipsWrapper {
+        display: flex;
+        padding: 12px 0;
+        gap: 8px;
+        flex-wrap: wrap;
+
+        .selectedChip {
+            background-color: transparent;
+            border: 1px solid $Neutral_600;
+        }
     }
 
     .dropDownTrigger {
@@ -26,29 +39,6 @@
         }
     }
 
-    .dropdownContent {
-        width: 100%;
-        position: absolute;
-        left: 0;
-        right: 0;
-        padding: 10px;
-        background-color: #fff;
-        border-radius: 8px;
-        display: none;
 
-        &.active {
-            display: block;
-        }
-
-        .dropDownSearch{
-            border: 1px solid $Neutral_400;
-            border-radius: 8px;
-            padding: 0 16px;
-        }
-
-        .dropdownMenuItem{
-            width: 500px;
-        }
-    }
 
 }

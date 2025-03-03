@@ -1,198 +1,139 @@
-<div class="container-fluid template_listing">
-    <div class="toolBar d-flex align-items-center">
-        <div class="patientDetails">
-            <h1 class="headline-medium mb-0">Creat New Templates</h1>
-        </div>
-        <div class="actionItems d-flex align-items-center gap-3 p-2"></div>
-    </div>
-    <div class="createTemplateModal">
-        <div class="modalBody pt-3 custom-scroll">
-            <form class="form-group" [formGroup]="createTemplateForm">
-                <div class="row">
-                    <div class="col-12 mt-1">
-                        <div class="form-control-group">
-                            <mat-label class="body-medium form-label">Template Name<span
-                                    class="text-danger">*</span></mat-label>
-
-                            <mat-form-field appearance="outline" class="w-100 form-field mt-3">
-                                <input type="text" name="name" id="name
-                                                            " class="formControl" placeholder="Template Name..."
-                                    formControlName="name" matInput matInput class="w-100"
-                                    (keydown)="onKeydown($event)">
-                            </mat-form-field>
-                        </div>
-
-                    </div>
-                    <div class="col-12">
-                        <div class="form-control-group">
-                            <mat-label class="body-medium form-label">Brief Description<span
-                                    class="text-danger">*</span></mat-label>
-
-                            <mat-form-field appearance="outline" class="w-100 form-field mt-3">
-                                <input type="text" name="Description" id="name" class="formControl patientId"
-                                    placeholder="Brief Description..." formControlName="description" matInput
-                                    matInput class="formControl" (keydown)="onKeydown($event)">
-                            </mat-form-field>
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <div class="form-control-group">
-                            <mat-label class="body-medium form-label">Template Content<span
-                                    class="text-danger">*</span></mat-label>
-                            <mat-form-field appearance="outline" class="w-100 form-field mt-3">
-                                <textarea class="formControl Instruction" placeholder="Template Content..."
-                                    formControlName="content" matInput matInput class="w-100"
-                                    autocomplete="off"></textarea>
-                            </mat-form-field>
-                        </div>
+<div class="createTemplateWrapper">
+    <h1 class="headline-medium mb-0">Creat New Templates</h1>
+    <div class="createTemplateFormWrapper">
+        <form class="createTemplateForm" [formGroup]="createTemplateForm">
+            <div class="row">
+                <div class="col-12">
+                    <div class="form-control-group">
+                        <mat-label class="custom-label body-medium">Template Name<span
+                                class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="custom-form-field">
+                            <input type="text" name="name" id="name" matInput class="custom-form-control body"
+                                formControlName="name" placeholder="Template Name">
+                        </mat-form-field>
                     </div>
                 </div>
-                <button class="deleteBtn" (click)="setPermission()">
-                    <p class="mb-0 body-medium">Manage Permissions & Access</p>
-                </button>
-                <div hidden>
-                    <div class="head d-flex justify-content-between">
-                        <h1 class="headline-medium">Manage Permissions & Access</h1>
-                        <button class="btn"><img src="../../../assets/icons/edit-notes.svg"></button>
+                <div class="col-12">
+                    <div class="form-control-group">
+                        <mat-label class="custom-label body-medium">Template Description<span
+                                class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="custom-form-field">
+                            <input type="text" name="description" id="description" matInput
+                                class="custom-form-control body" formControlName="description"
+                                placeholder="Template Description">
+                        </mat-form-field>
                     </div>
                 </div>
-            </form>
+                <div class="col-12">
+                    <div class="form-control-group">
+                        <mat-label class="custom-label body-medium">Template Description<span
+                                class="text-danger">*</span></mat-label>
+                        <mat-form-field appearance="outline" class="custom-form-field">
+                            <textarea name="description" id="description" matInput class="custom-form-control body"
+                                formControlName="content" placeholder="Template Content" rows="10"></textarea>
+                        </mat-form-field>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <div class="ctaWrapper">
+            <button class="managePermission" (click)="setPermission()">
+                <p class="mb-0 body-medium">Manage Permissions & Access</p>
+            </button>
+            <button class="saveAsDraft" (click)="setPermission()">
+                <p class="mb-0 body-medium">Save as Draft</p>
+            </button>
+
         </div>
     </div>
     <!-- </ng-template> -->
     <ng-template #createTemplate>
-        <div class="createTemplateModal">
+        <div class="createTemplateModalWrapper">
             <div class="modalHeader d-flex align-items-center justify-content-between">
                 <h1 class="headline-medium">Manage Permissions & Access</h1>
                 <button class="closeBtn btn" id="closeDelete" (click)="closeDialog()">
                     <img src="assets/icons/close.svg" />
                 </button>
             </div>
-            <div class="modalBody pt-3 custom-scroll">
-                <div class="d-flex gap-4 p-1">
-                    <div class="">
-                        <form class="form-group" [formGroup]="createTemplateForm">
-                            <div class="row">
-                                @if (authService.loginRole === loginRole.ROLE_A || authService.loginRole ===
-                                loginRole.ROLE_O) {
-
-                                <div class="col-12">
-                                    <div class="form-control-group">
-                                        <mat-label class="custom-label body-medium">
-                                            Template Permission<span class="text-danger">*</span>
-                                        </mat-label>
-                                        <mat-radio-group aria-labelledby="example-radio-group-label"
-                                            class="custom-form-field" formControlName="template_type" color="primary"
-                                            (change)="onPermissionChange($event)">
-                                            @for (permission of templatePermission; track permission) {
-                                            <mat-radio-button class="example-radio-button pr-2" [value]="permission"
-                                                [checked]="permission === 'Public'">
-                                                {{ permission }}
-                                            </mat-radio-button>
-                                            }
-                                        </mat-radio-group>
-                                    </div>
-                                </div>
-                                @if(this.selectedPermission==='global') {
-                                <div class="col-12">
-                                    <div class="form-control-group">
-                                        <p class="body-bold">Note : <span class="subtitle">This template can be access
-                                                by everyone.</span></p>
-                                    </div>
-                                </div>}
-                                @switch (selectedPermission) {
-                                @case ('doctor') {
-                                <div class="col-12">
-                                    <div class="">
-                                        <mat-label class="body-medium form-label">Select Doctor<span
-                                                class="text-danger">*</span></mat-label>
-                                        <mat-form-field appearance="outline" class="w-100 form-field">
-                                            <mat-select placeholder="Select Doctors"
-                                                formControlName="visibility_to" multiple>
-                                                @for (doctor of doctorList; track $index) {
-                                                <mat-option [value]="doctor.id">{{ doctor.full_name }}</mat-option>
-                                                }
-                                            </mat-select>
-                                        </mat-form-field>
-                                    </div>
-                                </div>
+            <form class="createTemplateForm" [formGroup]="createTemplateForm">
+                <div class="row">
+                    @if (authService.loginRole === loginRole.ROLE_A || authService.loginRole ===
+                    loginRole.ROLE_O) {
+                    <div class="col-12">
+                        <div class="form-control-group">
+                            <mat-label class="custom-label body-medium">
+                                Template Permission<span class="text-danger">*</span>
+                            </mat-label>
+                            <mat-radio-group aria-labelledby="example-radio-group-label" class="custom-form-field"
+                                formControlName="template_type" color="primary" (change)="onPermissionChange($event)">
+                                @for (permission of templatePermission; track permission) {
+                                <mat-radio-button class="example-radio-button pr-2" [value]="permission"
+                                    [checked]="permission === 'Public'">
+                                    {{ permission }}
+                                </mat-radio-button>
                                 }
-                                @case ('organisation') {
-                                <div class="">
-                                    <div class="">
-                                        <mat-label class="body-medium form-label">Select Organizations<span
-                                                class="text-danger">*</span></mat-label>
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-select formControlName="organizations"
-                                                placeholder="Select Organisations" multiple
-                                                (selectionChange)="onOrganizationsChange($event.value)">
-                                                <mat-option *ngFor="let organization of organizationList"
-                                                    [value]="organization.id">
-                                                    {{ organization.full_name }}
-                                                </mat-option>
-                                            </mat-select>
-                                        </mat-form-field>
-                                    </div>
-                                    <div class="mt-4"
-                                        *ngIf="createTemplateForm.controls['organizations']?.value">
-                                        <mat-label class="body-medium form-label">Select Doctors</mat-label>
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-select formControlName="visibility_to"
-                                                placeholder="Select Organisation Doctors" multiple>
-                                                <mat-option *ngFor="let doctor of selectedDoctors" [value]="doctor.id">
-                                                    {{ doctor.full_name }}
-                                                </mat-option>
-                                            </mat-select>
-                                        </mat-form-field>
-                                    </div>
-                                </div>
-                                }
-                                @case ('speciality') {
-                                <div class="col-12">
-                                    <div class="">
-                                        <mat-label class="body-medium form-label">Select Speciality<span
-                                                class="text-danger">*</span></mat-label>
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-select formControlName="speciality" placeholder="Select Organizations"
-                                                multiple (selectionChange)="onSpeciallityChange($event.value)">
-                                                <mat-option *ngFor="let speciality of specialityList"
-                                                    [value]="speciality.id">
-                                                    {{ speciality.name }}
-                                                </mat-option>
-                                            </mat-select>
-                                        </mat-form-field>
-                                    </div>
-
-                                    <div class="mt-4" *ngIf="createTemplateForm.controls['specialityDoctors']?.enabled">
-                                        <mat-label class="body-medium form-label">Select Doctors</mat-label>
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-select formControlName="visibility_to"
-                                                placeholder="Select Speciality Doctors" multiple>
-                                                <mat-option *ngFor="let doctor of selectedDoctors" [value]="doctor.id">
-                                                    {{ doctor.name }}
-                                                </mat-option>
-                                            </mat-select>
-                                        </mat-form-field>
-                                    </div>
-                                </div>
-                                }
-                                }
-                                }
-                            </div>
-                        </form>
+                            </mat-radio-group>
+                        </div>
                     </div>
+                    @if(this.selectedPermission==='global') {
+                    <div class="col-12">
+                        <div class="form-control-group">
+                            <p class="body-bold globalNote">Note : <span class="subtitle">This template can be access by
+                                    everyone.</span></p>
+                        </div>
+                    </div>}
+                    @switch (selectedPermission) {
+                    @case ('doctor') {
+                    <div class="col-12">
+                        @if(doctorList && doctorList.length > 0){
+                        <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
+                            [controlLabel]="'Select Doctor'" [dropdownOption]="doctorList"
+                            [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
+                        }
+                    </div>
+                    }
+                    @case ('organisation') {
+                    @if(organizationList && organizationList.length > 0){
+                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'organizations'"
+                        [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
+                        [searchByLabel]="'search by organizations name'" (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
+                    }
+                    @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
+                        <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
+                            [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
+                            [searchByLabel]="'search by doctor name'"></app-permission-dropdown> 
+                    }
+                    }
+                    @case ('speciality') {
+                    <!-- <div class="col-12">
+                        <div class="">
+                            <mat-label class="body-medium form-label">Select Speciality<span
+                                    class="text-danger">*</span></mat-label>
+                            <mat-form-field appearance="outline" class="w-100">
+                                <mat-select formControlName="speciality" placeholder="Select Organizations" multiple
+                                    (selectionChange)="onSpeciallityChange($event.value)">
+                                    <mat-option *ngFor="let speciality of specialityList" [value]="speciality.id">
+                                        {{ speciality.name }}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+
+                        <app-permission-dropdown [formGroup]="createTemplateForm"
+                            [formControlName]="'visibility_to'"></app-permission-dropdown>
+                    </div> -->
+                    }
+                    }
+                    }
                 </div>
-            </div>
-            <div class="modalFooter">
-                <div class="ctaWrapper d-flex align-items-center justify-content-end">
-                    <button class="cancelBtn" (click)="closeDialog()">
-                        <p class=" mb-0">Cancel</p>
-                    </button>
-                    <button class="save" (click)="generateTemplate()">
-                        <p class=" mb-0">Save</p>
-                    </button>
-                </div>
+            </form>
+            <div class="ctaWrapper d-flex align-items-center justify-content-end">
+                <button class="cancelBtn" (click)="closeDialog()">
+                    <p class=" mb-0 body">Cancel</p>
+                </button>
+                <button class="save" (click)="createTemplatePayload()">
+                    <p class=" mb-0 body">Save</p>
+                </button>
             </div>
         </div>
     </ng-template>

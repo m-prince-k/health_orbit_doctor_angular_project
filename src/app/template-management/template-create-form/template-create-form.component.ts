@@ -12,6 +12,7 @@ import { MatRadioChange } from '@angular/material/radio';
 import { PermissionDropdownComponent } from '../../shared/components/permission-dropdown/permission-dropdown.component';
 import { TemplateService } from '../template.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { GENERATETEMPLATE } from '../template.modal';
 interface Doctor {
   id: number;
   name: string;
@@ -20,7 +21,7 @@ interface Doctor {
 @Component({
   selector: 'app-template-create-form',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule,PermissionDropdownComponent],
   templateUrl: './template-create-form.component.html',
   styleUrl: './template-create-form.component.scss'
 })
@@ -37,13 +38,20 @@ export class TemplateCreateFormComponent {
   loginRole = Role;
 
   doctorList!: Array<{ id: number, full_name: string }>;
+  // org selected doctors
+
+  orgSelectedDoctors: Doctor[] = [];
   organizationList!: Array<{ id: number, full_name: string, doctors: [] }>;
   specialityList!: Array<{ id: number, name: string, doctors: [] }>;
-  selectedDoctors: any[] = [];
 
   templatePermission: string[] = ['global', 'doctor', 'organisation', 'speciality'];
-
   selectedPermission: string = 'global';
+
+
+
+  isShowAnotherDropdown:boolean = false;
+
+
 
 
 
@@ -52,9 +60,6 @@ export class TemplateCreateFormComponent {
     private toasterService: ToasterService,) { }
   ngOnInit(): void {
     this.intitializeTemplateForm();
-    this.fetchDoctorList();
-
-
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['doctor', 'speciality'];
     }
@@ -107,8 +112,8 @@ export class TemplateCreateFormComponent {
       this.fetchDoctorList();
     }else if(event.value === 'organisation'){
       this.fetchOrganizationList();
+      this.fetchDoctorList();
     }
-    this.selectedDoctors = [];
     this.selectedPermission = event.value;
 
     this.createTemplateForm.patchValue({
@@ -122,13 +127,13 @@ export class TemplateCreateFormComponent {
     this.createTemplateForm.get('speciality')?.clearValidators();
 
     // Apply validator only for the selected field
-    if (this.selectedPermission === 'Individual') {
+    if (this.selectedPermission === 'doctor') {
       this.createTemplateForm.get('visibility_to')?.setValidators([Validators.required]);
-    } else if (this.selectedPermission === 'Organisation') {
+    } else if (this.selectedPermission === 'organisation') {
       this.createTemplateForm.get('organizations')?.setValidators([Validators.required]);
     } else if (this.selectedPermission === 'Speciality') {
       this.createTemplateForm.get('speciality')?.setValidators([Validators.required]);
-    } else if (this.selectedPermission === 'Public') {
+    } else if (this.selectedPermission === 'global') {
       this.createTemplateForm.get('visibility_to')?.clearValidators();
       this.createTemplateForm.get('organizations')?.clearValidators();
       this.createTemplateForm.get('speciality')?.clearValidators();
@@ -143,96 +148,52 @@ export class TemplateCreateFormComponent {
     this.createTemplateForm.reset();
     this.modalService.closeAll();
   }
-  onOrganizationsChange(selectedOrganizationIds: number[]): void {
-
-    const organizationDoctorsControl = this.createTemplateForm.get('visibility_to');
-
-    if (!organizationDoctorsControl) {
-      console.error('Form control organizationDoctors is not defined.');
-      return;
+  createTemplatePayload() {
+    console.log(this.createTemplateForm.value,"createTemplateForm");
+    const payload = {
+      ...this.createTemplateForm.value,
+      visibility_to:this.createTemplateForm.value.visibility_to.map((doctor:Doctor)=>doctor.id),
+      organizations:this.createTemplateForm.value.organizations.map((organization:Doctor)=>organization.id)
     }
 
-    if (selectedOrganizationIds.length > 0) {
-      organizationDoctorsControl.enable();
-      const selectedDoctors = this.organizationList
-        .filter((org: { id: number; }) => selectedOrganizationIds.includes(org.id))
-        .flatMap((org: { doctors: any; }) => org.doctors);
-      const uniqueDoctors = Array.from(new Map(selectedDoctors.map(doc => [doc.id, doc])).values());
-      this.selectedDoctors = uniqueDoctors;
-    } else {
-      organizationDoctorsControl.disable();
-      this.selectedDoctors = [];
-    }
+    console.log(payload,"payload")
+    this.generateTemplate(payload);
+   
   }
-  onSpeciallityChange(selectedSpecialiizationIds: number[]): void {
-    const specializationControl = this.createTemplateForm.get('specialityDoctors');
 
-    if (!specializationControl) {
-      console.error('Form control specialityDoctors is not defined.');
-      return;
-    }
 
-    if (selectedSpecialiizationIds.length > 0) {
-      specializationControl.enable();
-      const selectedDoctors = this.specialityList
-        .filter((speciality: { id: number; }) => selectedSpecialiizationIds.includes(speciality.id))
-        .flatMap((speciality: { doctors: any; }) => speciality.doctors);
-      const uniqueDoctors = Array.from(new Map(selectedDoctors.map(doc => [doc.id, doc])).values());
-      this.selectedDoctors = uniqueDoctors;
-    } else {
-      specializationControl.disable();
-      this.selectedDoctors = [];
-    }
-  }
-  generateTemplate() {
-    if (this.selectedPermission === "Public") {
-      this.createTemplateForm.get('visibility_to')?.clearValidators();
-      this.createTemplateForm.get('organizations')?.clearValidators();
-      this.createTemplateForm.get('speciality')?.clearValidators();
-      this.createTemplateForm.get('visibility_to')?.updateValueAndValidity();
-      this.createTemplateForm.get('organizations')?.updateValueAndValidity();
-      this.createTemplateForm.get('speciality')?.updateValueAndValidity();
-      this.createTemplateForm.get('permission')?.setValue("Public");
-    }
-    if (this.createTemplateForm.invalid) {
-      console.log("fill all deatils...");
-      return;
-    }
-    let payload = { ...this.createTemplateForm.value };
-    if (this.authService.loginRole === this.loginRole.ROLE_O || this.authService.loginRole === this.loginRole.ROLE_A) {
-      const payload = this.createTemplateForm.value;
-      if (this.selectedPermission === 'Individual') {
-        payload.visibility_to = this.createTemplateForm.value.visibility_to || [];
-      } else if (this.selectedPermission === 'Organisation') {
-        payload.organizations = this.createTemplateForm.value.organizations || [];
-      } else if (this.selectedPermission === 'Speciality') {
-        payload.speciality = this.createTemplateForm.value.speciality || [];
-      } else {
-        payload.permission = 'Public';
-
-      }
-    } else {
-      delete payload.permission;
-      delete payload.speciality;
-      delete payload.organizations;
-      delete payload.visibility_to;
-
-    }
-    console.log(payload);
-    this.closeDialog();
-    this.templateService.createTemplate(payload).subscribe({
+  private generateTemplate(payload:GENERATETEMPLATE){
+    if(payload){
+       this.templateService.createTemplate(payload).subscribe({
       next:(response:any)=>{
-        if(response){
+        if(response && response.status === 200){
+          this.toasterService.showToaster({
+            title:'Success',
+            message:response?.message,
+          },'success-light');
+          this.closeDialog();
           console.log(response,"response")
         }
       },
       error:(error:HttpErrorResponse)=>{
-
+        this.toasterService.showToaster({
+          title:"Error",
+          message:error.error.message || error.error,
+        },'error-light');
       },
       complete:()=>{
 
       }
     })
+    }
+  }
+
+
+  isValueSelected(event:any){
+    console.log(event,"event");
+    this.isShowAnotherDropdown = event;
+    this.orgSelectedDoctors = event.flatMap((obj:any)=>obj.doctors || null);
+    console.log(this.orgSelectedDoctors,"orgSelectedDoctors")
   }
   private fetchList(roleId: number) {
     const payload = {
