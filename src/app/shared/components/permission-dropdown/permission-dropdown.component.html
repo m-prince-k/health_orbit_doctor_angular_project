@@ -9,7 +9,7 @@
 
         <!-- Selected Mat Chips -->
         @if(selectedValues.length > 0) {
-        <div class="selectedChipsWrapper">
+        <div class="selectedChipsWrapper custom-scroll">
             @for (selected of selectedValues; track $index) {
             <mat-chip class="selectedChip" (remove)="removeChip(selected)">
                 <span class="chipText body">{{ selected.full_name  || selected.name}}</span>

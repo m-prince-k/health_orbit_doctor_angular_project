@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, forwardRef, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, forwardRef, Output, ViewChild, HostListener } from '@angular/core';
 import { SharedModule } from '../../shared.module';
 import { FormControl, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -26,6 +26,7 @@ export class PermissionDropdownComponent {
   control!: FormControl;
 
   @ViewChild('dropdownTriggerButton') dropdownTriggerButton!: ElementRef;
+  @ViewChild('dropdownPanel') dropdownPanel!: ElementRef; 
 
   @Output() isValueSelected = new EventEmitter<Array<any>>();
 
@@ -38,6 +39,18 @@ export class PermissionDropdownComponent {
   isAllSelected: boolean = false;
 
   selectedValues: any[] = [];  // Store full objects instead of IDs
+
+
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: PointerEvent) {
+    let target  = event.target as HTMLElement;
+
+    if(!target.closest('.dropdownContent') && this.isDropdownOpen){
+      this.closeDropdown();
+    }else if (target.closest('.dropDownTrigger') && this.isDropdownOpen){
+      this.closeDropdown();
+    }
+  }
 
 
   ngOnChanges() {

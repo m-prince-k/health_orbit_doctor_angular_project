@@ -132,7 +132,8 @@ export class TemplateCreateFormComponent {
     const payload = {
       ...this.createTemplateForm.value,
       visibility_to: this.createTemplateForm.value.visibility_to.map((doctor: Doctor) => doctor.id),
-      organizations: this.createTemplateForm.value.organizations.map((organization: Doctor) => organization.id)
+      organizations: this.createTemplateForm.value.organizations.map((organization: Doctor) => organization.id),
+      speciality: this.createTemplateForm.value.speciality.map((speciality: Doctor) => speciality.id),
     }
 
     console.log(payload, "payload")

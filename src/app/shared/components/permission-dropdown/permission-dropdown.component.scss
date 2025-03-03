@@ -17,6 +17,8 @@
         padding: 12px 0;
         gap: 8px;
         flex-wrap: wrap;
+        height: 150px;
+        overflow: auto;
 
         .selectedChip {
             background-color: transparent;
