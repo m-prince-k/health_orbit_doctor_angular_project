@@ -12,7 +12,7 @@
         <div class="selectedChipsWrapper">
             @for (selected of selectedValues; track $index) {
             <mat-chip class="selectedChip" (remove)="removeChip(selected)">
-                <span class="chipText body">{{ selected.full_name }}</span>
+                <span class="chipText body">{{ selected.full_name  || selected.name}}</span>
                 <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
             }
@@ -39,7 +39,7 @@
                     @if(dropdownOption.length > 0) {
                     @for (option of dropdownOption; track $index) {
                     <button class="dropdownOptionItem" (click)="toggleSelection(option)">
-                        <p class="optionLabel mb-0 body">{{ option.full_name }}</p>
+                        <p class="optionLabel mb-0 body">{{ option.full_name || option.name }}</p>
                         <mat-checkbox color="primary" [checked]="selectedOptions.has(option)"></mat-checkbox>
                     </button>
                     }

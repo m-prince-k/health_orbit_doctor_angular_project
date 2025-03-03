@@ -116,7 +116,7 @@ export class PermissionDropdownComponent {
   filterOption(event: any) {
     let value = event.target.value.trim().toLowerCase();
     this.dropdownOption = value
-      ? this.backupDropdownOption.filter(option => option.full_name.toLowerCase().includes(value))
+      ? this.backupDropdownOption.filter(option => (option.full_name || option.name).toLowerCase().includes(value) )
       : [...this.backupDropdownOption];
   }
 

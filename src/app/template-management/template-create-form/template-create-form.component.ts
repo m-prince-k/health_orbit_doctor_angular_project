@@ -21,7 +21,7 @@ interface Doctor {
 @Component({
   selector: 'app-template-create-form',
   standalone: true,
-  imports: [SharedModule,PermissionDropdownComponent],
+  imports: [SharedModule, PermissionDropdownComponent],
   templateUrl: './template-create-form.component.html',
   styleUrl: './template-create-form.component.scss'
 })
@@ -49,7 +49,7 @@ export class TemplateCreateFormComponent {
 
 
 
-  isShowAnotherDropdown:boolean = false;
+  isShowAnotherDropdown: boolean = false;
 
 
 
@@ -62,31 +62,6 @@ export class TemplateCreateFormComponent {
     this.intitializeTemplateForm();
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['doctor', 'speciality'];
-    }
-  }
-  onKeydown(event: KeyboardEvent) {
-    // Check if the pressed key is 'Enter'
-    if (event.key === 'Enter') {
-      event.preventDefault();  // Prevent the default 'Enter' behavior (form submission, etc.)
-
-      const form = (event.target as HTMLElement).closest('form');
-      const focusableElements = form?.querySelectorAll(
-        'input, select, textarea, button, [tabindex]:not([tabindex="-1"])'
-      );
-
-      if (focusableElements) {
-        // Convert NodeList to an array
-        const focusable = Array.prototype.slice.call(focusableElements);
-
-        // Find the current index of the focused element
-        const index = focusable.indexOf(event.target);
-
-        // Move to the next focusable element, if available
-        const nextElement = focusable[index + 1];
-        if (nextElement) {
-          nextElement.focus();
-        }
-      }
     }
   }
   intitializeTemplateForm() {
@@ -108,11 +83,15 @@ export class TemplateCreateFormComponent {
     })
   }
   onPermissionChange(event: MatRadioChange) {
-    if(event.value === "doctor"){
+    if (event.value === "doctor") {
       this.fetchDoctorList();
-    }else if(event.value === 'organisation'){
+    } else if (event.value === 'organisation') {
       this.fetchOrganizationList();
       this.fetchDoctorList();
+    } else if (event.value === 'speciality') {
+      this.fetchSpecialityList();
+      this.fetchDoctorList();
+
     }
     this.selectedPermission = event.value;
 
@@ -149,51 +128,73 @@ export class TemplateCreateFormComponent {
     this.modalService.closeAll();
   }
   createTemplatePayload() {
-    console.log(this.createTemplateForm.value,"createTemplateForm");
+    console.log(this.createTemplateForm.value, "createTemplateForm");
     const payload = {
       ...this.createTemplateForm.value,
-      visibility_to:this.createTemplateForm.value.visibility_to.map((doctor:Doctor)=>doctor.id),
-      organizations:this.createTemplateForm.value.organizations.map((organization:Doctor)=>organization.id)
+      visibility_to: this.createTemplateForm.value.visibility_to.map((doctor: Doctor) => doctor.id),
+      organizations: this.createTemplateForm.value.organizations.map((organization: Doctor) => organization.id)
     }
 
-    console.log(payload,"payload")
+    console.log(payload, "payload")
     this.generateTemplate(payload);
-   
+
+  }
+
+  private fetchSpecialityList() {
+    this.doctorService.retrieveSpecialization({ search_key: '', search_column: '', page: 1, per_page: 9999 }).subscribe({
+      next: (response: any) => {
+        if (response) {
+          this.specialityList = response.data.map((speciallityList: any) => {
+            return {
+              id: speciallityList.id,
+              name: speciallityList.name,
+              doctors: speciallityList.doctors.map((doctor: any) => {
+                return {
+                  id: doctor?.id,
+                  name: doctor?.name,
+                  email: doctor?.email
+                }
+              })
+            }
+          });
+        }
+      }
+    });
   }
 
 
-  private generateTemplate(payload:GENERATETEMPLATE){
-    if(payload){
-       this.templateService.createTemplate(payload).subscribe({
-      next:(response:any)=>{
-        if(response && response.status === 200){
+  private generateTemplate(payload: GENERATETEMPLATE) {
+    if (payload) {
+      this.templateService.createTemplate(payload).subscribe({
+        next: (response: any) => {
+          if (response && response.status === 200) {
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: response?.message,
+            }, 'success-light');
+            this.closeDialog();
+            console.log(response, "response")
+          }
+        },
+        error: (error: HttpErrorResponse) => {
           this.toasterService.showToaster({
-            title:'Success',
-            message:response?.message,
-          },'success-light');
-          this.closeDialog();
-          console.log(response,"response")
-        }
-      },
-      error:(error:HttpErrorResponse)=>{
-        this.toasterService.showToaster({
-          title:"Error",
-          message:error.error.message || error.error,
-        },'error-light');
-      },
-      complete:()=>{
+            title: "Error",
+            message: error.error.message || error.error,
+          }, 'error-light');
+        },
+        complete: () => {
 
-      }
-    })
+        }
+      })
     }
   }
 
 
-  isValueSelected(event:any){
-    console.log(event,"event");
+  isValueSelected(event: any) {
+    console.log(event, "event");
     this.isShowAnotherDropdown = event;
-    this.orgSelectedDoctors = event.flatMap((obj:any)=>obj.doctors || null);
-    console.log(this.orgSelectedDoctors,"orgSelectedDoctors")
+    this.orgSelectedDoctors = event.flatMap((obj: any) => obj.doctors || null);
+    console.log(this.orgSelectedDoctors, "orgSelectedDoctors")
   }
   private fetchList(roleId: number) {
     const payload = {
@@ -212,7 +213,7 @@ export class TemplateCreateFormComponent {
       next: (response: any) => {
         if (response) {
           this.doctorList = response.data.filter((doctorList: any) => doctorList.role === Role.ROLE_D);
-          console.log(this.doctorList,"dsflkkl")
+          console.log(this.doctorList, "dsflkkl")
         }
       }
     });
@@ -229,7 +230,7 @@ export class TemplateCreateFormComponent {
     });
   }
 
- 
+
 
 
 }

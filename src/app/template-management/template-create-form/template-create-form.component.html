@@ -96,32 +96,27 @@
                     @if(organizationList && organizationList.length > 0){
                     <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'organizations'"
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organizations name'" (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
+                        [searchByLabel]="'search by organizations name'"
+                        (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
-                        <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
-                            [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                            [searchByLabel]="'search by doctor name'"></app-permission-dropdown> 
+                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
+                        [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
+                        [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
                     }
                     }
                     @case ('speciality') {
-                    <!-- <div class="col-12">
-                        <div class="">
-                            <mat-label class="body-medium form-label">Select Speciality<span
-                                    class="text-danger">*</span></mat-label>
-                            <mat-form-field appearance="outline" class="w-100">
-                                <mat-select formControlName="speciality" placeholder="Select Organizations" multiple
-                                    (selectionChange)="onSpeciallityChange($event.value)">
-                                    <mat-option *ngFor="let speciality of specialityList" [value]="speciality.id">
-                                        {{ speciality.name }}
-                                    </mat-option>
-                                </mat-select>
-                            </mat-form-field>
-                        </div>
-
-                        <app-permission-dropdown [formGroup]="createTemplateForm"
-                            [formControlName]="'visibility_to'"></app-permission-dropdown>
-                    </div> -->
+                    @if(specialityList && specialityList.length > 0){
+                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'speciality'"
+                        [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
+                        [searchByLabel]="'search by Speciality name'"
+                        (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
+                    }
+                    @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
+                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
+                        [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
+                        [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
+                    }
                     }
                     }
                     }
