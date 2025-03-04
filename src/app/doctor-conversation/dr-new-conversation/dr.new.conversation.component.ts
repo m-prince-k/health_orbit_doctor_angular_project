@@ -718,6 +718,14 @@ export class DrNewConversationComponent implements OnInit {
         created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
       }));
 
+
+      if (this.sessionList.length) {
+        this.selectedSession = {
+          ...this.sessionList[this.sessionList.length - 1],
+          created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
+        };
+      }
+
     this.sessionList[this.sessionList.length - 1].selected = true;
 
     this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
