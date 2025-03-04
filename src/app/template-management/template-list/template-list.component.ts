@@ -10,6 +10,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { ToasterService } from '../../shared/services/toaster.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 interface Doctor {
    id: number;
   name: string;
@@ -23,92 +24,9 @@ interface Doctor {
   styleUrl: './template-list.component.scss'
 })
 export class TemplateListComponent {
-  dataSource = [
-    {
-      id:'1',
-      name: 'SOAP',
-      status: 'Active',
-      TemplateSpecialty:'Summary',
-      createdBy: 'Doctor Aman',
-      permission: "Private",
-      organization:'Hospital O',
-      createdAt: '09/24/2024, 9:30am',
-      visibility:'false'
-    },
-    {id:'2',
-      name: 'CHAP',
-    status: 'Draft',
-    TemplateSpecialty:'Ortho',
-      createdBy: 'Doctor Aman',
-      organization:'Hospital U',
-      permission: "Public",
-      createdAt: '09/24/2024, 9:30am',
-           visibility:'false'
-    },
-    {id:'3',
-      name: 'Discharge Summary',
-      status: 'Draft',
-      TemplateSpecialty:'Neurosergon',
-      createdBy: 'Doctor Aman',
-      organization:'Hospital E',
-      permission: "Public",
-      createdAt: '09/24/2024, 9:30am',
-           visibility:'true',
-    },
-    {id:'4',
-      name: 'IMCU',
-      status: 'In-active',
-      TemplateSpecialty:'Psychatric',
-      createdBy: 'Doctor Aman',
-      organization:'Hospital ANVIAM',
-      permission: "Private",
-      createdAt: '09/24/2024, 9:30am',
-           visibility:'false'
-    },
-    {id:'5',
-      name: 'SOAP',
-    status: 'Draft',
-    TemplateSpecialty:'ENT',
-      createdBy: 'Doctor Aman',
-      organization:'Hospital L',
-      permission: "Organisation",
-      createdAt: '09/24/2024, 9:30am',
-           visibility:'false'
-    },
-    {id:'6',
-      name: 'CHAP',
-       status: 'In-active',
-       TemplateSpecialty:'Summary',
-      createdBy: 'Doctor Aman',
-      organization:'Hospital K',
-      permission: "Private",
-      createdAt: '09/24/2024, 9:30am',
-           visibility:'true'
-    },
-    {id:'7',
-      name: 'Discharge Summary',
-      status: 'Active',
-      TemplateSpecialty:'Summary',
-      organization:'Hospital B',
-      createdBy: 'Doctor Aman',
-      permission: "Private",
-      createdAt: '09/24/2024, 9:30am',
-           visibility:'true'
-    },
-    {id:'8',
-      name: 'IMCU',
-       status: 'Draft',
-       TemplateSpecialty:'Summary',
-       organization:'Hospital A',
-      createdBy: 'Doctor Aman',
-      permission: "Individual",
-      createdAt: '09/24/2024, 9:30am',
-           visibility:'true'
-    }
-  ];
-  // Column definitions for the table
+
   tableColumn = [
-    'ID',
+    'sr.no',
     'Template Name',
     'Status',
     'Template Specialty',
@@ -127,7 +45,7 @@ export class TemplateListComponent {
   @ViewChild('changeToCommunity', { static: true }) changeToCommunity!: TemplateRef<unknown>;
   @ViewChildren('otpInput') otpInputs!: QueryList<ElementRef>
   // Column definitions for the table
- 
+  private destroy$: Subject<void> = new Subject<void>();
   doctorList!: Array<{ id: number, name: string }>;
   organizationList!: Array<{ id: number, name: string,doctors:[] }>;
   specialityList!: Array<{ id: number, name: string,doctors:[] }>;
@@ -136,7 +54,6 @@ export class TemplateListComponent {
   otpBox: string[] = new Array(6).fill('');
  
   otpControlArray: Array<AbstractControl> = [];
- 
  
   authService = inject(AuthService);
   doctorService = inject(DoctorService);
@@ -147,6 +64,7 @@ selectedDoctors: Doctor[] = [];
 templatePermission:string[] = ['Public','Individual', 'Organisation', 'Speciality'];
  
 selectedPermission!:string;
+  dataSource: any;
  
  
  
@@ -158,6 +76,7 @@ selectedPermission!:string;
     this.fetchDoctorList();
     this.fetchOrganizationList();
     this.fetchSpecialityList();
+    this.fetchtemplateList();
  
  
     if(this.authService.loginRole === this.loginRole.ROLE_O){
@@ -485,5 +404,69 @@ onSpeciallityChange(selectedSpecialiizationIds: number[]): void {
     specializationControl.disable();
     this.selectedDoctors = [];
   }
+}
+   fetchtemplateList() {
+        this.doctorService.fetchTemplateList().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+            if (res && res.status === 200) {
+              this.dataSource=res?.data;
+                this.toasterService.showToaster({ title: 'Success', message:res?.message}, 'success-light',);
+            } else {
+                this.toasterService.showToaster({ title: 'Error', message: "Failed to Fetching templates!" }, 'error-light');
+            }
+        });
+    }
+toggleStatus(element: any) {
+  let payload = { template_id: element.id, is_active: !element.is_active };
+
+  this.doctorService.setTemplateStatus(payload).subscribe({
+    next: (response: any) => {
+      if (response && response.status === 200) {
+        element.is_active = !element.is_active;
+        element.status = element.is_active ? 'Active' : 'In-active';
+
+        this.toasterService.showToaster(
+          {
+            title: 'Success',
+            message: response?.message,
+          },
+          'success-light'
+        );
+      }
+    },
+    error: (error: HttpErrorResponse) => {
+      this.toasterService.showToaster(
+        {
+          title: 'Error',
+          message: error.error.message || error.error,
+        },
+        'error-light'
+      );
+    }
+  });
+}
+deleteTemplate(element:any): void {
+this.doctorService.deleteTemplate(element).subscribe({
+    next: (response: any) => {
+      if (response && response.status === 200) {
+        this.toasterService.showToaster(
+          {
+            title: 'Success',
+            message: response?.message,
+          },
+          'success-light'
+        );
+        this.fetchtemplateList();
+      }
+    },
+    error: (error: HttpErrorResponse) => {
+      this.toasterService.showToaster(
+        {
+          title: 'Error',
+          message: error.error.message || error.error,
+        },
+        'error-light'
+      );
+    }
+  });
 }
 }

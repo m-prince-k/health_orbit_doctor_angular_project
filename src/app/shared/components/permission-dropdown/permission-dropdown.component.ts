@@ -1,6 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, forwardRef, Output, ViewChild, HostListener } from '@angular/core';
 import { SharedModule } from '../../shared.module';
-import { FormControl, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
   selector: 'app-permission-dropdown',
@@ -11,12 +11,26 @@ import { FormControl, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
   providers:[
     {
       provide:NG_VALUE_ACCESSOR,
-      useValue:forwardRef(()=>PermissionDropdownComponent),
+      // useValue:forwardRef(()=>PermissionDropdownComponent),
+      useExisting: forwardRef(() => PermissionDropdownComponent),
+
       multi:true
     }
   ]
 })
-export class PermissionDropdownComponent {
+export class PermissionDropdownComponent  implements ControlValueAccessor {
+  writeValue(obj: any): void {
+    throw new Error('Method not implemented.');
+  }
+  registerOnChange(fn: any): void {
+    throw new Error('Method not implemented.');
+  }
+  registerOnTouched(fn: any): void {
+    throw new Error('Method not implemented.');
+  }
+  setDisabledState?(isDisabled: boolean): void {
+    throw new Error('Method not implemented.');
+  }
   @Input() formGroup!: FormGroup;
   @Input() formControlName!: string;
   @Input() controlLabel!: string;
@@ -132,10 +146,6 @@ export class PermissionDropdownComponent {
       ? this.backupDropdownOption.filter(option => (option.full_name || option.name).toLowerCase().includes(value) )
       : [...this.backupDropdownOption];
   }
-
-  /**
-   * Updates FormControl with selected values
-   */
   updateFormControl() {
     this.control.setValue(Array.from(this.selectedOptions));
     this.selectedValues = Array.from(this.selectedOptions);
@@ -144,4 +154,5 @@ export class PermissionDropdownComponent {
   closeDropdown() {
     this.isDropdownOpen = false;
   }
+  
 }

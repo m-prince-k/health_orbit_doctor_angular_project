@@ -7,17 +7,17 @@
                     <div class="form-control-group">
                         <mat-label class="custom-label body-medium">Template Name<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field">
+                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
                             <input type="text" name="name" id="name" matInput class="custom-form-control body"
                                 formControlName="name" placeholder="Template Name">
                         </mat-form-field>
                     </div>
                 </div>
                 <div class="col-12">
-                    <div class="form-control-group">
+                    <div class="form-control-group mt-4">
                         <mat-label class="custom-label body-medium">Template Description<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field">
+                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
                             <input type="text" name="description" id="description" matInput
                                 class="custom-form-control body" formControlName="description"
                                 placeholder="Template Description">
@@ -25,11 +25,11 @@
                     </div>
                 </div>
                 <div class="col-12">
-                    <div class="form-control-group">
-                        <mat-label class="custom-label body-medium">Template Description<span
+                    <div class="form-control-group  mt-4">
+                        <mat-label class="custom-label body-medium">Template Content<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field">
-                            <textarea name="description" id="description" matInput class="custom-form-control body"
+                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                            <textarea name="content" id="content" class="custom-form-control body" matInput
                                 formControlName="content" placeholder="Template Content" rows="10"></textarea>
                         </mat-form-field>
                     </div>
@@ -37,10 +37,10 @@
             </div>
         </form>
         <div class="ctaWrapper">
-            <button class="managePermission" (click)="setPermission()">
+            <button class="managePermission" (click)="setPermission()" [disabled]="createTemplateForm.invalid">
                 <p class="mb-0 body-medium">Manage Permissions & Access</p>
             </button>
-            <button class="saveAsDraft" (click)="setPermission()">
+            <button class="saveAsDraft" (click)="createTemplatePayload()" [disabled]="createTemplateForm.invalid">
                 <p class="mb-0 body-medium">Save as Draft</p>
             </button>
 
@@ -68,14 +68,14 @@
                                 formControlName="template_type" color="primary" (change)="onPermissionChange($event)">
                                 @for (permission of templatePermission; track permission) {
                                 <mat-radio-button class="example-radio-button pr-2" [value]="permission"
-                                    [checked]="permission === 'Public'">
+                                    [checked]="permission === 'Global'">
                                     {{ permission }}
                                 </mat-radio-button>
                                 }
                             </mat-radio-group>
                         </div>
                     </div>
-                    @if(this.selectedPermission==='global') {
+                    @if(this.selectedPermission==='Global') {
                     <div class="col-12">
                         <div class="form-control-group">
                             <p class="body-bold globalNote">Note : <span class="subtitle">This template can be access by
@@ -83,7 +83,7 @@
                         </div>
                     </div>}
                     @switch (selectedPermission) {
-                    @case ('doctor') {
+                    @case ('Doctor') {
                     <div class="col-12">
                         @if(doctorList && doctorList.length > 0){
                         <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
@@ -92,11 +92,11 @@
                         }
                     </div>
                     }
-                    @case ('organisation') {
+                    @case ('Organisation') {
                     @if(organizationList && organizationList.length > 0){
                     <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'organisations'"
-                        [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organizations name'"
+                        *ngIf="organizationList!.length > 0" [controlLabel]="'Select Organizations'"
+                        [dropdownOption]="organizationList" [searchByLabel]="'search by organizations name'"
                         (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
@@ -105,11 +105,11 @@
                         [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
                     }
                     }
-                    @case ('speciality') {
+                    @case ('Speciality') {
                     @if(specialityList && specialityList.length > 0){
-                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'speciality'"
-                        [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
-                        [searchByLabel]="'search by Speciality name'"
+                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'specialities'"
+                        *ngIf="specialityList!.length > 0" [controlLabel]="'Select Speciality'"
+                        [dropdownOption]="specialityList" [searchByLabel]="'search by Speciality name'"
                         (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){

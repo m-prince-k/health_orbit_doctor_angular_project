@@ -138,3 +138,10 @@
 .custom-slide-toggle {
   transform: scale(1.5);
 }
+.ellipsis {
+    max-width: 150px; /* Adjust based on your column width */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    // display: block;
+}
