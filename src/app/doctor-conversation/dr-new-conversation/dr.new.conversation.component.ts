@@ -1382,7 +1382,7 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: get_session_dataRespone) => {
             if (response?.status === 200 && response?.data.length) {
               const data: any = response?.data[0];
-              let session_id = data?.session_id;
+              let session_id = data?.id;
               this.sessionList.forEach((session:any)=>{
                 if(session?.id === session_id){
                   session.selected = true;
