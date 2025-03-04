@@ -1387,7 +1387,7 @@ export class DrNewConversationComponent implements OnInit {
                 if(session?.id === session_id){
                   session.selected = true;
                 }else{
-                  session.selected = true;
+                  session.selected = false;
 
                 }
               })
