@@ -248,7 +248,7 @@ export class DrHomeComponent implements OnInit {
     };
     this.conversationService.getAllPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
-        if (res?.data) {
+        if (res?.data && res?.data.length > 0) {
           this.patientListData = res.data;
           this.patientListData = this.patientListData.map((patientList: any) => {
             return {
@@ -278,14 +278,13 @@ export class DrHomeComponent implements OnInit {
             }
           })
           this.consultationId = res?.data?.last_consultation_id;
-          if (!this.patientListData.length) {
-            this.router.navigate([`/doctor/new-conversation`]);
-            this.toasterService.showToaster({
-              message: res?.message
-            }, 'info-light')
-          }
-          this.addPatient();
+          
           this.chnageDetc.detectChanges();
+        }else{
+          this.toasterService.showToaster({
+            message: res?.message
+          }, 'info-light')
+          this.addPatient();
         }
       },
       error: (err: HttpErrorResponse) => {
