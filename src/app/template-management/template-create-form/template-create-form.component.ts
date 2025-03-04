@@ -70,7 +70,7 @@ export class TemplateCreateFormComponent {
       content: new FormControl('', [Validators.required]),
       description: new FormControl('', [Validators.required]),
       template_type: new FormControl('global', [Validators.required]), //
-      organizations: new FormControl(),
+      organisations: new FormControl(),
       speciality: new FormControl(),
       visibility_to: new FormControl(),
     })
@@ -97,30 +97,30 @@ export class TemplateCreateFormComponent {
 
     this.createTemplateForm.patchValue({
       visibility_to: [],
-      organizations: [],
+      organisations: [],
       speciality: [],
     });
 
     this.createTemplateForm.get('visibility_to')?.clearValidators();
-    this.createTemplateForm.get('organizations')?.clearValidators();
+    this.createTemplateForm.get('organisations')?.clearValidators();
     this.createTemplateForm.get('speciality')?.clearValidators();
 
     // Apply validator only for the selected field
     if (this.selectedPermission === 'doctor') {
       this.createTemplateForm.get('visibility_to')?.setValidators([Validators.required]);
     } else if (this.selectedPermission === 'organisation') {
-      this.createTemplateForm.get('organizations')?.setValidators([Validators.required]);
+      this.createTemplateForm.get('organisations')?.setValidators([Validators.required]);
     } else if (this.selectedPermission === 'Speciality') {
       this.createTemplateForm.get('speciality')?.setValidators([Validators.required]);
     } else if (this.selectedPermission === 'global') {
       this.createTemplateForm.get('visibility_to')?.clearValidators();
-      this.createTemplateForm.get('organizations')?.clearValidators();
+      this.createTemplateForm.get('organisations')?.clearValidators();
       this.createTemplateForm.get('speciality')?.clearValidators();
     }
 
 
     this.createTemplateForm.get('visibility_to')?.updateValueAndValidity();
-    this.createTemplateForm.get('organizations')?.updateValueAndValidity();
+    this.createTemplateForm.get('organisations')?.updateValueAndValidity();
     this.createTemplateForm.get('speciality')?.updateValueAndValidity();
   }
   closeDialog() {
@@ -132,17 +132,16 @@ export class TemplateCreateFormComponent {
     const payload = {
       ...this.createTemplateForm.value,
       visibility_to: this.createTemplateForm.value.visibility_to.map((doctor: Doctor) => doctor.id),
-      organizations: this.createTemplateForm.value.organizations.map((organization: Doctor) => organization.id),
+      organisations: this.createTemplateForm.value.organisations.map((organisations: Doctor) => organisations.id),
       speciality: this.createTemplateForm.value.speciality.map((speciality: Doctor) => speciality.id),
     }
-
-    console.log(payload, "payload")
     this.generateTemplate(payload);
 
   }
 
   private fetchSpecialityList() {
-    this.doctorService.retrieveSpecialization({ search_key: '', search_column: '', page: 1, per_page: 9999 }).subscribe({
+    const payload  = { search_key: '', search_column: '', page: 1, per_page: 9999 }
+    this.doctorService.retrieveSpecialization(payload).subscribe({
       next: (response: any) => {
         if (response) {
           this.specialityList = response.data.map((speciallityList: any) => {

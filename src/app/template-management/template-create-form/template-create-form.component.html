@@ -94,7 +94,7 @@
                     }
                     @case ('organisation') {
                     @if(organizationList && organizationList.length > 0){
-                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'organizations'"
+                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'organisations'"
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
                         [searchByLabel]="'search by organizations name'"
                         (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>

@@ -101,14 +101,14 @@ export class DrHomeComponent implements OnInit {
       next: (response: string) => {
         if (response) {
           this.getPatientList(response)
-        }else{
+        } else {
           this.getPatientList('')
         }
       }
     })
   }
 
-  addPatient(){
+  addPatient() {
     this.componentType = 'AddPatientModalForm';
     this.dialogRef = this.modalService.open(this.editPatientConfirmation, {
       panelClass: 'editPatient',
@@ -224,9 +224,9 @@ export class DrHomeComponent implements OnInit {
       },
       error: (error) => {
         this.toasterService.showToaster({
-        title: 'Error',
-        message: error?.error?.message || error.error
-      }, 'error-light')
+          title: 'Error',
+          message: error?.error?.message || error.error
+        }, 'error-light')
       },
       complete: () => {
 
@@ -249,10 +249,10 @@ export class DrHomeComponent implements OnInit {
       next: (res) => {
         if (res?.data) {
           this.patientListData = res.data;
-          this.patientListData = this.patientListData.map((patientList:any)=>{
+          this.patientListData = this.patientListData.map((patientList: any) => {
             return {
               ...patientList,
-              lastvisit:this.dateService.formatToDDMMYYYY(patientList?.lastvisit)
+              lastvisit: this.dateService.formatToDDMMYYYY(patientList?.lastvisit)
             }
           })
           this.patientListData.forEach(() => this.patientGradients.push(this.randomGradient()));
@@ -281,17 +281,17 @@ export class DrHomeComponent implements OnInit {
             this.router.navigate([`/doctor/new-conversation`]);
             this.toasterService.showToaster({
               title: 'Error',
-              message:'You do not have any patient yet!'
+              message: res?.message
             }, 'error-light')
           }
           this.chnageDetc.detectChanges();
         }
       },
-      error: (err:HttpErrorResponse) => {
-        if(err.status === 404){
+      error: (err: HttpErrorResponse) => {
+        if (err.status === 404) {
           this.toasterService.showToaster({
             title: 'Error',
-            message:'You do not have any patient yet!'
+            message: err?.error?.message || err?.error
           }, 'error-light')
           this.patientListData = [];
           this.chnageDetc.detectChanges();
@@ -330,9 +330,9 @@ export class DrHomeComponent implements OnInit {
         },
         error: (error) => {
           this.toasterService.showToaster({
-        title: 'Error',
-        message: error?.error?.message || error.error
-      }, 'error-light')
+            title: 'Error',
+            message: error?.error?.message || error.error
+          }, 'error-light')
         },
         complete: () => {
           this.consultationForm.reset();
@@ -397,7 +397,7 @@ export class DrHomeComponent implements OnInit {
           if (response && response?.status === 200) {
             this.toasterService.showToaster({
               title: 'Success',
-              message:"Patient Details Updated"
+              message: "Patient Details Updated"
             }, 'success-light')
             this.refershList(true);
             this.dialogRef.close();
