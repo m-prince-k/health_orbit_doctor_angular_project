@@ -791,6 +791,8 @@ export class DrNewConversationComponent implements OnInit {
               this.update_optimized_transcript(
                 response?.data?.optimized_transcript
               );
+              let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+                this.saveOptimizeTranscript(parsedOptimizeTranscript);
               this.optimizeTranscriptFailed = false;
             } else {
               this.optimizeTranscriptFailed = true;
@@ -812,6 +814,7 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptOption = 'optimised';
           this.retryCount = 1;
           this.changeDetectionRef.detectChanges();
+          
         },
       });
     } else {
