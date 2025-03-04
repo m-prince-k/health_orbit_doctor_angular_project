@@ -484,7 +484,6 @@ export class DrNewConversationComponent implements OnInit {
             );
             if (isSave) {
               let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
-              console.log(parsedOptimizeTranscript, "after replacing error with correction");
               this.saveOptimizeTranscript(parsedOptimizeTranscript);
             }
             this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
@@ -1827,7 +1826,6 @@ export class DrNewConversationComponent implements OnInit {
 
 
   replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement, showIndex: number) {
-    console.log(error, "replaceErrorWithCorrection");
     let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
 
     if (parsedOptimizeTranscript) {
@@ -1835,7 +1833,6 @@ export class DrNewConversationComponent implements OnInit {
         element.text = element.text.replace(error.error, error.correction);
       });
 
-      console.log(parsedOptimizeTranscript, "after replacing error with correction");
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
 
       // Reassign the modified transcript back
@@ -1873,7 +1870,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement, showIndex: number) {
-    console.log(correction, "replaceCorrectionWithError");
     let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
 
     if (parsedOptimizeTranscript) {
@@ -1882,7 +1878,6 @@ export class DrNewConversationComponent implements OnInit {
         element.text = element.text.replace(correction.correction, correction.error);
       });
 
-      console.log(parsedOptimizeTranscript, "after replacing correction with error");
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
       // Reassign the modified transcript back
       // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
@@ -1925,10 +1920,9 @@ export class DrNewConversationComponent implements OnInit {
     ) as HTMLInputElement;
     const newSentence = inputElement.value;
     if (newSentence) {
-      console.log
+      
       const error = this.errors[this.currentErrorIndex];
       const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-      console.log(error,)
       let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
 
       if (parsedOptimizeTranscript) {
@@ -2272,7 +2266,6 @@ export class DrNewConversationComponent implements OnInit {
         this.backupOptimizeData.splice(index, 1);
       }
     }
-    console.log(this.backupOptimizeData, "Updated Optimize Data");
   }
 
 
