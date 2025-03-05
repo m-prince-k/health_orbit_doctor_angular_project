@@ -7,7 +7,7 @@
   border-radius: 8px;
   border: 1px solid #EAE7EE;
   height: 100%;
-  overflow: hidden;
+  overflow: auto;
 
   .createTemplateFormWrapper {
     padding: 24px;
@@ -54,27 +54,7 @@
     padding: 12px 10px;
   }
 
-  .ctaWrapper {
-    gap: 8px;
-
-    .cancelBtn {
-      border: none;
-      background-color: transparent;
-      color: $primary_blue_700;
-      padding: 12px 10px;
-      border-radius: 8px;
-
-    }
-
-    .save {
-      background-color: $primary_blue_700;
-      color: #fff;
-      border: none;
-      padding: 12px 10px;
-      border-radius: 8px;
-
-    }
-  }
+ 
 
 
   .globalNote {
@@ -131,3 +111,27 @@
     background-color: #ccc !important;
     color: #888 !important;
 }
+ .ctaWrapper {
+    gap: 8px;
+
+    .cancelBtn {
+      border: none;
+      background-color: transparent;
+      color: $primary_blue_700;
+      padding: 12px 10px;
+      border-radius: 8px;
+
+    }
+
+    .save {
+      background-color: $primary_blue_700;
+      color: #fff;
+      border: none;
+      padding: 12px 10px;
+      border-radius: 8px;
+
+    }
+    .edit img{
+      cursor: pointer;
+    }
+  }

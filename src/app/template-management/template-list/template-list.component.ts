@@ -1,3 +1,4 @@
+import { CommonService } from './../../shared/services/common.service';
 import { Component, ElementRef, inject, QueryList, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
 import { FormGroup, AbstractControl, FormControl, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -52,7 +53,7 @@ export class TemplateListComponent {
   createTemplateForm!: FormGroup;
   otpForm!: FormGroup;
   otpBox: string[] = new Array(6).fill('');
- 
+ CommonService = inject(CommonService);
   otpControlArray: Array<AbstractControl> = [];
  
   authService = inject(AuthService);
@@ -100,6 +101,7 @@ selectedPermission!:string;
     //   width: '1120px',
     //   disableClose: true,
     // })
+     sessionStorage.removeItem('templateData');
     this.router.navigate(['/home/organisation/templatelist/template-form']);
   }
   intitializeTemplateForm() {
@@ -332,30 +334,6 @@ generateTemplate() {
     delete payload.Individual_doctors;
  
   }
-  //  this.conversationService.getResultBasedOnTaskId(payload).subscribe({
-  //     next: (response: any) => {
-  //       if (response) {
-  //         this.toasterService.showToaster(
-  //           {
-  //             title: 'Success',
-  //             message: "Hold on transcript is generating  completed successfully",
-  //           },
-  //           'success-light'
-  //         );
-  //       }
-  //     },
-  //     error: (error: HttpErrorResponse) => {
-  //       // this.commonService.hideLoader();
-  //       this.toasterService.showToaster(
-  //         {
-  //           title: 'Error',
-  //           message: error.error.message,
-  //         },
-  //         'error-light'
-  //       );
-  //     },
-      
-  //   })
  console.log(payload);
  this.closeDialog();
 }
@@ -468,5 +446,18 @@ this.doctorService.deleteTemplate(element).subscribe({
       );
     }
   });
+}
+editTemplate(element:any): void {
+ this.doctorService.getTemplatePreview(element).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+            if (res && res.status === 200) {
+                  // this.CommonService.setTemplateData(res?.data);
+                   const templateData = res.data[0];
+                   sessionStorage.setItem('templateData', JSON.stringify(templateData));
+                 this.router.navigate(['/home/organisation/templatelist/template-form']);
+                this.toasterService.showToaster({ title: 'Success', message:res?.message}, 'success-light',);
+            } else {
+                this.toasterService.showToaster({ title: 'Error', message: "Failed to Fetching templates!" }, 'error-light');
+            }
+        });
 }
 }

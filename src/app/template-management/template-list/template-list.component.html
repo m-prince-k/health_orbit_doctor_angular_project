@@ -4,16 +4,6 @@
             <h1 class="headline-medium mb-0">My Templates</h1>
         </div>
         <div class="actionItems d-flex align-items-center gap-3 p-2">
-            <!-- <div class="searchBarWrapper d-flex align-items-center P-2">
-                <form class="w-100">
-                    <input type="search" class="searchBar body" id="patientSearch"
-                        placeholder="Search for patient (eg : list of patients I consulted last week, list of female patients) " />
-                </form>
-                <button class="btn" id="searchButton">
-                    <img src="assets/icons/search.svg" alt="search">
-                </button>
-            </div> -->
-
             @if(authService.loginRole === loginRole.ROLE_D){
             <Button class="btn communityBtn">
                 <p class="subtitle-medium mb-0 d-flex align-items-center"> <img src="assets/icons/global.svg"
@@ -107,10 +97,11 @@
                         <img src="assets/icons/Union.svg" alt="more" />
                     </button>
                     <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
-                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails">
+                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails"
+                            (click)="editTemplate(element.id)">
                             <span>Edit</span>
                         </button>
-                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails">
+                        <!-- <button mat-menu-item id="editPatientDetails" class="editPatientDetails">
                             <span>Duplicate</span>
                         </button>
                         <button mat-menu-item id="addToCommunity" class="editPatientDetails">
@@ -121,7 +112,7 @@
                         </button>
                         <button mat-menu-item class="new-consultationBtn btn" id="newConsultation">
                             Preview
-                        </button>
+                        </button> -->
                         <button mat-menu-item id="removePatient" class="removePatient"
                             (click)="deleteTemplate(element.id)">
                             <span>Delete</span>

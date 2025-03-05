@@ -35,16 +35,71 @@
                     </div>
                 </div>
             </div>
-        </form>
-        <div class="ctaWrapper">
-            <button class="managePermission" (click)="setPermission()" [disabled]="createTemplateForm.invalid">
-                <p class="mb-0 body-medium">Manage Permissions & Access</p>
-            </button>
-            <button class="saveAsDraft" (click)="createTemplatePayload()" [disabled]="createTemplateForm.invalid">
-                <p class="mb-0 body-medium">Save as Draft</p>
-            </button>
+            @if (!showEditPermissions) {
+            <div class="ctaWrapper">
+                <button class="managePermission" (click)="setPermission()" [disabled]="createTemplateForm.invalid">
+                    <p class="mb-0 body-medium">Manage Permissions & Access</p>
+                </button>
+                <button class="saveAsDraft" (click)="saveAsDraft()" [disabled]="createTemplateForm.invalid">
+                    <p class="mb-0 body-medium">Save as Draft</p>
+                </button>
+            </div>
+            }
+            @if (showEditPermissions) {
+            <div class="mt-4">
+                <div class="ctaWrapper">
+                    <!-- <p class="managePermission"> -->
+                    <p class="mb-0 body-medium">Manage Permissions & Access</p>
+                    <!-- </p> -->
+                    <div class="edit">
+                        <img src="../../../assets/icons/edit.svg" alt="edit" (click)="editPermission()">
+                    </div>
+                </div>
+                <div class="col-12 mt-2">
+                    <div class="form-control-group">
+                        <mat-label class="custom-label body-medium">Template Permission</mat-label>
+                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                            <input type="text" name="description" id="description" matInput
+                                class="custom-form-control body" [value]="template_Permission" readonly>
+                        </mat-form-field>
+                    </div>
+                </div>
 
-        </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-control-group">
+                            <mat-label class="custom-label body-medium">Template Access</mat-label>
+                            <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                                <input type="text" name="description" id="description" matInput
+                                    class="custom-form-control body" [value]="patchTemplateAccess" readonly>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-control-group">
+                            <mat-label class="custom-label body-medium">Doctors</mat-label>
+                            <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                                <input type="text" name="description" id="description" matInput
+                                    class="custom-form-control body" [value]="patchDoctors" readonly>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                </div>
+                <div class="ctaWrapper d-flex align-items-center justify-content-end">
+                    <button class="cancelBtn" (click)="saveAsDraft()">
+                        <p class=" mb-0 body">Save as draft</p>
+                    </button>
+                    <button class="save" (click)="createTemplatePayload()">
+                        <p class=" mb-0 body">{{ template_id? 'Update Template' : 'Create Template' }}</p>
+                    </button>
+                </div>
+            </div>
+            }
+        </form>
+
+        <!-- Template Type -->
+
+
     </div>
     <!-- </ng-template> -->
     <ng-template #createTemplate>
@@ -126,7 +181,7 @@
                 <button class="cancelBtn" (click)="closeDialog()">
                     <p class=" mb-0 body">Cancel</p>
                 </button>
-                <button class="save" (click)="createTemplatePayload()">
+                <button class="save" (click)="savePermissions()">
                     <p class=" mb-0 body">Save</p>
                 </button>
             </div>

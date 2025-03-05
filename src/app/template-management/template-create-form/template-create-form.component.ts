@@ -1,3 +1,4 @@
+import { CommonService } from './../../shared/services/common.service';
 import { ChangeDetectorRef, Component, ElementRef, inject, QueryList, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
@@ -15,8 +16,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { GENERATETEMPLATE } from '../template.modal';
 interface Doctor {
   id: number;
-  name: string;
+  full_name: string;
   email: string;
+  name: string;
 }
 @Component({
   selector: 'app-template-create-form',
@@ -35,6 +37,7 @@ export class TemplateCreateFormComponent {
   authService = inject(AuthService);
   doctorService = inject(DoctorService);
   templateService = inject(TemplateService);
+  CommonService = inject(CommonService);
   loginRole = Role;
 
   doctorList!: Array<{ id: number, full_name: string }>;
@@ -50,6 +53,13 @@ export class TemplateCreateFormComponent {
 
 
   isShowAnotherDropdown: boolean = false;
+  template_Permission: string='';
+  patchTemplateAccess:string='';
+  patchDoctors: string='';
+  showEditPermissions: boolean=false;
+  save_asDraft: boolean=false;
+  template_id?: number;
+;
 
 
 
@@ -63,6 +73,26 @@ export class TemplateCreateFormComponent {
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['Doctor', 'Speciality'];
     }
+    //  this.CommonService.templateData$.subscribe((data) => {
+    // if (data) {
+    //  this.patchTemplateForm(data);
+    //  this.template_Permission = data?.template_type || "";
+    //   this.patchTemplateAccess=data?.template_access_records?.[0]?.specialities || data?.template_access_records?.[0]?.organisations || "";
+    //   this.patchDoctors= data?.template_access_records?.[0]?.doctors || "";
+
+    // }
+    const storedData = sessionStorage.getItem('templateData');
+if (storedData) {
+  debugger;
+  const data = JSON.parse(storedData);
+  this.showEditPermissions=true;
+  this.patchTemplateForm(data);
+  this.template_id = data?.id;
+   this.template_Permission = data?.template_type || "";
+      this.patchTemplateAccess=data?.template_access_records?.[0]?.specialities || data?.template_access_records?.[0]?.organisations || "";
+      this.patchDoctors= data?.template_access_records?.[0]?.visibility_to|| "";
+}
+  // });
   }
   intitializeTemplateForm() {
     this.createTemplateForm = new FormGroup({
@@ -75,6 +105,19 @@ export class TemplateCreateFormComponent {
       visibility_to: new FormControl(),
     })
   }
+ patchTemplateForm(data: any) {
+  this.createTemplateForm.patchValue({
+    name: data.name || '',
+    content: data.content || '',
+    description: data.description || '',
+    // template_type: data.template_type || '',
+    // organisations: data.template_access_records?.[0]?.organisations || null,
+    // specialities: data.template_access_records?.[0]?.specialities || null,
+    // visibility_to: data.template_access_records?.[0]?.visibility_type || null
+  });
+}
+
+
   setPermission() {
        this.createTemplateForm.get('template_type')?.setValue('global');
     this.modalService.open(this.createTemplate, {
@@ -123,23 +166,47 @@ export class TemplateCreateFormComponent {
     this.createTemplateForm.get('Speciality')?.updateValueAndValidity();
   }
   closeDialog() {
-    this.createTemplateForm.reset();
     this.modalService.closeAll();
   }
   createTemplatePayload() {
     console.log(this.createTemplateForm.value, "createTemplateForm");
-
+if(this.createTemplateForm.invalid){
+    this.toasterService.showToaster({
+            title: "Error",
+            message: "Please fill the required fields",
+          }, 'error-light');
+  return;
+}
     const payload = {
       ...this.createTemplateForm.value,
-      template_type: this.createTemplateForm.value.template_type?.toLowerCase() || 'draft',
+      template_type: this.createTemplateForm.value.template_type?.toLowerCase() 
+      || "draft",
       visibility_to: this.createTemplateForm.value.visibility_to?.map((doctor: Doctor) => doctor.id),
       organisations: this.createTemplateForm.value.organisations?.map((organisations: Doctor) => organisations.id),
       specialities: this.createTemplateForm.value.specialities?.map((specialities: Doctor) => specialities.id),
     }
+    if(this.save_asDraft){
+      payload.is_draft=true;
+    }
+     if(this.template_id){
+      payload.template_id=this.template_id;
+      debugger;
+      payload.template_type=this.createTemplateForm.value.template_type?.toLowerCase()
+      if(payload.template_type===""){
+      delete payload.template_type;}
+    }
     this.generateTemplate(payload);
 
   }
+savePermissions(){
+    debugger;
+    this.showEditPermissions=true;
+  this.template_Permission =  this.createTemplateForm.value.template_type;
+      this.patchTemplateAccess= this.createTemplateForm.value.specialities?.map((specialities: Doctor) => specialities.name) || this.createTemplateForm.value.organisations?.map((organisations: Doctor) => organisations.full_name) || "",
+      this.patchDoctors= this.createTemplateForm.value.visibility_to?.map((doctor: Doctor) => doctor.name)|| "";
+    this.closeDialog();
 
+}
   private fetchSpecialityList() {
     const payload  = { search_key: '', search_column: '', page: 1, per_page: 9999 }
     this.doctorService.retrieveSpecialization(payload).subscribe({
@@ -168,15 +235,24 @@ export class TemplateCreateFormComponent {
 
   private generateTemplate(payload: GENERATETEMPLATE) {
     if (payload) {
-      this.templateService.createTemplate(payload).subscribe({
+      // this.templateService.createTemplate(payload).subscribe({
+      const apiCall = payload?.template_id  
+    ? this.templateService.editTemplate(payload)  
+    : this.templateService.createTemplate(payload);
+        apiCall.subscribe({
         next: (response: any) => {
           if (response && response.status === 200) {
             this.toasterService.showToaster({
               title: 'Success',
               message: response?.message,
             }, 'success-light');
-            this.closeDialog();
+            // this.closeDialog();
+            this.showEditPermissions=false;
+            this.save_asDraft=false;
             console.log(response, "response")
+            sessionStorage.removeItem('templateData');
+    this.createTemplateForm.reset();
+
           }
         },
         error: (error: HttpErrorResponse) => {
@@ -236,7 +312,12 @@ export class TemplateCreateFormComponent {
     });
   }
 
-
-
+editPermission(){
+this.setPermission()
+}
+saveAsDraft(){
+  this.save_asDraft=true;
+   this.createTemplatePayload();
+}
 
 }

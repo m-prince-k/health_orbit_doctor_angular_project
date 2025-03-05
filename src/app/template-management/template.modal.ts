@@ -6,4 +6,5 @@ export interface GENERATETEMPLATE{
     organizations:Array<number> | [],
     speciality:Array<number> | [],
     visibility_to:Array<number> | [],
+    template_id:number,
 }

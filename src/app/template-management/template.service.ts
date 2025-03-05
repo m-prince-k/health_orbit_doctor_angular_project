@@ -12,10 +12,15 @@ export class TemplateService {
 
   private createTemplateURL = 'templates/create';
   http = inject(HttpClient);
+  private edit_Template='templates/edit';
 
 
   createTemplate(payload: GENERATETEMPLATE) {
     return this.http.post(`${environment.url}${this.createTemplateURL}`, payload);
 
   }
+   editTemplate(payload:GENERATETEMPLATE){ {
+    return this.http.put(`${environment.url}${this.edit_Template}`,payload)
+  }
+}
 }

@@ -33,6 +33,7 @@ export class DoctorService {
   private fetchTemplates='templates/access';
   private templateStatus='templates/visibility';
   private DELETE_TEMPLATE='templates/delete';
+  private templatepreview='templates/preview';
  
 
   httpClient = inject(HttpClient)
@@ -135,4 +136,8 @@ deleteTemplate(payload: any): Observable<any> {
     body: { template_id: payload},
   });
 }
+getTemplatePreview(templateId: number): Observable<any> {
+  return this.httpClient.get(`${environment.url}${this.templatepreview}/${templateId}`);
+}
+
 }
