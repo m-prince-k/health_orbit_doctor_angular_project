@@ -80,6 +80,7 @@ export class DrNewConversationComponent implements OnInit {
   openAddNote!: TemplateRef<any>;
   sessionList: any[] = [];
   templateList: any[] = [];
+  templateListBackup:any[] = [];
   selectedSessionList: any[] = [];
   selectedTemplateList: any[] = [];
   errors: any[] = [];
@@ -1105,6 +1106,7 @@ export class DrNewConversationComponent implements OnInit {
             this.templateList = res?.data?.map((data: any) => {
               return { ...data, selected: false };
             });
+            this.templateListBackup = this.templateList;
           }
         },
       });
@@ -2445,6 +2447,16 @@ export class DrNewConversationComponent implements OnInit {
     this.is_addNote = false;
     if (!this.notesValue) {
       this.hideNotesButton = true;
+    }
+  }
+
+
+  filterTemplate(event:any){
+    let value = event.target.value;
+    if(value){
+      this.templateList = this.templateListBackup.filter((template:any) => template.key.toLowerCase().includes(value.toLowerCase()));
+    }else{
+      this.templateList = this.templateListBackup;
     }
   }
   ngOnDestroy() {
