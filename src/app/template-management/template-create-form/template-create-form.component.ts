@@ -73,17 +73,8 @@ export class TemplateCreateFormComponent {
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['Doctor', 'Speciality'];
     }
-    //  this.CommonService.templateData$.subscribe((data) => {
-    // if (data) {
-    //  this.patchTemplateForm(data);
-    //  this.template_Permission = data?.template_type || "";
-    //   this.patchTemplateAccess=data?.template_access_records?.[0]?.specialities || data?.template_access_records?.[0]?.organisations || "";
-    //   this.patchDoctors= data?.template_access_records?.[0]?.doctors || "";
-
-    // }
     const storedData = sessionStorage.getItem('templateData');
 if (storedData) {
-  debugger;
   const data = JSON.parse(storedData);
   this.showEditPermissions=true;
   this.patchTemplateForm(data);
@@ -119,6 +110,13 @@ if (storedData) {
 
 
   setPermission() {
+    this.createTemplateForm.patchValue({
+  template_type: '', 
+  visibility_to: [], 
+  organisations: [], 
+  specialities: []
+});
+
        this.createTemplateForm.get('template_type')?.setValue('global');
     this.modalService.open(this.createTemplate, {
       panelClass: 'createTemplate',
@@ -190,7 +188,7 @@ if(this.createTemplateForm.invalid){
     }
      if(this.template_id){
       payload.template_id=this.template_id;
-      debugger;
+      ;
       payload.template_type=this.createTemplateForm.value.template_type?.toLowerCase()
       if(payload.template_type===""){
       delete payload.template_type;}
@@ -199,11 +197,17 @@ if(this.createTemplateForm.invalid){
 
   }
 savePermissions(){
-    debugger;
     this.showEditPermissions=true;
   this.template_Permission =  this.createTemplateForm.value.template_type;
-      this.patchTemplateAccess= this.createTemplateForm.value.specialities?.map((specialities: Doctor) => specialities.name) || this.createTemplateForm.value.organisations?.map((organisations: Doctor) => organisations.full_name) || "",
-      this.patchDoctors= this.createTemplateForm.value.visibility_to?.map((doctor: Doctor) => doctor.name)|| "";
+      // this.patchTemplateAccess= this.createTemplateForm.value.specialities?.map((specialities: Doctor) => specialities.name) || this.createTemplateForm.value.organisations?.map((organisations: Doctor) => organisations.full_name) || "",
+      // this.patchDoctors= this.createTemplateForm.value.visibility_to?.map((doctor: Doctor) => doctor.name ? doctor.full_name: "")|| "";
+      this.patchTemplateAccess = this.createTemplateForm.value.specialities?.length 
+  ? this.createTemplateForm.value.specialities.map((speciality: Doctor) => speciality.name) 
+  : this.createTemplateForm.value.organisations?.map((organisation: Doctor) => organisation.full_name) || [];
+
+this.patchDoctors = this.createTemplateForm.value.visibility_to?.map((doctor: Doctor) => 
+  doctor.full_name ? doctor.full_name : doctor.name) || [];
+
     this.closeDialog();
 
 }
