@@ -11,9 +11,13 @@
         @if(selectedValues.length > 0) {
         <div class="selectedChipsWrapper custom-scroll">
             @for (selected of selectedValues; track $index) {
-            <mat-chip class="selectedChip" (remove)="removeChip(selected)">
-                <span class="chipText body">{{ selected.full_name  || selected.name}}</span>
-                <mat-icon matChipRemove>cancel</mat-icon>
+            <mat-chip class="selectedChip">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="chipText body">{{ selected.full_name  || selected.name}}</span>
+                    <button class="btn" (click)="removeChip(selected)">
+                        <img src="assets/icons/close.svg" alt="remove"/>
+                    </button>
+                </div>
             </mat-chip>
             }
         </div>

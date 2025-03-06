@@ -77,7 +77,6 @@ export class DrHomeComponent implements OnInit {
     private patientService: PatientService
 
   ) {
-    this
   }
 
 

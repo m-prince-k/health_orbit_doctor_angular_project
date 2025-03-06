@@ -134,7 +134,6 @@ export class PermissionDropdownComponent {
   }
 
   removeChip(option: any) {
-    console.log(option)
     this.selectedOptions.delete(option);
 
     // Find and remove the option from selectedValues
