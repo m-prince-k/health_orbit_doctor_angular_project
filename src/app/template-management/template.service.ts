@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { GENERATETEMPLATE } from './template.modal';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -11,16 +12,34 @@ export class TemplateService {
   constructor() { }
 
   private createTemplateURL = 'templates/create';
+  private fetchTemplates = 'templates/access';
+  private templateStatus = 'templates/visibility';
+  private DELETE_TEMPLATE = 'templates/delete';
+  private templatepreview = 'templates/preview';
   http = inject(HttpClient);
-  private edit_Template='templates/edit';
+  private edit_Template = 'templates/edit';
 
 
   createTemplate(payload: GENERATETEMPLATE) {
     return this.http.post(`${environment.url}${this.createTemplateURL}`, payload);
 
   }
-   editTemplate(payload:GENERATETEMPLATE){ {
-    return this.http.put(`${environment.url}${this.edit_Template}`,payload)
+  editTemplate(payload: GENERATETEMPLATE) {
+    return this.http.put(`${environment.url}${this.edit_Template}`, payload)
   }
-}
+  fetchTemplateList() {
+    return this.http.get(`${environment.url}${this.fetchTemplates}`);
+  }
+
+  setTemplateStatus(payload: { template_id: any; is_active: boolean }) {
+    return this.http.put(`${environment.url}${this.templateStatus}`, payload)
+  }
+  deleteTemplate(payload: any): Observable<any> {
+    return this.http.request('DELETE', `${environment.url}${this.DELETE_TEMPLATE}`, {
+      body: { template_id: payload },
+    });
+  }
+  getTemplatePreview(templateId: number): Observable<any> {
+    return this.http.get(`${environment.url}${this.templatepreview}/${templateId}`);
+  }
 }

@@ -527,7 +527,7 @@
             <div class="selected-templete">
                 @for (item of templateList; track $index) {
                 @if(item?.selected){
-                <div class="item"><span class="body">{{item?.key}}</span><img src="../../../assets/icons/close.svg"
+                <div class="item"><span class="body">{{item?.key || item?.name}}</span><img src="../../../assets/icons/close.svg"
                         (click)="remove(item, 'templete')"></div>
                 }
                 }
@@ -535,7 +535,7 @@
             <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
                 @for (template of templateList; track template) {
                 <button mat-menu-item (click)="getSelectedTemp(template)">
-                    <span class="body">{{ template.key }}</span>
+                    <span class="body">{{ template.key ||template.name }}</span>
                 </button>
                 }
             </mat-menu>

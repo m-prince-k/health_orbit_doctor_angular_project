@@ -49,6 +49,7 @@ import { DateService } from '../../shared/services/date.service';
 import { RegenerateConfirmationComponent } from '../../shared/components/regenerate-confirmation/regenerate-confirmation.component';
 import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { SafeHTMLPipe } from '../../shared/pipe/safe-html.pipe';
+import { TemplateService } from '../../template-management/template.service';
 
 export interface uppendValue {
   summary: string;
@@ -96,8 +97,8 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
-  isOptimizeTranscriptEditable:boolean = false;
-  isHasError:boolean = false;
+  isOptimizeTranscriptEditable: boolean = false;
+  isHasError: boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -108,7 +109,7 @@ export class DrNewConversationComponent implements OnInit {
   transcriptValue: string = '';
   summaryDataValue: Array<{ primary_key: string, value: string[] | any[] }> = [];
   backupSummaryData: Array<{ primary_key: string, value: string[] | any[] }> = [];
-  backupOptimizeData!:any;
+  backupOptimizeData!: any;
   notesValue: string = '';
   notesInputValue: string = '';
   currentTime: string = new Date().toISOString();
@@ -143,6 +144,9 @@ export class DrNewConversationComponent implements OnInit {
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
+
+
+
   domSanitizer = inject(DomSanitizer);
   changeDetectionRef = inject(ChangeDetectorRef);
   patientFormService = inject(PatientFormService);
@@ -151,6 +155,9 @@ export class DrNewConversationComponent implements OnInit {
   recordingService = inject(RecodingService);
   dateService = inject(DateService);
   askAiService = inject(AskAiService);
+  templeteService = inject(TemplateService);
+
+
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
@@ -418,21 +425,21 @@ export class DrNewConversationComponent implements OnInit {
             }, 'success-light');
             this.optimizeTranscriptBackup =
               response?.data?.optimized_transcript;
-              if(this.optimized_transcrip_value){
-                this.optimized_transcrip_value = [];
-                this.update_optimized_transcript(response?.data?.optimized_transcript);
-              }
+            if (this.optimized_transcrip_value) {
+              this.optimized_transcrip_value = [];
+              this.update_optimized_transcript(response?.data?.optimized_transcript);
+            }
             this.optimizeTranscriptFailed = false;
           } else {
             this.optimizeTranscriptFailed = true;
           }
-          if(this.dialogRef){
+          if (this.dialogRef) {
             this.dialogRef.close();
           }
-        } 
+        }
 
       },
-      error:(error:HttpErrorResponse)=>{
+      error: (error: HttpErrorResponse) => {
         this.toasterService.showToaster({
           title: "Error",
           message: error.error || error.error.message,
@@ -481,8 +488,8 @@ export class DrNewConversationComponent implements OnInit {
                 text: this.domSanitizer.bypassSecurityTrustHtml(item.text),
               };
             }
-          );
-          this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+            );
+            this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
           }).then(() => {
             this.transcriptOption = 'optimised';
             this.changeDetectionRef.detectChanges();
@@ -1088,18 +1095,29 @@ export class DrNewConversationComponent implements OnInit {
 
   fetchTemplate() {
     const payload = { ...this.pagination, type: 1 };
-    this.patientService
-      .getPromptData(payload)
-      .pipe(takeUntil(this.$destroy))
-      .subscribe({
-        next: (res: any) => {
-          if (res) {
-            this.templateList = res?.data?.map((data: any) => {
-              return { ...data, selected: false };
-            });
-          }
-        },
-      });
+    this.templeteService.fetchTemplateList().subscribe({
+      next:(res:any)=>{
+        if(res){
+          this.templateList = res?.data?.map((template:any)=>{
+            return {...template,selected:false};
+          });
+
+          console.log(this.templateList,"new templateList")
+        }
+      }
+    })
+    // this.patientService
+    //   .getPromptData(payload)
+    //   .pipe(takeUntil(this.$destroy))
+    //   .subscribe({
+    //     next: (res: any) => {
+    //       if (res) {
+    //         this.templateList = res?.data?.map((data: any) => {
+    //           return { ...data, selected: false };
+    //         });
+    //       }
+    //     },
+    //   });
   }
 
   seletedData() {
@@ -1634,13 +1652,13 @@ export class DrNewConversationComponent implements OnInit {
         resolve(transcript);
         return;
       }
-  
+
       const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
       if (!jsonTextIndex) {
         resolve(transcript);
         return;
       }
-  
+
       let errorData;
       try {
         errorData = optimizedTranscript['JSONText'];
@@ -1648,10 +1666,10 @@ export class DrNewConversationComponent implements OnInit {
         resolve(jsonTextIndex);
         return;
       }
-  
+
       const errorIndexMap: Record<string, number> = {};
       const errorsList: any[] = [];
-  
+
       for (const key in errorData) {
         if (key.toLowerCase() !== 'prescription') {
           errorsList.push(
@@ -1659,36 +1677,36 @@ export class DrNewConversationComponent implements OnInit {
           );
         }
       }
-  
+
       const highlightedTranscript = jsonTextIndex.map((sentence: any) => {
         if (!sentence.text) return sentence;
-  
+
         let modifiedText = sentence.text;
-  
+
         errorsList.forEach((error, index) => {
           const errorKey = `${error.key}:${error.error}`;
           if (!(errorKey in errorIndexMap)) {
             errorIndexMap[errorKey] = index;
           }
-  
+
           const errorIndex = errorIndexMap[errorKey];
-  
+
           // Escape special characters
           const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
           const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  
+
           // Regex for the error
           const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
-  
+
           // Check if the error exists in the text and replace it only if it hasn't been corrected already
           modifiedText = modifiedText.replace(errorRegex, (match: string) => {
             return `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${error.correction}</span>`;
           });
         });
-  
+
         return { ...sentence, text: modifiedText };
       });
-  
+
       resolve(highlightedTranscript);
     });
   }
@@ -1813,7 +1831,7 @@ export class DrNewConversationComponent implements OnInit {
 
     if (parsedOptimizeTranscript) {
       parsedOptimizeTranscript.forEach((element: { start: string, text: string }) => {
-       element.text = element.text.replace(error.error, error.correction);
+        element.text = element.text.replace(error.error, error.correction);
       });
 
       console.log(parsedOptimizeTranscript, "after replacing error with correction");
@@ -1909,7 +1927,7 @@ export class DrNewConversationComponent implements OnInit {
       console.log
       const error = this.errors[this.currentErrorIndex];
       const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-      console.log(error, )
+      console.log(error,)
       let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
 
       if (parsedOptimizeTranscript) {
@@ -1917,9 +1935,9 @@ export class DrNewConversationComponent implements OnInit {
         parsedOptimizeTranscript.forEach((element: { start: string, text: string }) => {
           element.text = element.text.replace(error.correction, newSentence);
         });
-  
+
         this.saveOptimizeTranscript(parsedOptimizeTranscript);
-  
+
         // Reassign the modified transcript back
         // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
       }
@@ -2229,12 +2247,12 @@ export class DrNewConversationComponent implements OnInit {
     this.isSummaryEditable = true;
   }
 
-  editOptimizeTranscript(){
+  editOptimizeTranscript() {
     this.isOptimizeTranscriptEditable = true;
     this.dialogRef = this.modalService.open(this.editoptimizeTranscript, {
       width: '1200px',
       panelClass: 'editoptimizeTranscript',
-      height:'calc(100% - 100px)',
+      height: 'calc(100% - 100px)',
       autoFocus: false
     });
   }
@@ -2245,18 +2263,18 @@ export class DrNewConversationComponent implements OnInit {
 
     // Ensure backupOptimizeData exists and update the respective index
     if (this.backupOptimizeData && this.backupOptimizeData[index]) {
-        this.backupOptimizeData[index].text = target.textContent!.trim();
+      this.backupOptimizeData[index].text = target.textContent!.trim();
     }
 
     console.log(this.backupOptimizeData, "Updated Optimize Data");
-}
+  }
 
-  closeOptimizeTranscriptEdit(){
+  closeOptimizeTranscriptEdit() {
     this.dialogRef.close();
   }
 
-  saveOptimizeTranscriptOnEdit(){
-    if(this.backupOptimizeData.length){
+  saveOptimizeTranscriptOnEdit() {
+    if (this.backupOptimizeData.length) {
       this.saveOptimizeTranscript(this.backupOptimizeData);
     }
   }

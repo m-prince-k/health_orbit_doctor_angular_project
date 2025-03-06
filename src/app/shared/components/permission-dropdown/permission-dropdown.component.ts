@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, forwardRef, Output, ViewChild, HostListener } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, forwardRef, Output, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { SharedModule } from '../../shared.module';
 import { ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -8,29 +8,8 @@ import { ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR } from 
   imports: [SharedModule],
   templateUrl: './permission-dropdown.component.html',
   styleUrl: './permission-dropdown.component.scss',
-  providers:[
-    {
-      provide:NG_VALUE_ACCESSOR,
-      // useValue:forwardRef(()=>PermissionDropdownComponent),
-      useExisting: forwardRef(() => PermissionDropdownComponent),
-
-      multi:true
-    }
-  ]
 })
-export class PermissionDropdownComponent  implements ControlValueAccessor {
-  writeValue(obj: any): void {
-    throw new Error('Method not implemented.');
-  }
-  registerOnChange(fn: any): void {
-    throw new Error('Method not implemented.');
-  }
-  registerOnTouched(fn: any): void {
-    throw new Error('Method not implemented.');
-  }
-  setDisabledState?(isDisabled: boolean): void {
-    throw new Error('Method not implemented.');
-  }
+export class PermissionDropdownComponent {
   @Input() formGroup!: FormGroup;
   @Input() formControlName!: string;
   @Input() controlLabel!: string;
@@ -70,13 +49,14 @@ export class PermissionDropdownComponent  implements ControlValueAccessor {
 
 
   ngOnChanges() {
+    console.log(this.dropdownOption,"permission dropdown option")
     if (this.dropdownOption) {
       this.dropdownOption = [...this.dropdownOption];
     }
-    console.log(this.preSelectedValues,"preSelectedValues")
-    if (this.preSelectedValues.length > 0) {
-      this.setPreselectedValues();
-    }
+    // console.log(this.preSelectedValues,"preSelectedValues")
+    // if (this.preSelectedValues.length > 0) {
+    //   this.setPreselectedValues();
+    // }
   }
 
   ngOnInit() {

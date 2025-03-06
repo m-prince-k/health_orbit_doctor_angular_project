@@ -30,10 +30,7 @@ export class DoctorService {
   private FETCH_MODAL = 'all-model';
   private STORE_MODAL = 'store/model';
   private GET_SAVE_MODAL = 'model';
-  private fetchTemplates='templates/access';
-  private templateStatus='templates/visibility';
-  private DELETE_TEMPLATE='templates/delete';
-  private templatepreview='templates/preview';
+
  
 
   httpClient = inject(HttpClient)
@@ -125,19 +122,6 @@ export class DoctorService {
   storeModal(payload:Array<any>){
     return this.httpClient.post(`${environment.url}${this.STORE_MODAL}`,payload)
   }
-  fetchTemplateList(){
-    return this.httpClient.get(`${environment.url}${this.fetchTemplates}`);
-  }
- setTemplateStatus(payload: { template_id: any; is_active: boolean }) {
-    return this.httpClient.put(`${environment.url}${this.templateStatus}`,payload)
-  }
-deleteTemplate(payload: any): Observable<any> {
-  return this.httpClient.request('DELETE', `${environment.url}${this.DELETE_TEMPLATE}`, {
-    body: { template_id: payload},
-  });
-}
-getTemplatePreview(templateId: number): Observable<any> {
-  return this.httpClient.get(`${environment.url}${this.templatepreview}/${templateId}`);
-}
+
 
 }

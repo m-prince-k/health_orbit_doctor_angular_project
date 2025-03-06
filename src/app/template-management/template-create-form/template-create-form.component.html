@@ -47,41 +47,51 @@
             }
             @if (showEditPermissions) {
             <div class="mt-4">
-                <div class="ctaWrapper">
+                <div class="editTemplateWrapper">
                     <!-- <p class="managePermission"> -->
-                    <p class="mb-0 body-medium">Manage Permissions & Access</p>
-                    <!-- </p> -->
-                    <div class="edit">
-                        <img src="../../../assets/icons/edit.svg" alt="edit" (click)="editPermission()">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <p class="mb-0 body-medium">Manage Permissions & Access</p>
+                        <button class="edit btn" (click)="editPermission()">
+                            <img src="../../../assets/icons/edit.svg" alt="edit">
+                        </button>
                     </div>
-                </div>
-                <div class="col-12 mt-2">
-                    <div class="form-control-group">
-                        <mat-label class="custom-label body-medium">Template Permission</mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
-                            <input type="text" name="description" id="description" matInput
-                                class="custom-form-control body" [value]="template_Permission" readonly>
-                        </mat-form-field>
-                    </div>
-                </div>
+                    <div class="row">
+                        @if(templatePermissionForm.value.template_type){
+                        <div class="col-12">
+                            <p class="custom-label body-medium">Template Permission</p>
+                            <div class="editFormField mt-3">
+                                <span>{{ templatePermissionForm.value.template_type}},</span>
 
-                <div class="row">
-                    <div class="col-6">
-                        <div class="form-control-group">
-                            <mat-label class="custom-label body-medium">Template Access</mat-label>
-                            <mat-form-field appearance="outline" class="custom-form-field mt-3">
-                                <input type="text" name="description" id="description" matInput
-                                    class="custom-form-control body" [value]="patchTemplateAccess" readonly>
-                            </mat-form-field>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="form-control-group">
-                            <mat-label class="custom-label body-medium">Doctors</mat-label>
-                            <mat-form-field appearance="outline" class="custom-form-field mt-3">
-                                <input type="text" name="description" id="description" matInput
-                                    class="custom-form-control body" [value]="patchDoctors" readonly>
-                            </mat-form-field>
+                        }
+
+                        <div class="row mt-2">
+                            @if(template_Permission && template_Permission.length >
+                            0){
+                            <div class="col-6">
+                                <p class="custom-label body-medium">Template Access</p>
+                                <div class="editFormField mt-3">
+                                    @for (data of template_Permission; track $index) {
+                                    <span>{{ data.full_name || data.name}},</span>
+                                    }
+                                </div>
+                            </div>
+                            }
+
+                            @if(templatePermissionForm.value.visibility_to &&
+                            templatePermissionForm.value.visibility_to.length >
+                            0){
+                            <div class="col-6">
+                                <p class="custom-label body-medium">Doctors</p>
+                                <div class="editFormField mt-3">
+                                    @for (doctorData of templatePermissionForm.value.visibility_to; track $index) {
+                                    <span>{{ doctorData.full_name || doctorData.name}},</span>
+                                    }
+                                </div>
+                            </div>
+                            }
+
                         </div>
                     </div>
                 </div>
@@ -110,7 +120,7 @@
                     <img src="assets/icons/close.svg" />
                 </button>
             </div>
-            <form class="createTemplateForm" [formGroup]="createTemplateForm">
+            <form class="createTemplateForm" [formGroup]="templatePermissionForm">
                 <div class="row">
                     @if (authService.loginRole === loginRole.ROLE_A || authService.loginRole ===
                     loginRole.ROLE_O) {
@@ -122,8 +132,7 @@
                             <mat-radio-group aria-labelledby="example-radio-group-label" class="custom-form-field"
                                 formControlName="template_type" color="primary" (change)="onPermissionChange($event)">
                                 @for (permission of templatePermission; track permission) {
-                                <mat-radio-button class="example-radio-button pr-2" [value]="permission"
-                                    [checked]="permission === 'Global'">
+                                <mat-radio-button class="example-radio-button pr-2" [value]="permission">
                                     {{ permission }}
                                 </mat-radio-button>
                                 }
@@ -131,7 +140,7 @@
                         </div>
                     </div>
                     }
-                    @switch (selectedPermission) {
+                    @switch (templatePermissionForm.value.template_type) {
 
                     @case ('Global') {
                     <div class="form-control-group">
@@ -142,34 +151,36 @@
                     @case ('Doctor') {
                     <div class="col-12">
                         @if(doctorList && doctorList.length > 0){
-                        <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
-                            [controlLabel]="'Select Doctor'" [dropdownOption]="doctorList"
-                            [searchByLabel]="'search by doctor name'" [preSelectedValues]="patchDoctors"></app-permission-dropdown>
+                        <app-permission-dropdown [formGroup]="templatePermissionForm"
+                            [formControlName]="'visibility_to'" [controlLabel]="'Select Doctor'"
+                            [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
+                            [preSelectedValues]="patchDoctors"></app-permission-dropdown>
                         }
                     </div>
                     }
                     @case ('Organisation') {
                     @if(organizationList && organizationList.length > 0){
-                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'organisations'"
+
+                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organizations name'"
-                        (isValueSelected)="isValueSelected($event)" [preSelectedValues]="patchTemplateAccess"></app-permission-dropdown>
+                        [searchByLabel]="'search by organizations name'" (isValueSelected)="isValueSelected($event)"
+                        [preSelectedValues]="patchTemplateAccess"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
-                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
+                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
                         [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
                     }
                     }
                     @case ('Speciality') {
                     @if(specialityList && specialityList.length > 0){
-                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'specialities'"
+                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
                         [searchByLabel]="'search by Speciality name'"
                         (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
-                    <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
+                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
                         [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
                     }
