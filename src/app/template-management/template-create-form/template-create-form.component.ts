@@ -251,6 +251,7 @@ this.patchDoctors = this.createTemplateForm.value.visibility_to?.map((doctor: Do
               message: response?.message,
             }, 'success-light');
             // this.closeDialog();
+            this.template_id=undefined;
             this.showEditPermissions=false;
             this.save_asDraft=false;
             console.log(response, "response")
