@@ -41,6 +41,7 @@ export class PermissionDropdownComponent  implements ControlValueAccessor {
 
   @ViewChild('dropdownTriggerButton') dropdownTriggerButton!: ElementRef;
   @ViewChild('dropdownPanel') dropdownPanel!: ElementRef; 
+  @Input() preSelectedValues:any;  // ✅ Add input for preselected values
 
   @Output() isValueSelected = new EventEmitter<Array<any>>();
 
@@ -53,6 +54,7 @@ export class PermissionDropdownComponent  implements ControlValueAccessor {
   isAllSelected: boolean = false;
 
   selectedValues: any[] = [];  // Store full objects instead of IDs
+
 
 
   @HostListener('document:click', ['$event'])
@@ -71,11 +73,19 @@ export class PermissionDropdownComponent  implements ControlValueAccessor {
     if (this.dropdownOption) {
       this.dropdownOption = [...this.dropdownOption];
     }
+    console.log(this.preSelectedValues,"preSelectedValues")
+    if (this.preSelectedValues.length > 0) {
+      this.setPreselectedValues();
+    }
   }
 
   ngOnInit() {
     this.initControl();
     this.backupDropdownOption = [...this.dropdownOption];
+
+    if (this.preSelectedValues.length > 0) {
+      this.setPreselectedValues();
+    }
   }
 
   initControl() {
@@ -87,6 +97,26 @@ export class PermissionDropdownComponent  implements ControlValueAccessor {
       this.isDropdownOpen = !this.isDropdownOpen;
       this.triggerButtonWidth = this.dropdownTriggerButton.nativeElement.offsetWidth + 'px';
     },0);
+  }
+
+  /**
+   * ✅ Function to set preselected values
+   */
+  setPreselectedValues() {
+    this.selectedOptions.clear();
+
+    this.preSelectedValues.forEach((value:any) => {
+      // Find matching object from dropdownOption
+      const matchedOption = this.dropdownOption.find((option:any) => option.name === value);
+      if (matchedOption) {
+        this.selectedOptions.add(matchedOption);
+      }
+    });
+
+    this.selectedValues = Array.from(this.selectedOptions);
+    this.isAllSelected = this.selectedOptions.size === this.dropdownOption.length;
+
+    this.updateFormControl();
   }
 
   /**
@@ -134,6 +164,23 @@ export class PermissionDropdownComponent  implements ControlValueAccessor {
     }
 
     this.updateFormControl();
+  }
+
+  patchFormControlValue(value?: any) {
+    if (!value) {
+      value = this.control?.value;
+    }
+    if (Array.isArray(value)) {
+      this.selectedOptions.clear();
+      value.forEach(option => {
+        const match = this.dropdownOption.find((o:any) => o.id === option.id);
+        if (match) {
+          this.selectedOptions.add(match);
+        }
+      });
+      this.selectedValues = Array.from(this.selectedOptions);
+      this.isAllSelected = this.selectedOptions.size === this.dropdownOption.length;
+    }
   }
 
 

@@ -130,29 +130,30 @@
                             </mat-radio-group>
                         </div>
                     </div>
-                    @if(this.selectedPermission==='Global') {
-                    <div class="col-12">
-                        <div class="form-control-group">
-                            <p class="body-bold globalNote">Note : <span class="subtitle">This template can be access by
-                                    everyone.</span></p>
-                        </div>
-                    </div>}
+                    }
                     @switch (selectedPermission) {
+
+                    @case ('Global') {
+                    <div class="form-control-group">
+                        <p class="body-bold globalNote">Note : <span class="subtitle">This template can be access by
+                                everyone.</span></p>
+                    </div>
+                    }
                     @case ('Doctor') {
                     <div class="col-12">
                         @if(doctorList && doctorList.length > 0){
                         <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
                             [controlLabel]="'Select Doctor'" [dropdownOption]="doctorList"
-                            [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
+                            [searchByLabel]="'search by doctor name'" [preSelectedValues]="patchDoctors"></app-permission-dropdown>
                         }
                     </div>
                     }
                     @case ('Organisation') {
                     @if(organizationList && organizationList.length > 0){
                     <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'organisations'"
-                        *ngIf="organizationList!.length > 0" [controlLabel]="'Select Organizations'"
-                        [dropdownOption]="organizationList" [searchByLabel]="'search by organizations name'"
-                        (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
+                        [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
+                        [searchByLabel]="'search by organizations name'"
+                        (isValueSelected)="isValueSelected($event)" [preSelectedValues]="patchTemplateAccess"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
@@ -163,15 +164,14 @@
                     @case ('Speciality') {
                     @if(specialityList && specialityList.length > 0){
                     <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'specialities'"
-                        *ngIf="specialityList!.length > 0" [controlLabel]="'Select Speciality'"
-                        [dropdownOption]="specialityList" [searchByLabel]="'search by Speciality name'"
+                        [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
+                        [searchByLabel]="'search by Speciality name'"
                         (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="createTemplateForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
                         [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
-                    }
                     }
                     }
                     }
