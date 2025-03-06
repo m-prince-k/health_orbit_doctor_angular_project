@@ -252,8 +252,9 @@ export class TemplateCreateFormComponent {
               message: response?.message,
             }, 'success-light');
             // this.closeDialog();
-            this.showEditPermissions = false;
-            this.save_asDraft = false;
+            this.template_id=undefined;
+            this.showEditPermissions=false;
+            this.save_asDraft=false;
             console.log(response, "response")
             sessionStorage.removeItem('templateData');
             this.createTemplateForm.reset();
