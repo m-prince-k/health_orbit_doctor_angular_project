@@ -69,7 +69,7 @@ export class TemplateCreateFormComponent {
 
 
 
-  constructor() { }
+  constructor(private router: Router,) { }
 
   ngOnInit(): void {
     this.intitializeTemplateForm();
@@ -184,7 +184,7 @@ export class TemplateCreateFormComponent {
     this.template_Permission = this.templatePermissionForm.value.organisations || this.templatePermissionForm.value.specialities;
     this.closeDialog();
   }
-  
+
   private fetchSpecialityList() {
     const payload = { search_key: '', search_column: '', page: 1, per_page: 9999 }
     this.doctorService.retrieveSpecialization(payload).subscribe({
@@ -229,7 +229,7 @@ export class TemplateCreateFormComponent {
             console.log(response, "response")
             sessionStorage.removeItem('templateData');
             this.createTemplateForm.reset();
-
+            this.router.navigate(['/home/organisation/templatelist/template']);
           }
         },
         error: (error: HttpErrorResponse) => {

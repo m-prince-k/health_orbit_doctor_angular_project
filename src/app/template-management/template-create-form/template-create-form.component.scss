@@ -68,7 +68,11 @@
   }
 }
 
-
+.permission{
+       border: 2px solid #E3DFE7;
+    padding: 11px;
+    border-radius: 10px;
+    }
 
 .createTemplateForm {
   .custom-label {
@@ -149,4 +153,5 @@
       font-weight: 400 !important;
       color: #000 !important;
     }
+    
   }

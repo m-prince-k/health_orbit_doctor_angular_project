@@ -1,5 +1,5 @@
 <div class="createTemplateWrapper">
-    <h1 class="headline-medium mb-0">Creat New Templates</h1>
+    <h1 class="headline-medium mb-0">Create New Templates</h1>
     <div class="createTemplateFormWrapper">
         <form class="createTemplateForm" [formGroup]="createTemplateForm">
             <div class="row">
@@ -46,16 +46,16 @@
             </div>
             }
             @if (showEditPermissions) {
-            <div class="mt-4">
+            <div class="mt-4 permission">
                 <div class="editTemplateWrapper">
                     <!-- <p class="managePermission"> -->
                     <div class="d-flex align-items-center justify-content-between">
-                        <p class="mb-0 body-medium">Manage Permissions & Access</p>
+                        <p class="mb-0 headline-medium">Manage Permissions & Access</p>
                         <button class="edit btn" (click)="editPermission()">
                             <img src="../../../assets/icons/edit.svg" alt="edit">
                         </button>
                     </div>
-                    <div class="row">
+                    <div class="row mt-2">
                         @if(templatePermissionForm.value.template_type){
                         <div class="col-12">
                             <p class="custom-label body-medium">Template Permission</p>
@@ -100,7 +100,7 @@
                         <p class=" mb-0 body">Save as draft</p>
                     </button>
                     <button class="save" (click)="createTemplatePayload()">
-                        <p class=" mb-0 body">{{ template_id? 'Update Template' : 'Create Template' }}</p>
+                        <p class=" mb-0 body">{{ template_id? 'Update Template' : 'Publish' }}</p>
                     </button>
                 </div>
             </div>

@@ -33,18 +33,18 @@ export class DrSidebarComponent implements OnInit {
             activeRouteClass: ['active-route'],
             url: 'settings'
         },
-        {
-            label: 'Template',
-            icon: 'assets/icons/task-square.svg',
-            activeRouteClass: ['active-route'],
-            url: 'templatelist'
-        },
-         {
-            label: 'Community',
-            icon: 'assets/icons/global.svg',
-            activeRouteClass: ['active-route'],
-            url: 'community'
-        },
+        // {
+        //     label: 'Template',
+        //     icon: 'assets/icons/task-square.svg',
+        //     activeRouteClass: ['active-route'],
+        //     url: 'templatelist'
+        // },
+        //  {
+        //     label: 'Community',
+        //     icon: 'assets/icons/global.svg',
+        //     activeRouteClass: ['active-route'],
+        //     url: 'community'
+        // },
     ];
 
     organizationRoutes = [
@@ -117,7 +117,7 @@ export class DrSidebarComponent implements OnInit {
             activeRouteClass: ['active-route'],
             url: '/home/organisation/settings'
         },
-      
+
     ];
 
 
@@ -155,7 +155,7 @@ export class DrSidebarComponent implements OnInit {
             }
         });
 
-        
+
     }
 
     createNew() {
