@@ -97,8 +97,8 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
-  isOptimizeTranscriptEditable: boolean = false;
-  isHasError: boolean = false;
+  isOptimizeTranscriptEditable:boolean = false;
+  isHasError:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -245,7 +245,7 @@ export class DrNewConversationComponent implements OnInit {
       //  process transcript
       this.update_transcript(data?.transcript);
       //  process optimize transcrip
-      this.update_optimized_transcript(data?.optimized_transcript);
+      this.update_optimized_transcript(data?.optimized_transcript, false);
       // process summary
       this.update_summary(data);
       // process codes
@@ -427,7 +427,7 @@ export class DrNewConversationComponent implements OnInit {
               response?.data?.optimized_transcript;
             if (this.optimized_transcrip_value) {
               this.optimized_transcrip_value = [];
-              this.update_optimized_transcript(response?.data?.optimized_transcript);
+              this.update_optimized_transcript(response?.data?.optimized_transcript, false);
             }
             this.optimizeTranscriptFailed = false;
           } else {
@@ -448,7 +448,7 @@ export class DrNewConversationComponent implements OnInit {
     })
   }
 
-  update_optimized_transcript(optimized_transcript_input: string) {
+  update_optimized_transcript(optimized_transcript_input: string, isSave:boolean) {
     let formatedResponse;
     if (optimized_transcript_input) {
       this.optimizeTranscriptBackup = optimized_transcript_input;
@@ -489,6 +489,10 @@ export class DrNewConversationComponent implements OnInit {
               };
             }
             );
+            if (isSave) {
+              let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
+              this.saveOptimizeTranscript(parsedOptimizeTranscript);
+            }
             this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
           }).then(() => {
             this.transcriptOption = 'optimised';
@@ -706,6 +710,9 @@ export class DrNewConversationComponent implements OnInit {
         created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
       }));
 
+    this.sessionList[this.sessionList.length - 1].selected = true;
+    
+
     this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
     this.askAiService.activeSessionId$.update((prevValue) => prevValue = this.sessionList[0]?.id);
 
@@ -778,7 +785,8 @@ export class DrNewConversationComponent implements OnInit {
               this.optimizeTranscriptBackup =
                 response?.data?.optimized_transcript;
               this.update_optimized_transcript(
-                response?.data?.optimized_transcript
+                response?.data?.optimized_transcript,
+                true
               );
               this.optimizeTranscriptFailed = false;
             } else {
@@ -943,7 +951,7 @@ export class DrNewConversationComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.toasterService.showToaster({
           title: 'Error',
-          message: error?.error?.message
+          message: error?.error?.message || error?.error
         }, 'error-light');
         this.is_summary_available = false;
         this.summaryToggaled = false;
@@ -1301,7 +1309,8 @@ export class DrNewConversationComponent implements OnInit {
           this.isHasError = sessionData[0]?.has_error;
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
-          this.appendData(sessionData[0]);
+          this.appendData(latestSession);
+          this.sessionList[this.sessionList.length - 1].selected = true;
         },
         error: (err) => {
           this.toasterService.showToaster(
@@ -1390,6 +1399,15 @@ export class DrNewConversationComponent implements OnInit {
           next: (response: get_session_dataRespone) => {
             if (response?.status === 200 && response?.data.length) {
               const data: any = response?.data[0];
+              let session_id = data?.id;
+              this.sessionList.forEach((session:any)=>{
+                if(session?.id === session_id){
+                  session.selected = true;
+                }else{
+                  session.selected = false;
+
+                }
+              })
               this.isHasError = response?.data[0]?.has_error;
               this.transcripttion_id = response?.data[0].transcription_id;
               this.selectedPrompt = response?.data[0]?.prompt;
@@ -1415,7 +1433,7 @@ export class DrNewConversationComponent implements OnInit {
       if (highlightBox && highlightBox?.classList.contains('show'))
         highlightBox.classList.remove('show');
     } else {
-      this.update_optimized_transcript(this.optimizeTranscriptBackup);
+      this.update_optimized_transcript(this.optimizeTranscriptBackup, false);
     }
   }
 
@@ -1500,7 +1518,6 @@ export class DrNewConversationComponent implements OnInit {
         }
       });
     }
-    this.sessionList[this.sessionList.length - 1].selected = true;
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
       width: '550px',
       disableClose: true,
@@ -1675,6 +1692,7 @@ export class DrNewConversationComponent implements OnInit {
           errorsList.push(
             ...errorData[key].map((err: any) => ({ ...err, key }))
           );
+          this.errors = errorsList;
         }
       }
 
@@ -1826,7 +1844,6 @@ export class DrNewConversationComponent implements OnInit {
 
 
   replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement, showIndex: number) {
-    console.log(error, "replaceErrorWithCorrection");
     let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
 
     if (parsedOptimizeTranscript) {
@@ -1834,7 +1851,6 @@ export class DrNewConversationComponent implements OnInit {
         element.text = element.text.replace(error.error, error.correction);
       });
 
-      console.log(parsedOptimizeTranscript, "after replacing error with correction");
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
 
       // Reassign the modified transcript back
@@ -1872,7 +1888,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement, showIndex: number) {
-    console.log(correction, "replaceCorrectionWithError");
     let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
 
     if (parsedOptimizeTranscript) {
@@ -1881,7 +1896,6 @@ export class DrNewConversationComponent implements OnInit {
         element.text = element.text.replace(correction.correction, correction.error);
       });
 
-      console.log(parsedOptimizeTranscript, "after replacing correction with error");
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
       // Reassign the modified transcript back
       // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
@@ -1924,10 +1938,9 @@ export class DrNewConversationComponent implements OnInit {
     ) as HTMLInputElement;
     const newSentence = inputElement.value;
     if (newSentence) {
-      console.log
+      
       const error = this.errors[this.currentErrorIndex];
       const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-      console.log(error,)
       let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
 
       if (parsedOptimizeTranscript) {
@@ -2260,14 +2273,19 @@ export class DrNewConversationComponent implements OnInit {
 
   onSaveChanges(event: any, index: number) {
     const target = event.target as HTMLParagraphElement;
+    const textContent = target.textContent?.trim() || '';
 
-    // Ensure backupOptimizeData exists and update the respective index
-    if (this.backupOptimizeData && this.backupOptimizeData[index]) {
-      this.backupOptimizeData[index].text = target.textContent!.trim();
+    if (this.backupOptimizeData) {
+      if (textContent) {
+        // Update the text if it's not empty
+        this.backupOptimizeData[index].text = textContent;
+      } else {
+        // Remove the object if textContent is empty
+        this.backupOptimizeData.splice(index, 1);
+      }
     }
-
-    console.log(this.backupOptimizeData, "Updated Optimize Data");
   }
+
 
   closeOptimizeTranscriptEdit() {
     this.dialogRef.close();
