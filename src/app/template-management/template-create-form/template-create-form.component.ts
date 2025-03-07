@@ -182,6 +182,7 @@ export class TemplateCreateFormComponent {
     this.showEditPermissions = true;
     console.log(this.templatePermissionForm.value, "createTemplateFormValue from save permission");
     this.template_Permission = this.templatePermissionForm.value.organisations || this.templatePermissionForm.value.specialities;
+    console.log(this.template_Permission,"this.template_Permission")
     this.closeDialog();
   }
 
