@@ -10,7 +10,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { ToasterService } from '../../shared/services/toaster.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { TemplateService } from '../template.service';
 interface Doctor {
   id: number;
@@ -29,12 +29,12 @@ export class TemplateListComponent {
   tableColumn = [
     'sr.no',
     'Template Name',
-    'Status',
     'Template Specialty',
     'Organization',
     'Created By',
     'Created At',
     'Permission',
+    'Status',
     'Visibility',
     'Action',
   ];
@@ -52,6 +52,7 @@ export class TemplateListComponent {
   specialityList!: Array<{ id: number, name: string, doctors: [] }>;
   createTemplateForm!: FormGroup;
   otpForm!: FormGroup;
+  searchForm!: FormGroup;
   otpBox: string[] = new Array(6).fill('');
   CommonService = inject(CommonService);
   otpControlArray: Array<AbstractControl> = [];
@@ -67,6 +68,7 @@ export class TemplateListComponent {
   selectedPermission!: string;
   dataSource: any;
 
+  templateListBackup: any;
 
 
   constructor(private conversationService: ConversationService, private router: Router,
@@ -80,6 +82,17 @@ export class TemplateListComponent {
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['Individual', 'Speciality'];
     }
+
+
+    this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
+      next: (response: string) => {
+        if (response) {
+          this.dataSource = this.dataSource.filter((data: any) => data.name.toLowerCase().includes(response.toLowerCase()));
+        } else {
+          this.dataSource = this.templateListBackup;
+        }
+      }
+    })
   }
   // Sample methods for table actions
 
@@ -113,6 +126,9 @@ export class TemplateListComponent {
       speciality: new FormControl(null, [Validators.required]),
       Individual_doctors: new FormControl(null, [Validators.required]),
       //  public: new FormControl([], [Validators.required])
+    });
+    this.searchForm = new FormGroup({
+      search: new FormControl('')
     })
   }
 
@@ -314,6 +330,7 @@ export class TemplateListComponent {
     this.templateService.fetchTemplateList().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       if (res && res.status === 200) {
         this.dataSource = res?.data;
+        this.templateListBackup = this.dataSource;
         this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
       } else {
         this.toasterService.showToaster({ title: 'Error', message: "Failed to Fetching templates!" }, 'error-light');

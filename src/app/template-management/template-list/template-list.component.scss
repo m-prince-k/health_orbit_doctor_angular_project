@@ -8,10 +8,12 @@
   border: 1px solid #EAE7EE;
   height: 100%;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .tableLayout {
-  height: calc(100% - 50px);
+  height: 100%;
   overflow: auto;
 
   .patientLisiting {

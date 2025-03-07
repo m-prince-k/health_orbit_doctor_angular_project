@@ -1,9 +1,21 @@
 <div class="container-fluid template_listing">
     <div class="toolBar d-flex align-items-center">
         <div class="patientDetails">
-            <h1 class="headline-medium mb-0">My Templates</h1>
+            <p class="headline-medium mb-0">My Templates</p>
+            <p class="subtitle mb-0">Total Template(s) - <span>{{dataSource.length}}</span></p>
         </div>
         <div class="actionItems d-flex align-items-center gap-3 p-2">
+            <div class="searchBarWrapper d-flex align-items-center">
+                <form [formGroup]="searchForm" class="w-100">
+
+                    <input type="search" class="searchBar body" id="patientSearch"
+                        placeholder="Search for templates by name"
+                        formControlName="search" />
+                </form>
+                <button class="btn" id="searchButton">
+                    <img src="assets/icons/search.svg" alt="search">
+                </button>
+            </div>
             @if(authService.loginRole === loginRole.ROLE_D){
             <Button class="btn communityBtn">
                 <p class="subtitle-medium mb-0 d-flex align-items-center"> <img src="assets/icons/global.svg"
@@ -37,15 +49,6 @@
                     </div>
                 </td>
             </ng-container>
-            <ng-container matColumnDef="Status">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Status</th>
-                <td mat-cell *matCellDef="let element" class="body-medium"
-                    [ngStyle]="{'color': element.status === 'draft' ? '#554864' : (element.is_active ? 'green' : 'red')}">
-                    {{ element.status === 'draft' ? 'Draft' : (element.is_active ? 'Active' : 'In-active') }}
-                </td>
-
-
-            </ng-container>
             <ng-container matColumnDef="Template Specialty">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Specialty</th>
                 <td mat-cell *matCellDef="let element" class="body-medium ellipsis"
@@ -78,6 +81,13 @@
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Created by</th>
                 <td mat-cell *matCellDef="let element" class="body-medium">
                     {{ element.created_by}}
+            </ng-container>
+            <ng-container matColumnDef="Status">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Status</th>
+                <td mat-cell *matCellDef="let element" class="body-medium"
+                    [ngStyle]="{'color': element.status === 'draft' ? '#554864' : (element.is_active ? 'green' : 'red')}">
+                    {{ element.status === 'draft' ? 'Draft' : (element.is_active ? 'Active' : 'In-active') }}
+                </td>
             </ng-container>
             <ng-container matColumnDef="Visibility">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Visibility</th>
@@ -122,7 +132,7 @@
                 </td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="tableColumn"></tr>
+            <tr mat-header-row *matHeaderRowDef="tableColumn; sticky:true;"></tr>
             <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
         </table>
 
@@ -132,6 +142,11 @@
             </div>
         </ng-template>
     </div>
+
+    <!-- Pagination -->
+     <!-- <div>
+        <mat-paginator></mat-paginator>
+     </div> -->
 </div>
 
 <ng-template #changeToCommunity>
