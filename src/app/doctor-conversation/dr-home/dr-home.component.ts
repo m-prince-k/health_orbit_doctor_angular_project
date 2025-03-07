@@ -294,10 +294,15 @@ export class DrHomeComponent implements OnInit {
         if(err.status === 404){
           this.toasterService.showToaster({
             title: 'Error',
-            message:'You do not have any patient yet!'
+            message:err?.error?.message || err.error
           }, 'error-light')
           this.patientListData = [];
           this.chnageDetc.detectChanges();
+        }else{
+          this.toasterService.showToaster({
+            title: 'Error',
+            message:err?.error?.message || err.error
+          }, 'error-light')
         }
       },
     });
