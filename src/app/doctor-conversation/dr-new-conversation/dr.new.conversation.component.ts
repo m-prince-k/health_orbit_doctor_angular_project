@@ -910,6 +910,13 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
+    if(!this.disabled_create()){
+      this.toasterService.showToaster({
+        title:"Error",
+        message:"Please select template and recording to generate the template."
+      },"error-light");
+      return;
+    }
     if (this.selectedSessionList.length >= 5) {
       this.isCitationOff = false;
       this.toasterService.showToaster({
