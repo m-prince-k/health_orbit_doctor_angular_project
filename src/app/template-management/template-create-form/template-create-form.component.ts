@@ -86,7 +86,6 @@ export class TemplateCreateFormComponent {
     }
     const storedData = sessionStorage.getItem('templateData');
     if (storedData) {
-      debugger;
       const data = JSON.parse(storedData);
       this.showEditPermissions = true;
       this.patchTemplateForm(data);
@@ -177,7 +176,6 @@ export class TemplateCreateFormComponent {
       }, 'error-light');
       return;
     }
-    debugger
     const payload = {
       ...this.createTemplateForm.value,
       template_type: this.templatePermissionForm.value.template_type?.toLowerCase() || "draft",
@@ -200,7 +198,6 @@ export class TemplateCreateFormComponent {
 
   }
   savePermissions() {
-    debugger;
     this.showEditPermissions = true;
     console.log(this.templatePermissionForm.value, "createTemplateFormValue from save permission");
     this.template_Permission = this.templatePermissionForm.value.organisations || this.templatePermissionForm.value.specialities;
