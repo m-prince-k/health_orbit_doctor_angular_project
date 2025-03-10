@@ -53,10 +53,6 @@ export class PermissionDropdownComponent {
     if (this.dropdownOption) {
       this.dropdownOption = [...this.dropdownOption];
     }
-    // console.log(this.preSelectedValues,"preSelectedValues")
-    // if (this.preSelectedValues.length > 0) {
-    //   this.setPreselectedValues();
-    // }
   }
 
   ngOnInit() {

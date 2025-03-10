@@ -233,7 +233,7 @@
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
                         [searchByLabel]="'search by Speciality name'"
-                        (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
+                        (isValueSelected)="onSpecialityChanged($event)"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"

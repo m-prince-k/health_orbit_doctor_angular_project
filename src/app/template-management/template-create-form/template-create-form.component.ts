@@ -66,6 +66,8 @@ export class TemplateCreateFormComponent {
   orgSelectedSpecialities: any = null;
   allOrgDoctors: any[] | undefined;
 
+  isPermissionChanged: boolean = false;
+
 
 
 
@@ -75,10 +77,9 @@ export class TemplateCreateFormComponent {
 
   ngOnInit(): void {
     this.intitializeTemplateForm();
-    this.fetchDoctorList();
-    this.fetchOrganizationList();
-    this.fetchDoctorList();
-    this.fetchSpecialityList();
+    // this.fetchDoctorList();
+    // this.fetchOrganizationList();
+    // this.fetchSpecialityList();
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['Doctor', 'Speciality'];
     }
@@ -134,30 +135,30 @@ export class TemplateCreateFormComponent {
     })
   }
   onPermissionChange(event: MatRadioChange) {
-    // this.templatePermissionForm.reset({
-    //   template_type: 'Global',
-    //   organisations: null,
-    //   specialities: null,
-    //   visibility_to: null
-    // });
-    // this.createTemplateForm.get('template_type')?.setValue('global');
-    // this.createTemplateForm.get('organisations')?.setValue([]);
-    // this.createTemplateForm.get('specialities')?.setValue([]);
-    // this.createTemplateForm.get('visibility_to')?.setValue([]);
-    this.selectedPermission = event.value;
-    console.log(this.templatePermissionForm.value);
-    // switch (event.value) {
-    //   case "Doctor":
-    //     this.fetchDoctorList();
-    //     break;
-    //   case "Organisation":
-    //     this.fetchOrganizationList();
-    //     this.fetchDoctorList();
-    //     break;
-    //   case "Speciality":
-    //     this.fetchSpecialityList();
-    //     break;
-    // }
+    this.doctorList = [];
+    this.specialityList = [];
+    this.organizationList = [];
+    this.orgSelectedSpecialities = [];
+    this.orgSelectedDoctors = [];
+    this.templatePermissionForm.patchValue({
+      'visibility_to': [],
+      'organisations': [],
+      'specialities': []
+    })
+    this.isPermissionChanged = true;
+    switch (event.value) {
+      case "Doctor":
+        this.fetchDoctorList();
+        break;
+      case "Organisation":
+        this.fetchOrganizationList();
+        this.fetchDoctorList();
+        break;
+      case "Speciality":
+        this.fetchSpecialityList();
+
+        break;
+    }
   }
   closeDialog() {
     this.modalService.closeAll();
@@ -197,7 +198,7 @@ export class TemplateCreateFormComponent {
     this.showEditPermissions = true;
     console.log(this.templatePermissionForm.value, "createTemplateFormValue from save permission");
     this.template_Permission = this.templatePermissionForm.value.organisations || this.templatePermissionForm.value.specialities;
-    console.log(this.template_Permission,"this.template_Permission")
+    console.log(this.template_Permission, "this.template_Permission")
     this.closeDialog();
   }
 
@@ -355,6 +356,12 @@ export class TemplateCreateFormComponent {
   }
   naviagteTOtemplatelist() {
     this.router.navigate(['/home/organisation/templatelist/template']);
+  }
+
+  onSpecialityChanged(selectedSep: any) {
+    this.isShowAnotherDropdown = selectedSep;
+    this.orgSelectedDoctors = selectedSep?.flatMap((obj: any) => obj.doctors || null);
+    console.log(this.orgSelectedDoctors, "orgSelectedDoctors")
   }
   onSpecialitySelected(selectedSpecialties: any[]) {
     console.log(selectedSpecialties, "Selected Specialties");
