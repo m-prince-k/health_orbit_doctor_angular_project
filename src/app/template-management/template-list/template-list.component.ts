@@ -29,11 +29,11 @@ export class TemplateListComponent {
   tableColumn = [
     'sr.no',
     'Template Name',
-    'Template Specialty',
-    'Organization',
     'Created By',
     'Created At',
     'Permission',
+    'Template Specialty',
+    'Organization',
     'Status',
     'Visibility',
     'Action',
@@ -133,6 +133,7 @@ export class TemplateListComponent {
   }
 
   onPermissionChange(event: MatRadioChange) {
+    this.createTemplateForm.reset();
     this.selectedDoctors = [];
     this.selectedPermission = event.value;
 
@@ -145,34 +146,34 @@ export class TemplateListComponent {
 
     });
 
-    this.createTemplateForm.get('Individual_doctors')?.clearValidators();
-    this.createTemplateForm.get('organization')?.clearValidators();
-    this.createTemplateForm.get('speciality')?.clearValidators();
+    // this.createTemplateForm.get('Individual_doctors')?.clearValidators();
+    // this.createTemplateForm.get('organization')?.clearValidators();
+    // this.createTemplateForm.get('speciality')?.clearValidators();
 
     // Apply validator only for the selected field
-    if (this.selectedPermission === 'Individual') {
-      this.createTemplateForm.get('Individual_doctors')?.setValidators([Validators.required]);
-      this.createTemplateForm.get('organizationDoctors')?.disable();
-      this.createTemplateForm.get('specialityDoctors')?.disable();
-    } else if (this.selectedPermission === 'Organisation') {
-      this.createTemplateForm.get('specialityDoctors')?.disable();
-      this.createTemplateForm.get('organization')?.setValidators([Validators.required]);
-    } else if (this.selectedPermission === 'Speciality') {
-      this.createTemplateForm.get('speciality')?.setValidators([Validators.required]);
-      this.createTemplateForm.get('organizationDoctors')?.disable();
-    } else if (this.selectedPermission === 'Public') {
-      this.createTemplateForm.get('organizationDoctors')?.disable();
-      this.createTemplateForm.get('specialityDoctors')?.disable();
-      this.createTemplateForm.get('Individual_doctors')?.clearValidators();
-      this.createTemplateForm.get('organization')?.clearValidators();
-      this.createTemplateForm.get('speciality')?.clearValidators();
-    }
+    // if (this.selectedPermission === 'Individual') {
+    //   this.createTemplateForm.get('Individual_doctors')?.setValidators([Validators.required]);
+    //   this.createTemplateForm.get('organizationDoctors')?.disable();
+    //   this.createTemplateForm.get('specialityDoctors')?.disable();
+    // } else if (this.selectedPermission === 'Organisation') {
+    //   this.createTemplateForm.get('specialityDoctors')?.disable();
+    //   this.createTemplateForm.get('organization')?.setValidators([Validators.required]);
+    // } else if (this.selectedPermission === 'Speciality') {
+    //   this.createTemplateForm.get('speciality')?.setValidators([Validators.required]);
+    //   this.createTemplateForm.get('organizationDoctors')?.disable();
+    // } else if (this.selectedPermission === 'Public') {
+    //   this.createTemplateForm.get('organizationDoctors')?.disable();
+    //   this.createTemplateForm.get('specialityDoctors')?.disable();
+    //   this.createTemplateForm.get('Individual_doctors')?.clearValidators();
+    //   this.createTemplateForm.get('organization')?.clearValidators();
+    //   this.createTemplateForm.get('speciality')?.clearValidators();
+    // }
 
 
-    this.createTemplateForm.get('Individual_doctors')?.updateValueAndValidity();
-    this.createTemplateForm.get('organization')?.updateValueAndValidity();
-    this.createTemplateForm.get('speciality')?.updateValueAndValidity();
-    this.createTemplateForm.get('organizationDoctors')?.updateValueAndValidity();
+    // this.createTemplateForm.get('Individual_doctors')?.updateValueAndValidity();
+    // this.createTemplateForm.get('organization')?.updateValueAndValidity();
+    // this.createTemplateForm.get('speciality')?.updateValueAndValidity();
+    // this.createTemplateForm.get('organizationDoctors')?.updateValueAndValidity();
   }
 
 
@@ -233,7 +234,7 @@ export class TemplateListComponent {
   onPaste(event: ClipboardEvent, index: number) {
     event.preventDefault();
     const clipboardData = event.clipboardData?.getData('text');
-    if (clipboardData && clipboardData.length === this.otpControlArray.length) {
+    if (clipboardData && clipboardData?.length === this.otpControlArray?.length) {
       clipboardData.split('').forEach((char, index) => {
         if (this.otpControlArray[index]) {
           this.otpControlArray[index].setValue(char);
@@ -294,7 +295,7 @@ export class TemplateListComponent {
       return;
     }
 
-    if (selectedOrganizationIds.length > 0) {
+    if (selectedOrganizationIds?.length > 0) {
       organizationDoctorsControl.enable();
       const selectedDoctors = this.organizationList
         .filter((org: { id: number; }) => selectedOrganizationIds.includes(org.id))
@@ -314,7 +315,7 @@ export class TemplateListComponent {
       return;
     }
 
-    if (selectedSpecialiizationIds.length > 0) {
+    if (selectedSpecialiizationIds?.length > 0) {
       specializationControl.enable();
       const selectedDoctors = this.specialityList
         .filter((speciality: { id: number; }) => selectedSpecialiizationIds.includes(speciality.id))

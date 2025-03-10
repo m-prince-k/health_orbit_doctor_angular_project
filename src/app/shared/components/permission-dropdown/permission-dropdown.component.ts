@@ -15,12 +15,12 @@ export class PermissionDropdownComponent {
   @Input() controlLabel!: string;
   @Input() placeholder!: string;
   @Input() dropdownOption!: any;
-  @Input() searchByLabel!:string;
+  @Input() searchByLabel!: string;
   control!: FormControl;
 
   @ViewChild('dropdownTriggerButton') dropdownTriggerButton!: ElementRef;
-  @ViewChild('dropdownPanel') dropdownPanel!: ElementRef; 
-  @Input() preSelectedValues:any;  // ✅ Add input for preselected values
+  @ViewChild('dropdownPanel') dropdownPanel!: ElementRef;
+  @Input() preSelectedValues: any;  // ✅ Add input for preselected values
 
   @Output() isValueSelected = new EventEmitter<Array<any>>();
 
@@ -38,18 +38,18 @@ export class PermissionDropdownComponent {
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: PointerEvent) {
-    let target  = event.target as HTMLElement;
+    let target = event.target as HTMLElement;
 
-    if(!target.closest('.dropdownContent') && this.isDropdownOpen){
+    if (!target.closest('.dropdownContent') && this.isDropdownOpen) {
       this.closeDropdown();
-    }else if (target.closest('.dropDownTrigger') && this.isDropdownOpen){
+    } else if (target.closest('.dropDownTrigger') && this.isDropdownOpen) {
       this.closeDropdown();
     }
   }
 
 
   ngOnChanges() {
-    console.log(this.dropdownOption,"permission dropdown option")
+    console.log(this.dropdownOption, "permission dropdown option")
     if (this.dropdownOption) {
       this.dropdownOption = [...this.dropdownOption];
     }
@@ -63,7 +63,7 @@ export class PermissionDropdownComponent {
     this.initControl();
     this.backupDropdownOption = [...this.dropdownOption];
 
-    if (this.preSelectedValues.length > 0) {
+    if (this.preSelectedValues?.length > 0) {
       this.setPreselectedValues();
     }
   }
@@ -76,7 +76,7 @@ export class PermissionDropdownComponent {
     setTimeout(() => {
       this.isDropdownOpen = !this.isDropdownOpen;
       this.triggerButtonWidth = this.dropdownTriggerButton.nativeElement.offsetWidth + 'px';
-    },0);
+    }, 0);
   }
 
   /**
@@ -85,16 +85,16 @@ export class PermissionDropdownComponent {
   setPreselectedValues() {
     this.selectedOptions.clear();
 
-    this.preSelectedValues.forEach((value:any) => {
+    this.preSelectedValues.forEach((value: any) => {
       // Find matching object from dropdownOption
-      const matchedOption = this.dropdownOption.find((option:any) => option.name === value);
+      const matchedOption = this.dropdownOption.find((option: any) => option.name === value);
       if (matchedOption) {
         this.selectedOptions.add(matchedOption);
       }
     });
 
     this.selectedValues = Array.from(this.selectedOptions);
-    this.isAllSelected = this.selectedOptions.size === this.dropdownOption.length;
+    this.isAllSelected = this.selectedOptions.size === this.dropdownOption?.length;
 
     this.updateFormControl();
   }
@@ -108,7 +108,7 @@ export class PermissionDropdownComponent {
       this.isValueSelected.emit(Array.from(this.selectedOptions));
     } else {
       this.dropdownOption.forEach((option: any) => this.selectedOptions.add(option));
-      if(this.selectedOptions.size > 0){
+      if (this.selectedOptions.size > 0) {
         this.isValueSelected.emit(Array.from(this.selectedOptions));
       }
     }
@@ -125,11 +125,11 @@ export class PermissionDropdownComponent {
       this.isValueSelected.emit(Array.from(this.selectedOptions));
     } else {
       this.selectedOptions.add(option);
-      if(this.selectedOptions.size > 0){
+      if (this.selectedOptions.size > 0) {
         this.isValueSelected.emit(Array.from(this.selectedOptions));
       }
     }
-    this.isAllSelected = this.selectedOptions.size === this.dropdownOption.length;
+    this.isAllSelected = this.selectedOptions.size === this.dropdownOption?.length;
     this.updateFormControl();
   }
 
@@ -152,13 +152,13 @@ export class PermissionDropdownComponent {
     if (Array.isArray(value)) {
       this.selectedOptions.clear();
       value.forEach(option => {
-        const match = this.dropdownOption.find((o:any) => o.id === option.id);
+        const match = this.dropdownOption.find((o: any) => o.id === option.id);
         if (match) {
           this.selectedOptions.add(match);
         }
       });
       this.selectedValues = Array.from(this.selectedOptions);
-      this.isAllSelected = this.selectedOptions.size === this.dropdownOption.length;
+      this.isAllSelected = this.selectedOptions.size === this.dropdownOption?.length;
     }
   }
 
@@ -169,7 +169,7 @@ export class PermissionDropdownComponent {
   filterOption(event: any) {
     let value = event.target.value.trim().toLowerCase();
     this.dropdownOption = value
-      ? this.backupDropdownOption.filter(option => (option.full_name || option.name).toLowerCase().includes(value) )
+      ? this.backupDropdownOption.filter(option => (option.full_name || option.name).toLowerCase().includes(value))
       : [...this.backupDropdownOption];
   }
   updateFormControl() {
@@ -180,5 +180,5 @@ export class PermissionDropdownComponent {
   closeDropdown() {
     this.isDropdownOpen = false;
   }
-  
+
 }

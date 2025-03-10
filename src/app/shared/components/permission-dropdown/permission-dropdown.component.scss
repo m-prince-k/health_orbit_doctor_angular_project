@@ -42,5 +42,17 @@
     }
 
 
+}
+button.btn {
+    border: none;
+    background: none;
+    padding: 0;
+}
 
+button.btn:focus,
+button.btn:active,
+button.btn:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    border: none !important;
 }

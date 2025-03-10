@@ -2,15 +2,14 @@
     <div class="toolBar d-flex align-items-center">
         <div class="patientDetails">
             <p class="headline-medium mb-0">My Templates</p>
-            <p class="subtitle mb-0">Total Template(s) - <span>{{dataSource.length}}</span></p>
+            <p class="subtitle mb-0">Total Template(s) - <span>{{dataSource?.length}}</span></p>
         </div>
         <div class="actionItems d-flex align-items-center gap-3 p-2">
             <div class="searchBarWrapper d-flex align-items-center">
                 <form [formGroup]="searchForm" class="w-100">
 
                     <input type="search" class="searchBar body" id="patientSearch"
-                        placeholder="Search for templates by name"
-                        formControlName="search" />
+                        placeholder="Search for templates by name" formControlName="search" />
                 </form>
                 <button class="btn" id="searchButton">
                     <img src="assets/icons/search.svg" alt="search">
@@ -49,6 +48,23 @@
                     </div>
                 </td>
             </ng-container>
+            <ng-container matColumnDef="Created At">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Created at</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    {{ element.createdAt !== 'Invalid Date' ? element.created_at : '---' }}
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Created By">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Created by</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    {{ element.created_by}}
+            </ng-container>
+            <ng-container matColumnDef="Permission">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Permission</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    {{ element.template_type|| '--'}}
+                </td>
+            </ng-container>
             <ng-container matColumnDef="Template Specialty">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Specialty</th>
                 <td mat-cell *matCellDef="let element" class="body-medium ellipsis"
@@ -65,23 +81,6 @@
                 </td>
             </ng-container>
 
-            <ng-container matColumnDef="Permission">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Permission</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.template_type|| '--'}}
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="Created At">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Created at</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.createdAt !== 'Invalid Date' ? element.created_at : '---' }}
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="Created By">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Created by</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.created_by}}
-            </ng-container>
             <ng-container matColumnDef="Status">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Status</th>
                 <td mat-cell *matCellDef="let element" class="body-medium"
@@ -94,7 +93,7 @@
                 <td mat-cell *matCellDef="let element" class="body-medium">
                     <section class="example-section">
                         <mat-slide-toggle color="primary" class="example-margin custom-slide-toggle"
-                            [checked]="element.is_active" [disabled]="element.template_type === null"
+                            [checked]="element.is_active" [disabled]="element.status === 'draft'"
                             (change)="toggleStatus(element)">
                         </mat-slide-toggle>
                     </section>
@@ -144,7 +143,7 @@
     </div>
 
     <!-- Pagination -->
-     <!-- <div>
+    <!-- <div>
         <mat-paginator></mat-paginator>
      </div> -->
 </div>
