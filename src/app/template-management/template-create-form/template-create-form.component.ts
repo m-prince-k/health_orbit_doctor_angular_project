@@ -65,6 +65,7 @@ export class TemplateCreateFormComponent {
   template_id?: number;
   orgSelectedSpecialities: any = null;
   allOrgDoctors: any[] | undefined;
+  templateOrganisation: any;
 
 
 
@@ -84,6 +85,7 @@ export class TemplateCreateFormComponent {
     }
     const storedData = sessionStorage.getItem('templateData');
     if (storedData) {
+      debugger;
       const data = JSON.parse(storedData);
       this.showEditPermissions = true;
       this.patchTemplateForm(data);
@@ -91,8 +93,11 @@ export class TemplateCreateFormComponent {
       this.template_Permission = data?.template_type || "";
       this.patchTemplateAccess = data?.template_access_records?.[0]?.specialities || data?.template_access_records?.[0]?.organisations || "";
       this.patchDoctors = data?.template_access_records?.[0]?.visibility_to || "";
+      if (this.template_Permission.includes("organisation")) {
+        this.templateOrganisation = data?.template_access_records?.[0]?.organisations;
+      }
     }
-    // });
+
   }
   intitializeTemplateForm() {
     this.createTemplateForm = new FormGroup({
@@ -171,7 +176,7 @@ export class TemplateCreateFormComponent {
       }, 'error-light');
       return;
     }
-    ;
+    debugger
     const payload = {
       ...this.createTemplateForm.value,
       template_type: this.templatePermissionForm.value.template_type?.toLowerCase() || "draft",
@@ -194,6 +199,7 @@ export class TemplateCreateFormComponent {
 
   }
   savePermissions() {
+    debugger;
     this.showEditPermissions = true;
     console.log(this.templatePermissionForm.value, "createTemplateFormValue from save permission");
     this.template_Permission = this.templatePermissionForm.value.organisations || this.templatePermissionForm.value.specialities;
