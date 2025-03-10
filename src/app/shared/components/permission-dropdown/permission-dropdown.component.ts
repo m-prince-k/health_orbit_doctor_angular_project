@@ -16,6 +16,7 @@ export class PermissionDropdownComponent {
   @Input() placeholder!: string;
   @Input() dropdownOption!: any;
   @Input() searchByLabel!: string;
+  @Input() isRequired!:boolean;
   control!: FormControl;
 
   @ViewChild('dropdownTriggerButton') dropdownTriggerButton!: ElementRef;

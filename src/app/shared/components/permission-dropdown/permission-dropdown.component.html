@@ -1,6 +1,10 @@
 <div [formGroup]="formGroup">
     <div class="dropdownWrapper">
-        <label class="controlLabel subtitle-medium">{{controlLabel}} <span class="text-danger">*</span></label>
+        <label class="controlLabel subtitle-medium">{{controlLabel}} 
+            @if(isRequired){
+                <span class="text-danger">*</span>
+            }
+        </label>
         <button class="dropDownTrigger" cdkOverlayOrigin #trigger="cdkOverlayOrigin" (click)="toggleDropdown()"
             #dropdownTriggerButton>
             <p class="dropdownText body-medium m-0">{{controlLabel}}</p>
@@ -13,9 +17,9 @@
             @for (selected of selectedValues; track $index) {
             <mat-chip class="selectedChip">
                 <div class="d-flex align-items-center justify-content-between">
-                    <span class="chipText body">{{ selected.full_name  || selected.name}}</span>
+                    <span class="chipText body">{{ selected.full_name || selected.name}}</span>
                     <button class="btn" (click)="removeChip(selected)">
-                        <img src="assets/icons/close.svg" alt="remove"/>
+                        <img src="assets/icons/close.svg" alt="remove" />
                     </button>
                 </div>
             </mat-chip>
@@ -42,10 +46,14 @@
                     </button>
                     @if(dropdownOption.length > 0) {
                     @for (option of dropdownOption; track $index) {
+                    @if(option){
                     <button class="dropdownOptionItem" (click)="toggleSelection(option)">
+                        @if(option.full_name || option.name){
                         <p class="optionLabel mb-0 body">{{ option.full_name || option.name }}</p>
                         <mat-checkbox color="primary" [checked]="selectedOptions.has(option)"></mat-checkbox>
+                        }
                     </button>
+                    }
                     }
                     }
                 </div>

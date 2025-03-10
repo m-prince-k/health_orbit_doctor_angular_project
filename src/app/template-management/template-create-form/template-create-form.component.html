@@ -1,14 +1,12 @@
 <div class="createTemplateWrapper">
+    <button class="btn" (click)="naviagteTOtemplatelist()">
+        <p class="subtitle-medium mb-0 d-flex align-items-center">
+            <img src="assets/icons/backbtn.svg" alt="backbtn">
+            Back to templates</p>
+    </button>
     <div class="createTemplateFormWrapper">
         <div class="d-flex justify-content-between align-items-center">
             <h1 class="headline-medium mb-3">Create New Templates</h1>
-            <!-- <button class="cancelBtn">
-                <p class=" mb-0 body">Back</p>
-            </button> -->
-            <button class="btn backButton" (click)="naviagteTOtemplatelist()">
-                <p class="subtitle-medium mb-0 d-flex align-items-center">
-                    Back to templates</p>
-            </button>
         </div>
 
         <form class="createTemplateForm" [formGroup]="createTemplateForm">
@@ -98,13 +96,36 @@
                             }
                         </div>
                         <div class="row mt-2">
-                            {{template_Permission}}
-                            @if(template_Permission && template_Permission.length >
+                            <div class="col-6">
+                                @if(templateOrganisation?.length >
+                                0){
+                                <div class="col-6">
+                                    <p class="custom-label body-medium">Template Access to organisation</p>
+                                    <div class="editFormField mt-3">
+                                        {{templateOrganisation}}</div>
+                                </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            @if(templatePermissionForm.value.organisations && templatePermissionForm.value.organisations.length >
                             0){
                             <div class="col-6">
-                                <p class="custom-label body-medium">Template Access to </p>
+                                <p class="custom-label body-medium">Template Access to organisation </p>
                                 <div class="editFormField mt-3">
-                                    @for (data of template_Permission; track $index) {
+                                    @for (data of templatePermissionForm.value.organisations; track $index) {
+                                    <span>{{ data.full_name || data.name}},</span>
+                                    }
+                                </div>
+                            </div>
+                            }
+
+                            @if(templatePermissionForm.value.specialities && templatePermissionForm.value.specialities.length >
+                            0){
+                            <div class="col-6">
+                                <p class="custom-label body-medium">Template Access to specialities </p>
+                                <div class="editFormField mt-3">
+                                    @for (data of templatePermissionForm.value.specialities; track $index) {
                                     <span>{{ data.full_name || data.name}},</span>
                                     }
                                 </div>
@@ -233,7 +254,7 @@
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
                         [searchByLabel]="'search by Speciality name'"
-                        (isValueSelected)="onSpecialityChanged($event)"></app-permission-dropdown>
+                        (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"

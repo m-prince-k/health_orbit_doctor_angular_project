@@ -70,6 +70,10 @@ export class TemplateListComponent {
 
   templateListBackup: any;
 
+  pageSize!:number;
+  page!:number;
+  totalItem!:number;
+
 
   constructor(private conversationService: ConversationService, private router: Router,
     private toasterService: ToasterService,) { }
@@ -331,6 +335,9 @@ export class TemplateListComponent {
     this.templateService.fetchTemplateList().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       if (res && res.status === 200) {
         this.dataSource = res?.data;
+        this.totalItem = res?.data?.total;
+        this.pageSize = res?.data?.per_page;
+        this.page = res?.data?.current_page;
         this.templateListBackup = this.dataSource;
         this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
       } else {
