@@ -73,9 +73,7 @@
 }
 
 .permission{
-       border: 2px solid #E3DFE7;
-    padding: 11px;
-    border-radius: 10px;
+       border-top: 2px solid #E3DFE7;
     }
 
 .createTemplateForm {
@@ -123,19 +121,18 @@
     gap: 8px;
 
     .cancelBtn {
-      border: none;
-      background-color: transparent;
-      color: $primary_blue_700;
-      padding: 12px 10px;
-      border-radius: 8px;
+         border: 2px solid #4121B3;
+    background-color: transparent;
+    color: #4121B3;
+    padding: 10px 8px;
+    border-radius: 8px;
 
     }
-
     .save {
       background-color: $primary_blue_700;
       color: #fff;
       border: none;
-      padding: 12px 10px;
+      padding: 12px 23px;
       border-radius: 8px;
 
     }
@@ -159,3 +156,9 @@
     }
     
   }
+  .backButton{
+  padding: 11px;
+  background-color: $primary_blue_700;
+  color: #fff;
+  border-radius: 8px;
+}

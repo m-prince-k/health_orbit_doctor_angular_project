@@ -63,6 +63,8 @@ export class TemplateCreateFormComponent {
   showEditPermissions: boolean = false;
   save_asDraft: boolean = false;
   template_id?: number;
+  orgSelectedSpecialities: any = null;
+  allOrgDoctors: any[] | undefined;
 
 
 
@@ -73,7 +75,10 @@ export class TemplateCreateFormComponent {
 
   ngOnInit(): void {
     this.intitializeTemplateForm();
-
+    this.fetchDoctorList();
+    this.fetchOrganizationList();
+    this.fetchDoctorList();
+    this.fetchSpecialityList();
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['Doctor', 'Speciality'];
     }
@@ -129,20 +134,30 @@ export class TemplateCreateFormComponent {
     })
   }
   onPermissionChange(event: MatRadioChange) {
+    // this.templatePermissionForm.reset({
+    //   template_type: 'Global',
+    //   organisations: null,
+    //   specialities: null,
+    //   visibility_to: null
+    // });
+    // this.createTemplateForm.get('template_type')?.setValue('global');
+    // this.createTemplateForm.get('organisations')?.setValue([]);
+    // this.createTemplateForm.get('specialities')?.setValue([]);
+    // this.createTemplateForm.get('visibility_to')?.setValue([]);
     this.selectedPermission = event.value;
     console.log(this.templatePermissionForm.value);
-    switch (event.value) {
-      case "Doctor":
-        this.fetchDoctorList();
-        break;
-      case "Organisation":
-        this.fetchOrganizationList();
-        this.fetchDoctorList();
-        break;
-      case "Speciality":
-        this.fetchSpecialityList();
-        break;
-    }
+    // switch (event.value) {
+    //   case "Doctor":
+    //     this.fetchDoctorList();
+    //     break;
+    //   case "Organisation":
+    //     this.fetchOrganizationList();
+    //     this.fetchDoctorList();
+    //     break;
+    //   case "Speciality":
+    //     this.fetchSpecialityList();
+    //     break;
+    // }
   }
   closeDialog() {
     this.modalService.closeAll();
@@ -156,6 +171,7 @@ export class TemplateCreateFormComponent {
       }, 'error-light');
       return;
     }
+    ;
     const payload = {
       ...this.createTemplateForm.value,
       template_type: this.templatePermissionForm.value.template_type?.toLowerCase() || "draft",
@@ -168,8 +184,7 @@ export class TemplateCreateFormComponent {
     }
     if (this.template_id) {
       payload.template_id = this.template_id;
-      ;
-      payload.template_type = this.createTemplateForm.value.template_type?.toLowerCase()
+      payload.template_type = this.templatePermissionForm.value.template_type?.toLowerCase()
       if (payload.template_type === "") {
         delete payload.template_type;
       }
@@ -212,6 +227,7 @@ export class TemplateCreateFormComponent {
 
   private generateTemplate(payload: GENERATETEMPLATE) {
     if (payload) {
+      ;
       // this.templateService.createTemplate(payload).subscribe({
       const apiCall = payload?.template_id
         ? this.templateService.editTemplate(payload)
@@ -244,12 +260,46 @@ export class TemplateCreateFormComponent {
   }
 
 
+  // isValueSelected(event: any) {
+  //   ;
+  //   console.log(event, "event");
+  //   this.isShowAnotherDropdown = event;
+  //   this.orgSelectedDoctors = event?.flatMap((obj: any) => obj.doctors || null);
+  //   console.log(this.orgSelectedDoctors, "orgSelectedDoctors")
+  // }
   isValueSelected(event: any) {
-    console.log(event, "event");
-    this.isShowAnotherDropdown = event;
-    this.orgSelectedDoctors = event?.flatMap((obj: any) => obj.doctors || null);
-    console.log(this.orgSelectedDoctors, "orgSelectedDoctors")
+    console.log(event, "Selected Organizations");
+
+    // Extract specialties from all selected organizations
+    let allSpecialties: any[] = [];
+    let allDoctors: any[] = [];
+
+    event.forEach((org: any) => {
+      if (org.doctors && org.doctors.length > 0) {
+        // Extract all doctors
+        allDoctors.push(...org.doctors);
+
+        // Extract unique specialities from doctors
+        org.doctors.forEach((doctor: any) => {
+          if (doctor.specialities && doctor.specialities.length > 0) {
+            allSpecialties.push(...doctor.specialities);
+          }
+        });
+      }
+    });
+
+    // Remove duplicate specialities
+    this.orgSelectedSpecialities = Array.from(
+      new Set(allSpecialties.map((s: any) => JSON.stringify(s)))
+    ).map((s: string) => JSON.parse(s));
+
+    // Store all doctors for filtering later
+    this.allOrgDoctors = allDoctors;
+
+    // Reset selected doctors initially
+    this.orgSelectedDoctors = [];
   }
+
   private fetchList(roleId: number) {
     const payload = {
       search_key: "",
@@ -302,6 +352,21 @@ export class TemplateCreateFormComponent {
   saveAsDraft() {
     this.save_asDraft = true;
     this.createTemplatePayload();
+  }
+  naviagteTOtemplatelist() {
+    this.router.navigate(['/home/organisation/templatelist/template']);
+  }
+  onSpecialitySelected(selectedSpecialties: any[]) {
+    console.log(selectedSpecialties, "Selected Specialties");
+
+    // Filter doctors based on selected specialties
+    this.orgSelectedDoctors = this.allOrgDoctors!.filter((doctor: any) =>
+      doctor.specialities.some((specialty: any) =>
+        selectedSpecialties.some((sel: any) => sel.id === specialty.id)
+      )
+    );
+
+    console.log(this.orgSelectedDoctors, "Filtered Doctors");
   }
 
 }
