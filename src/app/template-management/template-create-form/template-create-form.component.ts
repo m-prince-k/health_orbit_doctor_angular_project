@@ -6,7 +6,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Role } from '../../shared/enum/role';
 import { AuthService } from '../../shared/services/auth.service';
-import { ConversationService } from '../../shared/services/conversation.service';
 import { DoctorService } from '../../shared/services/doctor.service';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { MatRadioChange } from '@angular/material/radio';
@@ -59,6 +58,7 @@ export class TemplateCreateFormComponent {
   isShowAnotherDropdown: boolean = false;
   template_Permission: any[] = [];
   patchTemplateAccess: string = '';
+  patchTemplatePermission!:string;
   patchDoctors: string = '';
   showEditPermissions: boolean = false;
   save_asDraft: boolean = false;
@@ -78,9 +78,6 @@ export class TemplateCreateFormComponent {
 
   ngOnInit(): void {
     this.intitializeTemplateForm();
-    // this.fetchDoctorList();
-    // this.fetchOrganizationList();
-    // this.fetchSpecialityList();
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['Doctor', 'Speciality'];
     }
@@ -90,7 +87,7 @@ export class TemplateCreateFormComponent {
       this.showEditPermissions = true;
       this.patchTemplateForm(data);
       this.template_id = data?.id;
-      this.template_Permission = data?.template_type || "";
+      this.patchTemplatePermission = data?.template_type || "";
       this.patchTemplateAccess = data?.template_access_records?.[0]?.specialities || data?.template_access_records?.[0]?.organisations || "";
       this.patchDoctors = data?.template_access_records?.[0]?.visibility_to || "";
       if (this.template_Permission.includes("organisation")) {
@@ -200,6 +197,7 @@ export class TemplateCreateFormComponent {
   savePermissions() {
     this.showEditPermissions = true;
     console.log(this.templatePermissionForm.value, "createTemplateFormValue from save permission");
+    this.patchTemplatePermission = this.templatePermissionForm.value.template_type;
     this.template_Permission = this.templatePermissionForm.value.organisations || this.templatePermissionForm.value.specialities;
     console.log(this.template_Permission, "this.template_Permission")
     this.closeDialog();
@@ -231,8 +229,6 @@ export class TemplateCreateFormComponent {
 
   private generateTemplate(payload: GENERATETEMPLATE) {
     if (payload) {
-      ;
-      // this.templateService.createTemplate(payload).subscribe({
       const apiCall = payload?.template_id
         ? this.templateService.editTemplate(payload)
         : this.templateService.createTemplate(payload);
@@ -261,6 +257,38 @@ export class TemplateCreateFormComponent {
         }
       })
     }
+  }
+
+
+  onOrganisationSelected(event:any){
+    console.log(event,"aaa")
+    let allSpecialties: any[] = [];
+    let allDoctors: any[] = [];
+
+    event.forEach((org: any) => {
+      if (org.doctors && org.doctors.length > 0) {
+        // Extract all doctors
+        allDoctors.push(...org.doctors);
+
+        // Extract unique specialities from doctors
+        org.doctors.forEach((doctor: any) => {
+          if (doctor.specialities && doctor.specialities.length > 0) {
+            allSpecialties.push(...doctor.specialities);
+          }
+        });
+      }
+    });
+
+    // Remove duplicate specialities
+    this.orgSelectedSpecialities = Array.from(
+      new Set(allSpecialties.map((s: any) => JSON.stringify(s)))
+    ).map((s: string) => JSON.parse(s));
+
+    // Store all doctors for filtering later
+    this.allOrgDoctors = allDoctors;
+
+    // Reset selected doctors initially
+    this.orgSelectedDoctors = this.allOrgDoctors;
   }
 
   isValueSelected(event: any) {

@@ -1103,7 +1103,7 @@ export class DrNewConversationComponent implements OnInit {
 
   fetchTemplate() {
     const payload = { ...this.pagination, type: 1 };
-    this.templeteService.fetchTemplateList().subscribe({
+    this.templeteService.fetchTemplateList(1,999).subscribe({
       next:(res:any)=>{
         if(res){
           this.templateList = res?.data?.map((template:any)=>{
@@ -1114,18 +1114,6 @@ export class DrNewConversationComponent implements OnInit {
         }
       }
     })
-    // this.patientService
-    //   .getPromptData(payload)
-    //   .pipe(takeUntil(this.$destroy))
-    //   .subscribe({
-    //     next: (res: any) => {
-    //       if (res) {
-    //         this.templateList = res?.data?.map((data: any) => {
-    //           return { ...data, selected: false };
-    //         });
-    //       }
-    //     },
-    //   });
   }
 
   seletedData() {

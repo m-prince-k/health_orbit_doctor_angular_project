@@ -1,8 +1,9 @@
 <div class="createTemplateWrapper">
     <button class="btn" (click)="naviagteTOtemplatelist()">
         <p class="subtitle-medium mb-0 d-flex align-items-center">
-            <img src="assets/icons/backbtn.svg" alt="backbtn">
-            Back to templates</p>
+            <img src="assets/icons/backbtn.svg" alt="backbtn" class="me-3">
+            Back to templates
+        </p>
     </button>
     <div class="createTemplateFormWrapper">
         <div class="d-flex justify-content-between align-items-center">
@@ -64,19 +65,19 @@
                         </button>
                     </div>
                     <div class="row mt-2">
-                        @if(templatePermissionForm.value.template_type){
-                        <div class="col-12">
-                            <p class="custom-label body-medium">Template Permission</p>
-                            <div class="editFormField mt-3">
-                                <span>{{ templatePermissionForm.value.template_type}}</span>
-
+                        @if(patchTemplatePermission){
+                            <div class="col-12">
+                                <p class="custom-label body-medium">Template Permission</p>
+                                <div class="editFormField mt-3">
+                                    <span>{{ patchTemplatePermission}}</span>
+    
+                                </div>
                             </div>
-                        </div>
-                        }
+                            }
                         <div class="row mt-2">
                             @if(patchTemplateAccess.length>
                             0){
-                            <div class="col-6">
+                            <div class="col-12">
                                 <p class="custom-label body-medium">Template Access to speciallity </p>
                                 <div class="editFormField mt-3">
                                     {{patchTemplateAccess}}
@@ -87,7 +88,7 @@
                         <div class="row mt-2">
                             @if(patchDoctors.length>
                             0){
-                            <div class="col-6">
+                            <div class="col-12">
                                 <p class="custom-label body-medium">Template Access to doctors </p>
                                 <div class="editFormField mt-3">
                                     {{patchDoctors}}
@@ -96,7 +97,7 @@
                             }
                         </div>
                         <div class="row mt-2">
-                            <div class="col-6">
+                            <div class="col-12">
                                 @if(templateOrganisation?.length >
                                 0){
                                 <div class="col-6">
@@ -108,9 +109,10 @@
                             </div>
                         </div>
                         <div class="row mt-2">
-                            @if(templatePermissionForm.value.organisations && templatePermissionForm.value.organisations.length >
+                            @if(templatePermissionForm.value.organisations &&
+                            templatePermissionForm.value.organisations.length >
                             0){
-                            <div class="col-6">
+                            <div class="col-12">
                                 <p class="custom-label body-medium">Template Access to organisation </p>
                                 <div class="editFormField mt-3">
                                     @for (data of templatePermissionForm.value.organisations; track $index) {
@@ -120,9 +122,10 @@
                             </div>
                             }
 
-                            @if(templatePermissionForm.value.specialities && templatePermissionForm.value.specialities.length >
+                            @if(templatePermissionForm.value.specialities &&
+                            templatePermissionForm.value.specialities.length >
                             0){
-                            <div class="col-6">
+                            <div class="col-12 mt-2">
                                 <p class="custom-label body-medium">Template Access to specialities </p>
                                 <div class="editFormField mt-3">
                                     @for (data of templatePermissionForm.value.specialities; track $index) {
@@ -135,7 +138,7 @@
                             @if(templatePermissionForm.value.visibility_to &&
                             templatePermissionForm.value.visibility_to.length >
                             0){
-                            <div class="col-6">
+                            <div class="col-12 mt-2">
                                 <p class="custom-label body-medium">Doctors</p>
                                 <div class="editFormField mt-3">
                                     @for (doctorData of templatePermissionForm.value.visibility_to; track $index) {
@@ -229,7 +232,7 @@
                     @if (organizationList && organizationList.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organization name'" (isValueSelected)="isValueSelected($event)"
+                        [searchByLabel]="'search by organization name'" (isValueSelected)="onOrganisationSelected($event)"
                         [preSelectedValues]="patchTemplateAccess">
                     </app-permission-dropdown>
                     }
@@ -239,14 +242,12 @@
                         [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
                         [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)">
                     </app-permission-dropdown>
-                    }
-
-                    @if (orgSelectedDoctors && orgSelectedDoctors.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
                         [searchByLabel]="'search by doctor name'">
                     </app-permission-dropdown>
                     }
+
                     }
 
                     @case ('Speciality') {
@@ -254,7 +255,7 @@
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
                         [searchByLabel]="'search by Speciality name'"
-                        (isValueSelected)="isValueSelected($event)"></app-permission-dropdown>
+                        (isValueSelected)="onSpecialityChanged($event)"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"

@@ -55,11 +55,13 @@ export class TemplateListComponent {
   searchForm!: FormGroup;
   otpBox: string[] = new Array(6).fill('');
   CommonService = inject(CommonService);
-  otpControlArray: Array<AbstractControl> = [];
-
   authService = inject(AuthService);
   templateService = inject(TemplateService);
+  commonService = inject(CommonService);
+
+
   loginRole = Role;
+  otpControlArray: Array<AbstractControl> = [];
 
   selectedDoctors: Doctor[] = [];
 
@@ -70,9 +72,9 @@ export class TemplateListComponent {
 
   templateListBackup: any;
 
-  pageSize!:number;
-  page!:number;
-  totalItem!:number;
+  pageSize!: number;
+  page!: number;
+  totalItem!: number;
 
 
   constructor(private conversationService: ConversationService, private router: Router,
@@ -97,6 +99,13 @@ export class TemplateListComponent {
         }
       }
     })
+  }
+
+
+  onPageChange(event: any) {
+    this.page = event.pageIndex + 1;
+    this.pageSize = event.pageSize;
+    this.fetchtemplateList();
   }
   // Sample methods for table actions
 
@@ -332,16 +341,23 @@ export class TemplateListComponent {
     }
   }
   fetchtemplateList() {
-    this.templateService.fetchTemplateList().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-      if (res && res.status === 200) {
-        this.dataSource = res?.data;
-        this.totalItem = res?.data?.total;
-        this.pageSize = res?.data?.per_page;
-        this.page = res?.data?.current_page;
-        this.templateListBackup = this.dataSource;
-        this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
-      } else {
-        this.toasterService.showToaster({ title: 'Error', message: "Failed to Fetching templates!" }, 'error-light');
+    this.templateService.fetchTemplateList(this.page).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          this.dataSource = response?.data;
+          this.totalItem = response?.meta?.total;
+          this.pageSize = response?.meta?.per_page;
+          this.page = response?.meta?.current_page;
+          this.templateListBackup = this.dataSource;
+          this.toasterService.showToaster({ title: 'Success', message: response?.message }, 'success-light',);
+
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: error?.error?.message || error?.error || error?.error?.error
+        }, 'error-light');
       }
     });
   }
