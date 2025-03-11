@@ -44,10 +44,18 @@
                     </div>
                 </div>
                 <div class="col-12">
-                    <div class="form-control-group mt-4 d-flex align-items-center gap-4">
-                        <mat-label class="custom-label body-medium">Do you want to show this template on Chrome extension (yes or no)</mat-label>
-                        <mat-slide-toggle color="primary" class="example-margin custom-slide-toggle"
-                            formControlName="is_web_extension"></mat-slide-toggle>
+                    <div class="form-control-group mt-4 gap-4">
+                            <mat-label class="custom-label body-medium">Do you want to show this template on Chrome
+                                extension</mat-label>
+                        <mat-radio-group aria-labelledby="example-radio-group-label" class="custom-form-field"
+                            formControlName="is_web_extension" color="primary" (change)="onPermissionChange($event)">
+                            @for (permission of extensionPermission; track permission) {
+                            <mat-radio-button class="example-radio-button pr-2" [value]="permission">
+                                {{ permission }}
+                            </mat-radio-button>
+                            }
+                        </mat-radio-group>
+
                     </div>
                 </div>
             </div>
@@ -207,7 +215,8 @@
 
                     @case ('Global') {
                     <div class="form-control-group">
-                        <p class="body-bold globalNote">Note : <span class="subtitle">This template can be access by everyone.</span></p>
+                        <p class="body-bold globalNote">Note : <span class="subtitle">This template can be access by
+                                everyone.</span></p>
                     </div>
                     }
                     @case ('Doctor') {
@@ -217,30 +226,36 @@
                             [formControlName]="'visibility_to'" [controlLabel]="'Select Doctor'"
                             [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
                             [preSelectedValues]="patchDoctors" [isRequired]="true"></app-permission-dropdown>
+
+                        <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
+                                category will have access. To limit access, manually select specific doctors
+                                below.</span></p>
                         }
                     </div>
                     }
                     @case ('Organisation') {
-                        @if (organizationList && organizationList.length > 0) {
-                        <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
-                            [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                            [searchByLabel]="'search by organization name'"
-                            (isValueSelected)="onOrganisationSelected($event)" [preSelectedValues]="patchTemplateAccess"
-                            [isRequired]="true">
-                        </app-permission-dropdown>
-                        }
+                    @if (organizationList && organizationList.length > 0) {
+                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
+                        [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
+                        [searchByLabel]="'search by organization name'"
+                        (isValueSelected)="onOrganisationSelected($event)" [preSelectedValues]="patchTemplateAccess"
+                        [isRequired]="true">
+                    </app-permission-dropdown>
+                    }
 
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
-                            <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
-                                [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
-                                [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)"
-                                [isRequired]="true">
-                            </app-permission-dropdown>
-                            <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
-                                [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                                [searchByLabel]="'search by doctor name'">
-                            </app-permission-dropdown>
+                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
+                        [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
+                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)"
+                        [isRequired]="true">
+                    </app-permission-dropdown>
+                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
+                        [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
+                        [searchByLabel]="'search by doctor name'">
+                    </app-permission-dropdown>
                     }
+                    <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
+                            category will have access. To limit access, manually select specific doctors.</span></p>
                     }
 
                     @case ('Speciality') {
@@ -255,6 +270,9 @@
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
                         [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
                     }
+                    <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
+                            category will have access. To limit access, manually select specific doctors below.</span>
+                    </p>
                     }
                     }
                 </div>

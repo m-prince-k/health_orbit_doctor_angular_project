@@ -11,6 +11,10 @@
             <img src="assets/icons/header/arrow-down.svg" alt="arrowDown" />
         </button>
 
+        @if(isShowHint){
+            <mat-hint class="subtitle mt-2" style="font-style: italic;">{{hintMessage}}</mat-hint>
+        }
+
         <!-- Selected Mat Chips -->
         @if(selectedValues.length > 0) {
         <div class="selectedChipsWrapper custom-scroll">

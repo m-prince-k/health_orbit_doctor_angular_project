@@ -51,7 +51,8 @@ export class TemplateCreateFormComponent {
   organizationList!: Array<{ id: number, full_name: string, doctors: [] }>;
   specialityList!: Array<{ id: number, name: string, doctors: [] }>;
 
-  templatePermission: string[] = ['Global', 'Doctor', 'Organisation', 'Speciality'];
+  templatePermission: string[] = ['Global', 'Organisation', 'Speciality', 'Doctor',];
+  extensionPermission: string[] = ['Yes', "No"]
   selectedPermission: string = 'Global';
 
 
@@ -102,7 +103,7 @@ export class TemplateCreateFormComponent {
       name: new FormControl('', [Validators.required]),
       content: new FormControl('', [Validators.required]),
       description: new FormControl('', [Validators.required]),
-      is_web_extension:new FormControl(false)
+      is_web_extension: new FormControl('No')
     })
 
     this.templatePermissionForm = new FormGroup({
@@ -121,7 +122,7 @@ export class TemplateCreateFormComponent {
   }
 
 
-  toggleStatus(event:MatSlideToggleChange){
+  toggleStatus(event: MatSlideToggleChange) {
     console.log(event)
   }
 
@@ -194,6 +195,7 @@ export class TemplateCreateFormComponent {
     }
     const payload = {
       ...this.createTemplateForm.value,
+      is_web_extension: this.createTemplateForm.value.is_web_extension === 'Yes' ? true : false,
       template_type: this.templatePermissionForm.value.template_type?.toLowerCase() || "draft",
       visibility_to: this.templatePermissionForm.value.visibility_to?.map((doctor: Doctor) => doctor.id),
       organisations: this.templatePermissionForm.value.organisations?.map((organisations: Doctor) => organisations.id),

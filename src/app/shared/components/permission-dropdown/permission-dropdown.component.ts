@@ -1,12 +1,12 @@
 import { Component, ElementRef, EventEmitter, Input, forwardRef, Output, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { SharedModule } from '../../shared.module';
-import { FormControl, FormGroup, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { FormControl, FormGroup, ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
  
 @Component({
   selector: 'app-permission-dropdown',
   standalone: true,
-  imports: [SharedModule, MatSelectModule],
+  imports: [SharedModule, MatSelectModule, FormsModule],
   templateUrl: './permission-dropdown.component.html',
   styleUrl: './permission-dropdown.component.scss',
   providers: [
@@ -26,6 +26,8 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
   @Input() searchByLabel!: string;
   @Input() isRequired!: boolean;
   @Input() preSelectedValues: any;
+  @Input() isShowHint!:boolean;
+  @Input() hintMessage!:string;
  
   @Output() isValueSelected = new EventEmitter<Array<any>>();
  
@@ -78,6 +80,12 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
       this.control.enable();
     }
   }
+
+
+  ngOnChanges(){
+    this.dropdownOption = this.dropdownOption;
+    this.backupDropdownOption = this.dropdownOption;
+  }
  
   ngOnInit() {
     this.initControl();
@@ -93,7 +101,6 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
  
   toggleDropdown() {
     setTimeout(() => {
-      this.dropdownOption = this.backupDropdownOption;
       this.isDropdownOpen = !this.isDropdownOpen;
       this.triggerButtonWidth = this.dropdownTriggerButton.nativeElement.offsetWidth + 'px';
     }, 0);
@@ -130,6 +137,7 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
       this.isValueSelected.emit(Array.from(this.selectedOptions));
     } else {
       this.selectedOptions.add(option);
+      this.dropdownOption = this.backupDropdownOption;
       if (this.selectedOptions.size > 0) {
         this.isValueSelected.emit(Array.from(this.selectedOptions));
       }
