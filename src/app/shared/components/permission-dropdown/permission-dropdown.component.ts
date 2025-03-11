@@ -37,6 +37,7 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
   isAllSelected: boolean = false;
   isDropdownOpen: boolean = false;
   backupDropdownOption: any[] = [];
+  searchKey:string = '';
  
   @ViewChild('dropdownTriggerButton') dropdownTriggerButton!: ElementRef;
   @ViewChild('dropdownPanel') dropdownPanel!: ElementRef;
@@ -153,6 +154,7 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
   }
  
   filterOption(event: any) {
+    this.searchKey = event.target.value;
     let value = event.target.value.trim().toLowerCase();
     this.dropdownOption = value
       ? this.backupDropdownOption.filter(option => (option.full_name || option.name).toLowerCase().includes(value))

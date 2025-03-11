@@ -41,7 +41,7 @@
                 <div class="dropDownSearch">
                     <img src="../../../../assets/icons/search.svg" alt="dropdownSearch">
                     <input type="text" [placeholder]="searchByLabel" class="searchInput body"
-                        (keydown)="filterOption($event)" />
+                        (keydown)="filterOption($event)" [value]="searchKey" />
                 </div>
                 <div class="dropdownOptionWrapper custom-scroll">
                     <button class="dropdownOptionItem" (click)="selectAll()" id="selectAll">
