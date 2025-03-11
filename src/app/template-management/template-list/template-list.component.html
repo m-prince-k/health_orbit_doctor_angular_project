@@ -2,7 +2,7 @@
     <div class="toolBar d-flex align-items-center">
         <div class="patientDetails">
             <p class="headline-medium mb-0">My Templates</p>
-            <p class="subtitle mb-0">Total Template(s) - <span>{{dataSource?.length}}</span></p>
+            <p class="subtitle mb-0">Total Template(s) - <span>{{totalItem}}</span></p>
         </div>
         <div class="actionItems d-flex align-items-center gap-3 p-2">
             <div class="searchBarWrapper d-flex align-items-center">
@@ -111,18 +111,6 @@
                             (click)="editTemplate(element.id)">
                             <span>Edit</span>
                         </button>
-                        <!-- <button mat-menu-item id="editPatientDetails" class="editPatientDetails">
-                            <span>Duplicate</span>
-                        </button>
-                        <button mat-menu-item id="addToCommunity" class="editPatientDetails">
-                            Add to Community
-                        </button>
-                        <button mat-menu-item class="new-consultationBtn btn" id="newConsultation">
-                            Add to Favorites
-                        </button>
-                        <button mat-menu-item class="new-consultationBtn btn" id="newConsultation">
-                            Preview
-                        </button> -->
                         <button mat-menu-item id="removePatient" class="removePatient"
                             (click)="deleteTemplate(element.id)">
                             <span>Delete</span>

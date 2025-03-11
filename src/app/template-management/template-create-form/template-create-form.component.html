@@ -45,9 +45,9 @@
                 </div>
                 <div class="col-12">
                     <div class="form-control-group mt-4 d-flex align-items-center gap-4">
-                        <mat-label class="custom-label body-medium">Extension Template</mat-label>
-                        <mat-slide-toggle color="primary" class="example-margin custom-slide-toggle" formControlName="is_web_extension">
-                        </mat-slide-toggle>
+                        <mat-label class="custom-label body-medium">Do you want to show this template on Chrome extension (yes or no)</mat-label>
+                        <mat-slide-toggle color="primary" class="example-margin custom-slide-toggle"
+                            formControlName="is_web_extension"></mat-slide-toggle>
                     </div>
                 </div>
             </div>
@@ -73,14 +73,14 @@
                     </div>
                     <div class="row mt-2">
                         @if(patchTemplatePermission){
-                            <div class="col-12">
-                                <p class="custom-label body-medium">Template Permission</p>
-                                <div class="editFormField mt-3">
-                                    <span>{{ patchTemplatePermission}}</span>
-    
-                                </div>
+                        <div class="col-12">
+                            <p class="custom-label body-medium">Template Permission</p>
+                            <div class="editFormField mt-3">
+                                <span>{{ patchTemplatePermission}}</span>
+
                             </div>
-                            }
+                        </div>
+                        }
                         <div class="row mt-2">
                             @if(patchTemplateAccess.length>
                             0){
@@ -207,8 +207,7 @@
 
                     @case ('Global') {
                     <div class="form-control-group">
-                        <p class="body-bold globalNote">Note : <span class="subtitle">This template can be access by
-                                everyone.</span></p>
+                        <p class="body-bold globalNote">Note : <span class="subtitle">This template can be access by everyone.</span></p>
                     </div>
                     }
                     @case ('Doctor') {
@@ -217,52 +216,39 @@
                         <app-permission-dropdown [formGroup]="templatePermissionForm"
                             [formControlName]="'visibility_to'" [controlLabel]="'Select Doctor'"
                             [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
-                            [preSelectedValues]="patchDoctors"></app-permission-dropdown>
+                            [preSelectedValues]="patchDoctors" [isRequired]="true"></app-permission-dropdown>
                         }
                     </div>
                     }
-                    <!-- @case ('Organisation') {
-                    @if(organizationList && organizationList.length > 0){
-
-                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
-                        [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organizations name'" (isValueSelected)="isValueSelected($event)"
-                        [preSelectedValues]="patchTemplateAccess"></app-permission-dropdown>
-                    }
-                    @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
-                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
-                        [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
-                    }
-                    } -->
                     @case ('Organisation') {
-                    @if (organizationList && organizationList.length > 0) {
-                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
-                        [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organization name'" (isValueSelected)="onOrganisationSelected($event)"
-                        [preSelectedValues]="patchTemplateAccess">
-                    </app-permission-dropdown>
-                    }
+                        @if (organizationList && organizationList.length > 0) {
+                        <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
+                            [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
+                            [searchByLabel]="'search by organization name'"
+                            (isValueSelected)="onOrganisationSelected($event)" [preSelectedValues]="patchTemplateAccess"
+                            [isRequired]="true">
+                        </app-permission-dropdown>
+                        }
 
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
-                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
-                        [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
-                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)">
-                    </app-permission-dropdown>
-                    <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
-                        [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'">
-                    </app-permission-dropdown>
+                            <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
+                                [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
+                                [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)"
+                                [isRequired]="true">
+                            </app-permission-dropdown>
+                            <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
+                                [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
+                                [searchByLabel]="'search by doctor name'">
+                            </app-permission-dropdown>
                     }
-
                     }
 
                     @case ('Speciality') {
                     @if(specialityList && specialityList.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
-                        [searchByLabel]="'search by Speciality name'"
-                        (isValueSelected)="onSpecialityChanged($event)"></app-permission-dropdown>
+                        [searchByLabel]="'search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
+                        [isRequired]="true"></app-permission-dropdown>
                     }
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
@@ -277,7 +263,7 @@
                 <button class="cancelBtn" (click)="closeDialog()">
                     <p class=" mb-0 body">Cancel</p>
                 </button>
-                <button class="save" (click)="savePermissions()">
+                <button class="save" (click)="savePermissions()" [disabled]="templatePermissionForm.invalid">
                     <p class=" mb-0 body">Save</p>
                 </button>
             </div>

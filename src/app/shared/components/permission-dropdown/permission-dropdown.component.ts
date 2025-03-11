@@ -93,6 +93,7 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
  
   toggleDropdown() {
     setTimeout(() => {
+      this.dropdownOption = this.backupDropdownOption;
       this.isDropdownOpen = !this.isDropdownOpen;
       this.triggerButtonWidth = this.dropdownTriggerButton.nativeElement.offsetWidth + 'px';
     }, 0);

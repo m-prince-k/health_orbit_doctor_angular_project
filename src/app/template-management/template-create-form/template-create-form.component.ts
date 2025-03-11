@@ -157,12 +157,24 @@ export class TemplateCreateFormComponent {
     switch (event.value) {
       case "Doctor":
         this.fetchDoctorList();
+        this.templatePermissionForm.get('visibility_to')?.addValidators(Validators.required);
+        this.templatePermissionForm.get('specialities')?.removeValidators(Validators.required);
+        this.templatePermissionForm.get('organisations')?.removeValidators(Validators.required);
+        this.templatePermissionForm.updateValueAndValidity();
         break;
       case "Organisation":
         this.fetchOrganizationList();
         this.fetchDoctorList();
+        this.templatePermissionForm.get('organisations')?.addValidators(Validators.required);
+        this.templatePermissionForm.get('visibility_to')?.removeValidators(Validators.required);
+        this.templatePermissionForm.get('specialities')?.removeValidators(Validators.required);
+        this.templatePermissionForm.updateValueAndValidity();
         break;
       case "Speciality":
+        this.templatePermissionForm.get('specialities')?.addValidators(Validators.required);
+        this.templatePermissionForm.get('visibility_to')?.removeValidators(Validators.required);
+        this.templatePermissionForm.get('organisations')?.removeValidators(Validators.required);
+        this.templatePermissionForm.updateValueAndValidity();
         this.fetchSpecialityList();
         break;
     }
