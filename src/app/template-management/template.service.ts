@@ -28,7 +28,7 @@ export class TemplateService {
     return this.http.put(`${environment.url}${this.edit_Template}`, payload)
   }
   fetchTemplateList(page:number = 1, pageSize?:number) {
-    return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}?per_page=${pageSize}`);
+    return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}&per_page=${pageSize}`);
   }
 
   setTemplateStatus(payload: { template_id: any; is_active: boolean }) {

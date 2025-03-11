@@ -58,7 +58,7 @@ export class TemplateCreateFormComponent {
   isShowAnotherDropdown: boolean = false;
   template_Permission: any[] = [];
   patchTemplateAccess: string = '';
-  patchTemplatePermission!:string;
+  patchTemplatePermission!: string;
   patchDoctors: string = '';
   showEditPermissions: boolean = false;
   save_asDraft: boolean = false;
@@ -157,12 +157,12 @@ export class TemplateCreateFormComponent {
         break;
       case "Speciality":
         this.fetchSpecialityList();
-
         break;
     }
   }
   closeDialog() {
     this.modalService.closeAll();
+    this.showEditPermissions = true;
   }
   createTemplatePayload() {
     console.log(this.createTemplateForm.value, "createTemplateForm");
@@ -196,10 +196,11 @@ export class TemplateCreateFormComponent {
   }
   savePermissions() {
     this.showEditPermissions = true;
-    console.log(this.templatePermissionForm.value, "createTemplateFormValue from save permission");
+    this.patchTemplateAccess = "";
+    this.patchDoctors = "";
+    this.templateOrganisation = "";
     this.patchTemplatePermission = this.templatePermissionForm.value.template_type;
     this.template_Permission = this.templatePermissionForm.value.organisations || this.templatePermissionForm.value.specialities;
-    console.log(this.template_Permission, "this.template_Permission")
     this.closeDialog();
   }
 
@@ -260,8 +261,8 @@ export class TemplateCreateFormComponent {
   }
 
 
-  onOrganisationSelected(event:any){
-    console.log(event,"aaa")
+  onOrganisationSelected(event: any) {
+    console.log(event, "aaa");
     let allSpecialties: any[] = [];
     let allDoctors: any[] = [];
 
@@ -270,11 +271,12 @@ export class TemplateCreateFormComponent {
         // Extract all doctors
         allDoctors.push(...org.doctors);
 
-        // Extract unique specialities from doctors
+        // Extract unique specialities from doctors, excluding empty names
         org.doctors.forEach((doctor: any) => {
           if (doctor.specialities && doctor.specialities.length > 0) {
-            allSpecialties.push(...doctor.specialities);
-          }
+            const filteredSpecialities = doctor.specialities.filter((s: any) => s.name?.trim());
+            allSpecialties.push(...filteredSpecialities);
+          } ``
         });
       }
     });
@@ -284,12 +286,15 @@ export class TemplateCreateFormComponent {
       new Set(allSpecialties.map((s: any) => JSON.stringify(s)))
     ).map((s: string) => JSON.parse(s));
 
+    console.log(this.orgSelectedSpecialities, "aaaaaa");
+
     // Store all doctors for filtering later
     this.allOrgDoctors = allDoctors;
 
     // Reset selected doctors initially
     this.orgSelectedDoctors = this.allOrgDoctors;
   }
+
 
   isValueSelected(event: any) {
     console.log(event, "Selected Organizations");

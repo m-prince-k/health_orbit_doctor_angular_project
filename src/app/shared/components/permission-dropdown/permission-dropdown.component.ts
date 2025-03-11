@@ -114,8 +114,10 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
   selectAll() {
     if (this.isAllSelected) {
       this.selectedOptions.clear();
+      this.isValueSelected.emit([]);
     } else {
       this.dropdownOption.forEach((option: any) => this.selectedOptions.add(option));
+      this.isValueSelected.emit(Array.from(this.selectedOptions));
     }
     this.isAllSelected = !this.isAllSelected;
     this.updateFormControl();

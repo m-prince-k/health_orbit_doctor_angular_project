@@ -176,7 +176,7 @@
                     <img src="assets/icons/close.svg" />
                 </button>
             </div>
-            <form class="createTemplateForm" [formGroup]="templatePermissionForm">
+            <form class="createTemplateForm" [formGroup]="templatePermissionForm" matDialogContent>
                 <div class="row">
                     @if (authService.loginRole === loginRole.ROLE_A || authService.loginRole ===
                     loginRole.ROLE_O) {
