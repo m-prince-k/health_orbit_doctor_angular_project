@@ -10,7 +10,7 @@ import { ConversationService } from '../../shared/services/conversation.service'
 import { ToasterService } from '../../shared/services/toaster.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { debounceTime, Subject, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { TemplateService } from '../template.service';
 interface Doctor {
   id: number;
@@ -83,22 +83,40 @@ export class TemplateListComponent {
     this.intitializeTemplateForm();
     this.intitializeOtpForm();
     this.fetchtemplateList();
+    this.searchForm = new FormGroup({
+      search: new FormControl('')
+    });
+    this.searchForm.get('search')?.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged()
+      )
+      .subscribe((searchKey: string) => {
+        this.templateService.fetchTemplateSearched(searchKey || '').pipe(takeUntil(this.destroy$)).subscribe({
+          next: (response: any) => {
+            if (response && response?.status === 200) {
+              this.dataSource = response?.data;
+              this.totalItem = response?.meta?.total;
+              this.pageSize = response?.meta?.per_page;
+              this.page = response?.meta?.current_page;
+              this.templateListBackup = this.dataSource;
+              this.toasterService.showToaster({ title: 'Success', message: response?.message }, 'success-light',);
+
+            }
+          },
+          error: (error: HttpErrorResponse) => {
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: error?.error?.message || error?.error || error?.error?.error
+            }, 'error-light');
+          }
+        });
+      });
 
 
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['Individual', 'Speciality'];
     }
-
-
-    this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
-      next: (response: string) => {
-        if (response) {
-          this.dataSource = this.dataSource.filter((data: any) => data.name.toLowerCase().includes(response.toLowerCase()));
-        } else {
-          this.dataSource = this.templateListBackup;
-        }
-      }
-    })
   }
 
 
@@ -341,7 +359,28 @@ export class TemplateListComponent {
     }
   }
   fetchtemplateList() {
-    this.templateService.fetchTemplateList(this.page,10).pipe(takeUntil(this.destroy$)).subscribe({
+    this.templateService.fetchTemplateList(this.page, 10).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          this.dataSource = response?.data;
+          this.totalItem = response?.meta?.total;
+          this.pageSize = response?.meta?.per_page;
+          this.page = response?.meta?.current_page;
+          this.templateListBackup = this.dataSource;
+          this.toasterService.showToaster({ title: 'Success', message: response?.message }, 'success-light',);
+
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: error?.error?.message || error?.error || error?.error?.error
+        }, 'error-light');
+      }
+    });
+  }
+  getSearchedData() {
+    this.templateService.fetchTemplateList().pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: any) => {
         if (response && response?.status === 200) {
           this.dataSource = response?.data;

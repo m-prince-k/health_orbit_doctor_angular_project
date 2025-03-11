@@ -27,10 +27,12 @@ export class TemplateService {
   editTemplate(payload: GENERATETEMPLATE) {
     return this.http.put(`${environment.url}${this.edit_Template}`, payload)
   }
-  fetchTemplateList(page:number = 1, pageSize?:number) {
+  fetchTemplateList(page: number = 1, pageSize?: number) {
     return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}&per_page=${pageSize}`);
   }
-
+  fetchTemplateSearched(searchKey: string = '') {
+    return this.http.get(`${environment.url}${this.fetchTemplates}?search_key=${encodeURIComponent(searchKey)}`);
+  }
   setTemplateStatus(payload: { template_id: any; is_active: boolean }) {
     return this.http.put(`${environment.url}${this.templateStatus}`, payload)
   }
