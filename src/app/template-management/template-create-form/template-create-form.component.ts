@@ -144,42 +144,50 @@ export class TemplateCreateFormComponent {
     })
   }
   onPermissionChange(event: MatRadioChange) {
+    // Reset the form state
+    this.templatePermissionForm.get('visibility_to')?.clearValidators();
+    this.templatePermissionForm.get('specialities')?.clearValidators();
+    this.templatePermissionForm.get('organisations')?.clearValidators();
+  
     this.doctorList = [];
     this.specialityList = [];
     this.organizationList = [];
     this.orgSelectedSpecialities = [];
     this.orgSelectedDoctors = [];
+  
     this.templatePermissionForm.patchValue({
       'visibility_to': [],
       'organisations': [],
       'specialities': []
-    })
+    });
+  
     this.isPermissionChanged = true;
+  
+    // Apply validators based on selection
     switch (event.value) {
       case "Doctor":
         this.fetchDoctorList();
-        this.templatePermissionForm.get('visibility_to')?.addValidators(Validators.required);
-        this.templatePermissionForm.get('specialities')?.removeValidators(Validators.required);
-        this.templatePermissionForm.get('organisations')?.removeValidators(Validators.required);
-        this.templatePermissionForm.updateValueAndValidity();
+        this.templatePermissionForm.get('visibility_to')?.setValidators(Validators.required);
         break;
+  
       case "Organisation":
         this.fetchOrganizationList();
         this.fetchDoctorList();
-        this.templatePermissionForm.get('organisations')?.addValidators(Validators.required);
-        this.templatePermissionForm.get('visibility_to')?.removeValidators(Validators.required);
-        this.templatePermissionForm.get('specialities')?.removeValidators(Validators.required);
-        this.templatePermissionForm.updateValueAndValidity();
+        this.templatePermissionForm.get('organisations')?.setValidators(Validators.required);
         break;
+  
       case "Speciality":
-        this.templatePermissionForm.get('specialities')?.addValidators(Validators.required);
-        this.templatePermissionForm.get('visibility_to')?.removeValidators(Validators.required);
-        this.templatePermissionForm.get('organisations')?.removeValidators(Validators.required);
-        this.templatePermissionForm.updateValueAndValidity();
         this.fetchSpecialityList();
+        this.templatePermissionForm.get('specialities')?.setValidators(Validators.required);
         break;
     }
+  
+    // Ensure validation state is updated
+    this.templatePermissionForm.get('visibility_to')?.updateValueAndValidity();
+    this.templatePermissionForm.get('specialities')?.updateValueAndValidity();
+    this.templatePermissionForm.get('organisations')?.updateValueAndValidity();
   }
+  
   closeDialog() {
     this.modalService.closeAll();
     this.showEditPermissions = true;
