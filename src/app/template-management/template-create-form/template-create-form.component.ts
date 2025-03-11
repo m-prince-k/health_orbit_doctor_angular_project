@@ -13,6 +13,7 @@ import { PermissionDropdownComponent } from '../../shared/components/permission-
 import { TemplateService } from '../template.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GENERATETEMPLATE } from '../template.modal';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 interface Doctor {
   id: number;
   full_name: string;
@@ -101,6 +102,7 @@ export class TemplateCreateFormComponent {
       name: new FormControl('', [Validators.required]),
       content: new FormControl('', [Validators.required]),
       description: new FormControl('', [Validators.required]),
+      is_web_extension:new FormControl(false)
     })
 
     this.templatePermissionForm = new FormGroup({
@@ -116,6 +118,11 @@ export class TemplateCreateFormComponent {
       content: data.content || '',
       description: data.description || '',
     });
+  }
+
+
+  toggleStatus(event:MatSlideToggleChange){
+    console.log(event)
   }
 
 

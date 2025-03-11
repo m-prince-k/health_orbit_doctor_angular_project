@@ -1,8 +1,8 @@
 <div [formGroup]="formGroup">
     <div class="dropdownWrapper">
-        <label class="controlLabel subtitle-medium">{{controlLabel}} 
+        <label class="controlLabel subtitle-medium">{{controlLabel}}
             @if(isRequired){
-                <span class="text-danger">*</span>
+            <span class="text-danger">*</span>
             }
         </label>
         <button class="dropDownTrigger" cdkOverlayOrigin #trigger="cdkOverlayOrigin" (click)="toggleDropdown()"
