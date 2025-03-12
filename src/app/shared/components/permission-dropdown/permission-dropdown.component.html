@@ -1,0 +1,67 @@
+<div [formGroup]="formGroup">
+    <div class="dropdownWrapper">
+        <label class="controlLabel subtitle-medium">{{controlLabel}}
+            @if(isRequired){
+            <span class="text-danger">*</span>
+            }
+        </label>
+        <button class="dropDownTrigger" cdkOverlayOrigin #trigger="cdkOverlayOrigin" (click)="toggleDropdown()"
+            #dropdownTriggerButton>
+            <p class="dropdownText body-medium m-0">{{controlLabel}}</p>
+            <img src="assets/icons/header/arrow-down.svg" alt="arrowDown" />
+        </button>
+
+        @if(isShowHint){
+            <mat-hint class="subtitle mt-2" style="font-style: italic;">{{hintMessage}}</mat-hint>
+        }
+
+        <!-- Selected Mat Chips -->
+        @if(selectedValues.length > 0) {
+        <div class="selectedChipsWrapper custom-scroll">
+            @for (selected of selectedValues; track $index) {
+            <mat-chip class="selectedChip">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="chipText body">{{ selected.full_name || selected.name}}</span>
+                    <button class="btn" (click)="removeChip(selected)">
+                        <img src="assets/icons/close.svg" alt="remove" />
+                    </button>
+                </div>
+            </mat-chip>
+            }
+        </div>
+        }
+        <!-- Selected Mat Chips -->
+
+        <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="trigger"
+            [cdkConnectedOverlayOpen]="isDropdownOpen" (detach)="isDropdownOpen = false"
+            [cdkConnectedOverlayPanelClass]="'customSearchDropdown'" [cdkConnectedOverlayWidth]="triggerButtonWidth"
+            (backdropClick)="closeDropdown()">
+            <div class="dropdownContent">
+                <p class="subtitle dropdownTitle">{{searchByLabel}}</p>
+                <div class="dropDownSearch">
+                    <img src="../../../../assets/icons/search.svg" alt="dropdownSearch">
+                    <input type="text" [placeholder]="searchByLabel" class="searchInput body"
+                        (keydown)="filterOption($event)" [value]="searchKey" />
+                </div>
+                <div class="dropdownOptionWrapper custom-scroll">
+                    <button class="dropdownOptionItem" (click)="selectAll()" id="selectAll">
+                        <p class="optionLabel mb-0 body">Select All</p>
+                        <mat-checkbox color="primary" [checked]="isAllSelected"></mat-checkbox>
+                    </button>
+                    @if(dropdownOption.length > 0) {
+                    @for (option of dropdownOption; track $index) {
+                    @if(option){
+                    <button class="dropdownOptionItem" (click)="toggleSelection(option)">
+                        @if(option.full_name || option.name){
+                        <p class="optionLabel mb-0 body">{{ option.full_name || option.name }}</p>
+                        <mat-checkbox color="primary" [checked]="selectedOptions.has(option)"></mat-checkbox>
+                        }
+                    </button>
+                    }
+                    }
+                    }
+                </div>
+            </div>
+        </ng-template>
+    </div>
+</div>

@@ -50,6 +50,7 @@ import { RegenerateConfirmationComponent } from '../../shared/components/regener
 import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { SafeHTMLPipe } from '../../shared/pipe/safe-html.pipe';
 import { CodesComponent } from './codes/codes.component';
+import { TemplateService } from '../../template-management/template.service';
 
 export interface uppendValue {
   summary: string;
@@ -101,8 +102,8 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
-  isOptimizeTranscriptEditable: boolean = false;
-  isHasError: boolean = false;
+  isOptimizeTranscriptEditable:boolean = false;
+  isHasError:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -148,6 +149,9 @@ export class DrNewConversationComponent implements OnInit {
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
+
+
+
   domSanitizer = inject(DomSanitizer);
   changeDetectionRef = inject(ChangeDetectorRef);
   patientFormService = inject(PatientFormService);
@@ -156,6 +160,9 @@ export class DrNewConversationComponent implements OnInit {
   recordingService = inject(RecodingService);
   dateService = inject(DateService);
   askAiService = inject(AskAiService);
+  templeteService = inject(TemplateService);
+
+
   collapse_btn: boolean = false;
   private destroy$: Subject<void> = new Subject<void>();
   optimizeTranscriptFailed = false;
@@ -1120,19 +1127,17 @@ export class DrNewConversationComponent implements OnInit {
 
   fetchTemplate() {
     const payload = { ...this.pagination, type: 1 };
-    this.patientService
-      .getPromptData(payload)
-      .pipe(takeUntil(this.$destroy))
-      .subscribe({
-        next: (res: any) => {
-          if (res) {
-            this.templateList = res?.data?.map((data: any) => {
-              return { ...data, selected: false };
-            });
-            this.templateListBackup = this.templateList;
-          }
-        },
-      });
+    this.templeteService.fetchTemplateList(1,999).subscribe({
+      next:(res:any)=>{
+        if(res){
+          this.templateList = res?.data?.map((template:any)=>{
+            return {...template,selected:false};
+          });
+
+          console.log(this.templateList,"new templateList")
+        }
+      }
+    })
   }
 
   seletedData() {
