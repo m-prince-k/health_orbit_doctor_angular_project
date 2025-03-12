@@ -545,22 +545,25 @@
             <div class="selected-templete">
                 @for (item of templateList; track $index) {
                 @if(item?.selected){
-                <div class="item"><span class="body">{{item?.key || item?.name}}</span><img src="../../../assets/icons/close.svg"
-                        (click)="remove(item, 'templete')"></div>
+                <div class="item"><span class="body">{{item?.key || item?.name}}</span><img
+                        src="../../../assets/icons/close.svg" (click)="remove(item, 'templete')"></div>
                 }
                 }
             </div>
             <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
-                <div style="height: 400px; overflow: auto; padding: 10px;" class="custom-scroll">
-                   @if(templateList.length > 8){
+                <div style="height: 400px; overflow: auto; padding: 10px;" class="custom-scroll" >
                     <div class="search-container" (click)="$event.stopPropagation()">
-                        <input matInput placeholder="Search by template name" mat-menu-item type="search" (input)="filterTemplate($event)">
+                        <input matInput placeholder="Search by template name" mat-menu-item type="search"
+                            (input)="filterTemplate($event)">
                     </div>
-                   }
-                    @for (template of templateList; track template) {
-                    <button mat-menu-item (click)="getSelectedTemp(template)">
-                        <span class="body">{{ template.key || template.name }}</span>
-                    </button>
+                    @if(templateList.length > 0){
+                        @for (template of templateList; track template) {
+                        <button mat-menu-item (click)="getSelectedTemp(template)">
+                            <span class="body">{{ template.key || template.name }}</span>
+                        </button>
+                        }
+                    }@else {
+                        <p>Not Found</p>
                     }
                 </div>
             </mat-menu>

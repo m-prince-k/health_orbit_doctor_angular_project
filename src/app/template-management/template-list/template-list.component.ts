@@ -403,7 +403,7 @@ export class TemplateListComponent {
   }
   toggleStatus(element: any) {
     console.log(element)
-    let payload = { template_id: element.id, is_active: !element.checked };
+    let payload = { template_id: element.id, is_active: !element.is_active };
 
     this.templateService.setTemplateStatus(payload).subscribe({
       next: (response: any) => {

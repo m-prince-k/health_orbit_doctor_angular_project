@@ -1126,13 +1126,13 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   fetchTemplate() {
-    const payload = { ...this.pagination, type: 1 };
-    this.templeteService.fetchTemplateList(1,999).subscribe({
+    this.templeteService.fetchTemplateWithoutPagination().subscribe({
       next:(res:any)=>{
         if(res){
           this.templateList = res?.data?.map((template:any)=>{
             return {...template,selected:false};
           });
+          this.templateListBackup = this.templateList;
 
           console.log(this.templateList,"new templateList")
         }
@@ -2535,7 +2535,7 @@ export class DrNewConversationComponent implements OnInit {
   filterTemplate(event:any){
     let value = event.target.value;
     if(value){
-      this.templateList = this.templateListBackup.filter((template:any) => template.key.toLowerCase().includes(value.toLowerCase()));
+      this.templateList = this.templateListBackup.filter((template:any) => template.name.toLowerCase().includes(value.toLowerCase()));
     }else{
       this.templateList = this.templateListBackup;
     }
