@@ -25,7 +25,7 @@ export class TemplateService {
 
   }
   editTemplate(payload: GENERATETEMPLATE) {
-    return this.http.put(`${environment.url}${this.edit_Template}`, payload)
+    return this.http.post(`${environment.url}${this.edit_Template}`, payload)
   }
   fetchTemplateList(page: number = 1, pageSize?: number) {
     return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}&per_page=${pageSize}`);
@@ -34,10 +34,10 @@ export class TemplateService {
     return this.http.get(`${environment.url}${this.fetchTemplates}?search_key=${encodeURIComponent(searchKey)}`);
   }
   setTemplateStatus(payload: { template_id: any; is_active: boolean }) {
-    return this.http.put(`${environment.url}${this.templateStatus}`, payload)
+    return this.http.post(`${environment.url}${this.templateStatus}`, payload)
   }
   deleteTemplate(payload: any): Observable<any> {
-    return this.http.request('DELETE', `${environment.url}${this.DELETE_TEMPLATE}`, {
+    return this.http.post(`${environment.url}${this.DELETE_TEMPLATE}`, {
       body: { template_id: payload },
     });
   }

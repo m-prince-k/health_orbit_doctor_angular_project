@@ -559,7 +559,7 @@
                    }
                     @for (template of templateList; track template) {
                     <button mat-menu-item (click)="getSelectedTemp(template)">
-                        <span class="body">{{ template.key }}</span>
+                        <span class="body">{{ template.key || template.name }}</span>
                     </button>
                     }
                 </div>
