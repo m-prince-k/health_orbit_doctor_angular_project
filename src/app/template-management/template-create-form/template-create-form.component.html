@@ -45,8 +45,8 @@
                 </div>
                 <div class="col-12">
                     <div class="form-control-group mt-4 gap-4">
-                            <mat-label class="custom-label body-medium">Do you want to show this template on Chrome
-                                extension</mat-label>
+                        <mat-label class="custom-label body-medium">Do you want to show this template on Chrome
+                            extension</mat-label>
                         <mat-radio-group aria-labelledby="example-radio-group-label" class="custom-form-field"
                             formControlName="is_web_extension" color="primary" (change)="onPermissionChange($event)">
                             @for (permission of extensionPermission; track permission) {

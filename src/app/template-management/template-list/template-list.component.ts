@@ -359,7 +359,7 @@ export class TemplateListComponent {
     }
   }
   fetchtemplateList() {
-    this.templateService.fetchTemplateList(this.page, 10).pipe(takeUntil(this.destroy$)).subscribe({
+    this.templateService.fetchTemplateList(this.page, this.pageSize).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: any) => {
         if (response && response?.status === 200) {
           this.dataSource = response?.data;

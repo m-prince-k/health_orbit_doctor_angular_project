@@ -90,6 +90,9 @@ export class TemplateCreateFormComponent {
       this.patchTemplateForm(data);
       this.template_id = data?.id;
       this.patchTemplatePermission = data?.template_type || "";
+      if (this.patchTemplatePermission) {
+        this.templatePermissionForm.get('template_type')?.setValue(this.patchTemplatePermission);
+      }
       this.patchTemplateAccess = data?.template_access_records?.[0]?.specialities || data?.template_access_records?.[0]?.organisations || "";
       this.patchDoctors = data?.template_access_records?.[0]?.visibility_to || "";
       if (this.template_Permission.includes("organisation")) {
@@ -130,64 +133,68 @@ export class TemplateCreateFormComponent {
   setPermission() {
     this.showEditPermissions = false;
     this.templatePermissionForm.patchValue({
-      template_type: 'Global',
+      template_type: this.capitalizeFirstLetter(this.patchTemplatePermission),
       visibility_to: [],
       organisations: [],
       specialities: []
     });
 
-    this.createTemplateForm.get('template_type')?.setValue('global');
+    this.createTemplateForm.get('template_type')?.setValue(this.patchTemplatePermission);
     this.modalService.open(this.createTemplate, {
       panelClass: 'createTemplate',
       width: '800px',
       disableClose: true,
     })
   }
+  capitalizeFirstLetter(value: string): string {
+    if (!value) return '';
+    return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+  }
   onPermissionChange(event: MatRadioChange) {
     // Reset the form state
     this.templatePermissionForm.get('visibility_to')?.clearValidators();
     this.templatePermissionForm.get('specialities')?.clearValidators();
     this.templatePermissionForm.get('organisations')?.clearValidators();
-  
+
     this.doctorList = [];
     this.specialityList = [];
     this.organizationList = [];
     this.orgSelectedSpecialities = [];
     this.orgSelectedDoctors = [];
-  
+
     this.templatePermissionForm.patchValue({
       'visibility_to': [],
       'organisations': [],
       'specialities': []
     });
-  
+
     this.isPermissionChanged = true;
-  
+
     // Apply validators based on selection
     switch (event.value) {
       case "Doctor":
         this.fetchDoctorList();
         this.templatePermissionForm.get('visibility_to')?.setValidators(Validators.required);
         break;
-  
+
       case "Organisation":
         this.fetchOrganizationList();
         this.fetchDoctorList();
         this.templatePermissionForm.get('organisations')?.setValidators(Validators.required);
         break;
-  
+
       case "Speciality":
         this.fetchSpecialityList();
         this.templatePermissionForm.get('specialities')?.setValidators(Validators.required);
         break;
     }
-  
+
     // Ensure validation state is updated
     this.templatePermissionForm.get('visibility_to')?.updateValueAndValidity();
     this.templatePermissionForm.get('specialities')?.updateValueAndValidity();
     this.templatePermissionForm.get('organisations')?.updateValueAndValidity();
   }
-  
+
   closeDialog() {
     this.modalService.closeAll();
     this.showEditPermissions = true;

@@ -97,8 +97,8 @@ export class DrNewConversationComponent implements OnInit {
   isCitationOff: boolean = false;
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
-  isOptimizeTranscriptEditable:boolean = false;
-  isHasError:boolean = false;
+  isOptimizeTranscriptEditable: boolean = false;
+  isHasError: boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -448,7 +448,7 @@ export class DrNewConversationComponent implements OnInit {
     })
   }
 
-  update_optimized_transcript(optimized_transcript_input: string, isSave:boolean) {
+  update_optimized_transcript(optimized_transcript_input: string, isSave: boolean) {
     let formatedResponse;
     if (optimized_transcript_input) {
       this.optimizeTranscriptBackup = optimized_transcript_input;
@@ -711,7 +711,7 @@ export class DrNewConversationComponent implements OnInit {
       }));
 
     this.sessionList[this.sessionList.length - 1].selected = true;
-    
+
 
     this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
     this.askAiService.activeSessionId$.update((prevValue) => prevValue = this.sessionList[0]?.id);
@@ -1103,14 +1103,14 @@ export class DrNewConversationComponent implements OnInit {
 
   fetchTemplate() {
     const payload = { ...this.pagination, type: 1 };
-    this.templeteService.fetchTemplateList(1,999).subscribe({
-      next:(res:any)=>{
-        if(res){
-          this.templateList = res?.data?.map((template:any)=>{
-            return {...template,selected:false};
+    this.templeteService.fetchTemplateList(1, 999).subscribe({
+      next: (res: any) => {
+        if (res) {
+          this.templateList = res?.data?.map((template: any) => {
+            return { ...template, selected: false };
           });
 
-          console.log(this.templateList,"new templateList")
+          console.log(this.templateList, "new templateList")
         }
       }
     })
@@ -1388,10 +1388,10 @@ export class DrNewConversationComponent implements OnInit {
             if (response?.status === 200 && response?.data.length) {
               const data: any = response?.data[0];
               let session_id = data?.id;
-              this.sessionList.forEach((session:any)=>{
-                if(session?.id === session_id){
+              this.sessionList.forEach((session: any) => {
+                if (session?.id === session_id) {
                   session.selected = true;
-                }else{
+                } else {
                   session.selected = false;
 
                 }
@@ -1485,6 +1485,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Re_Generate_Summary() {
+    this.fetchTemplate();
     this.isCitationOff = false;
     this.Generate_Summary();
   }
@@ -1926,7 +1927,7 @@ export class DrNewConversationComponent implements OnInit {
     ) as HTMLInputElement;
     const newSentence = inputElement.value;
     if (newSentence) {
-      
+
       const error = this.errors[this.currentErrorIndex];
       const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
       let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
