@@ -37,9 +37,7 @@ export class TemplateService {
     return this.http.post(`${environment.url}${this.templateStatus}`, payload)
   }
   deleteTemplate(payload: any): Observable<any> {
-    return this.http.request('DELETE', `${environment.url}${this.DELETE_TEMPLATE}`, {
-      body: { template_id: payload },
-    });
+    return this.http.post(`${environment.url}${this.DELETE_TEMPLATE}`,  { template_id: payload });
   }
   getTemplatePreview(templateId: number): Observable<any> {
     return this.http.get(`${environment.url}${this.templatepreview}/${templateId}`);

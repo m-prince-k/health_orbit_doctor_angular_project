@@ -85,16 +85,19 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
 
 
   ngOnChanges() {
+    this.initControl();
     this.dropdownOption = this.dropdownOption;
     this.backupDropdownOption = this.dropdownOption;
+
+    console.log(this.preSelectedValues, "this.preSelectedValues")
+    if (this.preSelectedValues && this.preSelectedValues.length > 0 && this.dropdownOption) {
+      this.setPreselectedValues();
+    }
   }
 
   ngOnInit() {
     this.initControl();
     this.backupDropdownOption = [...this.dropdownOption];
-    if (this.preSelectedValues?.length > 0) {
-      this.setPreselectedValues();
-    }
   }
 
   initControl() {
@@ -110,12 +113,16 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
 
   setPreselectedValues() {
     this.selectedOptions.clear();
-    this.preSelectedValues.forEach((value: any) => {
-      const matchedOption = this.dropdownOption.find((option: any) => option.name === value);
+
+    this.preSelectedValues.forEach((value: string) => {
+      const matchedOption = this.dropdownOption.find((option: any) => ((option.full_name as string) || (option.name as string)).toLowerCase() === value.toLowerCase());
+      console.log(matchedOption, "matchOptions")
       if (matchedOption) {
         this.selectedOptions.add(matchedOption);
+        this.isValueSelected.emit(Array.from(this.selectedOptions))
       }
     });
+
     this.selectedValues = Array.from(this.selectedOptions);
     this.isAllSelected = this.selectedOptions.size === this.dropdownOption?.length;
     this.updateFormControl();
