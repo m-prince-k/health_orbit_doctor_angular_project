@@ -152,9 +152,9 @@ export class TemplateCreateFormComponent {
     console.log(this.patchTemplatePermission, "patchTemplatePermission")
     this.templatePermissionForm.patchValue({
       template_type: this.capitalizeFirstLetter(this.patchTemplatePermission),
-      visibility_to: [],
-      organisations: [],
-      specialities: []
+      // visibility_to: [],
+      // organisations: [],
+      // specialities: []
     });
 
   }
