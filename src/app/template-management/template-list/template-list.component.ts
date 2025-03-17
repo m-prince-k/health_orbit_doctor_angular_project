@@ -72,7 +72,7 @@ export class TemplateListComponent {
 
   templateListBackup: any;
 
-  pageSize!: number;
+  pageSize: number = 10;
   page!: number;
   totalItem!: number;
 
@@ -95,7 +95,6 @@ export class TemplateListComponent {
             if (response && response?.status === 200) {
               this.dataSource = response?.data;
               this.totalItem = response?.meta?.total;
-              this.pageSize = response?.meta?.per_page;
               this.page = response?.meta?.current_page;
               this.templateListBackup = this.dataSource;
               this.toasterService.showToaster({ title: 'Success', message: response?.message }, 'success-light',);
@@ -205,7 +204,6 @@ export class TemplateListComponent {
         if (response && response?.status === 200) {
           this.dataSource = response?.data;
           this.totalItem = response?.meta?.total;
-          this.pageSize = response?.meta?.per_page;
           this.page = response?.meta?.current_page;
           this.templateListBackup = this.dataSource;
           this.toasterService.showToaster({ title: 'Success', message: response?.message }, 'success-light',);
@@ -226,7 +224,6 @@ export class TemplateListComponent {
         if (response && response?.status === 200) {
           this.dataSource = response?.data;
           this.totalItem = response?.meta?.total;
-          this.pageSize = response?.meta?.per_page;
           this.page = response?.meta?.current_page;
           this.templateListBackup = this.dataSource;
           this.toasterService.showToaster({ title: 'Success', message: response?.message }, 'success-light',);
