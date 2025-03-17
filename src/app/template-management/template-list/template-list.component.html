@@ -131,12 +131,13 @@
     </div>
 
     <!-- Pagination -->
-         <div>
-             <mat-paginator [pageSize]="pageSize" [length]="totalItem" (page)="onPageChange($event)"></mat-paginator>
-          </div>
+    <div>
+        <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true"
+            [length]="totalItem" (page)="onPageChange($event)" showFirstLastButtons="true" [length]="totalItem"></mat-paginator>
+    </div>
 </div>
 
-<ng-template #changeToCommunity>
+<!-- <ng-template #changeToCommunity>
     <div class="createTemplateModal">
         <div class="modalHeader d-flex align-items-center justify-content-between">
             <h1 class="headline-medium">Change Private to Community</h1>
@@ -179,4 +180,4 @@
             </div>
         </div>
     </div>
-</ng-template>
+</ng-template> -->

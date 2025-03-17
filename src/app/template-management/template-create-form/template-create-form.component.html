@@ -45,8 +45,8 @@
                 </div>
                 <div class="col-12">
                     <div class="form-control-group mt-4 gap-4">
-                            <mat-label class="custom-label body-medium">Do you want to show this template on Chrome
-                                extension</mat-label>
+                        <mat-label class="custom-label body-medium">Do you want to show this template on Chrome
+                            extension</mat-label>
                         <mat-radio-group aria-labelledby="example-radio-group-label" class="custom-form-field"
                             formControlName="is_web_extension" color="primary" (change)="onPermissionChange($event)">
                             @for (permission of extensionPermission; track permission) {
@@ -55,7 +55,6 @@
                             </mat-radio-button>
                             }
                         </mat-radio-group>
-
                     </div>
                 </div>
             </div>
@@ -70,8 +69,8 @@
             </div>
             }
             @if (showEditPermissions) {
-            <div class="mt-4 permission">
-                <div class="editTemplateWrapper">
+            <div class="permission">
+                <div class="editTemplateWrapper mt-4">
                     <!-- <p class="managePermission"> -->
                     <div class="d-flex align-items-center justify-content-between">
                         <p class="mb-0 headline-medium">Manage Permissions & Access</p>
@@ -90,38 +89,33 @@
                         </div>
                         }
                         <div class="row mt-2">
-                            @if(patchTemplateAccess.length>
-                            0){
+                            <div class="col-12">
+                                @if(patchOraginationDropdown){
+                                <p class="custom-label body-medium">Template Access to organisation</p>
+                                <div class="editFormField mt-3">
+                                    {{patchOraginationDropdown}}</div>
+                                }
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            @if(patchSpealDropdown){
                             <div class="col-12">
                                 <p class="custom-label body-medium">Template Access to speciallity </p>
                                 <div class="editFormField mt-3">
-                                    {{patchTemplateAccess}}
+                                    {{patchSpealDropdown}}
                                 </div>
                             </div>
                             }
                         </div>
                         <div class="row mt-2">
-                            @if(patchDoctors.length>
-                            0){
+                            @if(patchDoctorDropdown){
                             <div class="col-12">
                                 <p class="custom-label body-medium">Template Access to doctors </p>
                                 <div class="editFormField mt-3">
-                                    {{patchDoctors}}
+                                    {{patchDoctorDropdown}}
                                 </div>
                             </div>
                             }
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-12">
-                                @if(templateOrganisation?.length >
-                                0){
-                                <div class="col-6">
-                                    <p class="custom-label body-medium">Template Access to organisation</p>
-                                    <div class="editFormField mt-3">
-                                        {{templateOrganisation}}</div>
-                                </div>
-                                }
-                            </div>
                         </div>
                         <div class="row mt-2">
                             @if(templatePermissionForm.value.organisations &&
@@ -177,10 +171,6 @@
             </div>
             }
         </form>
-
-        <!-- Template Type -->
-
-
     </div>
     <!-- </ng-template> -->
     <ng-template #createTemplate>
@@ -193,8 +183,7 @@
             </div>
             <form class="createTemplateForm" [formGroup]="templatePermissionForm" matDialogContent>
                 <div class="row">
-                    @if (authService.loginRole === loginRole.ROLE_A || authService.loginRole ===
-                    loginRole.ROLE_O) {
+                    @if (authService.loginRole === loginRole.ROLE_A || authService.loginRole === loginRole.ROLE_O) {
                     <div class="col-12">
                         <div class="form-control-group">
                             <mat-label class="custom-label body-medium">
@@ -221,37 +210,33 @@
                     }
                     @case ('Doctor') {
                     <div class="col-12">
-                        @if(doctorList && doctorList.length > 0){
                         <app-permission-dropdown [formGroup]="templatePermissionForm"
                             [formControlName]="'visibility_to'" [controlLabel]="'Select Doctor'"
                             [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
-                            [preSelectedValues]="patchDoctors" [isRequired]="true"></app-permission-dropdown>
+                            [preSelectedValues]="patchDoctorDropdown" [isRequired]="true"></app-permission-dropdown>
 
                         <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
                                 category will have access. To limit access, manually select specific doctors
                                 below.</span></p>
-                        }
                     </div>
                     }
                     @case ('Organisation') {
-                    @if (organizationList && organizationList.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
                         [searchByLabel]="'search by organization name'"
-                        (isValueSelected)="onOrganisationSelected($event)" [preSelectedValues]="patchTemplateAccess"
-                        [isRequired]="true">
+                        (isValueSelected)="onOrganisationSelected($event)"
+                        [preSelectedValues]="patchOraginationDropdown" [isRequired]="true">
                     </app-permission-dropdown>
-                    }
 
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
                         [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)"
-                        [isRequired]="true">
+                        [isRequired]="true" [preSelectedValues]="patchSpealDropdown">
                     </app-permission-dropdown>
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'">
+                        [searchByLabel]="'search by doctor name'" [preSelectedValues]="patchDoctorDropdown">
                     </app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
@@ -259,16 +244,15 @@
                     }
 
                     @case ('Speciality') {
-                    @if(specialityList && specialityList.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
                         [searchByLabel]="'search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
-                        [isRequired]="true"></app-permission-dropdown>
-                    }
+                        [isRequired]="true" [preSelectedValues]="patchSpealDropdown"></app-permission-dropdown>
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
+                        [searchByLabel]="'search by doctor name'"
+                        [preSelectedValues]="patchDoctorDropdown"></app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
                             category will have access. To limit access, manually select specific doctors below.</span>
