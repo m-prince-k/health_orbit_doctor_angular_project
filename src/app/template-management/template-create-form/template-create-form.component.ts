@@ -112,9 +112,9 @@ export class TemplateCreateFormComponent {
   }
   intitializeTemplateForm() {
     this.createTemplateForm = new FormGroup({
-      name: new FormControl('Hello', [Validators.required]),
-      content: new FormControl('Hello', [Validators.required]),
-      description: new FormControl('Hello', [Validators.required]),
+      name: new FormControl('', [Validators.required]),
+      content: new FormControl('', [Validators.required]),
+      description: new FormControl('', [Validators.required]),
       is_web_extension: new FormControl('No')
     })
 
