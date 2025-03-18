@@ -258,6 +258,7 @@ export class DrHomeComponent implements OnInit {
     const payload = {
       search_key: search_key,
       page:this.page,
+      per_page:this.pageSize
     };
     this.conversationService.getAllPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {

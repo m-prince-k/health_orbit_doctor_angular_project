@@ -1129,9 +1129,21 @@ export class DrNewConversationComponent implements OnInit {
     this.templeteService.fetchTemplateWithoutPagination().subscribe({
       next:(res:any)=>{
         if(res){
+          
           this.templateList = res?.data?.map((template:any)=>{
             return {...template,selected:false};
           });
+          const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
+          if (lastSelectedId) {
+            this.templateList.forEach((template: any) => {
+              if (template?.id === +lastSelectedId) {
+                template.selected = true;
+      
+              } else {
+                template.selected = false;
+              }
+            });
+          }
           this.templateListBackup = this.templateList;
 
           console.log(this.templateList, "new templateList")
@@ -1524,16 +1536,7 @@ export class DrNewConversationComponent implements OnInit {
   Generate_Summary() {
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
     console.log(this.encryptionService.getDecryptedData('last_session_modal_id'))
-    if (lastSelectedId) {
-      this.templateList.forEach((template: any) => {
-        if (template?.id === +lastSelectedId) {
-          template.selected = true;
-
-        } else {
-          template.selected = false;
-        }
-      });
-    }
+    
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
       width: '550px',
       disableClose: true,
