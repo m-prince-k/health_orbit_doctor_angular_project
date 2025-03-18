@@ -67,17 +67,19 @@
             </ng-container>
             <ng-container matColumnDef="Template Specialty">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Specialty</th>
-                <td mat-cell *matCellDef="let element" class="body-medium ellipsis"
-                    [matTooltip]="element.template_access_records?.[0]?.specialities?.join(', ') || '--'">
-                    {{ element.template_access_records?.[0]?.specialities?.join(', ') || '--' }}
+                <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
+                    @for (data of element.template_access_records?.[0]?.specialities; track $index) {
+                        <span [matTooltip]="data.name">{{data.name +', '}}</span>
+                    }
                 </td>
             </ng-container>
 
             <ng-container matColumnDef="Organization">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Organization</th>
-                <td mat-cell *matCellDef="let element" class="body-medium ellipsis"
-                    [matTooltip]="element.template_access_records?.[0]?.organisations?.join(', ') || '--'">
-                    {{ element.template_access_records?.[0]?.organisations?.join(', ') || '--' }}
+                <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
+                    @for (data of element.template_access_records?.[0]?.organisations; track $index) {
+                        <span [matTooltip]="data.name + ', '">{{data.name +', '}}</span>
+                    }
                 </td>
             </ng-container>
 

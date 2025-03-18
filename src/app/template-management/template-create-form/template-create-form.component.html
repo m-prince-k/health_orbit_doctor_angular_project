@@ -83,74 +83,45 @@
                         <div class="col-12">
                             <p class="custom-label body-medium">Template Permission</p>
                             <div class="editFormField mt-3">
-                                <span>{{ patchTemplatePermission}}</span>
+                                <span>{{patchTemplatePermission}}</span>
 
                             </div>
                         </div>
                         }
                         <div class="row mt-2">
-                            <div class="col-12">
-                                @if(patchOraginationDropdown){
-                                <p class="custom-label body-medium">Template Access to organisation</p>
-                                <div class="editFormField mt-3">
-                                    {{patchOraginationDropdown}}</div>
-                                }
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            @if(patchSpealDropdown){
-                            <div class="col-12">
-                                <p class="custom-label body-medium">Template Access to speciallity </p>
-                                <div class="editFormField mt-3">
-                                    {{patchSpealDropdown}}
-                                </div>
-                            </div>
-                            }
-                        </div>
-                        <div class="row mt-2">
-                            @if(patchDoctorDropdown){
-                            <div class="col-12">
-                                <p class="custom-label body-medium">Template Access to doctors </p>
-                                <div class="editFormField mt-3">
-                                    {{patchDoctorDropdown}}
-                                </div>
-                            </div>
-                            }
-                        </div>
-                        <div class="row mt-2">
-                            @if(templatePermissionForm.value.organisations &&
-                            templatePermissionForm.value.organisations.length >
+                            @if(patchOraginationDropdown &&
+                            patchOraginationDropdown.length >
                             0){
                             <div class="col-12">
                                 <p class="custom-label body-medium">Template Access to organisation </p>
                                 <div class="editFormField mt-3">
-                                    @for (data of templatePermissionForm.value.organisations; track $index) {
+                                    @for (data of patchOraginationDropdown; track $index) {
                                     <span>{{ data.full_name || data.name}},</span>
                                     }
                                 </div>
                             </div>
                             }
 
-                            @if(templatePermissionForm.value.specialities &&
-                            templatePermissionForm.value.specialities.length >
+                            @if(patchSpealDropdown &&
+                            patchSpealDropdown.length >
                             0){
                             <div class="col-12 mt-2">
                                 <p class="custom-label body-medium">Template Access to specialities </p>
                                 <div class="editFormField mt-3">
-                                    @for (data of templatePermissionForm.value.specialities; track $index) {
+                                    @for (data of patchSpealDropdown; track $index) {
                                     <span>{{ data.full_name || data.name}},</span>
                                     }
                                 </div>
                             </div>
                             }
 
-                            @if(templatePermissionForm.value.visibility_to &&
-                            templatePermissionForm.value.visibility_to.length >
+                            @if(patchDoctorDropdown &&
+                            patchDoctorDropdown.length >
                             0){
                             <div class="col-12 mt-2">
                                 <p class="custom-label body-medium">Doctors</p>
                                 <div class="editFormField mt-3">
-                                    @for (doctorData of templatePermissionForm.value.visibility_to; track $index) {
+                                    @for (doctorData of patchDoctorDropdown; track $index) {
                                     <span>{{ doctorData.full_name || doctorData.name}},</span>
                                     }
                                 </div>
@@ -225,14 +196,13 @@
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
                         [searchByLabel]="'search by organization name'"
                         (isValueSelected)="onOrganisationSelected($event)"
-                        [preSelectedValues]="patchOraginationDropdown" [isRequired]="true">
+                        [preSelectedValues]="patchOraginationDropdown" [isRequired]="true" (onRemoveFromSelection)="checkDependentValue($event)">
                     </app-permission-dropdown>
 
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
-                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)"
-                        [isRequired]="true" [preSelectedValues]="patchSpealDropdown">
+                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)" [preSelectedValues]="patchSpealDropdown">
                     </app-permission-dropdown>
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
