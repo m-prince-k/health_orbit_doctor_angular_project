@@ -77,7 +77,7 @@
                                     <a [href]="report_url || null" download class="action-btn"
                                         matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
                                             alt="import"></a>
-                                    
+
                                     }
                                 </div>
                             </div>
@@ -399,24 +399,29 @@
                             <div class="show-transcript h-100">
                                 <div class="contentbody h-100">
                                     @if(isHasError){
-                                        <div class="noteBanner my-3">
-                                            <p class="noteBannerText body-medium m-0">We are unable to process your audio due to the presence of silence or disturbances, which prevent successful processing.</p>
-                                        </div> 
+                                    <div class="noteBanner my-3">
+                                        <p class="noteBannerText body-medium m-0">We are unable to process your audio
+                                            due to the presence of silence or disturbances, which prevent successful
+                                            processing.</p>
+                                    </div>
                                     }
                                     @if (transcriptOption==='optimised') {
                                     <div class="d-flex align-items-center justify-content-between">
                                         <p class="subtitle-medium title">Optimised Transcript</p>
                                         <div class="d-flex align-items-center">
                                             <ng-container>
-                                                <button class="action-btn editSummary bg-transparent btn" matTooltip="Edit Optimize Transcript" (click)="editOptimizeTranscript()">
-                                        <img src="../../../assets/icons/edit.svg" alt="edit optimize transcript">
-                                    </button>
+                                                <button class="action-btn editSummary bg-transparent btn"
+                                                    matTooltip="Edit Optimize Transcript"
+                                                    (click)="editOptimizeTranscript()">
+                                                    <img src="../../../assets/icons/edit.svg"
+                                                        alt="edit optimize transcript">
+                                                </button>
                                             </ng-container>
-                                           <ng-container>
-                                            <p class="subtitle-medium mb-0 me-3">Timestamp</p>
-                                            <mat-slide-toggle color="primary" (change)="hideCitation($event)"
-                                                [checked]="isCitationOff"></mat-slide-toggle>
-                                           </ng-container>
+                                            <ng-container>
+                                                <p class="subtitle-medium mb-0 me-3">Timestamp</p>
+                                                <mat-slide-toggle color="primary" (change)="hideCitation($event)"
+                                                    [checked]="isCitationOff"></mat-slide-toggle>
+                                            </ng-container>
                                         </div>
                                     </div>
                                     @if (optimized_transcrip_value) {
@@ -672,20 +677,23 @@
             <div class="contentWrapper">
                 <div class="p-3 summary-wrapper">
                     @if (backupOptimizeData) {
-                        <ul class="doctorPatientConversation p-0 custom-scroll">
-                            @for (item of backupOptimizeData; track $index; let mainIndex = $index) {
-                            <li class="doctor mb-3">
-                                @if(item.start){
-                                <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff" >
-                                </p>
-                                }
-                                @if(item.text){
-                                <p class="speaker body" [innerHTML]="item.text" [class.editable]="isOptimizeTranscriptEditable" [contentEditable]="isOptimizeTranscriptEditable" (blur)="onSaveChanges($event, mainIndex)"></p>
-                                }
-                            </li>
+                    <ul class="doctorPatientConversation p-0 custom-scroll">
+                        @for (item of backupOptimizeData; track $index; let mainIndex = $index) {
+                        <li class="doctor mb-3">
+                            @if(item.start){
+                            <p class="speaker body" [innerHTML]="item.start" [hidden]="!isCitationOff">
+                            </p>
                             }
-                        </ul>
+                            @if(item.text){
+                            <p class="speaker body" [innerHTML]="item.text"
+                                [class.editable]="isOptimizeTranscriptEditable"
+                                [contentEditable]="isOptimizeTranscriptEditable"
+                                (blur)="onSaveChanges($event, mainIndex)"></p>
+                            }
+                        </li>
                         }
+                    </ul>
+                    }
                 </div>
             </div>
 
@@ -716,7 +724,7 @@
         </header>
         <main class="modal-body custom-scroll">
             <div class="contentWrapper">
-                <div class="p-3 summary-wrapper">
+                <div class="p-3 summary-wrapper custom-scroll">
                     @if(backupSummaryData.length){
                     @for (item of backupSummaryData; track $index; let mainIndex = $index) {
                     @if(item){
@@ -808,7 +816,7 @@
                     }
                     }
                     @else {
-                        <p class="body" [class.editable]="isSummaryEditable" [innerHTML]="item.value || ''"
+                    <p class="body" [class.editable]="isSummaryEditable" [innerHTML]="item.value || ''"
                         [contentEditable]="isSummaryEditable" (blur)="onItemBlur($event,mainIndex)"></p>
                     }
                     }
