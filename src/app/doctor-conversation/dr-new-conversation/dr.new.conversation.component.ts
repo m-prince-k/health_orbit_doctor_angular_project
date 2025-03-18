@@ -554,14 +554,9 @@ export class DrNewConversationComponent implements OnInit {
           if (this.retryTranscriptPayload) {
             this.isCitationOff = false;
             this.transcriptOption = 'original';
-            this.optimized_transcrip_value = '';
             this.summaryDataValue = [];
             this.summaryToggaled = false;
-            if (this.taskId) {
-              this.fetchTaskDetails(this.taskId, this.isAudioRecordedBackup);
-            } else {
-              this.checkAudioRecorded(this.retryTranscriptPayload, true);
-            }
+            this.checkAudioRecorded(this.retryTranscriptPayload, true);
           }
         }
       }
