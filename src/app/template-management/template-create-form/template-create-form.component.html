@@ -202,8 +202,7 @@
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
-                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)"
-                        [isRequired]="true" [preSelectedValues]="patchSpealDropdown">
+                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)" [preSelectedValues]="patchSpealDropdown">
                     </app-permission-dropdown>
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
