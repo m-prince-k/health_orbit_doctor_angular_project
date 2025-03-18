@@ -55,8 +55,11 @@ export class DrHomeComponent implements OnInit {
 
   // tableConfiguration 
 
-  tableColumn: string[] = ['PatientId', 'PatientName', 'Gender', 'Age', 'Blood', 'Weight', 'Consultations', 'PatientType', 'Lastvisit', 'LastActivity', 'Action'];
+  tableColumn: string[] = ['PatientName','PatientId','Gender', 'Age', 'Blood', 'Weight', 'Consultations', 'PatientType', 'Lastvisit', 'LastActivity', 'Action'];
   dataSource: any = [];
+  pageSize:number = 12;
+  page:number = 1;
+  totalItem!:number;
 
 
   chnageDetc = inject(ChangeDetectorRef);
@@ -88,6 +91,12 @@ export class DrHomeComponent implements OnInit {
     if (target.closest('.new-consultationBtn') || target.closest('.consultationFormWrapper') || target.closest('.cdk-overlay-container') || target.closest('.consultationFormWrapper')) return;
     this.isShowForm = false
     this.selectedIndex = null
+  }
+
+  onPageChange(event: any) {
+    this.page = event.pageIndex + 1;
+    this.pageSize = event.pageSize;
+    this.getPatientList('');
   }
 
   ngOnInit(): void {
@@ -245,11 +254,13 @@ export class DrHomeComponent implements OnInit {
   }
   getPatientList(search_key: string) {
     const payload = {
-      search_key: search_key
+      search_key: search_key,
+      page:this.page,
     };
     this.conversationService.getAllPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         if (res?.data) {
+          this.totalItem = res?.meta?.total;
           this.patientListData = res.data;
           this.patientListData = this.patientListData.map((patientList: any) => {
             return {
