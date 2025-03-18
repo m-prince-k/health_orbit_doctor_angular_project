@@ -16,9 +16,9 @@
         }
 
         <!-- Selected Mat Chips -->
-        @if(selectedValues.length > 0) {
+        @if(control.value.length > 0) {
         <div class="selectedChipsWrapper custom-scroll">
-            @for (selected of selectedValues; track $index) {
+            @for (selected of control.value; track $index) {
             <mat-chip class="selectedChip">
                 <div class="d-flex align-items-center justify-content-between">
                     <span class="chipText body">{{ selected.full_name || selected.name}}</span>
@@ -37,7 +37,7 @@
             [cdkConnectedOverlayPanelClass]="'customSearchDropdown'" [cdkConnectedOverlayWidth]="triggerButtonWidth"
             (backdropClick)="closeDropdown()">
             <div class="dropdownContent">
-                <p class="subtitle dropdownTitle">{{searchByLabel}}</p>
+                <!-- <p class="subtitle dropdownTitle">{{searchByLabel}}</p> -->
                 <div class="dropDownSearch">
                     <img src="../../../../assets/icons/search.svg" alt="dropdownSearch">
                     <input type="text" [placeholder]="searchByLabel" class="searchInput body"

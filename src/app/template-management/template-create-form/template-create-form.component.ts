@@ -1,5 +1,5 @@
 import { CommonService } from './../../shared/services/common.service';
-import { ChangeDetectorRef, Component, ElementRef, inject, QueryList, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, QueryList, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,7 +14,6 @@ import { TemplateService } from '../template.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GENERATETEMPLATE } from '../template.modal';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
-import { takeUntil } from 'rxjs';
 interface Doctor {
   id: number;
   full_name: string;
@@ -43,6 +42,8 @@ export class TemplateCreateFormComponent {
   cdRef = inject(ChangeDetectorRef);
   toasterService = inject(ToasterService);
   activedRoute = inject(ActivatedRoute);
+
+  private destroyRef = inject(DestroyRef);
 
   loginRole = Role;
 
@@ -96,6 +97,11 @@ export class TemplateCreateFormComponent {
     if(this.template_id){
       this.fetchTemplateBasedOnTemplateId(this.template_id)
     }
+  }
+
+
+  checkDependentValue(event:any){
+    console.log(event);
   }
 
 

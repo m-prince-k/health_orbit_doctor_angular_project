@@ -30,12 +30,14 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
   @Input() hintMessage!: string;
 
   @Output() isValueSelected = new EventEmitter<Array<any>>();
+  @Output() onRemoveFromSelection = new EventEmitter<Array<any>>();
 
   control!: FormControl;
   selectedOptions: Set<any> = new Set();
   selectedValues: any[] = [];
   isAllSelected: boolean = false;
   isDropdownOpen: boolean = false;
+  showSearch:boolean = false;
   backupDropdownOption: any[] = [];
   searchKey: string = '';
 
@@ -94,6 +96,10 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
     if (this.control.value && this.control.value.length > 0 && this.dropdownOption) {
       this.setPreselectedValues();
     }
+  }
+
+  onSearchBlur(){
+
   }
 
   ngOnInit() {
@@ -159,6 +165,7 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
   removeChip(option: any) {
     this.selectedOptions.delete(option);
     this.selectedValues = Array.from(this.selectedOptions);
+    this.isValueSelected.emit(this.selectedValues);
     this.updateFormControl();
   }
   filterOption(event: any) {

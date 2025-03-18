@@ -196,7 +196,7 @@
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
                         [searchByLabel]="'search by organization name'"
                         (isValueSelected)="onOrganisationSelected($event)"
-                        [preSelectedValues]="patchOraginationDropdown" [isRequired]="true">
+                        [preSelectedValues]="patchOraginationDropdown" [isRequired]="true" (onRemoveFromSelection)="checkDependentValue($event)">
                     </app-permission-dropdown>
 
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
