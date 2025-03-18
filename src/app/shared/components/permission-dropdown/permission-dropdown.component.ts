@@ -89,8 +89,9 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
     this.dropdownOption = this.dropdownOption;
     this.backupDropdownOption = this.dropdownOption;
 
-    console.log(this.preSelectedValues, "this.preSelectedValues")
-    if (this.preSelectedValues && this.preSelectedValues.length > 0 && this.dropdownOption) {
+    console.log(this.control.value, "permission dropdown")
+
+    if (this.control.value && this.control.value.length > 0 && this.dropdownOption) {
       this.setPreselectedValues();
     }
   }
@@ -114,8 +115,8 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
   setPreselectedValues() {
     this.selectedOptions.clear();
 
-    this.preSelectedValues.forEach((value: string) => {
-      const matchedOption = this.dropdownOption.find((option: any) => ((option.full_name as string) || (option.name as string)).toLowerCase() === value.toLowerCase());
+    this.control.value.forEach((value: any) => {
+      const matchedOption = this.dropdownOption.find((option: any) => (option.id === value.id));
       console.log(matchedOption, "matchOptions")
       if (matchedOption) {
         this.selectedOptions.add(matchedOption);
@@ -160,28 +161,6 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
     this.selectedValues = Array.from(this.selectedOptions);
     this.updateFormControl();
   }
-  // removeChip(option: any) {
-  //   console.log("Before Removing:", JSON.stringify(this.selectedOptions));
-
-  //   // Remove the speciality from selectedOptions
-  //   this.selectedOptions = new Set(Array.from(this.selectedOptions)?.filter((item: any) => item.id !== option.id));
-
-  //   console.log("After Removing:", JSON.stringify(this.selectedOptions));
-
-  //   // Update orgSelectedDoctors: Remove doctors only if they are not present in other selected specialities
-  //   this.orgSelectedDoctors = this.orgSelectedDoctors.filter((doctor: any) => {
-  //     return Array.from(this.selectedOptions).some((speciality: any) =>
-  //       speciality.doctors.some((d: any) => d.id === doctor.id)
-  //     );
-  //   });
-
-  //   console.log("Updated orgSelectedDoctors:", JSON.stringify(this.orgSelectedDoctors));
-
-  //   // Emit the updated selection
-  //   this.isValueSelected.emit(Array.from(this.selectedOptions));
-
-  //   this.updateFormControl();
-  // }
   filterOption(event: any) {
     this.searchKey = event.target.value;
     let value = event.target.value.trim().toLowerCase();

@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, ElementRef, inject, QueryList, TemplateRe
 import { SharedModule } from '../../shared/shared.module';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Role } from '../../shared/enum/role';
 import { AuthService } from '../../shared/services/auth.service';
 import { DoctorService } from '../../shared/services/doctor.service';
@@ -14,6 +14,7 @@ import { TemplateService } from '../template.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GENERATETEMPLATE } from '../template.modal';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import { takeUntil } from 'rxjs';
 interface Doctor {
   id: number;
   full_name: string;
@@ -41,6 +42,7 @@ export class TemplateCreateFormComponent {
   CommonService = inject(CommonService);
   cdRef = inject(ChangeDetectorRef);
   toasterService = inject(ToasterService);
+  activedRoute = inject(ActivatedRoute);
 
   loginRole = Role;
 
@@ -71,9 +73,9 @@ export class TemplateCreateFormComponent {
 
 
   // For Pre Select Dropdown option
-  patchOraginationDropdown!: string;
-  patchSpealDropdown!: string;
-  patchDoctorDropdown!: string;
+  patchOraginationDropdown!: any;
+  patchSpealDropdown!: any;
+  patchDoctorDropdown!: any;
 
   isPermissionChanged: boolean = false;
 
@@ -89,27 +91,46 @@ export class TemplateCreateFormComponent {
     if (this.authService.loginRole === this.loginRole.ROLE_O) {
       this.templatePermission = ['Doctor', 'Speciality'];
     }
-    const storedData = sessionStorage.getItem('templateData');
-    if (storedData) {
-      const data = JSON.parse(storedData);
-      console.log("Template Data", data);
-      this.showEditPermissions = true;
-      this.patchTemplateForm(data);
-      this.template_id = data?.id;
-      this.patchTemplatePermission = data?.template_type;
-      this.patchTemplateAccess = data?.template_access_records?.[0]?.specialities || data?.template_access_records?.[0]?.organisations || "";
-      // Pre Select Dropdown Options
-      this.patchDoctorDropdown = data?.template_access_records?.[0]?.visibility_to;
-      this.patchOraginationDropdown = data?.template_access_records?.[0]?.organisations;
-      this.patchSpealDropdown = data?.template_access_records?.[0]?.specialities;
-      if (this.template_Permission.includes("organisation")) {
-        this.templateOrganisation = data?.template_access_records?.[0]?.organisations;
-      }
-    } else {
-      this.patchTemplatePermission = "global";
-    }
 
+    this.template_id = +this.activedRoute.snapshot.paramMap.get('id')!;
+    if(this.template_id){
+      this.fetchTemplateBasedOnTemplateId(this.template_id)
+    }
   }
+
+
+  fetchTemplateBasedOnTemplateId(templateId:number){
+    this.templateService.getTemplatePreview(templateId).pipe().subscribe((res: any) => {
+      if (res && res.status === 200) {
+        // this.CommonService.setTemplateData(res?.data);
+        const templateData = res.data[0];
+        this.createTemplateForm.patchValue({
+          name:templateData?.name,
+          description:templateData?.description,
+          content:templateData?.content
+        });
+        this.templatePermissionForm.patchValue({
+          template_type:this.capitalizeFirstLetter(templateData?.template_type),
+          organisations:templateData?.template_access_records?.[0]?.organisations,
+          specialities:templateData?.template_access_records?.[0]?.specialities,
+          visibility_to:templateData?.template_access_records?.[0]?.visibility_to
+        });
+
+        this.patchTemplatePermission = this.capitalizeFirstLetter(templateData?.template_type);
+        this.patchDoctorDropdown = templateData?.template_access_records?.[0]?.visibility_to;
+        this.patchOraginationDropdown = templateData?.template_access_records?.[0]?.organisations;
+        this.patchSpealDropdown = templateData?.template_access_records?.[0]?.specialities
+
+        this.showEditPermissions = true;
+        console.log(this.templatePermissionForm.value);
+
+        this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
+      } else {
+        this.toasterService.showToaster({ title: 'Error', message: "Failed to Fetching templates!" }, 'error-light');
+      }
+    });
+  }
+
   intitializeTemplateForm() {
     this.createTemplateForm = new FormGroup({
       name: new FormControl('', [Validators.required]),
@@ -148,15 +169,8 @@ export class TemplateCreateFormComponent {
       width: '800px',
       disableClose: true,
     })
-    this.showEditPermissions = false;
+    this.showEditPermissions = true;
     console.log(this.patchTemplatePermission, "patchTemplatePermission")
-    this.templatePermissionForm.patchValue({
-      template_type: this.capitalizeFirstLetter(this.patchTemplatePermission),
-      // visibility_to: [],
-      // organisations: [],
-      // specialities: []
-    });
-
   }
   capitalizeFirstLetter(value: string): string {
     if (!value) return '';
@@ -170,12 +184,6 @@ export class TemplateCreateFormComponent {
 
     this.orgSelectedSpecialities = [];
     this.orgSelectedDoctors = [];
-
-    this.patchDoctorDropdown = "";
-    this.patchOraginationDropdown = "";
-    this.patchSpealDropdown = "";
-
-
     this.templatePermissionForm.patchValue({
       'visibility_to': [],
       'organisations': [],
@@ -240,13 +248,11 @@ export class TemplateCreateFormComponent {
   }
   savePermissions() {
     this.showEditPermissions = true;
-    this.patchTemplateAccess = "";
-    this.templateOrganisation = "";
-    this.patchDoctorDropdown = '';
-    this.patchOraginationDropdown = '';
-    this.patchSpealDropdown = '';
     this.patchTemplatePermission = this.templatePermissionForm.value.template_type;
-    this.template_Permission = this.templatePermissionForm.value.organisations || this.templatePermissionForm.value.specialities;
+    this.patchOraginationDropdown = this.templatePermissionForm.value.organisations;
+    this.patchSpealDropdown = this.templatePermissionForm.value.specialities;
+    this.patchDoctorDropdown = this.templatePermissionForm.value.visibility_to;
+    console.log(this.templatePermissionForm.value, "while saving");
     this.closeDialog();
   }
 

@@ -12,6 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { TemplateService } from '../template.service';
+import { CommonModule } from '@angular/common';
 interface Doctor {
   id: number;
   name: string;
@@ -20,7 +21,7 @@ interface Doctor {
 @Component({
   selector: 'app-template-list',
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, CommonModule],
   templateUrl: './template-list.component.html',
   styleUrl: './template-list.component.scss'
 })
@@ -292,17 +293,17 @@ export class TemplateListComponent {
       }
     });
   }
-  editTemplate(element: any): void {
-    this.templateService.getTemplatePreview(element).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-      if (res && res.status === 200) {
-        // this.CommonService.setTemplateData(res?.data);
-        const templateData = res.data[0];
-        sessionStorage.setItem('templateData', JSON.stringify(templateData));
-        this.router.navigate(['/home/organisation/templatelist/template-form']);
-        this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
-      } else {
-        this.toasterService.showToaster({ title: 'Error', message: "Failed to Fetching templates!" }, 'error-light');
-      }
-    });
+  editTemplate(templateId: string): void {
+    this.router.navigate(['/home/organisation/templatelist/template-form/'+templateId]);
+    // this.templateService.getTemplatePreview(element).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+    //   if (res && res.status === 200) {
+    //     // this.CommonService.setTemplateData(res?.data);
+    //     const templateData = res.data[0];
+    //     sessionStorage.setItem('templateData', JSON.stringify(templateData));
+    //     this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
+    //   } else {
+    //     this.toasterService.showToaster({ title: 'Error', message: "Failed to Fetching templates!" }, 'error-light');
+    //   }
+    // });
   }
 }
