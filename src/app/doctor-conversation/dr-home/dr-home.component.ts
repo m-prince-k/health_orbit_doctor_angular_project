@@ -19,6 +19,7 @@ import { RecodingService } from '../../shared/services/recoding.service';
 import { DateService } from '../../shared/services/date.service';
 import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../shared/services/auth.service';
 
 
 @Component({
@@ -69,6 +70,7 @@ export class DrHomeComponent implements OnInit {
   dateService = inject(DateService);
   askAiService = inject(AskAiService);
 
+  authService = inject(AuthService)
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
   @ViewChild('editPatientConfirmation', { static: true }) editPatientConfirmation!: TemplateRef<unknown>;
@@ -290,30 +292,27 @@ export class DrHomeComponent implements OnInit {
             }
           })
           this.consultationId = res?.data?.last_consultation_id;
-          if (!this.patientListData.length) {
-            this.router.navigate([`/doctor/new-conversation`]);
-            this.toasterService.showToaster({
-              title: 'Error',
-              message: res?.message
-            }, 'error-light')
-          }
+          
           this.chnageDetc.detectChanges();
+        }else{
+          this.toasterService.showToaster({
+            message: res?.message
+          }, 'info-light')
+          this.addPatient();
         }
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {
           this.toasterService.showToaster({
-            title: 'Error',
-            message:err?.error?.message || err.error
-          }, 'error-light')
-          this.patientListData = [];
-          this.chnageDetc.detectChanges();
-        }else{
+            message: err?.error?.message
+          }, 'info-light');
+        } else {
           this.toasterService.showToaster({
             title: 'Error',
-            message:err?.error?.message || err.error
-          }, 'error-light')
+            message: err?.error?.message || err?.error
+          }, 'error-light');
         }
+        this.chnageDetc.detectChanges();
       },
     });
   }

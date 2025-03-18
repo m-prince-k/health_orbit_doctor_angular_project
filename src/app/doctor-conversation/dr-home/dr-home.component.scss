@@ -117,6 +117,25 @@
             height: unset;
         }
 
+        .welcomeMsg {
+            background: linear-gradient(to right, #592DE8, #B8858A);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+            @media screen and (max-width:568px){
+                font-size: 3.2rem;
+                text-align: center;
+            }
+        }
+
+        .welcomeDescription {
+            color: $Neutral_700;
+            @media screen and (max-width:568px){
+                font-size: 2rem;
+                text-align: center;
+            }
+        }
+
         .list-item {
             background-color: #FCFCFD;
             border: 1px solid #EAE7EE;
