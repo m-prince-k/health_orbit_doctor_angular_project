@@ -183,7 +183,7 @@
                     <div class="col-12">
                         <app-permission-dropdown [formGroup]="templatePermissionForm"
                             [formControlName]="'visibility_to'" [controlLabel]="'Select Doctor'"
-                            [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
+                            [dropdownOption]="doctorList" [searchByLabel]="'Search by doctor name'"
                             [preSelectedValues]="patchDoctorDropdown" [isRequired]="true"></app-permission-dropdown>
 
                         <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
@@ -194,7 +194,7 @@
                     @case ('Organisation') {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organization name'"
+                        [searchByLabel]="'Search by organization name'"
                         (isValueSelected)="onOrganisationSelected($event)"
                         [preSelectedValues]="patchOraginationDropdown" [isRequired]="true" (onRemoveFromSelection)="checkDependentValue($event)">
                     </app-permission-dropdown>
@@ -202,11 +202,11 @@
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
-                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)" [preSelectedValues]="patchSpealDropdown">
+                        [searchByLabel]="'Search by specialty name'" (isValueSelected)="onSpecialitySelected($event)" [preSelectedValues]="patchSpealDropdown">
                     </app-permission-dropdown>
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'" [preSelectedValues]="patchDoctorDropdown">
+                        [searchByLabel]="'Search by doctor name'" [preSelectedValues]="patchDoctorDropdown">
                     </app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
@@ -216,12 +216,12 @@
                     @case ('Speciality') {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
-                        [searchByLabel]="'search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
+                        [searchByLabel]="'Search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
                         [isRequired]="true" [preSelectedValues]="patchSpealDropdown"></app-permission-dropdown>
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'"
+                        [searchByLabel]="'Search by doctor name'"
                         [preSelectedValues]="patchDoctorDropdown"></app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
