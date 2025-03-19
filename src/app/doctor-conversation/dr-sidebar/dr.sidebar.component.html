@@ -33,12 +33,12 @@
         </ul>
         }@else {
         <ul>
-            <!-- @for (item of salesRole; track $index) {
+            @for (item of salesRole; track $index) {
             <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass">
                 <img [src]="item.icon" alt="logo">
                 <p>{{item.label}}</p>
             </li>
-            } -->
+            }
         </ul>
         }
         <!-- <li routerLinkActive="active-route">
