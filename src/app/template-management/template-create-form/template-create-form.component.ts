@@ -107,6 +107,9 @@ export class TemplateCreateFormComponent {
       this.orgSelectedDoctors = [];
       this.orgSelectedSpecialities = [];
       console.log("All selections cleared as no organization is selected.");
+      this.templatePermissionForm.get('organisations')?.setValue([]);
+      this.templatePermissionForm.get('specialities')?.setValue([]);
+      this.templatePermissionForm.get('visibility_to')?.setValue([]);
       return;
     }
   
