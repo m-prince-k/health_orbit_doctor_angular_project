@@ -1,0 +1,8 @@
+
+@if(summaryData){
+    <ng-container>
+        @for (key of summaryKeys; track $index) {
+            <app-data-node [node]="summaryData[key]" [depth]="0" [isEditable]="isEditable"></app-data-node>
+        }
+    </ng-container>
+}
