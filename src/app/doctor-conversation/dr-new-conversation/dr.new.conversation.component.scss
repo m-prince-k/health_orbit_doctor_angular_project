@@ -977,6 +977,7 @@
 
       .summary-wrapper{
         flex: 1;
+        overflow: auto;
       }
       
       .instructionWrapper{
@@ -985,6 +986,7 @@
         background-color: $primary_blue_100;
         border-radius: 8px;
       }
+      height:100%;
     }
 
   }

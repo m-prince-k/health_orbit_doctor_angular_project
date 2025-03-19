@@ -9,6 +9,8 @@
     border: 1px solid $Neutral_300;
     height: 100%;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
     @media screen and (max-width:576px) {
         overflow-y: auto;;
     }
@@ -105,7 +107,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 18px;
-        height: calc(100% - 80px);
+        height: 100%;
         overflow-y: auto;
         overflow-x: hidden;
         align-content: flex-start;
@@ -113,6 +115,25 @@
             display: block;
             overflow: hidden;
             height: unset;
+        }
+
+        .welcomeMsg {
+            background: linear-gradient(to right, #592DE8, #B8858A);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+            @media screen and (max-width:568px){
+                font-size: 3.2rem;
+                text-align: center;
+            }
+        }
+
+        .welcomeDescription {
+            color: $Neutral_700;
+            @media screen and (max-width:568px){
+                font-size: 2rem;
+                text-align: center;
+            }
         }
 
         .list-item {

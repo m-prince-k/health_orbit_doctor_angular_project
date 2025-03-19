@@ -16,6 +16,7 @@ export class TemplateService {
   private templateStatus = 'templates/visibility';
   private DELETE_TEMPLATE = 'templates/delete';
   private templatepreview = 'templates/preview';
+  private templatePagination = 'templates/summary-template-access';
   http = inject(HttpClient);
   private edit_Template = 'templates/edit';
 
@@ -30,6 +31,10 @@ export class TemplateService {
   fetchTemplateList(page: number = 1, pageSize?: number) {
     return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}&per_page=${pageSize}`);
   }
+
+  fetchTemplateWithoutPagination(){
+    return this.http.get(`${environment.url}${this.templatePagination}`)
+  }
   fetchTemplateSearched(searchKey: string = '') {
     return this.http.get(`${environment.url}${this.fetchTemplates}?search_key=${encodeURIComponent(searchKey)}`);
   }
@@ -37,7 +42,7 @@ export class TemplateService {
     return this.http.post(`${environment.url}${this.templateStatus}`, payload)
   }
   deleteTemplate(payload: any): Observable<any> {
-    return this.http.post(`${environment.url}${this.DELETE_TEMPLATE}`,  { template_id: payload });
+    return this.http.post(`${environment.url}${this.DELETE_TEMPLATE}`, { template_id: payload });
   }
   getTemplatePreview(templateId: number): Observable<any> {
     return this.http.get(`${environment.url}${this.templatepreview}/${templateId}`);

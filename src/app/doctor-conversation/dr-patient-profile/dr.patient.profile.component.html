@@ -8,10 +8,18 @@
             <p class="patientName">{{patientData?.name?patientData?.name:'Patient Name'}}</p>
         </div>
         <div class="p-id">
-            <p class="gender">{{patientData?.gender? (patientData?.gender |
-                titlecase):'Gender'}}, {{patientData?.age?patientData?.age:'0'}} Years, {{patientData?.state}}</p>
-            <p class="ids">ID: {{patientData?.patient_id?patientData?.patient_id:'--'}}</p>
+            <p class="gender">
+                <ng-container *ngIf="patientData?.gender">{{ patientData.gender | titlecase }}</ng-container>
+                <ng-container *ngIf="patientData?.age">
+                    <span *ngIf="patientData.gender">,</span> {{ patientData.age }} Years
+                </ng-container>
+                <ng-container *ngIf="patientData?.state">
+                    <span *ngIf="patientData.gender || patientData.age">,</span> {{ patientData.state }}
+                </ng-container>
+            </p>
+            <p class="ids" *ngIf="patientData?.patient_id">ID: {{ patientData.patient_id }}</p>
         </div>
+
         <div class="meta-data">
             <div class="meta">
                 <div class="meta-name"><span>Blood</span></div>

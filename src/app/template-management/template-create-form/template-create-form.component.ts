@@ -513,6 +513,7 @@ export class TemplateCreateFormComponent {
     }else{
       this.orgSelectedDoctors = [];
       this.templatePermissionForm.get('specialities')?.setValue(this.orgSelectedDoctors);
+      this.templatePermissionForm.get('visibility_to')?.setValue([]);
       this.templatePermissionForm.get('specialities')?.setValidators(Validators.required);
       this.templatePermissionForm.updateValueAndValidity();
     }
@@ -534,10 +535,12 @@ export class TemplateCreateFormComponent {
   onSpecialityRemovedSelected(selectedSpel: any) {
     console.log(selectedSpel, "onSpecialityRemovedSelected");
     console.log(this.allOrgDoctors, "onSpecialityRemovedSelected");
-  
+
     // If no specialties are selected, return all doctors
     if (!selectedSpel || selectedSpel.length === 0) {
       this.orgSelectedDoctors = [...this.allOrgDoctors!]; // Return all doctors
+      this.templatePermissionForm.get('visibility_to')?.setValue([]);
+      this.templatePermissionForm.updateValueAndValidity();
       return;
     }
   
