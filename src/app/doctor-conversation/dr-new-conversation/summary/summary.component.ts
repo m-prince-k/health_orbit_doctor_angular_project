@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DataNodeComponent } from './data-node/data-node.component';
 
 @Component({
@@ -14,14 +14,19 @@ export class SummaryComponent {
   @Input() summaryData!:any;
   @Input() isEditable:boolean = false;
 
+  @Output() emitHighlightedText = new EventEmitter();
+  
+
 
   summaryKeys!:Array<string>;
 
 
 
   ngOnInit(){
-    console.log(this.summaryData, "this.summaryData");
     this.summaryKeys = Object.keys(this.summaryData);
-    console.log(this.summaryKeys, "summary keys")
+  }
+
+  emitHighlight(event:any){
+    this.emitHighlightedText.emit(event);
   }
 }
