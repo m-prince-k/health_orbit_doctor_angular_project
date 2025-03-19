@@ -16,7 +16,7 @@
         }
 
         <!-- Selected Mat Chips -->
-        @if(control.value.length > 0) {
+        @if(control.value && control.value.length > 0) {
         <div class="selectedChipsWrapper custom-scroll">
             @for (selected of control.value; track $index) {
             <mat-chip class="selectedChip">

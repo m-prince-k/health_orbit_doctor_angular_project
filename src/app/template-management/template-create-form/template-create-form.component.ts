@@ -100,9 +100,48 @@ export class TemplateCreateFormComponent {
   }
 
 
-  checkDependentValue(event:any){
-    console.log(event);
+  onOrganisationRemoved(selectedOrg: any) {
+    // If no organizations are selected, reset all arrays
+    if (!selectedOrg || selectedOrg.length === 0) {
+      this.allOrgDoctors = [];
+      this.orgSelectedDoctors = [];
+      this.orgSelectedSpecialities = [];
+      console.log("All selections cleared as no organization is selected.");
+      return;
+    }
+  
+    // Filter to keep only doctors from remaining selected organizations
+    let remainingDoctors: any[] = [];
+    let remainingSpecialities: any[] = [];
+  
+    selectedOrg.forEach((org: any) => {
+      if (org.doctors && org.doctors.length > 0) {
+        remainingDoctors.push(...org.doctors);
+  
+        org.doctors.forEach((doctor: any) => {
+          if (doctor.specialities && doctor.specialities.length > 0) {
+            const filteredSpecialities = doctor.specialities.filter((s: any) => s.name?.trim());
+            remainingSpecialities.push(...filteredSpecialities);
+          }
+        });
+      }
+    });
+  
+    // Remove duplicates from specialities
+    this.orgSelectedSpecialities = Array.from(
+      new Set(remainingSpecialities.map((s: any) => JSON.stringify(s)))
+    ).map((s: string) => JSON.parse(s));
+  
+    // Update doctors list
+    this.allOrgDoctors = remainingDoctors;
+    this.orgSelectedDoctors = [...this.allOrgDoctors];
+  
+    console.log(this.orgSelectedSpecialities, "Updated Specialities after removal");
+    console.log(this.orgSelectedDoctors, "Updated Doctors after removal");
   }
+  
+  
+  
 
 
   fetchTemplateBasedOnTemplateId(templateId:number){
@@ -113,8 +152,11 @@ export class TemplateCreateFormComponent {
         this.createTemplateForm.patchValue({
           name:templateData?.name,
           description:templateData?.description,
-          content:templateData?.content
+          content:templateData?.content,
+          is_web_extension:templateData?.is_web_extension ? 'Yes' :'No'
         });
+        this.orgSelectedDoctors = [];
+        this.orgSelectedSpecialities = [];
         this.templatePermissionForm.patchValue({
           template_type:this.capitalizeFirstLetter(templateData?.template_type),
           organisations:templateData?.template_access_records?.[0]?.organisations,
@@ -123,9 +165,9 @@ export class TemplateCreateFormComponent {
         });
 
         this.patchTemplatePermission = this.capitalizeFirstLetter(templateData?.template_type);
-        this.patchDoctorDropdown = templateData?.template_access_records?.[0]?.visibility_to;
-        this.patchOraginationDropdown = templateData?.template_access_records?.[0]?.organisations;
-        this.patchSpealDropdown = templateData?.template_access_records?.[0]?.specialities
+        this.patchDoctorDropdown = templateData?.template_access_records?.[0]?.visibility_to || [];
+        this.patchOraginationDropdown = templateData?.template_access_records?.[0]?.organisations || [];
+        this.patchSpealDropdown = templateData?.template_access_records?.[0]?.specialities || []
 
         this.showEditPermissions = true;
         console.log(this.templatePermissionForm.value);
@@ -219,10 +261,18 @@ export class TemplateCreateFormComponent {
 
   closeDialog() {
     this.showEditPermissions = true;
+    console.log(this.patchDoctorDropdown, this.patchOraginationDropdown, this.patchSpealDropdown, this.patchTemplatePermission);
+    this.templatePermissionForm.patchValue({
+      template_type:this.capitalizeFirstLetter(this.patchTemplatePermission),
+      visibility_to:this.patchDoctorDropdown,
+      organisations: this.patchOraginationDropdown,
+      specialities: this.patchSpealDropdown,
+    });
+    console.log(this.templatePermissionForm.value)
     this.modalService.closeAll();
   }
   createTemplatePayload() {
-    console.log(this.createTemplateForm.value, "createTemplateForm");
+    console.log(this.createTemplateForm.value, "createTemplateForm" , this.templatePermissionForm.value,"templatePermissionForm");
     if (this.createTemplateForm.invalid) {
       this.toasterService.showToaster({
         title: "Error",
@@ -320,7 +370,6 @@ export class TemplateCreateFormComponent {
 
 
   onOrganisationSelected(event: any) {
-    console.log(event, "aaa");
     let allSpecialties: any[] = [];
     let allDoctors: any[] = [];
 
@@ -355,7 +404,6 @@ export class TemplateCreateFormComponent {
 
 
   isValueSelected(event: any) {
-    console.log(event, "Selected Organizations");
 
     // Extract specialties from all selected organizations
     let allSpecialties: any[] = [];
@@ -445,9 +493,22 @@ export class TemplateCreateFormComponent {
   }
 
   onSpecialityChanged(selectedSep: any) {
-    this.isShowAnotherDropdown = selectedSep;
     this.orgSelectedDoctors = selectedSep?.flatMap((obj: any) => obj.doctors || null);
-    console.log(this.orgSelectedDoctors, "orgSelectedDoctors")
+    console.log(this.orgSelectedDoctors, "onSpecialityChanged")
+  }
+
+
+
+
+  onSpecialityRemoved(selectedSep:any){
+    console.log(selectedSep,"onSpecialityRemoved")
+    if(selectedSep.length){
+      this.orgSelectedDoctors = selectedSep?.flatMap((obj: any) => obj.doctors || null);
+    }else{
+      this.orgSelectedDoctors = [];
+      this.templatePermissionForm.get('specialities')?.setValue(this.orgSelectedDoctors);
+      this.templatePermissionForm.updateValueAndValidity();
+    }
   }
   onSpecialitySelected(selectedSpecialties: any[]) {
     console.log(selectedSpecialties, "Selected Specialties");
@@ -459,7 +520,27 @@ export class TemplateCreateFormComponent {
       )
     );
 
+
     console.log(this.orgSelectedDoctors, "Filtered Doctors");
   }
+
+  onSpecialityRemovedSelected(selectedSpel: any) {
+    console.log(selectedSpel, "onSpecialityRemovedSelected");
+    console.log(this.allOrgDoctors, "onSpecialityRemovedSelected");
+  
+    // If no specialties are selected, return all doctors
+    if (!selectedSpel || selectedSpel.length === 0) {
+      this.orgSelectedDoctors = [...this.allOrgDoctors!]; // Return all doctors
+      return;
+    }
+  
+    // Filter doctors based on selected specialties
+    this.orgSelectedDoctors = this.allOrgDoctors!.filter((doctor: any) =>
+      doctor.specialities.some((specialty: any) =>
+        selectedSpel.some((sel: any) => sel.id === specialty.id)
+      )
+    );
+  }
+  
 
 }

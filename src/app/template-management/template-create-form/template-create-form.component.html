@@ -196,17 +196,17 @@
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
                         [searchByLabel]="'Search by organization name'"
                         (isValueSelected)="onOrganisationSelected($event)"
-                        [preSelectedValues]="patchOraginationDropdown" [isRequired]="true" (onRemoveFromSelection)="checkDependentValue($event)">
+                        [isRequired]="true" (onRemoveFromSelection)="onOrganisationRemoved($event)">
                     </app-permission-dropdown>
 
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
-                        [searchByLabel]="'Search by specialty name'" (isValueSelected)="onSpecialitySelected($event)" [preSelectedValues]="patchSpealDropdown">
+                        [searchByLabel]="'Search by specialty name'" (isValueSelected)="onSpecialitySelected($event)" (onRemoveFromSelection)="onSpecialityRemovedSelected($event)">
                     </app-permission-dropdown>
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'Search by doctor name'" [preSelectedValues]="patchDoctorDropdown">
+                        [searchByLabel]="'Search by doctor name'">
                     </app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
@@ -217,12 +217,11 @@
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
                         [searchByLabel]="'Search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
-                        [isRequired]="true" [preSelectedValues]="patchSpealDropdown"></app-permission-dropdown>
+                        [isRequired]="true" (onRemoveFromSelection)="onSpecialityRemoved($event)"></app-permission-dropdown>
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'Search by doctor name'"
-                        [preSelectedValues]="patchDoctorDropdown"></app-permission-dropdown>
+                        [searchByLabel]="'Search by doctor name'"></app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
                             category will have access. To limit access, manually select specific doctors below.</span>

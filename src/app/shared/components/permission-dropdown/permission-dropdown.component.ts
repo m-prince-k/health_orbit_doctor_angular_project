@@ -120,9 +120,8 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
 
   setPreselectedValues() {
     this.selectedOptions.clear();
-
     this.control.value.forEach((value: any) => {
-      const matchedOption = this.dropdownOption.find((option: any) => (option.id === value.id));
+      const matchedOption = this.dropdownOption.find((option: any) => (option && (option.id === value.id)));
       console.log(matchedOption, "matchOptions")
       if (matchedOption) {
         this.selectedOptions.add(matchedOption);
@@ -163,9 +162,10 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
   }
 
   removeChip(option: any) {
+    this.isAllSelected = false;
     this.selectedOptions.delete(option);
     this.selectedValues = Array.from(this.selectedOptions);
-    this.isValueSelected.emit(this.selectedValues);
+    this.onRemoveFromSelection.emit(this.selectedValues);
     this.updateFormControl();
   }
   filterOption(event: any) {
