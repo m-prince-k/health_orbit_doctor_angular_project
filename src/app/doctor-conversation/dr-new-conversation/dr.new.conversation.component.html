@@ -87,7 +87,7 @@
                                 @if (selectedSummary==='Summary') {
                                     <div class="p-3 summary-wrapper">
                                         <ng-container>
-                                            <app-summary [summaryData]="summaryDataValue"></app-summary>
+                                            <app-summary [summaryData]="summaryDataValue" (emitHighlightedText)="highlightfromSummary($event)"></app-summary>
                                         </ng-container>
                                     </div>
                                 }
@@ -644,7 +644,7 @@
         <main class="modal-body custom-scroll">
             <div class="contentWrapper">
                 <div class="p-3 summary-wrapper">
-                   <app-summary [summaryData]="backupSummaryData" [isEditable]="true"></app-summary>
+                   <app-summary [summaryData]="backupSummaryData" [isEditable]="isSummaryEditable"></app-summary>
                 </div>
                 <div class="instructionWrapper">
                     <p class="body-bold">Instructions</p>
