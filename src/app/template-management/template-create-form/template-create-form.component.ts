@@ -110,6 +110,9 @@ export class TemplateCreateFormComponent {
       this.templatePermissionForm.get('organisations')?.setValue([]);
       this.templatePermissionForm.get('specialities')?.setValue([]);
       this.templatePermissionForm.get('visibility_to')?.setValue([]);
+
+      this.templatePermissionForm.get('organisations')?.setValidators(Validators.required);
+      this.templatePermissionForm.updateValueAndValidity();
       return;
     }
   
@@ -510,6 +513,7 @@ export class TemplateCreateFormComponent {
     }else{
       this.orgSelectedDoctors = [];
       this.templatePermissionForm.get('specialities')?.setValue(this.orgSelectedDoctors);
+      this.templatePermissionForm.get('specialities')?.setValidators(Validators.required);
       this.templatePermissionForm.updateValueAndValidity();
     }
   }
