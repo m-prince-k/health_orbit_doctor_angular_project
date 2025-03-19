@@ -513,6 +513,7 @@ export class TemplateCreateFormComponent {
     }else{
       this.orgSelectedDoctors = [];
       this.templatePermissionForm.get('specialities')?.setValue(this.orgSelectedDoctors);
+      this.templatePermissionForm.get('visibility_to')?.setValue([]);
       this.templatePermissionForm.get('specialities')?.setValidators(Validators.required);
       this.templatePermissionForm.updateValueAndValidity();
     }
