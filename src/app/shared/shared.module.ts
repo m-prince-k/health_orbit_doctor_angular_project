@@ -35,6 +35,7 @@ import { SuggestionBoxComponent } from './components/suggestion-box/suggestion-b
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { PatientFormComponent } from './components/patient-form/patient-form.component';
+import { OverlayModule } from '@angular/cdk/overlay';
 @NgModule({
   declarations: [
 
@@ -82,6 +83,8 @@ import { PatientFormComponent } from './components/patient-form/patient-form.com
     MatProgressBarModule,
     MatExpansionModule,
     ReactiveFormsModule,
+    MatChipsModule,
+    OverlayModule,
     FormsModule,
   ],
   exports: [
@@ -127,6 +130,7 @@ import { PatientFormComponent } from './components/patient-form/patient-form.com
     MatProgressBarModule,
     MatExpansionModule,
     ReactiveFormsModule,
+    OverlayModule,
     FormsModule,
   ]
 })

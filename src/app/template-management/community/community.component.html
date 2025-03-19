@@ -1,0 +1,39 @@
+<div class="container-fluid communityTemplateWrapper">
+    <header class="templateHeader">
+        <div class="searchbar">
+            <form>
+
+            </form>
+        </div>
+    </header>
+    <h1 class="font42-500 mb-0 text-center">Template Community</h1>
+    <main class="templateListWrapper">
+        <div class="templateCardWrapper custom-scroll">
+            @if(communityList.length > 0){
+            <div class="row">
+                @for (item of communityList; track $index) {
+                <div class="col-lg-4 col-md-4 col-sm-2 col-2  pb-4">
+                    <div class="templateCard">
+                        <span class="subtitle">{{item.type}}</span>
+                        <p class="headline-medium">{{item.details}}</p>
+                        <div class="createdBy d-flex justify-content-between align-items-center">
+                            <div class="details">
+                                <div class="profile"></div>
+                                <div>
+                                    <p class="body-medium mb-0">{{item.createdBy}}</p>
+                                    <p class="body">{{item.speciallist}}</p>
+                                </div>
+                            </div>
+                            <div class="usedBy">
+                                <p class="body d-flex align-items-center"><img src="../../../assets/icons/profile.svg">
+                                    17</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </div>
+    </main>
+</div>
