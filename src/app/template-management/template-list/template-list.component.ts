@@ -12,7 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { TemplateService } from '../template.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 interface Doctor {
   id: number;
   name: string;
@@ -21,7 +21,7 @@ interface Doctor {
 @Component({
   selector: 'app-template-list',
   standalone: true,
-  imports: [SharedModule, CommonModule],
+  imports: [SharedModule, CommonModule, DatePipe],
   templateUrl: './template-list.component.html',
   styleUrl: './template-list.component.scss'
 })

@@ -100,9 +100,48 @@ export class TemplateCreateFormComponent {
   }
 
 
-  checkDependentValue(event:any){
-    console.log(event);
+  onOrganisationRemoved(selectedOrg: any) {
+    // If no organizations are selected, reset all arrays
+    if (!selectedOrg || selectedOrg.length === 0) {
+      this.allOrgDoctors = [];
+      this.orgSelectedDoctors = [];
+      this.orgSelectedSpecialities = [];
+      console.log("All selections cleared as no organization is selected.");
+      return;
+    }
+  
+    // Filter to keep only doctors from remaining selected organizations
+    let remainingDoctors: any[] = [];
+    let remainingSpecialities: any[] = [];
+  
+    selectedOrg.forEach((org: any) => {
+      if (org.doctors && org.doctors.length > 0) {
+        remainingDoctors.push(...org.doctors);
+  
+        org.doctors.forEach((doctor: any) => {
+          if (doctor.specialities && doctor.specialities.length > 0) {
+            const filteredSpecialities = doctor.specialities.filter((s: any) => s.name?.trim());
+            remainingSpecialities.push(...filteredSpecialities);
+          }
+        });
+      }
+    });
+  
+    // Remove duplicates from specialities
+    this.orgSelectedSpecialities = Array.from(
+      new Set(remainingSpecialities.map((s: any) => JSON.stringify(s)))
+    ).map((s: string) => JSON.parse(s));
+  
+    // Update doctors list
+    this.allOrgDoctors = remainingDoctors;
+    this.orgSelectedDoctors = [...this.allOrgDoctors];
+  
+    console.log(this.orgSelectedSpecialities, "Updated Specialities after removal");
+    console.log(this.orgSelectedDoctors, "Updated Doctors after removal");
   }
+  
+  
+  
 
 
   fetchTemplateBasedOnTemplateId(templateId:number){
