@@ -97,6 +97,7 @@ export class DrNewConversationComponent implements OnInit {
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
   isOptimizeTranscriptEditable: boolean = false;
+  isUserClicked:boolean = false;
   isHasError: boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
@@ -766,7 +767,8 @@ export class DrNewConversationComponent implements OnInit {
       this.toasterService.showToaster({
         title: "In Progress",
         message: 'Optimize Transcript is Generating',
-      }, 'processing-light')
+      }, 'processing-light');
+      this.isUserClicked = false;
       this.conversationService.optimiseTranscript({ session_model_id: +this.selectedSession?.id, transcription_id: this.transcripttion_id, }).subscribe({
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
@@ -1676,6 +1678,7 @@ export class DrNewConversationComponent implements OnInit {
         }
       }
   
+      
       for (let i = 0; i <= jsonTextIndex.length - 1; i++) {
         let targetText: string = jsonTextIndex[i].text;
   
@@ -1698,23 +1701,44 @@ export class DrNewConversationComponent implements OnInit {
             'g'
           );
   
-          if (
-            !targetCorrectionRegex.test(targetText) &&
-            targetText.includes(this.errors[j].correction)
-          ) {
-            targetText = targetText.replaceAll(
-              this.errors[j].correction,
-              `<span class="error-highlight correction" data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxcorrection="true">${this.errors[j].correction}</span>`
-            );
-          } else if (
-            !targetErrorRegex.test(targetText) &&
-            targetText.includes(this.errors[j].error)
-          ) {
-            targetText = targetText.replaceAll(
-              this.errors[j].error,
-              `<span class="error-highlight error error-highlight-red" data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxerror="true">${this.errors[j].error}</span>`
-            );
+          if(!this.isUserClicked){
+            if (
+              !targetCorrectionRegex.test(targetText) &&
+              targetText.includes(this.errors[j].correction)
+            ) {
+              targetText = targetText.replaceAll(
+                this.errors[j].correction,
+                `<span class="error-highlight correction" data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxcorrection="true">${this.errors[j].correction}</span>`
+              );
+            } else if (
+              !targetErrorRegex.test(targetText) &&
+              targetText.includes(this.errors[j].error)
+            ) {
+              targetText = targetText.replaceAll(
+                this.errors[j].error,
+                `<span class="error-highlight error " data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxerror="true">${this.errors[j].correction}</span>`
+              );
+            }
+          }else{
+            if (
+              !targetCorrectionRegex.test(targetText) &&
+              targetText.includes(this.errors[j].correction)
+            ) {
+              targetText = targetText.replaceAll(
+                this.errors[j].correction,
+                `<span class="error-highlight correction" data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxcorrection="true">${this.errors[j].correction}</span>`
+              );
+            } else if (
+              !targetErrorRegex.test(targetText) &&
+              targetText.includes(this.errors[j].error)
+            ) {
+              targetText = targetText.replaceAll(
+                this.errors[j].error,
+                `<span class="error-highlight error error-highlight-red " data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxerror="true">${this.errors[j].error}</span>`
+              );
+            }
           }
+          
         }
         jsonTextIndex[i].text = targetText;
       }
@@ -1861,6 +1885,7 @@ export class DrNewConversationComponent implements OnInit {
     });
   
     this.hideSuggestionBox();
+    this.isUserClicked = true;
   }
   
   replaceCorrectionWithError(
@@ -1883,6 +1908,7 @@ export class DrNewConversationComponent implements OnInit {
       );
   
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
+      this.isUserClicked = true;
     }
   
     const targetElement = document.querySelectorAll(
