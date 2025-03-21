@@ -121,12 +121,9 @@
             background-color: #FCFCFD;
             border: 1px solid #EAE7EE;
             border-radius: 12px;
-            width: 100%;
             transition: all ease 0.5s;
             position: relative;
-            flex: 0 0 422px;
-            min-width: 422px;
-            max-width: 422px;
+            flex: 1 0 422px;
             @media screen and (max-width:576px) {
                 width: 100%;
                 max-width: 100%;
