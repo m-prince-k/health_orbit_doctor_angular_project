@@ -106,7 +106,6 @@ export class TemplateCreateFormComponent {
       this.allOrgDoctors = [];
       this.orgSelectedDoctors = [];
       this.orgSelectedSpecialities = [];
-      console.log("All selections cleared as no organization is selected.");
       this.templatePermissionForm.get('organisations')?.setValue([]);
       this.templatePermissionForm.get('specialities')?.setValue([]);
       this.templatePermissionForm.get('visibility_to')?.setValue([]);
@@ -142,8 +141,6 @@ export class TemplateCreateFormComponent {
     this.allOrgDoctors = remainingDoctors;
     this.orgSelectedDoctors = [...this.allOrgDoctors];
   
-    console.log(this.orgSelectedSpecialities, "Updated Specialities after removal");
-    console.log(this.orgSelectedDoctors, "Updated Doctors after removal");
   }
   
   
@@ -176,7 +173,6 @@ export class TemplateCreateFormComponent {
         this.patchSpealDropdown = templateData?.template_access_records?.[0]?.specialities || []
 
         this.showEditPermissions = true;
-        console.log(this.templatePermissionForm.value);
 
         this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
       } else {
@@ -208,12 +204,6 @@ export class TemplateCreateFormComponent {
     });
   }
 
-
-  toggleStatus(event: MatSlideToggleChange) {
-    console.log(event)
-  }
-
-
   setPermission() {
     this.fetchDoctorList();
     this.fetchSpecialityList();
@@ -224,7 +214,6 @@ export class TemplateCreateFormComponent {
       disableClose: true,
     })
     this.showEditPermissions = true;
-    console.log(this.patchTemplatePermission, "patchTemplatePermission")
   }
   capitalizeFirstLetter(value: string): string {
     if (!value) return '';
@@ -267,18 +256,15 @@ export class TemplateCreateFormComponent {
 
   closeDialog() {
     this.showEditPermissions = true;
-    console.log(this.patchDoctorDropdown, this.patchOraginationDropdown, this.patchSpealDropdown, this.patchTemplatePermission);
     this.templatePermissionForm.patchValue({
       template_type:this.capitalizeFirstLetter(this.patchTemplatePermission),
       visibility_to:this.patchDoctorDropdown,
       organisations: this.patchOraginationDropdown,
       specialities: this.patchSpealDropdown,
     });
-    console.log(this.templatePermissionForm.value)
     this.modalService.closeAll();
   }
   createTemplatePayload() {
-    console.log(this.createTemplateForm.value, "createTemplateForm" , this.templatePermissionForm.value,"templatePermissionForm");
     if (this.createTemplateForm.invalid) {
       this.toasterService.showToaster({
         title: "Error",
@@ -314,7 +300,6 @@ export class TemplateCreateFormComponent {
     this.patchOraginationDropdown = this.templatePermissionForm.value.organisations;
     this.patchSpealDropdown = this.templatePermissionForm.value.specialities;
     this.patchDoctorDropdown = this.templatePermissionForm.value.visibility_to;
-    console.log(this.templatePermissionForm.value, "while saving");
     this.closeDialog();
   }
 
@@ -358,7 +343,6 @@ export class TemplateCreateFormComponent {
             this.template_id = undefined;
             this.showEditPermissions = false;
             this.save_asDraft = false;
-            console.log(response, "response")
             sessionStorage.removeItem('templateData');
             this.createTemplateForm.reset();
             this.router.navigate(['/home/organisation/templatelist/template']);
@@ -399,7 +383,6 @@ export class TemplateCreateFormComponent {
       new Set(allSpecialties.map((s: any) => JSON.stringify(s)))
     ).map((s: string) => JSON.parse(s));
 
-    console.log(this.orgSelectedSpecialities, "aaaaaa");
 
     // Store all doctors for filtering later
     this.allOrgDoctors = allDoctors;
@@ -500,14 +483,12 @@ export class TemplateCreateFormComponent {
 
   onSpecialityChanged(selectedSep: any) {
     this.orgSelectedDoctors = selectedSep?.flatMap((obj: any) => obj.doctors || null);
-    console.log(this.orgSelectedDoctors, "onSpecialityChanged")
   }
 
 
 
 
   onSpecialityRemoved(selectedSep:any){
-    console.log(selectedSep,"onSpecialityRemoved")
     if(selectedSep.length){
       this.orgSelectedDoctors = selectedSep?.flatMap((obj: any) => obj.doctors || null);
     }else{
@@ -518,7 +499,6 @@ export class TemplateCreateFormComponent {
     }
   }
   onSpecialitySelected(selectedSpecialties: any[]) {
-    console.log(selectedSpecialties, "Selected Specialties");
 
     // Filter doctors based on selected specialties
     this.orgSelectedDoctors = this.allOrgDoctors!.filter((doctor: any) =>
@@ -528,12 +508,9 @@ export class TemplateCreateFormComponent {
     );
 
 
-    console.log(this.orgSelectedDoctors, "Filtered Doctors");
   }
 
   onSpecialityRemovedSelected(selectedSpel: any) {
-    console.log(selectedSpel, "onSpecialityRemovedSelected");
-    console.log(this.allOrgDoctors, "onSpecialityRemovedSelected");
   
     // If no specialties are selected, return all doctors
     if (!selectedSpel || selectedSpel.length === 0) {

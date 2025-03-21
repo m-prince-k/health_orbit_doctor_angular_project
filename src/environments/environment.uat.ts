@@ -3,7 +3,7 @@ export const environment = {
     production: false, 
     type:'Preprod',
     url:'https://uat-api.healthorbit.ai/api/v1/',
-    socket:"wss://wss.healthorbit.ai",
+    socket:"https://uat-api.healthorbit.ai:3000",
     GOOGLE_TRANSLATE_API_KEY: "AIzaSyCeIna09LVvVOoEv_WICiXelz-2LWFMs10",
     CRYPTO_SECRET_KEY:"YOUR_CRYPTO_SECRET_KEY",
 };

@@ -126,7 +126,6 @@ export class TemplateListComponent {
   // Sample methods for table actions
 
   addToCommunity(element: any, i: number) {
-    console.log('Start New Session:', element);
     this.modalService.open(this.changeToCommunity, {
       panelClass: 'changeToCommunity',
       width: '450px',
@@ -295,15 +294,5 @@ export class TemplateListComponent {
   }
   editTemplate(templateId: string): void {
     this.router.navigate(['/home/organisation/templatelist/template-form/'+templateId]);
-    // this.templateService.getTemplatePreview(element).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-    //   if (res && res.status === 200) {
-    //     // this.CommonService.setTemplateData(res?.data);
-    //     const templateData = res.data[0];
-    //     sessionStorage.setItem('templateData', JSON.stringify(templateData));
-    //     this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
-    //   } else {
-    //     this.toasterService.showToaster({ title: 'Error', message: "Failed to Fetching templates!" }, 'error-light');
-    //   }
-    // });
   }
 }

@@ -1113,8 +1113,6 @@ export class DrNewConversationComponent implements OnInit {
           this.templateList = res?.data?.map((template: any) => {
             return { ...template, selected: false };
           });
-
-          console.log(this.templateList, "new templateList")
         }
       }
     })
