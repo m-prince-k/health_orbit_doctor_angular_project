@@ -1,0 +1,149 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+.template_listing {
+  background-color: #F2F0F4;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #EAE7EE;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tableLayout {
+  height: 100%;
+  overflow: auto;
+
+  .patientLisiting {
+    .patientProfile {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: red;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+    }
+  }
+}
+
+.toolBar {
+  margin-bottom: 10px;
+
+  @media screen and (max-width:568px) {
+    flex-wrap: wrap;
+  }
+
+  .actionItems {
+    margin-left: auto;
+
+    @media screen and (max-width:568px) {
+      flex-wrap: wrap;
+    }
+
+    .searchBarWrapper {
+      padding: 10px 12px;
+      background-color: $Neutral_50;
+      border: 1px solid $Neutral_500;
+      border-radius: 8px;
+      width: 650px;
+
+      @media screen and (max-width:568px) {
+        width: 100%;
+        margin: 12px 0;
+      }
+
+      .searchBar {
+        border: none;
+        width: 100%;
+
+        &:focus {
+          border: none;
+          outline: none;
+        }
+      }
+
+    }
+  }
+
+  .layoutWrapper {
+    border-right: 1px solid $Neutral_500;
+    margin-inline: 12px;
+
+    button {
+      background-color: #fff;
+      padding: 10px;
+      margin-right: 12px;
+      border-radius: 8px;
+      border: none;
+      transition: all 0.3s ease-in;
+
+      @media screen and (max-width:568px) {
+        margin-left: auto !important;
+      }
+
+      &.active {
+        background-color: $primary_blue_100;
+        border: none;
+      }
+
+
+
+    }
+  }
+}
+.addPatientBtn {
+  padding: 11px;
+  background-color: $primary_blue_700;
+  color: #fff;
+  border-radius: 8px;
+}
+
+.communityBtn {
+  background-color: $Neutral_100;
+  border-radius: 8px;
+  padding: 11px;
+}
+
+.otp-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.otp_input_fields {
+  text-align: center;
+  font-size: 2.2rem;
+}
+
+.otpText {
+  color: #827198;
+}
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-label {
+  margin-bottom: 4px;
+  display: block;
+}
+
+.form-field {
+  font-family: 'Poppins', sans-serif;
+
+}
+
+.custom-slide-toggle {
+  transform: scale(1.5);
+}
+.ellipsis {
+    max-width: 150px; /* Adjust based on your column width */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    // display: block;
+}

@@ -57,6 +57,11 @@ export const routes: Routes = [
         title:'Create Prompt',
     },
     {
+        path:'templatelist',
+        loadChildren:()=>import('../../template-management/template-management.routes').then(m=>m.routes),
+        title:'Template List'
+    },
+    {
         path:'settings',
         loadComponent:()=>import('../../doctor-conversation/dr-settings/dr.settings.component').then(m=>m.DrSettingsComponent),
         title:"Settings"

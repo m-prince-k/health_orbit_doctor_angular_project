@@ -74,5 +74,11 @@ export const routes: Routes = [
         ]),
         title: 'Profile',
         canActivate: [authGuard]
+    },
+    {
+        path:'template',
+        loadChildren:()=>import('./template-management/template-management.routes').then(m=>m.routes),
+        title:'Template',
     }
+
 ];

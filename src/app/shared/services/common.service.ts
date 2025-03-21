@@ -54,9 +54,6 @@ export class CommonService {
   private VERSION_STORE_URL = 'store/web/version';
   private VERSION_GET_URL = 'get/web/version';
 
-
-
-
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
     let warningTimeout: ReturnType<typeof setTimeout> | null = null;

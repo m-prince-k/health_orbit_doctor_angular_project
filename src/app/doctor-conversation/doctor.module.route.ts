@@ -53,6 +53,11 @@ export const DoctorRoutes: Routes = [
                 loadComponent: () => import('./dr-settings/dr.settings.component').then(m => m.DrSettingsComponent),
                 title: 'Settings',
             },
+            {
+                path:'templatelist',
+                loadChildren:()=>import('../template-management/template-management.routes').then(m=>m.routes),
+                title:'Template List'
+            },
         ]
     },
 
