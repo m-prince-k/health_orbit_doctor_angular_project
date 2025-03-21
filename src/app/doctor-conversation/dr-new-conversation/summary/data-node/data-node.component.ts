@@ -28,6 +28,7 @@ export class DataNodeComponent {
 
 
   ngOnChanges(){
+    this.node  = this.node;
   }
 
 

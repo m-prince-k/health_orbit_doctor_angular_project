@@ -21,6 +21,9 @@ export class SummaryComponent {
   summaryKeys!:Array<string>;
 
 
+  ngOnChanges(){
+    this.summaryKeys = Object.keys(this.summaryData);
+  }
 
   ngOnInit(){
     this.summaryKeys = Object.keys(this.summaryData);
