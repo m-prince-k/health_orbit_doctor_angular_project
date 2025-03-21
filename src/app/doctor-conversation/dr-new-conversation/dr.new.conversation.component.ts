@@ -921,7 +921,7 @@ export class DrNewConversationComponent implements OnInit {
   Create() {
     if(!this.disabled_create()){
       this.toasterService.showToaster({
-        message:"Please select template and recording to generate the template."
+        message:"Please select template and recording to generate the summary."
       },"info-light");
       return;
     }
