@@ -968,7 +968,7 @@
   .modal-body{
     flex: 1;
     height: 100%;
-    overflow-y: auto;
+    // overflow-y: auto;
     .contentWrapper{
       display: flex;
       @media screen and (max-width:576px) {
@@ -977,6 +977,7 @@
 
       .summary-wrapper{
         flex: 1;
+        overflow: auto;
       }
       
       .instructionWrapper{
@@ -985,6 +986,7 @@
         background-color: $primary_blue_100;
         border-radius: 8px;
       }
+      height:100%;
     }
 
   }

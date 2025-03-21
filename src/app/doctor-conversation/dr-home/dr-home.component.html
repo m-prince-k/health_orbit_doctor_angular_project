@@ -47,16 +47,25 @@
                                 <span>{{ patient?.name | initials}}</span>
                             </div>
                             <div class="detail">
-                                <p class="name" [matTooltip]="patient?.name && patient?.name">{{
-                                    patient?.name?patient?.name:'Patient name' }}</p>
-                                <p class="id-gender-age d-flex align-items-center"><span class="id">ID: {{
-                                        patient?.patient_id?patient?.patient_id:'--'}}</span>|<span class="gender">{{
-                                        (patient?.gender?patient?.gender:'--') | titlecase}}</span> ,
+                                <p class="name" *ngIf="patient?.name" [matTooltip]="patient.name">{{ patient.name }}</p>
 
-                                    <span class="age" style="margin-left:3px;">{{ patient?.age?patient?.age +
-                                        'years':'--' }}</span>
+                                <p class="id-gender-age d-flex align-items-center">
+                                    <ng-container *ngIf="patient?.patient_id">
+                                        <span class="id">ID: {{ patient.patient_id }}</span>
+                                        <span *ngIf="patient.gender || patient.age">|</span>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="patient?.gender">
+                                        <span class="gender">{{ patient.gender | titlecase }}</span>
+                                        <span *ngIf="patient.age">,</span>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="patient?.age">
+                                        <span class="age" style="margin-left:3px;">{{ patient.age }} years</span>
+                                    </ng-container>
                                 </p>
                             </div>
+
                         </div>
                     </div>
                     <div class="blood-height-weight">
@@ -151,22 +160,20 @@
                     </ng-container> -->
 
                 <!-- Name Column -->
+                <ng-container matColumnDef="PatientName">
+                    <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Name </th>
+                    <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
+                        <div class="patientName d-flex align-items-center">
+                            <span>{{element.name|| '--'}} </span>
+                        </div>
+                    </td>
+                </ng-container>
                 <ng-container matColumnDef="PatientId">
                     <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Id </th>
                     <td mat-cell *matCellDef="let element" class="body-medium"> {{element.patient_id}} </td>
                 </ng-container>
 
                 <!-- Weight Column -->
-                <ng-container matColumnDef="PatientName">
-                    <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Name </th>
-                    <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
-                        <div class="patientName d-flex align-items-center">
-                            <span class="patientProfile subtitle-medium"
-                                [ngStyle]="{'background': patientGradients[i]}">{{element.patientName | initials}}
-                            </span> {{element.name}}
-                        </div>
-                    </td>
-                </ng-container>
 
                 <!-- Symbol Column -->
 
@@ -286,43 +293,13 @@
 
 
 
+    <!-- Pagination -->
+     <mat-paginator [length]="totalItem" [pageSize]="pageSize" (page)="onPageChange($event)"></mat-paginator>
     <div class="search-term">
         @if(!isShowForm){
-        <!-- <div class="input-field">
-            <img (click)="searchPatient()" src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go"
-                class="go">
-            <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai" class="ai">
-            <form [formGroup]="searchForm">
-                <input type="search" formControlName="search" class="body"
-                    placeholder="Search for a Patient">
-            </form>
-        </div> -->
         }@else {
         <ng-container>
             <div class="consultationFormWrapper">
-                <!-- <form [formGroup]="consultationForm">
-                    <div class="form-group">
-                        <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                            <mat-label>Patient Type</mat-label>
-                            <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
-                                formControlName="patient_type">
-                                <mat-option [value]="1">In-Patient</mat-option>
-                                <mat-option [value]="2">Out-Patient</mat-option>
-                            </mat-select>
-                        </mat-form-field>
-                    </div>
-                    <div class="form-group">
-                        <app-search-dropdown [formgroup]="consultationForm"
-                            [formcontrolname]="'symptoms'"></app-search-dropdown>
-                    </div>
-                </form> -->
-                <!-- <div class="ctaWrapper">
-                    <button class="clearAll body btn">Clear All</button>
-                    <button class="btn" (click)="submitConsultationPatient()">
-                        <img
-                            [src]="consultationForm.valid ? '../../../../assets/icons/dr-home/patient-session/go-active.svg':'../../../../assets/icons/dr-home/patient-session/go.svg'" />
-                    </button>
-                </div> -->
                 <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus"
                     [patientDetails]="patientPayload" (refereshPatientList)="refershList($event)"
                     [componentType]="componentType"></app-patient-form>
