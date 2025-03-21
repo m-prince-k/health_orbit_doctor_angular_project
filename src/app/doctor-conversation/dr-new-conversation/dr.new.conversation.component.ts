@@ -51,6 +51,7 @@ import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { SafeHTMLPipe } from '../../shared/pipe/safe-html.pipe';
 import { CodesComponent } from './codes/codes.component';
 import { TemplateService } from '../../template-management/template.service';
+import { SummaryComponent } from './summary/summary.component';
 
 export interface uppendValue {
   summary: string;
@@ -72,7 +73,8 @@ export interface uppendValue {
     DrPatientProfileComponent,
     PatientFormComponent,
     NgIf, MatDialogModule,
-    CodesComponent
+    CodesComponent,
+    SummaryComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -366,7 +368,7 @@ export class DrNewConversationComponent implements OnInit {
       try {
         const parsedSummary = this.commonService.handleAIResponse(originalSummary);
         if (parsedSummary) {
-          this.summaryDataValue = this.flattenNestedObject(parsedSummary);
+          this.summaryDataValue = parsedSummary;
           this.removeHighlightAfterSummary();
           setTimeout(() => this.removeExistingHighlights(), 0);
           showSummary();
@@ -2336,7 +2338,7 @@ export class DrNewConversationComponent implements OnInit {
       autoFocus: false
     });
     // Backup original data for restoration
-    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue));
+    this.backupSummaryData = this.summaryDataValue;
   }
 
   addNewList(parentIndex: number) {

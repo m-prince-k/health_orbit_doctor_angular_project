@@ -489,7 +489,6 @@ export class CommonService {
           .trim()
         }
       });
-      console.log('payload', payload)
       return payload;
     }
     return undefined;
