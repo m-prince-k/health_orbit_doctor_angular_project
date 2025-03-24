@@ -290,9 +290,8 @@ export class DrHomeComponent implements OnInit {
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
             this.toasterService.showToaster({
-              title: 'Error',
               message: res?.message
-            }, 'error-light')
+            }, 'info-light')
           }
           this.chnageDetc.detectChanges();
         }
@@ -300,12 +299,15 @@ export class DrHomeComponent implements OnInit {
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {
           this.toasterService.showToaster({
+            message: err?.error?.message || err?.error
+          }, 'info-light')
+        }else{
+          this.toasterService.showToaster({
             title: 'Error',
             message: err?.error?.message || err?.error
           }, 'error-light')
-          this.patientListData = [];
-          this.chnageDetc.detectChanges();
         }
+        this.chnageDetc.detectChanges();
       },
     });
   }
