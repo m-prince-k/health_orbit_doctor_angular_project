@@ -1302,9 +1302,9 @@ export class DrNewConversationComponent implements OnInit {
           this.appendData(latestSession);
           this.sessionList[this.sessionList.length - 1].selected = true;
         },
-        error: (err) => {
+        error: (err:HttpErrorResponse ) => {
           this.toasterService.showToaster(
-            { title: "Error", message: "Failed to fetch consultation details. Please try again later." },
+            { title: "Error", message: err.error.error || err.error || err.error.message },
             'error-light'
           );
         }
