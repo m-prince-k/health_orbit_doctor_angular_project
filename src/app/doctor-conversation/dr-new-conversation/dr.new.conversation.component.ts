@@ -106,6 +106,7 @@ export class DrNewConversationComponent implements OnInit {
   isSummaryEditable: boolean = false;
   isOptimizeTranscriptEditable: boolean = false;
   isHasError: boolean = false;
+  isUserClicked:boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -791,7 +792,8 @@ export class DrNewConversationComponent implements OnInit {
       this.toasterService.showToaster({
         title: "In Progress",
         message: 'Optimize Transcript is Generating',
-      }, 'processing-light')
+      }, 'processing-light');
+      this.isUserClicked = false;
       this.conversationService.optimiseTranscript({ session_model_id: +this.selectedSession?.id, transcription_id: this.transcripttion_id, }).subscribe({
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
@@ -1690,13 +1692,13 @@ export class DrNewConversationComponent implements OnInit {
         resolve(transcript);
         return;
       }
-
-      const jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
+  
+      let jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
       if (!jsonTextIndex) {
         resolve(transcript);
         return;
       }
-
+  
       let errorData;
       try {
         errorData = optimizedTranscript['JSONText'];
@@ -1704,10 +1706,8 @@ export class DrNewConversationComponent implements OnInit {
         resolve(jsonTextIndex);
         return;
       }
-
-      const errorIndexMap: Record<string, number> = {};
+  
       const errorsList: any[] = [];
-
       for (const key in errorData) {
         if (key.toLowerCase() !== 'prescription') {
           errorsList.push(
@@ -1716,62 +1716,85 @@ export class DrNewConversationComponent implements OnInit {
           this.errors = errorsList;
         }
       }
-
-      const highlightedTranscript = jsonTextIndex.map((sentence: any) => {
-        if (!sentence.text) return sentence;
-
-        let modifiedText = sentence.text;
-        let hasErrorOrCorrection = false;
   
-        errorsList.forEach((error, index) => {
-          const errorKey = `${error.key}:${error.error}`;
-          if (!(errorKey in errorIndexMap)) {
-            errorIndexMap[errorKey] = index;
-          }
-
-          const errorIndex = errorIndexMap[errorKey];
-
-          // Escape special characters
-          const escapedError = error.error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const escapedCorrection = error.correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-          // Regex for the error
-          const errorRegex = new RegExp(`\\b${escapedError}\\b`, 'gi');
-          const correctionRegex = new RegExp(`\\b${escapedCorrection}\\b`, 'gi');
+      
+      for (let i = 0; i <= jsonTextIndex.length - 1; i++) {
+        let targetText: string = jsonTextIndex[i].text;
   
-          // Check if the error exists in the text
-          if (errorRegex.test(modifiedText)) {
-            modifiedText = modifiedText.replace(errorRegex, (match: string) => {
-              hasErrorOrCorrection = true;
-              return `<span class="error-highlight error" data-id="${errorIndex}" data-key="${error.key}">${error.correction}</span>`;
-            });
-          } else if (correctionRegex.test(modifiedText)) {
-            // If correction is already in the text but error is not, still highlight it
-            modifiedText = modifiedText.replace(correctionRegex, (match: string) => {
-              hasErrorOrCorrection = true;
-              return `<span class="error-highlight correction" data-id="${errorIndex}" data-key="${error.key}">${match}</span>`;
-            });
+        for (let j = 0; j < this.errors.length; j++) {
+          const correctionRegex = new RegExp(
+            this.errors[j].correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+            'gi'
+          );
+          const errorRegex = new RegExp(
+            this.errors[j].error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+            'gi'
+          );
+  
+          const targetCorrectionRegex = new RegExp(
+            `<span[^>]*data-issuggestionboxcorrection="true"[^>]*>${this.errors[j].correction}<\/span>`,
+            'g'
+          );
+          const targetErrorRegex = new RegExp(
+            `<span[^>]*data-issuggestionboxerror="true"[^>]*>${this.errors[j].error}<\/span>`,
+            'g'
+          );
+  
+          if(!this.isUserClicked){
+            if (
+              !targetCorrectionRegex.test(targetText) &&
+              targetText.includes(this.errors[j].correction)
+            ) {
+              targetText = targetText.replaceAll(
+                this.errors[j].correction,
+                `<span class="error-highlight correction" data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxcorrection="true">${this.errors[j].correction}</span>`
+              );
+            } else if (
+              !targetErrorRegex.test(targetText) &&
+              targetText.includes(this.errors[j].error)
+            ) {
+              targetText = targetText.replaceAll(
+                this.errors[j].error,
+                `<span class="error-highlight error " data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxerror="true">${this.errors[j].correction}</span>`
+              );
+            }
+          }else{
+            if (
+              !targetCorrectionRegex.test(targetText) &&
+              targetText.includes(this.errors[j].correction)
+            ) {
+              targetText = targetText.replaceAll(
+                this.errors[j].correction,
+                `<span class="error-highlight correction" data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxcorrection="true">${this.errors[j].correction}</span>`
+              );
+            } else if (
+              !targetErrorRegex.test(targetText) &&
+              targetText.includes(this.errors[j].error)
+            ) {
+              targetText = targetText.replaceAll(
+                this.errors[j].error,
+                `<span class="error-highlight error error-highlight-red " data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxerror="true">${this.errors[j].error}</span>`
+              );
+            }
           }
-        });
-
-        return { ...sentence, text: modifiedText };
-      });
-
-      resolve(highlightedTranscript);
+          
+        }
+        jsonTextIndex[i].text = targetText;
+      }
+  
+      resolve(jsonTextIndex);
     });
   }
   
-
-
   addErrorEventListeners() {
     this.transcriptOption = 'optimised';
     this.changeDetectionRef.detectChanges();
     setTimeout(() => {
       const errorElements = document.querySelectorAll('.error-highlight');
       this.totalError = errorElements.length;
+  
       errorElements.forEach((element: any, index: number) => {
-        const target = (element as HTMLSpanElement)!;
-        target.addEventListener('click', (event: MouseEvent) => {
+        element.addEventListener('click', (event: MouseEvent) => {
           const errorIndex = (event.target as HTMLElement).getAttribute(
             'data-id'
           );
@@ -1782,58 +1805,40 @@ export class DrNewConversationComponent implements OnInit {
       });
     }, 1000);
   }
-
-  handleHighlightBoxMouseOut(event: MouseEvent): void {
-    const errorElements = document.querySelectorAll('.error-highlight');
-    if (
-      !Array.from(errorElements).some((el) =>
-        el.contains(event.relatedTarget as Node)
-      )
-    ) {
-      this.hideSuggestionBox();
-    }
-  }
-
-  handleHighlightBoxMouseOver(): void {
-    this.highlightboxWrapper.nativeElement.style.display = 'block';
-  }
-
+  
   showSuggestionBox(event: MouseEvent, errorIndex: number, showIndex: number) {
     this.currentErrorIndex = errorIndex;
     this.showIndex = showIndex;
     const error = this.errors[errorIndex];
     const errorKey = this.errors[errorIndex]?.key;
     this.updateHighlightboxContent(error, errorKey, this.currentErrorIndex);
-
-    const highlightbox = this.highlightboxWrapper
-      .nativeElement as HTMLDivElement;
+  
+    const highlightbox = this.highlightboxWrapper.nativeElement as HTMLDivElement;
     highlightbox.classList.add('show');
     (
       document.querySelector('.output-container')! as HTMLDivElement
     ).classList.replace('overflow-auto', 'overflow-hidden');
     document.body.style.overflowY = 'hidden';
-
-    // Calculate position to avoid overflow
+  
     const boxRect = highlightbox.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
     let left = event.pageX;
     let top = event.pageY;
-
+  
     if (left + boxRect.width > viewportWidth) {
-      left = viewportWidth - boxRect.width - 10; // Adjust to fit within viewport
+      left = viewportWidth - boxRect.width - 10;
     }
     if (top + boxRect.height > viewportHeight) {
-      top = viewportHeight - boxRect.height - 10; // Adjust to fit within viewport
+      top = viewportHeight - boxRect.height - 10;
     }
-
+  
     highlightbox.style.left = `${left}px`;
     highlightbox.style.top = `${top}px`;
   }
-
+  
   hideSuggestionBox() {
-    const highlightbox = this.highlightboxWrapper
-      .nativeElement as HTMLDivElement;
+    const highlightbox = this.highlightboxWrapper.nativeElement as HTMLDivElement;
     if (highlightbox.classList.contains('show')) {
       highlightbox.classList.remove('show');
       (
@@ -1842,177 +1847,191 @@ export class DrNewConversationComponent implements OnInit {
       document.body.style.overflowY = 'auto';
     }
   }
-
+  
   updateHighlightboxContent(error: any, errorKey: string, showIndex: number) {
-    const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector('.errorText');
-    const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector('.correctText');
-    const errorTag = this.highlightboxWrapper.nativeElement.querySelector('.errorTag')!;
-    const inputElement = this.highlightboxWrapper.nativeElement.querySelector('.changesentenceControl') as HTMLInputElement;
-
+    const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector(
+      '.errorText'
+    );
+    const correctTextElement = this.highlightboxWrapper.nativeElement.querySelector(
+      '.correctText'
+    );
+    const errorTag = this.highlightboxWrapper.nativeElement.querySelector(
+      '.errorTag'
+    )!;
+    const inputElement = this.highlightboxWrapper.nativeElement.querySelector(
+      '.changesentenceControl'
+    ) as HTMLInputElement;
+  
     if (errorTextElement && correctTextElement && inputElement && errorTag) {
       errorTextElement.textContent = error.error;
       correctTextElement.textContent = error.correction;
       inputElement.value = '';
       errorTag.textContent = errorKey;
-
-      // Remove previous event listeners by cloning the elements
-      const newCorrectTextElement = correctTextElement.cloneNode(true) as HTMLSpanElement;
-      const newErrorTextElement = errorTextElement.cloneNode(true) as HTMLSpanElement;
-
-      correctTextElement.parentNode?.replaceChild(newCorrectTextElement, correctTextElement);
-      errorTextElement.parentNode?.replaceChild(newErrorTextElement, errorTextElement);
-
-      // Add click event listener to correctText to replace error in optimized transcript
+  
+      const newCorrectTextElement = correctTextElement.cloneNode(
+        true
+      ) as HTMLSpanElement;
+      const newErrorTextElement = errorTextElement.cloneNode(
+        true
+      ) as HTMLSpanElement;
+  
+      correctTextElement.replaceWith(newCorrectTextElement);
+      errorTextElement.replaceWith(newErrorTextElement);
+  
       newCorrectTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
         this.replaceErrorWithCorrection(error, newCorrectTextElement, showIndex);
       });
-
+  
       newErrorTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
-        this.replaceCorrectionWithError(error, newErrorTextElement, showIndex);
+        this.replaceCorrectionWithError(
+          error,
+          newErrorTextElement,
+          showIndex
+        );
       });
     }
   }
-
-
-  replaceErrorWithCorrection(error: any, correctTextElement: HTMLSpanElement, showIndex: number) {
-    let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
-
+  
+  replaceErrorWithCorrection(
+    error: any,
+    correctTextElement: HTMLSpanElement,
+    showIndex: number
+  ) {
+    let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
+      this.optimized_transcrip_value
+    );
+  
     if (parsedOptimizeTranscript) {
-      parsedOptimizeTranscript.forEach((element: { start: string, text: string }) => {
-        element.text = element.text.replace(error.error, error.correction);
-      });
-
-      this.saveOptimizeTranscript(parsedOptimizeTranscript);
-
-      // Reassign the modified transcript back
-      // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
-    }
-    const errorIndex = this.errors.indexOf(error);
-    if (errorIndex !== -1) {
-      const newSentence = error.correction || error.corrected;
-      if (newSentence) {
-        // Update only the clicked span
-        const targetElement = (document.querySelectorAll(`.error-highlight[data-id="${showIndex}"]`) as NodeList);
-        targetElement.forEach((element: HTMLSpanElement | any) => {
-          element.textContent = newSentence;
-          if (element.classList.contains('error-highlight-red')) {
-            element.classList.remove('error-highlight-red')
-          }
-        })
-        // Update the optimized transcript
-        if (this.optimiseTranscriptValue) {
-          const errorCategory = error.key;
-          const errorList =
-            this.optimiseTranscriptValue['JSONText:'][errorCategory] ||
-            this.optimiseTranscriptValue[errorCategory];
-          const errorObj = errorList.find(
-            (err: any) => err.error === error.error
-          );
-          if (errorObj) {
-            errorObj.error = newSentence;
-          }
+      parsedOptimizeTranscript.forEach(
+        (element: { start: string; text: string }) => {
+          element.text = element.text.replace(error.error, error.correction);
         }
-
-        this.hideSuggestionBox();
-      }
+      );
+  
+      this.saveOptimizeTranscript(parsedOptimizeTranscript);
     }
+  
+    const targetElement = document.querySelectorAll(
+      `.error-highlight[data-id="${showIndex}"]`
+    ) as NodeList;
+    targetElement.forEach((element: HTMLSpanElement|any) => {
+      element.innerHTML = error.correction;
+      element.classList.remove('error-highlight-red');
+      element.setAttribute('data-issuggestionboxcorrection', 'true');
+      element.removeAttribute('data-issuggestionboxerror');
+    });
+  
+    this.hideSuggestionBox();
+    this.isUserClicked = true;
   }
-
-  replaceCorrectionWithError(correction: any, errorTextElement: HTMLSpanElement, showIndex: number) {
-    let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
-
+  
+  replaceCorrectionWithError(
+    correction: any,
+    errorTextElement: HTMLSpanElement,
+    showIndex: number
+  ) {
+    let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
+      this.optimized_transcrip_value
+    );
+  
     if (parsedOptimizeTranscript) {
-      // Escape special regex characters in correction.correction
-      parsedOptimizeTranscript.forEach((element: { start: string, text: string }) => {
-        element.text = element.text.replace(correction.correction, correction.error);
-      });
-
-      this.saveOptimizeTranscript(parsedOptimizeTranscript);
-      // Reassign the modified transcript back
-      // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
-    }
-
-
-    const errorIndex = this.errors.indexOf(correction);
-    if (errorIndex !== -1) {
-      const newSentence = correction.error || correction.corrected;
-      if (newSentence) {
-        // Update only the clicked span
-        const targetElement = (document.querySelectorAll(`.error-highlight[data-id="${showIndex}"]`) as NodeList);
-        targetElement.forEach((element: HTMLSpanElement | any) => {
-          element.textContent = newSentence;
-          element.classList.add('error-highlight-red')
-        })
-
-
-        // Update the optimized transcript
-        if (this.optimiseTranscriptValue) {
-          const errorCategory = correction.key;
-          const errorList = this.optimiseTranscriptValue['JSONText:'][errorCategory] || this.optimiseTranscriptValue[errorCategory];
-          const errorObj = errorList.find(
-            (err: any) => err.error === correction.error
+      parsedOptimizeTranscript.forEach(
+        (element: { start: string; text: string }) => {
+          element.text = element.text.replace(
+            correction.correction,
+            correction.error
           );
-          if (errorObj) {
-            errorObj.error = newSentence;
-          }
         }
-
-        this.hideSuggestionBox();
-
-      }
+      );
+  
+      this.saveOptimizeTranscript(parsedOptimizeTranscript);
+      this.isUserClicked = true;
     }
+  
+    const targetElement = document.querySelectorAll(
+      `.error-highlight[data-id="${showIndex}"]`
+    ) as NodeList;
+    targetElement.forEach((element: HTMLSpanElement |any) => {
+      element.innerHTML = correction.error;
+      element.classList.add('error-highlight-red');
+      element.setAttribute('data-issuggestionboxerror', 'true');
+      element.removeAttribute('data-issuggestionboxcorrection');
+    });
+  
+    this.hideSuggestionBox();
   }
-
+  
   updateTranscriptWithCorrection() {
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector(
       '.changesentenceControl'
     ) as HTMLInputElement;
-    const newSentence = inputElement.value;
+    const newSentence = inputElement.value.trim(); // Get trimmed input value
+  
     if (newSentence) {
-
       const error = this.errors[this.currentErrorIndex];
-      const errorRegex = new RegExp(`\\b${error.error}\\b`, 'g');
-      let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
-
-      if (parsedOptimizeTranscript) {
-        // Escape special regex characters in correction.correction
-        parsedOptimizeTranscript.forEach((element: { start: string, text: string }) => {
-          element.text = element.text.replace(error.correction, newSentence);
-        });
-
-        this.saveOptimizeTranscript(parsedOptimizeTranscript);
-
-        // Reassign the modified transcript back
-        // this.optimized_transcrip_value = this.commonService.rebuildOptimizedTranscript(parsedOptimizeTranscript);
-      }
-
-      // Update the error correction in the errors array and optimized transcript
-      this.errors[this.currentErrorIndex].correction = newSentence;
-
-      // Update the DOM
-      const errorElements = (document.querySelector(
+  
+      // Get all target elements with the current error index
+      const targetElements = document.querySelectorAll(
         `.error-highlight[data-id="${this.currentErrorIndex}"]`
-      ) as HTMLSpanElement);
-      errorElements!.textContent = newSentence;
-      // errorElements.forEach((element) => {
-      // });
-
-      // Update the optimized transcript
-      if (this.optimiseTranscriptValue) {
-        const errorCategory = this.errors[this.currentErrorIndex].key;
-        const errorList =
-          this.optimiseTranscriptValue['JSONText:'][errorCategory] ||
-          this.optimiseTranscriptValue[errorCategory];
-        const errorObj = errorList.find(
-          (err: any) => err.error === error.error
-        );
-        if (errorObj) {
-          errorObj.error = newSentence;
+      ) as NodeListOf<HTMLSpanElement>;
+  
+      targetElements.forEach((element: HTMLSpanElement) => {
+        // Check if newSentence is different from both error and correction
+        if (
+          newSentence !== error.error &&
+          newSentence !== error.correction
+        ) {
+          // Remove span and replace with plain text
+          const plainTextNode = document.createTextNode(newSentence);
+          element.replaceWith(plainTextNode);
+        } else {
+          // Otherwise, update span based on whether it's an error or correction
+          if (element.hasAttribute('data-issuggestionboxerror')) {
+            element.innerHTML = newSentence;
+            element.classList.add('error-highlight-red');
+            element.setAttribute('data-issuggestionboxerror', 'true');
+            element.removeAttribute('data-issuggestionboxcorrection');
+          } else if (element.hasAttribute('data-issuggestionboxcorrection')) {
+            element.innerHTML = newSentence;
+            element.classList.remove('error-highlight-red');
+            element.setAttribute('data-issuggestionboxcorrection', 'true');
+            element.removeAttribute('data-issuggestionboxerror');
+          }
         }
+      });
+  
+      // Update optimized transcript after modification
+      let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
+        this.optimized_transcrip_value
+      );
+  
+      if (parsedOptimizeTranscript) {
+        parsedOptimizeTranscript.forEach(
+          (element: { start: string; text: string }) => {
+            if (
+              newSentence !== error.error &&
+              newSentence !== error.correction
+            ) {
+              // Replace error or correction with plain text if different
+              element.text = element.text.replace(error.error, newSentence);
+              element.text = element.text.replace(error.correction, newSentence);
+            } else {
+              // Otherwise, replace based on original span type
+              if (targetElements[0]?.hasAttribute('data-issuggestionboxerror')) {
+                element.text = element.text.replace(error.error, newSentence);
+              } else if (
+                targetElements[0]?.hasAttribute('data-issuggestionboxcorrection')
+              ) {
+                element.text = element.text.replace(error.correction, newSentence);
+              }
+            }
+          }
+        );
+        this.saveOptimizeTranscript(parsedOptimizeTranscript);
       }
-
+  
       this.hideSuggestionBox();
     }
   }
