@@ -1,0 +1,58 @@
+@use "../../../../theme/color.scss" as *;
+@use "../../../../theme/typography.scss" as *;
+
+.dropdownWrapper {
+
+    position: relative;
+    margin-top: 12px;
+
+    .controlLabel {
+        color: $Secondary_500;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .selectedChipsWrapper {
+        display: flex;
+        padding: 12px 0;
+        gap: 8px;
+        flex-wrap: wrap;
+        overflow: auto;
+        max-height: 150px;
+
+        .selectedChip {
+            background-color: transparent;
+            border: 1px solid $Neutral_600;
+        }
+    }
+
+    .dropDownTrigger {
+        border: 1px solid $Neutral_400;
+        border-radius: 8px;
+        background-color: transparent;
+        display: flex;
+        width: 100%;
+        padding: 10px 12px;
+        align-items: center;
+        justify-content: space-between;
+
+        .dropdownText {
+            color: $Neutral_700;
+        }
+    }
+
+
+}
+button.btn {
+    border: none;
+    background: none;
+    padding: 0;
+}
+
+button.btn:focus,
+button.btn:active,
+button.btn:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    border: none !important;
+}

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { CreateDoctorPayload, CreatePromptPayload, GenericResponse, HistoryPayload, UpdatePromptPayload } from '../modal/payload.modal';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -29,6 +30,7 @@ export class DoctorService {
   private FETCH_MODAL = 'all-model';
   private STORE_MODAL = 'store/model';
   private GET_SAVE_MODAL = 'model';
+
  
 
   httpClient = inject(HttpClient)

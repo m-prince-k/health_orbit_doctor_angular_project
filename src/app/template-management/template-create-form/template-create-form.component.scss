@@ -1,0 +1,164 @@
+@import "../../../theme/color.scss";
+@import "../../../theme/typography.scss";
+
+.createTemplateWrapper {
+  background-color: #F2F0F4;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #EAE7EE;
+  height: 100%;
+  overflow: auto;
+
+  .createTemplateFormWrapper {
+    padding: 24px;
+    margin-top: 10px;
+    background-color: #fff;
+
+    .ctaWrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .managePermission {
+      background-color: transparent;
+      padding: 6px 12px;
+      border: 2px solid $primary_blue_700;
+      color: $primary_blue_700;
+      border-radius: 8px;
+
+      &:disabled{
+        border: none;
+      }
+    }
+
+    .saveAsDraft {
+      background-color: $primary_blue_700;
+      padding: 6px 12px;
+      color: #fff;
+      border-radius: 8px;
+      border: none;
+    }
+
+
+  }
+
+  .modalHeader {
+    border-bottom: 1px solid;
+  }
+
+}
+
+
+.createTemplateModalWrapper {
+
+  .modalHeader,
+  .ctaWrapper {
+    padding: 12px 10px;
+  }
+
+ 
+
+
+  .globalNote {
+    margin-top: 12px;
+  }
+
+  .createTemplateForm {
+    padding: 24px;
+    border-top: 1px solid $Neutral_400;
+    border-bottom: 1px solid $Neutral_400;
+  }
+}
+
+.permission{
+       border-top: 2px solid #E3DFE7;
+    }
+
+.createTemplateForm {
+  .custom-label {
+    display: block;
+    color: $Secondary_500;
+  }
+
+  .custom-form-field {
+    width: 100%;
+
+    .mat-mdc-form-field-infix {
+      padding: 0;
+    }
+  }
+
+  .custom-form-control {
+    width: 100%;
+    border: 1px solid $Neutral_500 !important;
+    outline: none;
+    border-radius: 8px;
+    background: $Neutral_50;
+    padding: 10px 12px;
+    font-size: 1.4rem !important;
+    font-weight: 400 !important;
+    color: #000 !important;
+  }
+}
+::ng-deep.mat-mdc-form-field-infix{
+      min-height: 0px !important;
+    padding: 0px !important;
+}
+.ctaWrapper button:disabled {
+    background-color: #ccc !important;
+    color: #888 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important; 
+    opacity: 0.6;
+}
+.ctaWrapper button:disabled:hover {
+    background-color: #ccc !important;
+    color: #888 !important;
+}
+ .ctaWrapper {
+    gap: 8px;
+
+    .cancelBtn {
+         border: 2px solid #4121B3;
+    background-color: transparent;
+    color: #4121B3;
+    padding: 10px 8px;
+    border-radius: 8px;
+
+    }
+    .save {
+      background-color: $primary_blue_700;
+      color: #fff;
+      border: none;
+      padding: 12px 23px;
+      border-radius: 8px;
+
+    }
+    .edit img{
+      cursor: pointer;
+    }
+  }
+
+
+  .editTemplateWrapper{
+
+    .editFormField{
+      width: 100%;
+      border: 1px solid $Neutral_500 !important;
+      border-radius: 8px;
+      background: $Neutral_50;
+      padding: 10px 12px;
+      font-size: 1.4rem !important;
+      font-weight: 400 !important;
+      color: #000 !important;
+    }
+    
+  }
+  .backButton{
+  padding: 11px;
+  background-color: $primary_blue_700;
+  color: #fff;
+  border-radius: 8px;
+}

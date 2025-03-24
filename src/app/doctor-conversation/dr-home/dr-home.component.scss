@@ -9,6 +9,8 @@
     border: 1px solid $Neutral_300;
     height: 100%;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
     @media screen and (max-width:576px) {
         overflow-y: auto;;
     }
@@ -105,7 +107,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 18px;
-        height: calc(100% - 80px);
+        height: 100%;
         overflow-y: auto;
         overflow-x: hidden;
         align-content: flex-start;
@@ -119,12 +121,9 @@
             background-color: #FCFCFD;
             border: 1px solid #EAE7EE;
             border-radius: 12px;
-            width: 100%;
             transition: all ease 0.5s;
             position: relative;
-            flex: 0 0 422px;
-            min-width: 422px;
-            max-width: 422px;
+            flex: 1 0 422px;
             @media screen and (max-width:576px) {
                 width: 100%;
                 max-width: 100%;

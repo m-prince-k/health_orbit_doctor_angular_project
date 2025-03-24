@@ -8,11 +8,12 @@ import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from '../../shared/services/common.service';
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { DateService } from '../../shared/services/date.service';
+import { SummaryComponent } from '../dr-new-conversation/summary/summary.component';
 
 @Component({
     selector: 'app-dr-consultation',
     standalone: true,
-    imports: [SharedModule, InitialsPipe],
+    imports: [SharedModule, InitialsPipe, SummaryComponent],
     templateUrl: './dr-consultation.component.html',
     styleUrl: './dr-consultation.component.scss',
 })
@@ -218,7 +219,7 @@ export class DrConsultationComponent implements OnInit {
                         this.doctorData.symptoms = sessionData.symptoms  &&  sessionData.symptoms.split(',').map((el: any) => ({ name: el }));
                         try {
                             const parsedSummary = JSON.parse(sessionData.edited_summary || sessionData.summary);
-                            this.summaryData = this.flattenNestedObject(parsedSummary);
+                            this.summaryData = parsedSummary;
                         } catch (e) {
                             this.summaryData = (sessionData?.edited_summary || sessionData?.summary);
                         }

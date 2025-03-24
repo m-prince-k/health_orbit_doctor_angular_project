@@ -32,7 +32,7 @@ export class DrSidebarComponent implements OnInit {
             icon: 'assets/icons/sidebar/setting.svg',
             activeRouteClass: ['active-route'],
             url: 'settings'
-        }
+        },
     ];
 
     organizationRoutes = [
@@ -88,12 +88,20 @@ export class DrSidebarComponent implements OnInit {
             url: '/home/organisation/specialization-list'
         },
         {
+            label: 'Template',
+            icon: 'assets/icons/task-square.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/templatelist'
+        },
+        {
             label: 'Setting',
             icon: 'assets/icons/sidebar/setting.svg',
             activeRouteClass: ['active-route'],
             url: '/home/organisation/settings'
-        }
+        },
+
     ];
+
 
     salesRole = [
         {
@@ -129,7 +137,7 @@ export class DrSidebarComponent implements OnInit {
             }
         });
 
-        
+
     }
 
     createNew() {
