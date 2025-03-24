@@ -90,9 +90,6 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
     this.initControl();
     this.dropdownOption = this.dropdownOption;
     this.backupDropdownOption = this.dropdownOption;
-
-    console.log(this.control.value, "permission dropdown")
-
     if (this.control.value && this.control.value.length > 0 && this.dropdownOption) {
       this.setPreselectedValues();
     }
@@ -122,7 +119,6 @@ export class PermissionDropdownComponent implements ControlValueAccessor {
     this.selectedOptions.clear();
     this.control.value.forEach((value: any) => {
       const matchedOption = this.dropdownOption.find((option: any) => (option && (option.id === value.id)));
-      console.log(matchedOption, "matchOptions")
       if (matchedOption) {
         this.selectedOptions.add(matchedOption);
         this.isValueSelected.emit(Array.from(this.selectedOptions))

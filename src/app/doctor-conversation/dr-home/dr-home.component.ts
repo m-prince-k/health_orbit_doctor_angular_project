@@ -293,7 +293,12 @@ export class DrHomeComponent implements OnInit {
             }
           })
           this.consultationId = res?.data?.last_consultation_id;
-          
+          if (!this.patientListData.length) {
+            this.router.navigate([`/doctor/new-conversation`]);
+            this.toasterService.showToaster({
+              message: res?.message
+            }, 'info-light')
+          }
           this.chnageDetc.detectChanges();
         }else{
           this.toasterService.showToaster({
@@ -305,13 +310,13 @@ export class DrHomeComponent implements OnInit {
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {
           this.toasterService.showToaster({
-            message: err?.error?.message
-          }, 'info-light');
-        } else {
+            message: err?.error?.message || err?.error
+          }, 'info-light')
+        }else{
           this.toasterService.showToaster({
             title: 'Error',
             message: err?.error?.message || err?.error
-          }, 'error-light');
+          }, 'error-light')
         }
         this.chnageDetc.detectChanges();
       },

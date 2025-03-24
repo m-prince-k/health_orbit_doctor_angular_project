@@ -78,18 +78,18 @@
                 <div class="summary py-4 w-100">
                     <mat-accordion>
                         @if (summaryData) {
-                            <mat-expansion-panel [expanded]="true">
-                                <mat-expansion-panel-header>
-                                    <mat-panel-title>Summary</mat-panel-title>
-                                </mat-expansion-panel-header>
-                            
-                                <ng-container>
-                                    <div class="p-3 summary-wrapper">
-                                       <app-summary [summaryData]="summaryData"></app-summary>
-                                    </div>
-                                </ng-container>
-    
-                            </mat-expansion-panel>
+                        <mat-expansion-panel [expanded]="true">
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>Summary</mat-panel-title>
+                            </mat-expansion-panel-header>
+                        
+                            <ng-container>
+                                <div class="p-3 summary-wrapper">
+                                   <app-summary [summaryData]="summaryData"></app-summary>
+                                </div>
+                            </ng-container>
+
+                        </mat-expansion-panel>
                         }@else {
                             <p class="text-center body m-0">No data available at the moment.</p>
 
