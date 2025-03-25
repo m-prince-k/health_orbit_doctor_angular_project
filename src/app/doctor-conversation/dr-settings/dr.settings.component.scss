@@ -93,7 +93,7 @@
             }
 
             .profileImage {
-                width: 75px;
+                min-width: 75px;
                 height: 75px;
                 background: linear-gradient(135.63deg, #271465 28.7%, #BCA1F4 119.11%);
                 border: 2px solid var(--Neutral-50, #FCFCFD);

@@ -206,10 +206,24 @@
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Email</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="email" matInput class="w-100" formControlName="email" readonly>
+                                                <input type="email" matInput class="w-100" formControlName="email"
+                                                    readonly>
                                             </mat-form-field>
                                         </div>
-
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Country</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <input type="country" [value]="countryName" matInput class="w-100"
+                                                    readonly>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Organization Name</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <input type="country" [value]="organisationName" matInput class="w-100"
+                                                    readonly>
+                                            </mat-form-field>
+                                        </div>
                                         <button type="button" class="action-btn" (click)="openConfrmationDialog()"
                                             [disabled]="profileForm.invalid">
                                             <p class="body-medium mb-0">Update</p>
@@ -496,15 +510,29 @@
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Email</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="email" matInput class="w-100"
-                                                    formControlName="email" placeholder="johndoe@gmail.com" readonly>
+                                                <input type="email" matInput class="w-100" formControlName="email"
+                                                    placeholder="johndoe@gmail.com" readonly>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Country</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <input type="country" [value]="countryName" matInput class="w-100"
+                                                    readonly>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Organization Name</mat-label>
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
+                                                <input type="country" [value]="organisationName" matInput class="w-100"
+                                                    readonly>
                                             </mat-form-field>
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Phone number</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="number" matInput class="w-100"
-                                                    formControlName="number" placeholder="johndoe@gmail.com">
+                                                <input type="number" matInput class="w-100" formControlName="number"
+                                                    placeholder="johndoe@gmail.com">
                                             </mat-form-field>
                                         </div>
                                         <div class="form-group">
