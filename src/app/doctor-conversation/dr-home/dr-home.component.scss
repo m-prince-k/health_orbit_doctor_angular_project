@@ -448,4 +448,17 @@
             }
         }
     }
+  
 }
+  .clearFilter{
+         padding: 8px;
+            background-color: $primary_blue_700;
+            color: #fff;
+            border-radius: 8px;
+    }
+    .showSelected {
+            padding: 10px;
+            background-color: palegoldenrod;
+                margin-right: 20px;
+    border-radius: 10px;
+        }

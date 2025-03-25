@@ -16,6 +16,19 @@
                     <img src="assets/icons/search.svg" alt="search">
                 </button>
             </div>
+            <!-- <div class="layoutWrapper"> -->
+            <button class="btn" id="filterButton" [matMenuTriggerFor]="filterMenu">
+                <img src="../../../assets/icons/searchFilter.svg" alt="filter">
+            </button>
+            <!-- </div> -->
+            <mat-menu #filterMenu="matMenu">
+                <button mat-menu-item (click)="applyFilter('yesterday')">Last 1 Day</button>
+                <button mat-menu-item (click)="applyFilter('last_week')">Last 1 Week</button>
+                <button mat-menu-item (click)="applyFilter('last_month')">Last 1 Month</button>
+                <button mat-menu-item (click)="openDatePicker('custom')">Custom Date</button>
+            </mat-menu>
+
+
             <div class="layoutWrapper">
                 <button class="btn active" (click)="toggleLayout('card')" [class.active]="selectedLayout === 'card'">
                     <img
@@ -32,7 +45,34 @@
             </button>
         </div>
     </div>
+    <div class="toolBar d-flex justify-content-end">
+        <div class=" d-flex justify-content-center align-items-center">
+            <!-- <p *ngIf="selectedFilter">{{ selectedFilter }} Selected</p> -->
+            <p *ngIf="selectedFilter" class="showSelected body mb-0 d-flex align-items-center">
+                Filtered By : {{ selectedFilterName }}</p>
+            <mat-form-field *ngIf="isCustomDateSelected">
+                <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                    <input matStartDate formControlName="start" placeholder="Start date">
+                    <input matEndDate formControlName="end" placeholder="End date">
+                </mat-date-range-input>
+                <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-date-range-picker #picker></mat-date-range-picker>
 
+                @if (range.controls.start.hasError('matStartDateInvalid')) {
+                <mat-error>Invalid start date</mat-error>
+                }
+                @if (range.controls.end.hasError('matEndDateInvalid')) {
+                <mat-error>Invalid end date</mat-error>
+                }
+            </mat-form-field>
+            @if(selectedFilter || isCustomDateSelected ){
+            <button class="btn clearFilter" (click)="clearFilters()">
+                <p class="body mb-0 d-flex align-items-center">
+                    Clear Filters</p>
+            </button>}
+        </div>
+    </div>
     @if(selectedLayout === 'card'){
     <ng-container>
         <div class="patient-listing custom-scroll container-fluid p-0">
@@ -294,7 +334,7 @@
 
 
     <!-- Pagination -->
-     <mat-paginator [length]="totalItem" [pageSize]="pageSize" (page)="onPageChange($event)"></mat-paginator>
+    <mat-paginator [length]="totalItem" [pageSize]="pageSize" (page)="onPageChange($event)"></mat-paginator>
     <div class="search-term">
         @if(!isShowForm){
         }@else {
