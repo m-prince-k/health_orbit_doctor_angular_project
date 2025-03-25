@@ -9,8 +9,8 @@
           }" class="title mb-0" style="color: #A5666C;">
             {{ node.primary_key }}
         </p>
-        @if(depth < 2){ <button class="btn p-0">
-            <img src="assets/icons/document-copy.svg" alt="copyContent"  (click)="copyDataBasedOnSection()"/>
+        @if(depth < 2 && !isEditable){ <button class="btn p-0">
+            <img src="assets/icons/document-copy.svg" alt="copyContent" (click)="copyDataBasedOnSection()" />
             </button>
             }
     </div>
