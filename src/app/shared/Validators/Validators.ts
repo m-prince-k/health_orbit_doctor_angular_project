@@ -60,13 +60,19 @@ export const emailValidator: ValidatorFn = (control: AbstractControl): Validatio
   }
   
   export const passStrenValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-    const value: string = control.value || '', upp: RegExp = UP, lowe: RegExp = LOW, numb: RegExp = NUM, speci: RegExp = SPECHAR;
-    if (!value) { return null; }
-    if (upp.test(value) === false) { return { upp: true }; }
-    if (lowe.test(value) === false) { return { lowe: true }; }
-    if (numb.test(value) === false) { return { numb: true }; }
-    if (speci.test(value) === false) { return { speci: true }; }
-    return null;
+    const value: string = control.value || '';
+  const upp: RegExp = UP, lowe: RegExp = LOW, numb: RegExp = NUM, speci: RegExp = SPECHAR;
+
+  if (!value) { return null; }
+
+  const errors: ValidationErrors = {};
+
+  if (!upp.test(value)) { errors["upp"] = true; }
+  if (!lowe.test(value)) { errors["lowe"] = true; }
+  if (!numb.test(value)) { errors["numb"] = true; }
+  if (!speci.test(value)) { errors["speci"] = true; }
+
+  return Object.keys(errors).length ? errors : null;
   }
   
   export const upperValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
