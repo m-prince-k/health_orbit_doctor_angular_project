@@ -373,7 +373,7 @@ export class LoginComponent implements AfterViewChecked {
               },
               error: (err) => {
                 this.toasterService.showToaster({
-                  title: 'Error',
+                title: 'Error',
                   message: err?.error?.message
                 }, 'error-light')
               }
