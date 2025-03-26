@@ -1,4 +1,4 @@
-import { Component, ElementRef, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, inject, QueryList, ViewChildren } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import {
   emailValidator,
@@ -15,6 +15,7 @@ import { CommonModule } from '@angular/common';
 import { RoleCode } from '../../shared/enum/role';
 import { AuthService } from '../../shared/services/auth.service';
 import { MatCheckboxChange } from '@angular/material/checkbox';
+import { ReCaptchaV3Service } from 'ng-recaptcha';
 
 @Component({
   selector: 'app-signup',
@@ -36,17 +37,17 @@ export class SignupComponent {
   createDoctorForm!: FormGroup;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
-  countryList: { name: string; code: string, timezone: string , flag:string }[] = [
-    { name: 'United States of America', code: '+1', timezone: 'America/New_York' , flag:'assets/flags/us.png' },
-    { name: 'United Arab Emirates', code: '+971', timezone: 'Asia/Dubai', flag:'assets/flags/ae.png' },
-    { name: 'United Kingdom', code: '+44', timezone: 'Europe/London' , flag:'assets/flags/gb.png'},
-    { name: 'India', code: '+91', timezone: 'Asia/Kolkata' , flag:'assets/flags/in.png'},
-    { name: 'Singapore', code: '+65', timezone: 'Asia/Singapore', flag:'assets/flags/sg.png' },
-    { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta', flag:'assets/flags/id.png' },
-    { name: 'Kenya', code: '+254', timezone: 'Africa/Nairobi', flag:'assets/flags/ke.png' },
-    { name: 'Qatar ', code: '+974', timezone: 'Asia/Qatar', flag:'assets/flags/qa.png' },
-    { name: 'European Union', code: '', flag:'assets/flags/eu.png', timezone: 'Europe/Brussels' },
-    { name: 'Other', code: '', flag:'', timezone: '' }
+  countryList: { name: string; code: string, timezone: string, flag: string }[] = [
+    { name: 'United States of America', code: '+1', timezone: 'America/New_York', flag: 'assets/flags/us.png' },
+    { name: 'United Arab Emirates', code: '+971', timezone: 'Asia/Dubai', flag: 'assets/flags/ae.png' },
+    { name: 'United Kingdom', code: '+44', timezone: 'Europe/London', flag: 'assets/flags/gb.png' },
+    { name: 'India', code: '+91', timezone: 'Asia/Kolkata', flag: 'assets/flags/in.png' },
+    { name: 'Singapore', code: '+65', timezone: 'Asia/Singapore', flag: 'assets/flags/sg.png' },
+    { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta', flag: 'assets/flags/id.png' },
+    { name: 'Kenya', code: '+254', timezone: 'Africa/Nairobi', flag: 'assets/flags/ke.png' },
+    { name: 'Qatar ', code: '+974', timezone: 'Asia/Qatar', flag: 'assets/flags/qa.png' },
+    { name: 'European Union', code: '', flag: 'assets/flags/eu.png', timezone: 'Europe/Brussels' },
+    { name: 'Other', code: '', flag: '', timezone: '' }
   ];
   specializationData: any[] = [];
   currentRoute: string = '';
@@ -58,6 +59,8 @@ export class SignupComponent {
   otpBox: string[] = new Array(6).fill('');
 
   otpControlArray: Array<AbstractControl> = [];
+
+  captchaService = inject(ReCaptchaV3Service);
 
 
 
@@ -192,32 +195,39 @@ export class SignupComponent {
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
       role_id: RoleCode.ROLE_O,
-      timezone:this.filterTimeZone()
+      timezone: this.filterTimeZone()
     };
     if (this.org_terms_condition) {
-      this.authService.createOrgnDoc(payload).subscribe({
-        next: (res: any) => {
-          if (res.status === 200) {
-            this.toasterService.showToaster({
-              title: 'Success',
-              message: res.message
-            }, 'success-light');
-            this.router.navigate(['/login']);
-          } else {
-            this.toasterService.showToaster({
-              title: 'Error',
-              message: 'Failed to retrieve specialization data.'
-            }, 'error-light')
+      this.captchaService.execute('signupOrg').subscribe({
+        next: (token: string) => {
+          if (token) {
+            this.authService.createOrgnDoc({ ...payload, captcha_key: token }).subscribe({
+              next: (res: any) => {
+                if (res.status === 200) {
+                  this.toasterService.showToaster({
+                    title: 'Success',
+                    message: res.message
+                  }, 'success-light');
+                  this.router.navigate(['/login']);
+                } else {
+                  this.toasterService.showToaster({
+                    title: 'Error',
+                    message: 'Failed to retrieve specialization data.'
+                  }, 'error-light')
 
+                }
+              },
+              error: (err) => {
+                this.toasterService.showToaster({
+                  title: 'Error',
+                  message: err?.error?.message
+                }, 'error-light')
+              },
+            });
           }
-        },
-        error: (err) => {
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: err?.error?.message
-          }, 'error-light')
-        },
-      });
+        }
+      })
+
     } else {
       this.toasterService.showToaster({
         title: 'Error',
@@ -248,31 +258,38 @@ export class SignupComponent {
         .get('specialization')
         ?.value?.join(','),
       role_id: RoleCode.ROLE_D,
-      timezone:this.filterTimeZone()
+      timezone: this.filterTimeZone()
     };
     if (this.dr_terms_condition) {
-      this.authService.createOrgnDoc(payload).subscribe({
-        next: (res: any) => {
-          if (res.status === 200) {
-            this.toasterService.showToaster({
-              title: 'Success',
-              message: res.message
-            }, 'success-light');
-            this.registerOtp = true;
-          } else {
-            this.toasterService.showToaster({
-              title: 'Error',
-              message: 'Failed to retrieve specialization data.'
-            }, 'error-light')
+      this.captchaService.execute('signupDoc').subscribe({
+        next: (token: string) => {
+          if (token) {
+            this.authService.createOrgnDoc({ ...payload, captcha_key: token }).subscribe({
+              next: (res: any) => {
+                if (res.status === 200) {
+                  this.toasterService.showToaster({
+                    title: 'Success',
+                    message: res.message
+                  }, 'success-light');
+                  this.registerOtp = true;
+                } else {
+                  this.toasterService.showToaster({
+                    title: 'Error',
+                    message: 'Failed to retrieve specialization data.'
+                  }, 'error-light')
+                }
+              },
+              error: (err) => {
+                this.toasterService.showToaster({
+                  title: 'Error',
+                  message: err?.error?.message
+                }, 'error-light')
+              },
+            });
           }
-        },
-        error: (err) => {
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: err?.error?.message
-          }, 'error-light')
-        },
+        }
       });
+
     } else {
       this.toasterService.showToaster({
         title: 'Error',
@@ -331,27 +348,27 @@ export class SignupComponent {
     }
   }
   onInput(event: Event, index: number) {
-  const input = event.target as HTMLInputElement;
-  let value = input.value;
-  if (value.length > 1) {
-    value = value.charAt(value.length - 1); 
-  }
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
+    if (value.length > 1) {
+      value = value.charAt(value.length - 1);
+    }
 
-  // Allow only a single digit (0-9)
-  if (/^\d$/.test(value)) {
-    this.otpControlArray[index].setValue(value);
-  } else {
-    this.otpControlArray[index].setValue(''); 
-    return;
-  }
+    // Allow only a single digit (0-9)
+    if (/^\d$/.test(value)) {
+      this.otpControlArray[index].setValue(value);
+    } else {
+      this.otpControlArray[index].setValue('');
+      return;
+    }
 
-  if (index < this.otpControlArray.length - 1) {
-    const nextInput = this.otpInputs.toArray()[index + 1];
-    if (nextInput) {
-      nextInput.nativeElement.focus();
+    if (index < this.otpControlArray.length - 1) {
+      const nextInput = this.otpInputs.toArray()[index + 1];
+      if (nextInput) {
+        nextInput.nativeElement.focus();
+      }
     }
   }
-}
 
 
   onPaste(event: ClipboardEvent, index: number) {
