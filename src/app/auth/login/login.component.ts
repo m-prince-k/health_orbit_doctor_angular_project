@@ -15,6 +15,7 @@ import { CookieComponent } from "../../shared/components/cookie/cookie.component
 import { CommonService } from '../../shared/services/common.service';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { ReCaptchaV3Service } from 'ng-recaptcha';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -101,8 +102,14 @@ export class LoginComponent implements AfterViewChecked {
       this.captchaService.execute('login').subscribe({
         next: (response: string) => {
           if (response) {
-            this.loginUser({ ...payload, captcha_ready: response });
+            this.loginUser({ ...payload, captcha_value: response });
           }
+        },
+        error:(error:HttpErrorResponse)=>{
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: error?.error?.message || error?.error
+          }, 'error-light')
         }
       })
 
@@ -232,31 +239,36 @@ export class LoginComponent implements AfterViewChecked {
       const payload = {
         email: this.forgotPassForm.get('email')?.value,
       }
-      this.authService.forgotPass(payload).subscribe({
-        next: (res: any) => {
-          if (res && res.status === 200) {
-            this.sentOtp = false;
-            this.validateForgPass = true;
-            this.ResetOTP = false;
-            this.forgotPassForm.get('email')?.disable();
-            this.toasterService.showToaster({
-              title: 'Success',
-              message: res?.message
-            }, 'success-light')
-          } else {
-            this.toasterService.showToaster({
-              title: 'Error',
-              message: res.message
-            }, 'error-light')
-          }
+      this.captchaService.execute('forgetPass').subscribe({
+        next:(token:string)=>{
+          this.authService.forgotPass({...payload, captcha_value:token}).subscribe({
+            next: (res: any) => {
+              if (res && res.status === 200) {
+                this.sentOtp = false;
+                this.validateForgPass = true;
+                this.ResetOTP = false;
+                this.forgotPassForm.get('email')?.disable();
+                this.toasterService.showToaster({
+                  title: 'Success',
+                  message: res?.message
+                }, 'success-light')
+              } else {
+                this.toasterService.showToaster({
+                  title: 'Error',
+                  message: res.message
+                }, 'error-light')
+              }
+            },
+            error: (err) => {
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: err.error.message
+              }, 'error-light')
+            }
+          });
         },
-        error: (err) => {
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: err.error.message
-          }, 'error-light')
-        }
-      });
+
+      })
     }
   }
 
@@ -350,7 +362,7 @@ export class LoginComponent implements AfterViewChecked {
       this.captchaService.execute('forgetPassword').subscribe({
         next:(token:string)=>{
           if(token){
-            this.authService.resendOtp({...payload,captcha_key:token}).subscribe({
+            this.authService.resendOtp({...payload,captcha_value:token}).subscribe({
               next: (res) => {
                 if (res?.status === 200) {
                   this.toasterService.showToaster({
@@ -367,6 +379,12 @@ export class LoginComponent implements AfterViewChecked {
               }
             });
           }
+        },
+        error:(error:HttpErrorResponse)=>{
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: error?.error?.message || error?.error
+          }, 'error-light')
         }
       })
      
