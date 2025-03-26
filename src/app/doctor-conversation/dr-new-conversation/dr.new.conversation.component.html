@@ -33,6 +33,7 @@
                         <header>
                             <div class="upper-heading d-flex align-items-center justify-content-between">
                                 <h1>Output</h1>
+
                                 @if(transcriptToggaled){
                                 <div class="transcriptActionWrapper">
                                     <button class="btn" (click)="ShowTranscript()" [disabled]="!is_summary_available">
@@ -85,11 +86,12 @@
                         <div class="custom-scroll h-100 overflow-auto" id="scroll_top_for_note">
                             <main>
                                 @if (selectedSummary==='Summary') {
-                                    <div class="p-3 summary-wrapper">
-                                        <ng-container>
-                                            <app-summary [summaryData]="summaryDataValue" (emitHighlightedText)="highlightfromSummary($event)"></app-summary>
-                                        </ng-container>
-                                    </div>
+                                <div class="p-3 summary-wrapper">
+                                    <ng-container>
+                                        <app-summary [summaryData]="summaryDataValue"
+                                            (emitHighlightedText)="highlightfromSummary($event)"></app-summary>
+                                    </ng-container>
+                                </div>
                                 }
                                 @if (selectedSummary==='ICD Code') {
                                 <h2 class="text-center my-4">Coming Soon</h2>
@@ -415,15 +417,23 @@
                                 </li>
                             </ul>
                         </footer>
+
                     </div>
+
                     }
 
 
                 </div>
+
                 }
             </div>
         </div>
+
     </div>
+    @if(optimized_transcrip_value){<button class="btn-feedback" (click)="openFeedbackForm()">
+        <img src="../../../assets/icons/Feedback button.svg" alt="feedback">
+    </button>
+    }
 </div>
 
 
@@ -459,8 +469,8 @@
             <div class="selected-templete">
                 @for (item of templateList; track $index) {
                 @if(item?.selected){
-                <div class="item"><span class="body">{{item?.key || item?.name}}</span><img src="../../../assets/icons/close.svg"
-                        (click)="remove(item, 'templete')"></div>
+                <div class="item"><span class="body">{{item?.key || item?.name}}</span><img
+                        src="../../../assets/icons/close.svg" (click)="remove(item, 'templete')"></div>
                 }
                 }
             </div>
@@ -652,7 +662,7 @@
         <main class="modal-body custom-scroll">
             <div class="contentWrapper">
                 <div class="p-3 summary-wrapper">
-                   <app-summary [summaryData]="backupSummaryData" [isEditable]="isSummaryEditable"></app-summary>
+                    <app-summary [summaryData]="backupSummaryData" [isEditable]="isSummaryEditable"></app-summary>
                 </div>
                 <div class="instructionWrapper">
                     <p class="body-bold">Instructions</p>
@@ -723,4 +733,8 @@
             </div>
         </footer>
     </div>
+</ng-template>
+<ng-template #feedbackForm>
+    <app-feedback-and-rating (closeFeedbackForm)="closeFeedbackForm()"
+        [feedbackData]="{ showOptimized: true }"></app-feedback-and-rating>
 </ng-template>

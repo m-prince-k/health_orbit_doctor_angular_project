@@ -1047,3 +1047,13 @@
     color: $Error_500;
   }
 }
+.btn-feedback {
+    
+    position: fixed;
+    bottom: 50px;
+    right: 45px;
+    z-index: 1000;
+    background-color: transparent;
+    border: none;
+}
+
