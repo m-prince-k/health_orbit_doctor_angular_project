@@ -51,6 +51,7 @@ import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { SafeHTMLPipe } from '../../shared/pipe/safe-html.pipe';
 import { SummaryComponent } from './summary/summary.component';
 import { TemplateService } from '../../template-management/template.service';
+import { ProgressComponent } from '../../shared/components/progress/progress.component';
 
 export interface uppendValue {
   summary: string;
@@ -71,7 +72,8 @@ export interface uppendValue {
     DrPatientProfileComponent,
     PatientFormComponent,
     NgIf, MatDialogModule,
-    SummaryComponent
+    SummaryComponent,
+    ProgressComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -136,6 +138,15 @@ export class DrNewConversationComponent implements OnInit {
     per_page: 10,
   };
 
+  progressResponse:{
+    fileUploaded:boolean, transcriptGenerated:boolean, optimizedTranscript:boolean, summary:boolean
+  } = {
+    fileUploaded:false,
+    transcriptGenerated:false,
+    optimizedTranscript:false,
+    summary:false
+  }
+
   socketRetryCount: number = 0;
   maxSocketRetryCount: number = 5;
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
@@ -144,6 +155,7 @@ export class DrNewConversationComponent implements OnInit {
   @ViewChild('editPatientModal', { static: true }) editForm!: TemplateRef<any>;
   @ViewChild('editSummaryModal', { static: true }) editSummaryModal!: TemplateRef<any>;
   @ViewChild('editoptimizeTranscript', { static: true }) editoptimizeTranscript!: TemplateRef<any>;
+  @ViewChild('progressstepper') progressComponent!:ProgressComponent; 
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
@@ -329,6 +341,7 @@ export class DrNewConversationComponent implements OnInit {
       this.summaryToggaled = true;
       this.collapse_btn = true;
       this.transcriptToggaled = true;
+      this.progressResponse = {...this.progressResponse, summary:true};
     }
 
     const hideSummary = () => {
@@ -402,11 +415,15 @@ export class DrNewConversationComponent implements OnInit {
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
+      this.progressComponent.setStepStatus(1, {active:false, completed:true, error:false})
+      this.progressComponent.setStepStatus(2, {active:false, completed:true, error:false})
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
       this.collapse_btn = false;
       this.isTranscriptGenerated = false;
+      this.progressResponse.transcriptGenerated = false;
+
     }
   }
 
@@ -513,12 +530,14 @@ export class DrNewConversationComponent implements OnInit {
             return { ...template };
           });
         }
+        this.progressResponse = {...this.progressResponse, optimizedTranscript:true};
       } catch (error) {
         this.toasterService.showToaster({
           title: 'Error',
           message: 'Unexpected error occurs while generating optimize transcript.'
         }, 'error-light')
         this.optimized_transcrip_value = '';
+
       }
     } else {
       this.optimized_transcrip_value = '';
@@ -537,6 +556,7 @@ export class DrNewConversationComponent implements OnInit {
     this.file_url = '';
     if (file_url) {
       this.file_url = file_url;
+      this.progressResponse = {...this.progressResponse, fileUploaded:true}
       if (this.audioPlayer?.nativeElement) {
         this.audioPlayer.nativeElement.load();
       }
@@ -598,7 +618,8 @@ export class DrNewConversationComponent implements OnInit {
       title: 'In Progress',
       message: 'Transcript is being generated.',
     }, 'processing-light');
-    this.commonService.showLoader();
+    // this.commonService.showLoader();
+    this.progressComponent.setStepStatus(1, {active:true, completed:false, error:false})
     this.conversationService.generateTranscript(formData)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -611,7 +632,8 @@ export class DrNewConversationComponent implements OnInit {
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
-
+          this.progressComponent.setStepStatus(1, {active:false, completed:true, error:false})
+          this.progressComponent.setStepStatus(2, {active:true, completed:false, error:false})
         },
         error: (error: HttpErrorResponse) => this.handleTranscriptError(error, isAudioRecorded),
         complete: () => {
@@ -680,7 +702,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private handleTranscriptError(error: HttpErrorResponse, isAudioRecorded: File): void {
-    this.commonService.hideLoader();
+    // this.commonService.hideLoader();
     if (error?.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
       this.showDownloadAudio(isAudioRecorded, error.message);
     } else {
@@ -691,7 +713,7 @@ export class DrNewConversationComponent implements OnInit {
   private handleSuccessfulTranscript(response: Generate_transcript_Response): void {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.commonService.hideLoader();
+    // this.commonService.hideLoader();
     this.toasterService.showToaster({
       title: 'Success',
       message: 'Transcript generated successfully.',
@@ -760,7 +782,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDownloadAudio(AudioBlob: File, errorMessage: string = "Please try again") {
-    this.commonService.hideLoader();
+    // this.commonService.hideLoader();
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
     this.toasterService.showToaster({
@@ -1052,12 +1074,12 @@ export class DrNewConversationComponent implements OnInit {
           if (this.wsService.socket) {
             this.wsService.closeWebSocket();
           }
-          this.commonService.hideLoader();
+          // this.commonService.hideLoader();
           this.showDownloadAudio(isAudioRecorded, error.error.message);
         }
       },
       complete: () => {
-        this.commonService.hideLoader();
+        // this.commonService.hideLoader();
       }
     })
     // Example API call logic can be added here.
@@ -1525,6 +1547,7 @@ export class DrNewConversationComponent implements OnInit {
     this.conversationService.isTranslate.update(
       (prevValue) => (prevValue = true)
     );
+    this.progressResponse = {...this.progressResponse , fileUploaded:false, transcriptGenerated:false, optimizedTranscript:false, summary:false}
   }
 
   getNotesvalue(event: Event) {

@@ -1,0 +1,198 @@
+@use '../../../../theme/color.scss' as *;
+
+.progressContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.trackProgressWrapper {
+  width: 100%;
+  max-width: 700px;
+  position: relative;
+}
+
+.trackProgress {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  justify-content: center;
+  margin: 14px 0;
+}
+
+// Base styles for track items
+.trackProgressItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+
+  p {
+    color: #000;
+    margin-top: 6px;
+  }
+
+  &.active p {
+    color: #4318ac;
+  }
+
+  &.completed p {
+    color: #4318ac;
+  }
+
+  &.completed{
+    &::after{
+      border-bottom: 2px solid #4318ac;
+    }
+  }
+
+  &.error p {
+    color: red;
+  }
+
+  &:first-child{
+    &::before{
+      content: none;
+    }
+  }
+  &:last-child{
+    &::after{
+      content:none;
+    }
+  }
+}
+
+// Progress Pointer (Default)
+.progressPointer {
+  width: 20px !important;
+  height: 20px !important;
+  border: 2px solid #c6c6c6;
+  border-radius: 100%;
+  position: relative;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .progressActive {
+    width: 8px;
+    height: 8px;
+    background-color: #4318ac;
+    display: none;
+    border-radius: 50%;
+    animation: pulseAnimation 1.5s infinite ease-in-out;
+  }
+
+  .progressCompleted {
+    width: 12px;
+    height: 12px;
+    background-color: #4318ac;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .progressError {
+    display: none;
+  }
+}
+
+// Active Step Styles
+.trackProgressItem.active .progressPointer {
+  border: 2px solid #4318ac;
+
+  .progressActive {
+    display: flex;
+  }
+}
+
+// Completed Step Styles (Checkmark)
+.trackProgressItem.completed .progressPointer {
+  background-color: #4318ac;
+  border: 2px solid #4318ac;
+
+  .progressActive {
+    display: none;
+  }
+
+  .progressCompleted {
+    display: flex;
+  }
+}
+
+// Error Step Styles
+.trackProgressItem.error .progressPointer {
+  border: 2px solid red;
+  background-color: #ffebeb;
+
+  .progressError {
+    display: flex;
+  }
+
+  .progressActive,
+  .progressCompleted {
+    display: none;
+  }
+}
+
+// Connecting Lines (Before and After)
+
+
+.trackProgressItem::before,
+.trackProgressItem::after {
+  content: '';
+  display: block;
+  position: absolute;
+  width: 100%;
+  border-bottom: 2px solid #c6c6c6;
+  top: 24%;
+  transform: translateY(-50%);
+  z-index: -1;
+  transition: background-color 0.3s;
+}
+
+.trackProgressItem::before{
+  left: -50%;
+}
+
+.trackProgressItem::after{
+  left: 50%;
+}
+
+// Completed Line Animation
+.trackProgressItem.completed.nextstep::after {
+  background-color: #4318ac;
+}
+
+// Remove lines for the last item
+.trackProgressItem:last-child::before,
+.trackProgressItem:last-child::after {
+  display: none;
+}
+
+// Error Text for Bottom Message
+#trackProgressErrorText {
+  text-align: center;
+  color: red;
+  margin-top: 10px;
+}
+
+
+// Pulse animation for active step
+@keyframes pulseAnimation {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(67, 24, 172,0.2);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 10px 4px rgba(67, 24, 172,0.4);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(67, 24, 172,0.7);;
+  }
+}

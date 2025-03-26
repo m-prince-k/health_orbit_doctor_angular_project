@@ -21,13 +21,13 @@
         <div class="transcript-generation my-2 my-sm-2 my-md-0 my-lg-0"
             [ngStyle]="{'width':collapse_btn?'98%':'calc(100% - 400px)'}">
             <div class="dr-patient-session h-100">
+                    <app-progress class="progressStep" [manualStepControl]="true" #progressstepper></app-progress>
                 @if(!isTranscriptGenerated){
                 <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)"
                     [downloadBackupURL]="downloadableFileUrl"></dr-patient-session>
                 }@else {
                 <div class="patient-session-summary">
                     @if (summaryToggaled) {
-
                     @if(!isreferralLetter){
                     <div class="session-summary  d-flex flex-column h-100 ">
                         <header>

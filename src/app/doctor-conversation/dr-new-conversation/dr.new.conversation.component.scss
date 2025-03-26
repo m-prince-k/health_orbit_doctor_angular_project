@@ -15,6 +15,17 @@
     background-color: $Neutral_200;
     height: 637px;
     position: relative;
+
+    .progressStep{
+      position: absolute;
+      z-index: 99;
+      top: -40px;
+      left: 50%;
+      width: 800px;
+      transform: translateX(-50%);
+      background-color: #f2efff;
+      border-radius: 50px;
+    }
    
   }
 
