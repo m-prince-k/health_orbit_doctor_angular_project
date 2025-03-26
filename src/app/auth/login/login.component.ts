@@ -358,36 +358,22 @@ export class LoginComponent implements AfterViewChecked {
       email: email,
     }
     if (email) {
-
-      this.captchaService.execute('forgetPassword').subscribe({
-        next:(token:string)=>{
-          if(token){
-            this.authService.resendOtp({...payload,captcha_value:token}).subscribe({
-              next: (res) => {
-                if (res?.status === 200) {
-                  this.toasterService.showToaster({
-                    title: 'Success',
-                    message: res?.message
-                  }, 'success-light')
-                }
-              },
-              error: (err) => {
-                this.toasterService.showToaster({
-                title: 'Error',
-                  message: err?.error?.message
-                }, 'error-light')
-              }
-            });
+      this.authService.resendOtp(payload).subscribe({
+        next: (res) => {
+          if (res?.status === 200) {
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
           }
         },
-        error:(error:HttpErrorResponse)=>{
+        error: (err) => {
           this.toasterService.showToaster({
-            title: 'Error',
-            message: error?.error?.message || error?.error
+          title: 'Error',
+            message: err?.error?.message
           }, 'error-light')
         }
-      })
-     
+      });
     }
 
   }
