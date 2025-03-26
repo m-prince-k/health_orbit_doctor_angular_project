@@ -15,6 +15,7 @@ import { CookieComponent } from "../../shared/components/cookie/cookie.component
 import { CommonService } from '../../shared/services/common.service';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { ReCaptchaV3Service } from 'ng-recaptcha';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -103,6 +104,12 @@ export class LoginComponent implements AfterViewChecked {
           if (response) {
             this.loginUser({ ...payload, captcha_ready: response });
           }
+        },
+        error:(error:HttpErrorResponse)=>{
+          this.toasterService.showToaster({
+            title:'Error',
+            message:error?.error?.message || error?.error,
+          },'error-light')
         }
       })
 
@@ -361,12 +368,18 @@ export class LoginComponent implements AfterViewChecked {
               },
               error: (err) => {
                 this.toasterService.showToaster({
-                  title: 'Error',
+                title: 'Error',
                   message: err?.error?.message
                 }, 'error-light')
               }
             });
           }
+        },
+        error:(error:HttpErrorResponse)=>{
+          this.toasterService.showToaster({
+            title:'Error',
+            message:error?.error?.message || error?.error,
+          },'error-light')
         }
       })
      

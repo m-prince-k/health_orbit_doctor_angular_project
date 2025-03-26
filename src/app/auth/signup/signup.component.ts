@@ -16,6 +16,7 @@ import { RoleCode } from '../../shared/enum/role';
 import { AuthService } from '../../shared/services/auth.service';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { ReCaptchaV3Service } from 'ng-recaptcha';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-signup',
@@ -225,6 +226,12 @@ export class SignupComponent {
               },
             });
           }
+        },
+        error:(error:HttpErrorResponse)=>{
+          this.toasterService.showToaster({
+            title:'Error',
+            message:error?.error?.message || error?.error,
+          },'error-light')
         }
       })
 
@@ -287,6 +294,12 @@ export class SignupComponent {
               },
             });
           }
+        },
+        error:(error:HttpErrorResponse)=>{
+          this.toasterService.showToaster({
+            title:'Error',
+            message:error?.error?.message || error?.error,
+          },'error-light')
         }
       });
 
