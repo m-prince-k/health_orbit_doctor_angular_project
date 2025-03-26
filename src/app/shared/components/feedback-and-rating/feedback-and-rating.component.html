@@ -1,0 +1,25 @@
+<div class="feedback-container">
+    <div class="d-flex justify-content-between p-2">
+        <h2 class="modal-title">Feedback Form</h2>
+        <button class="btn" (click)="cancel()">
+            <img src="assets/icons/close.svg" alt="close">
+        </button>
+    </div>
+    <div class="rating-container">
+        <p>How would you rate your experience ?</p>
+        <div class="stars">
+            <img *ngFor="let star of stars; let i = index" [src]="i < rating ? filledStar : emptyStar"
+                (click)="rate(i + 1)" [ngClass]="{'selected': i < rating}" alt="Star" class="star-icon">
+        </div>
+    </div>
+
+    <div class="comments-container">
+        <mat-label>Additional Comments (Optional)</mat-label>
+        <div class="mb-3">
+            <textarea class="form-control" id="exampleFormControlTextarea1" rows="12"
+                placeholder="Type your comments here" [(ngModel)]="feedback.comment"></textarea>
+        </div>
+    </div>
+
+    <button class="btn submit-button" (click)="submitFeedback()">Submit Feedback</button>
+</div>

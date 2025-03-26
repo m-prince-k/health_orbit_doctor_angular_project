@@ -51,6 +51,7 @@ import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { SafeHTMLPipe } from '../../shared/pipe/safe-html.pipe';
 import { SummaryComponent } from './summary/summary.component';
 import { TemplateService } from '../../template-management/template.service';
+import { FeedbackAndRatingComponent } from "../../shared/components/feedback-and-rating/feedback-and-rating.component";
 
 export interface uppendValue {
   summary: string;
@@ -71,7 +72,8 @@ export interface uppendValue {
     DrPatientProfileComponent,
     PatientFormComponent,
     NgIf, MatDialogModule,
-    SummaryComponent
+    SummaryComponent,
+    FeedbackAndRatingComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -100,7 +102,7 @@ export class DrNewConversationComponent implements OnInit {
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
   isOptimizeTranscriptEditable: boolean = false;
-  isUserClicked:boolean = false;
+  isUserClicked: boolean = false;
   isHasError: boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
@@ -143,6 +145,7 @@ export class DrNewConversationComponent implements OnInit {
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
   @ViewChild('editPatientModal', { static: true }) editForm!: TemplateRef<any>;
   @ViewChild('editSummaryModal', { static: true }) editSummaryModal!: TemplateRef<any>;
+  @ViewChild('feedbackForm', { static: true }) feedbackForm!: TemplateRef<any>;
   @ViewChild('editoptimizeTranscript', { static: true }) editoptimizeTranscript!: TemplateRef<any>;
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
@@ -1302,7 +1305,7 @@ export class DrNewConversationComponent implements OnInit {
           this.appendData(latestSession);
           this.sessionList[this.sessionList.length - 1].selected = true;
         },
-        error: (err:HttpErrorResponse ) => {
+        error: (err: HttpErrorResponse) => {
           this.toasterService.showToaster(
             { title: "Error", message: err.error.error || err.error || err.error.message },
             'error-light'
@@ -1660,13 +1663,13 @@ export class DrNewConversationComponent implements OnInit {
         resolve(transcript);
         return;
       }
-  
+
       let jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
       if (!jsonTextIndex) {
         resolve(transcript);
         return;
       }
-  
+
       let errorData;
       try {
         errorData = optimizedTranscript['JSONText'];
@@ -1674,7 +1677,7 @@ export class DrNewConversationComponent implements OnInit {
         resolve(jsonTextIndex);
         return;
       }
-  
+
       const errorsList: any[] = [];
       for (const key in errorData) {
         if (key.toLowerCase() !== 'prescription') {
@@ -1684,11 +1687,11 @@ export class DrNewConversationComponent implements OnInit {
           this.errors = errorsList;
         }
       }
-  
-      
+
+
       for (let i = 0; i <= jsonTextIndex.length - 1; i++) {
         let targetText: string = jsonTextIndex[i].text;
-  
+
         for (let j = 0; j < this.errors.length; j++) {
           const correctionRegex = new RegExp(
             this.errors[j].correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
@@ -1698,7 +1701,7 @@ export class DrNewConversationComponent implements OnInit {
             this.errors[j].error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
             'gi'
           );
-  
+
           const targetCorrectionRegex = new RegExp(
             `<span[^>]*data-issuggestionboxcorrection="true"[^>]*>${this.errors[j].correction}<\/span>`,
             'g'
@@ -1707,8 +1710,8 @@ export class DrNewConversationComponent implements OnInit {
             `<span[^>]*data-issuggestionboxerror="true"[^>]*>${this.errors[j].error}<\/span>`,
             'g'
           );
-  
-          if(!this.isUserClicked){
+
+          if (!this.isUserClicked) {
             if (
               !targetCorrectionRegex.test(targetText) &&
               targetText.includes(this.errors[j].correction)
@@ -1726,7 +1729,7 @@ export class DrNewConversationComponent implements OnInit {
                 `<span class="error-highlight error " data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxerror="true">${this.errors[j].correction}</span>`
               );
             }
-          }else{
+          } else {
             if (
               !targetCorrectionRegex.test(targetText) &&
               targetText.includes(this.errors[j].correction)
@@ -1745,22 +1748,22 @@ export class DrNewConversationComponent implements OnInit {
               );
             }
           }
-          
+
         }
         jsonTextIndex[i].text = targetText;
       }
-  
+
       resolve(jsonTextIndex);
     });
   }
-  
+
   addErrorEventListeners() {
     this.transcriptOption = 'optimised';
     this.changeDetectionRef.detectChanges();
     setTimeout(() => {
       const errorElements = document.querySelectorAll('.error-highlight');
       this.totalError = errorElements.length;
-  
+
       errorElements.forEach((element: any, index: number) => {
         element.addEventListener('click', (event: MouseEvent) => {
           const errorIndex = (event.target as HTMLElement).getAttribute(
@@ -1773,38 +1776,38 @@ export class DrNewConversationComponent implements OnInit {
       });
     }, 1000);
   }
-  
+
   showSuggestionBox(event: MouseEvent, errorIndex: number, showIndex: number) {
     this.currentErrorIndex = errorIndex;
     this.showIndex = showIndex;
     const error = this.errors[errorIndex];
     const errorKey = this.errors[errorIndex]?.key;
     this.updateHighlightboxContent(error, errorKey, this.currentErrorIndex);
-  
+
     const highlightbox = this.highlightboxWrapper.nativeElement as HTMLDivElement;
     highlightbox.classList.add('show');
     (
       document.querySelector('.output-container')! as HTMLDivElement
     ).classList.replace('overflow-auto', 'overflow-hidden');
     document.body.style.overflowY = 'hidden';
-  
+
     const boxRect = highlightbox.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
     let left = event.pageX;
     let top = event.pageY;
-  
+
     if (left + boxRect.width > viewportWidth) {
       left = viewportWidth - boxRect.width - 10;
     }
     if (top + boxRect.height > viewportHeight) {
       top = viewportHeight - boxRect.height - 10;
     }
-  
+
     highlightbox.style.left = `${left}px`;
     highlightbox.style.top = `${top}px`;
   }
-  
+
   hideSuggestionBox() {
     const highlightbox = this.highlightboxWrapper.nativeElement as HTMLDivElement;
     if (highlightbox.classList.contains('show')) {
@@ -1815,7 +1818,7 @@ export class DrNewConversationComponent implements OnInit {
       document.body.style.overflowY = 'auto';
     }
   }
-  
+
   updateHighlightboxContent(error: any, errorKey: string, showIndex: number) {
     const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector(
       '.errorText'
@@ -1829,28 +1832,28 @@ export class DrNewConversationComponent implements OnInit {
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector(
       '.changesentenceControl'
     ) as HTMLInputElement;
-  
+
     if (errorTextElement && correctTextElement && inputElement && errorTag) {
       errorTextElement.textContent = error.error;
       correctTextElement.textContent = error.correction;
       inputElement.value = '';
       errorTag.textContent = errorKey;
-  
+
       const newCorrectTextElement = correctTextElement.cloneNode(
         true
       ) as HTMLSpanElement;
       const newErrorTextElement = errorTextElement.cloneNode(
         true
       ) as HTMLSpanElement;
-  
+
       correctTextElement.replaceWith(newCorrectTextElement);
       errorTextElement.replaceWith(newErrorTextElement);
-  
+
       newCorrectTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
         this.replaceErrorWithCorrection(error, newCorrectTextElement, showIndex);
       });
-  
+
       newErrorTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
         this.replaceCorrectionWithError(
@@ -1861,7 +1864,7 @@ export class DrNewConversationComponent implements OnInit {
       });
     }
   }
-  
+
   replaceErrorWithCorrection(
     error: any,
     correctTextElement: HTMLSpanElement,
@@ -1870,31 +1873,31 @@ export class DrNewConversationComponent implements OnInit {
     let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
       this.optimized_transcrip_value
     );
-  
+
     if (parsedOptimizeTranscript) {
       parsedOptimizeTranscript.forEach(
         (element: { start: string; text: string }) => {
           element.text = element.text.replace(error.error, error.correction);
         }
       );
-  
+
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
     }
-  
+
     const targetElement = document.querySelectorAll(
       `.error-highlight[data-id="${showIndex}"]`
     ) as NodeList;
-    targetElement.forEach((element: HTMLSpanElement|any) => {
+    targetElement.forEach((element: HTMLSpanElement | any) => {
       element.innerHTML = error.correction;
       element.classList.remove('error-highlight-red');
       element.setAttribute('data-issuggestionboxcorrection', 'true');
       element.removeAttribute('data-issuggestionboxerror');
     });
-  
+
     this.hideSuggestionBox();
     this.isUserClicked = true;
   }
-  
+
   replaceCorrectionWithError(
     correction: any,
     errorTextElement: HTMLSpanElement,
@@ -1903,7 +1906,7 @@ export class DrNewConversationComponent implements OnInit {
     let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
       this.optimized_transcrip_value
     );
-  
+
     if (parsedOptimizeTranscript) {
       parsedOptimizeTranscript.forEach(
         (element: { start: string; text: string }) => {
@@ -1913,38 +1916,38 @@ export class DrNewConversationComponent implements OnInit {
           );
         }
       );
-  
+
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
       this.isUserClicked = true;
     }
-  
+
     const targetElement = document.querySelectorAll(
       `.error-highlight[data-id="${showIndex}"]`
     ) as NodeList;
-    targetElement.forEach((element: HTMLSpanElement |any) => {
+    targetElement.forEach((element: HTMLSpanElement | any) => {
       element.innerHTML = correction.error;
       element.classList.add('error-highlight-red');
       element.setAttribute('data-issuggestionboxerror', 'true');
       element.removeAttribute('data-issuggestionboxcorrection');
     });
-  
+
     this.hideSuggestionBox();
   }
-  
+
   updateTranscriptWithCorrection() {
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector(
       '.changesentenceControl'
     ) as HTMLInputElement;
     const newSentence = inputElement.value.trim(); // Get trimmed input value
-  
+
     if (newSentence) {
       const error = this.errors[this.currentErrorIndex];
-  
+
       // Get all target elements with the current error index
       const targetElements = document.querySelectorAll(
         `.error-highlight[data-id="${this.currentErrorIndex}"]`
       ) as NodeListOf<HTMLSpanElement>;
-  
+
       targetElements.forEach((element: HTMLSpanElement) => {
         // Check if newSentence is different from both error and correction
         if (
@@ -1969,12 +1972,12 @@ export class DrNewConversationComponent implements OnInit {
           }
         }
       });
-  
+
       // Update optimized transcript after modification
       let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
         this.optimized_transcrip_value
       );
-  
+
       if (parsedOptimizeTranscript) {
         parsedOptimizeTranscript.forEach(
           (element: { start: string; text: string }) => {
@@ -1999,11 +2002,11 @@ export class DrNewConversationComponent implements OnInit {
         );
         this.saveOptimizeTranscript(parsedOptimizeTranscript);
       }
-  
+
       this.hideSuggestionBox();
     }
   }
-  
+
 
   nextError() {
     if (this.currentErrorIndex < this.totalError - 1) {
@@ -2453,7 +2456,7 @@ export class DrNewConversationComponent implements OnInit {
 
   cancelEditSummary() {
     this.isSummaryEditable = false;
-    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue)); // Restore original data
+    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue));
     this.dialogRef.close();
   }
 
@@ -2497,5 +2500,19 @@ export class DrNewConversationComponent implements OnInit {
       this.wsService.closeWebSocket();
     }
   }
+  feedbackData = { showOptimized: false };
 
+  openFeedbackForm() {
+    this.feedbackData.showOptimized = this.optimized_transcrip_value && this.is_summary_available;
+    this.dialogRef = this.modalService.open(this.feedbackForm, {
+      width: '550px',
+      disableClose: true,
+    });
+  }
+
+
+  closeFeedbackForm(): void {
+    console.log('Feedback form closed with:', event);
+    this.dialogRef.close();
+  }
 }
