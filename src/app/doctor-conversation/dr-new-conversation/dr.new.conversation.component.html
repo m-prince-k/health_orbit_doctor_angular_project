@@ -44,25 +44,29 @@
                                 }
                             </div>
                             <div class="lower-heading flex-wrap flex-sm-wrap flex-md-nowrap flex-lg-nowrap">
-                                <div class="summarySelectWrapper">
-                                    <mat-form-field>
-                                        <mat-select (valueChange)="getSelectedSummary($event)" [value]="selectedSummary"
-                                            [matTooltip]="selectedPrompt">
-                                            @for (items of summaryDataList; track items) {
-                                            <mat-option [value]="items">
-                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt :
-                                                    items}}</span>
-                                            </mat-option>
-                                            }
-                                        </mat-select>
-                                    </mat-form-field>
-                                    <mat-hint>{{selectedSession?.created_at ? (selectedSession?.created_at) :
-                                        '--'}}</mat-hint>
-                                    <!-- <span class="count">{{summaryDataList.length}}</span> -->
-                                </div>
+                                @if(summaryDataValue){
+                                    <div class="summarySelectWrapper">
+                                        <mat-form-field>
+                                            <mat-select (valueChange)="getSelectedSummary($event)" [value]="selectedSummary"
+                                                [matTooltip]="selectedPrompt">
+                                                @for (items of summaryDataList; track items) {
+                                                <mat-option [value]="items">
+                                                    <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt :
+                                                        items}}</span>
+                                                </mat-option>
+                                                }
+                                            </mat-select>
+                                        </mat-form-field>
+                                        <mat-hint>{{selectedSession?.created_at ? (selectedSession?.created_at) :
+                                            '--'}}</mat-hint>
+                                        <!-- <span class="count">{{summaryDataList.length}}</span> -->
+                                    </div>
+                                }@else{
+                                    <app-skeleton-loader [loaderType]="'sessionList'"></app-skeleton-loader>
+                                }
                                 <div class="summary-btn">
 
-                                    @if (selectedSummary==='Summary') {
+                                    @if (selectedSummary==='Summary' && summaryDataValue) {
                                     <button class="action-btn"><img src="assets/icons/rotate-left.svg"
                                             (click)="Re_Generate_Summary()" alt="copy"
                                             matTooltip="Regenerate Summary"></button>
@@ -144,27 +148,29 @@
                             </ng-container>
                         </div>
                         <footer class="mt-auto p-2">
-                            <ul class="optionList p-0">
-                                @if (hideNotesButton) {
-                                <li class="optionlistItem">
-                                    <button class="optioncta" (click)="scroll_top('')">Add note</button>
-                                </li>
-                                }
-                                <li class="optionlistItem">
-                                    <button class="optioncta" (click)="Start_New_Session()">Start New
-                                        Recording</button>
-                                </li>
-                                <li class="optionlistItem">
-                                    @if(!referralLetterData){
-                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate
-                                        Follow-up
-                                        Letter</button>
-                                    }@else {
-                                    <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
-                                        Letter </button>
+                            @if (summaryDataValue) {
+                                <ul class="optionList p-0">
+                                    @if (hideNotesButton) {
+                                    <li class="optionlistItem">
+                                        <button class="optioncta" (click)="scroll_top('')">Add note</button>
+                                    </li>
                                     }
-                                </li>
-                            </ul>
+                                    <li class="optionlistItem">
+                                        <button class="optioncta" (click)="Start_New_Session()">Start New
+                                            Recording</button>
+                                    </li>
+                                    <li class="optionlistItem">
+                                        @if(!referralLetterData){
+                                        <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate
+                                            Follow-up
+                                            Letter</button>
+                                        }@else {
+                                        <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
+                                            Letter </button>
+                                        }
+                                    </li>
+                                </ul>
+                            }
                         </footer>
                     </div>
                     }@else {
