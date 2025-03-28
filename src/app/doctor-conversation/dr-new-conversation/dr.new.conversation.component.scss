@@ -17,18 +17,15 @@
     position: relative;
 
     .progressStep{
-      position: absolute;
-      z-index: 99;
-      top: -40px;
-      left: 50%;
-      width: 800px;
-      transform: translateX(-50%);
-      background-color: $Neutral_200;
-      border-radius: 50px;
+      display: block;
+      width: 100%;
+      background-color: #fff;
+      border-radius: 8px;
       border: 4px solid #fff;
+      margin-bottom: 14px;
 
       &.hide{
-        opacity: 0;
+        display: none;
       }
     }
    
@@ -393,6 +390,10 @@
   height: 100%;
   border-radius: 8px;
   display: flex;
+
+  &.isProgressBarShow{
+    height: calc(100% - 90px);
+  }
 
   @media screen and (max-width:576px) {
     display: block;

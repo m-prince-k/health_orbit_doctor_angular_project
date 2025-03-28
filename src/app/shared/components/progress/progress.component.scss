@@ -2,12 +2,13 @@
 
 .progressContainer {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
 }
 
 .trackProgressWrapper {
   width: 100%;
+  max-width: 700px;
   position: relative;
 }
 
@@ -16,7 +17,7 @@
   display: flex;
   align-items: center;
   font-size: 14px;
-  justify-content: center;
+  justify-content: flex-start;
   margin: 14px 0;
 }
 
@@ -31,6 +32,7 @@
   p {
     color: #000;
     margin-top: 6px;
+    font-size: 12px;
   }
 
   &.active p {
@@ -65,8 +67,8 @@
 
 // Progress Pointer (Default)
 .progressPointer {
-  width: 30px !important;
-  height: 30px !important;
+  width: 20px !important;
+  height: 20px !important;
   border: 2px solid #c6c6c6;
   border-radius: 100%;
   position: relative;

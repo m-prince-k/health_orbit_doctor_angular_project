@@ -27,7 +27,7 @@
                     [downloadBackupURL]="downloadableFileUrl"
                     (isFileUploadedAndRecorded)="isFileUploadedOrRecorded($event)" [progressComponent]="progressComponent"></dr-patient-session>
                 }@else {
-                <div class="patient-session-summary">
+                <div class="patient-session-summary" [class.isProgressBarShow]="!summaryDataValue">
                     @if (summaryToggaled) {
                     @if(!isreferralLetter){
                     <div class="session-summary  d-flex flex-column h-100 ">
