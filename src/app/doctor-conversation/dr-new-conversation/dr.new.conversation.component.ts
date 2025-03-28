@@ -501,7 +501,6 @@ export class DrNewConversationComponent implements OnInit {
       }
     } else {
       this.optimized_transcrip_value = '';
-      this.progressComponent.setStepStatus(2,{active:false, completed:false, error:true});
     }
   }
 
