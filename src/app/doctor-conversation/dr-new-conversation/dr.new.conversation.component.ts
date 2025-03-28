@@ -52,6 +52,7 @@ import { SafeHTMLPipe } from '../../shared/pipe/safe-html.pipe';
 import { SummaryComponent } from './summary/summary.component';
 import { TemplateService } from '../../template-management/template.service';
 import { ProgressComponent } from '../../shared/components/progress/progress.component';
+import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 
 export interface uppendValue {
   summary: string;
@@ -73,7 +74,8 @@ export interface uppendValue {
     PatientFormComponent,
     NgIf, MatDialogModule,
     SummaryComponent,
-    ProgressComponent
+    ProgressComponent,
+    SkeletonLoaderComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -104,6 +106,7 @@ export class DrNewConversationComponent implements OnInit {
   isOptimizeTranscriptEditable: boolean = false;
   isUserClicked:boolean = false;
   isHasError: boolean = false;
+  isAudioAdded: boolean = false;
   currentErrorIndex: number = 0;
   transcripttion_id!: number;
   conversationType!: number;
@@ -112,8 +115,8 @@ export class DrNewConversationComponent implements OnInit {
   selectedSummary: string = 'Summary';
   transcript_value: string = '';
   transcriptValue: string = '';
-  summaryDataValue: Array<{ primary_key: string, value: string[] | any[] }> = [];
-  backupSummaryData: Array<{ primary_key: string, value: string[] | any[] }> = [];
+  summaryDataValue: Array<{ primary_key: string, value: string[] | any[] }> | null = [];
+  backupSummaryData: Array<{ primary_key: string, value: string[] | any[] }> | null = [];
   backupOptimizeData!: any;
   notesValue: string = '';
   notesInputValue: string = '';
@@ -137,16 +140,6 @@ export class DrNewConversationComponent implements OnInit {
     page: 1,
     per_page: 10,
   };
-
-  progressResponse:{
-    fileUploaded:boolean, transcriptGenerated:boolean, optimizedTranscript:boolean, summary:boolean
-  } = {
-    fileUploaded:false,
-    transcriptGenerated:false,
-    optimizedTranscript:false,
-    summary:false
-  }
-
   socketRetryCount: number = 0;
   maxSocketRetryCount: number = 5;
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
@@ -224,6 +217,28 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
+
+  checkSteps(currentStep:string){
+    if(currentStep === 'Summary'){
+      if(this.summaryDataValue){
+        this.summaryToggaled = true;
+        this.transcriptToggaled = true;
+      }else{
+        this.Generate_Summary();
+      }
+    }else if(currentStep === 'Transcript' && this.transcript_value){
+      this.isTranscriptGenerated = true;
+      this.summaryToggaled = false;
+      this.transcriptToggaled = false;
+      this.transcriptOption = 'original';
+    }else if(currentStep === 'Optimize Transcript' && this.optimized_transcrip_value){
+      this.isTranscriptGenerated = true;
+      this.summaryToggaled = false;
+      this.transcriptToggaled = false;
+      this.transcriptOption = 'optimised'
+    }
+  }
+
   showDetail(event: any) {
     this.isCitationOff = false;
     this.doctorData.name = event?.created_by?.full_name;
@@ -270,63 +285,6 @@ export class DrNewConversationComponent implements OnInit {
     }
 
   }
-
-  flattenNestedObject(parsedObj: any): Array<any> {
-    let result: any = {};
-
-    // Check if parsedObj is valid
-    if (!parsedObj || typeof parsedObj !== 'object') return [];
-
-    // Recursive helper function
-    function recursive(parentKey: string, parentObj: any, childObj: any) {
-      // Prepare a temporary array to store values
-      let tempArray = [];
-
-      // Iterate over keys in the child object
-      for (const key2 in childObj) {
-        if (Object.prototype.hasOwnProperty.call(childObj, key2)) {
-          const childValue = childObj[key2]?.['value'];
-
-          // If childValue is an array, process it recursively
-          if (Array.isArray(childValue)) {
-            for (const value of childValue) {
-              if (typeof value === 'object') {
-                // Call recursive function for nested objects
-                recursive(key2, childObj, value);
-              }
-            }
-          }
-
-          // Add the current object to the temporary array
-          tempArray.push(childObj[key2]);
-          parentObj[parentKey]['value'] = tempArray;
-        }
-      }
-    }
-
-    // Main loop to process the parsedObj
-    for (const key in parsedObj) {
-      if (Object.prototype.hasOwnProperty.call(parsedObj, key)) {
-        // Check if the value is an array
-        if (Array.isArray(parsedObj[key]?.['value'])) {
-          const nestedObject = parsedObj[key]['value'];
-          if (nestedObject.length) {
-            for (const nestedobj of nestedObject) {
-              if (typeof nestedobj === 'object') {
-                // Process nested objects
-                recursive(key, parsedObj, nestedobj);
-              }
-            }
-          }
-        }
-        // Add processed key to the result
-        result[key] = parsedObj[key];
-      }
-    }
-
-    // Return flattened result
-    return Object.values(result);
-  }
   checkObject(target: any) {
     return typeof (target) === 'object';
   }
@@ -341,7 +299,6 @@ export class DrNewConversationComponent implements OnInit {
       this.summaryToggaled = true;
       this.collapse_btn = true;
       this.transcriptToggaled = true;
-      this.progressResponse = {...this.progressResponse, summary:true};
     }
 
     const hideSummary = () => {
@@ -357,7 +314,7 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light');
       hideSummary();
     }
-    this.summaryDataValue = [];
+    this.summaryDataValue = null;
     if (data?.edited_summary) {
       try {
         this.summaryDataValue = this.commonService.handleAIResponse(data?.edited_summary);
@@ -365,10 +322,12 @@ export class DrNewConversationComponent implements OnInit {
           this.removeHighlightAfterSummary();
           setTimeout(() => this.removeExistingHighlights(), 0);
           showSummary();
+          this.isAudioAdded = false;
           this.changeDetectionRef.detectChanges();
         }
       } catch (error) {
         showUnexpectedError();
+        this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
       }
 
     } else if (data?.summary) {
@@ -380,10 +339,12 @@ export class DrNewConversationComponent implements OnInit {
           this.removeHighlightAfterSummary();
           setTimeout(() => this.removeExistingHighlights(), 0);
           showSummary();
+          this.isAudioAdded = false;
           this.changeDetectionRef.detectChanges();
         }
       } catch (error) {
         showUnexpectedError();
+        this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
       }
     } else {
       this.is_summary_available = false;
@@ -415,14 +376,12 @@ export class DrNewConversationComponent implements OnInit {
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
-      this.progressComponent.setStepStatus(1, {active:false, completed:true, error:false})
-      this.progressComponent.setStepStatus(2, {active:false, completed:true, error:false})
+      this.progressComponent.setStepStatus(1, {active:false, completed:true, error:false});
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
       this.collapse_btn = false;
       this.isTranscriptGenerated = false;
-      this.progressResponse.transcriptGenerated = false;
 
     }
   }
@@ -530,17 +489,19 @@ export class DrNewConversationComponent implements OnInit {
             return { ...template };
           });
         }
-        this.progressResponse = {...this.progressResponse, optimizedTranscript:true};
+        this.progressComponent.setStepStatus(2, { active: false, completed: true, error: false });
       } catch (error) {
         this.toasterService.showToaster({
           title: 'Error',
           message: 'Unexpected error occurs while generating optimize transcript.'
         }, 'error-light')
         this.optimized_transcrip_value = '';
+      this.progressComponent.setStepStatus(2,{active:false, completed:false, error:true});
 
       }
     } else {
       this.optimized_transcrip_value = '';
+      this.progressComponent.setStepStatus(2,{active:false, completed:false, error:true});
     }
   }
 
@@ -556,7 +517,10 @@ export class DrNewConversationComponent implements OnInit {
     this.file_url = '';
     if (file_url) {
       this.file_url = file_url;
-      this.progressResponse = {...this.progressResponse, fileUploaded:true}
+      this.isAudioAdded = true;
+      setTimeout(() => {
+        this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
+      }, 0);
       if (this.audioPlayer?.nativeElement) {
         this.audioPlayer.nativeElement.load();
       }
@@ -582,21 +546,32 @@ export class DrNewConversationComponent implements OnInit {
       next: (isRetry: boolean) => {
         if (isRetry) {
           if (this.retryTranscriptPayload) {
+            this.isAudioAdded = true;
             this.isCitationOff = false;
             this.transcriptOption = 'original';
+            this.transcript_value = '';
             this.optimized_transcrip_value = '';
-            this.summaryDataValue = [];
+            this.summaryDataValue = null;
             this.summaryToggaled = false;
-            if (this.taskId) {
-              this.fetchTaskDetails(this.taskId, this.isAudioRecordedBackup);
-            } else {
-              this.checkAudioRecorded(this.retryTranscriptPayload, true);
-            }
+            this.is_summary_available = false;
+            this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
+            this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
+            this.progressComponent.setStepStatus(3, { active: false, completed: false, error: false });
+            this.checkAudioRecorded(this.retryTranscriptPayload, true);
           }
         }
       }
     });
   }
+
+  isFileUploadedOrRecorded(isAudioAdded: boolean) {
+    if (isAudioAdded) {
+      this.isAudioAdded = isAudioAdded;
+      setTimeout(() => this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false }), 0)
+    }
+  }
+
+
 
   checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
     if (!(isAudioRecorded instanceof File)) {
@@ -619,7 +594,16 @@ export class DrNewConversationComponent implements OnInit {
       message: 'Transcript is being generated.',
     }, 'processing-light');
     // this.commonService.showLoader();
-    this.progressComponent.setStepStatus(1, {active:true, completed:false, error:false})
+    this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
+    this.isTranscriptGenerated = true;
+    this.retryCount = 2;
+    this.transcript_value = '';
+    this.optimized_transcrip_value = '';
+    this.summaryDataValue = null;
+    this.summaryToggaled = false;
+    this.transcriptToggaled = false;
+    this.sessionList = [];
+    this.is_summary_available = false;
     this.conversationService.generateTranscript(formData)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -632,8 +616,6 @@ export class DrNewConversationComponent implements OnInit {
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
-          this.progressComponent.setStepStatus(1, {active:false, completed:true, error:false})
-          this.progressComponent.setStepStatus(2, {active:true, completed:false, error:false})
         },
         error: (error: HttpErrorResponse) => this.handleTranscriptError(error, isAudioRecorded),
         complete: () => {
@@ -648,7 +630,7 @@ export class DrNewConversationComponent implements OnInit {
 
     if (this.summaryToggaled) {
       this.summaryToggaled = false;
-      this.summaryDataValue = [];
+      this.summaryDataValue = null;
     }
 
     this.is_addNote = false;
@@ -697,12 +679,14 @@ export class DrNewConversationComponent implements OnInit {
         title: 'Error',
         message: response.message,
       }, 'error-light');
+      this.progressComponent.setStepStatus(1, { active: false, completed: false, error: true })
       this.showDownloadAudio(isAudioRecorded, response.message);
     }
   }
 
   private handleTranscriptError(error: HttpErrorResponse, isAudioRecorded: File): void {
     // this.commonService.hideLoader();
+    this.progressComponent.setStepStatus(1, { active: false, completed: false, error: true })
     if (error?.message.includes('net::ERR_INTERNET_DISCONNECTED')) {
       this.showDownloadAudio(isAudioRecorded, error.message);
     } else {
@@ -769,13 +753,15 @@ export class DrNewConversationComponent implements OnInit {
       next: (isRetry: boolean) => {
         if (isRetry) {
           this.isCitationOff = false;
+          this.isAudioAdded = true;
           this.transcriptOption = 'original';
           this.optimized_transcrip_value = '';
           this.summaryToggaled = false;
           this.optimizeTranscriptFailed = false;
-          this.summaryDataValue = [];
+          this.summaryDataValue = null;
           this.is_summary_available = false;
           this.handleOptimizeTranscript();
+          this.progressComponent.setStepStatus(3, { active: false, completed: false, error: false });
         }
       }
     });
@@ -800,6 +786,7 @@ export class DrNewConversationComponent implements OnInit {
         message: 'Optimize Transcript is Generating',
       }, 'processing-light');
       this.isUserClicked = false;
+      this.progressComponent.setStepStatus(2, { active: true, completed: false, error: false });
       this.conversationService.optimiseTranscript({ session_model_id: +this.selectedSession?.id, transcription_id: this.transcripttion_id, }).subscribe({
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
@@ -829,7 +816,8 @@ export class DrNewConversationComponent implements OnInit {
           this.toasterService.showToaster({
             title: 'Error',
             message: error?.error?.message
-          }, 'error-light')
+          }, 'error-light');
+          this.progressComponent.setStepStatus(2, { active: false, completed: false, error: true });
         },
         complete: () => {
           this.transcriptOption = 'optimised';
@@ -948,7 +936,12 @@ export class DrNewConversationComponent implements OnInit {
     this.toasterService.showToaster({
       title: "In Progress",
       message: 'Summary is Generating',
-    }, 'info-light')
+    }, 'info-light');
+    this.progressComponent.setStepStatus(3, { active: true, completed: false, error: false });
+    this.dialogRef.close(true);
+    this.summaryDataValue = null;
+    this.summaryToggaled = true;
+    this.transcriptToggaled = true;
     this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res: Generate_Summary_Response) => {
         if (res) {
@@ -964,7 +957,6 @@ export class DrNewConversationComponent implements OnInit {
             this.transcriptOption = 'optimised';
             this.update_report_url(res?.data?.report_url);
             this.update_file_url(res?.data?.file_url);
-            this.dialogRef.close(true);
             this.checkNotesstatus();
             // this.notesValue = '';
             // this.is_addNote = false;
@@ -1544,10 +1536,8 @@ export class DrNewConversationComponent implements OnInit {
     this.conversationService.startNewSession$.update((prevValue) => (prevValue = '1'));
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Follow_Up_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.conversationService.isTranslate.update(
-      (prevValue) => (prevValue = true)
-    );
-    this.progressResponse = {...this.progressResponse , fileUploaded:false, transcriptGenerated:false, optimizedTranscript:false, summary:false}
+    this.conversationService.isTranslate.update((prevValue) => (prevValue = true));
+    this.progressComponent.resetStepStatus();
   }
 
   getNotesvalue(event: Event) {
@@ -1683,13 +1673,11 @@ export class DrNewConversationComponent implements OnInit {
         resolve(transcript);
         return;
       }
-  
       let jsonTextIndex = optimizedTranscript?.OptimizedTranscription;
       if (!jsonTextIndex) {
         resolve(transcript);
         return;
       }
-  
       let errorData;
       try {
         errorData = optimizedTranscript['JSONText'];
@@ -1697,7 +1685,6 @@ export class DrNewConversationComponent implements OnInit {
         resolve(jsonTextIndex);
         return;
       }
-  
       const errorsList: any[] = [];
       for (const key in errorData) {
         if (key.toLowerCase() !== 'prescription') {
@@ -1707,11 +1694,8 @@ export class DrNewConversationComponent implements OnInit {
           this.errors = errorsList;
         }
       }
-  
-      
       for (let i = 0; i <= jsonTextIndex.length - 1; i++) {
         let targetText: string = jsonTextIndex[i].text;
-  
         for (let j = 0; j < this.errors.length; j++) {
           const correctionRegex = new RegExp(
             this.errors[j].correction.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
@@ -1721,7 +1705,6 @@ export class DrNewConversationComponent implements OnInit {
             this.errors[j].error.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
             'gi'
           );
-  
           const targetCorrectionRegex = new RegExp(
             `<span[^>]*data-issuggestionboxcorrection="true"[^>]*>${this.errors[j].correction}<\/span>`,
             'g'
@@ -1730,7 +1713,6 @@ export class DrNewConversationComponent implements OnInit {
             `<span[^>]*data-issuggestionboxerror="true"[^>]*>${this.errors[j].error}<\/span>`,
             'g'
           );
-  
           if(!this.isUserClicked){
             if (
               !targetCorrectionRegex.test(targetText) &&
@@ -1768,22 +1750,18 @@ export class DrNewConversationComponent implements OnInit {
               );
             }
           }
-          
         }
         jsonTextIndex[i].text = targetText;
       }
-  
       resolve(jsonTextIndex);
     });
   }
-  
   addErrorEventListeners() {
     this.transcriptOption = 'optimised';
     this.changeDetectionRef.detectChanges();
     setTimeout(() => {
       const errorElements = document.querySelectorAll('.error-highlight');
       this.totalError = errorElements.length;
-  
       errorElements.forEach((element: any, index: number) => {
         element.addEventListener('click', (event: MouseEvent) => {
           const errorIndex = (event.target as HTMLElement).getAttribute(
@@ -1796,38 +1774,32 @@ export class DrNewConversationComponent implements OnInit {
       });
     }, 1000);
   }
-  
   showSuggestionBox(event: MouseEvent, errorIndex: number, showIndex: number) {
     this.currentErrorIndex = errorIndex;
     this.showIndex = showIndex;
     const error = this.errors[errorIndex];
     const errorKey = this.errors[errorIndex]?.key;
     this.updateHighlightboxContent(error, errorKey, this.currentErrorIndex);
-  
     const highlightbox = this.highlightboxWrapper.nativeElement as HTMLDivElement;
     highlightbox.classList.add('show');
     (
       document.querySelector('.output-container')! as HTMLDivElement
     ).classList.replace('overflow-auto', 'overflow-hidden');
     document.body.style.overflowY = 'hidden';
-  
     const boxRect = highlightbox.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
     let left = event.pageX;
     let top = event.pageY;
-  
     if (left + boxRect.width > viewportWidth) {
       left = viewportWidth - boxRect.width - 10;
     }
     if (top + boxRect.height > viewportHeight) {
       top = viewportHeight - boxRect.height - 10;
     }
-  
     highlightbox.style.left = `${left}px`;
     highlightbox.style.top = `${top}px`;
   }
-  
   hideSuggestionBox() {
     const highlightbox = this.highlightboxWrapper.nativeElement as HTMLDivElement;
     if (highlightbox.classList.contains('show')) {
@@ -1838,7 +1810,6 @@ export class DrNewConversationComponent implements OnInit {
       document.body.style.overflowY = 'auto';
     }
   }
-  
   updateHighlightboxContent(error: any, errorKey: string, showIndex: number) {
     const errorTextElement = this.highlightboxWrapper.nativeElement.querySelector(
       '.errorText'
@@ -1852,28 +1823,23 @@ export class DrNewConversationComponent implements OnInit {
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector(
       '.changesentenceControl'
     ) as HTMLInputElement;
-  
     if (errorTextElement && correctTextElement && inputElement && errorTag) {
       errorTextElement.textContent = error.error;
       correctTextElement.textContent = error.correction;
       inputElement.value = '';
       errorTag.textContent = errorKey;
-  
       const newCorrectTextElement = correctTextElement.cloneNode(
         true
       ) as HTMLSpanElement;
       const newErrorTextElement = errorTextElement.cloneNode(
         true
       ) as HTMLSpanElement;
-  
       correctTextElement.replaceWith(newCorrectTextElement);
       errorTextElement.replaceWith(newErrorTextElement);
-  
       newCorrectTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
         this.replaceErrorWithCorrection(error, newCorrectTextElement, showIndex);
       });
-  
       newErrorTextElement.addEventListener('click', (event: any) => {
         event.stopPropagation();
         this.replaceCorrectionWithError(
@@ -1884,7 +1850,6 @@ export class DrNewConversationComponent implements OnInit {
       });
     }
   }
-  
   replaceErrorWithCorrection(
     error: any,
     correctTextElement: HTMLSpanElement,
@@ -1893,17 +1858,14 @@ export class DrNewConversationComponent implements OnInit {
     let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
       this.optimized_transcrip_value
     );
-  
     if (parsedOptimizeTranscript) {
       parsedOptimizeTranscript.forEach(
         (element: { start: string; text: string }) => {
           element.text = element.text.replace(error.error, error.correction);
         }
       );
-  
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
     }
-  
     const targetElement = document.querySelectorAll(
       `.error-highlight[data-id="${showIndex}"]`
     ) as NodeList;
@@ -1913,11 +1875,9 @@ export class DrNewConversationComponent implements OnInit {
       element.setAttribute('data-issuggestionboxcorrection', 'true');
       element.removeAttribute('data-issuggestionboxerror');
     });
-  
     this.hideSuggestionBox();
     this.isUserClicked = true;
   }
-  
   replaceCorrectionWithError(
     correction: any,
     errorTextElement: HTMLSpanElement,
@@ -1926,7 +1886,6 @@ export class DrNewConversationComponent implements OnInit {
     let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
       this.optimized_transcrip_value
     );
-  
     if (parsedOptimizeTranscript) {
       parsedOptimizeTranscript.forEach(
         (element: { start: string; text: string }) => {
@@ -1936,11 +1895,9 @@ export class DrNewConversationComponent implements OnInit {
           );
         }
       );
-  
       this.saveOptimizeTranscript(parsedOptimizeTranscript);
       this.isUserClicked = true;
     }
-  
     const targetElement = document.querySelectorAll(
       `.error-highlight[data-id="${showIndex}"]`
     ) as NodeList;
@@ -1950,24 +1907,19 @@ export class DrNewConversationComponent implements OnInit {
       element.setAttribute('data-issuggestionboxerror', 'true');
       element.removeAttribute('data-issuggestionboxcorrection');
     });
-  
     this.hideSuggestionBox();
   }
-  
   updateTranscriptWithCorrection() {
     const inputElement = this.highlightboxWrapper.nativeElement.querySelector(
       '.changesentenceControl'
     ) as HTMLInputElement;
     const newSentence = inputElement.value.trim(); // Get trimmed input value
-  
     if (newSentence) {
       const error = this.errors[this.currentErrorIndex];
-  
       // Get all target elements with the current error index
       const targetElements = document.querySelectorAll(
         `.error-highlight[data-id="${this.currentErrorIndex}"]`
       ) as NodeListOf<HTMLSpanElement>;
-  
       targetElements.forEach((element: HTMLSpanElement) => {
         // Check if newSentence is different from both error and correction
         if (
@@ -1992,12 +1944,10 @@ export class DrNewConversationComponent implements OnInit {
           }
         }
       });
-  
       // Update optimized transcript after modification
       let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(
         this.optimized_transcrip_value
       );
-  
       if (parsedOptimizeTranscript) {
         parsedOptimizeTranscript.forEach(
           (element: { start: string; text: string }) => {
@@ -2022,11 +1972,9 @@ export class DrNewConversationComponent implements OnInit {
         );
         this.saveOptimizeTranscript(parsedOptimizeTranscript);
       }
-  
       this.hideSuggestionBox();
     }
   }
-  
 
   nextError() {
     if (this.currentErrorIndex < this.totalError - 1) {
@@ -2351,111 +2299,6 @@ export class DrNewConversationComponent implements OnInit {
     // Backup original data for restoration
     this.backupSummaryData = this.summaryDataValue;
   }
-
-  addNewList(parentIndex: number) {
-    // Ensure the parent value is initialized as an array
-    if (!this.backupSummaryData[parentIndex].value) {
-      this.backupSummaryData[parentIndex].value = [];
-    }
-    // Add a new list item at the parent index
-    this.backupSummaryData[parentIndex].value.push(' ');
-  }
-
-  addNewSubItem(parentIndex: number, subIndex: number) {
-    const parent = this.backupSummaryData[parentIndex];
-    if (parent && Array.isArray(parent.value)) {
-      const subItem = parent.value[subIndex];
-      if (subItem && Array.isArray(subItem.value)) {
-        // Add a new sub-item at the sub-index
-        subItem.value.push(' ');
-      } else {
-        // If subItem's value is not an array, initialize it as one
-        parent.value[subIndex].value = [' '];
-      }
-    }
-  }
-
-  addNewItem(parentIndex: number) {
-    const parent = this.backupSummaryData[parentIndex];
-    if (parent) {
-      // Add a new simple item at the parent index
-      if (!Array.isArray(parent.value)) {
-        parent.value = [];
-      }
-      parent.value.push('New Item');
-    }
-  }
-
-  addSubChildItem(subChildArray: Array<any>) {
-    if (subChildArray.length) {
-      subChildArray.push('')
-    }
-  }
-
-  addNewSubChildItem(targetArray: Array<any>) {
-    if (targetArray.length) {
-      targetArray.push('');
-    }
-  }
-
-  onItemBlur(event: Event, parentIndex: number) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      this.backupSummaryData[parentIndex].value = [inputValue];
-    } else {
-      this.backupSummaryData[parentIndex].value = ['']
-
-    }
-  }
-
-
-  onListItemBlur(event: Event, parentIndex: number, subIndex: number) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
-    } else {
-      this.backupSummaryData[parentIndex].value.splice(subIndex, 1);
-
-    }
-  }
-
-  onSubItemItemBlur(event: Event, parentIndex: number, subIndex: number) {
-    const inputValue = (event.target as HTMLElement).innerText.trim();
-    if (inputValue) {
-      this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
-    } else {
-      this.backupSummaryData[parentIndex].value.splice(subIndex, 1);
-
-    }
-  }
-
-  onSubChildListBlur(event: Event, subChildList: Array<any>, subChildIndex: number) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      subChildList[subChildIndex] = inputValue;
-    } else {
-      subChildList.splice(subChildIndex, 1);
-    }
-  }
-
-  onNewSubChildItem(event: Event, targetList: Array<any>, targetIndex: number) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      targetList[targetIndex] = inputValue;
-    } else {
-      targetList.splice(targetIndex, 1)
-    }
-  }
-
-  onSubChildBlur(event: Event, target: any) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      target.value = inputValue;
-    } else {
-      target.value = '';
-    }
-  }
-
   saveEditedSummary() {
     // Apply the backup to the original data
     this.summaryDataValue = JSON.parse(JSON.stringify(this.backupSummaryData));

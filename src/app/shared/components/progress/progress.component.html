@@ -7,7 +7,7 @@
                   active: step.active && !step.completed && !step.error,
                   completed: step.completed && !step.error,
                   error: step.error,
-                }">
+                }" (click)="emitSteps(step.title)">
                     <span class="progressPointer">
                         <!-- Active Step Indicator -->
                         @if(step.active){
@@ -31,19 +31,23 @@
                         </span>
 
                         }
+                        @if(!step.completed && !step.error && !step.active){
+
+                            {{ $index + 1}}
+                        }
 
                         <!-- Completed Checkmark -->
 
                         <!-- Error Indicator -->
                     </span>
-                    <p class="mb-0">{{ step.title }}</p>
+                    <p class="mb-0 body-medium">{{ step.title }}</p>
                 </li>
 
                 }
             </ul>
 
             <!-- Error Message (Optional) -->
-            <p *ngIf="errorText" id="trackProgressErrorText">{{ errorText }}</p>
+            <!-- <p *ngIf="errorText" id="trackProgressErrorText">{{ errorText }}</p> -->
         </div>
     </div>
 </ng-container>

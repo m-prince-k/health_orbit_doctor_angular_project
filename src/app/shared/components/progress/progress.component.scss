@@ -8,7 +8,6 @@
 
 .trackProgressWrapper {
   width: 100%;
-  max-width: 700px;
   position: relative;
 }
 
@@ -66,8 +65,8 @@
 
 // Progress Pointer (Default)
 .progressPointer {
-  width: 20px !important;
-  height: 20px !important;
+  width: 30px !important;
+  height: 30px !important;
   border: 2px solid #c6c6c6;
   border-radius: 100%;
   position: relative;
@@ -75,6 +74,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 3;
 
   .progressActive {
     width: 8px;
@@ -150,16 +150,17 @@
   border-bottom: 2px solid #c6c6c6;
   top: 24%;
   transform: translateY(-50%);
-  z-index: -1;
   transition: background-color 0.3s;
 }
 
 .trackProgressItem::before{
   left: -50%;
+  z-index: 1;
 }
 
 .trackProgressItem::after{
   left: 50%;
+  z-index: 2;
 }
 
 // Completed Line Animation

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SharedModule } from '../../shared.module';
 import { MatStepper } from '@angular/material/stepper';
 
@@ -20,6 +20,9 @@ export class ProgressComponent {
     { title: 'Summary', active: false, completed: false, error: false },
   ];
 
+
+  @Output() stepEmitter = new EventEmitter();
+
   currentStep: number = 0;
   errorText: string = '';
 
@@ -33,6 +36,10 @@ export class ProgressComponent {
     if (this.apiResponse && !this.manualStepControl) {
       this.updateStepStatus(this.apiResponse);
     }
+  }
+
+  emitSteps(stepTitle:string){
+    this.stepEmitter.emit(stepTitle);
   }
 
   /**
@@ -51,12 +58,21 @@ export class ProgressComponent {
   /**
    * ✅ Manually control individual step states
    */
-  setStepStatus(index: number, status: Partial<{ active: boolean; completed: boolean; error: boolean }>) {
+  setStepStatus(index: number, status: Partial<{ title:string,active: boolean; completed: boolean; error: boolean }>) {
     if (this.manualStepControl && this.steps[index]) {
       this.steps[index] = { ...this.steps[index], ...status };
       this.updateCurrentStep();
       this.setErrorText();
     }
+  }
+
+
+  resetStepStatus() {
+    this.steps.forEach((step: any) => {
+      step.active = false;
+      step.completed = false;
+      step.error = false;
+    })
   }
 
   /**
