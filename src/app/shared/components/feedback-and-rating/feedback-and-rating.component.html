@@ -1,25 +1,44 @@
 <div class="feedback-container">
-    <div class="d-flex justify-content-between p-2">
-        <h2 class="modal-title">Feedback Form</h2>
-        <button class="btn" (click)="cancel()">
-            <img src="assets/icons/close.svg" alt="close">
-        </button>
-    </div>
-    <div class="rating-container">
-        <p>How would you rate your experience ?</p>
+    <p class="body-text">Your feedback matters!</p>
+    <!-- <div class="rating-container">
+        <p>How would you like the Transcript & Optimize Transcript?</p>
         <div class="stars">
             <img *ngFor="let star of stars; let i = index" [src]="i < rating ? filledStar : emptyStar"
                 (click)="rate(i + 1)" [ngClass]="{'selected': i < rating}" alt="Star" class="star-icon">
+            <p class="rating-text mt-2"> {{ rating }}/5 </p>
+        </div>
+
+        <div class="comments-container mt-2">
+            <mat-label>Additional Comments (Optional)</mat-label>
+            <div class="mb-3 mt-3">
+                <textarea class="form-control" id="exampleFormControlTextarea1" rows="2"
+                    placeholder="Share your thoughts or suggestions..." [(ngModel)]="feedback.comment"></textarea>
+            </div>
+        </div>
+    </div> -->
+    <div *ngFor="let item of feedbackItems" class="rating-container">
+        <p>{{ item.question }}</p>
+        <div class="stars">
+            <div class="">
+                <img *ngFor="let star of stars; let i = index" [src]="i < item.rating ? filledStar : emptyStar"
+                    (click)="rate(i, item)" [ngClass]="{'selected': i < item.rating}" alt="Star" class="star-icon">
+            </div>
+            <p class="rating-text mt-2"> {{ item.rating }}/5 </p>
+        </div>
+
+        <div class="comments-container mt-2">
+            <mat-label>Additional Comments (Optional)</mat-label>
+            <div class="mb-3 mt-3">
+                <textarea class="form-control" rows="2" placeholder="Share your thoughts or suggestions..."
+                    [(ngModel)]="item.comment"></textarea>
+            </div>
         </div>
     </div>
-
-    <div class="comments-container">
-        <mat-label>Additional Comments (Optional)</mat-label>
-        <div class="mb-3">
-            <textarea class="form-control" id="exampleFormControlTextarea1" rows="12"
-                placeholder="Type your comments here" [(ngModel)]="feedback.comment"></textarea>
-        </div>
+    <div class="info d-flex  align-items-start gap-3">
+        <img src="../../../../assets/icons/dr-home/info-circle.svg" alt="Info" class="info-icon">
+        <p>This is not to train model. This would help us improve our user experience.</p>
     </div>
 
-    <button class="btn submit-button" (click)="submitFeedback()">Submit Feedback</button>
+    <button class="btn submit-button" (click)="submitFeedback()">Submit</button>
+    <button class="btn skip-button" (click)="cancel()">Skip</button>
 </div>

@@ -1,27 +1,33 @@
 .feedback-container {
-  padding: 20px;
+  padding: 18px 28px 18px 18px;
   background: #fff;
   border-radius: 10px;
-  text-align: center;
+     height: 650px;
 
+.body-text{
+      font-size: 18px;
+    font-weight: 600;
+    color:#3C3549;
+}
   .modal-title {
     font-size: 22px;
     font-weight: bold;
   }
 
   .rating-container {
-    margin: 15px 0;
+    // margin: 0px 0;
 
     p {
-      font-size: 16px;
-      color: #333;
+      font-size: 14px;
+      color: #3C3549;
       margin-bottom: 8px;
     }
 
     .stars {
       display: flex;
-      justify-content: center;
-      gap: 5px;
+      justify-content: space-between;
+      // gap: 25px;
+      // align-items: center;
       
     //   svg {
     //     cursor: pointer;
@@ -37,6 +43,9 @@
     //       transform: scale(1.1);
     //     }
     //   }
+    img{
+      margin-right: 24px;
+    }
     }
   }
 
@@ -66,21 +75,32 @@
 
   .submit-button {
     width: 100%;
-    background-color: #007bff;
+    background-color: #4318AC;
     color: #fff;
     padding: 12px;
     font-size: 16px;
-    font-weight: bold;
-    border-radius: 5px;
+    font-weight: 700;
+    border-radius: 14px;
     margin-top: 15px;
 
     &:hover {
-      background-color: #0056b3;
+      background-color: #4318AC;
     }
+  }
+  .skip-button{
+  width: 100%;
+    background-color: transparent;
+    color: #4318AC;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 14px;
+    margin-top: 15px;
   }
 }
  .form-control {
-  border: 2px solid #ccc; /* Default border */
+  border-radius: 12px;
+  border: 2px solid #ccc; 
   transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
 
   &:focus {

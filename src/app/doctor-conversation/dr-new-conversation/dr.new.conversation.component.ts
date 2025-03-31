@@ -2500,13 +2500,14 @@ export class DrNewConversationComponent implements OnInit {
       this.wsService.closeWebSocket();
     }
   }
-  feedbackData = { showOptimized: false };
+  feedbackData: boolean = false;
 
   openFeedbackForm() {
-    this.feedbackData.showOptimized = this.optimized_transcrip_value && this.is_summary_available;
+    this.feedbackData = this.optimized_transcrip_value && this.is_summary_available;
     this.dialogRef = this.modalService.open(this.feedbackForm, {
       width: '550px',
       disableClose: true,
+      data: { feedbackData: this.feedbackData }
     });
   }
 
