@@ -63,6 +63,7 @@ export class ConversationService {
   private save_edit_summary = 'edit-summary';
   private save_optimizeTranscript = 'save/optimize-transcript';
   private feedback_api = 'feedback-submit';
+  private get_adminFedback_list = 'feedback-report'
 
   constructor() { }
 
@@ -184,6 +185,9 @@ export class ConversationService {
   }
   feedBack(payload: any) {
     return this.httpClient.post(`${environment.url}${this.feedback_api}`, payload);
+  }
+  adminFeedbackList(page: number = 1, pageSize?: number, searchKey: string = '') {
+    return this.httpClient.get(`${environment.url}${this.get_adminFedback_list}?page=${page}&per_page=${pageSize}?search_key=${encodeURIComponent(searchKey)}`);
   }
 }
 
