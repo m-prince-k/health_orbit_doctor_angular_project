@@ -26,7 +26,7 @@
         }
     </ul>
     }@else if(checkString(node.value) && !checkArrayString(node.value)) {
-    <p class="body mb-2" [class.editable]="isEditable" [contentEditable]="isEditable" (blur)="onValueBlur($event, node, 'value')" (click)="emitHighlight($event)">{{node.value}}</p>
+    <p class="body templateString mb-2" [class.editable]="isEditable" [contentEditable]="isEditable" (blur)="onValueBlur($event, node, 'value')" (click)="emitHighlight($event)">{{node.value}}</p>
     }
 </ng-container>
 
