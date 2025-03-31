@@ -1,18 +1,20 @@
-<div class="confirm-alt">
-    <mat-icon class="close" (click)="closeModel(false)">close</mat-icon>
-    <div class="info">
-        <span><mat-icon>info</mat-icon></span>
+    <div class="patient-consent">
+        <div class="heading">
+            <div class="title">{{confirmData.title}}</div>
+            <div class="close-btn"><img src="assets/icons/dr-home/patient-session/close.svg" alt="close"
+                    (click)="closeModel(false)">
+            </div>
+        </div>
+        <div class="model-body text-center">
+            <img src="assets/icons/danger.svg" class="mb-3"/>
+            <p class="body-medium mb-0">{{confirmData.message}}</p>
+        </div>
+        <div class="model-footer">
+            <button class="cancel" type="button" (click)="closeModel(true)">
+                <p class="body m-0">{{confirmData.secondaryBtnText}}</p>
+            </button>
+            <button class="start" type="button" (click)="closeModel(false)">
+                <p class="body m-0">{{confirmData.primaryBtnText}}</p>
+            </button>
+        </div>
     </div>
-    <div class="message">
-        <h2>
-            Are you sure you want to delete this "{{confirmData.name}}" ?
-            <p>This action cannot be undone.</p>
-        </h2>
-    </div>
-
-    <div class="action">
-        <button (click)="closeModel(false)" class="calcel"><mat-icon>close</mat-icon> Cancel</button>
-        <button (click)="closeModel(true)" class="delete"><mat-icon>delete</mat-icon> Delete</button>
-    </div>
-
-</div>

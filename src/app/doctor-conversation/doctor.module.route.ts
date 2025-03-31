@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from '../shared/guards/role.guard';
 import { fetchDetailsResolver } from '../shared/resolver/fetch-details.resolver';
+import { dataLossGuard } from '../shared/guards/data-loss.guard';
 
 export const DoctorRoutes: Routes = [
     {
@@ -27,21 +28,25 @@ export const DoctorRoutes: Routes = [
                 path: 'new-consultation',
                 loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
                 title: 'New Consultation',
+                canDeactivate:[dataLossGuard]
             },
             {
                 path: 'new-consultation/:id',
                 loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
                 title: 'New Consultation',
+                canDeactivate:[dataLossGuard],
             },
             {
                 path: 'new-session',
                 loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
                 title: 'New Session',
+                canDeactivate:[dataLossGuard],
             },
             {
                 path: 'new-session/:id',
                 loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
                 title: 'New Session',
+                canDeactivate:[dataLossGuard]
             },
             {
                 path: 'patient-list',

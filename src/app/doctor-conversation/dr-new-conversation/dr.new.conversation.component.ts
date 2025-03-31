@@ -402,6 +402,7 @@ export class DrNewConversationComponent implements OnInit {
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
+      this.recordingService.audioBlob$.set(undefined);
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
