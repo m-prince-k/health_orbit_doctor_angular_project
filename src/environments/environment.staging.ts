@@ -6,4 +6,7 @@ export const environment = {
     socket:"wss://wss.healthorbit.ai",
     GOOGLE_TRANSLATE_API_KEY: "AIzaSyCeIna09LVvVOoEv_WICiXelz-2LWFMs10",
     CRYPTO_SECRET_KEY: "YOUR_CRYPTO_SECRET_KEY",
+    reCaptcha:{
+        siteKey:"6LcVoQArAAAAAIl_mxd7RsmXY3vvlj5MFJHXE1Zb",
+    }
 };
