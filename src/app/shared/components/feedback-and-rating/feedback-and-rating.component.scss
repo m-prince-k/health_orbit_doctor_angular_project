@@ -1,11 +1,13 @@
 .feedback-container {
-  padding: 18px 28px 18px 18px;
+  padding:28px;
   background: #fff;
   border-radius: 10px;
-     height: 650px;
+    //  height: 500px;
+    overflow: auto;
+    // max-height: 550px;
 
 .body-text{
-      font-size: 18px;
+      font-size: 24px;
     font-weight: 600;
     color:#3C3549;
 }
@@ -15,7 +17,6 @@
   }
 
   .rating-container {
-    // margin: 0px 0;
 
     p {
       font-size: 14px;
@@ -26,23 +27,6 @@
     .stars {
       display: flex;
       justify-content: space-between;
-      // gap: 25px;
-      // align-items: center;
-      
-    //   svg {
-    //     cursor: pointer;
-    //     transition: transform 0.2s ease-in-out;
-    //     fill: lightgray;
-
-    //     &:hover {
-    //       transform: scale(1.2);
-    //     }
-
-    //     &.selected {
-    //       fill: #ffcc00;
-    //       transform: scale(1.1);
-    //     }
-    //   }
     img{
       margin-right: 24px;
     }
@@ -58,19 +42,12 @@
     font-weight: 500;
     display: block;
     margin-bottom: 5px;
+    color:#6B7280
   }
 
   mat-form-field {
     width: 100%;
   }
-
-  // textarea {
-  //   width: 100%;
-  //   min-height: 550px;
-  //   resize: vertical; 
-  //   padding: 10px;
-  // }
-  
   }
 
   .submit-button {
@@ -79,12 +56,12 @@
     color: #fff;
     padding: 12px;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 500;
     border-radius: 14px;
     margin-top: 15px;
 
     &:hover {
-      background-color: #4318AC;
+      background-color: #7b5cc8;
     }
   }
   .skip-button{
@@ -112,4 +89,7 @@
 textarea{
   resize: none;
       font-size: 14px;
+}
+::ng-deep.mdc-dialog__surface{
+  border-radius: 25px !important;
 }

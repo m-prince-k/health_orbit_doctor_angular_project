@@ -105,10 +105,10 @@ export class LoginComponent implements AfterViewChecked {
             this.loginUser({ ...payload, captcha_value: response });
           }
         },
-        error:(error:HttpErrorResponse)=>{
+        error: (error: HttpErrorResponse) => {
           this.toasterService.showToaster({
             title: 'Error',
-            message: error?.error?.message || error?.error
+            message: error?.error?.message || error?.error,
           }, 'error-light')
         }
       })
@@ -240,8 +240,8 @@ export class LoginComponent implements AfterViewChecked {
         email: this.forgotPassForm.get('email')?.value,
       }
       this.captchaService.execute('forgetPass').subscribe({
-        next:(token:string)=>{
-          this.authService.forgotPass({...payload, captcha_value:token}).subscribe({
+        next: (token: string) => {
+          this.authService.forgotPass({ ...payload, captcha_value: token }).subscribe({
             next: (res: any) => {
               if (res && res.status === 200) {
                 this.sentOtp = false;
@@ -360,9 +360,9 @@ export class LoginComponent implements AfterViewChecked {
     if (email) {
 
       this.captchaService.execute('forgetPassword').subscribe({
-        next:(token:string)=>{
-          if(token){
-            this.authService.resendOtp({...payload,captcha_value:token}).subscribe({
+        next: (token: string) => {
+          if (token) {
+            this.authService.resendOtp({ ...payload, captcha_value: token }).subscribe({
               next: (res) => {
                 if (res?.status === 200) {
                   this.toasterService.showToaster({
@@ -380,14 +380,14 @@ export class LoginComponent implements AfterViewChecked {
             });
           }
         },
-        error:(error:HttpErrorResponse)=>{
+        error: (error: HttpErrorResponse) => {
           this.toasterService.showToaster({
             title: 'Error',
-            message: error?.error?.message || error?.error
+            message: error?.error?.message || error?.error,
           }, 'error-light')
         }
       })
-     
+
     }
 
   }

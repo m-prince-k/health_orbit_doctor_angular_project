@@ -1,57 +1,10 @@
 <div class="container-fluid template_listing">
     <div class="toolBar d-flex align-items-center justify-content-between">
         <div class="patientDetails">
-            <p class="headline-medium mb-0">My Templates</p>
-            <p class="subtitle mb-0">Total Template(s) - <span>{{totalItem || 0}}</span></p>
+            <p class="headline-medium mb-0">Feedback</p>
+            <p class="subtitle mb-0">Total Rating(s) - <span>{{totalItem || 0}}</span></p>
         </div>
-        <!-- <div class="actionItems d-flex align-items-center gap-3 p-2">
-            <div class="searchBarWrapper d-flex align-items-center">
-                <form [formGroup]="searchForm" class="w-100">
-
-                    <input type="search" class="searchBar body" id="patientSearch"
-                        placeholder="Search for templates by name" formControlName="search" />
-                </form>
-                <button class="btn" id="searchButton">
-                    <img src="assets/icons/search.svg" alt="search">
-                </button>
-            </div>
-            @if(authService.loginRole === loginRole.ROLE_D){
-            <Button class="btn communityBtn">
-                <p class="subtitle-medium mb-0 d-flex align-items-center"> <img src="assets/icons/global.svg"
-                        alt="community" class="me-3">
-                    Browse Community</p>
-            </Button>
-            }
-            <button class="btn addPatientBtn" (click)="addTemplate()">
-                <p class="subtitle-medium mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg"
-                        alt="createTemplate" class="me-3">
-                    Create Template</p>
-            </button>
-        </div> -->
         <div>
-            <img src="../../../../assets/icons/filter2.svg" alt="filter" class="filterIcon"
-                (click)="filterForSelctionType()" [matMenuTriggerFor]="showDetailMenu" />
-            <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu"
-                (click)="$event.stopPropagation()">
-                <section class="example-section" [formGroup]="toppings">
-                    <h4>Show result by:</h4>
-                    <p>
-                        <mat-checkbox formControlName="selectAll" (change)="toggleAllSelection()">
-                            Select All
-                        </mat-checkbox>
-                    </p>
-                    <p>
-                        <mat-checkbox formControlName="summary" (change)="checkSelectAllState()">
-                            Summary
-                        </mat-checkbox>
-                    </p>
-                    <p>
-                        <mat-checkbox formControlName="optimize" (change)="checkSelectAllState()">
-                            Optimize
-                        </mat-checkbox>
-                    </p>
-                </section>
-            </mat-menu>
         </div>
 
 
@@ -59,47 +12,45 @@
     <div class="tableLayout custom-scroll">
         <table mat-table [dataSource]="dataSource" matSort class="patientLisiting"
             *ngIf="dataSource?.length > 0; else noDataTemplate">
-            <ng-container matColumnDef="sr.no">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Sr.No</th>
-                <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
-                    <div class="patientName d-flex align-items-center">
-                        {{ (page - 1) * pageSize + i + 1 }}
-                    </div>
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="Type">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Type</th>
-                <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
-                    <div class="patientName d-flex align-items-center">
-                        {{ element.section }}
-                    </div>
-                </td>
-            </ng-container>
             <ng-container matColumnDef="Name">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Name</th>
                 <td mat-cell *matCellDef="let element" class="body-medium">
-                    <!-- {{ element.createdAt !== 'Invalid Date' ? (element.created_at | date) : '---' }} -->
                     <div class="patientName d-flex align-items-center">
-                        {{ element.name }}
+                        {{ element.doctor }}
+                    </div>
+                    <div class="patientName d-flex align-items-center">
+                        @if(element.organization){
+                        <p>({{ element.organization }})</p>
+                        }
                     </div>
                 </td>
+            </ng-container>
+            <ng-container matColumnDef="Email">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Email</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    {{ element.email }}
             </ng-container>
             <ng-container matColumnDef="Country">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Country</th>
                 <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.country }}
+                    {{element.country}}
             </ng-container>
             <ng-container matColumnDef="Rating">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Rating</th>
                 <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.rating|| '--'}}
+                    <ng-container *ngIf="element.rating;">
+                        <ng-container *ngFor="let star of [].constructor(5); let i = index">
+                            <img [src]="i < element.rating ? emptyStar :   filledStar" alt="star" class="star-icon" />
+                        </ng-container>
+                    </ng-container>
                 </td>
             </ng-container>
             <ng-container matColumnDef="Comments">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Comments</th>
                 <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
                     <div class="patientName d-flex align-items-center">
-                        {{ element.review }}
+
+                        <span [matTooltip]="element.review ">{{ element.review }}</span>
                     </div>
                 </td>
             </ng-container>
@@ -110,26 +61,6 @@
                     {{ element.date !== 'Invalid Date' ? (element.created_at | date) : '---' }}
                 </td>
             </ng-container>
-
-            <!-- <ng-container matColumnDef="Status">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Status</th>
-                <td mat-cell *matCellDef="let element" class="body-medium"
-                    [ngStyle]="{'color': element.status === 'draft' ? '#554864' : (element.is_active ? 'green' : 'red')}">
-                    {{ element.status === 'draft' ? 'Draft' : (element.is_active ? 'Active' : 'In-active') }}
-                </td>
-            </ng-container> -->
-            <!-- <ng-container matColumnDef="Visibility">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Visibility</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
-                    <section class="example-section">
-                        <mat-slide-toggle color="primary" class="example-margin custom-slide-toggle"
-                            [checked]="element.is_active" [disabled]="element.status === 'draft'"
-                            (change)="toggleStatus(element)">
-                        </mat-slide-toggle>
-                    </section>
-                </td>
-            </ng-container> -->
-
             <ng-container matColumnDef="Action">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Action</th>
                 <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
@@ -137,14 +68,6 @@
                         <img src="assets/icons/Union.svg" alt="more" />
                     </button>
                     <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
-                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails"
-                            (click)="editTemplate(element.id)">
-                            <span>Edit</span>
-                        </button>
-                        <!-- <button mat-menu-item id="removePatient" class="removePatient"
-                            (click)="deleteTemplate(element.id)">
-                            <span>Delete</span>
-                        </button> -->
                     </mat-menu>
                 </td>
             </ng-container>
@@ -161,7 +84,7 @@
     </div>
 
     <!-- Pagination -->
-    @if(dataSource?.ength > 0){
+    @if(dataSource?.length > 0){
     <div>
         <mat-paginator [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true"
             [length]="totalItem" (page)="onPageChange($event)" showFirstLastButtons="true" [length]="totalItem"

@@ -227,10 +227,10 @@ export class SignupComponent {
             });
           }
         },
-        error:(error:HttpErrorResponse)=>{
+        error: (error: HttpErrorResponse) => {
           this.toasterService.showToaster({
             title: 'Error',
-            message: error?.error?.message || error?.error
+            message: error?.error?.message || error?.error,
           }, 'error-light')
         }
       })
@@ -295,10 +295,10 @@ export class SignupComponent {
             });
           }
         },
-        error:(error:HttpErrorResponse)=>{
+        error: (error: HttpErrorResponse) => {
           this.toasterService.showToaster({
             title: 'Error',
-            message: error?.error?.message || error?.error
+            message: error?.error?.message || error?.error,
           }, 'error-light')
         }
       });
