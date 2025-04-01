@@ -202,6 +202,7 @@ export class DrNewConversationComponent implements OnInit {
   ngOnInit(): void {
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.patientContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = true);
+    this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
