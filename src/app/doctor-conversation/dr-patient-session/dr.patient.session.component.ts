@@ -8,6 +8,7 @@ import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Subject, takeUntil } from 'rxjs';
+import { ConfirmComponent } from '../../shared/components/confirm/confirm.component';
 
 @Component({
     selector: 'dr-patient-session',
@@ -50,7 +51,6 @@ export class DrPatientSessionComponent implements OnInit {
         "mpeg",
         "x-m4a"
     ];
-
     constructor(
         private modalService: MatDialog,
         private toasterService: ToasterService
@@ -76,6 +76,19 @@ export class DrPatientSessionComponent implements OnInit {
     }
     ngOnInit(): void {
 
+    }
+
+
+    confirmDataLoss() {
+        this.modalService.open(ConfirmComponent, {
+            width: '550px',
+            data: {
+                title: 'Leave This Page?',
+                message: "You're in the middle of a consultation. If you leave now, your progress will be lost. Are you sure you want to continue?",
+                primaryBtnText: 'Stay Here',
+                secondaryBtnText: 'Leave Anyway'
+            }
+        })
     }
 
     startRecording() {
@@ -188,6 +201,7 @@ export class DrPatientSessionComponent implements OnInit {
                     message: "File must be greater than 0 mb"
                 }, 'error-light')
             } else {
+                this.recordingService.audioBlob$.update((prevValue) => prevValue = file);
                 this.processRecordedORUploadAudio(file);
 
             }
