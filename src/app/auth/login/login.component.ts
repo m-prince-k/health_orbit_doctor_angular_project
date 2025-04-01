@@ -14,6 +14,8 @@ import { PendoService } from '../../shared/services/pendo.service';
 import { CookieComponent } from "../../shared/components/cookie/cookie.component";
 import { CommonService } from '../../shared/services/common.service';
 import { ToasterService } from '../../shared/services/toaster.service';
+import { ReCaptchaV3Service } from 'ng-recaptcha';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -42,7 +44,8 @@ export class LoginComponent implements AfterViewChecked {
 
   conversationService = inject(ConversationService);
   pendoService = inject(PendoService);
-  commonService = inject(CommonService)
+  commonService = inject(CommonService);
+  captchaService = inject(ReCaptchaV3Service);
 
   @ViewChildren('otpInput') otpInputs!: QueryList<ElementRef>
 
@@ -52,7 +55,6 @@ export class LoginComponent implements AfterViewChecked {
     private toasterService: ToasterService,
     private actRoute: ActivatedRoute,
     private routerService: Router,
-    private cdr: ChangeDetectorRef,
     private encryptionService: EncryptionService,
   ) {
     this.currentRoute = this.actRoute?.snapshot?.routeConfig?.path as string;
@@ -97,59 +99,77 @@ export class LoginComponent implements AfterViewChecked {
         password: this.loginForm.get('password')?.value,
         remember: this.remember_Me,
       }
-      this.authService.loginUser(payload).subscribe({
-        next: (res: Login_Response) => {
-          if (res.message === 'Login successfully' && res.status === 200 && res) {
-            if (res && res.status === 200) {
-              localStorage.clear();
-              this.toasterService.showToaster({
-                title: 'Success',
-                message: res?.message
-              }, 'success-light')
-              const encryptedToken = this.encryptionService.encrypt(res.data.token);
-              localStorage.setItem('token', encryptedToken);
-              localStorage.setItem('role', res.data.role);
-              localStorage.setItem('roleId', res.data.role_id.toString());
-              const encryptedData = this.encryptionService.encrypt(res.data);
-              localStorage.setItem('userData', encryptedData);
-              this.authService.userData$.update((prevValue) => prevValue = { ...res.data });
-              if (res?.data?.role_id === RoleCode.ROLE_A) {
-                this.routerService.navigateByUrl('/home/organisation/dashboard');
-              } else if (res?.data?.role_id === RoleCode.ROLE_O) {
-                this.routerService.navigateByUrl('/home/doctor/dashboard');
-              } else if (res?.data?.role_id === RoleCode.ROLE_D) {
-                localStorage.setItem('doctorId', res.data.id.toString());
-                this.routerService.navigateByUrl('/doctor/home');
-              }else if (res?.data?.role_id === RoleCode.ROLE_S){
-                this.routerService.navigateByUrl('/home/sales/user-list');
-              }
-            } else {
-              this.toasterService.showToaster({
-                title: 'Error',
-                message: res.message
-              }, 'error-light')
-            }
-          } else if (res && res?.status === 401 && !res?.verified) {
-            this.loginOTP = true;
-            this.toasterService.showToaster({
-              title: 'Error',
-              message: res?.message
-            }, 'error-light')
+      this.captchaService.execute('login').subscribe({
+        next: (response: string) => {
+          if (response) {
+            this.loginUser({ ...payload, captcha_value: response });
           }
-          this.pendoService.sendMetaData(res?.data)
         },
-        error: (err) => {
+        error:(error:HttpErrorResponse)=>{
           this.toasterService.showToaster({
             title: 'Error',
-            message: err?.error?.message
+            message: error?.error?.message || error?.error
           }, 'error-light')
         }
-      });
+      })
+
     } else {
       this.loginForm.markAllAsTouched();
       this.loginForm.markAsDirty();
     }
     this.loginForm.get('otp')?.clearValidators();
+  }
+
+
+  loginUser(payload: any) {
+    this.authService.loginUser(payload).subscribe({
+      next: (res: Login_Response) => {
+        if (res.message === 'Login successfully' && res.status === 200 && res) {
+          if (res && res.status === 200) {
+            localStorage.clear();
+            this.toasterService.showToaster({
+              title: 'Success',
+              message: res?.message
+            }, 'success-light')
+            const encryptedToken = this.encryptionService.encrypt(res.data.token);
+            localStorage.setItem('token', encryptedToken);
+            localStorage.setItem('role', res.data.role);
+            localStorage.setItem('roleId', res.data.role_id.toString());
+            const encryptedData = this.encryptionService.encrypt(res.data);
+            localStorage.setItem('userData', encryptedData);
+            this.authService.userData$.update((prevValue) => prevValue = { ...res.data });
+            if (res?.data?.role_id === RoleCode.ROLE_A) {
+              this.routerService.navigateByUrl('/home/organisation/dashboard');
+            } else if (res?.data?.role_id === RoleCode.ROLE_O) {
+              this.routerService.navigateByUrl('/home/doctor/dashboard');
+            } else if (res?.data?.role_id === RoleCode.ROLE_D) {
+              localStorage.setItem('doctorId', res.data.id.toString());
+              this.routerService.navigateByUrl('/doctor/home');
+            } else if (res?.data?.role_id === RoleCode.ROLE_S) {
+              this.routerService.navigateByUrl('/home/sales/user-list');
+            }
+          } else {
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: res.message
+            }, 'error-light')
+          }
+        } else if (res && res?.status === 401 && !res?.verified) {
+          this.loginOTP = true;
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: res?.message
+          }, 'error-light')
+        }
+        this.pendoService.sendMetaData(res?.data)
+      },
+      error: (err) => {
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: err?.error?.message
+        }, 'error-light')
+      }
+    });
   }
 
   loginValidateOTP() {
@@ -219,31 +239,36 @@ export class LoginComponent implements AfterViewChecked {
       const payload = {
         email: this.forgotPassForm.get('email')?.value,
       }
-      this.authService.forgotPass(payload).subscribe({
-        next: (res: any) => {
-          if (res && res.status === 200) {
-            this.sentOtp = false;
-            this.validateForgPass = true;
-            this.ResetOTP = false;
-            this.forgotPassForm.get('email')?.disable();
-            this.toasterService.showToaster({
-              title: 'Success',
-              message: res?.message
-            }, 'success-light')
-          } else {
-            this.toasterService.showToaster({
-              title: 'Error',
-              message: res.message
-            }, 'error-light')
-          }
+      this.captchaService.execute('forgetPass').subscribe({
+        next:(token:string)=>{
+          this.authService.forgotPass({...payload, captcha_value:token}).subscribe({
+            next: (res: any) => {
+              if (res && res.status === 200) {
+                this.sentOtp = false;
+                this.validateForgPass = true;
+                this.ResetOTP = false;
+                this.forgotPassForm.get('email')?.disable();
+                this.toasterService.showToaster({
+                  title: 'Success',
+                  message: res?.message
+                }, 'success-light')
+              } else {
+                this.toasterService.showToaster({
+                  title: 'Error',
+                  message: res.message
+                }, 'error-light')
+              }
+            },
+            error: (err) => {
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: err.error.message
+              }, 'error-light')
+            }
+          });
         },
-        error: (err) => {
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: err.error.message
-          }, 'error-light')
-        }
-      });
+
+      })
     }
   }
 
@@ -326,8 +351,8 @@ export class LoginComponent implements AfterViewChecked {
   }
 
   resendOtp(loginOTP: boolean) {
-     this.loginForm.get('otp')?.reset();  
-  this.forgotPassForm.get('otp')?.reset(); 
+    this.loginForm.get('otp')?.reset();
+    this.forgotPassForm.get('otp')?.reset();
     const email = loginOTP ? this.loginForm.get('email')!.value : this.forgotPassForm.get('email')!.value;
     const payload = {
       email: email,
@@ -344,7 +369,7 @@ export class LoginComponent implements AfterViewChecked {
         },
         error: (err) => {
           this.toasterService.showToaster({
-            title: 'Error',
+          title: 'Error',
             message: err?.error?.message
           }, 'error-light')
         }
@@ -388,7 +413,6 @@ export class LoginComponent implements AfterViewChecked {
   // }
 
   ngAfterViewChecked() {
-    this.cdr.detectChanges();
   }
 
   // onPaste(event: ClipboardEvent, index: number) {
@@ -420,36 +444,36 @@ export class LoginComponent implements AfterViewChecked {
     }
   }
 
-onInput(event: Event, index: number) {
-  const input = event.target as HTMLInputElement;
-  let value = input.value;
+  onInput(event: Event, index: number) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
 
-  // Keep only the last entered digit (replace the previous one automatically)
-  if (value.length > 1) {
-    value = value.charAt(value.length - 1); // Take the latest entered digit
-  }
+    // Keep only the last entered digit (replace the previous one automatically)
+    if (value.length > 1) {
+      value = value.charAt(value.length - 1); // Take the latest entered digit
+    }
 
-  // Allow only a single digit (0-9)
-  if (/^\d$/.test(value)) {
-    this.otpControlArray[index].setValue(value); // Replace the existing value
-  } else {
-    this.otpControlArray[index].setValue(''); // Reset if invalid input
-    return;
-  }
+    // Allow only a single digit (0-9)
+    if (/^\d$/.test(value)) {
+      this.otpControlArray[index].setValue(value); // Replace the existing value
+    } else {
+      this.otpControlArray[index].setValue(''); // Reset if invalid input
+      return;
+    }
 
-  // Move to the next input field automatically
-  if (index < this.otpControlArray.length - 1) {
-    const nextInput = this.otpInputs.toArray()[index + 1];
-    if (nextInput) {
-      nextInput.nativeElement.focus();
+    // Move to the next input field automatically
+    if (index < this.otpControlArray.length - 1) {
+      const nextInput = this.otpInputs.toArray()[index + 1];
+      if (nextInput) {
+        nextInput.nativeElement.focus();
+      }
     }
   }
-}
 
 
-navigateToLogin(){
-  this.routerService.navigate(['/login']);
-}
+  navigateToLogin() {
+    this.routerService.navigate(['/login']);
+  }
   onPaste(event: ClipboardEvent, index: number) {
     event.preventDefault();
     const clipboardData = event.clipboardData?.getData('text');

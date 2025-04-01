@@ -26,6 +26,7 @@
     "chart.js": "^4.4.4",
     "compute-cosine-similarity": "^1.1.0",
     "crypto-js": "^4.2.0",
+    "ng-recaptcha": "^13.2.1",
     "ngx-toastr": "^19.0.0",
     "rollup": "^4.22.4",
     "rxjs": "~7.8.0",

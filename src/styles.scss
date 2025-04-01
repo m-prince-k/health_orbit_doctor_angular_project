@@ -56,9 +56,17 @@ body {
 
 }
 
+.grecaptcha-badge{
+    display: none !important;
+}
+
 *::before {
     border: none !important;
 
+}
+
+.grecaptcha-badge{
+    display: none !important;
 }
 
 .container {
