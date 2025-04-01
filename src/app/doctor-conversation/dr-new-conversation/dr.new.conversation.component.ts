@@ -106,6 +106,7 @@ export class DrNewConversationComponent implements OnInit {
   isHasError: boolean = false;
   isProseSelected: boolean = false;
   currentErrorIndex: number = 0;
+  proseTemplateId!: number;
   transcripttion_id!: number;
   conversationType!: number;
   totalError!: number;
@@ -217,7 +218,6 @@ export class DrNewConversationComponent implements OnInit {
 
 
   getSelectedTemplate(event: MatRadioChange) {
-    console.log(event.value);
     if (event.value === 'prose') {
       this.isProseSelected = true;
       this.templateList.forEach((template: any) => template.selected = false);
@@ -950,9 +950,9 @@ export class DrNewConversationComponent implements OnInit {
           transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
           selected_sessions: this.selectedSessionList.map(el => el?.id).join()
         }
-      } else if (this.isProseSelected) {
+      } else if (this.isProseSelected && this.proseTemplateId) {
         payload = {
-          prompt_id: this.templateList.filter((data) => data?.name === "Prose Template" || data?.key === "Prose Template")[0]?.id,
+          prompt_id: this.proseTemplateId,
           session_model_id: this.sessionList[this.sessionList.length - 1].id,
           transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
           selected_sessions: this.selectedSessionList.map(el => el?.id).join()
@@ -961,7 +961,6 @@ export class DrNewConversationComponent implements OnInit {
       return payload;
     }
     const summaryPayload = createSummaryPayload();
-    console.log(summaryPayload, "summary Payload");
     if (summaryPayload) {
       this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
       if (this.selectedPromptId) {
@@ -1161,7 +1160,8 @@ export class DrNewConversationComponent implements OnInit {
       next: (res: any) => {
         if (res) {
           this.isProseSelected = false;
-          this.templateList = res?.data?.map((template: any) => {
+          this.proseTemplateId = res?.data?.filter((template:any)=>template.name === "Prose Template")[0]?.id;
+          this.templateList = res?.data?.filter((template:any)=>template.name !== "Prose Template").map((template: any) => {
             return { ...template, selected: false };
           });
         }
@@ -2376,117 +2376,15 @@ export class DrNewConversationComponent implements OnInit {
       height: 'calc(100vh - 100px)',
       autoFocus: false
     });
-    // Backup original data for restoration
-    this.backupSummaryData = this.summaryDataValue;
+    // Backup original data for restoration;
+    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue));
   }
 
-  addNewList(parentIndex: number) {
-    // Ensure the parent value is initialized as an array
-    if (!this.backupSummaryData[parentIndex].value) {
-      this.backupSummaryData[parentIndex].value = [];
-    }
-    // Add a new list item at the parent index
-    this.backupSummaryData[parentIndex].value.push(' ');
-  }
-
-  addNewSubItem(parentIndex: number, subIndex: number) {
-    const parent = this.backupSummaryData[parentIndex];
-    if (parent && Array.isArray(parent.value)) {
-      const subItem = parent.value[subIndex];
-      if (subItem && Array.isArray(subItem.value)) {
-        // Add a new sub-item at the sub-index
-        subItem.value.push(' ');
-      } else {
-        // If subItem's value is not an array, initialize it as one
-        parent.value[subIndex].value = [' '];
-      }
-    }
-  }
-
-  addNewItem(parentIndex: number) {
-    const parent = this.backupSummaryData[parentIndex];
-    if (parent) {
-      // Add a new simple item at the parent index
-      if (!Array.isArray(parent.value)) {
-        parent.value = [];
-      }
-      parent.value.push('New Item');
-    }
-  }
-
-  addSubChildItem(subChildArray: Array<any>) {
-    if (subChildArray.length) {
-      subChildArray.push('')
-    }
-  }
-
-  addNewSubChildItem(targetArray: Array<any>) {
-    if (targetArray.length) {
-      targetArray.push('');
-    }
-  }
-
-  onItemBlur(event: Event, parentIndex: number) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      this.backupSummaryData[parentIndex].value = [inputValue];
-    } else {
-      this.backupSummaryData[parentIndex].value = ['']
-
-    }
-  }
-
-
-  onListItemBlur(event: Event, parentIndex: number, subIndex: number) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
-    } else {
-      this.backupSummaryData[parentIndex].value.splice(subIndex, 1);
-
-    }
-  }
-
-  onSubItemItemBlur(event: Event, parentIndex: number, subIndex: number) {
-    const inputValue = (event.target as HTMLElement).innerText.trim();
-    if (inputValue) {
-      this.backupSummaryData[parentIndex].value[subIndex] = inputValue;
-    } else {
-      this.backupSummaryData[parentIndex].value.splice(subIndex, 1);
-
-    }
-  }
-
-  onSubChildListBlur(event: Event, subChildList: Array<any>, subChildIndex: number) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      subChildList[subChildIndex] = inputValue;
-    } else {
-      subChildList.splice(subChildIndex, 1);
-    }
-  }
-
-  onNewSubChildItem(event: Event, targetList: Array<any>, targetIndex: number) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      targetList[targetIndex] = inputValue;
-    } else {
-      targetList.splice(targetIndex, 1)
-    }
-  }
-
-  onSubChildBlur(event: Event, target: any) {
-    const inputValue = (event.target as HTMLElement).textContent!.trim();
-    if (inputValue) {
-      target.value = inputValue;
-    } else {
-      target.value = '';
-    }
-  }
+  
 
   saveEditedSummary() {
     // Apply the backup to the original data
-    this.summaryDataValue = JSON.parse(JSON.stringify(this.backupSummaryData));
+    this.summaryDataValue = JSON.parse(JSON.stringify(this.summaryDataValue));
     this.isSummaryEditable = false;
     const payload = {
       transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
@@ -2504,7 +2402,7 @@ export class DrNewConversationComponent implements OnInit {
 
   cancelEditSummary() {
     this.isSummaryEditable = false;
-    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue)); // Restore original data
+    this.summaryDataValue = JSON.parse(JSON.stringify(this.backupSummaryData)); // Restore original data
     this.dialogRef.close();
   }
 
