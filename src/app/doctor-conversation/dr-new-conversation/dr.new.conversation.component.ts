@@ -1040,6 +1040,13 @@ export class DrNewConversationComponent implements OnInit {
     this.wsService.onError((error) => {
       this.wsService.closeWebSocket();
       this.showDownloadAudio(isAudioRecorded, error.message);
+      this.toasterService.showToaster(
+        {
+          title: 'Error',
+          message: error.message,
+        },
+        'error-light'
+      );
     });
 
     // Handle task status updates
