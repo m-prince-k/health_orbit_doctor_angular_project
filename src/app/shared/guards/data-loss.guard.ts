@@ -24,6 +24,7 @@ export const dataLossGuard: CanDeactivateFn<unknown> = async (component, current
 function showConfiramtionDialoge(dialoge: MatDialog): Promise<boolean> {
   const dialogeRef = dialoge.open(ConfirmComponent, {
     width: '550px',
+    disableClose: true,
     data: {
       title: 'Leave This Page?',
       message: "You’re in a consultation. Leaving now will erase your work. Continue?",
