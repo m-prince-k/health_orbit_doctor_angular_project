@@ -229,6 +229,7 @@ export class DrNewConversationComponent implements OnInit {
 
   showDetail(event: any) {
     this.isCitationOff = false;
+    this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
     this.doctorData.name = event?.created_by?.full_name;
     this.doctorData.spaciality = event?.created_by?.specialities.map(
       (specialization: any) => ({ name: specialization?.name })
