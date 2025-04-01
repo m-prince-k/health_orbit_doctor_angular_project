@@ -78,19 +78,6 @@ export class DrPatientSessionComponent implements OnInit {
 
     }
 
-
-    confirmDataLoss() {
-        this.modalService.open(ConfirmComponent, {
-            width: '550px',
-            data: {
-                title: 'Leave This Page?',
-                message: "You're in the middle of a consultation. If you leave now, your progress will be lost. Are you sure you want to continue?",
-                primaryBtnText: 'Stay Here',
-                secondaryBtnText: 'Leave Anyway'
-            }
-        })
-    }
-
     startRecording() {
         this.isRecording = true;
         if (this.isRecording) {

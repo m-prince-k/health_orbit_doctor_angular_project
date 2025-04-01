@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from '../shared/guards/role.guard';
 import { fetchDetailsResolver } from '../shared/resolver/fetch-details.resolver';
-import { dataLossGuard } from '../shared/guards/data-loss.guard';
 
 export const DoctorRoutes: Routes = [
     {
