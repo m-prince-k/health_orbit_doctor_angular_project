@@ -85,11 +85,12 @@
                         <div class="custom-scroll h-100 overflow-auto" id="scroll_top_for_note">
                             <main>
                                 @if (selectedSummary==='Summary') {
-                                    <div class="p-3 summary-wrapper">
-                                        <ng-container>
-                                            <app-summary [summaryData]="summaryDataValue" (emitHighlightedText)="highlightfromSummary($event)"></app-summary>
-                                        </ng-container>
-                                    </div>
+                                <div class="p-3 summary-wrapper">
+                                    <ng-container>
+                                        <app-summary [summaryData]="summaryDataValue"
+                                            (emitHighlightedText)="highlightfromSummary($event)"></app-summary>
+                                    </ng-container>
+                                </div>
                                 }
                                 @if (selectedSummary==='ICD Code') {
                                 <h2 class="text-center my-4">Coming Soon</h2>
@@ -451,27 +452,32 @@
         </div>
         <div class="template-selection">
             <div class="template">
-                <div class="name">Select template</div>
-                <button class="add-btn" [matMenuTriggerFor]="templateMenu">
-                    + add
-                </button>
+                <!-- Radio Buttons for selecting template -->
+                <mat-radio-group color="primary" (change)="getSelectedTemplate($event)">
+                    <mat-radio-button value="structured" checked>Select Structured Template</mat-radio-button>
+                    <mat-radio-button value="prose" >Generate summary in  prose</mat-radio-button>
+                </mat-radio-group>
             </div>
+            @if(!isProseSelected){
+                <p class="name body-medium d-flex align-items-center justify-content-between">Select Template
+                    <button class="add-btn" [matMenuTriggerFor]="templateMenu">+ add</button>
+                    <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
+                        @for (template of templateList; track template) {
+                        <button mat-menu-item (click)="getSelectedTemp(template)">
+                            <span class="body">{{ template.key ||template.name }}</span>
+                        </button>
+                        }
+                    </mat-menu>
+                </p>
+                }
             <div class="selected-templete">
                 @for (item of templateList; track $index) {
                 @if(item?.selected){
-                <div class="item"><span class="body">{{item?.key || item?.name}}</span><img src="../../../assets/icons/close.svg"
-                        (click)="remove(item, 'templete')"></div>
+                <div class="item"><span class="body">{{item?.key || item?.name}}</span><img
+                        src="../../../assets/icons/close.svg" (click)="remove(item, 'templete')"></div>
                 }
                 }
             </div>
-            <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
-                @for (template of templateList; track template) {
-                <button mat-menu-item (click)="getSelectedTemp(template)">
-                    <span class="body">{{ template.key ||template.name }}</span>
-                </button>
-                }
-            </mat-menu>
-
             <div class="session">
                 <div class="name">Select session</div>
                 <button class="add-btn" [matMenuTriggerFor]="sessionMenu">
@@ -506,8 +512,7 @@
         </div>
         <div class="footer">
             <button class="cancel" type="button" (click)="clearAll()">Clear All</button>
-            <button class="create d-flex align-items-center" type="button" (click)="Create()"
-                [disabled]="!disabled_create()">
+            <button class="create d-flex align-items-center" type="button" (click)="Create()">
                 <img src="../../../assets/icons/generatebtnstar.svg" alt="">Go</button>
         </div>
     </div>
@@ -652,7 +657,7 @@
         <main class="modal-body custom-scroll">
             <div class="contentWrapper">
                 <div class="p-3 summary-wrapper">
-                   <app-summary [summaryData]="backupSummaryData" [isEditable]="isSummaryEditable"></app-summary>
+                    <app-summary [summaryData]="summaryDataValue" [isEditable]="isSummaryEditable" ></app-summary>
                 </div>
                 <div class="instructionWrapper">
                     <p class="body-bold">Instructions</p>
