@@ -23,7 +23,6 @@ export const DoctorRoutes: Routes = [
                 path: 'home/:id',
                 loadComponent: () => import('./dr-new-conversation/dr.new.conversation.component').then(m => m.DrNewConversationComponent),
                 title: 'Home',
-
             },
             {
                 path: 'new-consultation',
