@@ -22,18 +22,13 @@ import { ToasterService } from '../../services/toaster.service';
 export class FeedbackAndRatingComponent {
   @Output() closeFeedbackForm = new EventEmitter<any>();
   @Input() feedbackData: any;
-  checkingSummary: boolean = false;
+  session_id: string = '';
 
   rating: number = 1;
   stars = new Array(5);
   emptyStar = '../../../../assets/icons/Star Stroke.svg';
   filledStar = '../../../../assets/icons/Star   gradient.svg';
   feedback = { comment: '' };
-  feedbackItems = [
-    { id: 1, question: '1. How was your experience with Transcript & Optimize Transcript ?', rating: 1, comment: '', section: "transcript" },
-    { id: 2, question: '2. How was your experience with Summary Generation ?', rating: 1, comment: '', section: "summary" },
-    { id: 3, question: '3. How was your experience with Code Generation ?', rating: 1, comment: '', section: "code" }
-  ];
   constructor(private conversationService: ConversationService, @Inject(MAT_DIALOG_DATA) public data: any,
     private toasterService: ToasterService,) {
     this.feedbackData = data?.feedbackData;
@@ -42,29 +37,22 @@ export class FeedbackAndRatingComponent {
 
   }
   ngOnInit() {
-    this.checkingSummary = this.feedbackData;
+    this.session_id = this.feedbackData;
   }
   cancel(): void {
     this.closeFeedbackForm.emit(null);
   }
 
 
-  rate(index: number, item: any) {
-    item.rating = index + 1;
+  rate(index: number) {
+    this.rating = index + 1;
   }
+
   submitFeedback(): void {
-    // const feedbackData = {
-    //   rating: this.rating,
-    //   review: this.feedback.comment,
-    //   is_summary: this.checkingSummary,
-    // };
-    const feedbackData: { feedbacks: { rating: number; review: string; section: string, }[] } = {
-      feedbacks: this.feedbackItems.map(item => ({
-        section: item.section,
-        rating: item.rating,
-        review: item.comment,
-        // is_summary: this.checkingSummary,
-      }))
+    const feedbackData = {
+      rating: this.rating,
+      review: this.feedback.comment,
+      session_id: this.session_id,
     };
     this.conversationService.feedBack(feedbackData).subscribe({
       next: (response: any) => {

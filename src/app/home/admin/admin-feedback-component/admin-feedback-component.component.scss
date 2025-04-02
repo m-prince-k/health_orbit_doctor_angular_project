@@ -28,6 +28,12 @@
       margin-right: 8px;
     }
   }
+  p{
+    font-size: 12px;
+  }
+  img{
+    margin-left: 11px;
+  };
 }
 
 .toolBar {
@@ -73,11 +79,10 @@
 }
 
 .ellipsis {
-    max-width: 150px; /* Adjust based on your column width */
+    max-width: 150px; 
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    // display: block;
 }
 .example-section {
   margin: 12px 0;

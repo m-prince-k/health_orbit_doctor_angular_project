@@ -187,6 +187,7 @@ export class DrNewConversationComponent implements OnInit {
   hideNotesForm: boolean = false;
   originalNotesValue: string = '';
   tempNotesValue: string = '';
+  session_id: any;
   constructor(
     private wsService: WebSocketService,
     private modalService: MatDialog,
@@ -216,6 +217,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDetail(event: any) {
+
     this.isCitationOff = false;
     this.doctorData.name = event?.created_by?.full_name;
     this.doctorData.spaciality = event?.created_by?.specialities.map(
@@ -244,6 +246,7 @@ export class DrNewConversationComponent implements OnInit {
 
   appendData(data: uppendValue) {
     if (data) {
+
       // first process audio file url
       this.update_file_url(data?.file_url);
       //  process report url
@@ -1136,6 +1139,7 @@ export class DrNewConversationComponent implements OnInit {
   //============================= add or create summary model end ========================================
 
   callOnInit() {
+
     this.fetchTemplate();
     this.route.paramMap.subscribe((params: any) => {
       const patient_id = params.get('id');
@@ -1153,6 +1157,7 @@ export class DrNewConversationComponent implements OnInit {
 
       this.conversationService.fetchConversation(payload).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: Fetch_Conversation_Response) => {
+
           const patientId = response?.data?.id;
           this.conversationService.socketModalUsed$.update((prevValue) => prevValue = response?.data?.s2t_model);
           this.setPatientData(response?.data);
@@ -1242,9 +1247,10 @@ export class DrNewConversationComponent implements OnInit {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
-          if (!response || response.status !== 200) return;
 
+          if (!response || response.status !== 200) return;
           const sessionData = response?.data?.sessions ?? [];
+          this.session_id = sessionData[0]?.id ?? null;
           if (sessionData.length === 0) return;
 
 
@@ -1380,6 +1386,8 @@ export class DrNewConversationComponent implements OnInit {
 
   getSelectedSession(data: any) {
     if (data) {
+
+      this.session_id = data?.id;
       this.isCitationOff = false;
       this.selectedSession = data;
       this.conversationService
@@ -2503,9 +2511,9 @@ export class DrNewConversationComponent implements OnInit {
   feedbackData: boolean = false;
 
   openFeedbackForm() {
-    this.feedbackData = this.optimized_transcrip_value && this.is_summary_available;
+    this.feedbackData = this.session_id;
     this.dialogRef = this.modalService.open(this.feedbackForm, {
-      width: '550px',
+      width: '500px',
       disableClose: true,
       data: { feedbackData: this.feedbackData }
     });

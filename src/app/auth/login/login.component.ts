@@ -240,8 +240,8 @@ export class LoginComponent implements AfterViewChecked {
         email: this.forgotPassForm.get('email')?.value,
       }
       this.captchaService.execute('forgetPass').subscribe({
-        next:(token:string)=>{
-          this.authService.forgotPass({...payload, captcha_value:token}).subscribe({
+        next: (token: string) => {
+          this.authService.forgotPass({ ...payload, captcha_value: token }).subscribe({
             next: (res: any) => {
               if (res && res.status === 200) {
                 this.sentOtp = false;
@@ -358,22 +358,36 @@ export class LoginComponent implements AfterViewChecked {
       email: email,
     }
     if (email) {
-      this.authService.resendOtp(payload).subscribe({
-        next: (res) => {
-          if (res?.status === 200) {
-            this.toasterService.showToaster({
-              title: 'Success',
-              message: res?.message
-            }, 'success-light')
+
+      this.captchaService.execute('forgetPassword').subscribe({
+        next: (token: string) => {
+          if (token) {
+            this.authService.resendOtp({ ...payload, captcha_value: token }).subscribe({
+              next: (res) => {
+                if (res?.status === 200) {
+                  this.toasterService.showToaster({
+                    title: 'Success',
+                    message: res?.message
+                  }, 'success-light')
+                }
+              },
+              error: (err) => {
+                this.toasterService.showToaster({
+                  title: 'Error',
+                  message: err?.error?.message
+                }, 'error-light')
+              }
+            });
           }
         },
-        error: (err) => {
+        error: (error: HttpErrorResponse) => {
           this.toasterService.showToaster({
-          title: 'Error',
-            message: err?.error?.message
+            title: 'Error',
+            message: error?.error?.message || error?.error,
           }, 'error-light')
         }
-      });
+      })
+
     }
 
   }
