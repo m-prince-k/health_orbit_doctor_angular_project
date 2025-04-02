@@ -3,10 +3,8 @@
     <div class="rating-container">
         <p>Help Us Improve! Share Your Feedback!</p>
         <div class="stars mt-5">
-            <div class="">
                 <img *ngFor="let star of stars; let i = index" [src]="i < rating ? emptyStar :  filledStar"
                     (click)="rate(i)" [ngClass]="{'selected': i < rating}" alt="Star" class="star-icon">
-            </div>
             <p class="rating-text mt-2"> {{ rating }}/5 </p>
         </div>
 

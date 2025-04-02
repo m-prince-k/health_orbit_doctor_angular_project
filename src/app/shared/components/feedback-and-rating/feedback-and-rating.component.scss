@@ -1,95 +1,168 @@
-.feedback-container {
-  padding:28px;
-  background: #fff;
-  border-radius: 10px;
-    //  height: 500px;
-    overflow: auto;
-    // max-height: 550px;
+@import '../../../../theme/color.scss';
 
-.body-text{
-      font-size: 24px;
-    font-weight: 600;
-    color:#3C3549;
+// Variables
+$border-radius-sm: 10px;
+$border-radius-md: 14px;
+$border-radius-lg: 25px;
+$transition-base: 0.3s ease-in-out;
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
 }
+
+@mixin button-base {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: $border-radius-md;
+  margin-top: 15px;
+  transition: all $transition-base;
+}
+
+.feedback-container {
+  padding: 28px;
+  background: $Neutral_50;
+  border-radius: $border-radius-sm;
+  overflow: auto;
+
+  .body-text {
+    font-size: 24px;
+    font-weight: 600;
+    color: $Neutral_900;
+    margin-bottom: 20px;
+  }
+
   .modal-title {
     font-size: 22px;
     font-weight: bold;
+    margin-bottom: 16px;
+    color: $Neutral_900;
   }
 
   .rating-container {
+    margin-bottom: 24px;
 
     p {
       font-size: 14px;
-      color: #3C3549;
+      color: $Neutral_800;
       margin-bottom: 8px;
     }
 
     .stars {
-      display: flex;
+      @include flex-center;
       justify-content: space-between;
-    img{
-      margin-right: 24px;
-    }
+
+      img {
+        margin-right: 24px;
+        cursor: pointer;
+        transition: transform $transition-base;
+
+        &:hover {
+          transform: scale(1.1);
+        }
+
+        &:last-child {
+          margin-right: 0;
+        }
+      }
     }
   }
 
   .comments-container {
     text-align: left;
-    margin-top: 10px;
+    margin-top: 24px;
 
-      mat-label {
-    font-size: 14px;
-    font-weight: 500;
-    display: block;
-    margin-bottom: 5px;
-    color:#6B7280
-  }
+    mat-label {
+      font-size: 14px;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 8px;
+      color: $Neutral_700;
+    }
 
-  mat-form-field {
-    width: 100%;
-  }
+    mat-form-field {
+      width: 100%;
+    }
   }
 
   .submit-button {
-    width: 100%;
-    background-color: #4318AC;
-    color: #fff;
-    padding: 12px;
-    font-size: 16px;
-    font-weight: 500;
-    border-radius: 14px;
-    margin-top: 15px;
+    @include button-base;
+    background-color: $primary_blue_600;
+    color: $Neutral_50;
+    border: none;
 
     &:hover {
-      background-color: #7b5cc8;
+      background-color: $primary_blue_700;
+      transform: translateY(-1px);
+    }
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($primary_blue_600, 0.2);
     }
   }
-  .skip-button{
-  width: 100%;
+
+  .skip-button {
+    @include button-base;
     background-color: transparent;
-    color: #4318AC;
-    padding: 12px;
-    font-size: 16px;
-    font-weight: 500;
-    border-radius: 14px;
-    margin-top: 15px;
+    color: $primary_blue_600;
+    border: 1px solid $primary_blue_600;
+
+    &:hover {
+      background-color: $primary_blue_50;
+    }
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($primary_blue_600, 0.2);
+    }
   }
 }
- .form-control {
+
+.form-control {
   border-radius: 12px;
-  border: 2px solid #ccc; 
-  transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  border: 2px solid $Neutral_300;
+  transition: border-color $transition-base, box-shadow $transition-base;
 
   &:focus {
-    border-color: #0056b3 !important; 
-    box-shadow: 0 0 5px rgba(255, 204, 0, 0.5) !important; 
+    border-color: $primary_blue_600 !important;
+    box-shadow: 0 0 5px rgba($primary_blue_600, 0.2) !important;
     outline: none !important;
   }
 }
-textarea{
+
+textarea {
   resize: none;
-      font-size: 14px;
+  font-size: 14px;
+  min-height: 100px;
 }
-::ng-deep.mdc-dialog__surface{
-  border-radius: 25px !important;
+
+::ng-deep .mdc-dialog__surface {
+  border-radius: $border-radius-lg !important;
+}
+
+// Media Queries
+@media (max-width: 768px) {
+  .feedback-container {
+    padding: 20px;
+
+    .body-text {
+      font-size: 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+    }
+
+    .rating-container {
+      .stars {
+        img {
+          margin-right: 16px;
+        }
+      }
+    }
+  }
 }

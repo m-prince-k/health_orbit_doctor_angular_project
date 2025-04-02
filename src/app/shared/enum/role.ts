@@ -3,7 +3,8 @@ export enum Role {
     ROLE_D = 'Doctor',
     ROLE_A = 'Admin',
     ROLE_O = 'Organization',
-    ROLE_S = 'Sales'
+    ROLE_S = 'Sales',
+    ROLE_N = 'Consultant Nurse'
 }
 
 export enum RoleCode {

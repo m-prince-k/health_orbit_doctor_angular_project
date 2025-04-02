@@ -26,8 +26,8 @@ export class FeedbackAndRatingComponent {
 
   rating: number = 1;
   stars = new Array(5);
-  emptyStar = '../../../../assets/icons/Star Stroke.svg';
-  filledStar = '../../../../assets/icons/Star   gradient.svg';
+  emptyStar = 'assets/icons/StarStroke.svg';
+  filledStar = 'assets/icons/Stargradient.svg';
   feedback = { comment: '' };
   constructor(private conversationService: ConversationService, @Inject(MAT_DIALOG_DATA) public data: any,
     private toasterService: ToasterService,) {

@@ -32,8 +32,8 @@ export class AdminFeedbackComponentComponent {
   ];
   private readonly _formBuilder = inject(FormBuilder);
 
-  emptyStar = '../../../../assets/icons/Star Stroke.svg';
-  filledStar = '../../../../assets/icons/Star   gradient.svg';
+  emptyStar = 'assets/icons/StarStroke.svg';
+  filledStar = 'assets/icons/Stargradient.svg';
   private destroy$: Subject<void> = new Subject<void>();
   otpForm!: FormGroup;
   searchForm!: FormGroup;
