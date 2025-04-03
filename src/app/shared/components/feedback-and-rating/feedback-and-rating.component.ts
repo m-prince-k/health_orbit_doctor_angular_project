@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, Input, Output, QueryList, ViewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -24,11 +24,11 @@ export class FeedbackAndRatingComponent {
   @Input() feedbackData: any;
   session_id: string = '';
 
-  rating: number = 1;
-  stars = new Array(5);
-  emptyStar = 'assets/icons/StarStroke.svg';
-  filledStar = 'assets/icons/Stargradient.svg';
+  rating: number = 0;
+  emptyStar = 'assets/icons/Stargradient.svg';
+  filledStar =  'assets/icons/StarStroke.svg';
   feedback = { comment: '' };
+  @ViewChildren('ratingStar') ratingStar!: QueryList<ElementRef<any>>;
   constructor(private conversationService: ConversationService, @Inject(MAT_DIALOG_DATA) public data: any,
     private toasterService: ToasterService,) {
     this.feedbackData = data?.feedbackData;
@@ -44,8 +44,17 @@ export class FeedbackAndRatingComponent {
   }
 
 
-  rate(index: number) {
-    this.rating = index + 1;
+
+  rate(rating: number) {
+    this.rating = rating;
+    this.ratingStar.forEach((star: any) => {
+      const starId = parseInt(star.nativeElement.id);
+      if (starId <= rating) {
+        star.nativeElement.src = this.filledStar;
+      } else {
+        star.nativeElement.src = this.emptyStar;
+      }
+    });
   }
 
   submitFeedback(): void {

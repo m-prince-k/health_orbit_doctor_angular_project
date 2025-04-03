@@ -3,11 +3,18 @@
     <div class="rating-container">
         <p>Help Us Improve! Share Your Feedback!</p>
         <div class="stars mt">
-            @for (star of stars; track $index) {
+            <!-- @for (star of stars; track $index) {
             <img [src]="$index < rating ? emptyStar :  filledStar" (click)="rate($index)"
                 [ngClass]="{'selected': $index < rating}" alt="Star" class="star-icon">
+            } -->
+                <img [src]="emptyStar" alt="rating" class="star-icon" (click)="rate(1)" #ratingStar [id]="1"/>
+                <img [src]="emptyStar" alt="rating" class="star-icon" (click)="rate(2)" #ratingStar [id]="2"/>
+                <img [src]="emptyStar" alt="rating" class="star-icon" (click)="rate(3)" #ratingStar [id]="3"/>
+                <img [src]="emptyStar" alt="rating" class="star-icon" (click)="rate(4)" #ratingStar [id]="4"/>
+                <img [src]="emptyStar" alt="rating" class="star-icon" (click)="rate(5)" #ratingStar [id]="5"/>
+            @if(rating >= 1){
+                <p class="rating-text mt-2"> {{ rating || 1 }}/5 </p>
             }
-            <p class="rating-text mt-2"> {{ rating }}/5 </p>
         </div>
 
         <div class="comments-container mt">
@@ -17,6 +24,6 @@
             </div>
         </div>
     </div>
-    <button class="btn submit-button" (click)="submitFeedback()">Submit</button>
+    <button class="btn submit-button" (click)="submitFeedback()" [disabled]="rating === 0">Submit</button>
     <button class="btn skip-button" (click)="cancel()">Skip</button>
 </div>

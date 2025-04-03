@@ -10,7 +10,7 @@
 
     </div>
     <div class="tableLayout custom-scroll">
-        <table mat-table [dataSource]="dataSource" matSort class="patientLisiting"
+        <table mat-table [dataSource]="dataSource" matSort class="feedbackTable"
             *ngIf="dataSource?.length > 0; else noDataTemplate">
             <ng-container matColumnDef="Name">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Name</th>
@@ -37,7 +37,7 @@
             </ng-container>
             <ng-container matColumnDef="Rating">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Rating</th>
-                <td mat-cell *matCellDef="let element" class="body-medium">
+                <td mat-cell *matCellDef="let element" class="body-medium px-0">
                     <ng-container *ngIf="element.rating;">
                         <ng-container *ngFor="let star of [].constructor(5); let i = index">
                             <img [src]="i < element.rating ? emptyStar :   filledStar" alt="star" class="star-icon" />
@@ -46,8 +46,8 @@
                 </td>
             </ng-container>
             <ng-container matColumnDef="Comments">
-                <th mat-header-cell *matHeaderCellDef class="body-bold">Comments</th>
-                <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
+                <th mat-header-cell *matHeaderCellDef class="body-bold w-25">Comments</th>
+                <td mat-cell *matCellDef="let element" class="body-medium ellipsis w-25">
                     <div class="patientName d-flex align-items-center">
 
                         <span [matTooltip]="element.review ">{{ element.review }}</span>
