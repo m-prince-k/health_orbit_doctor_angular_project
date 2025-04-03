@@ -16,6 +16,7 @@ import { DrPatientSessionComponent } from '../dr-patient-session/dr.patient.sess
 import { ConversationService } from '../../shared/services/conversation.service';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import {
+  Create_summary,
   Fetch_Conversation_Response,
   Generate_Summary_Response,
   Generate_transcript_Response,
@@ -53,6 +54,7 @@ import { SummaryComponent } from './summary/summary.component';
 import { TemplateService } from '../../template-management/template.service';
 import { ProgressComponent } from '../../shared/components/progress/progress.component';
 import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
+import { MatRadioChange } from '@angular/material/radio';
 
 export interface uppendValue {
   summary: string;
@@ -104,10 +106,12 @@ export class DrNewConversationComponent implements OnInit {
   isreferralLetter: boolean = false;
   isSummaryEditable: boolean = false;
   isOptimizeTranscriptEditable: boolean = false;
-  isUserClicked:boolean = false;
+  isUserClicked: boolean = false;
   isHasError: boolean = false;
   isAudioAdded: boolean = false;
+  isProseSelected: boolean = false;
   currentErrorIndex: number = 0;
+  proseTemplateId!: number;
   transcripttion_id!: number;
   conversationType!: number;
   totalError!: number;
@@ -203,6 +207,7 @@ export class DrNewConversationComponent implements OnInit {
   ngOnInit(): void {
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.patientContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = true);
+    this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
@@ -239,8 +244,19 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
+
+  getSelectedTemplate(event: MatRadioChange) {
+    if (event.value === 'prose') {
+      this.isProseSelected = true;
+      this.templateList.forEach((template: any) => template.selected = false);
+    } else {
+      this.isProseSelected = false;
+    }
+  }
+
   showDetail(event: any) {
     this.isCitationOff = false;
+    this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
     this.doctorData.name = event?.created_by?.full_name;
     this.doctorData.spaciality = event?.created_by?.specialities.map(
       (specialization: any) => ({ name: specialization?.name })
@@ -377,6 +393,7 @@ export class DrNewConversationComponent implements OnInit {
       this.transcriptToggaled = false;
       this.collapse_btn = true;
       this.progressComponent.setStepStatus(1, {active:false, completed:true, error:false});
+      this.recordingService.audioBlob$.set(undefined);
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
@@ -896,9 +913,14 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   disabled_create(): boolean {
-    const selectedTemplateId = this.selectedTemplateList.length;
-    const lastSessionId = this.selectedSessionList.length;
-    return !!selectedTemplateId && !!lastSessionId;
+    if(!this.isProseSelected){
+      const selectedTemplateId = this.selectedTemplateList.length;
+      const lastSessionId = this.selectedSessionList.length;
+      return !!selectedTemplateId && !!lastSessionId;
+    }else{
+      const lastSessionId = this.selectedSessionList.length;
+      return !!lastSessionId;
+    }
   }
 
 
@@ -912,6 +934,17 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
+    if (!this.disabled_create() && !this.isProseSelected) {
+      this.toasterService.showToaster({
+        message: "Please select template and recording to generate the summary."
+      }, "info-light");
+      return;
+    }else if(!this.disabled_create() && this.isProseSelected){
+      this.toasterService.showToaster({
+        message: "Please select recording to generate the summary."
+      }, "info-light");
+      return;
+    }
     if (this.selectedSessionList.length >= 5) {
       this.isCitationOff = false;
       this.toasterService.showToaster({
@@ -920,67 +953,82 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light')
       return;
     }
-    const payload = {
-      prompt_id: this.templateList.filter((data) => data?.selected)[0]?.id,
-      session_model_id: this.sessionList[this.sessionList.length - 1].id,
-      transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
-      selected_sessions: this.selectedSessionList.map(el => el?.id).join()
-    }
-    this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
-    if (this.selectedPromptId) {
-      localStorage.setItem('lastselectedPrompt', this.selectedPromptId.toString());
-    }
-    this.isreferralLetter = false;
-    this.referralLetterData = null;
-    this.toasterService.showToaster({
-      title: "In Progress",
-      message: 'Summary is Generating',
-    }, 'info-light');
-    this.progressComponent.setStepStatus(3, { active: true, completed: false, error: false });
-    this.dialogRef.close(true);
-    this.summaryDataValue = null;
-    this.summaryToggaled = true;
-    this.transcriptToggaled = true;
-    this.conversationService.createSummary(payload).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (res: Generate_Summary_Response) => {
-        if (res) {
-          if (res && res?.status === 200) {
-            this.toasterService.showToaster({
-              title: "Success",
-              message: 'Summary generated successfully',
-            }, 'success-light')
-            this.currentSummary = res?.data?.summary;
-            this.selectedPrompt = res?.data?.prompt;
-            this.update_summary(res?.data);
-            this.toggaleSummary();
-            this.transcriptOption = 'optimised';
-            this.update_report_url(res?.data?.report_url);
-            this.update_file_url(res?.data?.file_url);
-            this.checkNotesstatus();
-            // this.notesValue = '';
-            // this.is_addNote = false;
-
-            this.processHighlightCitations();
-            this.removeExistingHighlights();
-          }
+    const createSummaryPayload = () => {
+      let payload = {};
+      if (!this.isProseSelected) {
+        payload = {
+          prompt_id: this.templateList.filter((data) => data?.selected)[0]?.id,
+          session_model_id: this.sessionList[this.sessionList.length - 1].id,
+          transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
+          selected_sessions: this.selectedSessionList.map(el => el?.id).join()
         }
-      },
-      error: (error: HttpErrorResponse) => {
-        this.toasterService.showToaster({
-          title: 'Error',
-          message: error?.error?.message || error?.error
-        }, 'error-light');
-        this.is_summary_available = false;
-        this.summaryToggaled = false;
-        this.transcriptToggaled = false;
-      },
-      complete: () => {
-        this.hideSuggestionBox();
-        this.summaryToggaled = true;
-        this.removeHighlightAfterSummary();
-
+      } else if (this.isProseSelected && this.proseTemplateId) {
+        payload = {
+          prompt_id: this.proseTemplateId,
+          session_model_id: this.sessionList[this.sessionList.length - 1].id,
+          transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
+          selected_sessions: this.selectedSessionList.map(el => el?.id).join()
+        }
       }
-    });
+      return payload;
+    }
+    const summaryPayload = createSummaryPayload();
+    if (summaryPayload) {
+      this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
+      if (this.selectedPromptId) {
+        localStorage.setItem('lastselectedPrompt', this.selectedPromptId.toString());
+      }
+      this.isreferralLetter = false;
+      this.referralLetterData = null;
+      this.toasterService.showToaster({
+        title: "In Progress",
+        message: 'Summary is Generating',
+      }, 'info-light');
+      this.conversationService.createSummary((summaryPayload as Create_summary)).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (res: Generate_Summary_Response) => {
+          if (res) {
+            if (res && res?.status === 200) {
+              this.toasterService.showToaster({
+                title: "Success",
+                message: 'Summary generated successfully',
+              }, 'success-light')
+              this.currentSummary = res?.data?.summary;
+              this.selectedPrompt = res?.data?.prompt;
+              this.update_summary(res?.data);
+              this.toggaleSummary();
+              this.transcriptOption = 'optimised';
+              this.update_report_url(res?.data?.report_url);
+              this.update_file_url(res?.data?.file_url);
+              this.dialogRef.close(true);
+              this.checkNotesstatus();
+              // this.notesValue = '';
+              // this.is_addNote = false;
+
+              this.processHighlightCitations();
+              this.removeExistingHighlights();
+            }
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: error?.error?.message || error?.error
+          }, 'error-light');
+          this.is_summary_available = false;
+          this.summaryToggaled = false;
+          this.transcriptToggaled = false;
+        },
+        complete: () => {
+          this.hideSuggestionBox();
+          this.summaryToggaled = true;
+          this.removeHighlightAfterSummary();
+
+        }
+      });
+    }
+
+
+
 
   }
 
@@ -1004,7 +1052,7 @@ export class DrNewConversationComponent implements OnInit {
       this.toasterService.showToaster(
         {
           title: 'Error',
-          message: 'WebSocket Error: ' + error.message,
+          message: error.message,
         },
         'error-light'
       );
@@ -1123,7 +1171,9 @@ export class DrNewConversationComponent implements OnInit {
     this.templeteService.fetchTemplateList(1, 999).subscribe({
       next: (res: any) => {
         if (res) {
-          this.templateList = res?.data?.map((template: any) => {
+          this.isProseSelected = false;
+          this.proseTemplateId = res?.data?.filter((template:any)=>template.name === "Prose Template")[0]?.id;
+          this.templateList = res?.data?.filter((template:any)=>template.name !== "Prose Template").map((template: any) => {
             return { ...template, selected: false };
           });
         }
@@ -1315,7 +1365,7 @@ export class DrNewConversationComponent implements OnInit {
           this.appendData(latestSession);
           this.sessionList[this.sessionList.length - 1].selected = true;
         },
-        error: (err:HttpErrorResponse ) => {
+        error: (err: HttpErrorResponse) => {
           this.toasterService.showToaster(
             { title: "Error", message: err.error.error || err.error || err.error.message },
             'error-light'
@@ -1730,7 +1780,7 @@ export class DrNewConversationComponent implements OnInit {
                 `<span class="error-highlight error " data-id="${j}" data-key="${this.errors[j].key}" data-issuggestionboxerror="true">${this.errors[j].correction}</span>`
               );
             }
-          }else{
+          } else {
             if (
               !targetCorrectionRegex.test(targetText) &&
               targetText.includes(this.errors[j].correction)
@@ -1868,7 +1918,7 @@ export class DrNewConversationComponent implements OnInit {
     const targetElement = document.querySelectorAll(
       `.error-highlight[data-id="${showIndex}"]`
     ) as NodeList;
-    targetElement.forEach((element: HTMLSpanElement|any) => {
+    targetElement.forEach((element: HTMLSpanElement | any) => {
       element.innerHTML = error.correction;
       element.classList.remove('error-highlight-red');
       element.setAttribute('data-issuggestionboxcorrection', 'true');
@@ -1900,7 +1950,7 @@ export class DrNewConversationComponent implements OnInit {
     const targetElement = document.querySelectorAll(
       `.error-highlight[data-id="${showIndex}"]`
     ) as NodeList;
-    targetElement.forEach((element: HTMLSpanElement |any) => {
+    targetElement.forEach((element: HTMLSpanElement | any) => {
       element.innerHTML = correction.error;
       element.classList.add('error-highlight-red');
       element.setAttribute('data-issuggestionboxerror', 'true');
@@ -2295,12 +2345,15 @@ export class DrNewConversationComponent implements OnInit {
       height: 'calc(100vh - 100px)',
       autoFocus: false
     });
-    // Backup original data for restoration
-    this.backupSummaryData = this.summaryDataValue;
+    // Backup original data for restoration;
+    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue));
   }
+
+  
+
   saveEditedSummary() {
     // Apply the backup to the original data
-    this.summaryDataValue = JSON.parse(JSON.stringify(this.backupSummaryData));
+    this.summaryDataValue = JSON.parse(JSON.stringify(this.summaryDataValue));
     this.isSummaryEditable = false;
     const payload = {
       transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
@@ -2318,7 +2371,7 @@ export class DrNewConversationComponent implements OnInit {
 
   cancelEditSummary() {
     this.isSummaryEditable = false;
-    this.backupSummaryData = JSON.parse(JSON.stringify(this.summaryDataValue)); // Restore original data
+    this.summaryDataValue = JSON.parse(JSON.stringify(this.backupSummaryData)); // Restore original data
     this.dialogRef.close();
   }
 

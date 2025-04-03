@@ -4,7 +4,7 @@
     </div> -->
     <div class="linkes">
 
-        @if(authService.loginRole === 'Doctor'){
+        @if(authService.loginRole === 'Doctor' || authService.loginRole === 'Consultant Nurse'){
         <ul>
             @for (item of doctorRoutes; track $index) {
             <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">

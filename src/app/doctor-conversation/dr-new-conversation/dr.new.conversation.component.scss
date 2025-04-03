@@ -130,39 +130,34 @@
     }
 
     .template-selection {
+
+      .add-btn {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        letter-spacing: 0.5px;
+        border-radius: 8px;
+        padding: 6px 10px;
+        display: flex;
+        background-color: #f2f0f4;
+        border: none;
+        transition: all ease 0.5s;
+
+        &:hover {
+          background-color: #592de8;
+          color: #fff;
+        }
+      }
+      .name {
+        color: #4b26d2;
+      }
       .session {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-
-        .name {
-          font-size: 14px;
-          font-weight: 500;
-          color: #4b26d2;
-        }
-
-        .add-btn {
-          font-size: 12px;
-          font-weight: 500;
-          line-height: 18px;
-          letter-spacing: 0.5px;
-          border-radius: 8px;
-          padding: 6px 10px;
-          display: flex;
-          background-color: #f2f0f4;
-          border: none;
-          transition: all ease 0.5s;
-
-          &:hover {
-            background-color: #592de8;
-            color: #fff;
-          }
-        }
+        justify-content: space-between; 
       }
-
       .template {
         margin-bottom: 8px;
-        @extend .session;
       }
 
       .selected-templete {
@@ -282,28 +277,28 @@
       align-items: center;
       justify-content: space-between;
 
-      .name {
-        font-size: 14px;
-        font-weight: 500;
-        color: #4b26d2;
-      }
+    }
+    .name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #4b26d2;
+    }
 
-      .add-btn {
-        font-size: 12px;
-        font-weight: 500;
-        line-height: 18px;
-        letter-spacing: 0.5px;
-        border-radius: 8px;
-        padding: 6px 10px;
-        display: flex;
-        background-color: #f2f0f4;
-        border: none;
-        transition: all ease 0.5s;
+    .add-btn {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 18px;
+      letter-spacing: 0.5px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      background-color: #f2f0f4;
+      border: none;
+      transition: all ease 0.5s;
 
-        &:hover {
-          background-color: #592de8;
-          color: #fff;
-        }
+      &:hover {
+        background-color: #592de8;
+        color: #fff;
       }
     }
 
@@ -1003,6 +998,7 @@
         padding: 10px;
         background-color: $primary_blue_100;
         border-radius: 8px;
+        overflow: auto;
       }
       height:100%;
     }
