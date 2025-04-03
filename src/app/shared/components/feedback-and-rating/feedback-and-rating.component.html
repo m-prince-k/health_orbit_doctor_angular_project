@@ -1,18 +1,19 @@
 <div class="feedback-container">
-    <p class="body-text">Your feedback matters!</p>
+    <p class="body-text mb-0">Your feedback matters!</p>
     <div class="rating-container">
         <p>Help Us Improve! Share Your Feedback!</p>
-        <div class="stars mt-5">
-                <img *ngFor="let star of stars; let i = index" [src]="i < rating ? emptyStar :  filledStar"
-                    (click)="rate(i)" [ngClass]="{'selected': i < rating}" alt="Star" class="star-icon">
+        <div class="stars mt">
+            @for (star of stars; track $index) {
+            <img [src]="$index < rating ? emptyStar :  filledStar" (click)="rate($index)"
+                [ngClass]="{'selected': $index < rating}" alt="Star" class="star-icon">
+            }
             <p class="rating-text mt-2"> {{ rating }}/5 </p>
         </div>
 
-        <div class="comments-container mt-5">
+        <div class="comments-container mt">
             <mat-label>Additional Comments (Optional)</mat-label>
             <div class="mb-3 mt-3">
-                <textarea class="form-control" id="exampleFormControlTextarea1" rows="5"
-                    placeholder="Share your thoughts or suggestions..." [(ngModel)]="feedback.comment"></textarea>
+                <textarea class="form-control" id="exampleFormControlTextarea1" rows="5"  placeholder="Share your thoughts or suggestions..." [(ngModel)]="feedback.comment"></textarea>
             </div>
         </div>
     </div>
