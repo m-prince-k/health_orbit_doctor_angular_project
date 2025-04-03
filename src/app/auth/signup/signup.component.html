@@ -137,16 +137,25 @@
                                     createOrgainsationForm.get('password')?.touched){
                                     <mat-error class="error-msg">Password is required</mat-error>
                                     }
-                                    @if(createOrgainsationForm.get('password')?.hasError('upp') ||
-                                    createOrgainsationForm.get('password')?.hasError('lowe') ||
-                                    createOrgainsationForm.get('password')?.hasError('numb') ||
-                                    createOrgainsationForm.get('password')?.hasError('speci') &&
+                                    @if(createOrgainsationForm.get('password')?.hasError('upp') &&
                                     createOrgainsationForm.get('password')?.touched){
-                                    <mat-error class="error-msg">Your password is weak</mat-error>
+                                    <mat-error class="error-msg">Must contain at least one uppercase letter</mat-error>
+                                    }
+                                    @if(createOrgainsationForm.get('password')?.hasError('lowe') &&
+                                    createOrgainsationForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one lowercase letter</mat-error>
+                                    }
+                                    @if(createOrgainsationForm.get('password')?.hasError('numb') &&
+                                    createOrgainsationForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one number</mat-error>
+                                    }
+                                    @if(createOrgainsationForm.get('password')?.hasError('speci') &&
+                                    createOrgainsationForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one special character</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('minlength')){
                                     <mat-error class="error-msg">Password should be greater than 12
-                                        characters!</mat-error>
+                                        characters</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('maxlength')){
                                     <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
@@ -266,27 +275,37 @@
                                     (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
                                     'visibility':'visibility_off'}} </mat-icon>
                             </mat-form-field>
-                            @if(createDoctorForm.get('password')?.hasError('required') &&
-                            createDoctorForm.get('password')?.touched){
-                            <mat-error class="error-msg">Password is required</mat-error>
-                            }
-                            @if(createDoctorForm.get('password')?.hasError('upp') ||
-                            createDoctorForm.get('password')?.hasError('lowe') ||
-                            createDoctorForm.get('password')?.hasError('numb') ||
-                            createDoctorForm.get('password')?.hasError('speci') &&
-                            createDoctorForm.get('password')?.touched){
-                            <mat-error class="error-msg">Your password is weak</mat-error>
-                            }
-                            @if(createDoctorForm.get('password')?.hasError('minlength')){
-                            <mat-error class="error-msg">Password should be greater than 12 characters!</mat-error>
-                            }
-                            @if(createDoctorForm.get('password')?.hasError('maxlength')){
-                            <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
-                            }
-                            @if(createDoctorForm.get('password')?.hasError('space') &&
-                            createDoctorForm.get('password')?.touched){
-                            <mat-error class="error-msg">Space not allowed</mat-error>
-                            }
+                                    @if(createDoctorForm.get('password')?.hasError('required') &&
+                                    createDoctorForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Password is required</mat-error>
+                                    }
+                                    @if(createDoctorForm.get('password')?.hasError('upp') &&
+                                    createDoctorForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one uppercase letter</mat-error>
+                                    }
+                                    @if(createDoctorForm.get('password')?.hasError('lowe') &&
+                                    createDoctorForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one lowercase letter</mat-error>
+                                    }
+                                    @if(createDoctorForm.get('password')?.hasError('numb') &&
+                                    createDoctorForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one number</mat-error>
+                                    }
+                                    @if(createDoctorForm.get('password')?.hasError('speci') &&
+                                    createDoctorForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one special character</mat-error>
+                                    }
+                                    @if(createDoctorForm.get('password')?.hasError('minlength')){
+                                    <mat-error class="error-msg">Password should be greater than 12
+                                        characters</mat-error>
+                                    }
+                                    @if(createDoctorForm.get('password')?.hasError('maxlength')){
+                                    <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
+                                    }
+                                    @if(createDoctorForm.get('password')?.hasError('space') &&
+                                    createDoctorForm.get('password')?.touched){
+                                    <mat-error class="error-msg">Space not allowed</mat-error>
+                                    }
                         </div>
                     </div>
                 </form>

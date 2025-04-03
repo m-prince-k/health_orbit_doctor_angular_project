@@ -4,6 +4,7 @@ import { catchError, finalize, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { CommonService } from '../services/common.service';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 
 export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
   const loaderService = inject(CommonService);
@@ -52,6 +53,7 @@ export const AuthTokenInterceptor: HttpInterceptorFn = (req, next) => {
 export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
+  const dialogeService = inject(MatDialog);
 
   return next(req).pipe(
     catchError((error: any) => {
@@ -59,6 +61,7 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
         authService.logoutUser();
         authService.clearLocalStorage();
         router.navigate(['/login']);
+        dialogeService.closeAll();
       }
       // Instead of just throwing the error, return it using throwError
       return throwError(() => error);
