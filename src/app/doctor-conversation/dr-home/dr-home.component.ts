@@ -21,6 +21,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule, MatDateRangePicker } from '@angular/material/datepicker';
+import { AuthService } from '../../shared/services/auth.service';
 
 
 @Component({
@@ -75,6 +76,7 @@ export class DrHomeComponent implements OnInit {
   patientFormService = inject(PatientFormService);
   recordingService = inject(RecodingService);
   dateService = inject(DateService);
+  authService = inject(AuthService);
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
@@ -335,7 +337,10 @@ export class DrHomeComponent implements OnInit {
         if (err.status === 404) {
           this.toasterService.showToaster({
             message: err?.error?.message || err?.error
-          }, 'info-light')
+          }, 'info-light');
+          this.patientListData = [];
+          this.dataSource = [];
+          this.totalItem = 0;
         } else {
           this.toasterService.showToaster({
             title: 'Error',

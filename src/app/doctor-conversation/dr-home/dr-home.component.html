@@ -2,12 +2,11 @@
     <div class="toolBar d-flex align-items-center">
         <div class="patientDetails">
             <p class="headline-medium mb-0">Patients</p>
-            <p class="subtitle mb-0">Total patient(s) - <span>{{patientListData.length}}</span></p>
+            <p class="subtitle mb-0">Total patient(s) - <span>{{totalItem}}</span></p>
         </div>
         <div class="actionItems d-flex align-items-center">
             <div class="searchBarWrapper d-flex align-items-center">
                 <form [formGroup]="searchForm" class="w-100">
-
                     <input type="search" class="searchBar body" id="patientSearch"
                         placeholder="Search for patient (eg : list of patients I consulted last week, list of female patients) "
                         formControlName="search" />
@@ -29,6 +28,11 @@
             </mat-menu>
 
 
+            
+            <button class="btn addPatientBtn" (click)="addPatient()">
+                <p class="body mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg" alt="addPatient"> Add
+                    New Patient</p>
+            </button>
             <div class="layoutWrapper">
                 <button class="btn active" (click)="toggleLayout('card')" [class.active]="selectedLayout === 'card'">
                     <img
@@ -39,38 +43,41 @@
                         [src]="selectedLayout === 'table'  ? '../../../assets/icons/textalign-leftActive.svg': '../../../assets/icons/textalign-left-inactive.svg'" />
                 </button>
             </div>
-            <button class="btn addPatientBtn" (click)="addPatient()">
-                <p class="body mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg" alt="addPatient"> Add
-                    New Patient</p>
-            </button>
         </div>
     </div>
-    <div class="toolBar d-flex justify-content-end">
+    <div class="toolBar d-flex justify-content-start">
         <div class=" d-flex justify-content-center align-items-center">
-            <!-- <p *ngIf="selectedFilter">{{ selectedFilter }} Selected</p> -->
-            <p *ngIf="selectedFilter" class="showSelected body mb-0 d-flex align-items-center">
-                Filtered By : {{ selectedFilterName }}</p>
-            <mat-form-field *ngIf="isCustomDateSelected">
-                <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
-                    <input matStartDate formControlName="start" placeholder="Start date">
-                    <input matEndDate formControlName="end" placeholder="End date">
-                </mat-date-range-input>
-                <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
-                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                <mat-date-range-picker #picker></mat-date-range-picker>
-
-                @if (range.controls.start.hasError('matStartDateInvalid')) {
-                <mat-error>Invalid start date</mat-error>
-                }
-                @if (range.controls.end.hasError('matEndDateInvalid')) {
-                <mat-error>Invalid end date</mat-error>
-                }
-            </mat-form-field>
-            @if(selectedFilter || isCustomDateSelected ){
-            <button class="btn clearFilter" (click)="clearFilters()">
-                <p class="body mb-0 d-flex align-items-center">
-                    Clear Filters</p>
-            </button>}
+           <!-- active filter pill -->
+            <div class="activefilter">
+                 <!-- <p *ngIf="selectedFilter">{{ selectedFilter }} Selected</p> -->
+                  @if(selectedFilter){
+                      <p class="showSelected body mb-0 d-flex align-items-center">Active filter :
+                        <span class="activeFilterpill">{{selectedFilterName}}
+                            <button class="clearFilterBtn btn" (click)="clearFilters()"><img src="assets/icons/close.svg" alt="close"></button>
+                        </span>
+                      </p>
+                  }
+            </div>
+           <!-- active filter pill end -->
+            @if(isCustomDateSelected){
+                <mat-form-field *ngIf="isCustomDateSelected">
+                    <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                        <input matStartDate formControlName="start" placeholder="Start date">
+                        <input matEndDate formControlName="end" placeholder="End date">
+                    </mat-date-range-input>
+                    <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-date-range-picker #picker></mat-date-range-picker>
+    
+                    @if (range.controls.start.hasError('matStartDateInvalid')) {
+                    <mat-error>Invalid start date</mat-error>
+                    }
+                    @if (range.controls.end.hasError('matEndDateInvalid')) {
+                    <mat-error>Invalid end date</mat-error>
+                    }
+                </mat-form-field>
+            }
+            
         </div>
     </div>
     @if(selectedLayout === 'card'){
@@ -168,7 +175,6 @@
                             <span>Remove</span>
                         </button>
                     </mat-menu>
-
                 </div>
                 <!-- <div class="start-new-consultation">
                                 @if(patient?.is_today){
@@ -180,10 +186,11 @@
             </div>
             }
             }@else{
-            <!-- <div class="no-record-found">
-                            <h1>Oops!</h1>
-                            <p>No record found. Please search for something else.</p>
-                        </div> -->
+            <div class="noRecord-Found d-flex justify-content-center align-items-center flex-column p-2 w-100">
+                <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span
+                        class="doctorName">{{authService.userData$().full_name}}</span></h1>
+                <p class="welcomeDescription font35-500 m-0">You don't have any patient yet!</p>
+            </div>
             }
         </div>
     </ng-container>
@@ -323,8 +330,10 @@
                 <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
             </table>
             <ng-template #noDataTemplate>
-                <div class="no-data">
-                    <p class="text-center body-bold">No data found</p>
+                <div class="noRecord-Found d-flex justify-content-center align-items-center flex-column p-2 w-100">
+                    <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span
+                            class="doctorName">{{authService.userData$().full_name}}</span></h1>
+                    <p class="welcomeDescription font35-500 m-0">You don't have any patient yet!</p>
                 </div>
             </ng-template>
         </div>

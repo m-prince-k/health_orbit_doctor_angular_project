@@ -200,7 +200,6 @@
                                                     }
                                                 </mat-select>
                                             </mat-form-field>
-                                            <!-- <app-search-dropdown [formgroup]="profileForm" [formcontrolname]="'specialization'" [dataSource]="specializations" [type]="'specialization'" [labelText]="'Specialization'" [placeholderText]="''" [selectedValues]="selectedSpecialization"></app-search-dropdown> -->
                                         </div>
 
                                         <div class="form-group">
@@ -213,14 +212,14 @@
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Country</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="country" [value]="countryName" matInput class="w-100"
+                                                <input type="country" [value]="countryName" formControlName="country" matInput class="w-100"
                                                     readonly>
                                             </mat-form-field>
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Organization Name</mat-label>
                                             <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="country" [value]="organisationName" matInput class="w-100"
+                                                <input type="country" [value]="organisationName" formControlName="organisationName" matInput class="w-100"
                                                     readonly>
                                             </mat-form-field>
                                         </div>

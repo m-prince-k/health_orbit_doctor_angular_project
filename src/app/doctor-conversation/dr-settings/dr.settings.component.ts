@@ -147,6 +147,11 @@ export class DrSettingsComponent {
     ngOnInit() {
         this.activeIndex = 0;
         this.initForm();
+        if(this.authService.loginRole === Role.ROLE_D || this.authService.loginRole === Role.ROLE_N){
+            this.profileForm.get('organisationName')?.disable();
+            this.profileForm.get('country')?.disable();
+            this.profileForm.get('email')?.disable();
+        }
         if (this.authService.loginRole === 'Admin') {
             this.fetchAIModal();
             this.fetchSavedModal();

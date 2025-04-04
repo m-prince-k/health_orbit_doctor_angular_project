@@ -20,6 +20,22 @@
             flex-wrap: wrap;
         }
 
+        .activefilter{
+
+            .showSelected{
+                .activeFilterpill{
+                    border: 1px solid $primary_blue_700;
+                    border-radius: 50px;
+                    padding: 4px 12px;
+                    background-color: $primary_blue_100;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    margin-left: 20px;
+                }
+            }
+        }
+
         .actionItems {
             margin-left: auto;
             @media screen and (max-width:568px) {
@@ -381,6 +397,28 @@
         }
 
     }
+
+    .welcomeMsg {
+        background: linear-gradient(to right, #592DE8, #B8858A);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 4px;
+    
+        @media screen and (max-width:568px) {
+            font-size: 3.2rem;
+            text-align: center;
+        }
+    }
+    
+    .welcomeDescription {
+        color: $Neutral_700;
+    
+        @media screen and (max-width:568px) {
+            font-size: 2rem;
+            text-align: center;
+        }
+    }
+    
 }
 
 
@@ -450,15 +488,3 @@
     }
   
 }
-  .clearFilter{
-         padding: 8px;
-            background-color: $primary_blue_700;
-            color: #fff;
-            border-radius: 8px;
-    }
-    .showSelected {
-            padding: 10px;
-            background-color: palegoldenrod;
-                margin-right: 20px;
-    border-radius: 10px;
-        }
