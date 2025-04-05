@@ -988,3 +988,16 @@ input[type=number] {
         }
     }
 }
+
+
+.customDatePicker{
+    .mat-mdc-text-field-wrapper{
+        padding: 0;
+        .mat-mdc-form-field-flex {
+            background-color: #fff;
+            padding: 0 12px;
+            border: 1px solid $Neutral_400;
+            border-radius: 8px;
+        }
+    }
+}

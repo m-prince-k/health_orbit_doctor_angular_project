@@ -15,20 +15,62 @@
                     <img src="assets/icons/search.svg" alt="search">
                 </button>
             </div>
+
+
+            @if(selectedFilter && selectedFilter !== 'custom'){
+            <div class="activeFilterSelected ms-3">
+                @switch(selectedFilter){
+                @case ('yesterday') {
+                <p class="body-medium mb-0">Last 1 Day</p>
+                }
+                @case ('last_week') {
+                <p class="body-medium mb-0">Last 1 Week</p>
+                }
+                @case ('last_month') {
+                <p class="body-medium mb-0">Last 1 Month</p>
+                }
+                }
+                <button class="btn clearFilter ms-3" (click)="clearFilters()">
+                    <img src="assets/icons/close.svg" alt="close">
+                </button>
+            </div>
+            }
+
+
+            @if(selectedFilter === 'custom'){
+                <div class="customDatePickerWrapper ms-3">
+                    <mat-form-field class="customDatePicker">
+                        <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                            <input matStartDate formControlName="start" placeholder="Start date">
+                            <input matEndDate formControlName="end" placeholder="End date">
+                        </mat-date-range-input>
+                        <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+                        <mat-datepicker-toggle matIconPrefix [for]="picker"></mat-datepicker-toggle>
+                        <mat-icon matIconSuffix (click)="clearFilters()">close</mat-icon>
+                        <mat-date-range-picker #picker></mat-date-range-picker>
+                    </mat-form-field>
+                </div>
+            }
+
+
+
             <!-- <div class="layoutWrapper"> -->
-            <button class="btn" id="filterButton" [matMenuTriggerFor]="filterMenu">
+            <button class="btn" class="filterButton btn" id="filterButton" [matMenuTriggerFor]="filterMenu">
                 <img src="../../../assets/icons/searchFilter.svg" alt="filter">
+                @if(selectedFilter){
+                <span class="filterCount">1</span>
+                }
             </button>
             <!-- </div> -->
             <mat-menu #filterMenu="matMenu">
                 <button mat-menu-item (click)="applyFilter('yesterday')">Last 1 Day</button>
                 <button mat-menu-item (click)="applyFilter('last_week')">Last 1 Week</button>
                 <button mat-menu-item (click)="applyFilter('last_month')">Last 1 Month</button>
-                <button mat-menu-item (click)="openDatePicker('custom')">Custom Date</button>
+                <button mat-menu-item (click)="openDatePicker()">Custom Date</button>
             </mat-menu>
 
 
-            
+
             <button class="btn addPatientBtn" (click)="addPatient()">
                 <p class="body mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg" alt="addPatient"> Add
                     New Patient</p>
@@ -43,41 +85,6 @@
                         [src]="selectedLayout === 'table'  ? '../../../assets/icons/textalign-leftActive.svg': '../../../assets/icons/textalign-left-inactive.svg'" />
                 </button>
             </div>
-        </div>
-    </div>
-    <div class="toolBar d-flex justify-content-start">
-        <div class=" d-flex justify-content-center align-items-center">
-           <!-- active filter pill -->
-            <div class="activefilter">
-                 <!-- <p *ngIf="selectedFilter">{{ selectedFilter }} Selected</p> -->
-                  @if(selectedFilter){
-                      <p class="showSelected body mb-0 d-flex align-items-center">Active filter :
-                        <span class="activeFilterpill">{{selectedFilterName}}
-                            <button class="clearFilterBtn btn" (click)="clearFilters()"><img src="assets/icons/close.svg" alt="close"></button>
-                        </span>
-                      </p>
-                  }
-            </div>
-           <!-- active filter pill end -->
-            @if(isCustomDateSelected){
-                <mat-form-field *ngIf="isCustomDateSelected">
-                    <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
-                        <input matStartDate formControlName="start" placeholder="Start date">
-                        <input matEndDate formControlName="end" placeholder="End date">
-                    </mat-date-range-input>
-                    <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
-                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                    <mat-date-range-picker #picker></mat-date-range-picker>
-    
-                    @if (range.controls.start.hasError('matStartDateInvalid')) {
-                    <mat-error>Invalid start date</mat-error>
-                    }
-                    @if (range.controls.end.hasError('matEndDateInvalid')) {
-                    <mat-error>Invalid end date</mat-error>
-                    }
-                </mat-form-field>
-            }
-            
         </div>
     </div>
     @if(selectedLayout === 'card'){

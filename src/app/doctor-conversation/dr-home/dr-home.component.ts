@@ -96,13 +96,8 @@ export class DrHomeComponent implements OnInit {
   }
   @ViewChild('picker') picker!: MatDateRangePicker<Date>;
 
-  openDatePicker(value: string) {
-    this.selectedFilter = value;
-    if (this.selectedFilter === "custom") {
-      this.selectedFilterName = 'Custom Date';
-    }
-    this.isCustomDateSelected = true;
-    setTimeout(() => this.picker.open(), 0);
+  openDatePicker(){
+    this.selectedFilter = 'custom'; 
   }
   // @HostListener('document:click', ['$event'])
   onClick(event: any) {
