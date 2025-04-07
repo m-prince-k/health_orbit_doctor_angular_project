@@ -493,11 +493,21 @@
             <p class="name body-medium d-flex align-items-center justify-content-between">Select Template
                 <button class="add-btn" [matMenuTriggerFor]="templateMenu">+ add</button>
                 <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
-                    @for (template of templateList; track template) {
-                    <button mat-menu-item (click)="getSelectedTemp(template)">
-                        <span class="body">{{ template.key ||template.name }}</span>
-                    </button>
-                    }
+                    <div style="height: 400px; overflow: auto; padding: 10px;" class="custom-scroll">
+                        <div class="search-container" (click)="$event.stopPropagation()">
+                            <input matInput placeholder="Search by template name" mat-menu-item type="search"
+                                (input)="filterTemplate($event)">
+                        </div>
+                        @if(templateList.length > 0){
+                        @for (template of templateList; track template) {
+                        <button mat-menu-item (click)="getSelectedTemp(template)">
+                            <span class="body">{{ template.key || template.name }}</span>
+                        </button>
+                        }
+                        }@else {
+                        <p>Not Found</p>
+                        }
+                    </div>
                 </mat-menu>
             </p>
             }

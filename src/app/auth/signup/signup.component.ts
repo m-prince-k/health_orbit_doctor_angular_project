@@ -433,5 +433,12 @@ export class SignupComponent {
       });
     }
   }
+
+  captalizeFirstLetter(form:FormGroup){
+    let nameControl = form.get('full_name');
+    if(nameControl?.value){
+      nameControl?.setValue((nameControl?.value as string).charAt(0).toUpperCase() + (nameControl?.value as string).slice(1))
+    }
+  }
 }
 

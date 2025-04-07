@@ -1,33 +1,45 @@
 @if(node){
 <ng-container>
-    <p [ngClass]="{
-        'headline-bold': depth === 0,
-        'body-bold': depth === 1,
-        'subtitle-medium': depth === 2,
-        'subtitle': depth > 2
-      }" class="title mb-3" style="color: #A5666C;">
-        {{ node.primary_key }}
-    </p>
-    @if(!checkString(node.value) && !checkArrayString(node.value)){
+    <div class="summaryHeader d-flex align-items-center gap-4 mb-3">
+        <p [ngClass]="{
+            'headline-bold': depth === 0,
+            'body-bold': depth === 1,
+            'subtitle-medium': depth === 2,
+            'subtitle': depth > 2
+          }" class="title mb-0" style="color: #A5666C;">
+            {{ node.primary_key }}
+        </p>
+        @if(depth < 2 && !isEditable){ <button class="btn p-0">
+            <img src="assets/icons/document-copy.svg" alt="copyContent" (click)="copyDataBasedOnSection()" />
+            </button>
+            }
+    </div>
+    <div class="summaryOutput" #summaryOuput>
+        @if(!checkString(node.value) && !checkArrayString(node.value)){
         <ul>
             @for (data of node.value; track $index) {
-                @for (key of checkObjectAndExtractKeys(data); track $index) {
-                <app-data-node [node]="data[key]" [depth]="depth + 1" [isEditable]="isEditable"></app-data-node>
-                }
-                }
+            @for (key of checkObjectAndExtractKeys(data); track $index) {
+            <app-data-node [node]="data[key]" [depth]="depth + 1" [isEditable]="isEditable"></app-data-node>
+            }
+            }
         </ul>
-    }@else if(checkArrayString(node.value)){
-    <ul>
-        @for (date of node.value; track $index) {
-        <li class="body mb-2" [class.editable]="isEditable" [contentEditable]="isEditable" (blur)="onValueBlur($event, node.value, $index)" (click)="emitHighlight($event)">{{date}}</li>
+        }@else if(checkArrayString(node.value)){
+        <ul>
+            @for (date of node.value; track $index) {
+            <li class="body mb-2" [class.editable]="isEditable" [contentEditable]="isEditable"
+                (blur)="onValueBlur($event, node.value, $index)" (click)="emitHighlight($event)">{{date}}</li>
+            }
+            @if(isEditable){
+            <button class="btn" (click)="addNewItem(node.value, 'string')">
+                <p class="body mb-0">+ Add New Item</p>
+            </button>
+            }
+        </ul>
+        }@else if(checkString(node.value) && !checkArrayString(node.value)) {
+        <p class="body templateString mb-2" [class.editable]="isEditable" [contentEditable]="isEditable"
+            (blur)="onValueBlur($event, node, 'value')" (click)="emitHighlight($event)">{{node.value}}</p>
         }
-        @if(isEditable){
-            <button class="btn" (click)="addNewItem(node.value, 'string')"><p class="body mb-0">+ Add New Item</p></button>
-        }
-    </ul>
-    }@else if(checkString(node.value) && !checkArrayString(node.value)) {
-    <p class="body templateString mb-2" [class.editable]="isEditable" [contentEditable]="isEditable" (blur)="onValueBlur($event, node, 'value')" (click)="emitHighlight($event)">{{node.value}}</p>
-    }
+    </div>
 </ng-container>
 
 }

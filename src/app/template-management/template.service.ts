@@ -8,16 +8,17 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class TemplateService {
-
-  constructor() { }
-
   private createTemplateURL = 'templates/create';
   private fetchTemplates = 'templates/access';
   private templateStatus = 'templates/visibility';
   private DELETE_TEMPLATE = 'templates/delete';
   private templatepreview = 'templates/preview';
-  http = inject(HttpClient);
+  private templatePagination = 'templates/summary-template-access';
   private edit_Template = 'templates/edit';
+  
+  http = inject(HttpClient);
+  
+  constructor() { }
 
 
   createTemplate(payload: GENERATETEMPLATE) {
@@ -30,6 +31,9 @@ export class TemplateService {
   fetchTemplateList(page: number = 1, pageSize?: number) {
     return this.http.get(`${environment.url}${this.fetchTemplates}
       `);
+  }
+  fetchTemplateWithoutPagination(){
+    return this.http.get(`${environment.url}${this.templatePagination}`)
   }
   fetchTemplateSearched(searchKey: string = '') {
     return this.http.get(`${environment.url}${this.fetchTemplates}?search_key=${encodeURIComponent(searchKey)}`);

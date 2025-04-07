@@ -91,6 +91,7 @@ export class DrNewConversationComponent implements OnInit {
   openAddNote!: TemplateRef<any>;
   sessionList: any[] = [];
   templateList: any[] = [];
+  templateListBackup: any[] = [];
   selectedSessionList: any[] = [];
   selectedTemplateList: any[] = [];
   errors: any[] = [];
@@ -113,6 +114,7 @@ export class DrNewConversationComponent implements OnInit {
   isAudioAdded: boolean = false;
   isProseSelected: boolean = false;
   isFeedBackShow:boolean = false;
+  feedbackData: boolean = false;
   currentErrorIndex: number = 0;
   proseTemplateId!: number;
   transcripttion_id!: number;
@@ -373,6 +375,7 @@ export class DrNewConversationComponent implements OnInit {
       this.is_summary_available = false;
       this.summaryToggaled = false;
       this.transcriptToggaled = false;
+      this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
     }
   }
 
@@ -1014,9 +1017,6 @@ export class DrNewConversationComponent implements OnInit {
               this.update_file_url(res?.data?.file_url);
               this.dialogRef.close(true);
               this.checkNotesstatus();
-              // this.notesValue = '';
-              // this.is_addNote = false;
-
               this.processHighlightCitations();
               this.removeExistingHighlights();
             }
@@ -1030,6 +1030,7 @@ export class DrNewConversationComponent implements OnInit {
           this.is_summary_available = false;
           this.summaryToggaled = false;
           this.transcriptToggaled = false;
+          this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
         },
         complete: () => {
           this.hideSuggestionBox();
@@ -1180,8 +1181,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   fetchTemplate() {
-    const payload = { ...this.pagination, type: 1 };
-    this.templeteService.fetchTemplateList(1, 999).subscribe({
+    this.templeteService.fetchTemplateWithoutPagination().subscribe({
       next: (res: any) => {
         if (res) {
           this.isProseSelected = false;
@@ -1189,6 +1189,20 @@ export class DrNewConversationComponent implements OnInit {
           this.templateList = res?.data?.filter((template:any)=>template.name !== "Prose Template").map((template: any) => {
             return { ...template, selected: false };
           });
+          const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
+          if (lastSelectedId) {
+            this.templateList.forEach((template: any) => {
+              if (template?.id === +lastSelectedId) {
+                template.selected = true;
+
+              } else {
+                template.selected = false;
+              }
+            });
+          }
+          this.templateListBackup = this.templateList;
+
+          console.log(this.templateList, "new templateList")
         }
       }
     })
@@ -2394,6 +2408,15 @@ export class DrNewConversationComponent implements OnInit {
     this.dialogRef.close();
   }
 
+  filterTemplate(event: any) {
+    let value = event.target.value;
+    if (value) {
+      this.templateList = this.templateListBackup.filter((template: any) => template.name.toLowerCase().includes(value.toLowerCase()));
+    } else {
+      this.templateList = this.templateListBackup;
+    }
+  }
+
   postPatientHistory() {
     const consultation_id = this.encryptionService.getDecryptedData(
       'last_consultation_id'
@@ -2423,19 +2446,8 @@ export class DrNewConversationComponent implements OnInit {
       this.hideNotesButton = true;
     }
   }
-  ngOnDestroy() {
-    this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);
-    this.askAiService.isTabEnable$.update((prevValue) => prevValue = false);
 
-    this.destroy$.next();
-    this.destroy$.complete();
-
-    if (this.wsService.socket && this.wsService.socket.connected) {
-      this.wsService.closeWebSocket();
-    }
-  }
-  feedbackData: boolean = false;
-
+  
   openFeedbackForm() {
     this.feedbackData = this.session_id;
     this.dialogRef = this.modalService.open(this.feedbackForm, {
@@ -2450,4 +2462,16 @@ export class DrNewConversationComponent implements OnInit {
     console.log('Feedback form closed with:', event);
     this.dialogRef.close();
   }
+  ngOnDestroy() {
+    this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);
+    this.askAiService.isTabEnable$.update((prevValue) => prevValue = false);
+
+    this.destroy$.next();
+    this.destroy$.complete();
+
+    if (this.wsService.socket && this.wsService.socket.connected) {
+      this.wsService.closeWebSocket();
+    }
+  }
+
 }

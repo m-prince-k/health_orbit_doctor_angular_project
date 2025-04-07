@@ -1,5 +1,5 @@
-@import "../../../theme/color.scss";
-@import "../../../theme/typography.scss";
+@use "../../../theme/color.scss" as *;
+@use "../../../theme/typography.scss" as *;
 
 .dr-home {
   background-color: #fff;
@@ -1000,7 +1000,6 @@
         border-radius: 8px;
         overflow: auto;
       }
-      height:100%;
     }
 
   }

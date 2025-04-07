@@ -47,7 +47,7 @@
                                             class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
                                         <input matInput placeholder="Enter organization name"
-                                            formControlName="full_name" autocomplete="off" />
+                                            formControlName="full_name" autocomplete="off"  (input)="captalizeFirstLetter(createOrgainsationForm)"/>
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('full_name')?.hasError('required') &&
                                     createOrgainsationForm.get('full_name')?.touched){
@@ -152,10 +152,10 @@
                                     @if(createOrgainsationForm.get('password')?.hasError('speci') &&
                                     createOrgainsationForm.get('password')?.touched){
                                     <mat-error class="error-msg">Must contain at least one special character</mat-error>
+                                    <mat-error class="error-msg">Must contain at least one special character</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('minlength')){
-                                    <mat-error class="error-msg">Password should be greater than 12
-                                        characters</mat-error>
+                                    <mat-error class="error-msg">Password should be greater than 12 characters</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('maxlength')){
                                     <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
@@ -202,9 +202,9 @@
                 <form [formGroup]="createDoctorForm">
                     <div class="patientCard row">
                         <div class="form-group mt-2 col-12">
-                            <mat-label class="control-label1">Username <span class="text-danger">*</span></mat-label>
+                            <mat-label class="control-label1">Doctor Name <span class="text-danger">*</span></mat-label>
                             <mat-form-field appearance="outline" class="form-field small">
-                                <input matInput placeholder="Enter full name" formControlName="full_name" />
+                                <input matInput placeholder="Enter full name" formControlName="full_name"  (input)="captalizeFirstLetter(createDoctorForm)"/>
                             </mat-form-field>
                             @if(createDoctorForm.get('full_name')?.hasError('required') &&
                             createDoctorForm.get('full_name')?.touched){
