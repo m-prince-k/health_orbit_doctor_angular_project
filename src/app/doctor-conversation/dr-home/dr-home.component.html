@@ -41,14 +41,17 @@
                 <div class="customDatePickerWrapper ms-3">
                     <mat-form-field class="customDatePicker">
                         <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
-                            <input matStartDate formControlName="start" placeholder="Start date">
-                            <input matEndDate formControlName="end" placeholder="End date">
+                            <input matStartDate formControlName="start" placeholder="YYYY/MM/D">
+                            <input matEndDate formControlName="end" placeholder="YYYY/MM/D">
                         </mat-date-range-input>
                         <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
                         <mat-datepicker-toggle matIconPrefix [for]="picker"></mat-datepicker-toggle>
                         <mat-icon matIconSuffix (click)="clearFilters()">close</mat-icon>
                         <mat-date-range-picker #picker></mat-date-range-picker>
                     </mat-form-field>
+                    @if(range.invalid){
+                    <p class="text-danger mb-0 position-absolute subtitle-medium">Please select a valid date range</p>
+                    }
                 </div>
             }
 

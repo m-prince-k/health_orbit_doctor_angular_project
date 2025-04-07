@@ -97,6 +97,7 @@ export class DrHomeComponent implements OnInit {
   @ViewChild('picker') picker!: MatDateRangePicker<Date>;
 
   openDatePicker(){
+    this.clearFilters();
     this.selectedFilter = 'custom'; 
   }
   // @HostListener('document:click', ['$event'])
