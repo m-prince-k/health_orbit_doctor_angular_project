@@ -112,6 +112,7 @@ export class DrNewConversationComponent implements OnInit {
   isHasError: boolean = false;
   isAudioAdded: boolean = false;
   isProseSelected: boolean = false;
+  isFeedBackShow:boolean = false;
   currentErrorIndex: number = 0;
   proseTemplateId!: number;
   transcripttion_id!: number;
@@ -497,6 +498,7 @@ export class DrNewConversationComponent implements OnInit {
             }
             this.backupOptimizeData = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
           }).then(() => {
+            this.isFeedBackShow = true;
             this.transcriptOption = 'optimised';
             this.changeDetectionRef.detectChanges();
             this.addErrorEventListeners();
@@ -984,12 +986,17 @@ export class DrNewConversationComponent implements OnInit {
       if (this.selectedPromptId) {
         localStorage.setItem('lastselectedPrompt', this.selectedPromptId.toString());
       }
-      this.isreferralLetter = false;
+       this.isreferralLetter = false;
       this.referralLetterData = null;
       this.toasterService.showToaster({
         title: "In Progress",
         message: 'Summary is Generating',
       }, 'info-light');
+      this.progressComponent.setStepStatus(3, { active: true, completed: false, error: false });
+      this.dialogRef.close(true);
+      this.summaryDataValue = null;
+      this.summaryToggaled = true;
+      this.transcriptToggaled = true;
       this.conversationService.createSummary((summaryPayload as Create_summary)).pipe(takeUntil(this.destroy$)).subscribe({
         next: (res: Generate_Summary_Response) => {
           if (res) {
@@ -1590,6 +1597,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Start_New_Session() {
+    this.isFeedBackShow = false;
     this.isCitationOff = false;
     this.isTranscriptGenerated = false;
     this.recordingService.audioBlob$.set(undefined);
