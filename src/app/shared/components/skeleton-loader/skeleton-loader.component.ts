@@ -2,7 +2,7 @@ import { NgStyle } from '@angular/common';
 import { Component, Input } from '@angular/core';
 
 
-type LOADERTYPE = 'line' |'circle'| 'summary' | 'chips'
+type LOADERTYPE = 'line' |'circle'| 'summary' | 'chips' | 'sessionList'
 @Component({
   selector: 'app-skeleton-loader',
   standalone: true,
@@ -19,7 +19,6 @@ export class SkeletonLoaderComponent {
   lineWidths!:Array<string>;
   
   ngOnChanges(){
-    
     this.lineWidths = Array.from({ length: this.lines }, () => `${80 + Math.random() * 20}%`);
   }
 }

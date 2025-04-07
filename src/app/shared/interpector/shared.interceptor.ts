@@ -12,7 +12,7 @@ export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
     'get-language', 'generate-transcript', 'optimize-transcript', 'generate-codes',
     'fetch-patient-session', 'get-prompt-data', 'fetch-patient', 'process-highlight',
     'threads', 'continue-chat', 'discharge-summary',
-    'referral-summary', 'upload_and_query', 'doctor-query','medical-history'];
+    'referral-summary', 'upload_and_query', 'doctor-query','medical-history','generate-summary','getFileDataUsingTaskId'];
 
   const shouldHideLoader = hideLoaderUrl.some(url => req.url.includes(url));
   const requestId = `req-${Math.floor(Math.random() * 10)}-${Date.now()}`;
