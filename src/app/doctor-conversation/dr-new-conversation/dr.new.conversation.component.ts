@@ -1564,7 +1564,7 @@ export class DrNewConversationComponent implements OnInit {
       });
     }
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
-      width: '550px',
+      width: '650px',
       disableClose: true,
     });
   }

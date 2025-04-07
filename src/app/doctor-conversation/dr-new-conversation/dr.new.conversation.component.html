@@ -450,6 +450,14 @@
                 }
             </p>
         </div>
+        <div class="quickTemplateSelectionWrapper">
+            <p class="title body-medium">Quick Template Selection</p>
+            <div class="quickTemplateSelection">
+                <div class="quickTemplatePill">
+                    <p class="templateName">SOAP</p>
+                </div>
+            </div>
+        </div>
         <div class="template-selection">
             <div class="template">
                 <!-- Radio Buttons for selecting template -->
@@ -480,17 +488,15 @@
             </div>
             <div class="session">
                 <div class="name">Select session</div>
-                <button class="add-btn" [matMenuTriggerFor]="sessionMenu">
-                    + add
-                </button>
             </div>
             <div class="selected-session">
                 @for (item of sessionList; track $index) {
                 @if(item?.selected){
-                <div class="item"><span class="body">{{item?.session_id}}</span><img
+                <div class="item"><span class="body">{{item?.session_id.split('_')[0]}}</span><img
                         src="../../../assets/icons/close.svg" (click)="remove(item, 'session')"></div>
                 }
                 }
+                <button class="add-btn" [matMenuTriggerFor]="sessionMenu">+</button>
             </div>
             <mat-menu #sessionMenu="matMenu" class="session-menu" xPosition="before">
                 <div class="header" (click)="$event.stopPropagation()">
