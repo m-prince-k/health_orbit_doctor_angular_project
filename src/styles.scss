@@ -1,10 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
 
 
-@import "./theme/color.scss";
-@import "./theme/typography.scss";
-@import "./theme/font.scss";
-@import "./theme/css/media.scss";
+@use "./theme/color.scss" as *;
+@use "./theme/typography.scss" as *;
+@use "./theme/font.scss" as *;
+@use "./theme/css/media.scss" as *;
 // @import url(https://fonts.googleapis.com/icon?family=Material+Icons);
 
 

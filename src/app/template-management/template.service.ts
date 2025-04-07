@@ -16,9 +16,10 @@ export class TemplateService {
   private templateStatus = 'templates/visibility';
   private DELETE_TEMPLATE = 'templates/delete';
   private templatepreview = 'templates/preview';
-  http = inject(HttpClient);
+  private templatePagination = 'templates/summary-template-access';
   private edit_Template = 'templates/edit';
-
+  
+  http = inject(HttpClient);
 
   createTemplate(payload: GENERATETEMPLATE) {
     return this.http.post(`${environment.url}${this.createTemplateURL}`, payload);
@@ -26,6 +27,9 @@ export class TemplateService {
   }
   editTemplate(payload: GENERATETEMPLATE) {
     return this.http.post(`${environment.url}${this.edit_Template}`, payload)
+  }
+  fetchTemplateWithoutPagination(){
+    return this.http.get(`${environment.url}${this.templatePagination}`)
   }
   fetchTemplateList(page: number = 1, pageSize?: number) {
     return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}&per_page=${pageSize}`);

@@ -434,11 +434,11 @@
 <ng-template #CreateSummaryToolbarModel let-message>
     <div class="create-summary-model">
         <div class="header">
-            <div class="name">{{is_summary_available ? 'Regenerate Summary': 'Create summary'}}</div>
+            <div class="headline-medium">{{is_summary_available ? 'Regenerate Summary': 'Create summary'}}</div>
             <button class="cancel" (click)="cancelSummary()"><img src="../../../assets/icons/close.svg"></button>
         </div>
-        <div class="sure">
-            <p>
+        <div class="modalBody">
+            <p class="body-medium">
                 @if(is_summary_available){
                 It looks like you've already created a summary. Are you sure you want to regenerate it? If yes,
                 please
@@ -449,75 +449,68 @@
                 one?
                 }
             </p>
-        </div>
-        <div class="quickTemplateSelectionWrapper">
-            <p class="title body-medium">Quick Template Selection</p>
-            <div class="quickTemplateSelection">
-                <div class="quickTemplatePill">
-                    <p class="templateName">SOAP</p>
-                </div>
-            </div>
-        </div>
-        <div class="template-selection">
-            <div class="template">
-                <!-- Radio Buttons for selecting template -->
-                <mat-radio-group color="primary" (change)="getSelectedTemplate($event)">
-                    <mat-radio-button value="structured" checked>Select structured template</mat-radio-button>
-                    <mat-radio-button value="prose" >Generate summary in  prose</mat-radio-button>
-                </mat-radio-group>
-            </div>
-            @if(!isProseSelected){
-                <p class="name body-medium d-flex align-items-center justify-content-between">Select Template
-                    <button class="add-btn" [matMenuTriggerFor]="templateMenu">+ add</button>
-                    <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
-                        @for (template of templateList; track template) {
-                        <button mat-menu-item (click)="getSelectedTemp(template)">
-                            <span class="body">{{ template.key ||template.name }}</span>
-                        </button>
-                        }
-                    </mat-menu>
-                </p>
-                }
-            <div class="selected-templete">
-                @for (item of templateList; track $index) {
-                @if(item?.selected){
-                <div class="item"><span class="body">{{item?.key || item?.name}}</span><img
-                        src="../../../assets/icons/close.svg" (click)="remove(item, 'templete')"></div>
-                }
-                }
-            </div>
-            <div class="session">
-                <div class="name">Select session</div>
-            </div>
-            <div class="selected-session">
-                @for (item of sessionList; track $index) {
-                @if(item?.selected){
-                <div class="item"><span class="body">{{item?.session_id.split('_')[0]}}</span><img
-                        src="../../../assets/icons/close.svg" (click)="remove(item, 'session')"></div>
-                }
-                }
-                <button class="add-btn" [matMenuTriggerFor]="sessionMenu">+</button>
-            </div>
-            <mat-menu #sessionMenu="matMenu" class="session-menu" xPosition="before">
-                <div class="header" (click)="$event.stopPropagation()">
-                    <span>Select All</span>
-                    <mat-checkbox color="primary" [disableRipple]="true" [indeterminate]="isIndeterminate()"
-                        [checked]="isAllChecked()" (change)="toggleAll($event)"></mat-checkbox>
-                </div>
-                <div style="max-height: 200px;overflow-y: auto;">
-                    @for (session of sessionList; track session; let index = $index) {
-                    <button mat-menu-item (click)="$event.stopPropagation()">
-                        <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
-                            color="primary">
-                            <p class="body m-0">{{ session.session_id }}</p>
-                        </mat-checkbox>
+            <div class="quickTemplateSelectionWrapper">
+                <p class="title body-medium">Quick Template Selection</p>
+                <div class="quickTemplateSelection">
+                    @if(quickTemplateSelection.length > 0){
+                    @for(template of quickTemplateSelection; track $index){
+                    <button class="quickTemplatePill" (click)="selectQuickTemplate(template.id)" [class.selected]="selectedPromptId === template.id">
+                        <p class="templateName subtitle-medium mb-0">{{((template.name || template.key) === 'Prose Template') ? 'Descriptive' : (template.name || template.key)}}</p>
                     </button>
                     }
+                    }
                 </div>
-            </mat-menu>
+            </div>
+            <div class="templateSelectionWrapper">
+                <p class="title body-medium">Template Selected <span class="text-danger">*</span></p>
+                <mat-form-field class="custom-form-field">
+                    <mat-select class="custom-form-control" [(ngModel)]="selectedPromptId"
+                        (selectionChange)="getSelectedTemp($event.value)">
+                        <mat-option value="">
+                            <p class="body-medium mb-0">Select Template</p>
+                        </mat-option>
+                        @for (template of templateList; track template) {
+                        <mat-option [value]="template.id">
+                            <p class="body-medium mb-0">{{((template.name || template.key) === 'Prose Template') ? 'Descriptive' : (template.name || template.key)}}</p>
+                        </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </div>
+            <div class="recordingSelectionWrapper">
+                <p class="title body-medium">Select Recording <span class="text-danger">*</span></p>
+                <div class="selectedRecording">
+                    @for (item of sessionList; track $index) {
+                    @if(item?.selected){
+                    <div class="item">
+                        <p class="body mb-0">{{item?.session_id.split('_')[0]}}</p><img src="assets/icons/closeblue.svg"
+                            (click)="remove(item, 'session')">
+                    </div>
+                    }
+                    }
+                    <button class="addRecordingBtn" [matMenuTriggerFor]="sessionMenu">+</button>
+                </div>
+                <mat-menu #sessionMenu="matMenu" class="session-menu" xPosition="before">
+                    <div class="header" (click)="$event.stopPropagation()">
+                        <span>Select All</span>
+                        <mat-checkbox color="primary" [disableRipple]="true" [indeterminate]="isIndeterminate()"
+                            [checked]="isAllChecked()" (change)="toggleAll($event)"></mat-checkbox>
+                    </div>
+                    <div style="max-height: 200px;overflow-y: auto;">
+                        @for (session of sessionList; track session; let index = $index) {
+                        <button mat-menu-item (click)="$event.stopPropagation()">
+                            <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
+                                color="primary">
+                                <p class="body m-0">{{ session.session_id }}</p>
+                            </mat-checkbox>
+                        </button>
+                        }
+                    </div>
+                </mat-menu>
+            </div>
         </div>
         <div class="footer">
-            <button class="cancel" type="button" (click)="clearAll()">Clear All</button>
+            <button class="cancel body" type="button" (click)="clearAll()">Clear All</button>
             <button class="create d-flex align-items-center" type="button" (click)="Create()">
                 <img src="../../../assets/icons/generatebtnstar.svg" alt="">Go</button>
         </div>
@@ -663,7 +656,7 @@
         <main class="modal-body custom-scroll">
             <div class="contentWrapper">
                 <div class="p-3 summary-wrapper">
-                    <app-summary [summaryData]="summaryDataValue" [isEditable]="isSummaryEditable" ></app-summary>
+                    <app-summary [summaryData]="summaryDataValue" [isEditable]="isSummaryEditable"></app-summary>
                 </div>
                 <div class="instructionWrapper">
                     <p class="body-bold">Instructions</p>
