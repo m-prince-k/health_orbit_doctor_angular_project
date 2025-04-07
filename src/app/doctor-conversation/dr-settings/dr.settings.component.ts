@@ -382,6 +382,8 @@ export class DrSettingsComponent {
             role: new FormControl('', [Validators.required]),
             specialization: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
+            organisationName:new FormControl(''),
+            country:new FormControl(''),
         });
         this.organisationForm = new FormGroup({
             name: new FormControl('', [Validators.required]),
