@@ -1061,3 +1061,18 @@
     color: $Error_500;
   }
 }
+.btn-feedback {
+    
+    position: fixed;
+    bottom: 50px;
+    right: 45px;
+    z-index: 1000;
+    background:linear-gradient(#725BAD,#271465);
+    box-shadow: 2px 4px 28px 0px rgba(0,0,0,0.39);
+    color: #fff;
+    padding: 15px 18px;
+    border-radius: 8px;
+    border: none;
+    
+}
+

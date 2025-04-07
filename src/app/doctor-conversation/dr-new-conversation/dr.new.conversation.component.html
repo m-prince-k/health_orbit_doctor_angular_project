@@ -34,6 +34,7 @@
                         <header>
                             <div class="upper-heading d-flex align-items-center justify-content-between">
                                 <h1>Output</h1>
+
                                 @if(transcriptToggaled){
                                 <div class="transcriptActionWrapper">
                                     <button class="btn" (click)="ShowTranscript()" [disabled]="!is_summary_available">
@@ -437,15 +438,24 @@
                                 </li>
                             </ul>
                         </footer>
+
                     </div>
+
                     }
 
 
                 </div>
+
                 }
             </div>
         </div>
+
     </div>
+    @if(optimized_transcrip_value){
+    <button class="btn-feedback d-flex align-items-center" (click)="openFeedbackForm()">
+        <img src="assets/icons/feedbackIcon.svg" alt="feedback" class="me-4"><span class="subtitle-medium">Share your feedback</span>
+    </button>
+    }
 </div>
 
 
@@ -476,21 +486,21 @@
                 <!-- Radio Buttons for selecting template -->
                 <mat-radio-group color="primary" (change)="getSelectedTemplate($event)">
                     <mat-radio-button value="structured" checked>Select structured template</mat-radio-button>
-                    <mat-radio-button value="prose" >Generate summary in  prose</mat-radio-button>
+                    <mat-radio-button value="prose">Generate summary in prose</mat-radio-button>
                 </mat-radio-group>
             </div>
             @if(!isProseSelected){
-                <p class="name body-medium d-flex align-items-center justify-content-between">Select Template
-                    <button class="add-btn" [matMenuTriggerFor]="templateMenu">+ add</button>
-                    <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
-                        @for (template of templateList; track template) {
-                        <button mat-menu-item (click)="getSelectedTemp(template)">
-                            <span class="body">{{ template.key ||template.name }}</span>
-                        </button>
-                        }
-                    </mat-menu>
-                </p>
-                }
+            <p class="name body-medium d-flex align-items-center justify-content-between">Select Template
+                <button class="add-btn" [matMenuTriggerFor]="templateMenu">+ add</button>
+                <mat-menu #templateMenu="matMenu" xPosition="before" yPosition="above" class="templeteList">
+                    @for (template of templateList; track template) {
+                    <button mat-menu-item (click)="getSelectedTemp(template)">
+                        <span class="body">{{ template.key ||template.name }}</span>
+                    </button>
+                    }
+                </mat-menu>
+            </p>
+            }
             <div class="selected-templete">
                 @for (item of templateList; track $index) {
                 @if(item?.selected){
@@ -677,7 +687,7 @@
         <main class="modal-body custom-scroll">
             <div class="contentWrapper">
                 <div class="p-3 summary-wrapper">
-                    <app-summary [summaryData]="summaryDataValue" [isEditable]="isSummaryEditable" ></app-summary>
+                    <app-summary [summaryData]="summaryDataValue" [isEditable]="isSummaryEditable"></app-summary>
                 </div>
                 <div class="instructionWrapper">
                     <p class="body-bold">Instructions</p>
@@ -748,4 +758,8 @@
             </div>
         </footer>
     </div>
+</ng-template>
+<ng-template #feedbackForm>
+    <app-feedback-and-rating (closeFeedbackForm)="closeFeedbackForm()"
+        [feedbackData]="feedbackData"></app-feedback-and-rating>
 </ng-template>

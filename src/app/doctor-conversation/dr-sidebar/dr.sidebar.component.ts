@@ -94,6 +94,12 @@ export class DrSidebarComponent implements OnInit {
             url: '/home/organisation/templatelist'
         },
         {
+            label: 'Feedback',
+            icon: '../../../assets/icons/feedback.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/feedback'
+        },
+        {
             label: 'Setting',
             icon: 'assets/icons/sidebar/setting.svg',
             activeRouteClass: ['active-route'],
