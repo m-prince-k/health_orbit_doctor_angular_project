@@ -1167,9 +1167,7 @@ export class DrNewConversationComponent implements OnInit {
         if (res) {
           this.isProseSelected = false;
           this.selectedPromptId = res?.data?.filter((template:any)=>template.name === "Prose Template")[0]?.id;
-          console.log(this.selectedPromptId, "selectedPromptId")
-          this.quickTemplateSelection = res?.data?.filter((template:any)=>template.name === "Prose Template" || template.name === "SOAP 2.0" || template.name === "CHAP 2.0");
-          console.log(this.quickTemplateSelection, "quickTemplateSelection")
+          this.quickTemplateSelection = res?.data?.filter((template:any)=>template.name === "Prose Template" || template.name === "SOAP 2.0" || template.name === "CHAP 2.0").sort((a:any, b:any)=>b.id - a.id);
           this.templateList = res?.data?.map((template: any) => {
             return { ...template, selected: false };
           });
