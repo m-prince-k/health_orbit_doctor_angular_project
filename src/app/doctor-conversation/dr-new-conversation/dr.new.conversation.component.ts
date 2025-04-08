@@ -92,8 +92,10 @@ export class DrNewConversationComponent implements OnInit {
   sessionList: any[] = [];
   templateList: any[] = [];
   templateListBackup: any[] = [];
+  quickTemplateSelection:any[] = [];
   selectedSessionList: any[] = [];
   selectedTemplateList: any[] = [];
+  selectedTemplateId: string = '';
   errors: any[] = [];
   summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
   CPTCodes: [] = [];
@@ -259,6 +261,15 @@ export class DrNewConversationComponent implements OnInit {
     } else {
       this.isProseSelected = false;
     }
+  }
+  getSelectedTemp(selectedTemplete:string){
+    console.log(selectedTemplete,"selectedTemplete");
+    this.selectedPromptId = +selectedTemplete;
+  }
+
+
+  selectQuickTemplate(quickTemplateId:string) {
+    this.selectedPromptId = +quickTemplateId;
   }
 
   showDetail(event: any) {
@@ -893,17 +904,17 @@ export class DrNewConversationComponent implements OnInit {
     this.seletedData();
   }
 
-  getSelectedTemp(item: any) {
-    const index = this.templateList.indexOf(item);
-    this.templateList.forEach((el: any, i: number) => {
-      if (index === i) {
-        el.selected = true;
-      } else {
-        el.selected = false;
-      }
-    });
-    this.seletedData();
-  }
+  // getSelectedTemp(item: any) {
+  //   const index = this.templateList.indexOf(item);
+  //   this.templateList.forEach((el: any, i: number) => {
+  //     if (index === i) {
+  //       el.selected = true;
+  //     } else {
+  //       el.selected = false;
+  //     }
+  //   });
+  //   this.seletedData();
+  // }
 
   getSelectedSess(event: MatCheckboxChange, index: number) {
     this.sessionList[index].selected = event?.checked;
@@ -925,7 +936,7 @@ export class DrNewConversationComponent implements OnInit {
 
   disabled_create(): boolean {
     if(!this.isProseSelected){
-      const selectedTemplateId = this.selectedTemplateList.length;
+      const selectedTemplateId = this.selectedPromptId;
       const lastSessionId = this.selectedSessionList.length;
       return !!selectedTemplateId && !!lastSessionId;
     }else{
@@ -968,14 +979,14 @@ export class DrNewConversationComponent implements OnInit {
       let payload = {};
       if (!this.isProseSelected) {
         payload = {
-          prompt_id: this.templateList.filter((data) => data?.selected)[0]?.id,
+          prompt_id: this.selectedPromptId,
           session_model_id: this.sessionList[this.sessionList.length - 1].id,
           transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
           selected_sessions: this.selectedSessionList.map(el => el?.id).join()
         }
       } else if (this.isProseSelected && this.proseTemplateId) {
         payload = {
-          prompt_id: this.proseTemplateId,
+          prompt_id: this.selectedPromptId,
           session_model_id: this.sessionList[this.sessionList.length - 1].id,
           transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id,
           selected_sessions: this.selectedSessionList.map(el => el?.id).join()
@@ -985,7 +996,7 @@ export class DrNewConversationComponent implements OnInit {
     }
     const summaryPayload = createSummaryPayload();
     if (summaryPayload) {
-      this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
+      // this.selectedPromptId = this.templateList.filter(data => data?.selected)[0]?.id;
       if (this.selectedPromptId) {
         localStorage.setItem('lastselectedPrompt', this.selectedPromptId.toString());
       }
@@ -1185,8 +1196,9 @@ export class DrNewConversationComponent implements OnInit {
       next: (res: any) => {
         if (res) {
           this.isProseSelected = false;
-          this.proseTemplateId = res?.data?.filter((template:any)=>template.name === "Prose Template")[0]?.id;
-          this.templateList = res?.data?.filter((template:any)=>template.name !== "Prose Template").map((template: any) => {
+          this.selectedPromptId = res?.data?.filter((template:any)=>template.name === "Prose Template")[0]?.id;
+          this.quickTemplateSelection = res?.data?.filter((template:any)=>template.name === "Prose Template" || template.name === "SOAP 2.0" || template.name === "CHAP 2.0").sort((a:any, b:any)=>b.id - a.id);
+          this.templateList = res?.data?.map((template: any) => {
             return { ...template, selected: false };
           });
           const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
@@ -1593,6 +1605,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Generate_Summary() {
+    this.fetchTemplate();
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
     if (lastSelectedId) {
       this.templateList.forEach((template: any) => {
@@ -1605,7 +1618,7 @@ export class DrNewConversationComponent implements OnInit {
       });
     }
     this.dialogRef = this.modalService.open(this.CreateSummaryToolbarModel, {
-      width: '550px',
+      width: '650px',
       disableClose: true,
     });
   }
