@@ -21,7 +21,7 @@
             <div class="activeFilterSelected ms-3">
                 @switch(selectedFilter){
                 @case ('yesterday') {
-                <p class="body-medium mb-0">Last 1 Day</p>
+                <p class="body-medium mb-0">Yesterday</p>
                 }
                 @case ('last_week') {
                 <p class="body-medium mb-0">Last 1 Week</p>
@@ -66,7 +66,7 @@
             </button>
             <!-- </div> -->
             <mat-menu #filterMenu="matMenu">
-                <button mat-menu-item (click)="applyFilter('yesterday')">Last 1 Day</button>
+                <button mat-menu-item (click)="applyFilter('yesterday')">Yesterday</button>
                 <button mat-menu-item (click)="applyFilter('last_week')">Last 1 Week</button>
                 <button mat-menu-item (click)="applyFilter('last_month')">Last 1 Month</button>
                 <button mat-menu-item (click)="openDatePicker()">Custom Date</button>
