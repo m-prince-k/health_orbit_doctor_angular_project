@@ -2,17 +2,19 @@
 <ng-container>
     <div class="summaryHeader d-flex align-items-center gap-4 mb-3">
         <p [ngClass]="{
-            'headline-bold': depth === 0,
+            'headline-bold copyTitleButton': depth === 0,
             'body-bold': depth === 1,
             'subtitle-medium': depth === 2,
             'subtitle': depth > 2
           }" class="title mb-0" style="color: #A5666C;">
             {{ node.primary_key }}
+            @if(depth < 1 && !isEditable){ 
+                <button class="btn p-0 copyButton">
+                <img src="assets/icons/document-copy.svg" alt="copyContent" (click)="copyDataBasedOnSection()" />
+                </button>
+                }
         </p>
-        @if(depth < 2 && !isEditable){ <button class="btn p-0">
-            <img src="assets/icons/document-copy.svg" alt="copyContent" (click)="copyDataBasedOnSection()" />
-            </button>
-            }
+       
     </div>
     <div class="summaryOutput" #summaryOuput>
         @if(!checkString(node.value) && !checkArrayString(node.value)){

@@ -265,11 +265,14 @@ export class DrNewConversationComponent implements OnInit {
   getSelectedTemp(selectedTemplete:string){
     console.log(selectedTemplete,"selectedTemplete");
     this.selectedPromptId = +selectedTemplete;
+    localStorage.setItem('lastselectedPrompt',this.selectedPromptId.toString());
+
   }
 
 
   selectQuickTemplate(quickTemplateId:string) {
     this.selectedPromptId = +quickTemplateId;
+    localStorage.setItem('lastselectedPrompt',this.selectedPromptId.toString());
   }
 
   showDetail(event: any) {
@@ -1203,14 +1206,7 @@ export class DrNewConversationComponent implements OnInit {
           });
           const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
           if (lastSelectedId) {
-            this.templateList.forEach((template: any) => {
-              if (template?.id === +lastSelectedId) {
-                template.selected = true;
-
-              } else {
-                template.selected = false;
-              }
-            });
+            this.selectedPromptId = +lastSelectedId;
           }
           this.templateListBackup = this.templateList;
 
@@ -1608,6 +1604,7 @@ export class DrNewConversationComponent implements OnInit {
     this.fetchTemplate();
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
     if (lastSelectedId) {
+      console.log(lastSelectedId,"  ")
       this.templateList.forEach((template: any) => {
         if (template?.id === +lastSelectedId) {
           template.selected = true;

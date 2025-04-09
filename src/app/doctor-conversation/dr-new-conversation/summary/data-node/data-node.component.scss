@@ -1,5 +1,18 @@
 @use '../../../../../theme/color.scss' as *;
 
+
+.copyTitleButton{
+  cursor: pointer;
+  .copyButton{
+    opacity: 0;}
+  &:hover{
+    .copyButton{
+      opacity: 1;
+    }
+  }
+}
+
+
 .editable{
     padding: 8px;
     // border: 1px solid $primary_blue_500;
