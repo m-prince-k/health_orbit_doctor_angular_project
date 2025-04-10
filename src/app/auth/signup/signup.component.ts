@@ -19,11 +19,10 @@ import { ReCaptchaV3Service } from 'ng-recaptcha';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-  selector: 'app-signup',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './signup.component.html',
-  styleUrl: './signup.component.scss',
+    selector: 'app-signup',
+    imports: [SharedModule],
+    templateUrl: './signup.component.html',
+    styleUrl: './signup.component.scss'
 })
 export class SignupComponent {
 

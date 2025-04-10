@@ -4,18 +4,17 @@ import { FormControl, FormGroup, ControlValueAccessor, NG_VALUE_ACCESSOR, FormsM
 import { MatSelectModule } from '@angular/material/select';
 
 @Component({
-  selector: 'app-permission-dropdown',
-  standalone: true,
-  imports: [SharedModule, MatSelectModule, FormsModule],
-  templateUrl: './permission-dropdown.component.html',
-  styleUrl: './permission-dropdown.component.scss',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => PermissionDropdownComponent),
-      multi: true
-    }
-  ]
+    selector: 'app-permission-dropdown',
+    imports: [SharedModule, MatSelectModule, FormsModule],
+    templateUrl: './permission-dropdown.component.html',
+    styleUrl: './permission-dropdown.component.scss',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => PermissionDropdownComponent),
+            multi: true
+        }
+    ]
 })
 export class PermissionDropdownComponent implements ControlValueAccessor {
   @Input() formGroup!: FormGroup;

@@ -17,11 +17,10 @@ import { TranscriptThredComponent } from '../../../shared/components/transcript-
 import { RecodingService } from '../../../shared/services/recoding.service';
 
 @Component({
-  selector: 'app-patient-details',
-  standalone: true,
-  imports: [SharedModule, TranscriptThredComponent],
-  templateUrl: './create-patient.component.html',
-  styleUrl: './create-patient.component.scss',
+    selector: 'app-patient-details',
+    imports: [SharedModule, TranscriptThredComponent],
+    templateUrl: './create-patient.component.html',
+    styleUrl: './create-patient.component.scss'
 })
 export class PatientDetailsComponent {
   commonService = inject(CommonService);

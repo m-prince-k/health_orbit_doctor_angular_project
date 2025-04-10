@@ -14,11 +14,10 @@ import { RoleCode } from '../../../shared/enum/role';
 import { DateService } from '../../../shared/services/date.service';
 
 @Component({
-  selector: 'app-home',
-  standalone: true,
-  imports: [SharedModule, ChartviewComponent],
-  templateUrl: './home.component.html',
-  styleUrl: './home.component.scss'
+    selector: 'app-home',
+    imports: [SharedModule, ChartviewComponent],
+    templateUrl: './home.component.html',
+    styleUrl: './home.component.scss'
 })
 export class HomeComponent {
   displayedColumns: string[] = ['Sr no', 'Full Name', 'Email', 'Country', 'Role', 'Created Date',];

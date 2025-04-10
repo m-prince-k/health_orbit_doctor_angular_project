@@ -19,11 +19,10 @@ interface Doctor {
   email: string;
 }
 @Component({
-  selector: 'app-template-list',
-  standalone: true,
-  imports: [SharedModule, CommonModule, DatePipe],
-  templateUrl: './template-list.component.html',
-  styleUrl: './template-list.component.scss'
+    selector: 'app-template-list',
+    imports: [SharedModule, CommonModule, DatePipe],
+    templateUrl: './template-list.component.html',
+    styleUrl: './template-list.component.scss'
 })
 export class TemplateListComponent {
 

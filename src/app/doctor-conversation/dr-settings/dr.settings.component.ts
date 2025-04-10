@@ -18,10 +18,9 @@ import { Role } from '../../shared/enum/role';
 
 @Component({
     selector: 'app-dr-settings',
-    standalone: true,
     imports: [SharedModule, InitialsPipe],
     templateUrl: './dr.settings.component.html',
-    styleUrl: './dr.settings.component.scss',
+    styleUrl: './dr.settings.component.scss'
 })
 export class DrSettingsComponent {
 

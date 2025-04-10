@@ -65,18 +65,17 @@ export interface uppendValue {
   file_url: string;
 }
 @Component({
-  selector: 'app-dr-home',
-  standalone: true,
-  imports: [
-    SharedModule,
-    DrPatientSessionComponent,
-    DrPatientProfileComponent,
-    PatientFormComponent,
-    NgIf, MatDialogModule,
-    SummaryComponent
-  ],
-  templateUrl: './dr.new.conversation.component.html',
-  styleUrl: './dr.new.conversation.component.scss',
+    selector: 'app-dr-home',
+    imports: [
+        SharedModule,
+        DrPatientSessionComponent,
+        DrPatientProfileComponent,
+        PatientFormComponent,
+        NgIf, MatDialogModule,
+        SummaryComponent
+    ],
+    templateUrl: './dr.new.conversation.component.html',
+    styleUrl: './dr.new.conversation.component.scss'
 })
 export class DrNewConversationComponent implements OnInit {
   currentNote: string = '';

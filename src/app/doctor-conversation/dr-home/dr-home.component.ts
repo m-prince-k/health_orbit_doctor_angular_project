@@ -21,12 +21,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 
 @Component({
-  selector: 'dr-home',
-  standalone: true,
-  imports: [SharedModule, InitialsPipe, PatientFormComponent],
-  templateUrl: './dr-home.component.html',
-  styleUrls: ['./dr-home.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+    selector: 'dr-home',
+    imports: [SharedModule, InitialsPipe, PatientFormComponent],
+    templateUrl: './dr-home.component.html',
+    styleUrls: ['./dr-home.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrHomeComponent implements OnInit {
   patientListData: any[] = [];

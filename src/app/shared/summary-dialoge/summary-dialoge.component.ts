@@ -3,11 +3,10 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { SharedModule } from '../shared.module';
 
 @Component({
-  selector: 'app-summary-dialoge',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './summary-dialoge.component.html',
-  styleUrl: './summary-dialoge.component.scss'
+    selector: 'app-summary-dialoge',
+    imports: [SharedModule],
+    templateUrl: './summary-dialoge.component.html',
+    styleUrl: './summary-dialoge.component.scss'
 })
 export class SummaryDialogeComponent {
 

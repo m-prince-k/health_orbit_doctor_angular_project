@@ -22,11 +22,10 @@ import {
 import { Router } from '@angular/router';
 
 @Component({
-  selector: 'app-create-organisation',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './create-organisation.component.html',
-  styleUrl: './create-organisation.component.scss',
+    selector: 'app-create-organisation',
+    imports: [SharedModule],
+    templateUrl: './create-organisation.component.html',
+    styleUrl: './create-organisation.component.scss'
 })
 export class CreateOrganisationComponent {
   createOrgainsationForm!: FormGroup;

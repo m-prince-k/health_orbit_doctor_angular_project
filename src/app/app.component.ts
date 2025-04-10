@@ -12,11 +12,10 @@ import { ToasterComponent } from "./shared/components/toaster/toaster.component"
 import {RecaptchaV3Module} from 'ng-recaptcha';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, SharedModule, LoaderComponent, CookieComponent, ToasterComponent,RecaptchaV3Module],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+    selector: 'app-root',
+    imports: [RouterOutlet, SharedModule, LoaderComponent, CookieComponent, ToasterComponent, RecaptchaV3Module],
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.scss'
 })
 export class AppComponent {
   title = 'HealtOrbit-UAE';

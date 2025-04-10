@@ -14,10 +14,9 @@ import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 
 @Component({
     selector: 'dr-patient-profile',
-    standalone: true,
     imports: [SharedModule, InitialsPipe],
     templateUrl: './dr.patient.profile.component.html',
-    styleUrl: './dr.patient.profile.component.scss',
+    styleUrl: './dr.patient.profile.component.scss'
 })
 export class DrPatientProfileComponent implements OnInit {
 

@@ -13,11 +13,10 @@ import { CommonService } from '../../../shared/services/common.service';
 import { DateService } from '../../../shared/services/date.service';
 
 @Component({
-  selector: 'app-specialization-list',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './specialization-list.component.html',
-  styleUrl: './specialization-list.component.scss'
+    selector: 'app-specialization-list',
+    imports: [SharedModule],
+    templateUrl: './specialization-list.component.html',
+    styleUrl: './specialization-list.component.scss'
 })
 export class SpecializationListComponent implements AfterViewChecked {
   displayedColumns: string[] = ['Sr no', 'Name', 'Created Date', 'Actions'];
