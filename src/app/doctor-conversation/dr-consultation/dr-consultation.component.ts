@@ -87,7 +87,7 @@ export class DrConsultationComponent implements OnInit {
     }
 
     showDetail() {
-        const encryptedSessionType = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
+        const encryptedSessionType = this.encryptionService.encrypt(conversationOptions.Show_Consultation_History);
         localStorage.setItem('session_type',encryptedSessionType);
         this.close({ data: this.modelDataValue, consultation: this.modelData});
     }
