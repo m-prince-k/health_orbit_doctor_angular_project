@@ -38,6 +38,7 @@ export class DrPatientProfileComponent implements OnInit {
     router = inject(Router)
     activeConsultation!: number;
     sessionType!: number;
+    dummaryDate = new Date();
 
     private destroy$: Subject<void> = new Subject<void>();
 

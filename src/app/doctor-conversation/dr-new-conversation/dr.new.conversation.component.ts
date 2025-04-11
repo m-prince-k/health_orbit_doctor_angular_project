@@ -711,12 +711,13 @@ export class DrNewConversationComponent implements OnInit {
     this.update_file_url(response?.data?.file_url);
     this.transcripttion_id = response?.data?.id;
 
-    this.sessionList = response?.data?.sessions
-      .sort((a: any, b: any) => a.id - b.id)
-      .map((session: any) => ({
-        ...session,
-        created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
-      }));
+    this.consultationData = [response?.data?.consultations];
+    this.sessionList = response?.data?.consultations?.sessions .sort((a: any, b: any) => a.id - b.id)
+    .map((session: any) => ({
+      ...session,
+      created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
+    }));
+     
 
     this.sessionList[this.sessionList.length - 1].selected = true;
 
