@@ -7,10 +7,9 @@ import { AskAiComponent } from '../shared/components/ask-ai/ask-ai.component';
 
 @Component({
     selector: 'app-doctor-conversation',
-    standalone: true,
-    imports: [SharedModule, DrHeaderComponent, DrSidebarComponent,AskAiComponent],
+    imports: [SharedModule, DrHeaderComponent, DrSidebarComponent, AskAiComponent],
     templateUrl: './doctor.conversation.component.html',
-    styleUrl: './doctor.conversation.component.scss',
+    styleUrl: './doctor.conversation.component.scss'
 })
 export class DoctorConversationComponent {
 

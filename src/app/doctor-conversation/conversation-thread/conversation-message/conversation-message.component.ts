@@ -6,11 +6,10 @@ import { InitialsPipe } from '../../../shared/pipe/initials.pipe';
 import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-conversation-message',
-  standalone: true,
-  imports: [NgClass, NgFor, SharedModule, InitialsPipe],
-  templateUrl: './conversation-message.component.html',
-  styleUrl: './conversation-message.component.scss'
+    selector: 'app-conversation-message',
+    imports: [NgClass, NgFor, SharedModule, InitialsPipe],
+    templateUrl: './conversation-message.component.html',
+    styleUrl: './conversation-message.component.scss'
 })
 export class ConversationMessageComponent {
   @Input() messages: any[] = [];

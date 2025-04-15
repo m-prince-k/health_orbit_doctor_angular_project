@@ -21,11 +21,10 @@ interface Doctor {
   name: string;
 }
 @Component({
-  selector: 'app-template-create-form',
-  standalone: true,
-  imports: [SharedModule, PermissionDropdownComponent],
-  templateUrl: './template-create-form.component.html',
-  styleUrl: './template-create-form.component.scss'
+    selector: 'app-template-create-form',
+    imports: [SharedModule, PermissionDropdownComponent],
+    templateUrl: './template-create-form.component.html',
+    styleUrl: './template-create-form.component.scss'
 })
 export class TemplateCreateFormComponent {
 

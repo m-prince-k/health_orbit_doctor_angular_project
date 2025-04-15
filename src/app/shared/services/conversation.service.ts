@@ -83,7 +83,8 @@ export class ConversationService {
   private postAdmin_appSetting = 'app-settings';
   private save_edit_summary = 'edit-summary';
   private save_optimizeTranscript = 'save/optimize-transcript';
-  private nurseCopilot = 'https://nursecopilot.healthorbit.ai/';
+  private feedback_api = 'feedback-submit';
+  private get_adminFedback_list = 'feedback-report'
 
   constructor() {}
 
@@ -236,14 +237,8 @@ export class ConversationService {
     );
   }
 
-  saveEditSummary(payload: {
-    transcription_id: number;
-    summary: string;
-  }): Observable<saveSummaryResponse> {
-    return this.httpClient.post<saveSummaryResponse>(
-      `${environment.url}${this.save_edit_summary}`,
-      payload
-    );
+  saveEditSummary(payload: { transcription_id: number, summary: string }): Observable<saveSummaryResponse> {
+    return this.httpClient.post<saveSummaryResponse>(`${environment.url}${this.save_edit_summary}`, payload);
   }
 
   refereLetter(payload: { id: number }) {
@@ -264,25 +259,19 @@ export class ConversationService {
     return this.httpClient.get(`${environment.url}${this.fetchAdminSdetting}`);
   }
 
+
   getResultBasedOnTaskId(payload: { task_id: string }) {
-    return this.httpClient.post(
-      `${environment.url}getFileDataUsingTaskId`,
-      payload
-    );
+    return this.httpClient.post(`${environment.url}getFileDataUsingTaskId`, payload)
   }
 
-  saveOptimizeTranscript(payload: {
-    transcription_id: string;
-    optimized_transcript: string;
-  }) {
-    return this.httpClient.post(
-      `${environment.url}${this.save_optimizeTranscript}`,
-      payload
-    );
+  saveOptimizeTranscript(payload: { transcription_id: string, optimized_transcript: string }) {
+    return this.httpClient.post(`${environment.url}${this.save_optimizeTranscript}`, payload);
   }
-  getDocumentsList(id: any) {
-    return this.httpClient.get<any>(
-      `${this.nurseCopilot}/api/get-patient-pdf/${id}`
-    );
+  feedBack(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.feedback_api}`, payload);
+  }
+  adminFeedbackList(page: number = 1, pageSize?: number, searchKey: string = '') {
+    return this.httpClient.get(`${environment.url}${this.get_adminFedback_list}?page=${page}&per_page=${pageSize}&search_key=${encodeURIComponent(searchKey)}`);
   }
 }
+

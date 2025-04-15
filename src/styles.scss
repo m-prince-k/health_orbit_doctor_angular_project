@@ -1,11 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
 
 
-@import "./theme/color.scss";
-@import "./theme/typography.scss";
-@import "./theme/font.scss";
-@import "./theme/css/media.scss";
-// @import url(https://fonts.googleapis.com/icon?family=Material+Icons);
+@use "./theme/color.scss" as *;
+@use "./theme/typography.scss" as *;
+@use "./theme/font.scss" as *;
+@use "./theme/css/media.scss" as *;
 
 
 html {
@@ -101,7 +100,6 @@ body {
 }
 
 .mat-mdc-table {
-
     &:is(.cptCodeTable),
     &:is(.icdCodeTable) {
         thead {
@@ -228,7 +226,7 @@ body {
 
 
 .mat-mdc-table {
-    &:is(.patientLisiting) {
+    &:is(.patientLisiting,.feedbackTable) {
         background-color: transparent !important;
         border-collapse: separate;
 
@@ -985,6 +983,19 @@ input[type=number] {
                     }
                 }
             }
+        }
+    }
+}
+
+
+.customDatePicker{
+    .mat-mdc-text-field-wrapper{
+        padding: 0;
+        .mat-mdc-form-field-flex {
+            background-color: #fff;
+            padding: 0 12px;
+            border: 1px solid $Neutral_400;
+            border-radius: 8px;
         }
     }
 }

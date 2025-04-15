@@ -3,10 +3,9 @@ import { SharedModule } from '../../shared/shared.module';
 
 @Component({
     selector: 'app-dr-history',
-    standalone: true,
     imports: [SharedModule],
     templateUrl: './dr.history.component.html',
-    styleUrl: './dr.history.component.scss',
+    styleUrl: './dr.history.component.scss'
 })
 export class DrHistoryComponent implements OnInit {
 

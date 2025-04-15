@@ -2,13 +2,12 @@ import { NgStyle } from '@angular/common';
 import { Component, Input } from '@angular/core';
 
 
-type LOADERTYPE = 'line' |'circle'| 'summary' | 'chips'
+type LOADERTYPE = 'line' |'circle'| 'summary' | 'chips' | 'sessionList'
 @Component({
-  selector: 'app-skeleton-loader',
-  standalone: true,
-  imports: [NgStyle],
-  templateUrl: './skeleton-loader.component.html',
-  styleUrl: './skeleton-loader.component.scss'
+    selector: 'app-skeleton-loader',
+    imports: [NgStyle],
+    templateUrl: './skeleton-loader.component.html',
+    styleUrl: './skeleton-loader.component.scss'
 })
 export class SkeletonLoaderComponent {
   @Input() lines!: number;            // Number of lines in the paragraph
@@ -19,7 +18,6 @@ export class SkeletonLoaderComponent {
   lineWidths!:Array<string>;
   
   ngOnChanges(){
-    
     this.lineWidths = Array.from({ length: this.lines }, () => `${80 + Math.random() * 20}%`);
   }
 }

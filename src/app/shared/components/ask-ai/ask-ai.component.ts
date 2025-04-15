@@ -17,18 +17,10 @@ import { ASKAI_TYPE, ASKAIFEATURES, USERCHOICE } from '../../enum/askAI';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { SharedModule } from '../../shared.module';
 @Component({
-  selector: 'app-ask-ai',
-  standalone: true,
-  imports: [
-    CommonModule,
-    MatMenuModule,
-    ConversationThreadComponent,
-    ConversationMessageComponent,
-    InitialsPipe,
-    SharedModule,
-  ],
-  templateUrl: './ask-ai.component.html',
-  styleUrl: './ask-ai.component.scss',
+    selector: 'app-ask-ai',
+    imports: [CommonModule, MatMenuModule, ConversationThreadComponent, ConversationMessageComponent, InitialsPipe, SharedModule],
+    templateUrl: './ask-ai.component.html',
+    styleUrl: './ask-ai.component.scss'
 })
 export class AskAiComponent {
   availableFeatures = [

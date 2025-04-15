@@ -25,11 +25,10 @@ import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
-  selector: 'dr-patient-profile',
-  standalone: true,
-  imports: [SharedModule, InitialsPipe],
-  templateUrl: './dr.patient.profile.component.html',
-  styleUrl: './dr.patient.profile.component.scss',
+    selector: 'dr-patient-profile',
+    imports: [SharedModule, InitialsPipe],
+    templateUrl: './dr.patient.profile.component.html',
+    styleUrl: './dr.patient.profile.component.scss'
 })
 export class DrPatientProfileComponent implements OnInit {
   patientImageCode!: string;
@@ -87,9 +86,6 @@ export class DrPatientProfileComponent implements OnInit {
                 ...consultation, created_at:this.dateService.formatToShortMonthDateYear(consultation?.created_at)
             }
         })
-        if(this.patientData && this.patientData.uuid){
-          this.getAllDocuments(this.patientData.uuid);
-        }
     }
     ngOnInit(): void {
         this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
@@ -180,27 +176,6 @@ export class DrPatientProfileComponent implements OnInit {
         console.error('Error downloading the file:', error);
       });
   }
-
-  getAllDocuments(uuid: string) {
-    this.conversationService
-      .getDocumentsList(uuid)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response: any) => {
-          if (response?.status === 'success' && response?.data) {
-            console.log('Documents:', response.data);
-            this.demoData = response?.data;
-          } else {
-            console.log('No documents found or invalid response.');
-          }
-        },
-        error: (err) => {
-          console.error('Error fetching documents:', err);
-        },
-      });
-
-  }
-
 
   selectedDocumentBox(index: number): void {
     this.selectedIndex = index;
