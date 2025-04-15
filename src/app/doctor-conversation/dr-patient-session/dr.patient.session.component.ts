@@ -13,10 +13,9 @@ import { ConfirmComponent } from '../../shared/components/confirm/confirm.compon
 
 @Component({
     selector: 'dr-patient-session',
-    standalone: true,
     imports: [SharedModule, MatSlideToggleModule],
     templateUrl: './dr.patient.session.component.html',
-    styleUrl: './dr.patient.session.component.scss',
+    styleUrl: './dr.patient.session.component.scss'
 })
 export class DrPatientSessionComponent implements OnInit {
 

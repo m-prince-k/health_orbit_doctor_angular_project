@@ -16,11 +16,10 @@ import { CommonService } from '../../../shared/services/common.service';
 import { DateService } from '../../../shared/services/date.service';
 
 @Component({
-  selector: 'app-patient-details',
-  standalone: true,
-  imports: [SharedModule, TranscriptThredComponent],
-  templateUrl: './patient-details.component.html',
-  styleUrl: './patient-details.component.scss'
+    selector: 'app-patient-details',
+    imports: [SharedModule, TranscriptThredComponent],
+    templateUrl: './patient-details.component.html',
+    styleUrl: './patient-details.component.scss'
 })
 export class PatientDetailsComponent {
   patientService = inject(PatientService);

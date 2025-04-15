@@ -13,10 +13,9 @@ import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 
 @Component({
     selector: 'app-dr-header',
-    standalone: true,
     imports: [SharedModule, InitialsPipe, OutsideClickDirective],
     templateUrl: './dr.header.component.html',
-    styleUrl: './dr.header.component.scss',
+    styleUrl: './dr.header.component.scss'
 })
 export class DrHeaderComponent implements OnInit {
 

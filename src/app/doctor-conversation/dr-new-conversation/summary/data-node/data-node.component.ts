@@ -11,7 +11,6 @@ interface Node {
 @Component({
   selector: 'app-data-node',
   imports: [CommonModule],
-  standalone: true,
   templateUrl: './data-node.component.html',
   styleUrl: './data-node.component.scss'
 })

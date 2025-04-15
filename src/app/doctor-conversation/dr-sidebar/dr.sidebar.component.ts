@@ -7,10 +7,9 @@ import { CommonService } from '../../shared/services/common.service';
 
 @Component({
     selector: 'app-dr-sidebar',
-    standalone: true,
     imports: [SharedModule],
     templateUrl: './dr.sidebar.component.html',
-    styleUrl: './dr.sidebar.component.scss',
+    styleUrl: './dr.sidebar.component.scss'
 })
 export class DrSidebarComponent implements OnInit {
 

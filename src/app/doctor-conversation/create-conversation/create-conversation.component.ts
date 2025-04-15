@@ -20,11 +20,10 @@ import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
-  selector: 'app-create-conversation',
-  standalone: true,
-  imports: [SharedModule, SuggestionBoxComponent, DrHistoryComponent, ConversationThreadComponent, ConversationMessageComponent, SearchDropdownComponent],
-  templateUrl: './create-conversation.component.html',
-  styleUrl: './create-conversation.component.scss'
+    selector: 'app-create-conversation',
+    imports: [SharedModule, SuggestionBoxComponent, DrHistoryComponent, ConversationThreadComponent, ConversationMessageComponent, SearchDropdownComponent],
+    templateUrl: './create-conversation.component.html',
+    styleUrl: './create-conversation.component.scss'
 })
 export class CreateConversationComponent implements OnInit {
 

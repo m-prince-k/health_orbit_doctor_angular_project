@@ -7,11 +7,10 @@ import { DrHeaderComponent } from "../doctor-conversation/dr-header/dr.header.co
 import { DrSidebarComponent } from '../doctor-conversation/dr-sidebar/dr.sidebar.component';
 
 @Component({
-  selector: 'app-home',
-  standalone: true,
-  imports: [SharedModule, DrHeaderComponent, DrSidebarComponent],
-  templateUrl: './home.component.html',
-  styleUrl: './home.component.scss'
+    selector: 'app-home',
+    imports: [SharedModule, DrHeaderComponent, DrSidebarComponent],
+    templateUrl: './home.component.html',
+    styleUrl: './home.component.scss'
 })
 export class HomeComponent {
 

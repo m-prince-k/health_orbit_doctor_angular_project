@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, ApplicationConfig, ErrorHandler, importProvidersFrom } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, importProvidersFrom, inject, provideAppInitializer } from '@angular/core';
 import { provideRouter, Router, withRouterConfig } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -42,12 +42,6 @@ export const appConfig: ApplicationConfig = {
   }, {
     provide: Sentry.TraceService,
     deps: [Router],
-  },
-  {
-    provide: APP_INITIALIZER,
-    useFactory: () => () => {},
-    deps: [Sentry.TraceService],
-    multi: true,
   },
   importProvidersFrom(RecaptchaV3Module),
   {

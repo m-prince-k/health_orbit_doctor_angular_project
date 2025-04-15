@@ -69,7 +69,6 @@ export interface uppendValue {
 }
 @Component({
   selector: 'app-dr-home',
-  standalone: true,
   imports: [
     SharedModule,
     DrPatientSessionComponent,

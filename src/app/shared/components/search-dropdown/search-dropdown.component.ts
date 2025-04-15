@@ -8,11 +8,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { debounceTime, Subject } from 'rxjs';
 
 @Component({
-  selector: 'app-search-dropdown',
-  standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, MatAutocompleteModule, MatChipsModule, MatFormFieldModule],
-  templateUrl: './search-dropdown.component.html',
-  styleUrl: './search-dropdown.component.scss',
+    selector: 'app-search-dropdown',
+    imports: [ReactiveFormsModule, CommonModule, MatAutocompleteModule, MatChipsModule, MatFormFieldModule],
+    templateUrl: './search-dropdown.component.html',
+    styleUrl: './search-dropdown.component.scss'
 })
 export class SearchDropdownComponent {
 

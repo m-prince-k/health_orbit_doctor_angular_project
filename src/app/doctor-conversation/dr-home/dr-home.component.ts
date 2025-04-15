@@ -25,13 +25,11 @@ import { AuthService } from '../../shared/services/auth.service';
 
 
 @Component({
-  selector: 'dr-home',
-  standalone: true,
-  imports: [SharedModule, InitialsPipe, PatientFormComponent, MatMenuModule,
-    MatButtonModule, MatDatepickerModule],
-  templateUrl: './dr-home.component.html',
-  styleUrls: ['./dr-home.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+    selector: 'dr-home',
+    imports: [SharedModule, InitialsPipe, PatientFormComponent],
+    templateUrl: './dr-home.component.html',
+    styleUrls: ['./dr-home.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrHomeComponent implements OnInit {
   readonly range = new FormGroup({

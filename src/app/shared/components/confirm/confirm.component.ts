@@ -11,11 +11,10 @@ interface cnfModelData {
 };
 
 @Component({
-  selector: 'app-confirm',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './confirm.component.html',
-  styleUrl: './confirm.component.scss'
+    selector: 'app-confirm',
+    imports: [SharedModule],
+    templateUrl: './confirm.component.html',
+    styleUrl: './confirm.component.scss'
 })
 export class ConfirmComponent implements OnInit {
 

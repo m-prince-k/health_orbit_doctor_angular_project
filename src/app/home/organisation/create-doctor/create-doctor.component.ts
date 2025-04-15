@@ -28,11 +28,10 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { AuthService } from '../../../shared/services/auth.service';
 
 @Component({
-  selector: 'app-create-doctor',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './create-doctor.component.html',
-  styleUrl: './create-doctor.component.scss',
+    selector: 'app-create-doctor',
+    imports: [SharedModule],
+    templateUrl: './create-doctor.component.html',
+    styleUrl: './create-doctor.component.scss'
 })
 export class CreateDoctorComponent {
   createDoctorForm!: FormGroup;
