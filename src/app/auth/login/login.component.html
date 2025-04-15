@@ -20,7 +20,7 @@
                     <div class="form-group my-3">
                         <mat-label class="control-label1">Email Address <span class="text-danger">*</span> </mat-label>
                         <mat-form-field appearance="outline" class="form-field">
-                            <input matInput placeholder="Enter your registered email" class="input-control"
+                            <input matInput placeholder="Enter your email" class="input-control"
                                 formControlName="email">
                         </mat-form-field>
                         @if(loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched){

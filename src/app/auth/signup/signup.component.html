@@ -108,7 +108,7 @@
                                     <mat-label class="control-label1">Email <span
                                             class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput type="email" placeholder="Email" formControlName="email"
+                                        <input matInput type="email" placeholder="Enter your email" formControlName="email"
                                             autocomplete="off" />
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('email')?.hasError('required') &&
@@ -126,7 +126,7 @@
                                     <mat-label class="control-label1">Password <span
                                             class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput type="password" placeholder="Password"
+                                        <input matInput type="password" placeholder="Enter password"
                                             formControlName="password" autocomplete="off"
                                             [type]="!isPasswordVisible ? 'password' : 'text'" />
                                         <mat-icon matSuffix
@@ -254,7 +254,7 @@
                         <div class="form-group mt-2 col-12">
                             <mat-label class="control-label1">Email <span class="text-danger">*</span></mat-label>
                             <mat-form-field appearance="outline" class="form-field small">
-                                <input matInput type="email" placeholder="Email" formControlName="email" />
+                                <input matInput type="email" placeholder="Enter your email" formControlName="email" />
                             </mat-form-field>
                             @if(createDoctorForm.get('email')?.hasError('required') &&
                             createDoctorForm.get('email')?.touched){
@@ -269,7 +269,7 @@
                         <div class="form-group mt-2 col-12">
                             <mat-label class="control-label1">Password <span class="text-danger">*</span></mat-label>
                             <mat-form-field appearance="outline" class="form-field small">
-                                <input matInput placeholder="Password" formControlName="password"
+                                <input matInput placeholder="Enter password" formControlName="password"
                                     [type]="!isPasswordVisible ? 'password' : 'text'" />
                                 <mat-icon matSuffix
                                     (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
