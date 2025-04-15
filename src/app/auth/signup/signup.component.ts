@@ -178,6 +178,7 @@ export class SignupComponent {
   }
 
   createOrg() {
+    console.log(this.createDoctorForm, "create Doctor Form")
     if (this.createOrgainsationForm.invalid) {
       this.createOrgainsationForm.markAllAsTouched();
       this.createOrgainsationForm.markAsDirty();
@@ -195,7 +196,7 @@ export class SignupComponent {
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
       role_id: RoleCode.ROLE_O,
-      timezone: this.filterTimeZone()
+      timezone: this.filterTimeZone(),
     };
     if (this.org_terms_condition) {
       this.captchaService.execute('signupOrg').subscribe({
@@ -244,6 +245,7 @@ export class SignupComponent {
   }
 
   createDr() {
+    console.log(this.createDoctorForm, "create Doctor Form")
     if (this.createDoctorForm.invalid) {
       this.createDoctorForm.markAllAsTouched();
       this.createDoctorForm.markAsDirty();

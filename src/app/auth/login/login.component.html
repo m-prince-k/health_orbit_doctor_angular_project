@@ -27,7 +27,7 @@
                         <mat-error class="error-msg mt-2">Email is required</mat-error>
                         }
                         @if(loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched){
-                        <mat-error class="error-msg mt-2">Invalid Email</mat-error>
+                        <mat-error class="error-msg mt-2">Enter valid email</mat-error>
                         }
                         @if(loginForm.get('email')?.hasError('space') && loginForm.get('email')?.touched){
                         <mat-error class="error-msg mt-2">Space not allowed</mat-error>
@@ -132,7 +132,7 @@
                                 }
                             </div>
                             <p class="mb-0  dont-have-an-account body text-center"><span class="body back-to-login"
-                                    (click)="resendOtp(loginOTP)">Resend otp</span></p>
+                                    (click)="resendOtp(loginOTP)">Resend OTP</span></p>
                             <button type="submit" class="submit-button my-2" (click)="validateforgOTP()"
                                 [disabled]="otpForm.invalid">Validate OTP</button>
                         </form>
@@ -150,28 +150,37 @@
                                         (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
                                         'visibility':'visibility_off'}} </mat-icon>
                                 </mat-form-field>
-                                @if(forgotPassForm.get('new_password')?.hasError('required') &&
-                                forgotPassForm.get('new_password')?.touched){
-                                <mat-error class="error-msg">New password is required</mat-error>
-                                }
-                                @if(forgotPassForm.get('new_password')?.hasError('upp') ||
-                                forgotPassForm.get('new_password')?.hasError('lowe') ||
-                                forgotPassForm.get('new_password')?.hasError('numb') ||
-                                forgotPassForm.get('new_password')?.hasError('speci') &&
-                                forgotPassForm.get('new_password')?.touched){
-                                <mat-error class="error-msg">Your new password is weak</mat-error>
-                                }
-                                @if(forgotPassForm.get('new_password')?.hasError('minlength')){
-                                <mat-error class="error-msg">New password should be greater than 12
-                                    characters!</mat-error>
-                                }
-                                @if(forgotPassForm.get('new_password')?.hasError('maxlength')){
-                                <mat-error class="error-msg">New password can not exceed 20 characters</mat-error>
-                                }
-                                @if(forgotPassForm.get('new_password')?.hasError('space') &&
-                                forgotPassForm.get('new_password')?.touched){
-                                <mat-error class="error-msg">Space not allowed</mat-error>
-                                }
+                                    @if(forgotPassForm.get('new_password')?.hasError('required') &&
+                                    forgotPassForm.get('new_password')?.touched){
+                                    <mat-error class="error-msg">Password is required</mat-error>
+                                    }
+                                    @if(forgotPassForm.get('new_password')?.hasError('upp') &&
+                                    forgotPassForm.get('new_password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one uppercase letter</mat-error>
+                                    }
+                                    @if(forgotPassForm.get('new_password')?.hasError('lowe') &&
+                                    forgotPassForm.get('new_password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one lowercase letter</mat-error>
+                                    }
+                                    @if(forgotPassForm.get('new_password')?.hasError('numb') &&
+                                    forgotPassForm.get('new_password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one number</mat-error>
+                                    }
+                                    @if(forgotPassForm.get('new_password')?.hasError('speci') &&
+                                    forgotPassForm.get('new_password')?.touched){
+                                    <mat-error class="error-msg">Must contain at least one special character</mat-error>
+                                    <mat-error class="error-msg">Must contain at least one special character</mat-error>
+                                    }
+                                    @if(forgotPassForm.get('new_password')?.hasError('minlength')){
+                                    <mat-error class="error-msg">Password should be greater than 12 characters</mat-error>
+                                    }
+                                    @if(forgotPassForm.get('new_password')?.hasError('maxlength')){
+                                    <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
+                                    }
+                                    @if(forgotPassForm.get('new_password')?.hasError('space') &&
+                                    forgotPassForm.get('new_password')?.touched){
+                                    <mat-error class="error-msg">Space not allowed</mat-error>
+                                    }
                             </div>
                         </div>
                         <div class="col-12 col-sm-12 col-md-12 col-lg-12 my-2">
