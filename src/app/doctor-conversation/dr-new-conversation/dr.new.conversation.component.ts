@@ -388,7 +388,6 @@ export class DrNewConversationComponent implements OnInit {
       this.is_summary_available = false;
       this.summaryToggaled = false;
       this.transcriptToggaled = false;
-      this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
     }
   }
 
