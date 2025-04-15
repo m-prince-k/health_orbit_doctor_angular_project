@@ -178,7 +178,6 @@ export class SignupComponent {
   }
 
   createOrg() {
-    console.log(this.createDoctorForm, "create Doctor Form")
     if (this.createOrgainsationForm.invalid) {
       this.createOrgainsationForm.markAllAsTouched();
       this.createOrgainsationForm.markAsDirty();
@@ -235,17 +234,10 @@ export class SignupComponent {
         }
       })
 
-    } else {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: 'Please check Terms & Conditions'
-      }, 'error-light')
-
     }
   }
 
   createDr() {
-    console.log(this.createDoctorForm, "create Doctor Form")
     if (this.createDoctorForm.invalid) {
       this.createDoctorForm.markAllAsTouched();
       this.createDoctorForm.markAsDirty();
@@ -304,11 +296,6 @@ export class SignupComponent {
         }
       });
 
-    } else {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: 'Please check Terms & Conditions'
-      }, 'error-light')
     }
   }
 

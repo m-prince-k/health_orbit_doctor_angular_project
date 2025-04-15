@@ -193,9 +193,12 @@
             </div>
             <div class="mt-2 terms-conditions">
                 <mat-checkbox class="mb-0" [checked]="org_terms_condition" color="primary"
-                    (change)="termsCondition($event, 'org')" formControlName="termsConditions">I agree with the <a
+                    (change)="termsCondition($event, 'org')">I agree with the <a
                         routerLink="/login">Terms &
                         Conditions</a> </mat-checkbox>
+                @if(!org_terms_condition && createOrgainsationForm.touched){
+                <mat-error class="subtitle error-msg">Please agree terms and conditions</mat-error>
+                }
             </div>
             <button class="submit-button mt-1" (click)="createOrg()">Signup</button>
             <div class="already-have">
@@ -321,9 +324,12 @@
                 </form>
                 <div class="mt-2 terms-conditions">
                     <mat-checkbox class="mb-0" [checked]="dr_terms_condition" color="primary"
-                        (change)="termsCondition($event, 'dr')" formControlName="termsConditions">I agree with the <a
+                        (change)="termsCondition($event, 'dr')">I agree with the <a
                             href="https://healthorbit.ai/healthorbit-ai-terms-of-use" target="_blank">Terms &
                             Conditions</a> </mat-checkbox>
+                    @if(!dr_terms_condition && createDoctorForm.touched){
+                    <mat-error class="subtitle error-msg">Please agree terms and conditions</mat-error>
+                    }
                 </div>
                 <button class="submit-button mt-1" (click)="createDr()">Signup</button>
             </div>
