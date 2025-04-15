@@ -312,7 +312,7 @@ export class DrHomeComponent implements OnInit {
               lastvisit: data?.lastvisit || '',
               last_activity: data?.last_activity || '--',
               patient_model_id: data.patient_model_id || '--',
-              last_consultation_id: data.last_consultation_id || '--',
+              last_consultation_id: data.last_consultation_id || null,
               isToday: data.is_today || false,
               uuid: data.uuid || '--',
               id: data.id || '--'
