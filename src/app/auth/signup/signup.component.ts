@@ -112,6 +112,7 @@ export class SignupComponent {
         Validators.maxLength(20),
         spaceNotAllowed,
       ]),
+      termConditions:new FormControl(false, [Validators.requiredTrue])
     });
 
     this.createDoctorForm = new FormGroup({
@@ -127,6 +128,7 @@ export class SignupComponent {
       specialization: new FormControl('', [Validators.required]),
       organization: new FormControl('', []),
       country: new FormControl('', [Validators.required]),
+      termConditions:new FormControl(false, [Validators.requiredTrue])
     });
     this.otpForm = new FormGroup({
       otp0: new FormControl('', [Validators.required]),
