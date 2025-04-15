@@ -7,11 +7,10 @@ import { ToasterService } from '../../services/toaster.service';
 import { UpperCasePipe } from '@angular/common';
 
 @Component({
-  selector: 'app-add-codes',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './add-codes.component.html',
-  styleUrl: './add-codes.component.scss'
+    selector: 'app-add-codes',
+    imports: [SharedModule],
+    templateUrl: './add-codes.component.html',
+    styleUrl: './add-codes.component.scss'
 })
 export class AddCodesComponent {
   addCodeForm!: FormGroup;

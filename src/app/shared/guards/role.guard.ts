@@ -32,7 +32,10 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
       'patient-history',
       'doctor',
     ],
-    [Role.ROLE_S] :["user-list"]
+    [Role.ROLE_S] :["user-list"],
+    [Role.ROLE_N]: ['patient-create',
+      'patient-history',
+      'doctor']
   };
   if (role && path && roleRoutes[role]?.includes(path)) {
     return true;

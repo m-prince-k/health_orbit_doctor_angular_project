@@ -2,11 +2,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DataNodeComponent } from './data-node/data-node.component';
 
 @Component({
-  selector: 'app-summary',
-  imports: [DataNodeComponent],
-  standalone:true,
-  templateUrl: './summary.component.html',
-  styleUrl: './summary.component.scss'
+    selector: 'app-summary',
+    imports: [DataNodeComponent],
+    templateUrl: './summary.component.html',
+    styleUrl: './summary.component.scss'
 })
 export class SummaryComponent {
 

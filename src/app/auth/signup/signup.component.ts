@@ -19,11 +19,10 @@ import { ReCaptchaV3Service } from 'ng-recaptcha';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-  selector: 'app-signup',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './signup.component.html',
-  styleUrl: './signup.component.scss',
+    selector: 'app-signup',
+    imports: [SharedModule],
+    templateUrl: './signup.component.html',
+    styleUrl: './signup.component.scss'
 })
 export class SignupComponent {
 
@@ -227,10 +226,10 @@ export class SignupComponent {
             });
           }
         },
-        error:(error:HttpErrorResponse)=>{
+        error: (error: HttpErrorResponse) => {
           this.toasterService.showToaster({
             title: 'Error',
-            message: error?.error?.message || error?.error
+            message: error?.error?.message || error?.error,
           }, 'error-light')
         }
       })
@@ -295,10 +294,10 @@ export class SignupComponent {
             });
           }
         },
-        error:(error:HttpErrorResponse)=>{
+        error: (error: HttpErrorResponse) => {
           this.toasterService.showToaster({
             title: 'Error',
-            message: error?.error?.message || error?.error
+            message: error?.error?.message || error?.error,
           }, 'error-light')
         }
       });
@@ -431,6 +430,13 @@ export class SignupComponent {
           }, 'error-light')
         },
       });
+    }
+  }
+
+  captalizeFirstLetter(form:FormGroup){
+    let nameControl = form.get('full_name');
+    if(nameControl?.value){
+      nameControl?.setValue((nameControl?.value as string).charAt(0).toUpperCase() + (nameControl?.value as string).slice(1))
     }
   }
 }

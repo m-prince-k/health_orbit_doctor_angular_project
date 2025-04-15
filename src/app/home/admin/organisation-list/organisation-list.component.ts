@@ -13,11 +13,10 @@ import { ToasterService } from '../../../shared/services/toaster.service';
 import { DateService } from '../../../shared/services/date.service';
 
 @Component({
-  selector: 'app-organisation-list',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './organisation-list.component.html',
-  styleUrl: './organisation-list.component.scss'
+    selector: 'app-organisation-list',
+    imports: [SharedModule],
+    templateUrl: './organisation-list.component.html',
+    styleUrl: './organisation-list.component.scss'
 })
 export class OrganisationListComponent implements AfterViewChecked {
   displayedColumns: string[] = ['Sr no', 'Organization Name', 'Email', 'Country', 'Created Date', 'Edit', 'View'];

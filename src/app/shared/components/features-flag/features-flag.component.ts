@@ -7,11 +7,10 @@ import { debounceTime } from 'rxjs/operators';
 
 
 @Component({
-  selector: 'app-features-flag',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './features-flag.component.html',
-  styleUrl: './features-flag.component.scss',
+    selector: 'app-features-flag',
+    imports: [SharedModule],
+    templateUrl: './features-flag.component.html',
+    styleUrl: './features-flag.component.scss'
 })
 export class FeaturesFlagComponent implements OnInit {
   private dialogRef = inject(MatDialogRef<FeaturesFlagComponent>, { optional: true });

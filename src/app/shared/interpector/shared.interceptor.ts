@@ -4,6 +4,7 @@ import { catchError, finalize, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { CommonService } from '../services/common.service';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 
 export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
   const loaderService = inject(CommonService);
@@ -11,7 +12,7 @@ export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
     'get-language', 'generate-transcript', 'optimize-transcript', 'generate-codes',
     'fetch-patient-session', 'get-prompt-data', 'fetch-patient', 'process-highlight',
     'threads', 'continue-chat', 'discharge-summary',
-    'referral-summary', 'upload_and_query', 'doctor-query','medical-history'];
+    'referral-summary', 'upload_and_query', 'doctor-query','medical-history','generate-summary','getFileDataUsingTaskId'];
 
   const shouldHideLoader = hideLoaderUrl.some(url => req.url.includes(url));
   const requestId = `req-${Math.floor(Math.random() * 10)}-${Date.now()}`;
@@ -52,6 +53,7 @@ export const AuthTokenInterceptor: HttpInterceptorFn = (req, next) => {
 export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
+  const dialogeService = inject(MatDialog);
 
   return next(req).pipe(
     catchError((error: any) => {
@@ -59,6 +61,7 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
         authService.logoutUser();
         authService.clearLocalStorage();
         router.navigate(['/login']);
+        dialogeService.closeAll();
       }
       // Instead of just throwing the error, return it using throwError
       return throwError(() => error);

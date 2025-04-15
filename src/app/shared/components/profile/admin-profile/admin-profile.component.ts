@@ -6,13 +6,12 @@ import { EncryptionService } from '../../../services/encryption-service';
 import { provideNativeDateAdapter } from '@angular/material/core';
 
 @Component({
-  selector: 'app-admin-profile',
-  standalone: true,
-  imports: [SharedModule, HeaderComponent],
-  templateUrl: './admin-profile.component.html',
-  styleUrl: './admin-profile.component.scss',
-  providers: [provideNativeDateAdapter()],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-admin-profile',
+    imports: [SharedModule, HeaderComponent],
+    templateUrl: './admin-profile.component.html',
+    styleUrl: './admin-profile.component.scss',
+    providers: [provideNativeDateAdapter()],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminProfileComponent implements OnInit {
   profileUrls: string = '';

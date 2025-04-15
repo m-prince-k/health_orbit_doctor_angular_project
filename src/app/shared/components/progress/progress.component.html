@@ -1,0 +1,48 @@
+<ng-container>
+    <div class="progressContainer">
+        <div class="trackProgressWrapper" id="trackProgressWrapper">
+            <ul class="trackProgress" id="trackProgress">
+                @for (step of steps; track $index) {
+                <li class="trackProgressItem" [ngClass]="{
+                  active: step.active && !step.completed && !step.error,
+                  completed: step.completed && !step.error,
+                  error: step.error,
+                }" (click)="emitSteps(step.title)">
+                    <span class="progressPointer">
+                        <!-- Active Step Indicator -->
+                        @if(step.active){
+                        <span class="progressActive"></span>
+
+                        }@else if(step.completed && !step.error){
+                        <span class="progressCompleted">
+                            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3.5 7.5L1.5 5.5L0.5 6.5L3.5 9.5L9.5 3.5L8.5 2.5L3.5 7.5Z" fill="white" />
+                            </svg>
+                        </span>
+                        }@else if(step.error){
+                        <span class="progressError">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M6.4 19L5 17.6L10.6 12L5 6.4L6.4 5L12 10.6L17.6 5L19 6.4L13.4 12L19 17.6L17.6 19L12 13.4L6.4 19Z"
+                                    fill="#ff0000" />
+                            </svg>
+                        </span>
+
+                        }
+                        <!-- Completed Checkmark -->
+
+                        <!-- Error Indicator -->
+                    </span>
+                    <p class="mb-0 body-medium">{{ step.title }}</p>
+                </li>
+
+                }
+            </ul>
+
+            <!-- Error Message (Optional) -->
+            <!-- <p *ngIf="errorText" id="trackProgressErrorText">{{ errorText }}</p> -->
+        </div>
+    </div>
+</ng-container>

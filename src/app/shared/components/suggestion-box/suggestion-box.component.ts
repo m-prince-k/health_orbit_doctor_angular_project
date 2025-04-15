@@ -55,24 +55,23 @@ import { AddPaitent, ProcessStatus } from '../../enum/addPatient';
 import { ToasterService } from '../../services/toaster.service';
 
 @Component({
-  selector: 'app-suggestion-box',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    FormsModule,
-    MatMenuModule,
-    MatAutocompleteModule,
-    MatSelectModule,
-    TitleCasePipe,
-    MatInputModule,
-    MatDatepickerModule,
-    InitialsPipe,
-    MatChipsModule,
-    PatientFormComponent,
-  ],
-  templateUrl: './suggestion-box.component.html',
-  styleUrl: './suggestion-box.component.scss',
+    selector: 'app-suggestion-box',
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        FormsModule,
+        MatMenuModule,
+        MatAutocompleteModule,
+        MatSelectModule,
+        TitleCasePipe,
+        MatInputModule,
+        MatDatepickerModule,
+        InitialsPipe,
+        MatChipsModule,
+        PatientFormComponent,
+    ],
+    templateUrl: './suggestion-box.component.html',
+    styleUrl: './suggestion-box.component.scss'
 })
 export class SuggestionBoxComponent {
   @Input() isShowResult = false;

@@ -7,10 +7,9 @@ import { CommonService } from '../../shared/services/common.service';
 
 @Component({
     selector: 'app-dr-sidebar',
-    standalone: true,
     imports: [SharedModule],
     templateUrl: './dr.sidebar.component.html',
-    styleUrl: './dr.sidebar.component.scss',
+    styleUrl: './dr.sidebar.component.scss'
 })
 export class DrSidebarComponent implements OnInit {
 
@@ -92,6 +91,12 @@ export class DrSidebarComponent implements OnInit {
             icon: 'assets/icons/task-square.svg',
             activeRouteClass: ['active-route'],
             url: '/home/organisation/templatelist'
+        },
+        {
+            label: 'Feedback',
+            icon: '../../../assets/icons/feedback.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/feedback'
         },
         {
             label: 'Setting',

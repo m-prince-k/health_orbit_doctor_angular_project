@@ -15,15 +15,44 @@
         overflow-y: auto;;
     }
     .toolBar {
-        margin-bottom: 10px;
+        margin-bottom: 20px;
         @media screen and (max-width:568px) {
             flex-wrap: wrap;
         }
-
         .actionItems {
             margin-left: auto;
             @media screen and (max-width:568px) {
                 flex-wrap: wrap;
+            }
+
+            .activeFilterSelected{
+                padding: 10px 12px;
+                border: 1px solid $Neutral_500;
+                border-radius: 8px;
+                background-color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 56px;
+                color: $Neutral_700;
+            }
+
+            .filterButton{
+                position: relative;
+                .filterCount{
+                    position: absolute;
+                    top: -4px;
+                    right: -2px;
+                    background-color: $Error_500;
+                    color: #fff;
+                    width: 20px;
+                    height: 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 50%;
+                    
+                }
             }
 
             .searchBarWrapper {
@@ -51,20 +80,19 @@
         }
 
         .layoutWrapper {
-            border-right: 1px solid $Neutral_500;
             margin-inline: 12px;
+            background-color: #fff;
+            border-radius: 8px;
 
             button {
                 background-color: #fff;
                 padding: 10px;
-                margin-right: 12px;
                 border-radius: 8px;
                 border: none;
                 transition: all 0.3s ease-in;
                 @media screen and (max-width:568px) {
                     margin-left: auto !important;
                 }
-
                 &.active{
                     background-color: $primary_blue_100;
                     border: none;
@@ -381,6 +409,28 @@
         }
 
     }
+
+    .welcomeMsg {
+        background: linear-gradient(to right, #592DE8, #B8858A);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 4px;
+    
+        @media screen and (max-width:568px) {
+            font-size: 3.2rem;
+            text-align: center;
+        }
+    }
+    
+    .welcomeDescription {
+        color: $Neutral_700;
+    
+        @media screen and (max-width:568px) {
+            font-size: 2rem;
+            text-align: center;
+        }
+    }
+    
 }
 
 
@@ -448,4 +498,5 @@
             }
         }
     }
+  
 }

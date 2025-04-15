@@ -30,8 +30,8 @@ export class ConversationService {
   summaryCreatedData$: WritableSignal<any> = signal(null);
   disableControl$: WritableSignal<boolean> = signal(false);
   startNewSession$: WritableSignal<string> = signal('0');
-  inputLanguage$:WritableSignal<string> = signal('en-US');
-  socketModalUsed$:WritableSignal<number> = signal(0);
+  inputLanguage$: WritableSignal<string> = signal('en-US');
+  socketModalUsed$: WritableSignal<number> = signal(0);
 
   httpClient = inject(HttpClient);
 
@@ -62,6 +62,8 @@ export class ConversationService {
   private postAdmin_appSetting = 'app-settings'
   private save_edit_summary = 'edit-summary';
   private save_optimizeTranscript = 'save/optimize-transcript';
+  private feedback_api = 'feedback-submit';
+  private get_adminFedback_list = 'feedback-report'
 
   constructor() { }
 
@@ -136,7 +138,7 @@ export class ConversationService {
     return this.httpClient.post(`${environment.url}${this.save_cookies}`, payload)
   }
 
-  processHighlightCitation(transciptionId:number) {
+  processHighlightCitation(transciptionId: number) {
     const payload = {
       id: transciptionId
     }
@@ -156,7 +158,7 @@ export class ConversationService {
   }
 
 
-  saveEditSummary(payload:{transcription_id:number, summary:string}):Observable<saveSummaryResponse>{
+  saveEditSummary(payload: { transcription_id: number, summary: string }): Observable<saveSummaryResponse> {
     return this.httpClient.post<saveSummaryResponse>(`${environment.url}${this.save_edit_summary}`, payload);
   }
 
@@ -174,12 +176,18 @@ export class ConversationService {
   }
 
 
-  getResultBasedOnTaskId(payload:{task_id:string}){
-    return this.httpClient.post(`${environment.url}getFileDataUsingTaskId`,payload)
+  getResultBasedOnTaskId(payload: { task_id: string }) {
+    return this.httpClient.post(`${environment.url}getFileDataUsingTaskId`, payload)
   }
 
-  saveOptimizeTranscript(payload:{transcription_id:string, optimized_transcript:string}){
-    return this.httpClient.post(`${environment.url}${this.save_optimizeTranscript}`,payload);
- }
+  saveOptimizeTranscript(payload: { transcription_id: string, optimized_transcript: string }) {
+    return this.httpClient.post(`${environment.url}${this.save_optimizeTranscript}`, payload);
+  }
+  feedBack(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.feedback_api}`, payload);
+  }
+  adminFeedbackList(page: number = 1, pageSize?: number, searchKey: string = '') {
+    return this.httpClient.get(`${environment.url}${this.get_adminFedback_list}?page=${page}&per_page=${pageSize}&search_key=${encodeURIComponent(searchKey)}`);
+  }
 }
 
