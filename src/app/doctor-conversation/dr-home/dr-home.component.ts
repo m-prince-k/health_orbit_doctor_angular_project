@@ -320,6 +320,7 @@ export class DrHomeComponent implements OnInit {
             }
           })
           this.consultationId = res?.data?.last_consultation_id;
+          console.log(this.consultationId, 'consultationId');
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
             this.toasterService.showToaster({

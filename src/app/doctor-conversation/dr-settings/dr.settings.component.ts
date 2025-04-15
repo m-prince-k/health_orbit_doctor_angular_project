@@ -305,7 +305,7 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.name = data?.data?.full_name;
                 this.settingDetails.userDetails.email = data?.data?.email;
                 this.countryName = data?.data?.country;
-                this.organisationName = data?.data?.organisation ? data?.data?.organisation : 'Individual';
+                this.organisationName = data?.data?.organization?.name ? data?.data?.organization?.name : 'Individual';
                 this.settingDetails.userDetails.role = data?.data?.role;
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
                 this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
