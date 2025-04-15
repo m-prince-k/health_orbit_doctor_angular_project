@@ -12,10 +12,9 @@ import { SummaryComponent } from '../dr-new-conversation/summary/summary.compone
 
 @Component({
     selector: 'app-dr-consultation',
-    standalone: true,
     imports: [SharedModule, InitialsPipe, SummaryComponent],
     templateUrl: './dr-consultation.component.html',
-    styleUrl: './dr-consultation.component.scss',
+    styleUrl: './dr-consultation.component.scss'
 })
 export class DrConsultationComponent implements OnInit {
 

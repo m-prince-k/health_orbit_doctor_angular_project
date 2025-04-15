@@ -4,11 +4,10 @@ import { NgIf } from '@angular/common';
 import { SharedModule } from '../shared.module';
 
 @Component({
-  selector: 'app-loader',
-  standalone: true,
-  imports: [NgIf, SharedModule],
-  templateUrl: './loader.component.html',
-  styleUrl: './loader.component.scss'
+    selector: 'app-loader',
+    imports: [NgIf, SharedModule],
+    templateUrl: './loader.component.html',
+    styleUrl: './loader.component.scss'
 })
 export class LoaderComponent implements OnInit{
 

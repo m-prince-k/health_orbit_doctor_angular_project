@@ -9,11 +9,10 @@ import { PatientService } from '../../../shared/services/patient.service';
 import { Role } from '../../../shared/enum/role';
 
 @Component({
-  selector: 'app-create-prompt',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './create-prompt.component.html',
-  styleUrl: './create-prompt.component.scss'
+    selector: 'app-create-prompt',
+    imports: [SharedModule],
+    templateUrl: './create-prompt.component.html',
+    styleUrl: './create-prompt.component.scss'
 })
 export class CreatePromptComponent {
   createPromptForm!: FormGroup;

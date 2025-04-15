@@ -7,11 +7,10 @@ import { ToasterService } from '../../services/toaster.service';
 import { cookiesPayload } from '../../modal/newPayload.modal';
 
 @Component({
-  selector: 'app-cookie',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './cookie.component.html',
-  styleUrl: './cookie.component.scss'
+    selector: 'app-cookie',
+    imports: [SharedModule],
+    templateUrl: './cookie.component.html',
+    styleUrl: './cookie.component.scss'
 })
 export class CookieComponent {
 

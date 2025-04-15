@@ -1,0 +1,163 @@
+@import '../../../../theme/color.scss';
+
+// Variables
+$border-radius-sm: 10px;
+$border-radius-md: 14px;
+$border-radius-lg: 25px;
+$transition-base: 0.3s ease-in-out;
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+}
+
+@mixin button-base {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: $border-radius-md;
+  margin-top: 15px;
+  transition: all $transition-base;
+}
+
+.feedback-container {
+  padding: 24px;
+  background: $Neutral_50;
+  border-radius: $border-radius-sm;
+  overflow: auto;
+
+  .body-text {
+    font-size: 24px;
+    font-weight: 600;
+    color: $Neutral_900;
+  }
+
+  .modal-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    color: $Neutral_900;
+  }
+
+  .rating-container {
+
+    p {
+      font-size: 14px;
+      color: $Neutral_800;
+      margin-bottom: 8px;
+    }
+
+    .rating-text{
+      margin-left: auto
+    }
+
+    .stars {
+      @include flex-center;
+
+      img {
+        margin-right: 22px;
+        cursor: pointer;
+        transition: transform $transition-base;
+
+        &:hover {
+          transform: scale(1.1);
+        }
+
+        &:last-child {
+          margin-right: 0;
+        }
+      }
+    }
+  }
+
+  .comments-container {
+    text-align: left;
+    margin-top: 24px;
+
+    mat-label {
+      font-size: 14px;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 8px;
+      color: $Neutral_700;
+    }
+
+    mat-form-field {
+      width: 100%;
+    }
+  }
+
+  .submit-button {
+    @include button-base;
+    background-color: $primary_blue_700;
+    color: $Neutral_50;
+    border: none;
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($primary_blue_600, 0.2);
+    }
+  }
+
+  .skip-button {
+    @include button-base;
+    background-color: transparent;
+    color: $primary_blue_600;
+
+    &:hover {
+      background-color: $primary_blue_50;
+    }
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba($primary_blue_600, 0.2);
+    }
+  }
+}
+
+.form-control {
+  border-radius: 12px;
+  border: 2px solid $Neutral_300;
+  transition: border-color $transition-base, box-shadow $transition-base;
+
+  &:focus {
+    border-color: $primary_blue_600 !important;
+    box-shadow: 0 0 5px rgba($primary_blue_600, 0.2) !important;
+    outline: none !important;
+  }
+}
+
+textarea {
+  resize: none;
+  font-size: 14px;
+  min-height: 100px;
+}
+
+::ng-deep .mdc-dialog__surface {
+  border-radius: $border-radius-lg !important;
+}
+
+// Media Queries
+@media (max-width: 768px) {
+  .feedback-container {
+    padding: 20px;
+
+    .body-text {
+      font-size: 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+    }
+
+    .rating-container {
+      .stars {
+        img {
+          margin-right: 16px;
+        }
+      }
+    }
+  }
+}

@@ -16,11 +16,10 @@ import { DatePipe, NgStyle } from '@angular/common';
 import { DateService } from '../../../shared/services/date.service';
 
 @Component({
-  selector: 'app-patient-history',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './patient-history.component.html',
-  styleUrl: './patient-history.component.scss'
+    selector: 'app-patient-history',
+    imports: [SharedModule],
+    templateUrl: './patient-history.component.html',
+    styleUrl: './patient-history.component.scss'
 })
 
 export class PatientHistoryComponent implements AfterViewInit {

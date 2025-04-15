@@ -4,11 +4,10 @@ import { ChartviewComponent } from '../../../shared/components/chartview/chartvi
 import { DoctorListComponent } from '../doctor-list/doctor-list.component';
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [SharedModule, ChartviewComponent, DoctorListComponent],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss'
+    selector: 'app-dashboard',
+    imports: [SharedModule, ChartviewComponent, DoctorListComponent],
+    templateUrl: './dashboard.component.html',
+    styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent {
 

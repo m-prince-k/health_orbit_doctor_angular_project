@@ -6,13 +6,12 @@ import { EncryptionService } from '../../../services/encryption-service';
 import { provideNativeDateAdapter } from '@angular/material/core';
 
 @Component({
-  selector: 'app-org-profile',
-  standalone: true,
-  imports: [SharedModule, HeaderComponent],
-  templateUrl: './org-profile.component.html',
-  styleUrl: './org-profile.component.scss',
-  providers: [provideNativeDateAdapter()],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-org-profile',
+    imports: [SharedModule, HeaderComponent],
+    templateUrl: './org-profile.component.html',
+    styleUrl: './org-profile.component.scss',
+    providers: [provideNativeDateAdapter()],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class OrgProfileComponent implements OnInit {
   profileUrls: string = '';
