@@ -119,6 +119,7 @@ sortCountryList() {
         Validators.maxLength(20),
         spaceNotAllowed,
       ]),
+      termConditions:new FormControl(false, [Validators.requiredTrue])
     });
 
     this.createDoctorForm = new FormGroup({
@@ -134,6 +135,7 @@ sortCountryList() {
       specialization: new FormControl('', [Validators.required]),
       organization: new FormControl('', []),
       country: new FormControl('', [Validators.required]),
+      termConditions:new FormControl(false, [Validators.requiredTrue])
     });
     this.otpForm = new FormGroup({
       otp0: new FormControl('', [Validators.required]),
@@ -202,7 +204,7 @@ sortCountryList() {
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
       role_id: RoleCode.ROLE_O,
-      timezone: this.filterTimeZone()
+      timezone: this.filterTimeZone(),
     };
     if (this.org_terms_condition) {
       this.captchaService.execute('signupOrg').subscribe({
@@ -240,12 +242,6 @@ sortCountryList() {
           }, 'error-light')
         }
       })
-
-    } else {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: 'Please check Terms & Conditions'
-      }, 'error-light')
 
     }
   }
@@ -309,11 +305,6 @@ sortCountryList() {
         }
       });
 
-    } else {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: 'Please check Terms & Conditions'
-      }, 'error-light')
     }
   }
 

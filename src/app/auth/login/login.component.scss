@@ -4,8 +4,10 @@
     height: 100%;
     // background-color: #f5f7fb;
     padding: 24px;
-    background: url(../../../assets/background.gif) no-repeat center center fixed;
+    background: url(../../../assets/loginBackground.png) no-repeat center center fixed;
     background-size: cover;
+    display: flex;
+    align-items: center;
 
     @media screen and (max-width:768px) {
         padding: 20px;
@@ -21,10 +23,10 @@
         background: rgba(255, 255, 255, 0.9);
         width: 100%;
         max-width: 500px;
-        height: 100%;
         border-radius: 12px;
         padding: 24px;
         display: flex;
+        margin: 0 auto;
         flex-direction: column;
 
         .formWrapper {
