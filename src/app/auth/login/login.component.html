@@ -110,7 +110,7 @@
                                 }
                                 @if(forgotPassForm.get('email')?.hasError('email') &&
                                 forgotPassForm.get('email')?.touched){
-                                <mat-error class="error-msg">Invalid Email</mat-error>
+                                <mat-error class="error-msg">Enter valid email</mat-error>
                                 }
                             </div>
                         </div>
@@ -168,7 +168,6 @@
                                     }
                                     @if(forgotPassForm.get('new_password')?.hasError('speci') &&
                                     forgotPassForm.get('new_password')?.touched){
-                                    <mat-error class="error-msg">Must contain at least one special character</mat-error>
                                     <mat-error class="error-msg">Must contain at least one special character</mat-error>
                                     }
                                     @if(forgotPassForm.get('new_password')?.hasError('minlength')){
