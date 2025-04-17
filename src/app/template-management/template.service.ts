@@ -30,8 +30,7 @@ export class TemplateService {
   }
 
   fetchTemplateList(page: number = 1, pageSize?: number) {
-    return this.http.get(`${environment.url}${this.fetchTemplates}
-      `);
+    return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}&per_page=${pageSize}`);
   }
   fetchTemplateWithoutPagination(){
     return this.http.get(`${environment.url}${this.templatePagination}`)
