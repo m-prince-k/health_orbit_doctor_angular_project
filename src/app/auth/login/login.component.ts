@@ -317,12 +317,12 @@ export class LoginComponent implements AfterViewChecked {
   }
 
   resetPass() {
-    if (this.forgotPassForm.get('new_password')?.invalid && this.forgotPassForm.get('c_new_assword')?.invalid) {
+    if (this.forgotPassForm.invalid) {
       this.forgotPassForm.markAllAsTouched();
       this.forgotPassForm.markAsDirty();
       return;
-    }
-    if (this.forgotPassForm.get('new_password')?.valid) {
+    }else{
+
       const payload = {
         email: this.forgotPassForm.get('email')?.value,
         password: this.forgotPassForm.get('new_password')?.value,
@@ -346,7 +346,6 @@ export class LoginComponent implements AfterViewChecked {
         }
       });
     }
-
   }
 
   resendOtp(loginOTP: boolean) {

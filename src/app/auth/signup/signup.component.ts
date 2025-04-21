@@ -112,6 +112,7 @@ export class SignupComponent {
         Validators.maxLength(20),
         spaceNotAllowed,
       ]),
+      termConditions:new FormControl(false, [Validators.requiredTrue])
     });
 
     this.createDoctorForm = new FormGroup({
@@ -127,6 +128,7 @@ export class SignupComponent {
       specialization: new FormControl('', [Validators.required]),
       organization: new FormControl('', []),
       country: new FormControl('', [Validators.required]),
+      termConditions:new FormControl(false, [Validators.requiredTrue])
     });
     this.otpForm = new FormGroup({
       otp0: new FormControl('', [Validators.required]),
@@ -195,7 +197,7 @@ export class SignupComponent {
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
       role_id: RoleCode.ROLE_O,
-      timezone: this.filterTimeZone()
+      timezone: this.filterTimeZone(),
     };
     if (this.org_terms_condition) {
       this.captchaService.execute('signupOrg').subscribe({
@@ -233,12 +235,6 @@ export class SignupComponent {
           }, 'error-light')
         }
       })
-
-    } else {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: 'Please check Terms & Conditions'
-      }, 'error-light')
 
     }
   }
@@ -302,11 +298,6 @@ export class SignupComponent {
         }
       });
 
-    } else {
-      this.toasterService.showToaster({
-        title: 'Error',
-        message: 'Please check Terms & Conditions'
-      }, 'error-light')
     }
   }
 
