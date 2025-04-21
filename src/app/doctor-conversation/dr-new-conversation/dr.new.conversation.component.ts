@@ -756,7 +756,7 @@ export class DrNewConversationComponent implements OnInit {
     this.transcripttion_id = response?.data?.id;
 
     this.consultationData = [response?.data?.consultations];
-    this.sessionList = response?.data?.consultations?.sessions .sort((a: any, b: any) => a.id - b.id)
+    this.sessionList = response?.data?.consultations?.sessions.sort((a: any, b: any) => a.id - b.id)
     .map((session: any) => ({
       ...session,
       created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
@@ -775,6 +775,8 @@ export class DrNewConversationComponent implements OnInit {
         ...this.sessionList[this.sessionList.length - 1],
         created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
       };
+      const encryptedSessioModalId = this.encryptionService.encrypt(this.selectedSession?.id);
+      localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
     }
 
     this.is_summary_available = false;
@@ -1625,6 +1627,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Start_New_Session() {
+    console.log(this.selectedSession, "start new session")
     this.isFeedBackShow = false;
     this.isCitationOff = false;
     this.isTranscriptGenerated = false;
