@@ -1,0 +1,25 @@
+@use "./color.scss" as *;
+@use "./typography.scss" as *;
+
+
+
+
+
+@mixin hoButton($backgroundColor, $color, $borderRadius) {
+    padding: 12px;
+    border-radius: $borderRadius;
+    background-color: $backgroundColor;
+
+    @if($color) {
+        color: $color;
+    }
+
+    @else {
+        color: #fff;
+    }
+}
+
+
+.hoPrimaryButton{
+    @include hoButton($primary_blue_700, #fff, 50px);
+}

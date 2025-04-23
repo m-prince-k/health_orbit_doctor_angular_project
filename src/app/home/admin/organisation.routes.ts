@@ -70,6 +70,10 @@ export const routes: Routes = [
         path: 'feedback',
         loadComponent: () => import('./../admin/admin-feedback-component/admin-feedback-component.component').then(m => m.AdminFeedbackComponentComponent),
         title: 'feedback',
+    },
+    {
+        path: 'audit',
+        loadChildren: () => import('../../audit-tracking/audit-tracking.routes').then(m => m.routes),
 
     }
 ]
