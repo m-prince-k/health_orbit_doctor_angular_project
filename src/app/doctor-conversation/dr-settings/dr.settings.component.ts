@@ -118,6 +118,7 @@ export class DrSettingsComponent {
 
     audioAIModal: any[] = [];
     chatCompletionAIModal: any[] = [];
+    codeGenerationModal:any[] = [];
     maintainanceMode: any[] = [
         { name: 'True', value: '1' },
         { name: 'False', value: '0' },
@@ -181,9 +182,10 @@ export class DrSettingsComponent {
                     const audioModalValue = response?.data?.filter((modal: any) => modal.model_category === 1)[0]?.name;
                     const chatCompletionValue = response?.data?.filter((modal: any) => modal.model_category === 2)[0]?.name;
                     const optimiseSummaryModal = response?.data?.filter((modal: any) => modal.model_category === 3)[0]?.name;
+                    const codeGenerationModal = response?.data?.filter((modal: any) => modal.model_category === 3)[0]?.name;
                     this.modalForm.get('audioModal')?.setValue(audioModalValue);
                     this.modalForm.get('chatCompletionModal')?.setValue(chatCompletionValue);
-                    this.modalForm.get('optimizeAiModal')?.setValue(optimiseSummaryModal);
+                    this.modalForm.get('codeGenerationModal')?.setValue(codeGenerationModal);
                 }
             },
             error: (error: HttpErrorResponse) => {
@@ -275,7 +277,8 @@ export class DrSettingsComponent {
     updateAIModal() {
         const audioModalData = this.audioAIModal.filter((modal: any) => modal.name === this.modalForm.value.audioModal);
         const chatCompletionModalData = this.chatCompletionAIModal.filter((modal: any) => modal.name === this.modalForm.value.chatCompletionModal);
-        const payload = [...audioModalData, ...chatCompletionModalData];
+        const codeGenerationModal = this.codeGenerationModal.filter((modal:any)=>modal.name === this.modalForm.value.codeGenerationModal)
+        const payload = [...audioModalData, ...chatCompletionModalData,...codeGenerationModal];
         this.doctorService.storeModal(payload).subscribe({
             next: (response: any) => {
                 if (response && response?.status === 200) {
@@ -404,6 +407,7 @@ export class DrSettingsComponent {
         this.modalForm = new FormGroup({
             audioModal: new FormControl('', [Validators.required]),
             chatCompletionModal: new FormControl('', [Validators.required]),
+            codeGenerationModal:new FormControl('',[Validators.required])
         });
         this.appSetting = new FormGroup({
             maintainance_mode: new FormControl('', [Validators.required]),

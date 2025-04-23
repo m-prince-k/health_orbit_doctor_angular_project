@@ -91,9 +91,9 @@
         </div>
     </div>
     @if(selectedLayout === 'card'){
-    <ng-container>
+        <ng-container>
         <div class="patient-listing custom-scroll container-fluid p-0">
-            @if (patientListData&&patientListData.length) {
+        @if (patientListData&&patientListData.length) {
             @for (patient of patientListData; track patient;let i = $index)
             {
             <div class="list-item" [class.selected]="selectedIndex === i">
@@ -196,11 +196,10 @@
             </div>
             }
             }@else{
-            <div class="noRecord-Found d-flex justify-content-center align-items-center flex-column p-2 w-100">
-                <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span
-                        class="doctorName">{{authService.userData$().full_name}}</span></h1>
-                <p class="welcomeDescription font35-500 m-0">You don't have any patient yet!</p>
-            </div>
+                <div class="noRecord-Found d-flex justify-content-center align-items-center flex-column p-2 w-100">
+                    <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span class="doctorName">{{authService.userData$().full_name}}</span></h1>
+                    <p class="welcomeDescription font35-500 m-0">You don't have any patient yet!</p>
+                </div>
             }
         </div>
     </ng-container>
@@ -299,7 +298,7 @@
                         </button>
 
                         <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
-                            @if(this.consultationId){
+                            @if(element?.last_consultation_id){
                             <button mat-menu-item (click)="showConsulatation(element)" id="consultationhistroy"
                                 class="consultationhistroy">
                                 <span>Show Consultation History</span>
@@ -309,7 +308,7 @@
                                 class="editPatientDetails">
                                 <span>Edit Patient Details</span>
                             </button>
-                            @if(this.consultationId){
+                            @if(element?.last_consultation_id){
                             <button type="button" (click)="startNewSession(element)" mat-menu-item id="newRecording"
                                 class="newRecording">Start New
                                 Recording</button>

@@ -50,12 +50,13 @@ import { DateService } from '../../shared/services/date.service';
 import { RegenerateConfirmationComponent } from '../../shared/components/regenerate-confirmation/regenerate-confirmation.component';
 import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { SafeHTMLPipe } from '../../shared/pipe/safe-html.pipe';
-import { SummaryComponent } from './summary/summary.component';
+import { CodesComponent } from './codes/codes.component';
 import { TemplateService } from '../../template-management/template.service';
 import { ProgressComponent } from '../../shared/components/progress/progress.component';
 import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 import { FeedbackAndRatingComponent } from "../../shared/components/feedback-and-rating/feedback-and-rating.component";
 import { MatRadioChange } from '@angular/material/radio';
+import { SummaryComponent } from './summary/summary.component';
 
 export interface uppendValue {
   summary: string;
@@ -66,6 +67,7 @@ export interface uppendValue {
   optimized_transcript: string;
   report_url: string;
   file_url: string;
+  mcd_codes: string,
 }
 @Component({
   selector: 'app-dr-home',
@@ -76,6 +78,7 @@ export interface uppendValue {
     PatientFormComponent,
     MatDialogModule,
     SummaryComponent,
+    CodesComponent,
     ProgressComponent,
     SkeletonLoaderComponent,
     FeedbackAndRatingComponent
@@ -96,9 +99,10 @@ export class DrNewConversationComponent implements OnInit {
   selectedTemplateList: any[] = [];
   selectedTemplateId: string = '';
   errors: any[] = [];
-  summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
+  summaryDataList: string[] = ['Summary', 'ICD-10 Code', 'CPT Code', 'SNOMED CT Code'];
   CPTCodes: [] = [];
   ICDCodes: [] = [];
+  snowMedCode: [] = [];
   tableColumn = ['Code', 'Description'];
   isTranscriptGenerated: boolean = false;
   summaryToggaled: boolean = false;
@@ -215,6 +219,7 @@ export class DrNewConversationComponent implements OnInit {
   ngOnInit(): void {
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.patientContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = true);
+    this.askAiService.isOnlyQueryEnable.update((prevValue) => prevValue = false);
     this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
     this.callOnInit();
     window.addEventListener('offline', () => {
@@ -310,13 +315,13 @@ export class DrNewConversationComponent implements OnInit {
       //  process report url
       this.update_report_url(data?.report_url);
       //  process transcript
-      this.update_transcript(data?.transcript);
+      this.update_transcript(data?.transcript, data?.file_url);
       //  process optimize transcrip
       this.update_optimized_transcript(data?.optimized_transcript, false);
       // process summary
       this.update_summary(data);
       // process codes
-      this.update_codes(data?.codes);
+      this.update_codes(data?.codes || data?.mcd_codes);
       // process notes
       this.update_note(data?.note);
     }
@@ -391,24 +396,23 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   update_codes(codes: string) {
+    console.log(codes)
     if (codes) {
-      const icd = JSON.parse(codes)?.icd;
-      const cpt = JSON.parse(codes)?.cpt;
-      if (icd) {
-        this.ICDCodes = icd;
-      } else {
-        this.ICDCodes = [];
-      }
-      if (cpt) {
-        this.CPTCodes = cpt;
-      } else {
-        this.CPTCodes = [];
-      }
+      this.ICDCodes = [];
+      this.CPTCodes = [];
+      this.snowMedCode = [];
+      const icd = JSON.parse(codes)?.icd?.value;
+      const cpt = JSON.parse(codes)?.cpt?.value;
+      const snomed = JSON.parse(codes)?.snomed?.value;
+      console.log(icd, cpt, snomed)
+      icd ? this.ICDCodes = icd : [];
+      cpt ? this.CPTCodes = cpt : [];
+      snomed ? this.snowMedCode = snomed : [];
     }
   }
 
-  update_transcript(transcript: string) {
-    if (transcript) {
+  update_transcript(transcript: string, fileURL?: string) {
+    if (transcript && fileURL) {
       this.transcript_value = transcript;
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
@@ -447,6 +451,7 @@ export class DrNewConversationComponent implements OnInit {
               this.update_optimized_transcript(response?.data?.optimized_transcript, false);
             }
             this.optimizeTranscriptFailed = false;
+            this.sessionList[this.sessionList.length - 1].selected = true
           } else {
             this.optimizeTranscriptFailed = true;
           }
@@ -506,7 +511,7 @@ export class DrNewConversationComponent implements OnInit {
               };
             }
             );
-            if (isSave) {
+            if(isSave){
               let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
               this.saveOptimizeTranscript(parsedOptimizeTranscript);
             }
@@ -750,7 +755,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private updateTranscriptData(response: Generate_transcript_Response): void {
-    this.update_transcript(response?.data?.transcript);
+    this.update_transcript(response?.data?.transcript, response?.data?.file_url);
     this.update_file_url(response?.data?.file_url);
     this.transcripttion_id = response?.data?.id;
 
@@ -778,6 +783,10 @@ export class DrNewConversationComponent implements OnInit {
       localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
     }
 
+    this.sessionList[this.sessionList.length - 1].selected = true;
+
+    this.symptomsArray = this.sessionList[0]?.symptoms?.split(',');
+    this.askAiService.activeSessionId$.update((prevValue) => prevValue = this.sessionList[0]?.id);
     this.is_summary_available = false;
     this.ngZone.run(() => {
       this.isTranscriptGenerated = true;
@@ -824,6 +833,7 @@ export class DrNewConversationComponent implements OnInit {
 
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
+      // this.generateCodes();
       this.optimizeTranscriptFailed = false;
       this.retryCount++;
       this.toasterService.showToaster({
@@ -840,6 +850,7 @@ export class DrNewConversationComponent implements OnInit {
                 title: "Success",
                 message: 'Optimized Transcript generated successfully',
               }, 'success-light');
+              this.postPatientHistory();
               this.optimizeTranscriptBackup =
                 response?.data?.optimized_transcript;
               this.update_optimized_transcript(
@@ -868,6 +879,7 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptOption = 'optimised';
           this.retryCount = 1;
           this.changeDetectionRef.detectChanges();
+
         },
       });
     } else {
@@ -1302,6 +1314,7 @@ export class DrNewConversationComponent implements OnInit {
     this.patientData.patient_id = data?.patient_id || null;
     this.patientData.id = data?.id || null;
     this.patientData.date = data?.date || null;
+    this.patientData.uuid = data?.uuid || null;
     this.symptomsArray = data?.symptoms && data?.symptoms.split(',');
   }
 
@@ -1405,6 +1418,7 @@ export class DrNewConversationComponent implements OnInit {
           this.isHasError = sessionData[0]?.has_error;
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
+          this.sessionList[this.sessionList.length - 1].selected = true;
           this.appendData(latestSession);
           this.sessionList[this.sessionList.length - 1].selected = true;
         },

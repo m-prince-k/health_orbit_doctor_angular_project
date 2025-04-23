@@ -17,6 +17,7 @@ import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import { DateService } from '../../shared/services/date.service';
+import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
@@ -328,6 +329,11 @@ export class DrHomeComponent implements OnInit {
             }, 'info-light')
           }
           this.chnageDetc.detectChanges();
+        }else{
+          this.toasterService.showToaster({
+            message: res?.message
+          }, 'info-light')
+          this.addPatient();
         }
       },
       error: (err: HttpErrorResponse) => {
