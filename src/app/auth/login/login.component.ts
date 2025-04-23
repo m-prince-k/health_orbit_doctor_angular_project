@@ -71,7 +71,7 @@ export class LoginComponent implements AfterViewChecked {
 
     this.forgotPassForm = new FormGroup({
       email: new FormControl('', [Validators.required, emailValidator]),
-      otp: new FormControl('', [Validators.required]),
+      
       new_password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
       c_new_assword: new FormControl('', [Validators.required])
     }, {
@@ -153,7 +153,6 @@ export class LoginComponent implements AfterViewChecked {
   }
 
   loginValidateOTP() {
-
     if (this.otpForm.valid) {
       const payload = {
         email: this.loginForm.get('email')!.value,
