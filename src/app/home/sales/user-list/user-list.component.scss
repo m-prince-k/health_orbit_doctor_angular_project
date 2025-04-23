@@ -1,4 +1,4 @@
-@import '../../../../theme/color.scss';
+@use '../../../../theme/color.scss' as *;
 
 .doctorListWrapper{
     max-width: 1800px;
