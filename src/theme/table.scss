@@ -83,7 +83,7 @@
     &:is(.customTable) {
         background-color: transparent !important;
         border-collapse: separate;
-
+        height: 100%;
         thead {
             tr {
                 background-color: #fff;

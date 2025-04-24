@@ -1,10 +1,8 @@
 <div class="pageTableContainer">
-
-
   <div class="toolBar d-flex align-items-center">
     <div class="patientDetails">
       <p class="headline-medium mb-0">Doctor's List</p>
-      <p class="subtitle mb-0">Total Doctor(s) - <span></span></p>
+      <p class="subtitle mb-0">Total Doctor(s) - <span>{{totalCount}}</span></p>
     </div>
     <div class="actionItems d-flex align-items-center gap-3 p-2">
       <div class="searchBarWrapper d-flex align-items-center">
@@ -17,10 +15,10 @@
         </button>
       </div>
       @if(!isDashboard){
-        <button class="hoPrimaryButton btn"
+        <button class="hoPrimaryButton"
           (click)="createDoctor()"><mat-icon class="me-2">add</mat-icon><p class="body mb-0">Create Doctor</p></button>
          @if(authService.loginRole === 'Admin'){
-          <button class="btn hoPrimaryButton" (click)="exportToCSV()">
+          <button class="hoPrimaryButton" (click)="exportToCSV()">
             <mat-icon> import_export</mat-icon>
             <p class="mb-0 body">Export to CSV</p>
           </button>

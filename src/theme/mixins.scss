@@ -9,6 +9,9 @@
     padding: 12px;
     border-radius: $borderRadius;
     background-color: $backgroundColor;
+    display: flex;
+    align-items: center;
+    border: none;
 
     @if($color) {
         color: $color;
