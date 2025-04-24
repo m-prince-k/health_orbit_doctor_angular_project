@@ -280,7 +280,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   showDetail(event: any) {
-
     this.isCitationOff = false;
     this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
     this.doctorData.name = event?.created_by?.full_name;
@@ -689,20 +688,24 @@ export class DrNewConversationComponent implements OnInit {
     const formData = new FormData();
 
     formData.append('session_type', isRetry ? '2' : this.getSessionType());
-    formData.append('session_model_id', this.getDecryptedData('last_session_modal_id'));
+    if(this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation){
+      formData.append('session_model_id', this.getDecryptedData('last_session_modal_id'));
+    }
     formData.append('audio_file', isAudioRecorded);
     formData.append('type_id', '1');
+    formData.append('uuid', this.route.snapshot.params['id']);
     formData.append('language', this.conversationService.selectedLangugae());
     formData.append('language_codes', this.conversationService.inputLanguage$());
     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
 
-    const lastConsultationId = this.getDecryptedData('last_consultation_id');
-    if (lastConsultationId) {
-      formData.append('last_consultation_id', lastConsultationId);
+    if(this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation){
+      const lastConsultationId = this.getDecryptedData('last_consultation_id');
+      if (lastConsultationId) {
+        formData.append('last_consultation_id', lastConsultationId);
+      }
+    }else{
+      // formData.append('last_consultation_id', "null");
     }
-
-    formData.append('conversation_type', this.conversationService.selectConversation$().toString());
-
     return formData;
   }
 
@@ -756,12 +759,13 @@ export class DrNewConversationComponent implements OnInit {
     this.update_file_url(response?.data?.file_url);
     this.transcripttion_id = response?.data?.id;
 
-    this.sessionList = response?.data?.sessions
-      .sort((a: any, b: any) => a.id - b.id)
-      .map((session: any) => ({
-        ...session,
-        created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
-      }));
+    this.consultationData = [response?.data?.consultations];
+    this.sessionList = response?.data?.consultations?.sessions.sort((a: any, b: any) => a.id - b.id)
+    .map((session: any) => ({
+      ...session,
+      created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
+    }));
+     
 
     this.sessionList[this.sessionList.length - 1].selected = true;
 
@@ -770,12 +774,14 @@ export class DrNewConversationComponent implements OnInit {
     this.askAiService.activeSessionId$.update((prevValue) => prevValue = this.sessionList[0]?.id);
 
 
-      if (this.sessionList.length) {
-        this.selectedSession = {
-          ...this.sessionList[this.sessionList.length - 1],
-          created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
-        };
-      }
+    if (this.sessionList.length) {
+      this.selectedSession = {
+        ...this.sessionList[this.sessionList.length - 1],
+        created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
+      };
+      const encryptedSessioModalId = this.encryptionService.encrypt(this.selectedSession?.id);
+      localStorage.setItem('last_session_modal_id', encryptedSessioModalId);
+    }
 
     this.sessionList[this.sessionList.length - 1].selected = true;
 
@@ -1272,8 +1278,9 @@ export class DrNewConversationComponent implements OnInit {
         error: (error) => {
         },
         complete: () => {
-          const conversationType = this.encryptionService.getDecryptedData('session_type')! || this.conversationService.conversationType();
-          if (conversationType !== conversationOptions.Follow_Up_Conversation) {
+          const conversationType = this.encryptionService.getDecryptedData('session_type')!;
+          console.log(conversationType, "conversationType");
+          if (conversationType === conversationOptions.Show_Consultation_History) {
             this.handleComplete();
           }
         }
@@ -1633,6 +1640,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Start_New_Session() {
+    console.log(this.selectedSession, "start new session")
     this.isFeedBackShow = false;
     this.isCitationOff = false;
     this.isTranscriptGenerated = false;
