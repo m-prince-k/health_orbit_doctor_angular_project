@@ -18,9 +18,12 @@
 .adminLayoutWrapper{
     display: flex;
     .sideBar{
-        flex: 0 0 300px;
+        flex: 0 0 250px;
+        background-color: $primary_blue-100;
     }
     .mainLayoutWrapper{
         flex: 1;
+        height: 100%;
+        overflow: auto;
     }
 }

@@ -1,5 +1,5 @@
-@import "../../../theme/color.scss";
-@import "../../../theme/typography.scss";
+@use "../../../theme/color.scss" as *;
+@use "../../../theme/typography.scss" as *;
 
 .dr-sidebar {
     display: flex;
@@ -8,13 +8,37 @@
     justify-content: space-between;
     height: 100%;
 
+    &.admin {
+        align-items: flex-start;
+        padding: 12px;
+        .logo{
+            text-align: center;
+        }
+
+        .linkes {
+            ul {
+                li {
+
+                    display: flex;
+                    align-items: center;
+                }
+            }
+        }
+
+        .actions{
+            display: flex;
+            align-items: center;
+        }
+    }
+
     .linkes {
         margin-top: auto;
+
         ul {
             margin: 0px;
             padding: 0px;
             list-style: none;
-            
+
 
             li {
                 padding: 12px 0px;
@@ -28,10 +52,6 @@
 
                 p {
                     margin: 0px;
-                    font-size: 10px;
-                    font-weight: 500;
-                    line-height: 15px;
-                    letter-spacing: 0.5px;
                     color: #2B2532;
                 }
             }
@@ -40,21 +60,18 @@
 
     .actions {
         margin-top: auto;
+
         img {
             padding: 12px;
             border-radius: 4px;
             cursor: pointer;
         }
 
-        p {
-            margin: 0px;
-            font-size: 10px;
-            font-weight: 500;
-            line-height: 15px;
-            letter-spacing: 0.5px;
+        p {           
             color: #2B2532;
             cursor: pointer;
-        }}
+        }
+    }
 }
 
 .active-route {
@@ -66,19 +83,21 @@
         color: #4121B3 !important;
     }
 }
+
 @media (max-width: 576px) {
     .dr-sidebar {
         flex-direction: row;
         align-items: center;
         justify-content: center;
-        height: auto; 
+        height: auto;
         margin-top: 10px !important;
 
         .linkes {
             ul {
-                    display: flex;
-            flex-wrap: wrap; 
-                justify-content: center; 
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+
                 li {
                     margin-right: 40px;
                 }
@@ -91,11 +110,12 @@
             }
         }
     }
-    .dr-sidebar{
-.linkes ul li{
-padding:0px;
-}
+
+    .dr-sidebar {
+        .linkes ul li {
+            padding: 0px;
+        }
     }
-        
-    
+
+
 }

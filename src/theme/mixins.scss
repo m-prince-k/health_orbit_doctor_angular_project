@@ -21,5 +21,5 @@
 
 
 .hoPrimaryButton{
-    @include hoButton($primary_blue_700, #fff, 50px);
+    @include hoButton($primary_blue_700, #fff, 8px);
 }

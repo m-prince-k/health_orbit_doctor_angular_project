@@ -30,7 +30,7 @@
         </div>
     </div>
     <div class="tableLayout custom-scroll">
-        <table mat-table [dataSource]="dataSource" matSort class="patientLisiting"
+        <table mat-table [dataSource]="dataSource" matSort class="customTable"
             *ngIf="dataSource?.length > 0; else noDataTemplate">
             <ng-container matColumnDef="sr.no">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Sr.No</th>
