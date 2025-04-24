@@ -259,7 +259,6 @@ export class ConversationService {
     return this.httpClient.get(`${environment.url}${this.fetchAdminSdetting}`);
   }
 
-
   getResultBasedOnTaskId(payload: { task_id: string }) {
     return this.httpClient.post(`${environment.url}getFileDataUsingTaskId`, payload)
   }
