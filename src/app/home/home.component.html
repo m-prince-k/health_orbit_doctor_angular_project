@@ -1,3 +1,4 @@
+@if(authService.loginRole !== loginRole.ROLE_A){
 <div class="doctorWrapper h-100">
     <!-- Header Row -->
     <app-dr-header></app-dr-header>
@@ -22,15 +23,28 @@
 
     <!-- <div class="row"> -->
     <!-- <div class="sidebarWrapper">
-                <div class="sidebar h-100">
-                    <app-dr-sidebar></app-dr-sidebar>
-                </div>
-        </div> -->
+                    <div class="sidebar h-100">
+                        <app-dr-sidebar></app-dr-sidebar>
+                    </div>
+            </div> -->
     <!-- <div class="col-12 col-sm-12 col-md-12 col-lg-11"> -->
     <!-- <div class="doctor-cotent-header">
-                <div class="header"><app-dr-header></app-dr-header></div>
-                <div class="doctor-cotent"><router-outlet></router-outlet></div>
-            </div> -->
+                    <div class="header"><app-dr-header></app-dr-header></div>
+                    <div class="doctor-cotent"><router-outlet></router-outlet></div>
+                </div> -->
     <!-- </div> -->
     <!-- </div> -->
 </div>
+}@else{
+<div class="adminLayoutWrapper h-100">
+    <div class="sideBar">
+        <app-dr-sidebar></app-dr-sidebar>
+    </div>
+    <main class="mainLayoutWrapper">
+        <app-dr-header></app-dr-header>
+        <div class="routerWrapper">
+            <router-outlet></router-outlet>
+        </div>
+    </main>
+</div>
+}
