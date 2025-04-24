@@ -72,7 +72,7 @@ export class LoginComponent implements AfterViewChecked {
 
     this.forgotPassForm = new FormGroup({
       email: new FormControl('', [Validators.required, emailValidator]),
-      otp: new FormControl('', [Validators.required]),
+      
       new_password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
       c_new_assword: new FormControl('', [Validators.required])
     }, {
@@ -172,7 +172,6 @@ export class LoginComponent implements AfterViewChecked {
   }
 
   loginValidateOTP() {
-
     if (this.otpForm.valid) {
       const payload = {
         email: this.loginForm.get('email')!.value,
@@ -390,57 +389,12 @@ export class LoginComponent implements AfterViewChecked {
 
   }
 
-  // onKeyDown(event: KeyboardEvent, index: number) {
-  //   if (event.ctrlKey && event.key === 'v') {
-  //     return;
-  //   }
-  //   if (!((event.key >= '0' && event.key <= '9') || event.key === 'Backspace' || event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-  //     event.preventDefault();
-  //   }
-  //   if (event.key === 'Backspace' && this.otpBox[index] === '') {
-  //     if (index > 0) {
-  //       const prevInput = document.querySelectorAll('.otp_input_fields')[index - 1] as HTMLInputElement;
-  //       if (prevInput) {
-  //         prevInput.focus();
-  //       }
-  //     }
-  //   }
-  // }
 
-  // onInput(event: Event, index: number) {
-  //   const input = event.target as HTMLInputElement;
-  //   const value = input.value.replace(/[^0-9]/g, '');
-  //   if (value.length > 1) {
-  //     input.value = value.charAt(0);
-  //   } else {
-  //     input.value = value;
-  //   }
-  //   this.otpBox[index] = input.value;
-  //   if (input.value.length === 1 && index < this.otpBox.length - 1) {
-  //     const nextInput = document.querySelectorAll('.otp_input_fields')[index + 1] as HTMLInputElement;
-  //     if (nextInput) {
-  //       nextInput.focus();
-  //     }
-  //   }
-  // }
 
   ngAfterViewChecked() {
   }
 
-  // onPaste(event: ClipboardEvent, index: number) {
-  //   event.preventDefault();
-  //   const pasteData = event.clipboardData?.getData('text') || '';
-  //   const numericData = pasteData.replace(/[^0-9]/g, '');
-  //   const otpInputs = document.querySelectorAll('.otp_input_fields') as NodeListOf<HTMLInputElement>;
-  //   let pasteIndex = index;
-  //   for (let i = 0; i < numericData.length && pasteIndex < otpInputs.length; i++, pasteIndex++) {
-  //     const input = otpInputs[pasteIndex];
-  //     input.value = numericData[i];
-  //     this.otpBox[pasteIndex] = numericData[i];
-  //   }
-  //   const nextInputIndex = Math.min(index + numericData.length, otpInputs.length - 1);
-  //   otpInputs[nextInputIndex].focus();
-  // }
+ 
 
   rememberMe(event: MatCheckboxChange) {
     this.remember_Me = event.checked;
