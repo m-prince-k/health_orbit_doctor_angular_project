@@ -15,6 +15,7 @@ export class TemplateService {
   private templatepreview = 'templates/preview';
   private templatePagination = 'templates/summary-template-access';
   private edit_Template = 'templates/edit';
+  private requestTemplateURL = 'templates/create/request';
   
   http = inject(HttpClient);
   
@@ -46,5 +47,9 @@ export class TemplateService {
   }
   getTemplatePreview(templateId: number): Observable<any> {
     return this.http.get(`${environment.url}${this.templatepreview}/${templateId}`);
+  }
+
+  requestTemplate(payload:FormData){
+    return this.http.post(`${environment.url}${this.requestTemplateURL}`, payload);
   }
 }

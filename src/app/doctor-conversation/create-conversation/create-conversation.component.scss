@@ -1,5 +1,6 @@
-@import "../../../theme/color.scss";
-@import "../../../theme/typography.scss";
+@use "../../../theme/color.scss" as *;
+@use "../../../theme/typography.scss" as *;
+@use "../../../theme/mixins.scss" as *;
 
 .startWrapper-history {
     display: flex;
@@ -15,7 +16,7 @@
         overflow-y: auto;
         scroll-behavior: smooth;
 
-        @media screen  and (max-width:576px) {
+        @media screen and (max-width:576px) {
             height: 100%;
         }
 
@@ -38,7 +39,8 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 4px;
-            @media screen and (max-width:568px){
+
+            @media screen and (max-width:568px) {
                 font-size: 3.2rem;
                 text-align: center;
             }
@@ -46,7 +48,8 @@
 
         .welcomeDescription {
             color: $Neutral_700;
-            @media screen and (max-width:568px){
+
+            @media screen and (max-width:568px) {
                 font-size: 2rem;
                 text-align: center;
             }
@@ -58,9 +61,11 @@
             flex-wrap: wrap;
             gap: 12px;
             margin-top: 50px;
+
             @media screen and (max-width:576px) {
                 margin-top: 12px;
             }
+
             .optionBtn {
                 border: none;
                 background: $Neutral_50;
@@ -74,23 +79,23 @@
                 transition: all 0.3s ease-in-out;
                 border: 3px solid transparent;
                 color: #000;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                align-items: flex-start;
 
 
-.optionContent {
-    display: flex;
-    flex-direction: column;
-    align-items: normal;
-    // justify-content: space-between;
-    height: 100%; 
-}
+                .optionContent {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: normal;
+                    // justify-content: space-between;
+                    height: 100%;
+                }
 
                 @media screen and (max-width:568px) {
-                   flex:  0 0 calc(100% - 50px);
-                   text-align: left;
+                    flex: 0 0 calc(100% - 50px);
+                    text-align: left;
                 }
 
                 &.active {
@@ -221,6 +226,107 @@
             text-align: left;
         }
 
+    }
+}
+
+.templateRequestModal {
+    @include customModal;
+
+    .body {
+        padding: 12px;
+
+        .form-control-group {
+            margin-bottom: 18px;
+
+            .custom-label {
+                display: block;
+            }
+
+            .custom-form-field {
+                width: 100%;
+
+                .mat-mdc-text-field-wrapper {
+                    width: 100%;
+
+                    &.mdc-text-field {
+                        width: 100%;
+                    }
+
+                    &.mdc-text-field--focused {
+                        &.mdc-text-field {
+                            border: none !important;
+                        }
+                    }
+
+                    &:hover {}
+
+                    .mat-mdc-form-field-focus-overlay {}
+
+                    .mat-mdc-form-field-flex {
+                        .mat-mdc-form-field-infix {
+                            padding: 0 !important;
+
+                            input {
+                                width: 100%;
+                            }
+
+                            .mat-mdc-select {
+                                width: 100%;
+                                border: 1px solid $Neutral_500 !important;
+                                outline: none;
+                                border-radius: 8px;
+                                background: $Neutral_50;
+                                padding: 10px 12px;
+                            }
+
+                            .mdc-floating-label.mat-mdc-floating-label {
+                                color: $Neutral_900;
+                                font-family: "Poppins", sans-serif;
+                            }
+
+                            .mat-mdc-input-element {
+                                &::placeholder {
+                                    color: $Neutral_800;
+                                    font-family: "Poppins", sans-serif;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                .custom-form-control {
+                    width: 100%;
+                    border: 1px solid $Neutral_500 !important;
+                    outline: none;
+                    border-radius: 8px;
+                    background: $Neutral_50;
+                    padding: 10px 12px;
+                    font-size: 1.4rem !important;
+                    font-weight: 400 !important;
+                    color: #000 !important;
+                }
+            }
+        }
+
+        .uploadFile{
+            position: relative;
+            padding: 24px;
+            border: 1px dashed $primary_blue_300;
+            background-color: $primary_blue_50;
+            border-radius: 8px;
+            .custom-label{
+                display: block;
+                text-align: center;
+            }  
+            
+            .fileUpload{
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                z-index: 999;
+            }
+
+        }
     }
 }
 

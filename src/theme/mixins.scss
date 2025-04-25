@@ -1,0 +1,51 @@
+@use "./color.scss" as *;
+@use "./typography.scss" as *;
+
+
+
+@mixin hoButton($backgroundColor, $color, $borderRadius) {
+    padding: 10px 12px;
+    border-radius: $borderRadius;
+    background-color: $backgroundColor;
+    border: none;
+
+
+    @if($color) {
+        color: $color;
+    }
+
+    @else {
+        color: #fff;
+    }
+}
+
+
+.hoPrimaryButton{
+    @include hoButton($primary_blue_700, #fff, 8px);
+}
+
+
+@mixin customModal {
+
+    .header {
+        padding: 10px 12px;
+        border-bottom: 1px solid $Neutral_400;
+        display: flex;
+        align-items: center;
+        justify-content: space-between
+    }
+
+    .body {}
+
+    .footer {
+        border-top: 1px solid $Neutral_400;
+        padding: 15px 12px;
+    }
+
+    .ctaActions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+}
