@@ -17,11 +17,16 @@
     @else {
         color: #fff;
     }
+
 }
 
 
 .hoPrimaryButton{
     @include hoButton($primary_blue_700, #fff, 8px);
+
+    &:disabled{
+        @include hoButton($primary_blue_300,#fff ,8px )
+    }
 }
 
 

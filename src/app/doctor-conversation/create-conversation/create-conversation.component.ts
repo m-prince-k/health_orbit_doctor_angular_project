@@ -47,8 +47,8 @@ export class CreateConversationComponent implements OnInit {
   isShowForm = false;
   isShowResult = false;
   userSelectOption!: string;
-  reqTemplateFile!:File;
-  dialogRef!:MatDialogRef<any>;
+  reqTemplateFile!: File | null;
+  dialogRef!: MatDialogRef<any>;
 
 
   conversationService = inject(ConversationService);
@@ -126,8 +126,8 @@ export class CreateConversationComponent implements OnInit {
     if (!allowedTypes.includes(file.type)) {
       this.templateRequestForm.get('file_name')?.reset();
       this.toasterService.showToaster({
-        title:'Error',
-        message:'Only PDF, DOCX, and TXT files are allowed.'
+        title: 'Error',
+        message: 'Only PDF, DOCX, and TXT files are allowed.'
       }, 'error-light');
       return;
     }
@@ -140,29 +140,40 @@ export class CreateConversationComponent implements OnInit {
       this.templateRequestForm.markAsDirty();
       return;
     } else {
-      let requestTemplatePayload = new FormData();
-      requestTemplatePayload.append('name', this.templateRequestForm.value.name!);
-      requestTemplatePayload.append('file_name', this.reqTemplateFile!);
-      requestTemplatePayload.append('description', this.templateRequestForm.value.description!);
-      this.templateService.requestTemplate(requestTemplatePayload).subscribe({
-        next: (response:any) => {
-          if (response && response?.status === 200) {
-            console.log(response);
+      if (this.reqTemplateFile) {
+        let requestTemplatePayload = new FormData();
+        requestTemplatePayload.append('name', this.templateRequestForm.value.name!);
+        requestTemplatePayload.append('file_name', this.reqTemplateFile!);
+        requestTemplatePayload.append('description', this.templateRequestForm.value.description!);
+        this.templateService.requestTemplate(requestTemplatePayload).subscribe({
+          next: (response: any) => {
+            if (response && response?.status === 200) {
+              console.log(response);
+              this.toasterService.showToaster({
+                title: "Success",
+                message: response?.message
+              }, 'success-light', 5000);
+              this.templateRequestForm.reset();
+              this.dialogRef.close();
+            }
+          },
+          error: (error: HttpErrorResponse) => {
             this.toasterService.showToaster({
-              title:"Success",
-              message:response?.message
-            },'success-light',5000);
+              title: 'Error',
+              message: error.error.message || error.message
+            }, 'error-light')
+          },
+          complete: () => {
             this.templateRequestForm.reset();
-            this.dialogRef.close();
           }
-        },
-        error:(error:HttpErrorResponse)=>{
-          this.toasterService.showToaster({
-            title:'Error',
-            message:error.error.message || error.message
-          },'error-light')
-        }
-      })
+        })
+      } else {
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: 'Please upload a file'
+        }, 'error-light');
+      }
+
     }
   }
 

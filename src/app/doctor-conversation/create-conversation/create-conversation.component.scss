@@ -327,6 +327,14 @@
             }
 
         }
+
+        .uploadedFileWrapper{
+            margin-top: 8px;
+            .file{
+                background-color: $Neutral_300;
+                border-radius: 8px;
+            }
+        }
     }
 }
 
