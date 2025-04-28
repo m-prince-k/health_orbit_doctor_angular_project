@@ -25,7 +25,7 @@ export class ConversationService {
   selectedLangugae: WritableSignal<string> = signal('');
   selectConversation$: WritableSignal<number> = signal(1);
   currentActiveTab$: BehaviorSubject<string> = new BehaviorSubject<string>('transcript');
-  isTranslate: WritableSignal<boolean> = signal(true);
+  isTranslate: WritableSignal<boolean> = signal(false);
   isSummaryCreated: WritableSignal<boolean> = signal(false);
   summaryCreatedData$: WritableSignal<any> = signal(null);
   disableControl$: WritableSignal<boolean> = signal(false);

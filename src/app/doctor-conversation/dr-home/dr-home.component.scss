@@ -141,7 +141,7 @@
         align-content: flex-start;
         @media screen and (max-width:576px){
             display: block;
-            overflow: hidden;
+            overflow: auto;
             height: unset;
         }
 

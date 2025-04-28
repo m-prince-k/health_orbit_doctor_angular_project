@@ -27,7 +27,7 @@ export class DrSidebarComponent implements OnInit {
             activeRouteClass: ['active-route'],
             url: 'patient-list'
         }, {
-            label: 'Setting',
+            label: 'Settings',
             icon: 'assets/icons/sidebar/setting.svg',
             activeRouteClass: ['active-route'],
             url: 'settings'
@@ -48,7 +48,7 @@ export class DrSidebarComponent implements OnInit {
             url: 'doctor/doctor-list'
         },
         {
-            label: 'Setting',
+            label: 'Settings',
             icon: 'assets/icons/sidebar/setting.svg',
             activeRouteClass: ['active-route'],
             url: '/home/doctor/setting'
@@ -99,7 +99,7 @@ export class DrSidebarComponent implements OnInit {
             url: '/home/organisation/feedback'
         },
         {
-            label: 'Setting',
+            label: 'Settings',
             icon: 'assets/icons/sidebar/setting.svg',
             activeRouteClass: ['active-route'],
             url: '/home/organisation/settings'
