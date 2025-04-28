@@ -186,20 +186,14 @@
                         </button>
                     </mat-menu>
                 </div>
-                <!-- <div class="start-new-consultation">
-                                @if(patient?.is_today){
-                                <button type="button" (click)="startNewSession(patient)">Start New Session</button>
-                                }@else if(!patient?.is_today){
-                                <button type="button" (click)="startNewConsulation(patient,i)" class="new-consultationBtn">Start New Consultation</button>
-                                }
-                            </div> -->
             </div>
             }
             }@else{
-                <div class="noRecord-Found d-flex justify-content-center align-items-center flex-column p-2 w-100">
-                    <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span class="doctorName">{{authService.userData$().full_name}}</span></h1>
-                    <p class="welcomeDescription font35-500 m-0">You don't have any patient yet!</p>
-                </div>
+            <div class="noRecord-Found d-flex justify-content-center align-items-center flex-column p-2 w-100">
+                <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span
+                        class="doctorName">{{authService.userData$().full_name}}</span></h1>
+                <p class="welcomeDescription font35-500 m-0">You don't have any patients yet!</p>
+            </div>
             }
         </div>
     </ng-container>
@@ -209,13 +203,6 @@
         <div class="tableLayout custom-scroll">
             <table mat-table [dataSource]="dataSource" matSort class="patientLisiting"
                 *ngIf="dataSource?.length > 0; else noDataTemplate">
-                <!-- Position Column -->
-                <!-- <ng-container matColumnDef="Sr no">
-                      <th mat-header-cell *matHeaderCellDef> Sr no </th>
-                      <td mat-cell *matCellDef="let element; let i = index"> {{i+1}} </td>
-                    </ng-container> -->
-
-                <!-- Name Column -->
                 <ng-container matColumnDef="PatientName">
                     <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Name </th>
                     <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">

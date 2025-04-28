@@ -22,9 +22,9 @@ import { Subject, takeUntil, filter } from 'rxjs';
 import { conversationOptions } from '../../shared/constant/options.modal';
 import { DateService } from '../../shared/services/date.service';
 import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { RecodingService } from '../../shared/services/recoding.service';
 import { ConfirmComponent } from '../../shared/components/confirm/confirm.component';
+import { RecodingService } from '../../shared/services/recoding.service';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
     selector: 'dr-patient-profile',
@@ -48,7 +48,7 @@ export class DrPatientProfileComponent implements OnInit {
     commonService = inject(CommonService);
     dateService = inject(DateService);
     askAIService = inject(AskAiService);
-    recordingService = inject(RecodingService)
+    recordingService = inject(RecodingService);
     router = inject(Router)
     activeConsultation!: number;
     sessionType!: number;
@@ -199,7 +199,6 @@ export class DrPatientProfileComponent implements OnInit {
         }
 
     }
-
   showEditForm() {
     this.showEditPatientForm.emit(true);
   }

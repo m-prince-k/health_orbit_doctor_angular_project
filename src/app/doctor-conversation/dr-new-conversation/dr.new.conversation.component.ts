@@ -217,6 +217,7 @@ export class DrNewConversationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.conversationService.isTranslate.update((prevValue)=>prevValue = true);
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.patientContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = true);
     this.askAiService.isOnlyQueryEnable.update((prevValue) => prevValue = false);
@@ -703,8 +704,6 @@ export class DrNewConversationComponent implements OnInit {
       if (lastConsultationId) {
         formData.append('last_consultation_id', lastConsultationId);
       }
-    }else{
-      // formData.append('last_consultation_id', "null");
     }
     return formData;
   }
@@ -758,8 +757,13 @@ export class DrNewConversationComponent implements OnInit {
     this.update_transcript(response?.data?.transcript, response?.data?.file_url);
     this.update_file_url(response?.data?.file_url);
     this.transcripttion_id = response?.data?.id;
+    if(this.consultationData.length > 0){
+      this.consultationData.shift();
+      this.consultationData.unshift(response?.data?.consultations);
+    }else{
+      this.consultationData.unshift(response?.data?.consultations);
+    }
 
-    this.consultationData = [response?.data?.consultations];
     this.sessionList = response?.data?.consultations?.sessions.sort((a: any, b: any) => a.id - b.id)
     .map((session: any) => ({
       ...session,
@@ -790,7 +794,6 @@ export class DrNewConversationComponent implements OnInit {
     this.is_summary_available = false;
     this.ngZone.run(() => {
       this.isTranscriptGenerated = true;
-      this.conversationService.isTranslate.set(false);
     });
 
     const lastConsultationId = this.encryptionService.encrypt(response?.data?.last_consultation_id);
@@ -1279,7 +1282,6 @@ export class DrNewConversationComponent implements OnInit {
         },
         complete: () => {
           const conversationType = this.encryptionService.getDecryptedData('session_type')!;
-          console.log(conversationType, "conversationType");
           if (conversationType === conversationOptions.Show_Consultation_History) {
             this.handleComplete();
           }
@@ -1290,6 +1292,14 @@ export class DrNewConversationComponent implements OnInit {
 
   private setPatientData(data: any) {
     this.consultationData = data?.consultations || null;
+    const conversationType = this.encryptionService.getDecryptedData('session_type')!;
+    console.log(conversationType, "conversationType");
+    if (conversationType === conversationOptions.Start_New_Conversation) {
+      this.consultationData.unshift({
+        created_at:this.dateService.formatToFullDateWithTime(new Date()),
+        title:`Consultation ${this.consultationData.length + 1}`
+      })
+    }
     this.currentConsultation = data?.myConsultation || null;
     this.patientData.name = data?.name || null;
     this.askAiService.patientDetails$.update((prevValue) => prevValue = {
@@ -2493,6 +2503,7 @@ export class DrNewConversationComponent implements OnInit {
     this.dialogRef.close();
   }
   ngOnDestroy() {
+    this.conversationService.isTranslate.update((prevValue)=>prevValue = false);
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = false);
 

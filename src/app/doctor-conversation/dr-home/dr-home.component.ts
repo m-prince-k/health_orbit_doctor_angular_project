@@ -115,7 +115,6 @@ export class DrHomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.newConsultationForm();
-    this.conversationService.isTranslate.set(true);
     this.searchForm = new FormGroup({
       search: new FormControl('')
     });
@@ -217,7 +216,6 @@ export class DrHomeComponent implements OnInit {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
     this.router.navigate([`/doctor/new-consultation/${patient?.uuid}`]);
-    // this.handleConsultationOrSession(1, patient);
   }
 
 

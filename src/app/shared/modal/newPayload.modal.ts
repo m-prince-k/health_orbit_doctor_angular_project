@@ -114,10 +114,6 @@ export interface session {
   created_at: string
 }
 
-export interface Root {
-  consultations: Consultations
-}
-
 export interface Consultations {
   id: number
   title: string
@@ -136,9 +132,6 @@ export interface Session {
 }
 
 
-
-
-
 export interface GenerateTranscriptData {
     id: number
     patient_name: string
@@ -155,7 +148,7 @@ export interface GenerateTranscriptData {
     state_id: number
     count: any
     optimize_response_json: string
-    consultations:Consultations
+    consultations:Consultations;
     last_consultation_id:number
     created_by_id: number
     created_by: CreatedBy
