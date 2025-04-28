@@ -9,7 +9,7 @@
                 <form [formGroup]="searchForm" class="w-100">
                     <input type="search" class="searchBar body" id="patientSearch"
                         placeholder="Search for patient (eg : list of patients I consulted last week, list of female patients) "
-                        formControlName="search" />
+                        formControlName="search" (input)="filterPatient($event)" />
                 </form>
                 <button class="btn" id="searchButton">
                     <img src="assets/icons/search.svg" alt="search">
