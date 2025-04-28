@@ -114,6 +114,23 @@ export interface session {
   created_at: string
 }
 
+export interface Consultations {
+  id: number
+  title: string
+  created_at: string
+  sessions: Session[]
+}
+
+export interface Session {
+  id: number
+  session_id: string
+  created_at: string
+  is_summary_generated: boolean
+  transcrition_id: number
+  file_url_old: string
+  file_url: string
+}
+
 
 export interface GenerateTranscriptData {
     id: number
@@ -131,7 +148,7 @@ export interface GenerateTranscriptData {
     state_id: number
     count: any
     optimize_response_json: string
-    consultations:any[]
+    consultations:Consultations;
     last_consultation_id:number
     created_by_id: number
     created_by: CreatedBy

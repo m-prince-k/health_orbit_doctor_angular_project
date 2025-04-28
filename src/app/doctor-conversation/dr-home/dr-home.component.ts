@@ -114,7 +114,6 @@ export class DrHomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.newConsultationForm();
-    this.conversationService.isTranslate.set(true);
     this.searchForm = new FormGroup({
       search: new FormControl('')
     });
@@ -179,7 +178,8 @@ export class DrHomeComponent implements OnInit {
   }
 
   showConsulatation(data: any) {
-    this.conversationService.conversationType.update((prevValue) => prevValue = conversationOptions.Start_New_Conversation);
+    this.conversationService.conversationType.update((prevValue) => prevValue = conversationOptions.Show_Consultation_History);
+    localStorage.setItem('session_type', this.encryptionService.encrypt(conversationOptions.Show_Consultation_History));
     const dialogRef = this.modalService.open(DrConsultationComponent, {
       width: '80vw',
       height: '80vh',
@@ -214,7 +214,7 @@ export class DrHomeComponent implements OnInit {
     this.selectedIndex = index;
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.handleConsultationOrSession(1, patient);
+    this.router.navigate([`/doctor/new-consultation/${patient?.uuid}`]);
   }
 
 
