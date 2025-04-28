@@ -3,13 +3,12 @@ import { SharedModule } from '../../shared.module';
 import { DatePipe } from '@angular/common';
 
 @Component({
-  selector: 'transcript-thred',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './transcript-thred.component.html',
-  styleUrl: './transcript-thred.component.scss',
-  providers:[DatePipe],
-  changeDetection:ChangeDetectionStrategy.OnPush
+    selector: 'transcript-thred',
+    imports: [SharedModule],
+    templateUrl: './transcript-thred.component.html',
+    styleUrl: './transcript-thred.component.scss',
+    providers: [DatePipe],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TranscriptThredComponent implements OnInit {
 

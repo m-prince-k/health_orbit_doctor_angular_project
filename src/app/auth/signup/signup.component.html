@@ -1,6 +1,6 @@
 <div class="signupFormWrapper">
     <div class="signupForm custom-scroll"
-        [ngStyle]="{'max-width': currentRoute==='register-organization'?'540px':currentRoute==='register-doctor'?'540px':'480px'}">
+        [ngStyle]="{'max-width': currentRoute==='register-organization'?'650px':currentRoute==='register-doctor'?'650px':'480px'}">
         <div class="header">
             @if(registerOtp){
             <mat-icon class="goBack" matTooltip="Back to login" matTooltipPosition="above"
@@ -47,11 +47,12 @@
                                             class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
                                         <input matInput placeholder="Enter organization name"
-                                            formControlName="full_name" autocomplete="off" />
+                                            formControlName="full_name" autocomplete="off"
+                                            (input)="captalizeFirstLetter(createOrgainsationForm)" />
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('full_name')?.hasError('required') &&
                                     createOrgainsationForm.get('full_name')?.touched){
-                                    <mat-error class="error-msg">Organisation Name is required</mat-error>
+                                    <mat-error class="error-msg subtitle">Organisation Name is required</mat-error>
                                     }
                                 </div>
                             </div>
@@ -73,7 +74,7 @@
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('country')?.hasError('required') &&
                                     createOrgainsationForm.get('country')?.touched){
-                                    <mat-error class="error-msg">Country is required</mat-error>
+                                    <mat-error class="error-msg subtitle">Country is required</mat-error>
                                     }
                                 </div>
                             </div>
@@ -87,19 +88,19 @@
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('contact_no')?.hasError('required') &&
                                     createOrgainsationForm.get('contact_no')?.touched){
-                                    <mat-error class="error-msg">Phone Number is required</mat-error>
+                                    <mat-error class="error-msg subtitle">Phone Number is required</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('contact_no')?.hasError('notNum') &&
                                     createOrgainsationForm.get('contact_no')?.touched){
-                                    <mat-error class="error-msg">Only Numbers allowed</mat-error>
+                                    <mat-error class="error-msg subtitle">Only Numbers allowed</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('contact_no')?.hasError('minlength') &&
                                     createOrgainsationForm.get('contact_no')?.touched){
-                                    <mat-error class="error-msg">Minimum length should be 10 digits</mat-error>
+                                    <mat-error class="error-msg subtitle">Minimum length should be 10 digits</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('contact_no')?.hasError('maxlength') &&
                                     createOrgainsationForm.get('contact_no')?.touched){
-                                    <mat-error class="error-msg">Maximum length should be 10 digits</mat-error>
+                                    <mat-error class="error-msg subtitle">Maximum length should be 10 digits</mat-error>
                                     }
                                 </div>
                             </div>
@@ -108,16 +109,16 @@
                                     <mat-label class="control-label1">Email <span
                                             class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput type="email" placeholder="Email" formControlName="email"
-                                            autocomplete="off" />
+                                        <input matInput type="email" placeholder="Enter your email"
+                                            formControlName="email" autocomplete="off" />
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('email')?.hasError('required') &&
                                     createOrgainsationForm.get('email')?.touched){
-                                    <mat-error class="error-msg">Email is required</mat-error>
+                                    <mat-error class="error-msg subtitle">Email is required</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('email')?.hasError('email') &&
                                     createOrgainsationForm.get('email')?.touched){
-                                    <mat-error class="error-msg">Invalid Email</mat-error>
+                                    <mat-error class="error-msg subtitle">Invalid Email</mat-error>
                                     }
                                 </div>
                             </div>
@@ -126,7 +127,7 @@
                                     <mat-label class="control-label1">Password <span
                                             class="text-danger">*</span></mat-label>
                                     <mat-form-field appearance="outline" class="form-field small">
-                                        <input matInput type="password" placeholder="Password"
+                                        <input matInput type="password" placeholder="Enter password"
                                             formControlName="password" autocomplete="off"
                                             [type]="!isPasswordVisible ? 'password' : 'text'" />
                                         <mat-icon matSuffix
@@ -135,25 +136,40 @@
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('password')?.hasError('required') &&
                                     createOrgainsationForm.get('password')?.touched){
-                                    <mat-error class="error-msg">Password is required</mat-error>
+                                    <mat-error class="error-msg subtitle">Password is required</mat-error>
                                     }
-                                    @if(createOrgainsationForm.get('password')?.hasError('upp') ||
-                                    createOrgainsationForm.get('password')?.hasError('lowe') ||
-                                    createOrgainsationForm.get('password')?.hasError('numb') ||
-                                    createOrgainsationForm.get('password')?.hasError('speci') &&
+                                    @if(createOrgainsationForm.get('password')?.hasError('upp') &&
                                     createOrgainsationForm.get('password')?.touched){
-                                    <mat-error class="error-msg">Your password is weak</mat-error>
+                                    <mat-error class="error-msg subtitle">Must contain at least one uppercase
+                                        letter</mat-error>
+                                    }
+                                    @if(createOrgainsationForm.get('password')?.hasError('lowe') &&
+                                    createOrgainsationForm.get('password')?.touched){
+                                    <mat-error class="error-msg subtitle">Must contain at least one lowercase
+                                        letter</mat-error>
+                                    }
+                                    @if(createOrgainsationForm.get('password')?.hasError('numb') &&
+                                    createOrgainsationForm.get('password')?.touched){
+                                    <mat-error class="error-msg subtitle">Must contain at least one number</mat-error>
+                                    }
+                                    @if(createOrgainsationForm.get('password')?.hasError('speci') &&
+                                    createOrgainsationForm.get('password')?.touched){
+                                    <mat-error class="error-msg subtitle">Must contain at least one special
+                                        character</mat-error>
+                                    <mat-error class="error-msg subtitle">Must contain at least one special
+                                        character</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('minlength')){
-                                    <mat-error class="error-msg">Password should be greater than 12
-                                        characters!</mat-error>
+                                    <mat-error class="error-msg subtitle">Password should be greater than 12
+                                        characters</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('maxlength')){
-                                    <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
+                                    <mat-error class="error-msg subtitle">Password can not exceed 20
+                                        characters</mat-error>
                                     }
                                     @if(createOrgainsationForm.get('password')?.hasError('space') &&
                                     createOrgainsationForm.get('password')?.touched){
-                                    <mat-error class="error-msg">Space not allowed</mat-error>
+                                    <mat-error class="error-msg subtitle">Space not allowed</mat-error>
                                     }
                                 </div>
                             </div>
@@ -166,19 +182,24 @@
                                     </mat-form-field>
                                     @if(createOrgainsationForm.get('address')?.hasError('required') &&
                                     createOrgainsationForm.get('address')?.touched){
-                                    <mat-error class="error-msg">Address is required</mat-error>
+                                    <mat-error class="error-msg subtitle">Address is required</mat-error>
                                     }
                                 </div>
                             </div>
 
                         </div>
                     </div>
+                    <div class="mt-2 terms-conditions">
+                        <mat-checkbox class="mb-0" [checked]="org_terms_condition" color="primary"
+                            (change)="termsCondition($event, 'org')" formControlName="termConditions">I agree with the
+                            <a routerLink="/login">Terms &
+                                Conditions</a> </mat-checkbox>
+                        @if(createOrgainsationForm.get('termConditions')?.hasError('required') &&
+                        createOrgainsationForm.get('termConditions')?.touched){
+                        <mat-error class="subtitle error-msg">Please agree terms and conditions</mat-error>
+                        }
+                    </div>
                 </form>
-            </div>
-            <div class="mt-2 terms-conditions">
-                <mat-checkbox class="mb-0" [checked]="org_terms_condition" color="primary"
-                    (change)="termsCondition($event, 'org')">I agree with the <a routerLink="/login">Terms &
-                        Conditions</a> </mat-checkbox>
             </div>
             <button class="submit-button mt-1" (click)="createOrg()">Signup</button>
             <div class="already-have">
@@ -193,9 +214,10 @@
                 <form [formGroup]="createDoctorForm">
                     <div class="patientCard row">
                         <div class="form-group mt-2 col-12">
-                            <mat-label class="control-label1">Username <span class="text-danger">*</span></mat-label>
+                            <mat-label class="control-label1">Doctor Name <span class="text-danger">*</span></mat-label>
                             <mat-form-field appearance="outline" class="form-field small">
-                                <input matInput placeholder="Enter full name" formControlName="full_name" />
+                                <input matInput placeholder="Enter full name" formControlName="full_name"
+                                    (input)="captalizeFirstLetter(createDoctorForm)" />
                             </mat-form-field>
                             @if(createDoctorForm.get('full_name')?.hasError('required') &&
                             createDoctorForm.get('full_name')?.touched){
@@ -216,7 +238,7 @@
                             </mat-form-field>
                             @if(createDoctorForm.get('specialization')?.hasError('required') &&
                             createDoctorForm.get('specialization')?.touched){
-                            <mat-error class="error-msg">Specialization is required</mat-error>
+                            <mat-error class="error-msg subtitle">Specialization is required</mat-error>
                             }
                         </div>
                         <div class="form-group mt-2 col-12">
@@ -238,29 +260,29 @@
                                 </mat-form-field>
                                 @if(createDoctorForm.get('country')?.hasError('required') &&
                                 createDoctorForm.get('country')?.touched){
-                                <mat-error class="error-msg">Country is required</mat-error>
+                                <mat-error class="error-msg subtitle">Country is required</mat-error>
                                 }
                             </div>
                         </div>
                         <div class="form-group mt-2 col-12">
                             <mat-label class="control-label1">Email <span class="text-danger">*</span></mat-label>
                             <mat-form-field appearance="outline" class="form-field small">
-                                <input matInput type="email" placeholder="Email" formControlName="email" />
+                                <input matInput type="email" placeholder="Enter your email" formControlName="email" />
                             </mat-form-field>
                             @if(createDoctorForm.get('email')?.hasError('required') &&
                             createDoctorForm.get('email')?.touched){
-                            <mat-error class="error-msg">Email is required</mat-error>
+                            <mat-error class="error-msg subtitle">Email is required</mat-error>
                             }
                             @if(createDoctorForm.get('email')?.hasError('email') &&
                             createDoctorForm.get('email')?.touched){
-                            <mat-error class="error-msg">Invalid Email</mat-error>
+                            <mat-error class="error-msg subtitle">Invalid Email</mat-error>
                             }
 
                         </div>
                         <div class="form-group mt-2 col-12">
                             <mat-label class="control-label1">Password <span class="text-danger">*</span></mat-label>
                             <mat-form-field appearance="outline" class="form-field small">
-                                <input matInput placeholder="Password" formControlName="password"
+                                <input matInput placeholder="Enter password" formControlName="password"
                                     [type]="!isPasswordVisible ? 'password' : 'text'" />
                                 <mat-icon matSuffix
                                     (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
@@ -268,34 +290,50 @@
                             </mat-form-field>
                             @if(createDoctorForm.get('password')?.hasError('required') &&
                             createDoctorForm.get('password')?.touched){
-                            <mat-error class="error-msg">Password is required</mat-error>
+                            <mat-error class="error-msg subtitle">Password is required</mat-error>
                             }
-                            @if(createDoctorForm.get('password')?.hasError('upp') ||
-                            createDoctorForm.get('password')?.hasError('lowe') ||
-                            createDoctorForm.get('password')?.hasError('numb') ||
-                            createDoctorForm.get('password')?.hasError('speci') &&
+                            @if(createDoctorForm.get('password')?.hasError('upp') &&
                             createDoctorForm.get('password')?.touched){
-                            <mat-error class="error-msg">Your password is weak</mat-error>
+                            <mat-error class="error-msg subtitle">Must contain at least one uppercase letter</mat-error>
+                            }
+                            @if(createDoctorForm.get('password')?.hasError('lowe') &&
+                            createDoctorForm.get('password')?.touched){
+                            <mat-error class="error-msg subtitle">Must contain at least one lowercase letter</mat-error>
+                            }
+                            @if(createDoctorForm.get('password')?.hasError('numb') &&
+                            createDoctorForm.get('password')?.touched){
+                            <mat-error class="error-msg subtitle">Must contain at least one number</mat-error>
+                            }
+                            @if(createDoctorForm.get('password')?.hasError('speci') &&
+                            createDoctorForm.get('password')?.touched){
+                            <mat-error class="error-msg subtitle">Must contain at least one special
+                                character</mat-error>
                             }
                             @if(createDoctorForm.get('password')?.hasError('minlength')){
-                            <mat-error class="error-msg">Password should be greater than 12 characters!</mat-error>
+                            <mat-error class="error-msg subtitle">Password should be greater than 12
+                                characters</mat-error>
                             }
                             @if(createDoctorForm.get('password')?.hasError('maxlength')){
-                            <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
+                            <mat-error class="error-msg subtitle">Password can not exceed 20 characters</mat-error>
                             }
                             @if(createDoctorForm.get('password')?.hasError('space') &&
                             createDoctorForm.get('password')?.touched){
-                            <mat-error class="error-msg">Space not allowed</mat-error>
+                            <mat-error class="error-msg subtitle">Space not allowed</mat-error>
                             }
                         </div>
                     </div>
+                    <div class="mt-2 terms-conditions">
+                        <mat-checkbox class="mb-0" [checked]="dr_terms_condition" color="primary"
+                            (change)="termsCondition($event, 'dr')" formControlName="termConditions">I agree with the <a
+                                href="https://healthorbit.ai/healthorbit-ai-terms-of-use" target="_blank">Terms &
+                                Conditions</a> </mat-checkbox>
+                        @if(createDoctorForm.get('termConditions')?.hasError('required') &&
+                            createDoctorForm.get('termConditions')?.touched){
+                        <mat-error class="subtitle error-msg">Please agree terms and conditions</mat-error>
+                        }
+                    </div>
+
                 </form>
-                <div class="mt-2 terms-conditions">
-                    <mat-checkbox class="mb-0" [checked]="dr_terms_condition" color="primary"
-                        (change)="termsCondition($event, 'dr')">I agree with the <a
-                            href="https://healthorbit.ai/healthorbit-ai-terms-of-use" target="_blank">Terms &
-                            Conditions</a> </mat-checkbox>
-                </div>
                 <button class="submit-button mt-1" (click)="createDr()">Signup</button>
             </div>
             }@else if(registerOtp) {

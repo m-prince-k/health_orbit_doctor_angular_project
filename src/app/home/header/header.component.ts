@@ -4,11 +4,10 @@ import { SharedModule } from '../../shared/shared.module';
 import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
-  selector: 'app-header',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './header.component.html',
-  styleUrl: './header.component.scss'
+    selector: 'app-header',
+    imports: [SharedModule],
+    templateUrl: './header.component.html',
+    styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
   authService = inject(AuthService);

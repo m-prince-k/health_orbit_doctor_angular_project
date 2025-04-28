@@ -8,13 +8,14 @@ import { MatSelectChange } from '@angular/material/select';
 import { ConversationService } from '../../shared/services/conversation.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Subject, takeUntil } from 'rxjs';
+import { ProgressComponent } from '../../shared/components/progress/progress.component';
+import { ConfirmComponent } from '../../shared/components/confirm/confirm.component';
 
 @Component({
     selector: 'dr-patient-session',
-    standalone: true,
     imports: [SharedModule, MatSlideToggleModule],
     templateUrl: './dr.patient.session.component.html',
-    styleUrl: './dr.patient.session.component.scss',
+    styleUrl: './dr.patient.session.component.scss'
 })
 export class DrPatientSessionComponent implements OnInit {
 
@@ -33,7 +34,9 @@ export class DrPatientSessionComponent implements OnInit {
     isRecording: boolean = false;
     conversationService = inject(ConversationService)
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false);
+    @Output() isFileUploadedAndRecorded = new EventEmitter<boolean>(false);
     @Input() downloadBackupURL: any;
+    @Input() progressComponent!:ProgressComponent;
     isPatientInConversation: boolean = false;
     private destroy$: Subject<void> = new Subject<void>();
 
@@ -50,7 +53,6 @@ export class DrPatientSessionComponent implements OnInit {
         "mpeg",
         "x-m4a"
     ];
-
     constructor(
         private modalService: MatDialog,
         private toasterService: ToasterService
@@ -89,6 +91,7 @@ export class DrPatientSessionComponent implements OnInit {
                 if (res) {
                     this.startRecord = false;
                     this.recordingService.startRecording();
+                    // this.progressComponent.setStepStatus(0,{title:'Recording', active:true, completed:false, error:false});
                 }
             });
         }
@@ -135,6 +138,7 @@ export class DrPatientSessionComponent implements OnInit {
     Start() {
         if (this.isRecording) {
             this.closeMode(true);
+            // this.progressComponent.setStepStatus(0,{title:'Recording', active:true, completed:false, error:false})
         } else {
             this.closeMode(true);
         }
@@ -153,7 +157,6 @@ export class DrPatientSessionComponent implements OnInit {
     stopRec() {
         this.startRecord = true;
         this.recordingService.stopRecording();
-
     }
 
 
@@ -164,7 +167,8 @@ export class DrPatientSessionComponent implements OnInit {
         fileReader.onload = (event) => {
             this.uploadProgress = Math.round((100 * event.loaded) / event.total);
             this.uploadedSize = event.loaded;
-        }
+        };
+        this.isFileUploadedAndRecorded.emit(true);
     }
 
     onFileSelected(event: any) {
@@ -188,6 +192,7 @@ export class DrPatientSessionComponent implements OnInit {
                     message: "File must be greater than 0 mb"
                 }, 'error-light')
             } else {
+                this.recordingService.audioBlob$.update((prevValue) => prevValue = file);
                 this.processRecordedORUploadAudio(file);
 
             }

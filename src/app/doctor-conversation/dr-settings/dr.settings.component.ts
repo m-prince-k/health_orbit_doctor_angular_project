@@ -18,10 +18,9 @@ import { Role } from '../../shared/enum/role';
 
 @Component({
     selector: 'app-dr-settings',
-    standalone: true,
     imports: [SharedModule, InitialsPipe],
     templateUrl: './dr.settings.component.html',
-    styleUrl: './dr.settings.component.scss',
+    styleUrl: './dr.settings.component.scss'
 })
 export class DrSettingsComponent {
 
@@ -126,8 +125,8 @@ export class DrSettingsComponent {
 
 
     roles = Role;
-    orgProfile!: File |null;
-    profileImageUrl! :string | null;
+    orgProfile!: File | null;
+    profileImageUrl!: string | null;
 
 
     @ViewChild('changeConfirmationModal', { static: true }) changeConfirmationModal!: TemplateRef<any>;
@@ -142,9 +141,16 @@ export class DrSettingsComponent {
     doctorService = inject(DoctorService);
     patientService = inject(PatientService);
     filteredOptimiseModal: any[] = [];
+    countryName: string = '';
+    organisationName: string = '';
     ngOnInit() {
         this.activeIndex = 0;
         this.initForm();
+        if(this.authService.loginRole === Role.ROLE_D || this.authService.loginRole === Role.ROLE_N){
+            this.profileForm.get('organisationName')?.disable();
+            this.profileForm.get('country')?.disable();
+            this.profileForm.get('email')?.disable();
+        }
         if (this.authService.loginRole === 'Admin') {
             this.fetchAIModal();
             this.fetchSavedModal();
@@ -169,9 +175,9 @@ export class DrSettingsComponent {
             next: (response: any) => {
                 if (response && response?.status === 200) {
                     this.toasterService.showToaster({
-                        title:'Success',
-                        message:response?.message
-                    },'success-light')
+                        title: 'Success',
+                        message: response?.message
+                    }, 'success-light')
                     const audioModalValue = response?.data?.filter((modal: any) => modal.model_category === 1)[0]?.name;
                     const chatCompletionValue = response?.data?.filter((modal: any) => modal.model_category === 2)[0]?.name;
                     const optimiseSummaryModal = response?.data?.filter((modal: any) => modal.model_category === 3)[0]?.name;
@@ -182,9 +188,9 @@ export class DrSettingsComponent {
             },
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
-                    title:'Error',
-                    message:error?.error?.message || error.error
-                },'error-light')
+                    title: 'Error',
+                    message: error?.error?.message || error.error
+                }, 'error-light')
             }
         })
     }
@@ -194,19 +200,19 @@ export class DrSettingsComponent {
             next: (response: any) => {
                 if (response && response?.status === 200) {
                     this.toasterService.showToaster({
-                        title:'Success',
-                        message:response?.message
-                    },'success-light')
+                        title: 'Success',
+                        message: response?.message
+                    }, 'success-light')
                     this.audioAIModal = response?.data?.filter((data: any) => data?.model_category_id === 1);
                     this.chatCompletionAIModal = response?.data?.filter((data: any) => data?.model_category_id === 2);
-                     this.filteredOptimiseModal = response?.data?.filter((item: { model_category_id: any; }) => item.model_category_id === 3);
+                    this.filteredOptimiseModal = response?.data?.filter((item: { model_category_id: any; }) => item.model_category_id === 3);
                 }
             },
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
-                    title:'Error',
-                    message:error?.error?.message || error.error
-                },'error-light')
+                    title: 'Error',
+                    message: error?.error?.message || error.error
+                }, 'error-light')
             }
         });
     }
@@ -217,17 +223,17 @@ export class DrSettingsComponent {
             next: (response: any) => {
                 if (response && response?.status === 200) {
                     this.toasterService.showToaster({
-                        title:'Success',
-                        message:response?.message
-                    },'success-light')
+                        title: 'Success',
+                        message: response?.message
+                    }, 'success-light')
                     this.templates = response?.data.map((templates: any) => templates?.key);
                 }
             },
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
-                    title:'Error',
-                    message:error?.error?.message || error.error
-                },'error-light')
+                    title: 'Error',
+                    message: error?.error?.message || error.error
+                }, 'error-light')
             }
         })
     }
@@ -257,9 +263,9 @@ export class DrSettingsComponent {
             });
         } catch (error: any) {
             this.toasterService.showToaster({
-                title:'Error',
-                message:error?.error?.message || error.error
-            },'error-light')
+                title: 'Error',
+                message: error?.error?.message || error.error
+            }, 'error-light')
         }
 
 
@@ -274,16 +280,16 @@ export class DrSettingsComponent {
             next: (response: any) => {
                 if (response && response?.status === 200) {
                     this.toasterService.showToaster({
-                        title:'Success',
-                        message:response?.message
-                    },'success-light')
+                        title: 'Success',
+                        message: response?.message
+                    }, 'success-light')
                 }
             },
             error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({
-                    title:'Error',
-                    message:error?.error?.message || error.error
-                },'error-light')
+                    title: 'Error',
+                    message: error?.error?.message || error.error
+                }, 'error-light')
             }
         })
     }
@@ -297,6 +303,8 @@ export class DrSettingsComponent {
                 localStorage.setItem('userData', encryptedUserData);
                 this.settingDetails.userDetails.name = data?.data?.full_name;
                 this.settingDetails.userDetails.email = data?.data?.email;
+                this.countryName = data?.data?.country;
+                this.organisationName = data?.data?.organization?.name ? data?.data?.organization?.name : 'Individual';
                 this.settingDetails.userDetails.role = data?.data?.role;
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
                 this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
@@ -312,9 +320,9 @@ export class DrSettingsComponent {
             }
         }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
-                title:'Error',
-                message:error?.error?.message || error.error
-            },'error-light')
+                title: 'Error',
+                message: error?.error?.message || error.error
+            }, 'error-light')
         });
     }
 
@@ -346,9 +354,9 @@ export class DrSettingsComponent {
             }
         }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
-                title:'Error',
-                message:error?.error?.message || error.error
-            },'error-light')
+                title: 'Error',
+                message: error?.error?.message || error.error
+            }, 'error-light')
         });
     }
 
@@ -358,11 +366,11 @@ export class DrSettingsComponent {
             if (data && data?.data) {
                 this.languageList = data.data;
             }
-        }).catch((error:HttpErrorResponse)=>{
+        }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
-                title:'Error',
-                message:error?.error?.message || error.error
-            },'error-light')
+                title: 'Error',
+                message: error?.error?.message || error.error
+            }, 'error-light')
         });
     }
 
@@ -373,12 +381,14 @@ export class DrSettingsComponent {
             role: new FormControl('', [Validators.required]),
             specialization: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
+            organisationName:new FormControl(''),
+            country:new FormControl(''),
         });
         this.organisationForm = new FormGroup({
             name: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
             address: new FormControl('', [Validators.required]),
-            number:new FormControl('')
+            number: new FormControl('')
         })
         this.changePasswordForm = new FormGroup({
             current_password: new FormControl('', [Validators.required]),
@@ -448,7 +458,7 @@ export class DrSettingsComponent {
         if (confirmatonPassword && this.profileForm.valid && this.authService.loginRole === Role.ROLE_D) {
             const payload = { ...this.profileForm.value, current_password: confirmatonPassword, specialization: this.profileForm.value.specialization.join(",") };
             this.updateDetails(payload);
-        }else if (confirmatonPassword && this.organisationForm.valid && this.authService.loginRole === Role.ROLE_O) {
+        } else if (confirmatonPassword && this.organisationForm.valid && this.authService.loginRole === Role.ROLE_O) {
             const formData = new FormData();
             formData.append('name', this.organisationForm.value.name)
             formData.append('address', this.organisationForm.value.address)
@@ -491,47 +501,47 @@ export class DrSettingsComponent {
                 password: this.changePasswordForm.value.new_password,
                 password_confirmation: this.changePasswordForm.value.confirm_password
             }
-             firstValueFrom(this.conversationService.updatePasswordDetails(payload))
-            .then((data: any) => {
-                if (data?.status === 200) {
-                    
-                    this.toasterService.showToaster(
-                        {
-                            title: 'Success',
-                            message: data?.message || 'Password updated successfully.'
-                        },
-                        'success-light'
-                    );
-                    // this.modalRef.close();
-                } else {
-                    
+            firstValueFrom(this.conversationService.updatePasswordDetails(payload))
+                .then((data: any) => {
+                    if (data?.status === 200) {
+
+                        this.toasterService.showToaster(
+                            {
+                                title: 'Success',
+                                message: data?.message || 'Password updated successfully.'
+                            },
+                            'success-light'
+                        );
+                        // this.modalRef.close();
+                    } else {
+
+                        this.toasterService.showToaster(
+                            {
+                                title: 'Error',
+                                message: data?.message || 'An unexpected error occurred.'
+                            },
+                            'error-light'
+                        );
+                    }
+                })
+                .catch((error: HttpErrorResponse) => {
+
                     this.toasterService.showToaster(
                         {
                             title: 'Error',
-                            message: data?.message || 'An unexpected error occurred.'
+                            message: error?.error?.message || error.error || 'Failed to update password. Please try again.'
                         },
                         'error-light'
                     );
-                }
-            })
-            .catch((error: HttpErrorResponse) => {
-                
-                this.toasterService.showToaster(
-                    {
-                        title: 'Error',
-                        message: error?.error?.message || error.error || 'Failed to update password. Please try again.'
-                    },
-                    'error-light'
-                );
-            });
-    } else {
-        this.toasterService.showToaster(
-            {
-                title: 'Error',
-                message: 'Please fill out all required fields correctly.'
-            },
-            'error-light'
-        );
+                });
+        } else {
+            this.toasterService.showToaster(
+                {
+                    title: 'Error',
+                    message: 'Please fill out all required fields correctly.'
+                },
+                'error-light'
+            );
         }
     }
 
@@ -545,26 +555,26 @@ export class DrSettingsComponent {
                 firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                     if (data && data?.status === 200) {
                         this.toasterService.showToaster({
-                            title:'Success',
-                            message:data?.message
-                        },'success-light')
+                            title: 'Success',
+                            message: data?.message
+                        }, 'success-light')
                         this.modalRef.close();
 
                     }
                 }).catch((error: HttpErrorResponse) => {
                     if (error) {
                         this.toasterService.showToaster({
-                            title:'Error',
-                            message:error?.error?.message || error.error
-                        },'error-light')
+                            title: 'Error',
+                            message: error?.error?.message || error.error
+                        }, 'error-light')
                         throw error;
                     }
                 }).finally(() => this.fetchSettingDetails());
             } catch (error: any) {
                 this.toasterService.showToaster({
-                    title:'Error',
-                    message:error?.error?.message || error.error
-                },'error-light')
+                    title: 'Error',
+                    message: error?.error?.message || error.error
+                }, 'error-light')
             }
 
         }
@@ -573,7 +583,7 @@ export class DrSettingsComponent {
     fetchAdminSetting() {
         this.conversationService.appSettingFetch().pipe(takeUntil(this.$destroy)).subscribe((res: any) => {
             if (res && res.status === 200) {
-                this.toasterService.showToaster({ title: 'Success', message:res?.message}, 'success-light',);
+                this.toasterService.showToaster({ title: 'Success', message: res?.message }, 'success-light',);
                 this.appSetting.patchValue({
                     maintainance_mode: res?.data.maintainance_mode,
                     maintainance_mode_text: res?.data.maintainance_mode_text,
@@ -605,7 +615,7 @@ export class DrSettingsComponent {
                     this.toasterService.showToaster({ title: 'Success!', message: 'App settings updated successfully' }, 'success-light');
                 }
             },
-            error: (error:HttpErrorResponse) => {
+            error: (error: HttpErrorResponse) => {
                 this.toasterService.showToaster({ title: 'Error', message: error?.error?.message || error.error }, 'error-light',);
             },
         });
@@ -616,12 +626,12 @@ export class DrSettingsComponent {
         if (file) {
             const validTypes = ['image/jpeg', 'image/png'];
             if (!validTypes.includes(file.type)) {
-              this.toasterService.showToaster({
-                title:'Error',
-                message:'Invalid file type. Only JPG and PNG are allowed.',
-              },'error-light')
-              this.profileImageUrl = null;
-              return;
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: 'Invalid file type. Only JPG and PNG are allowed.',
+                }, 'error-light')
+                this.profileImageUrl = null;
+                return;
             }
             this.orgProfile = file;
             // Use FileReader to create a local preview URL

@@ -1,0 +1,95 @@
+<div class="container-fluid template_listing">
+    <div class="toolBar d-flex align-items-center justify-content-between">
+        <div class="patientDetails">
+            <p class="headline-medium mb-0">Feedback</p>
+            <p class="subtitle mb-0">Total Rating(s) - <span>{{totalItem || 0}}</span></p>
+        </div>
+        <div>
+        </div>
+
+
+    </div>
+    <div class="tableLayout custom-scroll">
+        <table mat-table [dataSource]="dataSource" matSort class="feedbackTable"
+            *ngIf="dataSource?.length > 0; else noDataTemplate">
+            <ng-container matColumnDef="Name">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Name</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    <div class="patientName d-flex align-items-center">
+                        {{ element.doctor }}
+                    </div>
+                    <div class="patientName d-flex align-items-center">
+                        @if(element.organization){
+                        <p>({{ element.organization }})</p>
+                        }
+                    </div>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Email">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Email</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    {{ element.email }}
+            </ng-container>
+            <ng-container matColumnDef="Country">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Country</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    {{element.country}}
+            </ng-container>
+            <ng-container matColumnDef="Rating">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Rating</th>
+                <td mat-cell *matCellDef="let element" class="body-medium px-0">
+                    <ng-container *ngIf="element.rating;">
+                        <ng-container *ngFor="let star of [].constructor(5); let i = index">
+                            <img [src]="i < element.rating ? emptyStar :   filledStar" alt="star" class="star-icon" />
+                        </ng-container>
+                    </ng-container>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Comments">
+                <th mat-header-cell *matHeaderCellDef class="body-bold w-25">Comments</th>
+                <td mat-cell *matCellDef="let element" class="body-medium ellipsis w-25">
+                    <div class="patientName d-flex align-items-center">
+
+                        <span [matTooltip]="element.review ">{{ element.review }}</span>
+                    </div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Date">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Date</th>
+                <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
+                    {{ element.date !== 'Invalid Date' ? (element.created_at | date) : '---' }}
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Action">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Action</th>
+                <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
+                    <button class="btn" [matMenuTriggerFor]="showDetailMenu">
+                        <img src="assets/icons/Union.svg" alt="more" />
+                    </button>
+                    <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
+                    </mat-menu>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="tableColumn; sticky:true;"></tr>
+            <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
+        </table>
+
+        <ng-template #noDataTemplate>
+            <div class="no-data">
+                <p class="text-center body-bold">No data found</p>
+            </div>
+        </ng-template>
+    </div>
+
+    <!-- Pagination -->
+    @if(dataSource?.length > 0){
+    <div>
+        <mat-paginator [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true"
+            [length]="totalItem" (page)="onPageChange($event)" showFirstLastButtons="true" [length]="totalItem"
+            (page)="onPageChange($event)"></mat-paginator>
+    </div>
+    }
+
+</div>

@@ -7,11 +7,10 @@ import { NgIf } from '@angular/common';
 import { ToasterService } from '../../services/toaster.service';;
 
 @Component({
-  selector: 'app-chartview',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './chartview.component.html',
-  styleUrl: './chartview.component.scss',
+    selector: 'app-chartview',
+    imports: [SharedModule],
+    templateUrl: './chartview.component.html',
+    styleUrl: './chartview.component.scss'
 })
 export class ChartviewComponent implements OnInit {
   @Input() chartAuth: string = '';

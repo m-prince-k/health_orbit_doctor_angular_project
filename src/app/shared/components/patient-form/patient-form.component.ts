@@ -22,11 +22,10 @@ import { ToasterService } from '../../services/toaster.service';
 
 
 @Component({
-  selector: 'app-patient-form',
-  standalone: true,
-  imports: [SearchDropdownComponent, MaxLengthDirective, SharedModule],
-  templateUrl: './patient-form.component.html',
-  styleUrl: './patient-form.component.scss'
+    selector: 'app-patient-form',
+    imports: [SearchDropdownComponent, MaxLengthDirective, SharedModule],
+    templateUrl: './patient-form.component.html',
+    styleUrl: './patient-form.component.scss'
 })
 export class PatientFormComponent {
 

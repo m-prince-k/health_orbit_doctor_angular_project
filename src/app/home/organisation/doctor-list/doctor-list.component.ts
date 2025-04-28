@@ -16,11 +16,10 @@ import { AuthService } from '../../../shared/services/auth.service';
 import { DateService } from '../../../shared/services/date.service';
 
 @Component({
-  selector: 'app-doctor-list',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './doctor-list.component.html',
-  styleUrl: './doctor-list.component.scss'
+    selector: 'app-doctor-list',
+    imports: [SharedModule],
+    templateUrl: './doctor-list.component.html',
+    styleUrl: './doctor-list.component.scss'
 })
 export class DoctorListComponent {
 

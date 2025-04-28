@@ -2,12 +2,11 @@
     <div class="toolBar d-flex align-items-center">
         <div class="patientDetails">
             <p class="headline-medium mb-0">Patients</p>
-            <p class="subtitle mb-0">Total patient(s) - <span>{{patientListData.length}}</span></p>
+            <p class="subtitle mb-0">Total patient(s) - <span>{{totalItem}}</span></p>
         </div>
         <div class="actionItems d-flex align-items-center">
             <div class="searchBarWrapper d-flex align-items-center">
                 <form [formGroup]="searchForm" class="w-100">
-
                     <input type="search" class="searchBar body" id="patientSearch"
                         placeholder="Search for patient (eg : list of patients I consulted last week, list of female patients) "
                         formControlName="search" />
@@ -16,6 +15,69 @@
                     <img src="assets/icons/search.svg" alt="search">
                 </button>
             </div>
+
+
+            @if(selectedFilter && selectedFilter !== 'custom'){
+            <div class="activeFilterSelected ms-3">
+                @switch(selectedFilter){
+                @case ('yesterday') {
+                <p class="body-medium mb-0">Yesterday</p>
+                }
+                @case ('last_week') {
+                <p class="body-medium mb-0">Last 1 Week</p>
+                }
+                @case ('last_month') {
+                <p class="body-medium mb-0">Last 1 Month</p>
+                }
+                }
+                <button class="btn clearFilter ms-3" (click)="clearFilters()">
+                    <img src="assets/icons/close.svg" alt="close">
+                </button>
+            </div>
+            }
+
+
+            @if(selectedFilter === 'custom'){
+                <div class="customDatePickerWrapper ms-3">
+                    <mat-form-field class="customDatePicker">
+                        <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                            <input matStartDate formControlName="start" placeholder="YYYY/MM/D">
+                            <input matEndDate formControlName="end" placeholder="YYYY/MM/D">
+                        </mat-date-range-input>
+                        <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+                        <mat-datepicker-toggle matIconPrefix [for]="picker"></mat-datepicker-toggle>
+                        <mat-icon matIconSuffix (click)="clearFilters()">close</mat-icon>
+                        <mat-date-range-picker #picker></mat-date-range-picker>
+                    </mat-form-field>
+                    @if(range.invalid){
+                    <p class="text-danger mb-0 position-absolute subtitle-medium">Please select a valid date range</p>
+                    }
+                </div>
+            }
+
+
+
+            <!-- <div class="layoutWrapper"> -->
+            <button class="btn" class="filterButton btn" id="filterButton" [matMenuTriggerFor]="filterMenu">
+                <img src="../../../assets/icons/searchFilter.svg" alt="filter">
+                @if(selectedFilter){
+                <span class="filterCount">1</span>
+                }
+            </button>
+            <!-- </div> -->
+            <mat-menu #filterMenu="matMenu">
+                <button mat-menu-item (click)="applyFilter('yesterday')">Yesterday</button>
+                <button mat-menu-item (click)="applyFilter('last_week')">Last 1 Week</button>
+                <button mat-menu-item (click)="applyFilter('last_month')">Last 1 Month</button>
+                <button mat-menu-item (click)="openDatePicker()">Custom Date</button>
+            </mat-menu>
+
+
+
+            <button class="btn addPatientBtn" (click)="addPatient()">
+                <p class="body mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg" alt="addPatient"> Add
+                    New Patient</p>
+            </button>
             <div class="layoutWrapper">
                 <button class="btn active" (click)="toggleLayout('card')" [class.active]="selectedLayout === 'card'">
                     <img
@@ -26,13 +88,8 @@
                         [src]="selectedLayout === 'table'  ? '../../../assets/icons/textalign-leftActive.svg': '../../../assets/icons/textalign-left-inactive.svg'" />
                 </button>
             </div>
-            <button class="btn addPatientBtn" (click)="addPatient()">
-                <p class="body mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg" alt="addPatient"> Add
-                    New Patient</p>
-            </button>
         </div>
     </div>
-
     @if(selectedLayout === 'card'){
     <ng-container>
         <div class="patient-listing custom-scroll container-fluid p-0">
@@ -47,16 +104,25 @@
                                 <span>{{ patient?.name | initials}}</span>
                             </div>
                             <div class="detail">
-                                <p class="name" [matTooltip]="patient?.name && patient?.name">{{
-                                    patient?.name?patient?.name:'Patient name' }}</p>
-                                <p class="id-gender-age d-flex align-items-center"><span class="id">ID: {{
-                                        patient?.patient_id?patient?.patient_id:'--'}}</span>|<span class="gender">{{
-                                        (patient?.gender?patient?.gender:'--') | titlecase}}</span> ,
+                                <p class="name" *ngIf="patient?.name" [matTooltip]="patient.name">{{ patient.name }}</p>
 
-                                    <span class="age" style="margin-left:3px;">{{ patient?.age?patient?.age +
-                                        'years':'--' }}</span>
+                                <p class="id-gender-age d-flex align-items-center">
+                                    <ng-container *ngIf="patient?.patient_id">
+                                        <span class="id">ID: {{ patient.patient_id }}</span>
+                                        <span *ngIf="patient.gender || patient.age">|</span>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="patient?.gender">
+                                        <span class="gender">{{ patient.gender | titlecase }}</span>
+                                        <span *ngIf="patient.age">,</span>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="patient?.age">
+                                        <span class="age" style="margin-left:3px;">{{ patient.age }} years</span>
+                                    </ng-container>
                                 </p>
                             </div>
+
                         </div>
                     </div>
                     <div class="blood-height-weight">
@@ -119,7 +185,6 @@
                             <span>Remove</span>
                         </button>
                     </mat-menu>
-
                 </div>
                 <!-- <div class="start-new-consultation">
                                 @if(patient?.is_today){
@@ -131,10 +196,11 @@
             </div>
             }
             }@else{
-            <!-- <div class="no-record-found">
-                            <h1>Oops!</h1>
-                            <p>No record found. Please search for something else.</p>
-                        </div> -->
+            <div class="noRecord-Found d-flex justify-content-center align-items-center flex-column p-2 w-100">
+                <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span
+                        class="doctorName">{{authService.userData$().full_name}}</span></h1>
+                <p class="welcomeDescription font35-500 m-0">You don't have any patient yet!</p>
+            </div>
             }
         </div>
     </ng-container>
@@ -151,22 +217,20 @@
                     </ng-container> -->
 
                 <!-- Name Column -->
+                <ng-container matColumnDef="PatientName">
+                    <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Name </th>
+                    <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
+                        <div class="patientName d-flex align-items-center">
+                            <span>{{element.name|| '--'}} </span>
+                        </div>
+                    </td>
+                </ng-container>
                 <ng-container matColumnDef="PatientId">
                     <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Id </th>
                     <td mat-cell *matCellDef="let element" class="body-medium"> {{element.patient_id}} </td>
                 </ng-container>
 
                 <!-- Weight Column -->
-                <ng-container matColumnDef="PatientName">
-                    <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Name </th>
-                    <td mat-cell *matCellDef="let element; let i = index;" class="body-medium">
-                        <div class="patientName d-flex align-items-center">
-                            <span class="patientProfile subtitle-medium"
-                                [ngStyle]="{'background': patientGradients[i]}">{{element.patientName | initials}}
-                            </span> {{element.name}}
-                        </div>
-                    </td>
-                </ng-container>
 
                 <!-- Symbol Column -->
 
@@ -235,7 +299,7 @@
                         </button>
 
                         <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
-                            @if(element?.last_consultation_id){
+                            @if(this.consultationId){
                             <button mat-menu-item (click)="showConsulatation(element)" id="consultationhistroy"
                                 class="consultationhistroy">
                                 <span>Show Consultation History</span>
@@ -245,7 +309,7 @@
                                 class="editPatientDetails">
                                 <span>Edit Patient Details</span>
                             </button>
-                            @if(element?.last_consultation_id){
+                            @if(this.consultationId){
                             <button type="button" (click)="startNewSession(element)" mat-menu-item id="newRecording"
                                 class="newRecording">Start New
                                 Recording</button>
@@ -276,8 +340,10 @@
                 <tr mat-row *matRowDef="let row; columns: tableColumn;" [id]="row.id"></tr>
             </table>
             <ng-template #noDataTemplate>
-                <div class="no-data">
-                    <p class="text-center body-bold">No data found</p>
+                <div class="noRecord-Found d-flex justify-content-center align-items-center flex-column p-2 w-100">
+                    <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span
+                            class="doctorName">{{authService.userData$().full_name}}</span></h1>
+                    <p class="welcomeDescription font35-500 m-0">You don't have any patient yet!</p>
                 </div>
             </ng-template>
         </div>
@@ -286,43 +352,13 @@
 
 
 
+    <!-- Pagination -->
+    <mat-paginator [length]="totalItem" [pageSize]="pageSize" (page)="onPageChange($event)"></mat-paginator>
     <div class="search-term">
         @if(!isShowForm){
-        <!-- <div class="input-field">
-            <img (click)="searchPatient()" src="../../../assets/icons/dr-home/patient-session/go-active.svg" alt="go"
-                class="go">
-            <img src="../../../assets/icons/dr-home/patient-session/artificial-intelligence.svg" alt="ai" class="ai">
-            <form [formGroup]="searchForm">
-                <input type="search" formControlName="search" class="body"
-                    placeholder="Search for a Patient">
-            </form>
-        </div> -->
         }@else {
         <ng-container>
             <div class="consultationFormWrapper">
-                <!-- <form [formGroup]="consultationForm">
-                    <div class="form-group">
-                        <mat-form-field class="custom-form-field w-100 p-0" color="primary">
-                            <mat-label>Patient Type</mat-label>
-                            <mat-select placeholder="e.g In-patient *" class="selectSymptomes"
-                                formControlName="patient_type">
-                                <mat-option [value]="1">In-Patient</mat-option>
-                                <mat-option [value]="2">Out-Patient</mat-option>
-                            </mat-select>
-                        </mat-form-field>
-                    </div>
-                    <div class="form-group">
-                        <app-search-dropdown [formgroup]="consultationForm"
-                            [formcontrolname]="'symptoms'"></app-search-dropdown>
-                    </div>
-                </form> -->
-                <!-- <div class="ctaWrapper">
-                    <button class="clearAll body btn">Clear All</button>
-                    <button class="btn" (click)="submitConsultationPatient()">
-                        <img
-                            [src]="consultationForm.valid ? '../../../../assets/icons/dr-home/patient-session/go-active.svg':'../../../../assets/icons/dr-home/patient-session/go.svg'" />
-                    </button>
-                </div> -->
                 <app-patient-form [formStatus]="formStatus" [processStatus]="processStatus"
                     [patientDetails]="patientPayload" (refereshPatientList)="refershList($event)"
                     [componentType]="componentType"></app-patient-form>

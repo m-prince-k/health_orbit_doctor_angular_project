@@ -4,11 +4,10 @@ import { ChartviewComponent } from '../../../shared/components/chartview/chartvi
 import { PatientHistoryComponent } from '../patient-history/patient-history.component';
 
 @Component({
-  selector: 'app-home',
-  standalone: true,
-  imports: [SharedModule, ChartviewComponent, PatientHistoryComponent],
-  templateUrl: './home.component.html',
-  styleUrl: './home.component.scss'
+    selector: 'app-home',
+    imports: [SharedModule, ChartviewComponent, PatientHistoryComponent],
+    templateUrl: './home.component.html',
+    styleUrl: './home.component.scss'
 })
 export class HomeComponent {
 

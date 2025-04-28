@@ -1,17 +1,20 @@
 import { Component, Inject, OnInit, Optional, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { SharedModule } from '../../shared.module';
 interface cnfModelData {
-  type: string
-  name: string
+  title: string,
+  iconSrc: string,
+  message: string,
+  primaryBtnText:string,
+  secondaryBtnText:string
 };
 
 @Component({
-  selector: 'app-confirm',
-  standalone: true,
-  imports: [MatIconModule],
-  templateUrl: './confirm.component.html',
-  styleUrl: './confirm.component.scss'
+    selector: 'app-confirm',
+    imports: [SharedModule],
+    templateUrl: './confirm.component.html',
+    styleUrl: './confirm.component.scss'
 })
 export class ConfirmComponent implements OnInit {
 

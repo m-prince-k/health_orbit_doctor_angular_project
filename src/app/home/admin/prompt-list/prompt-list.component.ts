@@ -14,11 +14,10 @@ import { ToasterService } from '../../../shared/services/toaster.service';
 import { DateService } from '../../../shared/services/date.service';
 
 @Component({
-  selector: 'app-prompt-list',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './prompt-list.component.html',
-  styleUrl: './prompt-list.component.scss'
+    selector: 'app-prompt-list',
+    imports: [SharedModule],
+    templateUrl: './prompt-list.component.html',
+    styleUrl: './prompt-list.component.scss'
 })
 export class PromptListComponent implements AfterViewChecked{
   displayedColumns: string[] = ['Sr no', 'Template', 'Prompt Text', 'Template Type', 'Created Date','Edit', 'Status'];

@@ -1,0 +1,89 @@
+@import "../../../../theme/typography.scss";
+
+.template_listing {
+  background-color: #F2F0F4;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #EAE7EE;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tableLayout {
+  height: 100%;
+  overflow: auto;
+
+  .feedbackTable {
+    .patientProfile {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: red;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+    }
+  }
+  p{
+    font-size: 12px;
+  }
+  img{
+    margin-left: 11px;
+  };
+}
+
+.toolBar {
+  margin-bottom: 10px;
+
+  @media screen and (max-width:568px) {
+    flex-wrap: wrap;
+  }
+
+  .actionItems {
+    margin-left: auto;
+
+    @media screen and (max-width:568px) {
+      flex-wrap: wrap;
+    }
+  }
+
+  .layoutWrapper {
+    // border-right: 1px solid $Neutral_500;
+    margin-inline: 12px;
+
+    button {
+      background-color: #fff;
+      padding: 10px;
+      margin-right: 12px;
+      border-radius: 8px;
+      border: none;
+      transition: all 0.3s ease-in;
+
+      @media screen and (max-width:568px) {
+        margin-left: auto !important;
+      }
+
+      &.active {
+        // background-color: $primary_blue_100;
+        border: none;
+      }
+
+
+
+    }
+  }
+}
+
+.ellipsis {
+    max-width: 150px; 
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.example-section {
+  margin: 12px 0;
+}

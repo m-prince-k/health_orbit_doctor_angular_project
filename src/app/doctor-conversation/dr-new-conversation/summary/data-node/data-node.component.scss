@@ -1,0 +1,28 @@
+@use '../../../../../theme/color.scss' as *;
+
+
+.copyTitleButton{
+  cursor: pointer;
+  .copyButton{
+    opacity: 0;}
+  &:hover{
+    .copyButton{
+      opacity: 1;
+    }
+  }
+}
+
+
+.editable{
+    padding: 8px;
+    // border: 1px solid $primary_blue_500;
+    margin: 8px 0;
+    border: 1px solid $Neutral_500;
+    border-radius: 8px;
+    background: $Neutral_50;
+  
+  }
+
+  .templateString{
+    white-space: pre-line;
+  }

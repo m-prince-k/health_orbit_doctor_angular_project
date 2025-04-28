@@ -55,24 +55,23 @@ import { AddPaitent, ProcessStatus } from '../../enum/addPatient';
 import { ToasterService } from '../../services/toaster.service';
 
 @Component({
-  selector: 'app-suggestion-box',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    FormsModule,
-    MatMenuModule,
-    MatAutocompleteModule,
-    MatSelectModule,
-    TitleCasePipe,
-    MatInputModule,
-    MatDatepickerModule,
-    InitialsPipe,
-    MatChipsModule,
-    PatientFormComponent,
-  ],
-  templateUrl: './suggestion-box.component.html',
-  styleUrl: './suggestion-box.component.scss',
+    selector: 'app-suggestion-box',
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        FormsModule,
+        MatMenuModule,
+        MatAutocompleteModule,
+        MatSelectModule,
+        TitleCasePipe,
+        MatInputModule,
+        MatDatepickerModule,
+        InitialsPipe,
+        MatChipsModule,
+        PatientFormComponent,
+    ],
+    templateUrl: './suggestion-box.component.html',
+    styleUrl: './suggestion-box.component.scss'
 })
 export class SuggestionBoxComponent {
   @Input() isShowResult = false;
@@ -389,7 +388,6 @@ export class SuggestionBoxComponent {
         // Check if the result is in the cache
         if (this.patientCache[searchValue]) {
           this.filteredResult = this.patientCache[searchValue];
-          observer.next(); // Emit the cached result
           setTimeout(() => (this.isLoading = false), 1000);
         } else {
           // If not in cache, call the API
@@ -398,7 +396,6 @@ export class SuggestionBoxComponent {
               // Store the result in the cache
               this.patientCache[searchValue] = response?.data || [];
               this.filteredResult = this.patientCache[searchValue];
-              observer.next(); // Emit the new result
             },
             error: (error: HttpErrorResponse) => {
               this.filteredResult = [];
@@ -412,7 +409,6 @@ export class SuggestionBoxComponent {
       } else {
         // Reset to the backup result when input is cleared
         this.filteredResult = backupResult;
-        observer.next();
         setTimeout(() => (this.isLoading = false), 1000);
       }
     });

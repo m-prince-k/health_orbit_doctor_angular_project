@@ -18,17 +18,25 @@ import { PatientFormService } from '../../shared/components/patient-form/patient
 import { RecodingService } from '../../shared/services/recoding.service';
 import { DateService } from '../../shared/services/date.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule, MatDateRangePicker } from '@angular/material/datepicker';
+import { AuthService } from '../../shared/services/auth.service';
 
 
 @Component({
-  selector: 'dr-home',
-  standalone: true,
-  imports: [SharedModule, InitialsPipe, PatientFormComponent],
-  templateUrl: './dr-home.component.html',
-  styleUrls: ['./dr-home.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+    selector: 'dr-home',
+    imports: [SharedModule, InitialsPipe, PatientFormComponent],
+    templateUrl: './dr-home.component.html',
+    styleUrls: ['./dr-home.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrHomeComponent implements OnInit {
+  readonly range = new FormGroup({
+    start: new FormControl<Date | null>(null),
+    end: new FormControl<Date | null>(null),
+  });
+
   patientListData: any[] = [];
   backupPatientData: any[] = []
   searchForm!: FormGroup;
@@ -54,8 +62,11 @@ export class DrHomeComponent implements OnInit {
 
   // tableConfiguration 
 
-  tableColumn: string[] = ['PatientId', 'PatientName', 'Gender', 'Age', 'Blood', 'Weight', 'Consultations', 'PatientType', 'Lastvisit', 'LastActivity', 'Action'];
+  tableColumn: string[] = ['PatientName', 'PatientId', 'Gender', 'Age', 'Blood', 'Weight', 'Consultations', 'PatientType', 'Lastvisit', 'LastActivity', 'Action'];
   dataSource: any = [];
+  pageSize: number = 12;
+  page: number = 1;
+  totalItem!: number;
 
 
   chnageDetc = inject(ChangeDetectorRef);
@@ -63,12 +74,15 @@ export class DrHomeComponent implements OnInit {
   patientFormService = inject(PatientFormService);
   recordingService = inject(RecodingService);
   dateService = inject(DateService);
+  authService = inject(AuthService);
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
   @ViewChild('editPatientConfirmation', { static: true }) editPatientConfirmation!: TemplateRef<unknown>;
   @ViewChild('addPatientConfirmation', { static: true }) addPatientConfirmation!: TemplateRef<unknown>;
-
+  isCustomDateSelected: boolean = false;
+  selectedFilter: string | null = null;
+  selectedFilterName: string = '';
   constructor(
     private router: Router,
     private conversationService: ConversationService,
@@ -77,10 +91,13 @@ export class DrHomeComponent implements OnInit {
     private patientService: PatientService
 
   ) {
-    this
   }
+  @ViewChild('picker') picker!: MatDateRangePicker<Date>;
 
-
+  openDatePicker(){
+    this.clearFilters();
+    this.selectedFilter = 'custom'; 
+  }
   // @HostListener('document:click', ['$event'])
   onClick(event: any) {
     const target = (event.target as HTMLElement);
@@ -89,26 +106,45 @@ export class DrHomeComponent implements OnInit {
     this.selectedIndex = null
   }
 
+  onPageChange(event: any) {
+    this.page = event.pageIndex + 1;
+    this.pageSize = event.pageSize;
+    this.getPatientList('');
+  }
+
   ngOnInit(): void {
     this.newConsultationForm();
     this.conversationService.isTranslate.set(true);
     this.searchForm = new FormGroup({
       search: new FormControl('')
     });
+    this.range.valueChanges.subscribe((value) => {
+      if (value.start && value.end) {
+        this.getPatientList('');
+      }
+    });
     this.getPatientList('');
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
     this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
       next: (response: string) => {
         if (response) {
+          this.clearFilters()
           this.getPatientList(response)
-        }else{
+        } else {
           this.getPatientList('')
         }
       }
     })
   }
+  formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
 
-  addPatient(){
+    return `${year}-${month}-${day}`;
+  }
+
+  addPatient() {
     this.componentType = 'AddPatientModalForm';
     this.dialogRef = this.modalService.open(this.editPatientConfirmation, {
       panelClass: 'editPatient',
@@ -224,9 +260,9 @@ export class DrHomeComponent implements OnInit {
       },
       error: (error) => {
         this.toasterService.showToaster({
-        title: 'Error',
-        message: error?.error?.message || error.error
-      }, 'error-light')
+          title: 'Error',
+          message: error?.error?.message || error.error
+        }, 'error-light')
       },
       complete: () => {
 
@@ -243,16 +279,21 @@ export class DrHomeComponent implements OnInit {
   }
   getPatientList(search_key: string) {
     const payload = {
-      search_key: search_key
+      search_key: search_key,
+      page: this.page,
+      time_filter: this.selectedFilter,
+      start_date: this.range.get('start')?.value ? this.formatDate(this.range.get('start')?.value as Date) : '',
+      end_date: this.range.get('end')?.value ? this.formatDate(this.range.get('end')?.value as Date) : '',
     };
     this.conversationService.getAllPatient(payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         if (res?.data) {
+          this.totalItem = res?.meta?.total;
           this.patientListData = res.data;
-          this.patientListData = this.patientListData.map((patientList:any)=>{
+          this.patientListData = this.patientListData.map((patientList: any) => {
             return {
               ...patientList,
-              lastvisit:this.dateService.formatToDDMMYYYY(patientList?.lastvisit)
+              lastvisit: this.dateService.formatToDDMMYYYY(patientList?.lastvisit)
             }
           })
           this.patientListData.forEach(() => this.patientGradients.push(this.randomGradient()));
@@ -270,32 +311,38 @@ export class DrHomeComponent implements OnInit {
               lastvisit: data?.lastvisit || '',
               last_activity: data?.last_activity || '--',
               patient_model_id: data.patient_model_id || '--',
-              last_consultation_id: data.last_consultation_id || '--',
+              last_consultation_id: data.last_consultation_id || null,
               isToday: data.is_today || false,
               uuid: data.uuid || '--',
               id: data.id || '--'
             }
           })
           this.consultationId = res?.data?.last_consultation_id;
+          console.log(this.consultationId, 'consultationId');
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
             this.toasterService.showToaster({
-              title: 'Error',
-              message:'You do not have any patient yet!'
-            }, 'error-light')
+              message: res?.message
+            }, 'info-light')
           }
           this.chnageDetc.detectChanges();
         }
       },
-      error: (err:HttpErrorResponse) => {
-        if(err.status === 404){
+      error: (err: HttpErrorResponse) => {
+        if (err.status === 404) {
+          this.toasterService.showToaster({
+            message: err?.error?.message || err?.error
+          }, 'info-light');
+          this.patientListData = [];
+          this.dataSource = [];
+          this.totalItem = 0;
+        } else {
           this.toasterService.showToaster({
             title: 'Error',
-            message:'You do not have any patient yet!'
+            message: err?.error?.message || err?.error
           }, 'error-light')
-          this.patientListData = [];
-          this.chnageDetc.detectChanges();
         }
+        this.chnageDetc.detectChanges();
       },
     });
   }
@@ -330,9 +377,9 @@ export class DrHomeComponent implements OnInit {
         },
         error: (error) => {
           this.toasterService.showToaster({
-        title: 'Error',
-        message: error?.error?.message || error.error
-      }, 'error-light')
+            title: 'Error',
+            message: error?.error?.message || error.error
+          }, 'error-light')
         },
         complete: () => {
           this.consultationForm.reset();
@@ -397,7 +444,7 @@ export class DrHomeComponent implements OnInit {
           if (response && response?.status === 200) {
             this.toasterService.showToaster({
               title: 'Success',
-              message:"Patient Details Updated"
+              message: "Patient Details Updated"
             }, 'success-light')
             this.refershList(true);
             this.dialogRef.close();
@@ -407,6 +454,27 @@ export class DrHomeComponent implements OnInit {
     }
   }
 
+  applyFilter(filterType: string) {
+    this.selectedFilter = filterType;
+    if (this.selectedFilter === "yesterday") {
+      this.selectedFilterName = 'Last 1 Day';
+    } else if (this.selectedFilter === "last_week") {
+      this.selectedFilterName = 'Last 1 Week';
+    } else if (this.selectedFilter === "last_month") {
+      this.selectedFilterName = 'Last 1 Month';
+    }
+
+    this.isCustomDateSelected = false;
+    console.log('Filter applied:', filterType);
+    this.getPatientList('');
+  }
+
+  clearFilters() {
+    this.selectedFilter = null;
+    this.isCustomDateSelected = false;
+    this.range.reset();
+    this.getPatientList('');
+  }
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();

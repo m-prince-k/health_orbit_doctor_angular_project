@@ -6,13 +6,12 @@ import { EncryptionService } from '../../../services/encryption-service';
 import { provideNativeDateAdapter } from '@angular/material/core';
 
 @Component({
-  selector: 'app-doctor-profile',
-  standalone: true,
-  imports: [SharedModule, HeaderComponent],
-  templateUrl: './doctor-profile.component.html',
-  styleUrl: './doctor-profile.component.scss',
-  providers: [provideNativeDateAdapter()],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-doctor-profile',
+    imports: [SharedModule, HeaderComponent],
+    templateUrl: './doctor-profile.component.html',
+    styleUrl: './doctor-profile.component.scss',
+    providers: [provideNativeDateAdapter()],
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DoctorProfileComponent implements OnInit {
   profileUrls: string = '';

@@ -11,11 +11,10 @@ import { DoctorService } from '../../../shared/services/doctor.service';
 import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
-  selector: 'app-user-list',
-  standalone: true,
-  imports: [SharedModule],
-  templateUrl: './user-list.component.html',
-  styleUrl: './user-list.component.scss'
+    selector: 'app-user-list',
+    imports: [SharedModule],
+    templateUrl: './user-list.component.html',
+    styleUrl: './user-list.component.scss'
 })
 export class UserListComponent {
     displayedColumns: string[] = ['Sr no', 'Doctor Name', 'Email', 'Country', 'Created Date'];

@@ -77,81 +77,17 @@
                 }
                 <div class="summary py-4 w-100">
                     <mat-accordion>
-                        @if (summaryData && summaryData.length) {
+                        @if (summaryData) {
                         <mat-expansion-panel [expanded]="true">
                             <mat-expansion-panel-header>
                                 <mat-panel-title>Summary</mat-panel-title>
                             </mat-expansion-panel-header>
                         
+                            <ng-container>
                                 <div class="p-3 summary-wrapper">
-                                    @if(summaryData.length){
-                                    @for (item of summaryData; track $index) {
-                                    @if(item){
-                                    @if(item.primary_key){
-                                    <p class="headline-bold title" style="color: #A5666C;">{{item.primary_key}}
-                                    </p>
-                                    }
-                                    @if(checkArray(item.value)){
-                                    <ul>
-                                        @for (subItem of item.value; track $index) {
-                                        @if(checkObject(subItem)){
-                                        @if(subItem.primary_key && subItem.value[0] !== "[not provided]"){
-                                        <p class="body-bold title" style="color: #A5666C;">
-                                            {{subItem.primary_key}}</p>
-                                        }
-                                        @if(checkArray(subItem.value)){
-                                        <ul>
-                                            @for (item of subItem.value; track $index) {
-                                            @if(checkObject(item)){
-                                            <p class="subtitle-bold title" style="color: #A5666C;">
-                                                {{item.primary_key}}</p>
-                                            @for (childItem of item.value; track $index) {
-
-                                                @if(checkObject(childItem)){
-                                                    <p class="subtitle-medium title" style="color: #A5666C;">
-                                                        {{childItem.primary_key}}</p>
-                                                    <ul>
-                                                        @for (subChildItem of childItem.value; track $index) {
-                                                            <li class="body my-2" [innerHTML]="subChildItem || 'Not Applicable'">
-                                                                {{subChildItem}}
-                                                            </li>  
-                                                        }
-                                                    </ul>
-                                                }@else {
-                                                    <li class="body my-2" [innerHTML]="childItem || 'Not Applicable'">
-                                                        {{childItem}}
-                                                    </li>
-                                                }
-                                            }
-                                            }@else {
-                                            @if(item !== '[not provided]'){
-                                            <li class="body my-2" [innerHTML]="item || 'Not Applicable'"
-                                                >
-                                                {{item}}
-                                            </li>
-                                            }
-                                            }
-                                            }
-                                        </ul>
-                                        }@else {
-                                        <p class="body my-2">{{subItem.value || 'Not Applicable'}}</p>
-                                        }
-
-                                        }@else {
-                                        <li class="body my-2" [innerHTML]="subItem || 'Not Applicable'"
-                                            >
-                                        </li>
-                                        }
-                                        }
-                                    </ul>
-                                    } @else{
-                                        <p  class="body my-2"  [innerHTML]="item.value"></p>
-                                    }
-                                    }
-                                    }
-                                    }
-
+                                   <app-summary [summaryData]="summaryData"></app-summary>
                                 </div>
+                            </ng-container>
 
                         </mat-expansion-panel>
                         }@else {

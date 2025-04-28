@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, ApplicationConfig, ErrorHandler } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, importProvidersFrom, inject, provideAppInitializer } from '@angular/core';
 import { provideRouter, Router, withRouterConfig } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -9,6 +9,8 @@ import { provideToastr } from 'ngx-toastr';
 import { DateAdapter, provideNativeDateAdapter} from '@angular/material/core';
 import { CustomDateAdapter } from './shared/util/customdateFormat';
 import * as Sentry from "@sentry/angular";
+import { RECAPTCHA_V3_SITE_KEY, RecaptchaV3Module} from 'ng-recaptcha';
+import { environment } from '../environments/environment';
 
 // export const appConfig: ApplicationConfig = {
 //   providers: [provideRouter(routes, withRouterConfig({
@@ -41,12 +43,11 @@ export const appConfig: ApplicationConfig = {
     provide: Sentry.TraceService,
     deps: [Router],
   },
+  importProvidersFrom(RecaptchaV3Module),
   {
-    provide: APP_INITIALIZER,
-    useFactory: () => () => {},
-    deps: [Sentry.TraceService],
-    multi: true,
-  },
+    provide:RECAPTCHA_V3_SITE_KEY,
+    useValue:environment.reCaptcha.siteKey
+  }
 
 ]
 };

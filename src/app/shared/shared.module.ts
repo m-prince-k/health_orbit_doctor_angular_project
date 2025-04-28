@@ -30,11 +30,13 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatStepperModule} from '@angular/material/stepper';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import { SuggestionBoxComponent } from './components/suggestion-box/suggestion-box.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { PatientFormComponent } from './components/patient-form/patient-form.component';
+import { OverlayModule } from '@angular/cdk/overlay';
 @NgModule({
   declarations: [
 
@@ -82,7 +84,10 @@ import { PatientFormComponent } from './components/patient-form/patient-form.com
     MatProgressBarModule,
     MatExpansionModule,
     ReactiveFormsModule,
+    MatChipsModule,
+    OverlayModule,
     FormsModule,
+    MatStepperModule
   ],
   exports: [
     CommonModule,
@@ -127,7 +132,10 @@ import { PatientFormComponent } from './components/patient-form/patient-form.com
     MatProgressBarModule,
     MatExpansionModule,
     ReactiveFormsModule,
+    OverlayModule,
     FormsModule,
+    MatStepperModule
+
   ]
 })
 export class SharedModule { }
