@@ -263,7 +263,6 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
   getSelectedTemp(selectedTemplete:string){
-    console.log(selectedTemplete,"selectedTemplete");
     this.selectedPromptId = +selectedTemplete;
     localStorage.setItem('lastselectedPrompt',this.selectedPromptId.toString());
 
@@ -1215,8 +1214,6 @@ export class DrNewConversationComponent implements OnInit {
             this.selectedPromptId = +lastSelectedId;
           }
           this.templateListBackup = this.templateList;
-
-          console.log(this.templateList, "new templateList")
         }
       }
     })
@@ -1280,7 +1277,6 @@ export class DrNewConversationComponent implements OnInit {
   private setPatientData(data: any) {
     this.consultationData = data?.consultations || null;
     const conversationType = this.encryptionService.getDecryptedData('session_type')!;
-    console.log(conversationType, "conversationType");
     if (conversationType === conversationOptions.Start_New_Conversation) {
       this.consultationData.unshift({
         created_at:this.dateService.formatToFullDateWithTime(new Date()),
@@ -1618,7 +1614,6 @@ export class DrNewConversationComponent implements OnInit {
     this.fetchTemplate();
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
     if (lastSelectedId) {
-      console.log(lastSelectedId,"  ")
       this.templateList.forEach((template: any) => {
         if (template?.id === +lastSelectedId) {
           template.selected = true;
@@ -2483,7 +2478,6 @@ export class DrNewConversationComponent implements OnInit {
 
 
   closeFeedbackForm(): void {
-    console.log('Feedback form closed with:', event);
     this.dialogRef.close();
   }
   ngOnDestroy() {

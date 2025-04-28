@@ -285,7 +285,7 @@
                         </button>
 
                         <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
-                            @if(this.consultationId){
+                            @if(element.last_consultation_id){
                             <button mat-menu-item (click)="showConsulatation(element)" id="consultationhistroy"
                                 class="consultationhistroy">
                                 <span>Show Consultation History</span>
@@ -295,7 +295,7 @@
                                 class="editPatientDetails">
                                 <span>Edit Patient Details</span>
                             </button>
-                            @if(this.consultationId){
+                            @if(element.last_consultation_id){
                             <button type="button" (click)="startNewSession(element)" mat-menu-item id="newRecording"
                                 class="newRecording">Start New
                                 Recording</button>
