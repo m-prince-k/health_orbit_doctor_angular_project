@@ -437,8 +437,6 @@ export class CreateConversationComponent implements OnInit {
     this.conversationService.createSummary$.set(false);
     this.conversationService.selectedLangugae.set('en');
     this.conversationService.selectConversation$.set(1);
-    this.conversationService.isTranslate.set(false);
-    this.conversationService.isTranslate.set(true);
     this.conversationService.userChoice$.set(null);
     const encryptedSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation)
     localStorage.setItem('session_type', encryptedSession);
@@ -638,7 +636,6 @@ export class CreateConversationComponent implements OnInit {
         this.router.navigateByUrl(`/doctor/home/${patientId}`);
         this.conversationService.startstep.set(1);
         this.conversationService.userChoice$.set('');
-        this.conversationService.isTranslate.set(true);
         this.conversationService.disableControl$.set(false);
       }
     })

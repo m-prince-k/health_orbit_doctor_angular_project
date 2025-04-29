@@ -32,8 +32,8 @@ export enum optionValue {
 
 export enum conversationOptions{
     Start_New_Conversation = 'Start New Consultation',
-    Follow_Up_Conversation = 'Follow up Conversation'
-
+    Follow_Up_Conversation = 'Follow up Conversation',
+    Show_Consultation_History = 'Show Consultation History'
 }
 
 

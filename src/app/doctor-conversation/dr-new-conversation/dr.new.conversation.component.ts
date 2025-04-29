@@ -213,6 +213,7 @@ export class DrNewConversationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.conversationService.isTranslate.update((prevValue)=>prevValue = true);
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.patientContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = true);
     this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
@@ -262,7 +263,6 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
   getSelectedTemp(selectedTemplete:string){
-    console.log(selectedTemplete,"selectedTemplete");
     this.selectedPromptId = +selectedTemplete;
     localStorage.setItem('lastselectedPrompt',this.selectedPromptId.toString());
 
@@ -684,20 +684,22 @@ export class DrNewConversationComponent implements OnInit {
     const formData = new FormData();
 
     formData.append('session_type', isRetry ? '2' : this.getSessionType());
-    formData.append('session_model_id', this.getDecryptedData('last_session_modal_id'));
+    if(this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation){
+      formData.append('session_model_id', this.getDecryptedData('last_session_modal_id'));
+    }
     formData.append('audio_file', isAudioRecorded);
     formData.append('type_id', '1');
+    formData.append('uuid', this.route.snapshot.params['id']);
     formData.append('language', this.conversationService.selectedLangugae());
     formData.append('language_codes', this.conversationService.inputLanguage$());
     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
 
-    const lastConsultationId = this.getDecryptedData('last_consultation_id');
-    if (lastConsultationId) {
-      formData.append('last_consultation_id', lastConsultationId);
+    if(this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation){
+      const lastConsultationId = this.getDecryptedData('last_consultation_id');
+      if (lastConsultationId) {
+        formData.append('last_consultation_id', lastConsultationId);
+      }
     }
-
-    formData.append('conversation_type', this.conversationService.selectConversation$().toString());
-
     return formData;
   }
 
@@ -750,13 +752,19 @@ export class DrNewConversationComponent implements OnInit {
     this.update_transcript(response?.data?.transcript);
     this.update_file_url(response?.data?.file_url);
     this.transcripttion_id = response?.data?.id;
+    if(this.consultationData.length > 0){
+      this.consultationData.shift();
+      this.consultationData.unshift(response?.data?.consultations);
+    }else{
+      this.consultationData.unshift(response?.data?.consultations);
+    }
 
-    this.sessionList = response?.data?.sessions
-      .sort((a: any, b: any) => a.id - b.id)
-      .map((session: any) => ({
-        ...session,
-        created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
-      }));
+    this.sessionList = response?.data?.consultations?.sessions.sort((a: any, b: any) => a.id - b.id)
+    .map((session: any) => ({
+      ...session,
+      created_at: this.dateService.formatToFullDateWithTime(session?.created_at),
+    }));
+     
 
     this.sessionList[this.sessionList.length - 1].selected = true;
 
@@ -775,7 +783,6 @@ export class DrNewConversationComponent implements OnInit {
     this.is_summary_available = false;
     this.ngZone.run(() => {
       this.isTranscriptGenerated = true;
-      this.conversationService.isTranslate.set(false);
     });
 
     const lastConsultationId = this.encryptionService.encrypt(response?.data?.last_consultation_id);
@@ -1198,7 +1205,7 @@ export class DrNewConversationComponent implements OnInit {
         if (res) {
           this.isProseSelected = false;
           this.selectedPromptId = res?.data?.filter((template:any)=>template.name === "Prose Template")[0]?.id;
-          this.quickTemplateSelection = res?.data?.filter((template:any)=>template.name === "Prose Template" || template.name === "SOAP 2.0" || template.name === "CHAP 2.0").sort((a:any, b:any)=>b.id - a.id);
+          this.quickTemplateSelection = res?.data?.filter((template:any)=>template.name === "Prose Template" || template.name === "SOAP" || template.name === "CHAP").sort((a:any, b:any)=>b.id - a.id);
           this.templateList = res?.data?.map((template: any) => {
             return { ...template, selected: false };
           });
@@ -1207,8 +1214,6 @@ export class DrNewConversationComponent implements OnInit {
             this.selectedPromptId = +lastSelectedId;
           }
           this.templateListBackup = this.templateList;
-
-          console.log(this.templateList, "new templateList")
         }
       }
     })
@@ -1260,8 +1265,8 @@ export class DrNewConversationComponent implements OnInit {
         error: (error) => {
         },
         complete: () => {
-          const conversationType = this.encryptionService.getDecryptedData('session_type')! || this.conversationService.conversationType();
-          if (conversationType !== conversationOptions.Follow_Up_Conversation) {
+          const conversationType = this.encryptionService.getDecryptedData('session_type')!;
+          if (conversationType === conversationOptions.Show_Consultation_History) {
             this.handleComplete();
           }
         }
@@ -1271,6 +1276,13 @@ export class DrNewConversationComponent implements OnInit {
 
   private setPatientData(data: any) {
     this.consultationData = data?.consultations || null;
+    const conversationType = this.encryptionService.getDecryptedData('session_type')!;
+    if (conversationType === conversationOptions.Start_New_Conversation) {
+      this.consultationData.unshift({
+        created_at:this.dateService.formatToFullDateWithTime(new Date()),
+        title:`Consultation ${this.consultationData.length + 1}`
+      })
+    }
     this.currentConsultation = data?.myConsultation || null;
     this.patientData.name = data?.name || null;
     this.askAiService.patientDetails$.update((prevValue) => prevValue = {
@@ -1602,7 +1614,6 @@ export class DrNewConversationComponent implements OnInit {
     this.fetchTemplate();
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
     if (lastSelectedId) {
-      console.log(lastSelectedId,"  ")
       this.templateList.forEach((template: any) => {
         if (template?.id === +lastSelectedId) {
           template.selected = true;
@@ -2467,10 +2478,10 @@ export class DrNewConversationComponent implements OnInit {
 
 
   closeFeedbackForm(): void {
-    console.log('Feedback form closed with:', event);
     this.dialogRef.close();
   }
   ngOnDestroy() {
+    this.conversationService.isTranslate.update((prevValue)=>prevValue = false);
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = false);
 

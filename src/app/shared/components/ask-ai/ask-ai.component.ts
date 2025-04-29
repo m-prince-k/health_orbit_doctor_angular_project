@@ -354,8 +354,6 @@ export class AskAiComponent {
             this.selectedFiles = [];
           }
 
-        } else {
-          console.error('Failed to load messages:', response.message);
         }
       },
       (error: HttpErrorResponse) => {

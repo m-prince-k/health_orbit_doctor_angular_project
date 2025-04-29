@@ -125,7 +125,6 @@ export class DataNodeComponent {
 
 
   async copyDataBasedOnSection() {
-    console.log(this.summaryOuputContainer.nativeElement.innerHTML);
     const summaryContainer = this.summaryOuputContainer.nativeElement;
     const textArea = document.createElement('textarea');
     if (textArea) {
