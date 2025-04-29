@@ -58,6 +58,7 @@
                     </div>
                 </div>
             </div>
+            
             @if (!showEditPermissions) {
             <div class="ctaWrapper">
                 <button class="managePermission" (click)="setPermission()" [disabled]="createTemplateForm.invalid">
@@ -71,12 +72,13 @@
             @if (showEditPermissions) {
             <div class="permission">
                 <div class="editTemplateWrapper mt-4">
-                    <!-- <p class="managePermission"> -->
                     <div class="d-flex align-items-center justify-content-between">
                         <p class="mb-0 headline-medium">Manage Permissions & Access</p>
-                        <button class="edit btn" (click)="editPermission()">
-                            <img src="../../../assets/icons/edit.svg" alt="edit">
-                        </button>
+                        @if(!templateStatus){
+                            <button class="edit btn" (click)="editPermission()">
+                                <img src="../../../assets/icons/edit.svg" alt="edit">
+                            </button>
+                        }
                     </div>
                     <div class="row mt-2">
                         @if(patchTemplatePermission){
@@ -131,6 +133,22 @@
                         </div>
                     </div>
                 </div>
+                @if(templateStatus){
+                    <div class="templateStatusDropdown mt-4">
+                        <div class="form-control-group">
+                            <mat-label class="custom-label">Select Status</mat-label>
+                            <mat-form-field appearance="outline" class="custom-form-field">
+                                <mat-select class="custom-form-control">
+                                    <mat-option value="todo">Requested</mat-option>
+                                    <mat-option value="In progress">In Progress</mat-option>
+                                    <mat-option value="Ready to QA">Ready to QA</mat-option>
+                                    <mat-option value="Approved">Approved</mat-option>
+                                    <mat-option value="Published">Published</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                }
                 <div class="ctaWrapper d-flex align-items-center justify-content-end">
                     <button class="cancelBtn" (click)="saveAsDraft()">
                         <p class=" mb-0 body">Save as draft</p>

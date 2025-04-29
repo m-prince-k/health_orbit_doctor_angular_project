@@ -66,6 +66,7 @@ export class TemplateCreateFormComponent {
   showEditPermissions: boolean = false;
   save_asDraft: boolean = false;
   template_id?: number;
+  templateStatus!:string | null;
   orgSelectedSpecialities: any = null;
   allOrgDoctors: any[] | undefined;
   templateOrganisation: any;
@@ -151,6 +152,7 @@ export class TemplateCreateFormComponent {
       if (res && res.status === 200) {
         // this.CommonService.setTemplateData(res?.data);
         const templateData = res.data[0];
+        this.templateStatus = res.data[0]?.status;
         this.createTemplateForm.patchValue({
           name:templateData?.name,
           description:templateData?.description,

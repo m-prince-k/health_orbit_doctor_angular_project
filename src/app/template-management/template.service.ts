@@ -52,4 +52,8 @@ export class TemplateService {
   requestTemplate(payload:FormData){
     return this.http.post(`${environment.url}${this.requestTemplateURL}`, payload);
   }
+
+  changeTemplateStatus(templateId:number, payload:{status:string}){
+    return this.http.post(`${environment.url}templates/request/status/${templateId}/update`,payload)
+  }
 }

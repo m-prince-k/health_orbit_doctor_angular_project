@@ -69,7 +69,7 @@
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Specialty</th>
                 <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
                     @for (data of element.template_access_records?.[0]?.specialities; track $index) {
-                        <span [matTooltip]="data.name">{{data.name +', '}}</span>
+                    <span [matTooltip]="data.name">{{data.name +', '}}</span>
                     }
                 </td>
             </ng-container>
@@ -78,18 +78,24 @@
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Organization</th>
                 <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
                     @for (data of element.template_access_records?.[0]?.organisations; track $index) {
-                        <span [matTooltip]="data.name + ', '">{{data.name +', '}}</span>
+                    <span [matTooltip]="data.name + ', '">{{data.name +', '}}</span>
                     }
                 </td>
             </ng-container>
-
             <ng-container matColumnDef="Status">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Status</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    {{ element.status === 'todo' ? 'Requested':element.status}}
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Active">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Active</th>
                 <td mat-cell *matCellDef="let element" class="body-medium"
                     [ngStyle]="{'color': element.status === 'draft' ? '#554864' : (element.is_active ? 'green' : 'red')}">
                     {{ element.status === 'draft' ? 'Draft' : (element.is_active ? 'Active' : 'In-active') }}
                 </td>
             </ng-container>
+
             <ng-container matColumnDef="Visibility">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Visibility</th>
                 <td mat-cell *matCellDef="let element" class="body-medium">
@@ -109,6 +115,17 @@
                         <img src="assets/icons/Union.svg" alt="more" />
                     </button>
                     <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
+                        @if(element.status){
+                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails" (click)="switichStatus(element.id, 'in-progress')">
+                            <span>In Progress</span>
+                        </button>
+                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails" (click)="switichStatus(element.id, 'in-qa')">
+                            <span>Ready to QA</span>
+                        </button>
+                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails" (click)="switichStatus(element.id, 'published')">
+                            <span>Publish</span>
+                        </button>
+                        }
                         <button mat-menu-item id="editPatientDetails" class="editPatientDetails"
                             (click)="editTemplate(element.id)">
                             <span>Edit</span>
