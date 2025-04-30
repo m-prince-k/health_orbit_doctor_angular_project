@@ -123,7 +123,7 @@
                             (change)="uploadFile($event)" />
                         </div>
                         @if(templateRequestForm.get('file_name')?.hasError('required') && templateRequestForm.touched){
-                            <mat-error class="body text-danger p-0">Template Name is required</mat-error>
+                            <mat-error class="body text-danger p-0">Template Document is required</mat-error>
                         }
                         <mat-hint class="subtitle uploadHint">Kindly upload a PDF or DOCX file that contains text content.
                             Make sure the file is not scanned or image-based, as we require selectable text for processing.</mat-hint>
