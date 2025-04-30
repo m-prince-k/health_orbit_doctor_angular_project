@@ -57,6 +57,22 @@
                         </mat-radio-group>
                     </div>
                 </div>
+                <div class="col-12">
+                    @if(templateStatus && !isActiveTemplate){
+                        <div class="templateStatusDropdown mt-4">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Select Status</mat-label>
+                                <mat-form-field appearance="outline" class="custom-form-field">
+                                    <mat-select class="custom-form-control" formControlName="status" (selectionChange)="switchStatus($event)">
+                                        <mat-option value="in_progress">In Progress</mat-option>
+                                        <mat-option value="ready_to_qa">Ready to QA</mat-option>
+                                        <mat-option value="ready_to_publish">Publish</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    }
+                </div>
             </div>
             
             @if (!showEditPermissions) {
@@ -133,29 +149,15 @@
                         </div>
                     </div>
                 </div>
-                @if(templateStatus){
-                    <div class="templateStatusDropdown mt-4">
-                        <div class="form-control-group">
-                            <mat-label class="custom-label">Select Status</mat-label>
-                            <mat-form-field appearance="outline" class="custom-form-field">
-                                <mat-select class="custom-form-control">
-                                    <mat-option value="todo">Requested</mat-option>
-                                    <mat-option value="In progress">In Progress</mat-option>
-                                    <mat-option value="Ready to QA">Ready to QA</mat-option>
-                                    <mat-option value="Approved">Approved</mat-option>
-                                    <mat-option value="Published">Published</mat-option>
-                                </mat-select>
-                            </mat-form-field>
-                        </div>
-                    </div>
-                }
                 <div class="ctaWrapper d-flex align-items-center justify-content-end">
                     <button class="cancelBtn" (click)="saveAsDraft()">
                         <p class=" mb-0 body">Save as draft</p>
                     </button>
-                    <button class="save" (click)="createTemplatePayload()">
-                        <p class=" mb-0 body">Publish</p>
-                    </button>
+                    @if(templateStatus === 'ready_to_publish' || !templateStatus){
+                        <button class="save" (click)="createTemplatePayload()">
+                            <p class=" mb-0 body">Publish</p>
+                        </button>
+                    }
                 </div>
             </div>
             }

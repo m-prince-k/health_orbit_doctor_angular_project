@@ -85,7 +85,12 @@
             <ng-container matColumnDef="Status">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Status</th>
                 <td mat-cell *matCellDef="let element" class="body-medium">
-                    {{ element.status === 'todo' ? 'Requested':element.status}}
+                    @if(element.status){
+                        {{ element.status === 'todo' ? 'Requested':element.status === 'in_progress' ? 'In Progress' : element.status ==='ready_to_qa' ? 'Ready to QA': element?.status === 'ready_to_publish' && element.is_draft ? 'Draft':'Live'}}
+                    }@else {
+                        {{element.is_active ? 'Live' : element?.is_draft ? 'Draft':'--'}}
+                    }
+                    
                 </td>
             </ng-container>
             <ng-container matColumnDef="Active">
@@ -101,7 +106,7 @@
                 <td mat-cell *matCellDef="let element" class="body-medium">
                     <section class="example-section">
                         <mat-slide-toggle color="primary" class="example-margin custom-slide-toggle"
-                            [checked]="element.is_active" [disabled]="element.status === 'draft'"
+                            [checked]="element.is_active" [disabled]="element.is_draft"
                             (change)="toggleStatus(element)">
                         </mat-slide-toggle>
                     </section>
@@ -115,17 +120,6 @@
                         <img src="assets/icons/Union.svg" alt="more" />
                     </button>
                     <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
-                        @if(element.status){
-                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails" (click)="switichStatus(element.id, 'in-progress')">
-                            <span>In Progress</span>
-                        </button>
-                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails" (click)="switichStatus(element.id, 'in-qa')">
-                            <span>Ready to QA</span>
-                        </button>
-                        <button mat-menu-item id="editPatientDetails" class="editPatientDetails" (click)="switichStatus(element.id, 'published')">
-                            <span>Publish</span>
-                        </button>
-                        }
                         <button mat-menu-item id="editPatientDetails" class="editPatientDetails"
                             (click)="editTemplate(element.id)">
                             <span>Edit</span>

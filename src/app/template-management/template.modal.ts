@@ -7,14 +7,14 @@ export interface GENERATETEMPLATE {
     speciality: Array<number> | [],
     visibility_to: Array<number> | [],
     template_id: number,
+    status:string
 }
 
 
 export const TEMPLATESTATUS = {
     REQUESTED: 'todo',
-    INPROGRESS: 'In progress',
-    READYTOQA: 'Ready to QA',
-    APPROVED: 'Approved',
-    PUBLISHED: 'Published'
+    INPROGRESS: 'in_progress',
+    READYTOQA: 'ready_to_qa',
+    PUBLISHED: 'ready_to_publish',
 
 }
