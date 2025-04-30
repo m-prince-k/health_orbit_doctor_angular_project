@@ -153,7 +153,7 @@
                     <button class="cancelBtn" (click)="saveAsDraft()">
                         <p class=" mb-0 body">Save as draft</p>
                     </button>
-                    @if(templateStatus === 'ready_to_publish' || !templateStatus){
+                    @if(templateStatus === 'ready_to_publish' || !templateStatus || templateStatus === 'published'){
                         <button class="save" (click)="createTemplatePayload()">
                             <p class=" mb-0 body">Publish</p>
                         </button>
