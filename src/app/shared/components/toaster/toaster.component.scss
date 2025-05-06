@@ -50,7 +50,7 @@
         }
     }
 
-    &.error-light{
+    &.error-light {
         background-color: $Error_100;
 
         .contentWrapper {
@@ -60,14 +60,15 @@
 
             .toastMsg {
                 color: $Neutral_900;
-                word-break: break-all;
+                word-break: break-word;
 
             }
         }
     }
 
-    &.info-light{
+    &.info-light {
         background-color: $Warning_100;
+
         .contentWrapper {
             .toastTitle {
                 color: $Warning_900;
@@ -75,14 +76,15 @@
 
             .toastMsg {
                 color: $Neutral_900;
-                word-break: break-all;
+                word-break: break-word;
 
             }
         }
     }
 
-    &.processing-light{
+    &.processing-light {
         background-color: $primary_blue_700;
+
         .contentWrapper {
             .toastTitle {
                 color: #fff;
@@ -90,7 +92,7 @@
 
             .toastMsg {
                 color: #fff;
-                word-break: break-all;
+                word-break: break-word;
             }
         }
     }
