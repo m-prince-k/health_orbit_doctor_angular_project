@@ -125,17 +125,19 @@ export class DrHomeComponent implements OnInit {
     });
     this.getPatientList('');
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
-    this.searchForm.get('search')?.valueChanges.pipe(debounceTime(500)).subscribe({
-      next: (response: string) => {
-        if (response) {
-          this.clearFilters()
-          this.getPatientList(response)
-        } else {
-          this.getPatientList('')
-        }
-      }
-    })
   }
+
+  filterPatient(event:any){
+    const searchValue = (event.target.value as string);
+    setTimeout(()=>{
+      if(searchValue){
+        this.getPatientList(searchValue);
+      }else{
+        this.getPatientList('');
+      }
+    },1500)
+  }
+
   formatDate(date: Date): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -319,7 +321,6 @@ export class DrHomeComponent implements OnInit {
             }
           })
           this.consultationId = res?.data?.last_consultation_id;
-          console.log(this.consultationId, 'consultationId');
           if (!this.patientListData.length) {
             this.router.navigate([`/doctor/new-conversation`]);
             this.toasterService.showToaster({
@@ -471,7 +472,6 @@ export class DrHomeComponent implements OnInit {
     }
 
     this.isCustomDateSelected = false;
-    console.log('Filter applied:', filterType);
     this.getPatientList('');
   }
 

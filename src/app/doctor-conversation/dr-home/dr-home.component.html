@@ -9,7 +9,7 @@
                 <form [formGroup]="searchForm" class="w-100">
                     <input type="search" class="searchBar body" id="patientSearch"
                         placeholder="Search for patient (eg : list of patients I consulted last week, list of female patients) "
-                        formControlName="search" />
+                        formControlName="search" (input)="filterPatient($event)" />
                 </form>
                 <button class="btn" id="searchButton">
                     <img src="assets/icons/search.svg" alt="search">
@@ -285,7 +285,7 @@
                         </button>
 
                         <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
-                            @if(element?.last_consultation_id){
+                            @if(element.last_consultation_id){
                             <button mat-menu-item (click)="showConsulatation(element)" id="consultationhistroy"
                                 class="consultationhistroy">
                                 <span>Show Consultation History</span>
@@ -295,7 +295,7 @@
                                 class="editPatientDetails">
                                 <span>Edit Patient Details</span>
                             </button>
-                            @if(element?.last_consultation_id){
+                            @if(element.last_consultation_id){
                             <button type="button" (click)="startNewSession(element)" mat-menu-item id="newRecording"
                                 class="newRecording">Start New
                                 Recording</button>

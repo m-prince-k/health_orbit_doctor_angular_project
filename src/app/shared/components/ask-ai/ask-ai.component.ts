@@ -592,9 +592,7 @@ resetUserChoice() {
             this.clearThread();
             this.changeDetectorRef.detectChanges();
           }
-        } else {
-          this.isHistoryLoading = false;
-          console.error('Failed to load messages:', response.message);
+
         }
       },
       (error: HttpErrorResponse) => {

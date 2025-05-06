@@ -268,7 +268,6 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
   getSelectedTemp(selectedTemplete:string){
-    console.log(selectedTemplete,"selectedTemplete");
     this.selectedPromptId = +selectedTemplete;
     localStorage.setItem('lastselectedPrompt',this.selectedPromptId.toString());
 
@@ -1219,7 +1218,7 @@ export class DrNewConversationComponent implements OnInit {
         if (res) {
           this.isProseSelected = false;
           this.selectedPromptId = res?.data?.filter((template:any)=>template.name === "Prose Template")[0]?.id;
-          this.quickTemplateSelection = res?.data?.filter((template:any)=>template.name === "Prose Template" || template.name === "SOAP 2.0" || template.name === "CHAP 2.0").sort((a:any, b:any)=>b.id - a.id);
+          this.quickTemplateSelection = res?.data?.filter((template:any)=>template.name === "Prose Template" || template.name === "SOAP" || template.name === "CHAP").sort((a:any, b:any)=>b.id - a.id);
           this.templateList = res?.data?.map((template: any) => {
             return { ...template, selected: false };
           });
@@ -1228,8 +1227,6 @@ export class DrNewConversationComponent implements OnInit {
             this.selectedPromptId = +lastSelectedId;
           }
           this.templateListBackup = this.templateList;
-
-          console.log(this.templateList, "new templateList")
         }
       }
     })
@@ -1293,7 +1290,6 @@ export class DrNewConversationComponent implements OnInit {
   private setPatientData(data: any) {
     this.consultationData = data?.consultations || null;
     const conversationType = this.encryptionService.getDecryptedData('session_type')!;
-    console.log(conversationType, "conversationType");
     if (conversationType === conversationOptions.Start_New_Conversation) {
       this.consultationData.unshift({
         created_at:this.dateService.formatToFullDateWithTime(new Date()),
@@ -1633,7 +1629,6 @@ export class DrNewConversationComponent implements OnInit {
     this.fetchTemplate();
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
     if (lastSelectedId) {
-      console.log(lastSelectedId,"  ")
       this.templateList.forEach((template: any) => {
         if (template?.id === +lastSelectedId) {
           template.selected = true;
@@ -2499,7 +2494,6 @@ export class DrNewConversationComponent implements OnInit {
 
 
   closeFeedbackForm(): void {
-    console.log('Feedback form closed with:', event);
     this.dialogRef.close();
   }
   ngOnDestroy() {
