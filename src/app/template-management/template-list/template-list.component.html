@@ -120,6 +120,12 @@
                         <img src="assets/icons/Union.svg" alt="more" />
                     </button>
                     <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
+                        @if(element.file_url){
+                            <button mat-menu-item id="editPatientDetails" class="editPatientDetails"
+                            (click)="previewTemplate(element.file_url)">
+                            <span>Preview Template</span>
+                        </button>
+                        }
                         <button mat-menu-item id="editPatientDetails" class="editPatientDetails"
                             (click)="editTemplate(element.id)">
                             <span>Edit</span>

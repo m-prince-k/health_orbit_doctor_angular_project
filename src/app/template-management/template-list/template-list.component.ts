@@ -118,6 +118,11 @@ export class TemplateListComponent {
   }
 
 
+  previewTemplate(templateUrl:string){
+    window.open(templateUrl, '_blank');
+  }
+
+
   switichStatus(templateId: number, status: string) {
     this.templateService.changeTemplateStatus(templateId, { status: status }).subscribe({
       next: (response: any) => {
