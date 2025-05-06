@@ -776,7 +776,7 @@ export class DrNewConversationComponent implements OnInit {
     if (this.sessionList.length) {
       this.selectedSession = {
         ...this.sessionList[this.sessionList.length - 1],
-        created_at: this.dateService.formatToFullDateWithTime(this.selectedSession?.created_at),
+        created_at: this.dateService.formatToFullDateWithTime(this.sessionList[this.sessionList.length - 1]?.created_at),
       };
     }
 
