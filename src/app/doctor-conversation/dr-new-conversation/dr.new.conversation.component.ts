@@ -780,8 +780,6 @@ export class DrNewConversationComponent implements OnInit {
       };
     }
 
-    this.session_id = this.selectedSession?.id;
-
     this.is_summary_available = false;
     this.ngZone.run(() => {
       this.isTranscriptGenerated = true;
@@ -2458,7 +2456,7 @@ export class DrNewConversationComponent implements OnInit {
 
   
   openFeedbackForm() {
-    this.feedbackData = this.session_id;
+    this.feedbackData = this.selectedSession?.id;
     this.dialogRef = this.modalService.open(this.feedbackForm, {
       width: '500px',
       disableClose: true,
