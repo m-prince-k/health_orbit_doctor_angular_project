@@ -780,6 +780,8 @@ export class DrNewConversationComponent implements OnInit {
       };
     }
 
+    this.session_id = this.selectedSession?.id;
+
     this.is_summary_available = false;
     this.ngZone.run(() => {
       this.isTranscriptGenerated = true;
@@ -911,18 +913,6 @@ export class DrNewConversationComponent implements OnInit {
     });
     this.seletedData();
   }
-
-  // getSelectedTemp(item: any) {
-  //   const index = this.templateList.indexOf(item);
-  //   this.templateList.forEach((el: any, i: number) => {
-  //     if (index === i) {
-  //       el.selected = true;
-  //     } else {
-  //       el.selected = false;
-  //     }
-  //   });
-  //   this.seletedData();
-  // }
 
   getSelectedSess(event: MatCheckboxChange, index: number) {
     this.sessionList[index].selected = event?.checked;
