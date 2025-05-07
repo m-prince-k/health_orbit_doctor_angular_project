@@ -925,18 +925,6 @@ export class DrNewConversationComponent implements OnInit {
     this.seletedData();
   }
 
-  // getSelectedTemp(item: any) {
-  //   const index = this.templateList.indexOf(item);
-  //   this.templateList.forEach((el: any, i: number) => {
-  //     if (index === i) {
-  //       el.selected = true;
-  //     } else {
-  //       el.selected = false;
-  //     }
-  //   });
-  //   this.seletedData();
-  // }
-
   getSelectedSess(event: MatCheckboxChange, index: number) {
     this.sessionList[index].selected = event?.checked;
     this.seletedData();
@@ -2484,7 +2472,7 @@ export class DrNewConversationComponent implements OnInit {
 
   
   openFeedbackForm() {
-    this.feedbackData = this.session_id;
+    this.feedbackData = this.selectedSession?.id;
     this.dialogRef = this.modalService.open(this.feedbackForm, {
       width: '500px',
       disableClose: true,
