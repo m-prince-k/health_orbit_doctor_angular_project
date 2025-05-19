@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
 
 import * as mockData from '../../audit-tracking.mock.json';
+import { ChartviewComponent } from "../../../shared/components/chartview/chartview.component";
+import { SharedModule } from '../../../shared/shared.module';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [ChartviewComponent, SharedModule],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })

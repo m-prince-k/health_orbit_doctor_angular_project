@@ -1,3 +1,17 @@
-.auditDashBoradWrapper{
-background-color: #f8fcfb;
+.auditDashBoardWrapper {
+    background-color: #f8fcfb;
+    padding: 12px;
+    height: 100%;
+
+    .eventsCardWrapper{
+        margin: 12px 0;
+    }
+    .eventCard{
+        background-color: #fff;
+        padding: 24px;
+        border-radius: 12px;
+    }
+    .mainActivityWrapper{
+        margin: 12px 0;
+    }
 }

@@ -57,6 +57,11 @@ export const routes: Routes = [
         title: 'Create Prompt',
     },
     {
+        path:'audit-tracking',
+        loadChildren:() => import('../../audit-tracking/audit-tracking.routes').then(m=>m.routes),
+        title:'Audit'
+    },
+    {
         path: 'templatelist',
         loadChildren: () => import('../../template-management/template-management.routes').then(m => m.routes),
         title: 'Template List'
