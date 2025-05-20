@@ -53,15 +53,20 @@
     }
   
     .layoutWrapper {
-      border-right: 1px solid $Neutral_500;
       margin-inline: 12px;
   
       button {
-        background-color: #fff;
+        background-color: $primary_blue_700;
         padding: 10px;
+        color: #fff;
         margin-right: 12px;
         border-radius: 8px;
         border: none;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
         transition: all 0.3s ease-in;
   
         @media screen and (max-width:568px) {
