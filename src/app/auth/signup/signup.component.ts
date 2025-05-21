@@ -46,6 +46,7 @@ export class SignupComponent {
     { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta', flag: 'assets/flags/id.png' },
     { name: 'Kenya', code: '+254', timezone: 'Africa/Nairobi', flag: 'assets/flags/ke.png' },
     { name: 'Qatar ', code: '+974', timezone: 'Asia/Qatar', flag: 'assets/flags/qa.png' },
+    { name: 'South Africa ', code: '+27', timezone: 'Africa/Johannesburg', flag: 'assets/flags/za.png' },
     { name: 'European Union', code: '', flag: 'assets/flags/eu.png', timezone: 'Europe/Brussels' },
     { name: 'Other', code: '', flag: '', timezone: '' }
   ];
