@@ -6,6 +6,7 @@ import { ToasterService } from '../../../shared/services/toaster.service';
 import { FormControl, FormGroup } from '@angular/forms';
 import { LOGDATA, LOGRESPONSE } from '../../model/audit-tracking.model';
 import { CommonService } from '../../../shared/services/common.service';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-audit-log',
@@ -18,10 +19,13 @@ export class AuditLogComponent {
 
   displayColumn = ['id', 'action_type', 'target_type', 'view'];
   dataSource: Array<LOGDATA> = [];
+  selectedLog: LOGDATA | null = null;
+  showModal = false;
 
   logService = inject(AuditTrackingService);
   toasterService = inject(ToasterService);
   commonService = inject(CommonService);
+  dialog = inject(MatDialog);
 
   searchForm!: FormGroup;
 
@@ -67,7 +71,13 @@ export class AuditLogComponent {
 
 
   showDetails(detailedData: LOGDATA) {
-    console.log(detailedData,"log details")
+    this.selectedLog = detailedData;
+    this.showModal = true;
+  }
+
+  closeModal() {
+    this.showModal = false;
+    this.selectedLog = null;
   }
 
 

@@ -78,3 +78,60 @@
         </div>
     </ng-template> -->
 }
+
+<!-- Modal -->
+@if(showModal && selectedLog) {
+<div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2 class="font24-700 mb-0">Audit Log Details</h2>
+            <button class="btn" (click)="closeModal()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-item">
+                <p class="body-bold mb-1">User</p>
+                <p class="body-medium">{{selectedLog.user.full_name}} ({{selectedLog.user.email}})</p>
+            </div>
+            <div class="detail-item">
+                <p class="body-bold mb-1">Action Type</p>
+                <p class="body-medium">{{selectedLog.action_type}}</p>
+            </div>
+            <div class="detail-item">
+                <p class="body-bold mb-1">Target Type</p>
+                <p class="body-medium">{{selectedLog.target_type}}</p>
+            </div>
+            <div class="detail-item">
+                <p class="body-bold mb-1">Created At</p>
+                <p class="body-medium">{{selectedLog.created_at | date:'medium'}}</p>
+            </div>
+            @if(selectedLog.before && selectedLog.before.length > 0) {
+            <div class="detail-item">
+                <p class="body-bold mb-1">Before Changes</p>
+                <pre class="body-medium">{{selectedLog.before | json}}</pre>
+            </div>
+            }
+            @if(selectedLog.after && selectedLog.after.length > 0) {
+            <div class="detail-item">
+                <p class="body-bold mb-1">After Changes</p>
+                <pre class="body-medium">{{selectedLog.after | json}}</pre>
+            </div>
+            }
+            @if(selectedLog.meta) {
+            <div class="detail-item">
+                <p class="body-bold mb-1">Meta Information</p>
+                <div class="meta-details">
+                    <p class="body-medium mb-1">IP: {{selectedLog.meta.ip}}</p>
+                    <p class="body-medium mb-1">URL: {{selectedLog.meta.url}}</p>
+                    <p class="body-medium mb-1">Device: {{selectedLog.meta.device}}</p>
+                    @if(selectedLog.meta.message) {
+                    <p class="body-medium mb-1">Message: {{selectedLog.meta.message}}</p>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+}
