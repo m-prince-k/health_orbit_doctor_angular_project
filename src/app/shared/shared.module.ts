@@ -37,6 +37,7 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { PatientFormComponent } from './components/patient-form/patient-form.component';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 @NgModule({
   declarations: [
 
@@ -55,6 +56,7 @@ import { OverlayModule } from '@angular/cdk/overlay';
     MatGridListModule,
     MatTableModule,
     MatPaginatorModule,
+    ScrollingModule,
     MatSidenavModule,
     MatDrawerContent,
     MatDrawer,

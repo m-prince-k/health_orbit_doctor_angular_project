@@ -7,6 +7,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { LOGDATA, LOGRESPONSE } from '../../model/audit-tracking.model';
 import { CommonService } from '../../../shared/services/common.service';
 import { MatDialog } from '@angular/material/dialog';
+import { CdkVirtualScrollable } from '@angular/cdk/scrolling';
 
 @Component({
   selector: 'app-audit-log',
