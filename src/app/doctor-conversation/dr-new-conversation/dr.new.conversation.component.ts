@@ -2471,7 +2471,7 @@ export class DrNewConversationComponent implements OnInit {
 
   
   openFeedbackForm() {
-    this.feedbackData = this.session_id;
+    this.feedbackData = this.selectedSession?.id;
     this.dialogRef = this.modalService.open(this.feedbackForm, {
       width: '500px',
       disableClose: true,
