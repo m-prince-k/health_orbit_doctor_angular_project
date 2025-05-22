@@ -778,6 +778,9 @@ export class DrNewConversationComponent implements OnInit {
         ...this.sessionList[this.sessionList.length - 1],
         created_at: this.dateService.formatToFullDateWithTime(this.sessionList[this.sessionList.length - 1]?.created_at),
       };
+
+      const encryptedSessionId = this.encryptionService.encrypt(this.selectedSession?.id);
+      localStorage.setItem('last_session_modal_id', encryptedSessionId);
     }
 
     this.is_summary_available = false;
