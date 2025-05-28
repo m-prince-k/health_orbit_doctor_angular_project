@@ -8,6 +8,7 @@ import { LOGDATA, LOGRESPONSE } from '../../model/audit-tracking.model';
 import { CommonService } from '../../../shared/services/common.service';
 import { MatDialog } from '@angular/material/dialog';
 import { CdkVirtualScrollable } from '@angular/cdk/scrolling';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-audit-log',
@@ -18,7 +19,7 @@ import { CdkVirtualScrollable } from '@angular/cdk/scrolling';
 export class AuditLogComponent {
 
 
-  displayColumn = ['id', 'action_type', 'target_type', 'view'];
+  displayColumn = ['id', 'name', 'email', 'event', 'created_at', 'view'];
   dataSource: Array<LOGDATA> = [];
   selectedLog: LOGDATA | null = null;
   showModal = false;
@@ -27,6 +28,12 @@ export class AuditLogComponent {
   toasterService = inject(ToasterService);
   commonService = inject(CommonService);
   dialog = inject(MatDialog);
+
+  paginationConfig = {
+    page: 1,
+    per_page: 10,
+    totalItems: 0
+  }
 
   searchForm!: FormGroup;
 
@@ -39,12 +46,30 @@ export class AuditLogComponent {
   }
 
 
-  exportCSV(){
+  filterLog(event: any) {
+    const searchValue = (event.target.value as string);
+    setTimeout(() => {
+      if (searchValue) {
+        this.fetchLogAcitivity(searchValue);
+      } else {
+        this.fetchLogAcitivity('');
+      }
+    }, 1500)
+  }
+
+
+  onPageChange(event: PageEvent) {
+    console.log(event);
+    this.fetchLogAcitivity('', event.pageIndex + 1, event.pageSize);
+  }
+
+
+  exportCSV() {
     this.logService.exportAuditLog().pipe(takeUntil(this.destroy$)).subscribe({
-      next:(response:any)=>{
-          if(response){
-            this.commonService.downloadCSV(response, 'auditReport')
-          }
+      next: (response: any) => {
+        if (response) {
+          this.commonService.downloadCSV(response, 'auditReport')
+        }
       }
     })
   }
@@ -55,16 +80,17 @@ export class AuditLogComponent {
     })
   }
 
-  fetchLogAcitivity() {
-    this.logService.getAuditLog().pipe(takeUntil(this.destroy$)).subscribe({
+  fetchLogAcitivity(searchKey = '', page = 1, perPage = 10) {
+    this.logService.getAuditLog(searchKey, page, perPage).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: LOGRESPONSE) => {
         if (response) {
           console.log(response);
           this.toasterService.showToaster({
             title: 'Success',
             message: response?.message
-          }, 'success-light')
-          this.dataSource = response?.data.filter((log)=>log.target_type !== "SYSTEM_ERROR");
+          }, 'success-light');
+          this.paginationConfig.totalItems = response?.meta?.total;
+          this.dataSource = response?.data;
         }
       }
     })

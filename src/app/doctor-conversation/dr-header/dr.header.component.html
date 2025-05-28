@@ -1,6 +1,6 @@
 <div class="dr-header">
     <div class="logo d-flex align-items-center">
-        <!-- @if(authService.loginRole === 'Admin'){
+        @if(authService.loginRole === 'Doctor'){
             <a routerLink="home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="70" height="70">
                     <g>
                         <path class="st0" d="M645.23,315.7c-5.7-7.88-8.13-17.9-6.27-27.79c-55.23,13.45-150.77,66.07-219.66,122.84l3.34,63.55
@@ -17,7 +17,7 @@
                     </g>
                 </svg>
             </a>
-        } -->
+        }
         @if(headerTitle === 'New Conversation' ){
         <a [routerLink]="'/doctor/new-conversation'" class="headerlink">
             <p class="body-medium mb-0">{{headerTitle}}</p>

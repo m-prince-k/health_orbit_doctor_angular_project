@@ -12,7 +12,13 @@ export interface STOPRECORINGLOG {
 export interface LOGRESPONSE {
     message: string,
     status: number,
-    data: Array<LOGDATA>
+    data: Array<LOGDATA>;
+    meta:{
+        total:number,
+        per_page:number,
+        current_page:number,
+        last_page:number
+    }
 
 }
 
@@ -20,12 +26,20 @@ export interface LOGRESPONSE {
 export interface LOGDATA {
     id: number,
     user: USER,
-    action_type: string,
-    target_type: string,
+    action: string,
+    event: string,
     before: Array<any>,
     after: Array<any>,
     meta: META,
-    created_at: string
+    created_at: string,
+    ip: string,
+    url: string,
+    file: string,
+    line: number,
+    trace: Trace[],
+    device: string,
+    message: string,
+    user_id: any,
 }
 
 export interface META {
@@ -54,3 +68,17 @@ interface USER {
     full_name: string,
     email: string
 }
+
+
+export interface ACTIVITYLOGCOUNT {
+    message: string
+    status: number
+    data: ACTIVITYCOUNT
+  }
+  
+  export interface ACTIVITYCOUNT {
+    login_count: number
+    summary_generated: number
+    transcription_generated: number
+  }
+  
