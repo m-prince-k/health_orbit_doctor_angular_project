@@ -134,8 +134,7 @@
 
     <!-- Pagination -->
     <div>
-        <mat-paginator [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true"
-            [length]="totalItem" (page)="onPageChange($event)" showFirstLastButtons="true" [length]="totalItem"
-            (page)="onPageChange($event)"></mat-paginator>
+        <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true"
+            [length]="totalItem" (page)="onPageChange($event)" showFirstLastButtons="true" [length]="totalItem"></mat-paginator>
     </div>
 </div>
