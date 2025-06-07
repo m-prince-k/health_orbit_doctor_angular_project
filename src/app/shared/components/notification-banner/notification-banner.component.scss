@@ -1,0 +1,120 @@
+@use "../../../../theme/color.scss" as *;
+@use "../../../../theme/typography" as *;
+
+.notificationWrapper {
+        position: relative;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        margin: 8px;
+
+        .contentWrapper {
+            margin-left: 12px;
+        }
+
+        &.success-light {
+            background-color: $Success_100;
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 2px;
+                height: 100%;
+                border-radius: 8px;
+                background-color: $Sucess_800;
+            }
+
+            .contentWrapper {
+                .toastTitle {
+                    color: $Sucess_800;
+                }
+
+                .toastMsg {
+                    color: $Neutral_900;
+                    word-break: break-word;
+                }
+            }
+        }
+
+        &.error-light {
+            background-color: $Error_100;
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 2px;
+                height: 100%;
+                border-radius: 8px;
+                background-color: $Error_500;
+            }
+
+            .contentWrapper {
+                .toastTitle {
+                    color: $Error_700;
+                }
+
+                .toastMsg {
+                    color: $Neutral_900;
+                    word-break: break-word;
+
+                }
+            }
+        }
+
+        &.info-light {
+            background-color: $Warning_100;
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 2px;
+                height: 100%;
+                border-radius: 8px;
+                background-color: $Warning_900;
+            }
+
+            .contentWrapper {
+                .toastTitle {
+                    color: $Warning_900;
+                }
+
+                .toastMsg {
+                    color: $Neutral_900;
+                    word-break: break-word;
+
+                }
+            }
+        }
+
+        &.processing-light {
+            background-color: $Warning_100;
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 2px;
+                height: 100%;
+                border-radius: 8px;
+                background-color: $Warning_900;
+            }
+
+            .contentWrapper {
+                .toastTitle {
+                    color: $Warning_900;
+                }
+
+                .toastMsg {
+                    color: #000;
+                    word-break: break-word;
+                }
+            }
+        }
+    }
