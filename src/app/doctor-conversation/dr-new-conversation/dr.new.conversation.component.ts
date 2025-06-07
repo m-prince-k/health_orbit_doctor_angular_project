@@ -1114,7 +1114,7 @@ export class DrNewConversationComponent implements OnInit {
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
       if (this.socketRetryCount < this.maxSocketRetryCount) {
-        this.checkAudioRecorded(isAudioRecorded, true, false);
+        this.fetchTaskDetails(taskId, isAudioRecorded, isFallBack);
         this.socketRetryCount++;
       }else if(this.socketRetryCount === this.maxSocketRetryCount) {
         this.notificationBannerService.hideNotification();
