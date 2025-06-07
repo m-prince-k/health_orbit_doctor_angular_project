@@ -706,7 +706,7 @@ export class DrNewConversationComponent implements OnInit {
     const formData = new FormData();
 
     if (isFallBack) {
-      formData.append('fallback', 'true');
+      formData.append('fallback', '1');
     }
 
     formData.append('session_type', isRetry ? '1' : this.getSessionType());
@@ -1121,7 +1121,6 @@ export class DrNewConversationComponent implements OnInit {
     });
 
     this.wsService.onError((error) => {
-      console.log(error,"Error in WebSocket connection");
       this.notificationBannerService.hideNotification();
       if (error?.status === 404 || error?.status === 500) {
         this.notificationBannerService.showNotification({
@@ -1129,12 +1128,11 @@ export class DrNewConversationComponent implements OnInit {
             message: "Transcripts are typically processed within a minute on HealthOrbit, but this task is taking a little longer than usual. We're actively working on it and will notify you as soon as it's ready.",
           });
         if (this.socketErrorCount < this.maxSocketErrorCount) {
-          console.log(`WebSocket error occurred: ${error.message}`);
           this.wsService.startTask(taskId, isFallBack);
+          this.socketErrorCount++;
         } else if (this.socketErrorCount === this.maxSocketErrorCount) {
           this.checkAudioRecorded(this.retryTranscriptPayload, true, true);
         }
-        this.socketErrorCount++;
       } else {
         this.wsService.closeWebSocket();
         this.showDownloadAudio(isAudioRecorded, error.message);
@@ -1164,7 +1162,6 @@ export class DrNewConversationComponent implements OnInit {
     this.totalTypedText += nextChunk;
 
     this.animateTextBySentence(nextChunk, () => {
-      console.log(`Typed chunk from index ${startIndex} to ${endIndex}`);
       this.isTyping = false;
       this.processTypingQueue(); // Continue with next
     });
@@ -1214,7 +1211,6 @@ export class DrNewConversationComponent implements OnInit {
 
   // Separate function to handle task status updates
   private handleTaskStatus(data: any, isAudioRecorded: File): void {
-    console.log("Task status update received:", data);
     switch (data.status) {
       case "pending":
         this.notificationBannerService.showNotification({
@@ -2614,6 +2610,9 @@ export class DrNewConversationComponent implements OnInit {
     this.dialogRef.close();
   }
   ngOnDestroy() {
+    if(this.typingTimeout){
+      clearTimeout(this.typingTimeout);
+    }
     this.conversationService.isTranslate.update((prevValue) => prevValue = false);
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = false);
