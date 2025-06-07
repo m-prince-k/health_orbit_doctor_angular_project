@@ -128,21 +128,7 @@ export class DrSidebarComponent implements OnInit {
     }
 
     logout() {
-        this.authService.logoutUser().subscribe({
-            next: (response: any) => {
-                if (response) {
-                    localStorage.removeItem('token');
-                    localStorage.removeItem('role');
-                    localStorage.removeItem('roleId');
-                    localStorage.removeItem('userData');
-                    this.authService.clearSessionData();
-                    this.authService.clearLocalStorage();
-                    this.router.navigateByUrl('/login')
-                }
-            }
-        });
-
-
+        this.router.navigateByUrl('/login')
     }
 
     createNew() {

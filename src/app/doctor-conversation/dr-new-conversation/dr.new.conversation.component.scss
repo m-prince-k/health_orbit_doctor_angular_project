@@ -16,7 +16,7 @@
     height: 637px;
     position: relative;
 
-    .progressStep{
+    .progressStep {
       display: block;
       width: 100%;
       background-color: #fff;
@@ -24,11 +24,11 @@
       border: 4px solid #fff;
       margin-bottom: 14px;
 
-      &.hide{
+      &.hide {
         display: none;
       }
     }
-   
+
   }
 
   .consulation {
@@ -142,6 +142,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+
       .quickTemplatePill {
         border: 2px solid $Neutral_500;
         border-radius: 8px;
@@ -151,25 +152,29 @@
 
         .templateName {
           color: $Neutral_700;
-          
+
         }
+
         &.selected {
           border: 2px solid $primary_blue_700;
+
           .templateName {
             color: $primary_blue_700
-            
           }
         }
       }
     }
   }
 
-  .templateSelectionWrapper{
+  .templateSelectionWrapper {
     margin: 18px 0;
+
     .custom-form-field {
       width: 100%;
+
       .mat-mdc-text-field-wrapper {
         width: 100%;
+
         &.mdc-text-field {
           width: 100%;
         }
@@ -180,15 +185,14 @@
           }
         }
 
-        &:hover {
-        }
+        &:hover {}
 
-        .mat-mdc-form-field-focus-overlay {
-        }
+        .mat-mdc-form-field-focus-overlay {}
 
         .mat-mdc-form-field-flex {
           .mat-mdc-form-field-infix {
             padding: 0 !important;
+
             input {
               width: 100%;
             }
@@ -233,12 +237,13 @@
     }
   }
 
-  .recordingSelectionWrapper{
-    .selectedRecording{
+  .recordingSelectionWrapper {
+    .selectedRecording {
       display: flex;
       flex-wrap: wrap;
       gap: 18px;
-      .item{
+
+      .item {
         border: 2px solid $primary_blue_700;
         color: $primary_blue_700;
         padding: 10px 18px;
@@ -249,7 +254,8 @@
         justify-content: space-between;
       }
     }
-    .addRecordingBtn{
+
+    .addRecordingBtn {
       border: none;
       background-color: $Neutral_200;
       width: 42px;
@@ -282,7 +288,7 @@
     border-top: 1px solid #e3dfe7;
 
     .cancel {
-     
+
       color: $primary_blue_700;
       border: none;
       background-color: transparent;
@@ -305,7 +311,7 @@
   border-radius: 8px;
   display: flex;
 
-  &.isProgressBarShow{
+  &.isProgressBarShow {
     height: calc(100% - 90px);
   }
 
@@ -983,18 +989,31 @@
     color: $Error_500;
   }
 }
+
 .btn-feedback {
-    
-    position: fixed;
-    bottom: 50px;
-    right: 45px;
-    z-index: 1000;
-    background:linear-gradient(#725BAD,#271465);
-    box-shadow: 2px 4px 28px 0px rgba(0,0,0,0.39);
-    color: #fff;
-    padding: 15px 18px;
-    border-radius: 8px;
-    border: none;
-    
+
+  position: fixed;
+  bottom: 50px;
+  right: 45px;
+  z-index: 1000;
+  background: linear-gradient(#725BAD, #271465);
+  box-shadow: 2px 4px 28px 0px rgba(0, 0, 0, 0.39);
+  color: #fff;
+  padding: 15px 18px;
+  border-radius: 8px;
+  border: none;
+
 }
 
+.blinking-cursor {
+  display: inline-block;
+  width: 1px;
+  background-color: black;
+  animation: blink 1s steps(1) infinite;
+  vertical-align: bottom;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}

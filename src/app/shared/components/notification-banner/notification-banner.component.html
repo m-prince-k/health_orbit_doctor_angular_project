@@ -1,0 +1,10 @@
+<ng-container>
+        @if (notificationService.isShowNotification()) {
+            <div class="notificationWrapper static processing-light">
+                <div class="contentWrapper">
+                    <p class="mb-0 body-medium toastTitle">{{notificationService.notificationConfig()?.title}}</p>
+                    <p class="mb-0 body toastMsg">{{notificationService.notificationConfig()?.message}}</p>
+                </div>
+            </div>
+        }
+</ng-container>
