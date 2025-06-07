@@ -1113,17 +1113,11 @@ export class DrNewConversationComponent implements OnInit {
 
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
-      if (this.socketRetryCount < this.maxSocketRetryCount) {
-        this.checkAudioRecorded(isAudioRecorded, true, false);
-        this.socketRetryCount++;
-      }else if(this.socketRetryCount === this.maxSocketRetryCount) {
-        this.notificationBannerService.hideNotification();
-        this.toasterService.showToaster({
-          title: 'Error',
-          message: 'WebSocket connection failed after multiple attempts. Please try again later.'
-        }, 'error-light');
-        this.showDownloadAudio(isAudioRecorded);
+      if (this.socketRetryCount === this.maxSocketRetryCount) {
+        this.fetchTaskDetails(taskId, isAudioRecorded,isFallBack);
+        this.socketRetryCount = 0;
       }
+      this.socketRetryCount++;
     });
 
     this.wsService.onError((error) => {
