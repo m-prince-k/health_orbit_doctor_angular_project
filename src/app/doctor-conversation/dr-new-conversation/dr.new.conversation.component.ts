@@ -1114,7 +1114,7 @@ export class DrNewConversationComponent implements OnInit {
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
       if (this.socketRetryCount < this.maxSocketRetryCount) {
-        this.checkAudioRecorded(isAudioRecorded, true, true);
+        this.checkAudioRecorded(isAudioRecorded, true, false);
         this.socketRetryCount++;
       }else if(this.socketRetryCount === this.maxSocketRetryCount) {
         this.notificationBannerService.hideNotification();
@@ -1136,8 +1136,8 @@ export class DrNewConversationComponent implements OnInit {
         if (this.socketErrorCount < this.maxSocketErrorCount) {
           setTimeout(() => {
             this.wsService.startTask(taskId, isFallBack);
-            this.socketErrorCount++;
           }, (Math.floor(Math.random() * 5) + 1) * 1000); // Retry after a random delay between 1 to 5 seconds
+          this.socketErrorCount++;
         } else if (this.socketErrorCount === this.maxSocketErrorCount) {
           this.checkAudioRecorded(this.retryTranscriptPayload, true, true);
         }
@@ -1156,7 +1156,7 @@ export class DrNewConversationComponent implements OnInit {
 
 
     // Handle task status updates
-    this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded));
+    this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded, isFallBack));
   }
 
   private processTypingQueue(): void {
@@ -1218,7 +1218,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   // Separate function to handle task status updates
-  private handleTaskStatus(data: any, isAudioRecorded: File): void {
+  private handleTaskStatus(data: any, isAudioRecorded: File, isFallBack:boolean): void {
     switch (data.status) {
       case "pending":
         this.notificationBannerService.showNotification({
@@ -1241,8 +1241,10 @@ export class DrNewConversationComponent implements OnInit {
         }
         break;
       case "success":
+        this.socketRetryCount = 0;
+        this.socketErrorCount = 0;
         this.isTaskCompleted = true;
-        this.fetchTaskDetails(data, isAudioRecorded);
+        this.fetchTaskDetails(data, isAudioRecorded, isFallBack);
         break;
       case "failed":
         this.wsService.closeWebSocket();
@@ -1252,10 +1254,11 @@ export class DrNewConversationComponent implements OnInit {
   }
 
 
-  private fetchTaskDetails(data: any, isAudioRecorded: File): void {
+  private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack:boolean): void {
     // Call an API to fetch task details or handle further processing
     const payload = {
-      task_id: this.taskId
+      task_id: this.taskId,
+      fallback: isFallBack
     }
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {
