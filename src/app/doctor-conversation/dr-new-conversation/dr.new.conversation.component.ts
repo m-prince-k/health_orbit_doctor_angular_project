@@ -158,7 +158,7 @@ export class DrNewConversationComponent implements OnInit {
     per_page: 10,
   };
   socketRetryCount: number = 0;
-  maxSocketRetryCount: number = 5;
+  maxSocketRetryCount: number = 3;
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
@@ -636,7 +636,7 @@ export class DrNewConversationComponent implements OnInit {
 
 
 
-  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean , isFallBack:boolean) {
+  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean, isFallBack: boolean) {
     if (!(isAudioRecorded instanceof File)) {
       return;
     }
@@ -677,7 +677,7 @@ export class DrNewConversationComponent implements OnInit {
           this.taskId = response?.task_id;
           const modalType = response?.model_type;
           if (this.taskId) {
-            this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry,isFallBack);
+            this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry, isFallBack);
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -862,7 +862,7 @@ export class DrNewConversationComponent implements OnInit {
 
   showDownloadAudio(AudioBlob: File, errorMessage: string = "Please try again") {
     // this.commonService.hideLoader();
-      this.notificationBannerService.hideNotification();
+    this.notificationBannerService.hideNotification();
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
     this.toasterService.showToaster({
@@ -1104,29 +1104,37 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
-  startWebSocketTask(taskId: string, isAudioRecorded: File, isRetry: boolean, isFallBack:boolean): void {
+  startWebSocketTask(taskId: string, isAudioRecorded: File, isRetry: boolean, isFallBack: boolean): void {
     // Ensure the WebSocket is initialized
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId, isFallBack);
 
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
-      if (this.socketRetryCount === this.maxSocketRetryCount) {
-        this.checkAudioRecorded(isAudioRecorded, true, true);
-        this.socketRetryCount = 0;
+      if (this.socketRetryCount < this.maxSocketRetryCount) {
+        this.checkAudioRecorded(isAudioRecorded, true, false);
+        this.socketRetryCount++;
+      }else if(this.socketRetryCount === this.maxSocketRetryCount) {
+        this.notificationBannerService.hideNotification();
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: 'WebSocket connection failed after multiple attempts. Please try again later.'
+        }, 'error-light');
+        this.showDownloadAudio(isAudioRecorded);
       }
-      this.socketRetryCount++;
     });
 
     this.wsService.onError((error) => {
       this.notificationBannerService.hideNotification();
       if (error?.status === 404 || error?.status === 500) {
         this.notificationBannerService.showNotification({
-            title: "Thank you for your patience.",
-            message: "Transcripts are typically processed within a minute on HealthOrbit, but this task is taking a little longer than usual. We're actively working on it and will notify you as soon as it's ready.",
-          });
+          title: "Thank you for your patience.",
+          message: "Transcripts are typically processed within a minute on HealthOrbit, but this task is taking a little longer than usual. We're actively working on it and will notify you as soon as it's ready.",
+        });
         if (this.socketErrorCount < this.maxSocketErrorCount) {
-          this.wsService.startTask(taskId, isFallBack);
+          setTimeout(() => {
+            this.wsService.startTask(taskId, isFallBack);
+          }, (Math.floor(Math.random() * 5) + 1) * 1000); // Retry after a random delay between 1 to 5 seconds
           this.socketErrorCount++;
         } else if (this.socketErrorCount === this.maxSocketErrorCount) {
           this.checkAudioRecorded(this.retryTranscriptPayload, true, true);
@@ -1146,7 +1154,7 @@ export class DrNewConversationComponent implements OnInit {
 
 
     // Handle task status updates
-    this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded));
+    this.wsService.onTaskStatus((data) => this.handleTaskStatus(data, isAudioRecorded, isFallBack));
   }
 
   private processTypingQueue(): void {
@@ -1208,7 +1216,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   // Separate function to handle task status updates
-  private handleTaskStatus(data: any, isAudioRecorded: File): void {
+  private handleTaskStatus(data: any, isAudioRecorded: File, isFallBack:boolean): void {
     switch (data.status) {
       case "pending":
         this.notificationBannerService.showNotification({
@@ -1231,8 +1239,10 @@ export class DrNewConversationComponent implements OnInit {
         }
         break;
       case "success":
+        this.socketRetryCount = 0;
+        this.socketErrorCount = 0;
         this.isTaskCompleted = true;
-        this.fetchTaskDetails(data, isAudioRecorded);
+        this.fetchTaskDetails(data, isAudioRecorded, isFallBack);
         break;
       case "failed":
         this.wsService.closeWebSocket();
@@ -1242,10 +1252,11 @@ export class DrNewConversationComponent implements OnInit {
   }
 
 
-  private fetchTaskDetails(data: any, isAudioRecorded: File): void {
+  private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack:boolean): void {
     // Call an API to fetch task details or handle further processing
     const payload = {
-      task_id: this.taskId
+      task_id: this.taskId,
+      fallback: isFallBack
     }
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {
@@ -2611,7 +2622,7 @@ export class DrNewConversationComponent implements OnInit {
     this.dialogRef.close();
   }
   ngOnDestroy() {
-    if(this.typingTimeout){
+    if (this.typingTimeout) {
       clearTimeout(this.typingTimeout);
     }
     this.conversationService.isTranslate.update((prevValue) => prevValue = false);
