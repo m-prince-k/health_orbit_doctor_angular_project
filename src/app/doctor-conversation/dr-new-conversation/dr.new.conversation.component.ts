@@ -632,7 +632,7 @@ export class DrNewConversationComponent implements OnInit {
 
 
 
-  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean , isFallBack:boolean) {
+  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean, isFallBack: boolean) {
     if (!(isAudioRecorded instanceof File)) {
       return;
     }
@@ -673,7 +673,7 @@ export class DrNewConversationComponent implements OnInit {
           this.taskId = response?.task_id;
           const modalType = response?.model_type;
           if (this.taskId) {
-            this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry,isFallBack);
+            this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry, isFallBack);
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -855,7 +855,7 @@ export class DrNewConversationComponent implements OnInit {
 
   showDownloadAudio(AudioBlob: File, errorMessage: string = "Please try again") {
     // this.commonService.hideLoader();
-      this.notificationBannerService.hideNotification();
+    this.notificationBannerService.hideNotification();
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
     this.toasterService.showToaster({
@@ -1106,7 +1106,7 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
-  startWebSocketTask(taskId: string, isAudioRecorded: File, isRetry: boolean, isFallBack:boolean): void {
+  startWebSocketTask(taskId: string, isAudioRecorded: File, isRetry: boolean, isFallBack: boolean): void {
     // Ensure the WebSocket is initialized
     this.wsService.initializeWebSocketConnection();
     this.wsService.startTask(taskId, isFallBack);
@@ -1124,12 +1124,14 @@ export class DrNewConversationComponent implements OnInit {
       this.notificationBannerService.hideNotification();
       if (error?.status === 404 || error?.status === 500) {
         this.notificationBannerService.showNotification({
-            title: "Thank you for your patience.",
-            message: "Transcripts are typically processed within a minute on HealthOrbit, but this task is taking a little longer than usual. We're actively working on it and will notify you as soon as it's ready.",
-          });
+          title: "Thank you for your patience.",
+          message: "Transcripts are typically processed within a minute on HealthOrbit, but this task is taking a little longer than usual. We're actively working on it and will notify you as soon as it's ready.",
+        });
         if (this.socketErrorCount < this.maxSocketErrorCount) {
-          this.wsService.startTask(taskId, isFallBack);
-          this.socketErrorCount++;
+          setTimeout(() => {
+            this.wsService.startTask(taskId, isFallBack);
+            this.socketErrorCount++;
+          }, (Math.floor(Math.random() * 5) + 1) * 1000); // Retry after a random delay between 1 to 5 seconds
         } else if (this.socketErrorCount === this.maxSocketErrorCount) {
           this.checkAudioRecorded(this.retryTranscriptPayload, true, true);
         }
@@ -2610,7 +2612,7 @@ export class DrNewConversationComponent implements OnInit {
     this.dialogRef.close();
   }
   ngOnDestroy() {
-    if(this.typingTimeout){
+    if (this.typingTimeout) {
       clearTimeout(this.typingTimeout);
     }
     this.conversationService.isTranslate.update((prevValue) => prevValue = false);
