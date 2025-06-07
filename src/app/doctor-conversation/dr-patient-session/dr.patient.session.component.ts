@@ -214,6 +214,7 @@ export class DrPatientSessionComponent implements OnInit {
         }
     }
 
+
     showConsenModal() {
         this.conversationService.selectConversation$.set(1);
         this.isRecording = false;
@@ -224,7 +225,7 @@ export class DrPatientSessionComponent implements OnInit {
                 targetElement.click();
             }
         }
-        if (this.conversationService.socketModalUsed$() === 7) {
+        if (this.conversationService.socketModalUsed$() === 7 || !this.conversationService.socketModalUsed$() || this.conversationService.socketModalUsed$() === 9) {
             initUploadControl();
         } else {
             this.dialogRef = this.modalService.open(this.PatientConsentModel, {
