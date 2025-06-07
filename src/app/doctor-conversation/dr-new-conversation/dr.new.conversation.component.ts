@@ -56,6 +56,8 @@ import { ProgressComponent } from '../../shared/components/progress/progress.com
 import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 import { FeedbackAndRatingComponent } from "../../shared/components/feedback-and-rating/feedback-and-rating.component";
 import { MatRadioChange } from '@angular/material/radio';
+import { NotificationBannerComponent } from '../../shared/components/notification-banner/notification-banner.component';
+import { NotificationBannerService } from '../../shared/services/notification-banner.service';
 
 export interface uppendValue {
   summary: string;
@@ -78,7 +80,8 @@ export interface uppendValue {
     SummaryComponent,
     ProgressComponent,
     SkeletonLoaderComponent,
-    FeedbackAndRatingComponent
+    FeedbackAndRatingComponent,
+    NotificationBannerComponent
   ],
   templateUrl: './dr.new.conversation.component.html',
   styleUrl: './dr.new.conversation.component.scss',
@@ -175,6 +178,7 @@ export class DrNewConversationComponent implements OnInit {
   dateService = inject(DateService);
   askAiService = inject(AskAiService);
   templeteService = inject(TemplateService);
+  notificationBannerService = inject(NotificationBannerService);
 
 
   collapse_btn: boolean = false;
@@ -203,7 +207,7 @@ export class DrNewConversationComponent implements OnInit {
   session_id: any;
 
   socketErrorCount: number = 0
-  maxSocketErrorCount: number = 3;
+  maxSocketErrorCount: number = 2;
 
   private typingQueue: string[] = [];
   private isTyping = false;
@@ -426,14 +430,17 @@ export class DrNewConversationComponent implements OnInit {
       this.collapse_btn = true;
       this.progressComponent.setStepStatus(1, { active: false, completed: true, error: false });
       this.recordingService.audioBlob$.set(undefined);
+      this.notificationBannerService.hideNotification();
     } else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
       this.collapse_btn = false;
       this.isTranscriptGenerated = false;
+      this.notificationBannerService.hideNotification();
 
     }
   }
+
 
   saveOptimizeTranscript(optimize_transcript: Array<{ start: string, text: string }> | undefined) {
     if (!optimize_transcript) return;
@@ -595,6 +602,8 @@ export class DrNewConversationComponent implements OnInit {
       next: (isRetry: boolean) => {
         if (isRetry) {
           if (this.retryTranscriptPayload) {
+            this.socketErrorCount = 0;
+            this.socketRetryCount = 0;
             this.isAudioAdded = true;
             this.isCitationOff = false;
             this.transcriptOption = 'original';
@@ -607,7 +616,7 @@ export class DrNewConversationComponent implements OnInit {
             this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
             this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
             this.progressComponent.setStepStatus(3, { active: false, completed: false, error: false });
-            this.checkAudioRecorded(this.retryTranscriptPayload, true);
+            this.checkAudioRecorded(this.retryTranscriptPayload, true, false);
           }
         }
       }
@@ -623,7 +632,7 @@ export class DrNewConversationComponent implements OnInit {
 
 
 
-  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean) {
+  checkAudioRecorded(isAudioRecorded: any, isRetry: boolean , isFallBack:boolean) {
     if (!(isAudioRecorded instanceof File)) {
       return;
     }
@@ -638,11 +647,12 @@ export class DrNewConversationComponent implements OnInit {
     this.isAudioRecordedBackup = isAudioRecorded;
     this.prepareTranscriptPayload(isAudioRecorded, isRetry);
 
-    const formData = this.buildFormData(isAudioRecorded, isRetry);
-    this.toasterService.showToaster({
+    const formData = this.buildFormData(isAudioRecorded, isRetry, isFallBack);
+
+    this.notificationBannerService.showNotification({
       title: 'In Progress',
       message: 'Transcript is being generated.',
-    }, 'processing-light');
+    })
     // this.commonService.showLoader();
     this.conversationService.isTranslate.update((prevValue) => prevValue = false);
     this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
@@ -663,7 +673,7 @@ export class DrNewConversationComponent implements OnInit {
           this.taskId = response?.task_id;
           const modalType = response?.model_type;
           if (this.taskId) {
-            this.startWebSocketTask(this.taskId, isAudioRecorded, modalType);
+            this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry,isFallBack);
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -692,10 +702,14 @@ export class DrNewConversationComponent implements OnInit {
     }
   }
 
-  private buildFormData(isAudioRecorded: File, isRetry: boolean): FormData {
+  private buildFormData(isAudioRecorded: File, isRetry: boolean, isFallBack: boolean): FormData {
     const formData = new FormData();
 
-    formData.append('session_type', isRetry ? '2' : this.getSessionType());
+    if (isFallBack) {
+      formData.append('fallback', 'true');
+    }
+
+    formData.append('session_type', isRetry ? '1' : this.getSessionType());
     if (this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation) {
       formData.append('session_model_id', this.getDecryptedData('last_session_modal_id'));
     }
@@ -739,10 +753,10 @@ export class DrNewConversationComponent implements OnInit {
 
   private handleTranscriptError(error: HttpErrorResponse, isAudioRecorded: File): void {
     // this.commonService.hideLoader();
+    this.notificationBannerService.hideNotification();
     if (error.status === 500) {
-
       if (this.socketErrorCount < this.maxSocketErrorCount) {
-        this.checkAudioRecorded(isAudioRecorded, true);
+        this.checkAudioRecorded(isAudioRecorded, true, false);
       } else {
         this.progressComponent.setStepStatus(1, { active: false, completed: false, error: true });
         this.showDownloadAudio(isAudioRecorded, error.error.message || error.message);
@@ -841,6 +855,7 @@ export class DrNewConversationComponent implements OnInit {
 
   showDownloadAudio(AudioBlob: File, errorMessage: string = "Please try again") {
     // this.commonService.hideLoader();
+      this.notificationBannerService.hideNotification();
     this.isTranscriptGenerated = false;
     this.downloadableFileUrl = AudioBlob;
     this.toasterService.showToaster({
@@ -1091,39 +1106,33 @@ export class DrNewConversationComponent implements OnInit {
 
   }
 
-  startWebSocketTask(taskId: string, isAudioRecorded: File, modalType: number): void {
+  startWebSocketTask(taskId: string, isAudioRecorded: File, isRetry: boolean, isFallBack:boolean): void {
     // Ensure the WebSocket is initialized
     this.wsService.initializeWebSocketConnection();
-    this.wsService.startTask(taskId, modalType);
+    this.wsService.startTask(taskId, isFallBack);
 
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
       if (this.socketRetryCount === this.maxSocketRetryCount) {
-        this.fetchTaskDetails(taskId, isAudioRecorded);
+        this.checkAudioRecorded(isAudioRecorded, true, true);
         this.socketRetryCount = 0;
       }
       this.socketRetryCount++;
     });
 
     this.wsService.onError((error) => {
+      console.log(error,"Error in WebSocket connection");
+      this.notificationBannerService.hideNotification();
       if (error?.status === 404 || error?.status === 500) {
-        this.wsService.closeWebSocket();
-        this.toasterService.showToaster({
-          title: "Thank you for your patience.",
-          message: "Transcripts are typically processed within a minute on HealthOrbit, but this task is taking a little longer than usual. We're actively working on it and will notify you as soon as it's ready.",
-        }, 'info-light', 5000)
+        this.notificationBannerService.showNotification({
+            title: "Thank you for your patience.",
+            message: "Transcripts are typically processed within a minute on HealthOrbit, but this task is taking a little longer than usual. We're actively working on it and will notify you as soon as it's ready.",
+          });
         if (this.socketErrorCount < this.maxSocketErrorCount) {
-          this.checkAudioRecorded(this.retryTranscriptPayload, true);
+          console.log(`WebSocket error occurred: ${error.message}`);
+          this.wsService.startTask(taskId, isFallBack);
         } else if (this.socketErrorCount === this.maxSocketErrorCount) {
-          this.wsService.closeWebSocket();
-          this.showDownloadAudio(isAudioRecorded, error.message);
-          this.toasterService.showToaster(
-            {
-              title: 'Error',
-              message: error.message,
-            },
-            'error-light'
-          );
+          this.checkAudioRecorded(this.retryTranscriptPayload, true, true);
         }
         this.socketErrorCount++;
       } else {
@@ -1205,11 +1214,13 @@ export class DrNewConversationComponent implements OnInit {
 
   // Separate function to handle task status updates
   private handleTaskStatus(data: any, isAudioRecorded: File): void {
+    console.log("Task status update received:", data);
     switch (data.status) {
       case "pending":
-        this.toasterService.showToaster(
-          { title: data?.status, message: data?.message },
-          'processing-light');
+        this.notificationBannerService.showNotification({
+          title: 'Pending',
+          message: data?.message,
+        })
         if (data?.response_data) {
           this.transcript_value += data.response_data;
           this.isTranscriptGenerated = true;

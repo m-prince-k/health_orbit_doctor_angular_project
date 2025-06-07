@@ -60,6 +60,14 @@ export class LoginComponent implements AfterViewChecked {
   }
 
   ngOnInit() {
+    if (this.authService.getAuthToken) {
+      this.authService.logoutUser().subscribe({
+        next: (response: any) => {
+          this.authService.clearSessionData();
+          this.authService.clearSessionData();
+        }
+      })
+    }
     this.initForm();
   }
 
