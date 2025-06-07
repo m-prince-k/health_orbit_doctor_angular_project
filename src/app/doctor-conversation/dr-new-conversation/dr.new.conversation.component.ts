@@ -154,7 +154,7 @@ export class DrNewConversationComponent implements OnInit {
     per_page: 10,
   };
   socketRetryCount: number = 0;
-  maxSocketRetryCount: number = 5;
+  maxSocketRetryCount: number = 3;
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
@@ -1113,11 +1113,17 @@ export class DrNewConversationComponent implements OnInit {
 
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
-      if (this.socketRetryCount === this.maxSocketRetryCount) {
+      if (this.socketRetryCount < this.maxSocketRetryCount) {
         this.checkAudioRecorded(isAudioRecorded, true, true);
-        this.socketRetryCount = 0;
+        this.socketRetryCount++;
+      }else if(this.socketRetryCount === this.maxSocketRetryCount) {
+        this.notificationBannerService.hideNotification();
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: 'WebSocket connection failed after multiple attempts. Please try again later.'
+        }, 'error-light');
+        this.showDownloadAudio(isAudioRecorded);
       }
-      this.socketRetryCount++;
     });
 
     this.wsService.onError((error) => {
