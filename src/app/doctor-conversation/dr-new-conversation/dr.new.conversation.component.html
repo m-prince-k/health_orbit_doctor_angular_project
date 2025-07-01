@@ -23,7 +23,7 @@
             <div class="dr-patient-session h-100">
                     <app-progress class="progressStep" [manualStepControl]="true" #progressstepper (stepEmitter)="checkSteps($event)" [class.hide]="summaryDataValue || !isTranscriptGenerated"></app-progress>
                 @if(!isTranscriptGenerated){
-                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false)"
+                <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false, false)"
                     [downloadBackupURL]="downloadableFileUrl"
                     (isFileUploadedAndRecorded)="isFileUploadedOrRecorded($event)" [progressComponent]="progressComponent"></dr-patient-session>
                 }@else {
@@ -253,7 +253,10 @@
 
                     @if(!transcriptToggaled){
                     <div class="session-transcript d-flex flex-column h-100">
-                        <header>
+                         @if(notificationBannerService.isShowNotification()){
+                            <app-notification-banner></app-notification-banner>
+                        }@else {
+                            <header>
                             <div class="upper-heading d-flex justify-content-between align-items-center">
                                 <!-- <div class="row"> -->
                                 <div class="">
@@ -340,6 +343,8 @@
                                 }
                             </div>
                         </header>
+                        }
+                        
                         <main class="h-100 overflow-auto custom-scroll output-container">
                             <div class="show-transcript h-100">
                                 <div class="contentbody h-100">
@@ -385,7 +390,6 @@
                                     </ul>
                                     }
                                     }@else {
-
                                         @if(transcript_value){
                                             <div class="transcriptWrapper">
                                                 <p class="subtitle-medium title">Transcript</p>
