@@ -18,11 +18,11 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 })
 export class AuditLogComponent {
 
-
   displayColumn = ['id', 'name', 'email', 'event', 'created_at', 'view'];
   dataSource: Array<LOGDATA> = [];
   selectedLog: LOGDATA | null = null;
   showModal = false;
+  showFilters = false;
 
   logService = inject(AuditTrackingService);
   toasterService = inject(ToasterService);
@@ -36,15 +36,14 @@ export class AuditLogComponent {
   }
 
   searchForm!: FormGroup;
+  filterForm!: FormGroup;
 
   private destroy$: Subject<void> = new Subject<void>();
-
 
   ngOnInit() {
     this.fetchLogAcitivity();
     this.initForm();
   }
-
 
   filterLog(event: any) {
     const searchValue = (event.target.value as string);
@@ -57,18 +56,59 @@ export class AuditLogComponent {
     }, 1500)
   }
 
+  applyFilters() {
+    const filters = this.searchForm.value;
+    this.fetchLogAcitivity(
+      filters.search || '',
+      1,
+      this.paginationConfig.per_page,
+      filters.status,
+      filters.from_date,
+      filters.to_date,
+      filters.user_id
+    );
+  }
+
+  clearFilters() {
+    this.searchForm.patchValue({
+      search: '',
+      status: '',
+      from_date: '',
+      to_date: '',
+      user_id: ''
+    });
+    this.fetchLogAcitivity();
+  }
+
+  toggleFilters() {
+    this.showFilters = !this.showFilters;
+  }
 
   onPageChange(event: PageEvent) {
     console.log(event);
-    this.fetchLogAcitivity('', event.pageIndex + 1, event.pageSize);
+    const filters = this.searchForm.value;
+    this.fetchLogAcitivity(
+      filters.search || '',
+      event.pageIndex + 1,
+      event.pageSize,
+      filters.status,
+      filters.from_date,
+      filters.to_date,
+      filters.user_id
+    );
   }
 
-
   exportCSV() {
-    this.logService.exportAuditLog().pipe(takeUntil(this.destroy$)).subscribe({
+    const filters = this.searchForm.value;
+    this.logService.exportAuditLog({
+      status: filters.status || '',
+      from_date: filters.from_date || '',
+      to_date: filters.to_date || '',
+      user_id: filters.user_id || ''
+    }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: any) => {
         if (response) {
-          this.commonService.downloadCSV(response, 'auditReport')
+          this.commonService.downloadCSV(response)
         }
       }
     })
@@ -77,11 +117,25 @@ export class AuditLogComponent {
   initForm() {
     this.searchForm = new FormGroup({
       search: new FormControl('')
-    })
+    });
+    this.filterForm = new FormGroup({
+      status: new FormControl(''),
+      toDate: new FormControl(''),
+      fromDate: new FormControl(''),
+      userName: new FormControl('')
+    });
   }
 
-  fetchLogAcitivity(searchKey = '', page = 1, perPage = 10) {
-    this.logService.getAuditLog(searchKey, page, perPage).pipe(takeUntil(this.destroy$)).subscribe({
+  fetchLogAcitivity(
+    searchKey = '',
+    page = 1,
+    perPage = 10,
+    status = '',
+    fromDate = '',
+    toDate = '',
+    userId = ''
+  ) {
+    this.logService.getAuditLog(searchKey, page, perPage, status, fromDate, toDate, userId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: LOGRESPONSE) => {
         if (response) {
           console.log(response);
@@ -96,7 +150,6 @@ export class AuditLogComponent {
     })
   }
 
-
   showDetails(detailedData: LOGDATA) {
     this.selectedLog = detailedData;
     this.showModal = true;
@@ -106,8 +159,6 @@ export class AuditLogComponent {
     this.showModal = false;
     this.selectedLog = null;
   }
-
-
 
   ngOnDestroy() {
     this.destroy$.complete();

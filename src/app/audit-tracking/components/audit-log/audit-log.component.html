@@ -14,7 +14,10 @@
                     <img src="assets/icons/search.svg" alt="search">
                 </button>
             </div>
-            <div class="layoutWrapper">
+            <div class="layoutWrapper d-flex align-items-center">
+                <button class="btn" (click)="toggleFilters()">
+                    <mat-icon>filter_list</mat-icon>
+                </button>
                 <button class="btn" (click)="exportCSV()">
                     <mat-icon> import_export</mat-icon>
                     <p class="body-medium mb-0">
@@ -23,10 +26,51 @@
             </div>
         </div>
     </div>
+
+    <!-- Filter Section -->
+    @if(showFilters) {
+    <div class="filterSection mt-3 p-3 bg-light rounded">
+        <form [formGroup]="filterForm" class="filterForm">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="body-bold mb-2">Status</label>
+                    <select class="form-control" formControlName="status">
+                        <option value="">All Status</option>
+                        <option value="success">Success</option>
+                        <option value="error">Error</option>
+                        <option value="warning">Warning</option>
+                        <option value="info">Info</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="body-bold mb-2">From Date</label>
+                    <input type="date" class="form-control" formControlName="fromDate">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="body-bold mb-2">To Date</label>
+                    <input type="date" class="form-control" formControlName="toDate">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="body-bold mb-2">User Name</label>
+                    <input type="text" class="form-control" formControlName="userName" placeholder="Enter User Name">
+                </div>
+            </div>
+        </form>
+        <div class="row">
+            <div class="col-12">
+                <button class="btn hoPrimaryButton me-2" (click)="applyFilters()">
+                    <mat-icon>search</mat-icon>
+                    Apply Filters
+                </button>
+                <button class="btn hoPrimaryButton" (click)="clearFilters()">
+                    <mat-icon>clear</mat-icon>
+                    Clear Filters
+                </button>
+            </div>
+        </div>
+    </div>
+    }
 </div>
-
-
-
 
 @if(dataSource && dataSource.length > 0){
 <table mat-table [dataSource]="dataSource" matSort class="customTable">
@@ -40,11 +84,11 @@
     </ng-container>
     <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef class="body-bold">Name </th>
-        <td mat-cell *matCellDef="let element" class="body-medium"> {{element.user.full_name}} </td>
+        <td mat-cell *matCellDef="let element" class="body-medium"> {{element.user?.full_name}} </td>
     </ng-container>
     <ng-container matColumnDef="email">
         <th mat-header-cell *matHeaderCellDef class="body-bold">Email </th>
-        <td mat-cell *matCellDef="let element" class="body-medium"> {{element.user.email}} </td>
+        <td mat-cell *matCellDef="let element" class="body-medium"> {{element.user?.email}} </td>
     </ng-container>
     <!-- <ng-container matColumnDef="action_type">
         <th mat-header-cell *matHeaderCellDef class="body-bold">Action Type </th>

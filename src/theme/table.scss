@@ -28,11 +28,12 @@
       }
   
       .searchBarWrapper {
-        padding: 10px 12px;
+        padding: 6px 12px;
         background-color: $Neutral_50;
         border: 1px solid $Neutral_500;
         border-radius: 8px;
         width: 650px;
+        margin-right: 12px;
   
         @media screen and (max-width:568px) {
           width: 100%;
@@ -52,9 +53,7 @@
       }
     }
   
-    .layoutWrapper {
-      margin-inline: 12px;
-  
+    .layoutWrapper {  
       button {
         background-color: $primary_blue_700;
         padding: 10px;
@@ -76,6 +75,11 @@
         &.active {
           background-color: $primary_blue_100;
           border: none;
+        }
+
+
+        &:last-child{
+          margin-right: 0;
         }
   
   
