@@ -36,23 +36,22 @@
                     <label class="body-bold mb-2">Status</label>
                     <select class="form-control" formControlName="status">
                         <option value="">All Status</option>
-                        <option value="success">Success</option>
-                        <option value="error">Error</option>
-                        <option value="warning">Warning</option>
-                        <option value="info">Info</option>
+                        @for(status of statusList; track status){
+                        <option value="{{status}}">{{status}}</option>
+                        }
                     </select>
                 </div>
                 <div class="col-md-3 mb-3">
                     <label class="body-bold mb-2">From Date</label>
-                    <input type="date" class="form-control" formControlName="fromDate">
+                    <input type="date" class="form-control" formControlName="from_date">
                 </div>
                 <div class="col-md-3 mb-3">
                     <label class="body-bold mb-2">To Date</label>
-                    <input type="date" class="form-control" formControlName="toDate">
+                    <input type="date" class="form-control" formControlName="to_date">
                 </div>
                 <div class="col-md-3 mb-3">
                     <label class="body-bold mb-2">User Name</label>
-                    <input type="text" class="form-control" formControlName="userName" placeholder="Enter User Name">
+                    <input type="text" class="form-control" formControlName="user_id" placeholder="Enter User Name">
                 </div>
             </div>
         </form>

@@ -21,8 +21,16 @@ export class AuditLogComponent {
   displayColumn = ['id', 'name', 'email', 'event', 'created_at', 'view'];
   dataSource: Array<LOGDATA> = [];
   selectedLog: LOGDATA | null = null;
+  statusList = ['LOGIN','LOGOUT', 'ERROR', 'CREATED','UPDATED','DELETED']
   showModal = false;
   showFilters = false;
+
+  exportFilters = {
+    status: '',
+    from_date: '',
+    to_date: '',
+    user_id: ''
+  }
 
   logService = inject(AuditTrackingService);
   toasterService = inject(ToasterService);
@@ -56,28 +64,16 @@ export class AuditLogComponent {
     }, 1500)
   }
 
+
   applyFilters() {
-    const filters = this.searchForm.value;
-    this.fetchLogAcitivity(
-      filters.search || '',
-      1,
-      this.paginationConfig.per_page,
-      filters.status,
-      filters.from_date,
-      filters.to_date,
-      filters.user_id
-    );
+    const filters = this.filterForm.value;
+    this.exportFilters = this.filterForm.value;
+    this.showFilters = false;
   }
 
   clearFilters() {
-    this.searchForm.patchValue({
-      search: '',
-      status: '',
-      from_date: '',
-      to_date: '',
-      user_id: ''
-    });
-    this.fetchLogAcitivity();
+    this.filterForm.reset();
+    this.showFilters = false;
   }
 
   toggleFilters() {
@@ -100,12 +96,7 @@ export class AuditLogComponent {
 
   exportCSV() {
     const filters = this.searchForm.value;
-    this.logService.exportAuditLog({
-      status: filters.status || '',
-      from_date: filters.from_date || '',
-      to_date: filters.to_date || '',
-      user_id: filters.user_id || ''
-    }).pipe(takeUntil(this.destroy$)).subscribe({
+    this.logService.exportAuditLog(this.exportFilters).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: any) => {
         if (response) {
           this.commonService.downloadCSV(response)
@@ -120,10 +111,11 @@ export class AuditLogComponent {
     });
     this.filterForm = new FormGroup({
       status: new FormControl(''),
-      toDate: new FormControl(''),
-      fromDate: new FormControl(''),
-      userName: new FormControl('')
+      from_date: new FormControl(''),
+      to_date: new FormControl(''),
+      user_id: new FormControl('')
     });
+
   }
 
   fetchLogAcitivity(
