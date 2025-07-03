@@ -884,6 +884,7 @@ export class DrNewConversationComponent implements OnInit {
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
             if (response?.data?.optimized_transcript) {
+              this.postPatientHistory();
               this.toasterService.showToaster({
                 title: "Success",
                 message: 'Optimized Transcript generated successfully',
@@ -2620,23 +2621,60 @@ export class DrNewConversationComponent implements OnInit {
       this.templateList = this.templateListBackup;
     }
   }
-
+  // postPatientHistory() {  
+  //   this.conversationService.isMetaDataEnable().subscribe({
+  //   next: (response) => {
+  //     console.log('Meta data enable response:', response);
+  //   },
+  //   error: (err) => {
+  //     console.error('Error checking meta data enable:', err);
+  //   }
+  // });
+      
+  //     const consultation_id = this.encryptionService.getDecryptedData(
+  //       'last_consultation_id'
+  //     );
+  //     if (consultation_id) {
+  //       const payload = {
+  //         id: consultation_id
+  //       };
+  //       this.patientService.postMedicalHistory(payload).subscribe({
+  //         next: (response: any) => {
+  //           if (response && response?.status === 200) {
+  //           }
+  //         }
+  //       })
+  //     }
+  //   }
   postPatientHistory() {
-    const consultation_id = this.encryptionService.getDecryptedData(
-      'last_consultation_id'
-    );
-    if (consultation_id) {
-      const payload = {
-        id: consultation_id
-      };
-      this.patientService.postMedicalHistory(payload).subscribe({
-        next: (response: any) => {
-          if (response && response?.status === 200) {
-          }
+    // Check admin setting before posting patient history
+    this.conversationService.isMetaDataEnable().subscribe({
+      next: (response: any) => {
+        // Only proceed if value is 'yes' 
+        if ((response?.data?.value || '').toLowerCase() !== 'yes') {
+          // Do not hit patient history API if admin setting is not 'yes'
+          return;
         }
-      })
-    }
+        // If value is "yes", proceed to post patient history
+        const consultation_id = this.encryptionService.getDecryptedData('last_consultation_id');
+        if (consultation_id) {
+          const payload = { id: consultation_id };
+          this.patientService.postMedicalHistory(payload).subscribe({
+            next: (response: any) => {
+              if (response && response?.status === 200) {
+                // Success logic if needed
+              }
+            }
+          });
+        }
+      },
+      error: (err) => {
+        console.error('Error checking meta data enable:', err);
+      }
+    });
   }
+
+  
   editNotes() {
     this.is_addNote = true;
     this.originalNotesValue = this.notesValue;
