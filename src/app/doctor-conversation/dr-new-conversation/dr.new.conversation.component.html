@@ -86,9 +86,10 @@
                                         matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
                                             alt="import"></a>
                                     }
-                                    
+
                                     @if (selectedSummary!=='Summary') {
-                                    <button class="action-btn"><img src="assets/icons/rotate-left.svg"  alt="copy" matTooltip="Regenerate Codes"></button>
+                                    <button class="action-btn"><img src="assets/icons/rotate-left.svg" alt="copy"
+                                            matTooltip="Regenerate Codes"></button>
                                     }
                                 </div>
                             </div>
@@ -111,14 +112,10 @@
                                 <app-codes [codeType]="'ICD'" [codeValue]="ICDCodes"></app-codes>
                                 }
                                 @if (selectedSummary==='CPT Code') {
-                                <h2 class="text-center my-4">
-                                    <app-codes [codeValue]="CPTCodes" [codeType]="'CPT'"></app-codes>
-                                </h2>
+                                <app-codes [codeValue]="CPTCodes" [codeType]="'CPT'"></app-codes>
                                 }
                                 @if (selectedSummary==='SNOMED CT Code') {
-                                <h2 class="text-center my-4">
-                                    <app-codes [codeValue]="snowMedCode" [codeType]="'SNOMED CT'"></app-codes>
-                                </h2>
+                                <app-codes [codeValue]="snowMedCode" [codeType]="'SNOMED CT'"></app-codes>
                                 }
                             </main>
                             <ng-container *ngIf="hideNotesForm">
