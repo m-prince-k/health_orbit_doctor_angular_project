@@ -2,427 +2,516 @@
 @import "../../../theme/typography.scss";
 
 .dr-patient-profile {
-    .patient-profile {
-        background-color: $Neutral_200;
-        border-radius: $cartRaduis;
-        padding: $cartPadding;
-        position: relative;
+  .patient-profile {
+    background-color: $Neutral_200;
+    border-radius: $cartRaduis;
+    padding: $cartPadding;
+    position: relative;
+    text-align: center;
+
+    .pic {
+      width: fit-content;
+      top: -38px;
+      position: absolute;
+      // right: 40%;
+      left: 50%;
+      transform: translateX(-50%);
+
+      span {
+        width: 75px;
+        height: 75px;
+        display: block;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient($primary_blue_900, $primary_blue_300);
+      }
+    }
+
+    .editCtaButton {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      z-index: 999;
+    }
+
+    .name {
+      overflow: hidden;
+
+      .patientName {
         text-align: center;
-
-        .pic {
-            width: fit-content;
-            top: -38px;
-            position: absolute;
-            // right: 40%;
-            left: 50%;
-            transform: translateX(-50%);
-
-            span {
-                width: 75px;
-                height: 75px;
-                display: block;
-                border-radius: 50%;
-                border: 2px solid #fff;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: #fff;
-                background: linear-gradient($primary_blue_900, $primary_blue_300);
-            }
-        }
-
-        .editCtaButton {
-            position: absolute;
-            top: 24px;
-            right: 24px;
-            z-index: 999;
-        }
-
-        .name {
-            overflow: hidden;
-
-            .patientName {
-
-                text-align: center;
-                margin-top: 16px;
-                font-size: 1.8rem;
-                font-weight: 500;
-                color: #000000;
-                white-space: nowrap;
-                text-overflow: ellipsis;
-                overflow: hidden;
-            }
-        }
-
-        .p-id {
-            color: $Neutral_800;
-            font-size: 1.2rem;
-            font-weight: 400;
-            text-align: center;
-
-            .gender {
-                margin: 0px;
-            }
-
-            .ids {
-                margin: 0px;
-            }
-        }
-
-        .meta-data {
-            display: flex;
-            gap: 10px;
-            margin-top: 12px;
-            justify-content: center;
-
-            .meta {
-                padding: 10px;
-                width: 110px;
-                border-radius: $cartRaduis;
-                background-color: #fff;
-
-                .meta-name {
-                    font-size: 1.2rem;
-                    font-weight: 500;
-                    letter-spacing: 0.5px;
-                    line-height: 18px;
-                }
-
-                .meta-value {
-                    font-size: 1.8rem;
-                    font-weight: 500;
-                    line-height: 27px;
-                }
-            }
-        }
+        margin-top: 16px;
+        font-size: 1.8rem;
+        font-weight: 500;
+        color: #000000;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
     }
 
-    .consultation {
-        margin-top: 20px;
+    .p-id {
+      color: $Neutral_800;
+      font-size: 1.2rem;
+      font-weight: 400;
+      text-align: center;
 
-        .heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
+      .gender {
+        margin: 0px;
+      }
 
-            .co-title {
-                color: $Secondary_500;
-                font-size: 1.2rem;
-                font-weight: 700;
-                line-height: 18px;
-                letter-spacing: 0.5px;
-            }
-
-            .co-title1 {
-                font-family: Poppins;
-                font-size: 1.2rem;
-                font-weight: 500;
-                line-height: 18px;
-                letter-spacing: 0.5px;
-                text-align: left;
-                color: #592DE8;
-                cursor: pointer;
-
-            }
-
-            .co-info {
-                cursor: pointer;
-            }
-        }
-
-        .consultation-list {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 6px;
-
-            &::-webkit-scrollbar-track {
-                background: $Neutral_200;
-            }
-
-            &::-webkit-scrollbar-thumb {
-                background: #888;
-                border-radius: 12px;
-            }
-
-            &::-webkit-scrollbar-thumb:hover {
-                background: #555;
-                cursor: pointer;
-            }
-
-            &::-webkit-scrollbar {
-                width: 12px;
-                height: 6px;
-            }
-
-            .co-list {
-                cursor: pointer;
-                border: 1px solid $Neutral_300;
-                padding: 12px 10px;
-                border-radius: $cartRaduis;
-                min-width: 180px;
-
-                .co-date {
-                    display: flex;
-                    align-items: flex-start;
-                    justify-content: space-between;
-
-                    .date {
-                        font-size: 1.2rem;
-                        font-weight: 400;
-                        letter-spacing: 0.5px;
-                        line-height: 18px;
-                    }
-
-                    .status-icon {
-                        background-color: $Success_300;
-                        width: 8px;
-                        height: 8px;
-                        display: block;
-                        border-radius: 50%;
-                        border: 1px solid #fff;
-                    }
-                }
-
-                .co-name {
-                    font-size: 1.4rem;
-                    font-weight: 500;
-                    line-height: 24px;
-                }
-
-                .co-value {
-                    font-size: 1.2rem;
-                    font-weight: 500;
-                    line-height: 18px;
-                    letter-spacing: 0.5px;
-                    color: $Neutral_800;
-                }
-
-            }
-
-            .co-active {
-                background-color: $primary_blue_700;
-                color: #fff !important;
-
-                .co-value {
-                    color: #fff !important;
-                }
-            }
-        }
+      .ids {
+        margin: 0px;
+      }
     }
 
-    .doctor-profile {
-        margin-top: 14px;
-        background-color: $Neutral_200;
+    .meta-data {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      justify-content: center;
+
+      .meta {
+        padding: 10px;
+        width: 110px;
         border-radius: $cartRaduis;
-        padding: $cartPadding;
+        background-color: #fff;
 
-        // max-height: 336px;
-        // overflow-y: auto;
-        .patient-history {
-            overflow-y: auto;
-            max-height: 33rem;
-
-            .medications-list,.hospitalizations-list,.allergies-list{
-                background-color: $primary_blue_100;
-                border: 1px solid $primary_blue_300;
-            }
-            .chronic-list,.surgeries-list,.family-list{
-                background-color: $Success_100;
-                border: 1px solid $Success_300;
-
-            }
+        .meta-name {
+          font-size: 1.2rem;
+          font-weight: 500;
+          letter-spacing: 0.5px;
+          line-height: 18px;
         }
 
-        .profile-pic {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 20px;
-
-            .pic {
-                span {
-                    width: 50px;
-                    height: 50px;
-                    border-radius: 50%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    color: #fff;
-                    border: 1px solid #fff;
-                    background: linear-gradient(#D7A6E3, #A494F2, $primary_blue_500);
-                    background: linear-gradient(163deg, rgba(215, 166, 227, 1) 0%, rgba(164, 148, 242, 1) 23%, $primary_blue_500 94%);
-                }
-            }
-
-            .profile {
-                .dr-name {
-                    margin: 0px;
-                    font-size: 1.4rem;
-                    font-weight: 500;
-                }
-
-                .dr-spaciality {
-                    margin: 0px;
-                    font-size: 1.2rem;
-                    font-weight: 400;
-                    line-height: 24px;
-                    letter-spacing: 0.5px;
-                }
-            }
+        .meta-value {
+          font-size: 1.8rem;
+          font-weight: 500;
+          line-height: 27px;
         }
-
-        .patient-type {
-            font-size: 1.2rem;
-            font-weight: 500;
-            line-height: 18px;
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-        }
-
-        .patient-type-list {
-
-            .type-list {
-                border-color: #DDB035;
-                background-color: #FCECB2;
-            }
-        }
-
-        .symptoms-type {
-            @extend .patient-type;
-        }
-
-        .symptoms-type-list {
-
-            .type-list {
-                border-color: #F5C6C5;
-                background-color: #FAE4E4;
-            }
-        }
-
-        .medication-type {
-            @extend .patient-type;
-        }
-
-        .medication-type-list {
-
-            .type-list {
-                border-color: #A1D1F9;
-                background-color: #E9F4FE;
-            }
-        }
+      }
     }
+  }
 
-    .policy-enrolled {
-        margin-top: 20px;
+  .consultation {
+    margin-top: 20px;
 
-        .heading {
-            margin-bottom: 12px;
+    .heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
 
-            .en-title {
-                color: $Secondary_500;
-                font-size: 1.2rem;
-                font-weight: 700;
-                line-height: 18px;
-                letter-spacing: 0.5px;
-            }
-        }
+      .co-title {
+        color: $Secondary_500;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: 0.5px;
+      }
 
-        .policy-enrolled-data {
-            background-color: $Neutral_200;
-            border-radius: $cartRaduis;
-            padding: $cartPadding;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-
-            .pic {
-                img {
-                    width: 50px;
-                    height: 50px;
-                    border-radius: 50%;
-                    border: 1px solid #fff;
-                }
-            }
-
-            .detail-data {
-
-                .name {
-                    display: flex;
-
-                    span {
-                        flex: 1;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        margin-right: 8px;
-                        white-space: nowrap;
-                        font-size: 1.4rem;
-                        ;
-                        font-weight: 500;
-                        max-width: 220px;
-                        color: #000000;
-                    }
-                }
-
-                .type {
-                    font-size: 1.2rem;
-                    font-weight: 400;
-                    line-height: 18px;
-                    letter-spacing: 0.5px;
-                    color: #4B26D2;
-                }
-
-                .validity {
-                    font-size: 1.2rem;
-                    font-weight: 400;
-                    line-height: 18px;
-                    letter-spacing: 0.5px;
-                }
-            }
-
-            .price {
-                font-size: 1.8rem;
-                font-weight: 700;
-                line-height: 27px;
-                text-align: right;
-            }
-        }
-    }
-}
-
-.chip-style {
-    border: 1px solid;
-    border-radius: 64px;
-    padding: 8px 18px;
-    font-size: 1.2rem;
-
-    span {
+      .co-title1 {
+        font-family: Poppins;
+        font-size: 1.2rem;
         font-weight: 500;
         line-height: 18px;
         letter-spacing: 0.5px;
+        text-align: left;
+        color: #592de8;
+        cursor: pointer;
+      }
+
+      .co-info {
+        cursor: pointer;
+      }
     }
+
+    .consultation-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+
+      &::-webkit-scrollbar-track {
+        background: $Neutral_200;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 12px;
+      }
+
+      &::-webkit-scrollbar-thumb:hover {
+        background: #555;
+        cursor: pointer;
+      }
+
+      &::-webkit-scrollbar {
+        width: 12px;
+        height: 6px;
+      }
+
+      .co-list {
+        cursor: pointer;
+        border: 1px solid $Neutral_300;
+        padding: 12px 10px;
+        border-radius: $cartRaduis;
+        min-width: 180px;
+
+        .co-date {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+
+          .date {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            line-height: 18px;
+          }
+
+          .status-icon {
+            background-color: $Success_300;
+            width: 8px;
+            height: 8px;
+            display: block;
+            border-radius: 50%;
+            border: 1px solid #fff;
+          }
+        }
+
+        .co-name {
+          font-size: 1.4rem;
+          font-weight: 500;
+          line-height: 24px;
+        }
+
+        .co-value {
+          font-size: 1.2rem;
+          font-weight: 500;
+          line-height: 18px;
+          letter-spacing: 0.5px;
+          color: $Neutral_800;
+        }
+      }
+
+      .co-active {
+        background-color: $primary_blue_700;
+        color: #fff !important;
+
+        .co-value {
+          color: #fff !important;
+        }
+      }
+    }
+  }
+
+  .doctor-profile {
+    margin-top: 14px;
+    background-color: $Neutral_200;
+    border-radius: $cartRaduis;
+    padding: $cartPadding;
+
+    // max-height: 336px;
+    // overflow-y: auto;
+    .patient-history {
+      overflow-y: auto;
+      max-height: 33rem;
+
+      .medications-list,
+      .hospitalizations-list,
+      .allergies-list {
+        background-color: $primary_blue_100;
+        border: 1px solid $primary_blue_300;
+      }
+      .chronic-list,
+      .surgeries-list,
+      .family-list {
+        background-color: $Success_100;
+        border: 1px solid $Success_300;
+      }
+    }
+
+    .profile-pic {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+
+      .pic {
+        span {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #fff;
+          border: 1px solid #fff;
+          background: linear-gradient(#d7a6e3, #a494f2, $primary_blue_500);
+          background: linear-gradient(
+            163deg,
+            rgba(215, 166, 227, 1) 0%,
+            rgba(164, 148, 242, 1) 23%,
+            $primary_blue_500 94%
+          );
+        }
+      }
+
+      .profile {
+        .dr-name {
+          margin: 0px;
+          font-size: 1.4rem;
+          font-weight: 500;
+        }
+
+        .dr-spaciality {
+          margin: 0px;
+          font-size: 1.2rem;
+          font-weight: 400;
+          line-height: 24px;
+          letter-spacing: 0.5px;
+        }
+      }
+    }
+
+    .patient-type {
+      font-size: 1.2rem;
+      font-weight: 500;
+      line-height: 18px;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .patient-type-list {
+      .type-list {
+        border-color: #ddb035;
+        background-color: #fcecb2;
+      }
+    }
+
+    .symptoms-type {
+      @extend .patient-type;
+    }
+
+    .symptoms-type-list {
+      .type-list {
+        border-color: #f5c6c5;
+        background-color: #fae4e4;
+      }
+    }
+
+    .medication-type {
+      @extend .patient-type;
+    }
+
+    .medication-type-list {
+      .type-list {
+        border-color: #a1d1f9;
+        background-color: #e9f4fe;
+      }
+    }
+  }
+
+  .policy-enrolled {
+    margin-top: 20px;
+
+    .heading {
+      margin-bottom: 12px;
+
+      .en-title {
+        color: $Secondary_500;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    .policy-enrolled-data {
+      background-color: $Neutral_200;
+      border-radius: $cartRaduis;
+      padding: $cartPadding;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .pic {
+        img {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          border: 1px solid #fff;
+        }
+      }
+
+      .detail-data {
+        .name {
+          display: flex;
+
+          span {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-right: 8px;
+            white-space: nowrap;
+            font-size: 1.4rem;
+            font-weight: 500;
+            max-width: 220px;
+            color: #000000;
+          }
+        }
+
+        .type {
+          font-size: 1.2rem;
+          font-weight: 400;
+          line-height: 18px;
+          letter-spacing: 0.5px;
+          color: #4b26d2;
+        }
+
+        .validity {
+          font-size: 1.2rem;
+          font-weight: 400;
+          line-height: 18px;
+          letter-spacing: 0.5px;
+        }
+      }
+
+      .price {
+        font-size: 1.8rem;
+        font-weight: 700;
+        line-height: 27px;
+        text-align: right;
+      }
+    }
+  }
+}
+
+.chip-style {
+  border: 1px solid;
+  border-radius: 64px;
+  padding: 8px 18px;
+  font-size: 1.2rem;
+
+  span {
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.5px;
+  }
 }
 
 .type-list-data {
-    margin-bottom: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 @media (max-width: 768px) {
-    .dr-patient-profile {
-        .patient-profile {
-
-            .pic {
-
-                span {
-                    //  margin-right: 33px!important;
-                }
-            }
+  .dr-patient-profile {
+    .patient-profile {
+      .pic {
+        span {
+          //  margin-right: 33px!important;
         }
+      }
     }
+  }
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 8px 8px 16px;
+  border-bottom: 1px solid #e3dfe7;
+  // margin-bottom: 16px;
+
+  .name {
+    font-family: Poppins;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 27px;
+    text-align: left;
+    color: #000000;
+  }
+}
+.cancel {
+  padding: 0px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: none;
+  transition: all ease 0.5s;
+
+  &:hover {
+    background-color: #00000014;
+  }
+}
+.pdfViewModal {
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .footer{
+    border-top: 1px solid $Neutral_400;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .askAiBtn{
+      background-color: $primary_blue_700;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+    }
+  }
+}
+
+.svg-selected {
+  filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%)
+    hue-rotate(0deg) brightness(100%) contrast(100%);
+}
+
+.documentShow {
+  cursor: pointer;
+  border: 1px solid $Neutral_300;
+  padding: 12px 10px;
+  border-radius: $cartRaduis;
+  min-width: 205px;
+  background-color: #4121b3;
+  color: white;
+
+  .doc-date {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    .date {
+      font-size: 1.2rem;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      line-height: 18px;
+    }
+  }
+
+  .doc-name {
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 24px;
+  }
+}
+
+
+.pdfViewer{
+  padding: 24px 100px;
 }

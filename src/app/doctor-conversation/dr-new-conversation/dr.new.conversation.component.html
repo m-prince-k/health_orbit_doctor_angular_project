@@ -78,16 +78,18 @@
                                             matTooltip="Copy summary"></button>
                                     <button class="action-btn editSummary" (click)="editSummary()"
                                         matTooltip="Edit summary">
-                                        <img src="../../../assets/icons/edit.svg" alt="editSummary"
-                                            matTooltip="Edit summary">
+                                        <img src="../../../assets/icons/edit.svg" alt="editSummary">
                                     </button>
+
 
                                     <a [href]="report_url || null" download class="action-btn"
                                         matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
                                             alt="import"></a>
                                     }
-                                    @if (selectedSummary !== 'Summary' && ICDCodes.length) {
-                                    <button class="action-btn" (click)="regenerateCodes()"><img src="assets/icons/rotate-left.svg" alt="copy" matTooltip="Regenerate Codes"></button>
+
+                                    @if (selectedSummary!=='Summary') {
+                                    <button class="action-btn"><img src="assets/icons/rotate-left.svg" alt="copy"
+                                            matTooltip="Regenerate Codes"></button>
                                     }
                                 </div>
                             </div>
@@ -108,6 +110,12 @@
                                 }
                                 @if (selectedSummary==='ICD-10 Code') {
                                 <app-codes [codeType]="'ICD'" [codeValue]="ICDCodes"></app-codes>
+                                }
+                                @if (selectedSummary==='CPT Code') {
+                                <app-codes [codeValue]="CPTCodes" [codeType]="'CPT'"></app-codes>
+                                }
+                                @if (selectedSummary==='SNOMED CT Code') {
+                                <app-codes [codeValue]="snowMedCode" [codeType]="'SNOMED CT'"></app-codes>
                                 }
                             </main>
                             <ng-container *ngIf="hideNotesForm">
