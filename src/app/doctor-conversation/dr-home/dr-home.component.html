@@ -91,9 +91,9 @@
         </div>
     </div>
     @if(selectedLayout === 'card'){
-    <ng-container>
+        <ng-container>
         <div class="patient-listing custom-scroll container-fluid p-0">
-            @if (patientListData&&patientListData.length) {
+        @if (patientListData&&patientListData.length) {
             @for (patient of patientListData; track patient;let i = $index)
             {
             <div class="list-item" [class.selected]="selectedIndex === i">

@@ -46,6 +46,7 @@ export class SignupComponent {
     { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta', flag: 'assets/flags/id.png' },
     { name: 'Kenya', code: '+254', timezone: 'Africa/Nairobi', flag: 'assets/flags/ke.png' },
     { name: 'Qatar ', code: '+974', timezone: 'Asia/Qatar', flag: 'assets/flags/qa.png' },
+    { name: 'South Africa ', code: '+27', timezone: 'Africa/Johannesburg', flag: 'assets/flags/za.png' },
     { name: 'European Union', code: '', flag: 'assets/flags/eu.png', timezone: 'Europe/Brussels' },
     { name: 'Other', code: '', flag: '', timezone: '' }
   ];
@@ -82,8 +83,15 @@ export class SignupComponent {
     if (this.currentRoute === 'register-doctor') {
       this.specializationList();
     }
+    this.sortCountryList();
   }
-
+sortCountryList() {
+  this.countryList = this.countryList.sort((a, b) => {
+    if (a.name.trim() === "Other") return 1; 
+    if (b.name.trim() === "Other") return -1;
+    return a.name.trim().localeCompare(b.name.trim());
+  });
+}
   filterTimeZone(): string {
     const selectedCountry = this.createDoctorForm.get('country')!.value;
     let selectedTimeZone = '';
@@ -431,4 +439,3 @@ export class SignupComponent {
     }
   }
 }
-

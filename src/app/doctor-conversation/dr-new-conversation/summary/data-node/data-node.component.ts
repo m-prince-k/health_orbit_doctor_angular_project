@@ -9,10 +9,10 @@ interface Node {
 }
 
 @Component({
-  selector: 'app-data-node',
-  imports: [CommonModule],
-  templateUrl: './data-node.component.html',
-  styleUrl: './data-node.component.scss'
+    selector: 'app-data-node',
+    imports: [CommonModule],
+    templateUrl: './data-node.component.html',
+    styleUrl: './data-node.component.scss'
 })
 
 
@@ -32,8 +32,8 @@ export class DataNodeComponent {
   @ViewChild('summaryOuput') summaryOuputContainer!: ElementRef<HTMLDivElement>;
 
 
+  ngOnChanges(){
 
-  ngOnChanges() {
     this.node = this.node;
   }
 
@@ -41,6 +41,12 @@ export class DataNodeComponent {
   ngOnInit() {
   }
 
+
+  extractKeys(data: any[]): string[] {
+    if (!Array.isArray(data) || data.length === 0) return [];
+    return Object.keys(data[0]);
+  }
+  
 
   checkObjectAndExtractKeys(target: unknown): Array<string> {
     let keysArray: string[] = [];

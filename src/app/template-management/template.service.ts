@@ -29,7 +29,6 @@ export class TemplateService {
   editTemplate(payload: GENERATETEMPLATE) {
     return this.http.post(`${environment.url}${this.edit_Template}`, payload)
   }
-
   fetchTemplateList(page: number = 1, pageSize?: number) {
     return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}&per_page=${pageSize}`);
   }

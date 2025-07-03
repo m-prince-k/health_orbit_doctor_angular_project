@@ -34,7 +34,6 @@
               "src/styles.scss",
               "node_modules/ngx-toastr/toastr.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css"
-              
             ],
             "scripts": [
               "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
@@ -43,7 +42,8 @@
             ],
             "allowedCommonJsDependencies": [
               "crypto-js"
-            ]
+            ],
+            "outputHashing": "all"
           },
           "configurations": {
             "production": {
@@ -78,10 +78,10 @@
                 }
               ]
             },
-            "staging":{
+            "staging": {
               "sourceMap": false,
               "optimization": true,
-              "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
+              "allowedCommonJsDependencies": ["compute-cosine-similarity", "crypto-js"],
               "outputHashing": "all",
               "fileReplacements": [
                 {
@@ -90,14 +90,14 @@
                 }
               ]
             },
-            "preprod":{
+            "preprod": {
               "sourceMap": false,
               "optimization": true,
               "extractLicenses": false,
               "outputHashing": "bundles",
               "namedChunks": false,
               "aot": true,
-              "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
+              "allowedCommonJsDependencies": ["compute-cosine-similarity", "crypto-js"],
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -120,7 +120,7 @@
             "staging": {
               "buildTarget": "HealtOrbit-UAE:build:staging"
             },
-            "preprod":{
+            "preprod": {
               "buildTarget": "HealtOrbit-UAE:build:preprod"
             }
           },
@@ -154,7 +154,6 @@
               "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
               "src/app/js/pendo.init.js",
               "src/app/js/csppolicy.js"
-
             ]
           }
         }

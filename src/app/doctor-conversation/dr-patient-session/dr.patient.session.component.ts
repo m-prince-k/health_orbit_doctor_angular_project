@@ -71,9 +71,21 @@ export class DrPatientSessionComponent implements OnInit {
     ngOnChanges(changes: SimpleChange) {
         this.downloadBackupURL = this.downloadBackupURL;
         if (this.downloadBackupURL) {
-            this.uploadedFile = this.downloadBackupURL;
-            this.processRecordedORUploadAudio(this.uploadedFile);
-            this.downloadBackupURL = URL.createObjectURL(this.downloadBackupURL);
+            if (this.downloadBackupURL instanceof File) {
+                this.uploadedFile = this.downloadBackupURL;
+                this.processRecordedORUploadAudio(this.uploadedFile);
+                this.downloadBackupURL = URL.createObjectURL(this.downloadBackupURL);
+            }else{
+                async function urlToFile(url:string, filename:string, mimeType:string) {
+                    const response = await fetch(url);
+                    const blob = await response.blob();
+                    return new File([blob], filename, { type: mimeType || blob.type });
+                }
+                urlToFile(this.downloadBackupURL, 'audio.mp3', 'audio/mp3').then((file) => {
+                    this.uploadedFile = file;
+                    this.processRecordedORUploadAudio(this.uploadedFile);
+                })
+            }
         }
     }
     ngOnInit(): void {
@@ -214,6 +226,7 @@ export class DrPatientSessionComponent implements OnInit {
         }
     }
 
+
     showConsenModal() {
         this.conversationService.selectConversation$.set(1);
         this.isRecording = false;
@@ -224,7 +237,7 @@ export class DrPatientSessionComponent implements OnInit {
                 targetElement.click();
             }
         }
-        if (this.conversationService.socketModalUsed$() === 7) {
+        if (this.conversationService.socketModalUsed$() === 7 || !this.conversationService.socketModalUsed$() || this.conversationService.socketModalUsed$() === 9) {
             initUploadControl();
         } else {
             this.dialogRef = this.modalService.open(this.PatientConsentModel, {
