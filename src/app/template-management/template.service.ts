@@ -15,6 +15,7 @@ export class TemplateService {
   private templatepreview = 'templates/preview';
   private templatePagination = 'templates/summary-template-access';
   private edit_Template = 'templates/edit';
+  private requestTemplateURL = 'templates/create/request';
   
   http = inject(HttpClient);
   
@@ -28,7 +29,6 @@ export class TemplateService {
   editTemplate(payload: GENERATETEMPLATE) {
     return this.http.post(`${environment.url}${this.edit_Template}`, payload)
   }
-
   fetchTemplateList(page: number = 1, pageSize?: number) {
     return this.http.get(`${environment.url}${this.fetchTemplates}?page=${page}&per_page=${pageSize}`);
   }
@@ -46,5 +46,13 @@ export class TemplateService {
   }
   getTemplatePreview(templateId: number): Observable<any> {
     return this.http.get(`${environment.url}${this.templatepreview}/${templateId}`);
+  }
+
+  requestTemplate(payload:FormData){
+    return this.http.post(`${environment.url}${this.requestTemplateURL}`, payload);
+  }
+
+  changeTemplateStatus(templateId:number, payload:{status:string}){
+    return this.http.post(`${environment.url}templates/request/status/${templateId}/update`,payload)
   }
 }

@@ -1,4 +1,4 @@
-import { Component, NgZone, OnInit, effect, inject } from '@angular/core';
+import { Component, NgZone, OnInit, TemplateRef, ViewChild, effect, inject } from '@angular/core';
 import { SharedModule } from '../../shared/shared.module';
 import { SuggestionBoxComponent } from '../../shared/components/suggestion-box/suggestion-box.component';
 import { DrHistoryComponent } from '../dr-history/dr.history.component';
@@ -10,7 +10,7 @@ import { ADD_PATIENT } from '../../shared/modal/newPayload.modal';
 import { Router } from '@angular/router';
 import { EncryptionService } from '../../shared/services/encryption-service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DrConsultationComponent } from '../dr-consultation/dr-consultation.component';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { SearchDropdownComponent } from '../../shared/components/search-dropdown/search-dropdown.component';
@@ -18,12 +18,14 @@ import { Subject, takeUntil } from 'rxjs';
 import { ToasterService } from '../../shared/services/toaster.service';
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { AuthService } from '../../shared/services/auth.service';
+import { TemplateService } from '../../template-management/template.service';
+import { HttpErrorResponse } from '@angular/common/module.d-CnjH8Dlt';
 
 @Component({
-    selector: 'app-create-conversation',
-    imports: [SharedModule, SuggestionBoxComponent, DrHistoryComponent, ConversationThreadComponent, ConversationMessageComponent, SearchDropdownComponent],
-    templateUrl: './create-conversation.component.html',
-    styleUrl: './create-conversation.component.scss'
+  selector: 'app-create-conversation',
+  imports: [SharedModule, SuggestionBoxComponent, DrHistoryComponent, ConversationThreadComponent, ConversationMessageComponent, SearchDropdownComponent],
+  templateUrl: './create-conversation.component.html',
+  styleUrl: './create-conversation.component.scss'
 })
 export class CreateConversationComponent implements OnInit {
 
@@ -39,95 +41,15 @@ export class CreateConversationComponent implements OnInit {
   activeIndex!: number | null;
   isFollowUpForm: boolean = false;
   followUpForm!: FormGroup;
-  isHighlightOption :number[] = [];
+  templateRequestForm!: FormGroup;
+  isHighlightOption: number[] = [];
   isFollowUpConversation: boolean = false;
   isShowForm = false;
   isShowResult = false;
-  userSelectOption!:string;
+  userSelectOption!: string;
+  reqTemplateFile!: File | null;
+  dialogRef!: MatDialogRef<any>;
 
-  symtomsArray = [
-    "Acid and chemical burns",
-    "Allergies",
-    "Animal and human bites",
-    "Ankle problems",
-    "Back problems",
-    "Blisters",
-    "Bowel incontinence",
-    "Breast pain",
-    "Breast swelling in men",
-    "Breathlessness and cancer",
-    "Burns and scalds",
-    "Calf problems",
-    "Cancer-related fatigue",
-    "Catarrh",
-    "Chronic pain",
-    "Constipation",
-    "Cold sore",
-    "Cough",
-    "Cuts and grazes",
-    "Chest pain",
-    "Dehydration",
-    "Diarrhoea",
-    "Dizziness (lightheadedness)",
-    "Dry mouth",
-    "Earache",
-    "Eating and digestion with cancer",
-    "Elbow problems",
-    "Farting",
-    "Feeling of something in your throat (Globus)",
-    "Fever in adults",
-    "Fever in children",
-    "Flu",
-    "Foot problems",
-    "Genital symptoms",
-    "Hair loss and cancer",
-    "Hay fever",
-    "Headaches",
-    "Hearing loss",
-    "Hip problems",
-    "Indigestion",
-    "Insect bites and stings",
-    "Itchy bottom",
-    "Itching",
-    "Knee problems",
-    "Living well with COPD",
-    "Living with chronic pain",
-    "Migraine",
-    "Mouth ulcer",
-    "Neck problems",
-    "Nipple discharge",
-    "Nipple inversion (inside out nipple)",
-    "Nosebleed",
-    "Pain and cancer",
-    "Skin rashes in children",
-    "Shortness of breath",
-    "Shoulder problems",
-    "Skin rashes in children",
-    "Soft tissue injury advice",
-    "Sore throat",
-    "Stomach ache and abdominal pain",
-    "Sunburn",
-    "Swollen glands",
-    "Testicular lumps and swellings",
-    "Thigh problems",
-    "Tick bites",
-    "Tinnitus",
-    "Toothache",
-    "Urinary incontinence",
-    "Urinary incontinence in women",
-    "Urinary tract infection (UTI)",
-    "Urinary tract infection (UTI) in children",
-    "Vaginal discharge",
-    "Vertigo",
-    "Vomiting in adults",
-    "Vomiting in children and babies",
-    "Warts and verrucas",
-    "Warts and verrucas",
-    "Wrist, hand and finger problems"
-  ]
-
-
-  // services 
 
   conversationService = inject(ConversationService);
   encryptionService = inject(EncryptionService);
@@ -135,7 +57,8 @@ export class CreateConversationComponent implements OnInit {
   modalService = inject(MatDialog);
   ngZone = inject(NgZone);
   toasterService = inject(ToasterService);
-  authService = inject(AuthService)
+  authService = inject(AuthService);
+  templateService = inject(TemplateService);
 
   dummyMessages: any[] = [];
   userSymtopms: any[] = [];
@@ -151,9 +74,9 @@ export class CreateConversationComponent implements OnInit {
       isComingSoon: false
     },
     {
-      label: 'Quick Referral Letter',
-      description: 'Our AI agent will help you generate a referral letter tailored to your needs in just about 3 clicks!',
-      isComingSoon: true
+      label: 'Request Template',
+      description: 'Our AI agent helps generate standardized templates to streamline and simplify data input requests.',
+      isComingSoon: false
     },
     {
       label: 'Nurse Copilot',
@@ -177,6 +100,8 @@ export class CreateConversationComponent implements OnInit {
   processStatus!: string;
   private destroy$: Subject<void> = new Subject<void>();
 
+  @ViewChild('requestTemplateForm') requestTemplateForm!: TemplateRef<Element>;
+
 
   constructor() {
     this.resetConversation();
@@ -186,6 +111,75 @@ export class CreateConversationComponent implements OnInit {
     this.setupConversationEffect();
     this.conversationService.existingPatientDetails$.set(null);
   }
+
+  uploadFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+
+    const file = input.files[0];
+    const allowedTypes = [
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain',
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      this.templateRequestForm.get('file_name')?.reset();
+      this.toasterService.showToaster({
+        title: 'Error',
+        message: 'Only PDF, DOCX, and TXT files are allowed.'
+      }, 'error-light');
+      return;
+    }
+    this.reqTemplateFile = file;
+  }
+
+  requestTemplate() {
+    if (this.templateRequestForm.invalid) {
+      this.templateRequestForm.markAllAsTouched();
+      this.templateRequestForm.markAsDirty();
+      return;
+    } else {
+      if (this.reqTemplateFile) {
+        let requestTemplatePayload = new FormData();
+        requestTemplatePayload.append('name', this.templateRequestForm.value.name!);
+        requestTemplatePayload.append('file_name', this.reqTemplateFile!);
+        requestTemplatePayload.append('description', this.templateRequestForm.value.description!);
+        this.templateService.requestTemplate(requestTemplatePayload).subscribe({
+          next: (response: any) => {
+            if (response && response?.status === 200) {
+              console.log(response);
+              this.toasterService.showToaster({
+                title: "Success",
+                message: response?.message
+              }, 'success-light', 5000);
+              this.templateRequestForm.reset();
+              this.dialogRef.close();
+            }
+          },
+          error: (error: HttpErrorResponse) => {
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: error.error.message || error.message
+            }, 'error-light')
+          },
+          complete: () => {
+            this.templateRequestForm.reset();
+          }
+        })
+      } else {
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: 'Please upload a file'
+        }, 'error-light');
+      }
+
+    }
+  }
+
+
+
+
 
 
   setupUserOptionEffect() {
@@ -449,15 +443,23 @@ export class CreateConversationComponent implements OnInit {
   }
 
 
+
   initFollowUpForm() {
     this.followUpForm = new FormGroup({
       patientType: new FormControl('', [Validators.required]),
       symptoms: new FormControl('', [Validators.required])
     })
+  };
+  initTemplateRequestForm() {
+    this.templateRequestForm = new FormGroup({
+      name: new FormControl('', [Validators.required]),
+      file_name: new FormControl('', [Validators.required]),
+      description: new FormControl('')
+    })
   }
   startSession(index: number, optionType: string) {
     this.userSelectOption = optionType;
-    if (optionType === 'Quick Referral Letter' || optionType === 'Clinical Trials' || optionType === 'Summarize' || optionType === 'Nurse Copilot') return;
+    if (optionType === 'Clinical Trials' || optionType === 'Summarize' || optionType === 'Nurse Copilot') return;
     if (optionType === 'Add New Patient') {
       this.isSessionStart = true;
       this.isShowForm = true;
@@ -467,13 +469,25 @@ export class CreateConversationComponent implements OnInit {
       this.patientFormStatus = AddPaitent.ADD_PATIENT;
       this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
 
-    } else {
+    } else if (optionType === 'Request Template') {
+      this.showRequestTemplateForm();
+      this.initTemplateRequestForm();
+    }
+    else {
       this.isSessionStart = true;
       this.activeIndex = index;
       this.isShowForm = false;
       this.isShowResult = false;
       this.isHighlightOption = [];
     }
+  }
+
+  showRequestTemplateForm() {
+    this.dialogRef = this.modalService.open(this.requestTemplateForm, {
+      panelClass: 'requestTemplateModal',
+      width: '650px',
+      disableClose: true
+    })
   }
 
 
@@ -495,7 +509,7 @@ export class CreateConversationComponent implements OnInit {
   }
 
   startConversation() {
-    this.isHighlightOption = [0,1];
+    this.isHighlightOption = [0, 1];
 
   }
 
@@ -607,9 +621,9 @@ export class CreateConversationComponent implements OnInit {
       },
       error: (error) => {
         this.toasterService.showToaster({
-          title:'Error',
-          message:error?.error?.message || error.error
-},'error-light')
+          title: 'Error',
+          message: error?.error?.message || error.error
+        }, 'error-light')
         window.location.reload();
       },
       complete: () => {
