@@ -502,7 +502,7 @@ export class DrSettingsComponent {
             audioModal: new FormControl('', [Validators.required]),
             chatCompletionModel: new FormControl('', [Validators.required]),
             codeGenerationModal: new FormControl('', [Validators.required]),
-            optimizeTranscriptModel: new FormControl('', [Validators.required])
+            // optimizeTranscriptModel: new FormControl('', [Validators.required])
 
         });
         this.appSetting = new FormGroup({
