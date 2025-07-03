@@ -37,19 +37,8 @@ export class SignupComponent {
   createDoctorForm!: FormGroup;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
-  countryList: { name: string; code: string, timezone: string, flag: string }[] = [
-    { name: 'United States of America', code: '+1', timezone: 'America/New_York', flag: 'assets/flags/us.png' },
-    { name: 'United Arab Emirates', code: '+971', timezone: 'Asia/Dubai', flag: 'assets/flags/ae.png' },
-    { name: 'United Kingdom', code: '+44', timezone: 'Europe/London', flag: 'assets/flags/gb.png' },
-    { name: 'India', code: '+91', timezone: 'Asia/Kolkata', flag: 'assets/flags/in.png' },
-    { name: 'Singapore', code: '+65', timezone: 'Asia/Singapore', flag: 'assets/flags/sg.png' },
-    { name: 'Indonesia', code: '+62', timezone: 'Asia/Jakarta', flag: 'assets/flags/id.png' },
-    { name: 'Kenya', code: '+254', timezone: 'Africa/Nairobi', flag: 'assets/flags/ke.png' },
-    { name: 'Qatar ', code: '+974', timezone: 'Asia/Qatar', flag: 'assets/flags/qa.png' },
-    { name: 'South Africa ', code: '+27', timezone: 'Africa/Johannesburg', flag: 'assets/flags/za.png' },
-    { name: 'European Union', code: '', flag: 'assets/flags/eu.png', timezone: 'Europe/Brussels' },
-    { name: 'Other', code: '', flag: '', timezone: '' }
-  ];
+  countryList: { name: string; code: string, timezone: string, flag: string }[] = [];
+
   specializationData: any[] = [];
   currentRoute: string = '';
   dr_terms_condition: boolean = false;
@@ -58,9 +47,7 @@ export class SignupComponent {
   resendOtp: boolean = false;
   otpForm!: FormGroup;
   otpBox: string[] = new Array(6).fill('');
-
   otpControlArray: Array<AbstractControl> = [];
-
   captchaService = inject(ReCaptchaV3Service);
 
 
@@ -80,11 +67,35 @@ export class SignupComponent {
 
   ngOnInit() {
     this.initForm();
+    this.fetchCountryList();
     if (this.currentRoute === 'register-doctor') {
       this.specializationList();
     }
   }
 
+    /**
+   * Fetches and populates the country list for the signup forms
+   * 
+   * This method is called during component initialization to load the dynamic
+   * country list from the API instead of using hardcoded country data. This
+   * approach ensures:
+   * 
+  
+   */
+    fetchCountryList(){
+      this.authService.fetchCountryList().subscribe({
+        next:(response:any)=>{
+          if(response?.status === 200){
+            this.countryList = response?.data;
+          }
+        },
+        error: (error) => {
+          // Fallback to empty array if API fails
+          this.countryList = [];
+        }
+      })
+    }
+    
   filterTimeZone(): string {
     const selectedCountry = this.createDoctorForm.get('country')!.value;
     let selectedTimeZone = '';
@@ -198,7 +209,7 @@ export class SignupComponent {
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
       role_id: RoleCode.ROLE_O,
-      timezone: this.filterTimeZone(),
+      timezone: this.filterTimeZone()
     };
     if (this.org_terms_condition) {
       this.captchaService.execute('signupOrg').subscribe({
