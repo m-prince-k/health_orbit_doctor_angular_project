@@ -69,7 +69,6 @@ export interface uppendValue {
   optimized_transcript: string;
   report_url: string;
   file_url: string;
-  mcd_codes: string,
 }
 @Component({
   selector: 'app-dr-home',
@@ -335,7 +334,7 @@ export class DrNewConversationComponent implements OnInit {
       // process summary
       this.update_summary(data);
       // process codes
-      this.update_codes(data?.codes || data?.mcd_codes);
+      this.update_codes(data?.mcd_codes);
       // process notes
       this.update_note(data?.note);
     }

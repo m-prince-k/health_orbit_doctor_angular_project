@@ -460,6 +460,7 @@ export class CreateConversationComponent implements OnInit {
   startSession(index: number, optionType: string) {
     this.userSelectOption = optionType;
     if (optionType === 'Clinical Trials' || optionType === 'Summarize' || optionType === 'Nurse Copilot') return;
+    if (optionType === 'Add New Patient') {
       this.isSessionStart = true;
       this.isShowForm = true;
       this.isShowResult = true;
@@ -467,21 +468,18 @@ export class CreateConversationComponent implements OnInit {
       this.activeIndex = index;
       this.patientFormStatus = AddPaitent.ADD_PATIENT;
       this.processStatus = ProcessStatus.ADD_NEW_PATIENT;
+
     } else if (optionType === 'Request Template') {
       this.showRequestTemplateForm();
       this.initTemplateRequestForm();
-    }else {
+    }
+    else {
       this.isSessionStart = true;
       this.activeIndex = index;
       this.isShowForm = false;
       this.isShowResult = false;
       this.isHighlightOption = [];
     }
-
-    // else if() {
-    //   const token = localStorage.getItem('token')
-    //   window.open(`https://nursecopilot.healthorbit.ai/?key=${token}`, '_blank')
-    // }
   }
 
   showRequestTemplateForm() {
