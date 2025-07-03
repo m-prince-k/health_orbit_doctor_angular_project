@@ -57,7 +57,24 @@
                         </mat-radio-group>
                     </div>
                 </div>
+                <div class="col-12">
+                    @if(templateStatus && !isActiveTemplate){
+                        <div class="templateStatusDropdown mt-4">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Select Status</mat-label>
+                                <mat-form-field appearance="outline" class="custom-form-field">
+                                    <mat-select class="custom-form-control" formControlName="status" (selectionChange)="switchStatus($event)">
+                                        <mat-option value="in_progress">In Progress</mat-option>
+                                        <mat-option value="ready_to_qa">Ready to QA</mat-option>
+                                        <mat-option value="ready_to_publish">Publish</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    }
+                </div>
             </div>
+            
             @if (!showEditPermissions) {
             <div class="ctaWrapper">
                 <button class="managePermission" (click)="setPermission()" [disabled]="createTemplateForm.invalid">
@@ -71,12 +88,13 @@
             @if (showEditPermissions) {
             <div class="permission">
                 <div class="editTemplateWrapper mt-4">
-                    <!-- <p class="managePermission"> -->
                     <div class="d-flex align-items-center justify-content-between">
                         <p class="mb-0 headline-medium">Manage Permissions & Access</p>
-                        <button class="edit btn" (click)="editPermission()">
-                            <img src="../../../assets/icons/edit.svg" alt="edit">
-                        </button>
+                        @if(!templateStatus){
+                            <button class="edit btn" (click)="editPermission()">
+                                <img src="../../../assets/icons/edit.svg" alt="edit">
+                            </button>
+                        }
                     </div>
                     <div class="row mt-2">
                         @if(patchTemplatePermission){
@@ -135,9 +153,11 @@
                     <button class="cancelBtn" (click)="saveAsDraft()">
                         <p class=" mb-0 body">Save as draft</p>
                     </button>
-                    <button class="save" (click)="createTemplatePayload()">
-                        <p class=" mb-0 body">Publish</p>
-                    </button>
+                    @if(templateStatus === 'ready_to_publish' || !templateStatus || templateStatus === 'published'){
+                        <button class="save" (click)="createTemplatePayload()">
+                            <p class=" mb-0 body">Publish</p>
+                        </button>
+                    }
                 </div>
             </div>
             }

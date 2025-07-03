@@ -14,6 +14,7 @@ import { TemplateService } from '../template.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { GENERATETEMPLATE } from '../template.modal';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import { MatSelectChange } from '@angular/material/select';
 interface Doctor {
   id: number;
   full_name: string;
@@ -21,10 +22,10 @@ interface Doctor {
   name: string;
 }
 @Component({
-    selector: 'app-template-create-form',
-    imports: [SharedModule, PermissionDropdownComponent],
-    templateUrl: './template-create-form.component.html',
-    styleUrl: './template-create-form.component.scss'
+  selector: 'app-template-create-form',
+  imports: [SharedModule, PermissionDropdownComponent],
+  templateUrl: './template-create-form.component.html',
+  styleUrl: './template-create-form.component.scss'
 })
 export class TemplateCreateFormComponent {
 
@@ -66,6 +67,8 @@ export class TemplateCreateFormComponent {
   showEditPermissions: boolean = false;
   save_asDraft: boolean = false;
   template_id?: number;
+  templateStatus!: string | null;
+  isActiveTemplate!:boolean;
   orgSelectedSpecialities: any = null;
   allOrgDoctors: any[] | undefined;
   templateOrganisation: any;
@@ -93,9 +96,16 @@ export class TemplateCreateFormComponent {
     }
 
     this.template_id = +this.activedRoute.snapshot.paramMap.get('id')!;
-    if(this.template_id){
+    if (this.template_id) {
       this.fetchTemplateBasedOnTemplateId(this.template_id)
     }
+  }
+
+  switchStatus(event: MatSelectChange) {
+    if(event.value){
+      this.templateStatus = event?.value;
+    }
+
   }
 
 
@@ -113,15 +123,15 @@ export class TemplateCreateFormComponent {
       this.templatePermissionForm.updateValueAndValidity();
       return;
     }
-  
+
     // Filter to keep only doctors from remaining selected organizations
     let remainingDoctors: any[] = [];
     let remainingSpecialities: any[] = [];
-  
+
     selectedOrg.forEach((org: any) => {
       if (org.doctors && org.doctors.length > 0) {
         remainingDoctors.push(...org.doctors);
-  
+
         org.doctors.forEach((doctor: any) => {
           if (doctor.specialities && doctor.specialities.length > 0) {
             const filteredSpecialities = doctor.specialities.filter((s: any) => s.name?.trim());
@@ -130,40 +140,43 @@ export class TemplateCreateFormComponent {
         });
       }
     });
-  
+
     // Remove duplicates from specialities
     this.orgSelectedSpecialities = Array.from(
       new Set(remainingSpecialities.map((s: any) => JSON.stringify(s)))
     ).map((s: string) => JSON.parse(s));
-  
+
     // Update doctors list
     this.allOrgDoctors = remainingDoctors;
     this.orgSelectedDoctors = [...this.allOrgDoctors];
-  
+
   }
-  
-  
-  
 
 
-  fetchTemplateBasedOnTemplateId(templateId:number){
+
+
+
+  fetchTemplateBasedOnTemplateId(templateId: number) {
     this.templateService.getTemplatePreview(templateId).pipe().subscribe((res: any) => {
       if (res && res.status === 200) {
         // this.CommonService.setTemplateData(res?.data);
         const templateData = res.data[0];
+        this.templateStatus = res.data[0]?.status;
+        this.isActiveTemplate = res.data[0]?.is_active;
         this.createTemplateForm.patchValue({
-          name:templateData?.name,
-          description:templateData?.description,
-          content:templateData?.content,
-          is_web_extension:templateData?.is_web_extension ? 'Yes' :'No'
+          name: templateData?.name,
+          description: templateData?.description,
+          content: templateData?.content,
+          status:templateData?.status,
+          is_web_extension: templateData?.is_web_extension ? 'Yes' : 'No'
         });
         this.orgSelectedDoctors = [];
         this.orgSelectedSpecialities = [];
         this.templatePermissionForm.patchValue({
-          template_type:this.capitalizeFirstLetter(templateData?.template_type),
-          organisations:templateData?.template_access_records?.[0]?.organisations,
-          specialities:templateData?.template_access_records?.[0]?.specialities,
-          visibility_to:templateData?.template_access_records?.[0]?.visibility_to
+          template_type: this.capitalizeFirstLetter(templateData?.template_type),
+          organisations: templateData?.template_access_records?.[0]?.organisations,
+          specialities: templateData?.template_access_records?.[0]?.specialities,
+          visibility_to: templateData?.template_access_records?.[0]?.visibility_to
         });
 
         this.patchTemplatePermission = this.capitalizeFirstLetter(templateData?.template_type);
@@ -185,7 +198,8 @@ export class TemplateCreateFormComponent {
       name: new FormControl('', [Validators.required]),
       content: new FormControl('', [Validators.required]),
       description: new FormControl('', [Validators.required]),
-      is_web_extension: new FormControl('No')
+      is_web_extension: new FormControl('No'),
+      status:new FormControl(null),
     })
 
     this.templatePermissionForm = new FormGroup({
@@ -256,8 +270,8 @@ export class TemplateCreateFormComponent {
   closeDialog() {
     this.showEditPermissions = true;
     this.templatePermissionForm.patchValue({
-      template_type:this.capitalizeFirstLetter(this.patchTemplatePermission),
-      visibility_to:this.patchDoctorDropdown,
+      template_type: this.capitalizeFirstLetter(this.patchTemplatePermission),
+      visibility_to: this.patchDoctorDropdown,
       organisations: this.patchOraginationDropdown,
       specialities: this.patchSpealDropdown,
     });
@@ -284,7 +298,7 @@ export class TemplateCreateFormComponent {
     }
     if (this.template_id) {
       payload.template_id = this.template_id;
-      payload.template_type = this.templatePermissionForm.value.template_type?.toLowerCase()
+      payload.template_type = this.templatePermissionForm.value.template_type?.toLowerCase();
       if (payload.template_type === "") {
         delete payload.template_type;
       }
@@ -487,10 +501,10 @@ export class TemplateCreateFormComponent {
 
 
 
-  onSpecialityRemoved(selectedSep:any){
-    if(selectedSep.length){
+  onSpecialityRemoved(selectedSep: any) {
+    if (selectedSep.length) {
       this.orgSelectedDoctors = selectedSep?.flatMap((obj: any) => obj.doctors || null);
-    }else{
+    } else {
       this.orgSelectedDoctors = [];
       this.templatePermissionForm.get('specialities')?.setValue(this.orgSelectedDoctors);
       this.templatePermissionForm.get('visibility_to')?.setValue([]);
@@ -511,7 +525,7 @@ export class TemplateCreateFormComponent {
   }
 
   onSpecialityRemovedSelected(selectedSpel: any) {
-  
+
     // If no specialties are selected, return all doctors
     if (!selectedSpel || selectedSpel.length === 0) {
       this.orgSelectedDoctors = [...this.allOrgDoctors!]; // Return all doctors
@@ -519,7 +533,7 @@ export class TemplateCreateFormComponent {
       this.templatePermissionForm.updateValueAndValidity();
       return;
     }
-  
+
     // Filter doctors based on selected specialties
     this.orgSelectedDoctors = this.allOrgDoctors!.filter((doctor: any) =>
       doctor.specialities.some((specialty: any) =>
@@ -527,6 +541,6 @@ export class TemplateCreateFormComponent {
       )
     );
   }
-  
+
 
 }
