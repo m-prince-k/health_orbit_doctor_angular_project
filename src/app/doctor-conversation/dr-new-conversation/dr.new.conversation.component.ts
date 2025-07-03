@@ -61,7 +61,7 @@ import { NotificationBannerService } from '../../shared/services/notification-ba
 
 export interface uppendValue {
   summary: string;
-  codes: string;
+  mcd_codes: string;
   note: string;
   transcript: string;
   edited_summary: string
@@ -99,7 +99,7 @@ export class DrNewConversationComponent implements OnInit {
   selectedTemplateList: any[] = [];
   selectedTemplateId: string = '';
   errors: any[] = [];
-  summaryDataList: string[] = ['Summary', 'ICD Code', 'CPT Code'];
+  summaryDataList: string[] = ['Summary', 'ICD-10 Code'];
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   tableColumn = ['Code', 'Description'];
@@ -331,7 +331,7 @@ export class DrNewConversationComponent implements OnInit {
       // process summary
       this.update_summary(data);
       // process codes
-      this.update_codes(data?.codes);
+      this.update_codes(data?.mcd_codes);
       // process notes
       this.update_note(data?.note);
     }
@@ -406,19 +406,13 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   update_codes(codes: string) {
+    console.log(this.ICDCodes)
     if (codes) {
-      const icd = JSON.parse(codes)?.icd;
-      const cpt = JSON.parse(codes)?.cpt;
-      if (icd) {
-        this.ICDCodes = icd;
-      } else {
-        this.ICDCodes = [];
-      }
-      if (cpt) {
-        this.CPTCodes = cpt;
-      } else {
-        this.CPTCodes = [];
-      }
+      this.ICDCodes = [];
+      this.CPTCodes = [];
+      const icd = JSON.parse(codes)?.icd?.value;
+      icd ? this.ICDCodes = icd : [];
+      console.log(this.ICDCodes)
     }
   }
 
@@ -889,6 +883,7 @@ export class DrNewConversationComponent implements OnInit {
                 true
               );
               this.optimizeTranscriptFailed = false;
+              this.generateCodes();
             } else {
               this.optimizeTranscriptFailed = true;
             }
@@ -952,18 +947,6 @@ export class DrNewConversationComponent implements OnInit {
     });
     this.seletedData();
   }
-
-  // getSelectedTemp(item: any) {
-  //   const index = this.templateList.indexOf(item);
-  //   this.templateList.forEach((el: any, i: number) => {
-  //     if (index === i) {
-  //       el.selected = true;
-  //     } else {
-  //       el.selected = false;
-  //     }
-  //   });
-  //   this.seletedData();
-  // }
 
   getSelectedSess(event: MatCheckboxChange, index: number) {
     this.sessionList[index].selected = event?.checked;
@@ -1114,7 +1097,7 @@ export class DrNewConversationComponent implements OnInit {
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
       if (this.socketRetryCount === this.maxSocketRetryCount) {
-        this.fetchTaskDetails(taskId, isAudioRecorded,isFallBack);
+        this.fetchTaskDetails(taskId, isAudioRecorded, isFallBack);
         this.socketRetryCount = 0;
       }
       this.socketRetryCount++;
@@ -1212,7 +1195,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   // Separate function to handle task status updates
-  private handleTaskStatus(data: any, isAudioRecorded: File, isFallBack:boolean): void {
+  private handleTaskStatus(data: any, isAudioRecorded: File, isFallBack: boolean): void {
     switch (data.status) {
       case "pending":
         this.notificationBannerService.showNotification({
@@ -1248,7 +1231,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
 
-  private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack:boolean): void {
+  private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack: boolean): void {
     // Call an API to fetch task details or handle further processing
     const payload = {
       task_id: this.taskId,
@@ -1729,6 +1712,57 @@ export class DrNewConversationComponent implements OnInit {
 
           }
         }
+      }
+    })
+  }
+
+  regenerateCodes() {
+    this.modalService.open(RegenerateConfirmationComponent, {
+      panelClass: 'regenerateModal',
+      width: '550px',
+      data: { type: "code" }
+    }).afterClosed().subscribe({
+      next: (isRetry: boolean) => {
+        if (isRetry) {
+          this.commonService.showLoader();
+          this.generateCodes();
+        }
+      }
+    })
+  }
+
+  generateCodes() {
+    this.toasterService.showToaster({
+      title: 'Success',
+      message: "Code is generating"
+    }, 'success-light')
+    this.ICDCodes = [];
+    this.CPTCodes = [];
+    const payload = {
+      transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id
+    }
+    this.conversationService.generateCodes(payload).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          ;
+          this.toasterService.showToaster({
+            title: "Success",
+            message: response?.message,
+          }, 'success-light');
+          if (response?.data?.mcd_codes) {
+            this.update_codes(response?.data?.mcd_codes);
+          }
+
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        this.toasterService.showToaster({
+          title: "Error",
+          message: error?.error?.message || error.error
+        }, 'error-light')
+      },
+      complete: () => {
+        this.commonService.hideLoader();
       }
     })
   }
