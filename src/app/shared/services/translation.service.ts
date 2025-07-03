@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, WritableSignal, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -10,6 +10,7 @@ export class TranslationService {
   private TRANSLATION_HTML_API_URL = "https://translation.googleapis.com/language/translate/v2";
   private GET_SUPPORTED_LANGUAGE ="https://translation.googleapis.com/language/translate/v2/languages";
   private GET_LANGUAGE = "get-language";
+  languageList$:WritableSignal<any> = signal('');
   
 
   private headers = {
