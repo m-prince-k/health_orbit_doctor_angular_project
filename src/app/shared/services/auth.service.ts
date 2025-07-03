@@ -19,8 +19,6 @@ export class AuthService {
   private RESENDOTP = 'resend-otp';
   private FORGOT_PASSWORD = 'forgot-password';
   private RESET_PASSWORD = 'reset-password';
-  private COUNTRY_LIST = 'countries-list';
-
 
   routerService = inject(Router);
   http = inject(HttpClient);
@@ -87,38 +85,6 @@ export class AuthService {
 
   resetPass(payload: any): Observable<any> {
     return this.http.post(`${environment.url}${this.RESET_PASSWORD}`, payload);
-  }
-  
-  /**
-   * Fetches the list of available countries from the API
-   * 
-   * This method is used to retrieve a dynamic list of countries instead of using
-   * hardcoded country data. This approach provides several benefits:
-   * 
-   * 1. **Maintainability**: Countries can be added/removed without code changes
-   * 2. **Consistency**: All components use the same source of truth
-   * 3. **Scalability**: Easy to add new countries through admin interface
-   * 4. **Localization**: Supports multiple languages and timezones
-   * 5. **Data Integrity**: Ensures all country codes and timezones are accurate
-   * 
-   * The API returns country data including:
-   * - name: Country display name
-   * - code: Country calling code (e.g., +1 for USA)
-   * - timezone: Country timezone (e.g., America/New_York)
-   * - flag: URL to country flag image
-   * 
-   * @returns Observable containing the country list response
-   * @example
-   * this.authService.fetchCountryList().subscribe({
-   *   next: (response) => {
-   *     if (response?.status === 200) {
-   *       this.countryList = response?.data;
-   *     }
-   *   }
-   * });
-   */
-  fetchCountryList(){
-    return this.http.get(`${environment.url}${this.COUNTRY_LIST}`);
   }
 
 
