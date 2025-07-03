@@ -21,11 +21,14 @@
         <div class="transcript-generation my-2 my-sm-2 my-md-0 my-lg-0"
             [ngStyle]="{'width':collapse_btn?'98%':'calc(100% - 400px)'}">
             <div class="dr-patient-session h-100">
-                    <app-progress class="progressStep" [manualStepControl]="true" #progressstepper (stepEmitter)="checkSteps($event)" [class.hide]="summaryDataValue || !isTranscriptGenerated"></app-progress>
+                <app-progress class="progressStep" [manualStepControl]="true" #progressstepper
+                    (stepEmitter)="checkSteps($event)"
+                    [class.hide]="summaryDataValue || !isTranscriptGenerated"></app-progress>
                 @if(!isTranscriptGenerated){
                 <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false, false)"
                     [downloadBackupURL]="downloadableFileUrl"
-                    (isFileUploadedAndRecorded)="isFileUploadedOrRecorded($event)" [progressComponent]="progressComponent"></dr-patient-session>
+                    (isFileUploadedAndRecorded)="isFileUploadedOrRecorded($event)"
+                    [progressComponent]="progressComponent"></dr-patient-session>
                 }@else {
                 <div class="patient-session-summary" [class.isProgressBarShow]="!summaryDataValue">
                     @if (summaryToggaled) {
@@ -46,27 +49,26 @@
                             </div>
                             <div class="lower-heading flex-wrap flex-sm-wrap flex-md-nowrap flex-lg-nowrap">
                                 @if(summaryDataValue){
-                                    <div class="summarySelectWrapper">
-                                        <mat-form-field>
-                                            <mat-select (valueChange)="getSelectedSummary($event)" [value]="selectedSummary"
-                                                [matTooltip]="selectedPrompt">
-                                                @for (items of summaryDataList; track items) {
-                                                <mat-option [value]="items">
-                                                    <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt :
-                                                        items}}</span>
-                                                </mat-option>
-                                                }
-                                            </mat-select>
-                                        </mat-form-field>
-                                        <mat-hint>{{selectedSession?.created_at ? (selectedSession?.created_at) :
-                                            '--'}}</mat-hint>
-                                        <!-- <span class="count">{{summaryDataList.length}}</span> -->
-                                    </div>
+                                <div class="summarySelectWrapper">
+                                    <mat-form-field>
+                                        <mat-select (valueChange)="getSelectedSummary($event)" [value]="selectedSummary"
+                                            [matTooltip]="selectedPrompt">
+                                            @for (items of summaryDataList; track items) {
+                                            <mat-option [value]="items">
+                                                <span>{{items === 'Summary' && selectedPrompt ? selectedPrompt :
+                                                    items}}</span>
+                                            </mat-option>
+                                            }
+                                        </mat-select>
+                                    </mat-form-field>
+                                    <mat-hint>{{selectedSession?.created_at ? (selectedSession?.created_at) :
+                                        '--'}}</mat-hint>
+                                    <!-- <span class="count">{{summaryDataList.length}}</span> -->
+                                </div>
                                 }@else{
-                                    <app-skeleton-loader [loaderType]="'sessionList'"></app-skeleton-loader>
+                                <app-skeleton-loader [loaderType]="'sessionList'"></app-skeleton-loader>
                                 }
                                 <div class="summary-btn">
-
                                     @if (selectedSummary==='Summary' && summaryDataValue) {
                                     <button class="action-btn"><img src="assets/icons/rotate-left.svg"
                                             (click)="Re_Generate_Summary()" alt="copy"
@@ -84,7 +86,7 @@
                                         matTooltip="Download Report"><img src="assets/icons/dr-summary/import.svg"
                                             alt="import"></a>
                                     }
-
+                                    
                                     @if (selectedSummary!=='Summary') {
                                     <button class="action-btn"><img src="assets/icons/rotate-left.svg"  alt="copy" matTooltip="Regenerate Codes"></button>
                                     }
@@ -96,19 +98,17 @@
                                 @if (selectedSummary==='Summary') {
                                 <div class="p-3 summary-wrapper">
                                     @if(!summaryDataValue){
-                                        <app-skeleton-loader [loaderType]="'summary'" [lines]="5"></app-skeleton-loader>
+                                    <app-skeleton-loader [loaderType]="'summary'" [lines]="5"></app-skeleton-loader>
                                     }@else {
-                                        <ng-container>
-                                            <app-summary [summaryData]="summaryDataValue"
-                                                (emitHighlightedText)="highlightfromSummary($event)"></app-summary>
-                                        </ng-container>
+                                    <ng-container>
+                                        <app-summary [summaryData]="summaryDataValue"
+                                            (emitHighlightedText)="highlightfromSummary($event)"></app-summary>
+                                    </ng-container>
                                     }
                                 </div>
                                 }
                                 @if (selectedSummary==='ICD-10 Code') {
-                                <h2 class="text-center my-4">
-                                    <app-codes [codeValue]="ICDCodes" [codeType]="'ICD-10'"></app-codes>
-                                </h2>
+                                <app-codes [codeType]="'ICD'" [codeValue]="ICDCodes"></app-codes>
                                 }
                                 @if (selectedSummary==='CPT Code') {
                                 <h2 class="text-center my-4">
@@ -162,27 +162,27 @@
                         </div>
                         <footer class="mt-auto p-2">
                             @if (summaryDataValue) {
-                                <ul class="optionList p-0">
-                                    @if (hideNotesButton) {
-                                    <li class="optionlistItem">
-                                        <button class="optioncta" (click)="scroll_top('')">Add note</button>
-                                    </li>
+                            <ul class="optionList p-0">
+                                @if (hideNotesButton) {
+                                <li class="optionlistItem">
+                                    <button class="optioncta" (click)="scroll_top('')">Add note</button>
+                                </li>
+                                }
+                                <li class="optionlistItem">
+                                    <button class="optioncta" (click)="Start_New_Session()">Start New
+                                        Recording</button>
+                                </li>
+                                <li class="optionlistItem">
+                                    @if(!referralLetterData){
+                                    <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate
+                                        Follow-up
+                                        Letter</button>
+                                    }@else {
+                                    <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
+                                        Letter </button>
                                     }
-                                    <li class="optionlistItem">
-                                        <button class="optioncta" (click)="Start_New_Session()">Start New
-                                            Recording</button>
-                                    </li>
-                                    <li class="optionlistItem">
-                                        @if(!referralLetterData){
-                                        <button class="optioncta" (click)="GenerateReferralLetter()" hidden>Generate
-                                            Follow-up
-                                            Letter</button>
-                                        }@else {
-                                        <button class="optioncta" (click)="isreferralLetter = true;">Show Follow-up
-                                            Letter </button>
-                                        }
-                                    </li>
-                                </ul>
+                                </li>
+                            </ul>
                             }
                         </footer>
                     </div>
@@ -265,10 +265,10 @@
 
                     @if(!transcriptToggaled){
                     <div class="session-transcript d-flex flex-column h-100">
-                         @if(notificationBannerService.isShowNotification()){
-                            <app-notification-banner></app-notification-banner>
+                        @if(notificationBannerService.isShowNotification()){
+                        <app-notification-banner></app-notification-banner>
                         }@else {
-                            <header>
+                        <header>
                             <div class="upper-heading d-flex justify-content-between align-items-center">
                                 <!-- <div class="row"> -->
                                 <div class="">
@@ -288,25 +288,25 @@
                             </div>
                             <div class="lower-heading">
                                 @if(sessionList.length > 0){
-                                    <div class="sessionSelectWrapper">
-                                        <mat-form-field>
-                                            <mat-select (valueChange)="getSelectedSession($event)"
-                                                [compareWith]="compareObjects" [(ngModel)]="selectedSession">
-                                                @for (session of sessionList; track session) {
-                                                <mat-option [value]="session">
-                                                    <span>{{session?.session_id}}</span>
-                                                </mat-option>
-                                                }
-                                            </mat-select>
-                                        </mat-form-field>
-                                        <mat-hint>{{selectedSession?.created_at ?
-                                            (selectedSession?.created_at):'--'}}</mat-hint>
-                                        <span class="count">{{sessionList.length}}</span>
-                                    </div>
+                                <div class="sessionSelectWrapper">
+                                    <mat-form-field>
+                                        <mat-select (valueChange)="getSelectedSession($event)"
+                                            [compareWith]="compareObjects" [(ngModel)]="selectedSession">
+                                            @for (session of sessionList; track session) {
+                                            <mat-option [value]="session">
+                                                <span>{{session?.session_id}}</span>
+                                            </mat-option>
+                                            }
+                                        </mat-select>
+                                    </mat-form-field>
+                                    <mat-hint>{{selectedSession?.created_at ?
+                                        (selectedSession?.created_at):'--'}}</mat-hint>
+                                    <span class="count">{{sessionList.length}}</span>
+                                </div>
                                 }@else {
-                                    <app-skeleton-loader [loaderType]="'sessionList'"></app-skeleton-loader>
+                                <app-skeleton-loader [loaderType]="'sessionList'"></app-skeleton-loader>
                                 }
-                                
+
                                 @if (summaryToggaled) {
                                 <div class="play-pause d-flex align-items-center">
                                     @if (file_url) {
@@ -356,7 +356,7 @@
                             </div>
                         </header>
                         }
-                        
+
                         <main class="h-100 overflow-auto custom-scroll output-container">
                             <div class="show-transcript h-100">
                                 <div class="contentbody h-100">
@@ -402,18 +402,18 @@
                                     </ul>
                                     }
                                     }@else {
-                                        @if(transcript_value){
-                                            <div class="transcriptWrapper">
-                                                <p class="subtitle-medium title">Transcript</p>
-                                                <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}
-                                                </p>
-                                                <button class="btn transcriptCopy" (click)="copyTranscript()">
-                                                    <img src="assets/icons/document-copy.svg" />
-                                                </button>
-                                            </div>
-                                        }@else {
-                                            <app-skeleton-loader [lines]="10"></app-skeleton-loader>
-                                        }
+                                    @if(transcript_value){
+                                    <div class="transcriptWrapper">
+                                        <p class="subtitle-medium title">Transcript</p>
+                                        <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}
+                                        </p>
+                                        <button class="btn transcriptCopy" (click)="copyTranscript()">
+                                            <img src="assets/icons/document-copy.svg" />
+                                        </button>
+                                    </div>
+                                    }@else {
+                                    <app-skeleton-loader [lines]="10"></app-skeleton-loader>
+                                    }
                                     }
                                 </div>
                             </div>
@@ -469,7 +469,8 @@
     </div>
     @if(isFeedBackShow){
     <button class="btn-feedback d-flex align-items-center" (click)="openFeedbackForm()">
-        <img src="assets/icons/feedbackIcon.svg" alt="feedback" class="me-4"><span class="subtitle-medium">Share your feedback</span>
+        <img src="assets/icons/feedbackIcon.svg" alt="feedback" class="me-4"><span class="subtitle-medium">Share your
+            feedback</span>
     </button>
     }
 </div>
@@ -501,8 +502,10 @@
                 <div class="quickTemplateSelection">
                     @if(quickTemplateSelection.length > 0){
                     @for(template of quickTemplateSelection; track $index){
-                    <button class="quickTemplatePill" (click)="selectQuickTemplate(template.id)" [class.selected]="selectedPromptId === template.id">
-                        <p class="templateName subtitle-medium mb-0">{{((template.name || template.key) === 'Prose Template') ? 'Descriptive' : (template.name || template.key)}}</p>
+                    <button class="quickTemplatePill" (click)="selectQuickTemplate(template.id)"
+                        [class.selected]="selectedPromptId === template.id">
+                        <p class="templateName subtitle-medium mb-0">{{((template.name || template.key) === 'Prose
+                            Template') ? 'Descriptive' : (template.name || template.key)}}</p>
                     </button>
                     }
                     }
@@ -518,7 +521,8 @@
                         </mat-option>
                         @for (template of templateList; track template) {
                         <mat-option [value]="template.id">
-                            <p class="body-medium mb-0">{{((template.name || template.key) === 'Prose Template') ? 'Descriptive' : (template.name || template.key)}}</p>
+                            <p class="body-medium mb-0">{{((template.name || template.key) === 'Prose Template') ?
+                                'Descriptive' : (template.name || template.key)}}</p>
                         </mat-option>
                         }
                     </mat-select>

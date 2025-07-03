@@ -62,7 +62,7 @@ import { SummaryComponent } from './summary/summary.component';
 
 export interface uppendValue {
   summary: string;
-  codes: string;
+  mcd_codes: string;
   note: string;
   transcript: string;
   edited_summary: string
@@ -410,7 +410,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   update_codes(codes: string) {
-    console.log(codes)
     if (codes) {
       this.ICDCodes = [];
       this.CPTCodes = [];
@@ -898,6 +897,7 @@ export class DrNewConversationComponent implements OnInit {
                 true
               );
               this.optimizeTranscriptFailed = false;
+              this.generateCodes();
             } else {
               this.optimizeTranscriptFailed = true;
             }
@@ -1112,7 +1112,7 @@ export class DrNewConversationComponent implements OnInit {
     // Handle WebSocket errors
     this.wsService.onConnectError(() => {
       if (this.socketRetryCount === this.maxSocketRetryCount) {
-        this.fetchTaskDetails(taskId, isAudioRecorded,isFallBack);
+        this.fetchTaskDetails(taskId, isAudioRecorded, isFallBack);
         this.socketRetryCount = 0;
       }
       this.socketRetryCount++;
@@ -1210,7 +1210,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   // Separate function to handle task status updates
-  private handleTaskStatus(data: any, isAudioRecorded: File, isFallBack:boolean): void {
+  private handleTaskStatus(data: any, isAudioRecorded: File, isFallBack: boolean): void {
     switch (data.status) {
       case "pending":
         this.notificationBannerService.showNotification({
@@ -1246,7 +1246,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
 
-  private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack:boolean): void {
+  private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack: boolean): void {
     // Call an API to fetch task details or handle further processing
     const payload = {
       task_id: this.taskId,
@@ -1729,6 +1729,57 @@ export class DrNewConversationComponent implements OnInit {
 
           }
         }
+      }
+    })
+  }
+
+  regenerateCodes() {
+    this.modalService.open(RegenerateConfirmationComponent, {
+      panelClass: 'regenerateModal',
+      width: '550px',
+      data: { type: "code" }
+    }).afterClosed().subscribe({
+      next: (isRetry: boolean) => {
+        if (isRetry) {
+          this.commonService.showLoader();
+          this.generateCodes();
+        }
+      }
+    })
+  }
+
+  generateCodes() {
+    this.toasterService.showToaster({
+      title: 'Success',
+      message: "Code is generating"
+    }, 'success-light')
+    this.ICDCodes = [];
+    this.CPTCodes = [];
+    const payload = {
+      transcription_id: this.transcripttion_id || this.selectedSession?.transcription_id
+    }
+    this.conversationService.generateCodes(payload).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          ;
+          this.toasterService.showToaster({
+            title: "Success",
+            message: response?.message,
+          }, 'success-light');
+          if (response?.data?.mcd_codes) {
+            this.update_codes(response?.data?.mcd_codes);
+          }
+
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        this.toasterService.showToaster({
+          title: "Error",
+          message: error?.error?.message || error.error
+        }, 'error-light')
+      },
+      complete: () => {
+        this.commonService.hideLoader();
       }
     })
   }

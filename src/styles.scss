@@ -55,7 +55,7 @@ body {
 
 }
 
-.grecaptcha-badge{
+.grecaptcha-badge {
     display: none !important;
 }
 
@@ -64,7 +64,7 @@ body {
 
 }
 
-.grecaptcha-badge{
+.grecaptcha-badge {
     display: none !important;
 }
 
@@ -100,6 +100,7 @@ body {
 }
 
 .mat-mdc-table {
+
     &:is(.cptCodeTable),
     &:is(.icdCodeTable) {
         thead {
@@ -226,7 +227,7 @@ body {
 
 
 .mat-mdc-table {
-    &:is(.patientLisiting,.feedbackTable) {
+    &:is(.patientLisiting, .feedbackTable, .codeTable) {
         background-color: transparent !important;
         border-collapse: separate;
 
@@ -930,13 +931,13 @@ input[type=number] {
 // cdk overlay permission dropdown customization
 
 
-.customSearchDropdown{
+.customSearchDropdown {
     background-color: #fff;
     border-radius: 8px;
     margin-top: 8px;
-    box-shadow: 0px 10px 15px -3px rgba(0,0,0,0.1);
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
     height: 350px;
-    
+
     .dropdownContent {
         width: 100%;
         padding: 10px;
@@ -944,10 +945,11 @@ input[type=number] {
         border-radius: 8px;
         height: 100%;
 
-        .dropdownTitle{
+        .dropdownTitle {
             color: $Neutral_700;
         }
-        .dropDownSearch{
+
+        .dropDownSearch {
             border: 1px solid $Neutral_400;
             border-radius: 8px;
             padding: 8px 16px;
@@ -955,7 +957,7 @@ input[type=number] {
             gap: 10px;
             align-items: center;
 
-            input[type='text']{
+            input[type='text'] {
                 border: none;
                 outline: none;
                 width: 100%;
@@ -963,12 +965,13 @@ input[type=number] {
             }
         }
 
-       
-        .dropdownOptionWrapper{
+
+        .dropdownOptionWrapper {
             margin-top: 10px;
             height: calc(100% - 80px);
             overflow: auto;
-            .dropdownOptionItem{
+
+            .dropdownOptionItem {
                 background-color: transparent;
                 border: none;
                 display: flex;
@@ -977,8 +980,8 @@ input[type=number] {
                 width: 100%;
                 padding: 12px 16px;
 
-                &#selectAll{
-                    .optionLabel{
+                &#selectAll {
+                    .optionLabel {
                         color: $primary_blue_700;
                     }
                 }
@@ -988,9 +991,10 @@ input[type=number] {
 }
 
 
-.customDatePicker{
-    .mat-mdc-text-field-wrapper{
+.customDatePicker {
+    .mat-mdc-text-field-wrapper {
         padding: 0;
+
         .mat-mdc-form-field-flex {
             background-color: #fff;
             padding: 0 12px;
