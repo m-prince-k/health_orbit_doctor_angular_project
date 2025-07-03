@@ -30,6 +30,8 @@ export class DoctorService {
   private FETCH_MODAL = 'all-model';
   private STORE_MODAL = 'store/model';
   private GET_SAVE_MODAL = 'model';
+  private PATIENT_META_DATA = 'admin-settings';
+  private PATIENT_GET_META_DATA = 'admin-settings';
 
  
 
@@ -73,6 +75,15 @@ export class DoctorService {
   retrieveSpecialization(payload: HistoryPayload, id?: number) {
     return this.httpClient.post(`${environment.url}${this.SPECIALIZATION_URL}${id ? id : ''}`, payload)
   }
+
+  retrievePatientMetaData(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.PATIENT_META_DATA}`, payload);
+  }
+
+  getPatientMetaData() {
+    return this.httpClient.get(`${environment.url}${this.PATIENT_GET_META_DATA}/create_medical_history`);
+  }
+
 
   createSpecialization(payload: any) {
     return this.httpClient.post(`${environment.url}${this.CREATESPECIALIZATION}`, payload)
@@ -123,5 +134,22 @@ export class DoctorService {
     return this.httpClient.post(`${environment.url}${this.STORE_MODAL}`,payload)
   }
 
+  onPatientMetaToggle(event: any) {
+    const checked = event.checked;
+    const payload = {
+      value: checked ? "yes" : "no",
+      key: "create_medical_history"
+    };
+    this.retrievePatientMetaData(payload).subscribe({
+      next: (response) => {
+        console.log('Meta data updated:', response);
+        // Optionally, fetch the value again to confirm
+        // this.doctorService.getPatientMetaData().subscribe(...);
+      },
+      error: (err) => {
+        console.error('Error updating meta data:', err);
+      }
+    });
+  }
 
 }

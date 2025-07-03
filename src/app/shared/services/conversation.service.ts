@@ -83,6 +83,7 @@ export class ConversationService {
   private save_optimizeTranscript = 'save/optimize-transcript';
   private feedback_api = 'feedback-submit';
   private get_adminFedback_list = 'feedback-report'
+  private PATIENT_TRANSCRIPT_CHECK_META_DATA_TOGGLE = 'application-settings';
 
   constructor() {}
 
@@ -269,6 +270,12 @@ export class ConversationService {
   }
   adminFeedbackList(page: number = 1, pageSize?: number, searchKey: string = '') {
     return this.httpClient.get(`${environment.url}${this.get_adminFedback_list}?page=${page}&per_page=${pageSize}&search_key=${encodeURIComponent(searchKey)}`);
+  }
+
+  isMetaDataEnable() {
+    return this.httpClient.get(
+      `${environment.url}${this.PATIENT_TRANSCRIPT_CHECK_META_DATA_TOGGLE}/create_medical_history`
+    );
   }
 }
 

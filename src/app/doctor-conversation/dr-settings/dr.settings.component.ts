@@ -15,6 +15,7 @@ import { mustMatch } from '../../shared/Validators/Validators';
 import { InitialsPipe } from '../../shared/pipe/initials.pipe';
 import { PatientService } from '../../shared/services/patient.service';
 import { Role } from '../../shared/enum/role';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 
 @Component({
     selector: 'app-dr-settings',
@@ -53,7 +54,8 @@ export class DrSettingsComponent {
         {
             label: 'Account Details',
             description: 'Information about you and your preferences.'
-        }
+        },
+       
     ];
 
 
@@ -144,6 +146,7 @@ export class DrSettingsComponent {
     filteredOptimiseModal: any[] = [];
     countryName: string = '';
     organisationName: string = '';
+    patientMetaToggleChecked = false;
     ngOnInit() {
         this.activeIndex = 0;
         this.initForm();
@@ -162,12 +165,17 @@ export class DrSettingsComponent {
             }, {
                 label: 'App Settings',
                 description: 'Configure app settings',
-            },]
+            },
+            {
+                label: 'Web Settings',
+                description: 'Petainet Meta Data'
+            }]
         } else {
             this.fetchSpecialization();
             this.fetchSettingDetails();
             this.getSupportedLanguages();
         }
+
     }
 
 
@@ -336,6 +344,10 @@ export class DrSettingsComponent {
             this.isDefaultChecked = false;
             this.fetchTemplateList();
         }
+         // Add this condition for Web Settings tab (index 2)
+            if (this.activeIndex === 2) {
+                this.getPatientMetaData();
+            }
     }
 
 
@@ -647,5 +659,67 @@ export class DrSettingsComponent {
         }
     }
 
+    onPatientMetaToggle(event: any) {
+        console.log('Toggle event:', event);
+    
+        const checked = event.checked;
+        const payload = {
+            value: checked ? "yes" : "no",
+            key: "create_medical_history"
+        };
+        this.doctorService.retrievePatientMetaData(payload).subscribe({
+            next: (response) => {
+                console.log('Meta data updated:', response);
+                // Add success message
+                this.toasterService.showToaster({
+                    title: 'Success',
+                    message:  'Patient meta data updated successfully'
+                }, 'success-light');
+                
+                // Update the toggle state based on the response
+                if ((response as any)?.data?.value === 'yes') {
+                    this.patientMetaToggleChecked = true;
+                } else {
+                    this.patientMetaToggleChecked = false;
+                }
+            },
+            error: (err) => {
+                console.error('Error updating meta data:', err);
+                // Add error message
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: err?.error?.message || err.error || 'Failed to update patient meta data'
+                }, 'error-light');
+            }
+        });
+    }
+
+    getPatientMetaData() {
+        this.doctorService.getPatientMetaData().subscribe({
+            next: (response) => {
+                console.log('Fetched admin setting:', response);
+                // Add success message
+                this.toasterService.showToaster({
+                    title: 'Success',
+                    message:  'Patient meta data fetched successfully'
+                }, 'success-light');
+                
+                // Set the toggle state based on the response
+                if ((response as any)?.data?.value === 'yes') {
+                    this.patientMetaToggleChecked = true;
+                } else {
+                    this.patientMetaToggleChecked = false;
+                }
+            },
+            error: (err) => {
+                console.error('Error fetching admin setting:', err);
+                // Add error message
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: err?.error?.message || err.error || 'Failed to fetch patient meta data'
+                }, 'error-light');
+            }
+        });
+    }
 
 }
