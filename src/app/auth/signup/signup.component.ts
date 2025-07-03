@@ -19,10 +19,10 @@ import { ReCaptchaV3Service } from 'ng-recaptcha';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-    selector: 'app-signup',
-    imports: [SharedModule],
-    templateUrl: './signup.component.html',
-    styleUrl: './signup.component.scss'
+  selector: 'app-signup',
+  imports: [SharedModule],
+  templateUrl: './signup.component.html',
+  styleUrl: './signup.component.scss'
 })
 export class SignupComponent {
 
@@ -74,35 +74,36 @@ export class SignupComponent {
     this.sortCountryList();
   }
 
-    /**
-   * Fetches and populates the country list for the signup forms
-   * 
-   * This method is called during component initialization to load the dynamic
-   * country list from the API instead of using hardcoded country data. This
-   * approach ensures:
-   * 
-  
-   */
-    fetchCountryList(){
-      this.authService.fetchCountryList().subscribe({
-        next:(response:any)=>{
-          if(response?.status === 200){
-            this.countryList = response?.data;
-          }
-        },
-        error: (error) => {
-          // Fallback to empty array if API fails
-          this.countryList = [];
+  /**
+ * Fetches and populates the country list for the signup forms
+ * 
+ * This method is called during component initialization to load the dynamic
+ * country list from the API instead of using hardcoded country data. This
+ * approach ensures:
+ * 
+ 
+ */
+  fetchCountryList() {
+    this.authService.fetchCountryList().subscribe({
+      next: (response: any) => {
+        if (response?.status === 200) {
+          this.countryList = response?.data;
         }
-      })
-    }
-    
-  this.countryList = this.countryList.sort((a, b) => {
-    if (a.name.trim() === "Other") return 1; 
-    if (b.name.trim() === "Other") return -1;
-    return a.name.trim().localeCompare(b.name.trim());
-  });
-}
+      },
+      error: (error) => {
+        // Fallback to empty array if API fails
+        this.countryList = [];
+      }
+    })
+  }
+
+  sortCountryList() {
+    this.countryList = this.countryList.sort((a, b) => {
+      if (a.name.trim() === "Other") return 1;
+      if (b.name.trim() === "Other") return -1;
+      return a.name.trim().localeCompare(b.name.trim());
+    });
+  }
   filterTimeZone(): string {
     const selectedCountry = this.createDoctorForm.get('country')!.value;
     let selectedTimeZone = '';
@@ -131,7 +132,7 @@ export class SignupComponent {
         Validators.maxLength(20),
         spaceNotAllowed,
       ]),
-      termConditions:new FormControl(false, [Validators.requiredTrue])
+      termConditions: new FormControl(false, [Validators.requiredTrue])
     });
 
     this.createDoctorForm = new FormGroup({
@@ -147,7 +148,7 @@ export class SignupComponent {
       specialization: new FormControl('', [Validators.required]),
       organization: new FormControl('', []),
       country: new FormControl('', [Validators.required]),
-      termConditions:new FormControl(false, [Validators.requiredTrue])
+      termConditions: new FormControl(false, [Validators.requiredTrue])
     });
     this.otpForm = new FormGroup({
       otp0: new FormControl('', [Validators.required]),
@@ -443,9 +444,9 @@ export class SignupComponent {
     }
   }
 
-  captalizeFirstLetter(form:FormGroup){
+  captalizeFirstLetter(form: FormGroup) {
     let nameControl = form.get('full_name');
-    if(nameControl?.value){
+    if (nameControl?.value) {
       nameControl?.setValue((nameControl?.value as string).charAt(0).toUpperCase() + (nameControl?.value as string).slice(1))
     }
   }
