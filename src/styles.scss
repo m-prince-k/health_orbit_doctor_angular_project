@@ -5,6 +5,7 @@
 @use "./theme/typography.scss" as *;
 @use "./theme/font.scss" as *;
 @use "./theme/css/media.scss" as *;
+@use "./theme/mixins.scss" as *;
 
 
 html {
