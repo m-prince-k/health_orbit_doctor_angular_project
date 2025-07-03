@@ -1,4 +1,4 @@
-import { Component, Inject, Optional, inject } from '@angular/core';
+import { Component, Inject, Optional, inject, OnInit } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import {
@@ -33,7 +33,7 @@ import { AuthService } from '../../../shared/services/auth.service';
     templateUrl: './create-doctor.component.html',
     styleUrl: './create-doctor.component.scss'
 })
-export class CreateDoctorComponent {
+export class CreateDoctorComponent implements OnInit {
   createDoctorForm!: FormGroup;
   doctorService = inject(DoctorService);
   toasterService = inject(ToasterService);
@@ -62,15 +62,12 @@ export class CreateDoctorComponent {
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
   organizationData: any[] = [];
-  countryList: { name: string; code: string }[] = [
-    { name: 'United States of America', code: '+1' },
-    { name: 'United Arab Emirates', code: '+971' },
-    { name: 'United Kingdom', code: '+44' },
-    { name: 'India', code: '+91' },
-    { name: 'Singapore', code: '+65' },
-    { name: 'Indonesia', code: '+62' },
-    { name: 'European Union', code: '' },
-  ];
+  /**
+   * Dynamic country list populated from API
+   * Contains country data with name, code, timezone, and flag information
+   * Used for doctor creation and editing forms
+   */
+  countryList: { name: string; code: string, timezone: string, flag: string }[] = [];
   featuresListing: any[] = [];
   featuresAcces: Array<{ feature_id: number; enable: any }> = [];
   checked = true;
@@ -79,6 +76,7 @@ export class CreateDoctorComponent {
   ngOnInit() {
     this.initForm();
     this.retrieveSpecialization();
+    this.fetchCountryList();
     // this.loadFeaturesList();
     this.loadOrganization(this.pagination);
     if (this.idEditForm) {
@@ -90,6 +88,36 @@ export class CreateDoctorComponent {
         .get('cPassword')
         ?.removeValidators([Validators.required]);
     }
+  }
+
+  /**
+   * Fetches and populates the country list for doctor creation/editing
+   * 
+   * This method is called during component initialization to load the dynamic
+   * country list from the API. This replaces the previous hardcoded country
+   * array and provides several advantages:
+   * 
+   * 1. **Centralized Management**: All country data comes from a single API source
+   * 2. **Real-time Updates**: New countries can be added without code deployment
+   * 3. **Data Consistency**: Ensures all components use the same country data
+   * 4. **Reduced Maintenance**: No need to update hardcoded arrays in multiple files
+   * 5. **Enhanced UX**: Users get the most current country information
+   * 
+
+   */
+  fetchCountryList() {
+    this.authService.fetchCountryList().subscribe({
+      next: (response: any) => {
+        if (response?.status === 200) {
+          this.countryList = response?.data;
+        }
+      },
+      error: (error) => {
+        console.error(' Failed to fetch country list:', error);
+        // Fallback to empty array if API fails
+        this.countryList = [];
+      }
+    });
   }
 
   constructor(
