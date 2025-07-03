@@ -24,41 +24,41 @@
                 @if(authService.loginRole === roles.ROLE_A){
                 <div class="settingPanelWrapper">
                     @if(activeIndex === 0){
-                        <ng-container>
-                            <div class="profileInfoWrapper">
-                                <mat-expansion-panel [expanded]="true">
-                                    <mat-expansion-panel-header>
-                                        <mat-panel-title>AI Model's Information</mat-panel-title>
-                                    </mat-expansion-panel-header>
-                                    <div class="expension-panel-body">
-                                        <form class="profileForm" [formGroup]="modalForm">
-                                            <div class="form-control-group">
-                                                <mat-label class="body-medium custom-label">Audio AI Model</mat-label>
-                                                <mat-form-field class="w-100 custom-form-field">
-                                                    <mat-select value="Healthorbit AI" formControlName="audioModal">
-                                                        @if(audioAIModal.length){
-                                                        @for (item of audioAIModal; track $index) {
-                                                        <mat-option [value]="item.name">{{item?.name}}</mat-option>
-                                                        }
-                                                        }
-                                                    </mat-select>
-                                                </mat-form-field>
-                                            </div>
-                                            <div class="form-control-group">
-                                                <mat-label class="body-medium custom-label">Chat Completion AI
-                                                    Model</mat-label>
-                                                <mat-form-field class="w-100 custom-form-field">
-                                                    <mat-select value="Healthorbit AI"
-                                                        formControlName="chatCompletionModel">
-                                                        @if(chatCompletionAIModal.length){
-                                                        @for (item of chatCompletionAIModal; track $index) {
-                                                        <mat-option [value]="item.name">{{item?.name}}</mat-option>
-                                                        }
-                                                        }
-                                                    </mat-select>
-                                                </mat-form-field>
-                                            </div>
-                                             <div class="form-control-group">
+                    <ng-container>
+                        <div class="profileInfoWrapper">
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>AI Model's Information</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <form class="profileForm" [formGroup]="modalForm">
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-label">Audio AI Model</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <mat-select value="Healthorbit AI" formControlName="audioModal">
+                                                    @if(audioAIModal.length){
+                                                    @for (item of audioAIModal; track $index) {
+                                                    <mat-option [value]="item.name">{{item?.name}}</mat-option>
+                                                    }
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-label">Chat Completion AI
+                                                Model</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <mat-select value="Healthorbit AI"
+                                                    formControlName="chatCompletionModel">
+                                                    @if(chatCompletionAIModal.length){
+                                                    @for (item of chatCompletionAIModal; track $index) {
+                                                    <mat-option [value]="item.name">{{item?.name}}</mat-option>
+                                                    }
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+                                        <!-- <div class="form-control-group">
                                                 <mat-label class="body-medium custom-label">Optimize Transcript Model</mat-label>
                                                 <mat-form-field class="w-100 custom-form-field">
                                                     <mat-select value="Healthorbit AI"
@@ -70,29 +70,30 @@
                                                         }
                                                     </mat-select>
                                                 </mat-form-field>
-                                            </div>
-                                            <div class="form-control-group">
-                                                <mat-label class="body-medium custom-label">Code Generation Model</mat-label>
-                                                <mat-form-field class="w-100 custom-form-field">
-                                                    <mat-select value="Healthorbit AI"
-                                                        formControlName="codeGenerationModal">
-                                                        @if(codeGenerationModal.length){
-                                                        @for (item of codeGenerationModal; track $index) {
-                                                        <mat-option [value]="item.name">{{item?.name}}</mat-option>
-                                                        }
-                                                        }
-                                                    </mat-select>
-                                                </mat-form-field>
-                                            </div>
-                                            <button type="button" class="action-btn" (click)="updateAIModal()"
-                                                [disabled]="modalForm.invalid">
-                                                <p class="body-medium mb-0">Update</p>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </mat-expansion-panel>
-                            </div>
-                        </ng-container>
+                                            </div> -->
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-label">Code Generation
+                                                Model</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <mat-select value="Healthorbit AI"
+                                                    formControlName="codeGenerationModal">
+                                                    @if(codeGenerationModal.length){
+                                                    @for (item of codeGenerationModal; track $index) {
+                                                    <mat-option [value]="item.name">{{item?.name}}</mat-option>
+                                                    }
+                                                    }
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+                                        <button type="button" class="action-btn" (click)="updateAIModal()"
+                                            [disabled]="modalForm.invalid">
+                                            <p class="body-medium mb-0">Update</p>
+                                        </button>
+                                    </form>
+                                </div>
+                            </mat-expansion-panel>
+                        </div>
+                    </ng-container>
                     }
                     @if(activeIndex === 1){
                     <ng-container>
@@ -106,7 +107,7 @@
                                     <form class="profileForm" [formGroup]="appSetting">
                                         <div class="form-group">
                                             <mat-label class="body-medium custom-label">Maintenance Mode</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 custom-form-field">
+                                            <mat-form-field class="w-100 custom-form-field">
                                                 <mat-select formControlName="maintainance_mode"
                                                     placeholder="Select your maintenance mode here....">
                                                     <mat-option *ngFor="let item of maintainanceMode"
@@ -119,7 +120,7 @@
                                         <div class="form-group">
                                             <mat-label class="body-medium custom-label">Maintenance Mode
                                                 Description</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 custom-form-field">
+                                            <mat-form-field class="w-100 custom-form-field">
                                                 <textarea matInput class="custom-form-control custom-scroll"
                                                     placeholder="Enter maintenance mode description ..."
                                                     formControlName="maintainance_mode_text"></textarea>
@@ -127,7 +128,7 @@
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium custom-label">Android Version</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 custom-form-field">
+                                            <mat-form-field class="w-100 custom-form-field">
                                                 <textarea matInput class="custom-form-control custom-scroll"
                                                     placeholder="Enter android version...."
                                                     formControlName="android_version">   </textarea>
@@ -138,7 +139,7 @@
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium custom-label">IOS Version</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 custom-form-field">
+                                            <mat-form-field class="w-100 custom-form-field">
                                                 <textarea matInput class="custom-form-control custom-scroll"
                                                     placeholder="Enter IOS version...."
                                                     formControlName="ios_version"></textarea>
@@ -149,7 +150,7 @@
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium custom-label">Update Description</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 custom-form-field">
+                                            <mat-form-field class="w-100 custom-form-field">
                                                 <textarea matInput class="custom-form-control custom-scroll"
                                                     placeholder="Enter Updated description...."
                                                     formControlName="description"> </textarea>
@@ -184,8 +185,8 @@
                                         </div>
                                         <div class="profileDetails">
                                             <p class="headline-bold mb-0">{{settingDetails.userDetails.name}}</p>
-                                            <p class="subtitle mb-0">{{settingDetails.userDetails.role}}, HealthOrbit
-                                            </p>
+                                            <p class="subtitle mb-0">{{settingDetails.userDetails.role}}</p>
+                                            <p class="subtitle mb-0">{{organisationName}}</p>
                                             @if(settingDetails.userDetails.profileSpecialization){
                                             <p class="patientSymptoms m-0"
                                                 [matTooltip]="settingDetails.userDetails.profileSpecialization.join(',')">
@@ -203,14 +204,14 @@
                                         <div class="form-control-group">
                                             <mat-label class="body-medium custom-label">Name</mat-label>
                                             <mat-form-field class="w-100 custom-form-field">
-                                                <input type="text" matInput class="w-100 custom-form-control" value="Aman Roy"
-                                                    formControlName="name">
+                                                <input type="text" matInput class="w-100 custom-form-control"
+                                                    value="Aman Roy" formControlName="name">
                                             </mat-form-field>
                                         </div>
                                         <div class="form-control-group">
                                             <mat-label class="body-medium custom-label">Role</mat-label>
                                             <mat-form-field class="w-100 custom-form-field">
-                                                <mat-select value="Doctor" formControlName="role" >
+                                                <mat-select value="Doctor" formControlName="role">
                                                     <mat-option value="Doctor">Doctor</mat-option>
                                                 </mat-select>
                                             </mat-form-field>
@@ -230,21 +231,23 @@
                                         <div class="form-control-group">
                                             <mat-label class="body-medium custom-label">Email</mat-label>
                                             <mat-form-field class="w-100 custom-form-field">
-                                                <input type="email" matInput class="w-100 custom-form-control" formControlName="email" readonly>
+                                                <input type="email" matInput class="w-100 custom-form-control"
+                                                    formControlName="email" readonly>
                                             </mat-form-field>
                                         </div>
                                         <div class="form-control-group">
                                             <mat-label class="body-medium custom-label">Country</mat-label>
                                             <mat-form-field class="w-100 custom-form-field">
-                                                <input type="country" [value]="countryName" formControlName="country" matInput class="w-100 custom-form-control"
-                                                    readonly>
+                                                <input type="country" [value]="countryName" formControlName="country"
+                                                    matInput class="w-100 custom-form-control" readonly>
                                             </mat-form-field>
                                         </div>
                                         <div class="form-control-group">
                                             <mat-label class="body-medium custom-label">Organization Name</mat-label>
                                             <mat-form-field class="w-100 custom-form-field">
-                                                <input type="country" [value]="organisationName" formControlName="organisationName" matInput class="w-100 custom-form-control"
-                                                    readonly>
+                                                <input type="country" [value]="organisationName"
+                                                    formControlName="organisationName" matInput
+                                                    class="w-100 custom-form-control" readonly>
                                             </mat-form-field>
                                         </div>
                                         <button type="button" class="action-btn" (click)="openConfrmationDialog()"
@@ -265,7 +268,8 @@
                                             <mat-form-field class="w-100 custom-form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isPasswordVisible ? 'password' : 'text'"
-                                                    class="input-control custom-form-control" formControlName="current_password">
+                                                    class="input-control custom-form-control"
+                                                    formControlName="current_password">
                                                 <mat-icon matSuffix
                                                     (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
                                                     'visibility':'visibility_off'}} </mat-icon>
@@ -277,7 +281,8 @@
                                             <mat-form-field class="w-100 custom-form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isNPasswordVisible ? 'password' : 'text'"
-                                                    class="input-control custom-form-control" formControlName="new_password"
+                                                    class="input-control custom-form-control"
+                                                    formControlName="new_password"
                                                     (input)="checkPasswordValidation($event)">
                                                 <mat-icon matSuffix
                                                     (click)="isNPasswordVisible = !isNPasswordVisible">{{isNPasswordVisible?
@@ -300,7 +305,8 @@
                                             <mat-form-field class="w-100 custom-form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isCPasswordVisible ? 'password' : 'text'"
-                                                    class="input-control custom-form-control" formControlName="confirm_password">
+                                                    class="input-control custom-form-control"
+                                                    formControlName="confirm_password">
                                                 <mat-icon matSuffix
                                                     (click)="isCPasswordVisible = !isCPasswordVisible">{{isCPasswordVisible?
                                                     'visibility':'visibility_off'}} </mat-icon>
@@ -532,54 +538,55 @@
                                         </div>
                                     </div>
                                     <form class="profileForm" [formGroup]="organisationForm">
-                                        <div class="form-group">
-                                            <mat-label class="body-medium form-label">Name</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="text" matInput class="w-100" value="Aman Roy"
-                                                    formControlName="name" placeholder="John Doe">
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-form-label">Name</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <input type="text" matInput class="w-100 custom-form-control"
+                                                    value="Aman Roy" formControlName="name" placeholder="John Doe">
                                             </mat-form-field>
                                         </div>
-                                        <div class="form-group">
-                                            <mat-label class="body-medium form-label">Email</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="email" matInput class="w-100" formControlName="email"
-                                                    placeholder="johndoe@gmail.com" readonly>
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-form-label">Email</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <input type="email" matInput class="w-100 custom-form-control"
+                                                    formControlName="email" placeholder="johndoe@gmail.com" readonly>
                                             </mat-form-field>
                                         </div>
-                                        <div class="form-group">
-                                            <mat-label class="body-medium form-label">Country</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="country" [value]="countryName" matInput class="w-100"
-                                                    readonly>
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-form-label">Country</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <input type="country" [value]="countryName" matInput
+                                                    class="w-100 custom-form-control" readonly>
                                             </mat-form-field>
                                         </div>
-                                        <div class="form-group">
-                                            <mat-label class="body-medium form-label">Organization Name</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="country" [value]="organisationName" matInput class="w-100"
-                                                    readonly>
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-form-label">Organization
+                                                Name</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <input type="country" [value]="organisationName" matInput
+                                                    class="w-100 custom-form-control" readonly>
                                             </mat-form-field>
                                         </div>
-                                        <div class="form-group">
-                                            <mat-label class="body-medium form-label">Phone number</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <input type="number" matInput class="w-100" formControlName="number"
-                                                    placeholder="johndoe@gmail.com">
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-form-label">Phone number</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <input type="number" matInput class="w-100 custom-form-control"
+                                                    formControlName="number" placeholder="johndoe@gmail.com">
                                             </mat-form-field>
                                         </div>
-                                        <div class="form-group">
-                                            <mat-label class="body-medium form-label">Address</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100 form-field">
-                                                <!-- <input type="email" matInput class="w-100"
-                                                        formControlName="email"> -->
-                                                <textarea matInput class="w-100" formControlName="address"
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium custom-form-label">Address</mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <textarea matInput class="w-100 custom-form-control"
+                                                    formControlName="address"
                                                     placeholder="121, New street, Maimi,USA"></textarea>
                                             </mat-form-field>
                                         </div>
 
                                         <div class="form-group d-flex align-items-center justify-content-between">
                                             <mat-label>Share multi session report</mat-label>
-                                            <mat-slide-toggle formControlName="share_patient_history" color="primary"></mat-slide-toggle>
+                                            <mat-slide-toggle formControlName="share_patient_history"
+                                                color="primary"></mat-slide-toggle>
                                         </div>
 
                                         <button type="button" class="action-btn" (click)="openConfrmationDialog()"
@@ -597,7 +604,7 @@
                                     <form class="changePasswordForm" [formGroup]="changePasswordForm">
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Current Password</mat-label>
-                                            <mat-form-field appearance="outline" class="form-field">
+                                            <mat-form-field class="form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isPasswordVisible ? 'password' : 'text'"
                                                     class="input-control" formControlName="current_password">
@@ -609,7 +616,7 @@
 
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">New Password</mat-label>
-                                            <mat-form-field appearance="outline" class="form-field">
+                                            <mat-form-field class="form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isNPasswordVisible ? 'password' : 'text'"
                                                     class="input-control" formControlName="new_password"
@@ -632,7 +639,7 @@
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Confirm Password</mat-label>
-                                            <mat-form-field appearance="outline" class="form-field">
+                                            <mat-form-field class="form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isCPasswordVisible ? 'password' : 'text'"
                                                     class="input-control" formControlName="confirm_password">
