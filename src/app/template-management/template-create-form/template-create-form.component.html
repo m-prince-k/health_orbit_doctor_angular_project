@@ -183,8 +183,8 @@
                     <div class="col-12">
                         <app-permission-dropdown [formGroup]="templatePermissionForm"
                             [formControlName]="'visibility_to'" [controlLabel]="'Select Doctor'"
-                            [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
-                         [isRequired]="true"></app-permission-dropdown>
+                            [dropdownOption]="doctorList" [searchByLabel]="'Search by doctor name'"
+                            [preSelectedValues]="patchDoctorDropdown" [isRequired]="true"></app-permission-dropdown>
 
                         <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
                                 category will have access. To limit access, manually select specific doctors
@@ -194,7 +194,7 @@
                     @case ('Organisation') {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organization name'"
+                        [searchByLabel]="'Search by organization name'"
                         (isValueSelected)="onOrganisationSelected($event)"
                         [isRequired]="true" (onRemoveFromSelection)="onOrganisationRemoved($event)">
                     </app-permission-dropdown>
@@ -202,11 +202,11 @@
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
-                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)" (onRemoveFromSelection)="onSpecialityRemovedSelected($event)">
+                        [searchByLabel]="'Search by speciality name'" (isValueSelected)="onSpecialitySelected($event)" (onRemoveFromSelection)="onSpecialityRemovedSelected($event)">
                     </app-permission-dropdown>
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'">
+                        [searchByLabel]="'Search by doctor name'">
                     </app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
@@ -216,12 +216,12 @@
                     @case ('Speciality') {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
-                        [searchByLabel]="'search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
+                        [searchByLabel]="'Search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
                         [isRequired]="true" (onRemoveFromSelection)="onSpecialityRemoved($event)"></app-permission-dropdown>
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
+                        [searchByLabel]="'Search by doctor name'"></app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
                             category will have access. To limit access, manually select specific doctors below.</span>

@@ -12,6 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { TemplateService } from '../template.service';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { CommonModule, DatePipe } from '@angular/common';
 interface Doctor {
   id: number;
@@ -238,6 +239,7 @@ export class TemplateListComponent {
     });
   }
   toggleStatus(element: any) {
+    console.log(element)
     let payload = { template_id: element.id, is_active: !element.is_active };
     this.templateService.setTemplateStatus(payload).subscribe({
       next: (response: any) => {
