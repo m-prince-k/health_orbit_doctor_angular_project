@@ -97,9 +97,7 @@ export class SignupComponent {
     })
   }
 
-  getCountryFlag(country: any): string {
-    return country?.flag || country?.flag_image || '';
-  }
+
 
   sortCountryList() {
     this.countryList = this.countryList.sort((a, b) => {

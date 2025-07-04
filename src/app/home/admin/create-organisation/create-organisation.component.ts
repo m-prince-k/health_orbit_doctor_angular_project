@@ -260,7 +260,5 @@ export class CreateOrganisationComponent implements OnInit {
     this.dialogRef?.close(value);
   }
 
-  getCountryFlag(country: any): string {
-    return country?.flag || country?.flag_image || '';
-  }
+
 }

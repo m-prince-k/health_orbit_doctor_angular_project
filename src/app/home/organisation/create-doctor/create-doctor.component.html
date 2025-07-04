@@ -87,7 +87,7 @@
                                 <mat-select formControlName="country" placeholder="Select country">
                                     <mat-option *ngFor="let country of countryList" [value]="country?.name">
                                         <div class="d-flex align-items-center">
-                                            <img *ngIf="getCountryFlag(country)" [src]="getCountryFlag(country)" width="30" height="20" />
+                                            <img *ngIf="country?.flag || country?.flag_image" [src]="country?.flag || country?.flag_image" width="30" height="20" />
                                             <span class="ms-2">{{ country?.name }}</span>
                                         </div>
                                     </mat-option>

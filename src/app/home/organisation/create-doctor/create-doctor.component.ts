@@ -377,7 +377,5 @@ export class CreateDoctorComponent implements OnInit {
     });
   }
 
-  getCountryFlag(country: any): string {
-    return country?.flag || country?.flag_image || '';
-  }
+
 }
