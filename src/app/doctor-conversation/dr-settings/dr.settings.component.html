@@ -554,13 +554,26 @@
                                                 </button>
                                             </mat-menu>
                                         </div>
+                                        <div class="profileDetails">
+                                            <p class="headline-bold mb-0">{{settingDetails.userDetails.name}}</p>
+                                            <p class="subtitle mb-0">{{settingDetails.userDetails.role}}</p>
+                                            <p class="subtitle mb-0">{{organisationName}}</p>
+                                            @if(settingDetails.userDetails.profileSpecialization){
+                                            <p class="patientSymptoms m-0"
+                                                [matTooltip]="settingDetails.userDetails.profileSpecialization.join(',')">
+                                                @for (item of settingDetails.userDetails.profileSpecialization; track
+                                                $index;let last = $last) {
+                                                <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
+                                                }
+                                            </p>
+                                            }
+                                        </div>
                                     </div>
                                     <form class="profileForm" [formGroup]="organisationForm">
                                         <div class="form-control-group">
                                             <mat-label class="body-medium custom-form-label">Name</mat-label>
                                             <mat-form-field class="w-100 custom-form-field">
-                                                <input type="text" matInput class="w-100 custom-form-control"
-                                                    value="Aman Roy" formControlName="name" placeholder="John Doe">
+                                                <input type="text" matInput class="w-100 custom-form-control" formControlName="name" placeholder="Enter organisation name">
                                             </mat-form-field>
                                         </div>
                                         <div class="form-control-group">
@@ -603,8 +616,7 @@
 
                                         <div class="form-group d-flex align-items-center justify-content-between">
                                             <mat-label>Share multi session report</mat-label>
-                                            <mat-slide-toggle formControlName="share_patient_history"
-                                                color="primary"></mat-slide-toggle>
+                                            <mat-slide-toggle formControlName="share_patient_history" color="primary"></mat-slide-toggle>
                                         </div>
 
                                         <button type="button" class="action-btn" (click)="openConfrmationDialog()"

@@ -18,6 +18,7 @@ import { Role } from '../../shared/enum/role';
 import { CommonService } from '../../shared/services/common.service';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-dr-settings',
@@ -57,7 +58,7 @@ export class DrSettingsComponent {
             label: 'Account Details',
             description: 'Information about you and your preferences.'
         },
-       
+
     ];
 
 
@@ -148,6 +149,8 @@ export class DrSettingsComponent {
     doctorService = inject(DoctorService);
     patientService = inject(PatientService);
     commonService = inject(CommonService);
+    router = inject(Router);
+
     filteredOptimiseModal: any[] = [];
     countryName: string = '';
     organisationName: string = '';
@@ -190,7 +193,7 @@ export class DrSettingsComponent {
                 description: 'Petainet Meta Data'
             }]
         } else {
-            this.fetchSpecialization();
+            // this.fetchSpecialization();
             this.fetchSettingDetails();
             this.fetchShareReportSetting();
         }
@@ -394,6 +397,7 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
                 this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
                 this.profileForm.patchValue(this.settingDetails.userDetails);
+                this.organisationForm.patchValue(this.settingDetails.userDetails);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
                 const encryptedDefaultTemplate = this.encryptionService.encrypt(this.settingDetails.languageDetails.default_template);
@@ -402,12 +406,13 @@ export class DrSettingsComponent {
                 this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language || 'en';
                 this.settingDetails.languageDetails.output_language = languagesetting.output_language || 'en';
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
-                if (this.languageList.length) {
+                if (this.languageList && this.languageList.length) {
                     let defaultLanguage = this.languageList.filter((language) => language?.code === data?.data?.language)[0]?.name;
                     this.defaultLanguageControl.setValue(defaultLanguage);
                 }
             }
         }).catch((error: HttpErrorResponse) => {
+            console.log(error)
             this.toasterService.showToaster({
                 title: 'Error',
                 message: error?.error?.message || error.error
@@ -422,10 +427,10 @@ export class DrSettingsComponent {
             this.isDefaultChecked = false;
             this.fetchTemplateList();
         }
-         // Add this condition for Web Settings tab (index 2)
-            if (this.activeIndex === 2) {
-                this.getPatientMetaData();
-            }
+        // Add this condition for Web Settings tab (index 2)
+        if (this.activeIndex === 2) {
+            this.getPatientMetaData();
+        }
     }
 
 
@@ -484,9 +489,9 @@ export class DrSettingsComponent {
         this.organisationForm = new FormGroup({
             name: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
-            address: new FormControl('', [Validators.required]),
+            address: new FormControl(''),
+            number: new FormControl(''),
             share_patient_history: new FormControl(false),
-            number: new FormControl('')
         })
         this.changePasswordForm = new FormGroup({
             current_password: new FormControl('', [Validators.required]),
@@ -562,8 +567,8 @@ export class DrSettingsComponent {
         } else if (confirmatonPassword && this.organisationForm.valid && this.authService.loginRole === Role.ROLE_O) {
             const formData = new FormData();
             formData.append('name', this.organisationForm.value.name)
-            formData.append('address', this.organisationForm.value.address)
-            formData.append('profile_file', this.orgProfile!);
+            formData.append('address', this.organisationForm.value.address || null)
+            formData.append('profile_file', this.orgProfile! || null);
             formData.append('email', this.organisationForm.value.email);
             formData.append('current_password', confirmatonPassword);
             formData.append('share_patient_history', this.organisationForm.value.share_patient_history);
@@ -614,6 +619,7 @@ export class DrSettingsComponent {
                             },
                             'success-light'
                         );
+                        this.router.navigateByUrl('/login')
                         // this.modalRef.close();
                     } else {
 
@@ -669,7 +675,6 @@ export class DrSettingsComponent {
                             title: 'Error',
                             message: error?.error?.message || error.error
                         }, 'error-light')
-                        throw error;
                     }
                 }).finally(() => this.fetchSettingDetails());
             } catch (error: any) {
@@ -747,20 +752,20 @@ export class DrSettingsComponent {
 
     onPatientMetaToggle(event: any) {
         const newState = event.checked;
-        
+
         const payload = {
             value: newState ? "yes" : "no",
             key: "create_medical_history"
         };
-        
+
         this.doctorService.retrievePatientMetaData(payload).subscribe({
-            next: (response) => {                
+            next: (response) => {
                 this.patientMetaToggleChecked = newState;
                 this.toasterService.showToaster({
                     title: 'Success',
                     message: 'Patient meta data updated successfully'
                 }, 'success-light');
-                
+
             },
             error: (err) => {
                 console.error('Error updating meta data:', err);
@@ -768,7 +773,7 @@ export class DrSettingsComponent {
                     title: 'Error',
                     message: err?.error?.message || err.error || 'Failed to update patient meta data'
                 }, 'error-light');
-                
+
             }
         });
     }
@@ -780,9 +785,9 @@ export class DrSettingsComponent {
                 // Add success message
                 this.toasterService.showToaster({
                     title: 'Success',
-                    message:  'Patient meta data fetched successfully'
+                    message: 'Patient meta data fetched successfully'
                 }, 'success-light');
-                
+
                 // Set the toggle state based on the response
                 if ((response as any)?.data?.value === 'yes') {
                     this.patientMetaToggleChecked = true;
