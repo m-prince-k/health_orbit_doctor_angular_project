@@ -1,14 +1,34 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, Signal, WritableSignal, inject, signal } from '@angular/core';
+import {
+  Injectable,
+  Signal,
+  WritableSignal,
+  inject,
+  signal,
+} from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { ADD_PATIENT, cookiesPayload, Create_summary, Fetch_Conversation, Fetch_Conversation_Response, Fetch_Patient_Payload, Generate_Summary_Response, Generate_Transcript, Generate_transcript_Response, get_session_data, get_session_dataRespone, Optimize_Transcript, Optimize_Transcript_Response, saveSummaryResponse } from '../modal/newPayload.modal';
+import {
+  ADD_PATIENT,
+  cookiesPayload,
+  Create_summary,
+  Fetch_Conversation,
+  Fetch_Conversation_Response,
+  Fetch_Patient_Payload,
+  Generate_Summary_Response,
+  Generate_Transcript,
+  Generate_transcript_Response,
+  get_session_data,
+  get_session_dataRespone,
+  Optimize_Transcript,
+  Optimize_Transcript_Response,
+  saveSummaryResponse,
+} from '../modal/newPayload.modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ConversationService {
-
   patientRegTotalSteps: WritableSignal<number> = signal(10);
   startstep: WritableSignal<number> = signal(1);
   userResponse$: WritableSignal<any | null> = signal('');
@@ -35,7 +55,6 @@ export class ConversationService {
 
   httpClient = inject(HttpClient);
 
-
   // API EndPoints
   private ADD_Patient_URL = 'add-patient-detail';
   private Fetch_Patient = 'fetch-patient';
@@ -59,123 +78,187 @@ export class ConversationService {
   private template_url = 'download-pdf/';
   private refer_letter = 'referral-letter';
   private fetchAdminSdetting = 'app-settings';
-  private postAdmin_appSetting = 'app-settings'
+  private postAdmin_appSetting = 'app-settings';
   private save_edit_summary = 'edit-summary';
   private save_optimizeTranscript = 'save/optimize-transcript';
   private feedback_api = 'feedback-submit';
+  private update_language = 'profile/update-language';
+  private SESSION_REPORT = "fetch/patient-history";
   private get_adminFedback_list = 'feedback-report'
   private PATIENT_TRANSCRIPT_CHECK_META_DATA_TOGGLE = 'application-settings';
 
-  constructor() { }
-
+  constructor() {}
 
   addPatient(payload: ADD_PATIENT) {
-    return this.httpClient.post(`${environment.url}${this.ADD_Patient_URL}`, payload)
+    return this.httpClient.post(
+      `${environment.url}${this.ADD_Patient_URL}`,
+      payload
+    );
   }
 
   searchPatient(payload: Fetch_Patient_Payload) {
-    return this.httpClient.post(`${environment.url}${this.Fetch_Patient}`, payload);
+    return this.httpClient.post(
+      `${environment.url}${this.Fetch_Patient}`,
+      payload
+    );
   }
 
-  fetchConversation(payload: Fetch_Conversation): Observable<Fetch_Conversation_Response> {
-    return this.httpClient.post<Fetch_Conversation_Response>(`${environment.url}${this.Fetch_Conversation}`, payload);
+  fetchConversation(
+    payload: Fetch_Conversation
+  ): Observable<Fetch_Conversation_Response> {
+    return this.httpClient.post<Fetch_Conversation_Response>(
+      `${environment.url}${this.Fetch_Conversation}`,
+      payload
+    );
   }
 
   generateTranscript(payload: any): Observable<Generate_transcript_Response> {
-    return this.httpClient.post<Generate_transcript_Response>(`${environment.url}${this.Generate_Transcript}`, payload);
+    return this.httpClient.post<Generate_transcript_Response>(
+      `${environment.url}${this.Generate_Transcript}`,
+      payload
+    );
   }
 
-  optimiseTranscript(payload: Optimize_Transcript): Observable<Optimize_Transcript_Response> {
-    return this.httpClient.post<Optimize_Transcript_Response>(`${environment.url}${this.OPTIMISE_TRANSCRIPT}`, payload)
+  optimiseTranscript(
+    payload: Optimize_Transcript
+  ): Observable<Optimize_Transcript_Response> {
+    return this.httpClient.post<Optimize_Transcript_Response>(
+      `${environment.url}${this.OPTIMISE_TRANSCRIPT}`,
+      payload
+    );
   }
 
-  createSummary(payload: Create_summary): Observable<Generate_Summary_Response> {
-    return this.httpClient.post<Generate_Summary_Response>(`${environment.url}${this.Generate_Summary}`, payload);
+  createSummary(
+    payload: Create_summary
+  ): Observable<Generate_Summary_Response> {
+    return this.httpClient.post<Generate_Summary_Response>(
+      `${environment.url}${this.Generate_Summary}`,
+      payload
+    );
   }
 
   patientSession(payload: any): Observable<any> {
-    return this.httpClient.post<any>(`${environment.url}${this.patient_session}`, payload);
+    return this.httpClient.post<any>(
+      `${environment.url}${this.patient_session}`,
+      payload
+    );
   }
 
   generateCodes(payload: any): Observable<any> {
-    return this.httpClient.post<any>(`${environment.url}${this.generate_codes}`, payload);
+    return this.httpClient.post<any>(
+      `${environment.url}${this.generate_codes}`,
+      payload
+    );
   }
 
   getAllConsultation(payload: any): Observable<any> {
-    return this.httpClient.post<any>(`${environment.url}${this.all_consultations}`, payload);
+    return this.httpClient.post<any>(
+      `${environment.url}${this.all_consultations}`,
+      payload
+    );
   }
 
   getAllConsultationDetail(id: any): Observable<any> {
-    return this.httpClient.get<any>(`${environment.url}${this.all_consultations_detail}/${id}`);
+    return this.httpClient.get<any>(
+      `${environment.url}${this.all_consultations_detail}/${id}`
+    );
   }
 
-  getSessionData(payload: get_session_data): Observable<get_session_dataRespone> {
-    return this.httpClient.post<get_session_dataRespone>(`${environment.url}${this.session_data}`, payload)
+  getSessionData(
+    payload: get_session_data
+  ): Observable<get_session_dataRespone> {
+    return this.httpClient.post<get_session_dataRespone>(
+      `${environment.url}${this.session_data}`,
+      payload
+    );
   }
 
   getAllPatient(payload: any): Observable<any> {
-    return this.httpClient.post<any>(`${environment.url}${this.fetch_all_patient}`, payload)
+    return this.httpClient.post<any>(
+      `${environment.url}${this.fetch_all_patient}`,
+      payload
+    );
   }
 
   updateDetails(payload: any) {
-    return this.httpClient.post(`${environment.url}${this.update_details}`, payload);
+    return this.httpClient.post(
+      `${environment.url}${this.update_details}`,
+      payload
+    );
   }
 
   updatePasswordDetails(payload: any) {
-    return this.httpClient.post(`${environment.url}${this.update_password_Details}`, payload)
+    return this.httpClient.post(
+      `${environment.url}${this.update_password_Details}`,
+      payload
+    );
   }
 
   updateLanguageSetting(payload: any) {
-    return this.httpClient.post(`${environment.url}${this.language_setting}`, payload)
+    return this.httpClient.post(
+      `${environment.url}${this.language_setting}`,
+      payload
+    );
   }
-
 
   fetchSettingDetails() {
-    return this.httpClient.get(`${environment.url}${this.fetch_setting_details}`);
+    return this.httpClient.get(
+      `${environment.url}${this.fetch_setting_details}`
+    );
   }
 
-
   saveCookies(payload: cookiesPayload) {
-    return this.httpClient.post(`${environment.url}${this.save_cookies}`, payload)
+    return this.httpClient.post(
+      `${environment.url}${this.save_cookies}`,
+      payload
+    );
   }
 
   processHighlightCitation(transciptionId: number) {
     const payload = {
-      id: transciptionId
-    }
+      id: transciptionId,
+    };
 
-    return this.httpClient.post(`${environment.url}${this.process_highlight}`, payload)
+    return this.httpClient.post(
+      `${environment.url}${this.process_highlight}`,
+      payload
+    );
   }
-
-
 
   startConsultation(payload: any) {
-    return this.httpClient.post(`${environment.url}${this.start_consultation}`, payload);
+    return this.httpClient.post(
+      `${environment.url}${this.start_consultation}`,
+      payload
+    );
   }
-
 
   pdfTemplate(transciptionId: string | number, prompId: string | number) {
-    return this.httpClient.get(`${environment.url}${this.template_url}${transciptionId}/${prompId}`)
+    return this.httpClient.get(
+      `${environment.url}${this.template_url}${transciptionId}/${prompId}`
+    );
   }
-
 
   saveEditSummary(payload: { transcription_id: number, summary: string }): Observable<saveSummaryResponse> {
     return this.httpClient.post<saveSummaryResponse>(`${environment.url}${this.save_edit_summary}`, payload);
   }
 
   refereLetter(payload: { id: number }) {
-    return this.httpClient.post(`${environment.url}${this.refer_letter}`, payload);
+    return this.httpClient.post(
+      `${environment.url}${this.refer_letter}`,
+      payload
+    );
   }
 
   appSettingUpdate(payload: any) {
-    return this.httpClient.post(`${environment.url}${this.postAdmin_appSetting}`, payload);
+    return this.httpClient.post(
+      `${environment.url}${this.postAdmin_appSetting}`,
+      payload
+    );
   }
-
 
   appSettingFetch() {
     return this.httpClient.get(`${environment.url}${this.fetchAdminSdetting}`);
   }
-
 
   getResultBasedOnTaskId(payload: { task_id: string }) {
     return this.httpClient.post(`${environment.url}getFileDataUsingTaskId`, payload)
@@ -184,6 +267,10 @@ export class ConversationService {
   saveOptimizeTranscript(payload: { transcription_id: string, optimized_transcript: string }) {
     return this.httpClient.post(`${environment.url}${this.save_optimizeTranscript}`, payload);
   }
+
+  updateUserDefaultLanguage(payload: { language: string }) {
+    return this.httpClient.post(`${environment.url}${this.update_language}`, payload);
+  }
   feedBack(payload: any) {
     return this.httpClient.post(`${environment.url}${this.feedback_api}`, payload);
   }
@@ -191,6 +278,9 @@ export class ConversationService {
     return this.httpClient.get(`${environment.url}${this.get_adminFedback_list}?page=${page}&per_page=${pageSize}&search_key=${encodeURIComponent(searchKey)}`);
   }
 
+  fetchSessionReport(patientId:string){
+    return this.httpClient.get(`${environment.url}${this.SESSION_REPORT}/${patientId}`,{ responseType: 'blob' })
+}
   isMetaDataEnable() {
     return this.httpClient.get(
       `${environment.url}${this.PATIENT_TRANSCRIPT_CHECK_META_DATA_TOGGLE}/create_medical_history`

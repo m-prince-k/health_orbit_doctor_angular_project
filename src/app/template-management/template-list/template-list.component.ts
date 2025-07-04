@@ -12,6 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { TemplateService } from '../template.service';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { CommonModule, DatePipe } from '@angular/common';
 interface Doctor {
   id: number;
@@ -19,10 +20,10 @@ interface Doctor {
   email: string;
 }
 @Component({
-    selector: 'app-template-list',
-    imports: [SharedModule, CommonModule, DatePipe],
-    templateUrl: './template-list.component.html',
-    styleUrl: './template-list.component.scss'
+  selector: 'app-template-list',
+  imports: [SharedModule, CommonModule, DatePipe],
+  templateUrl: './template-list.component.html',
+  styleUrl: './template-list.component.scss'
 })
 export class TemplateListComponent {
 
@@ -35,6 +36,7 @@ export class TemplateListComponent {
     'Template Specialty',
     'Organization',
     'Status',
+    'Active',
     'Visibility',
     'Action',
   ];
@@ -116,6 +118,32 @@ export class TemplateListComponent {
     }
   }
 
+
+  previewTemplate(templateUrl:string){
+    window.open(templateUrl, '_blank');
+  }
+
+
+  switichStatus(templateId: number, status: string) {
+    this.templateService.changeTemplateStatus(templateId, { status: status }).subscribe({
+      next: (response: any) => {
+        if (response && response?.status === 200) {
+          this.toasterService.showToaster({
+            title: 'Success',
+            message: response?.message
+          }, 'success-light');
+          console.log(response);
+          this.fetchtemplateList();
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: error.error.message || error.error || error.message
+        },'error-light');
+      }
+    })
+  }
 
   onPageChange(event: any) {
     this.page = event.pageIndex + 1;
@@ -238,6 +266,7 @@ export class TemplateListComponent {
     });
   }
   toggleStatus(element: any) {
+    console.log(element)
     let payload = { template_id: element.id, is_active: !element.is_active };
     this.templateService.setTemplateStatus(payload).subscribe({
       next: (response: any) => {
@@ -291,6 +320,6 @@ export class TemplateListComponent {
     });
   }
   editTemplate(templateId: string): void {
-    this.router.navigate(['/home/organisation/templatelist/template-form/'+templateId]);
+    this.router.navigate(['/home/organisation/templatelist/template-form/' + templateId]);
   }
 }

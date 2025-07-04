@@ -38,21 +38,21 @@
 
 
             @if(selectedFilter === 'custom'){
-                <div class="customDatePickerWrapper ms-3">
-                    <mat-form-field class="customDatePicker">
-                        <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
-                            <input matStartDate formControlName="start" placeholder="YYYY/MM/D">
-                            <input matEndDate formControlName="end" placeholder="YYYY/MM/D">
-                        </mat-date-range-input>
-                        <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
-                        <mat-datepicker-toggle matIconPrefix [for]="picker"></mat-datepicker-toggle>
-                        <mat-icon matIconSuffix (click)="clearFilters()">close</mat-icon>
-                        <mat-date-range-picker #picker></mat-date-range-picker>
-                    </mat-form-field>
-                    @if(range.invalid){
-                    <p class="text-danger mb-0 position-absolute subtitle-medium">Please select a valid date range</p>
-                    }
-                </div>
+            <div class="customDatePickerWrapper ms-3">
+                <mat-form-field class="customDatePicker">
+                    <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                        <input matStartDate formControlName="start" placeholder="YYYY/MM/D">
+                        <input matEndDate formControlName="end" placeholder="YYYY/MM/D">
+                    </mat-date-range-input>
+                    <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+                    <mat-datepicker-toggle matIconPrefix [for]="picker"></mat-datepicker-toggle>
+                    <mat-icon matIconSuffix (click)="clearFilters()">close</mat-icon>
+                    <mat-date-range-picker #picker></mat-date-range-picker>
+                </mat-form-field>
+                @if(range.invalid){
+                <p class="text-danger mb-0 position-absolute subtitle-medium">Please select a valid date range</p>
+                }
+            </div>
             }
 
 
@@ -91,9 +91,9 @@
         </div>
     </div>
     @if(selectedLayout === 'card'){
-    <ng-container>
+        <ng-container>
         <div class="patient-listing custom-scroll container-fluid p-0">
-            @if (patientListData&&patientListData.length) {
+        @if (patientListData&&patientListData.length) {
             @for (patient of patientListData; track patient;let i = $index)
             {
             <div class="list-item" [class.selected]="selectedIndex === i">
@@ -171,6 +171,10 @@
                         <img src="assets/icons/vertical-dots.svg" alt=""><span class="mb-0 subtitle">More</span>
                     </button>
                     <mat-menu #showDetailMenu="matMenu" yPosition="above" xPosition="before" class="showMoreMenu">
+                        @if(isShareReort && patient?.last_consultation_id){
+                            <button type="button" (click)="downloadReport(patient.id)" mat-menu-item id="newRecording"
+                            class="newRecording">Download Patient History</button>
+                        }
                         @if(patient?.last_consultation_id){
                         <button type="button" (click)="startNewSession(patient)" mat-menu-item id="newRecording"
                             class="newRecording">Start New

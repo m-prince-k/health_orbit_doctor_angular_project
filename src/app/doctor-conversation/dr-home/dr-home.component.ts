@@ -17,6 +17,7 @@ import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import { DateService } from '../../shared/services/date.service';
+import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,11 +26,11 @@ import { AuthService } from '../../shared/services/auth.service';
 
 
 @Component({
-    selector: 'dr-home',
-    imports: [SharedModule, InitialsPipe, PatientFormComponent],
-    templateUrl: './dr-home.component.html',
-    styleUrls: ['./dr-home.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'dr-home',
+  imports: [SharedModule, InitialsPipe, PatientFormComponent],
+  templateUrl: './dr-home.component.html',
+  styleUrls: ['./dr-home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrHomeComponent implements OnInit {
   readonly range = new FormGroup({
@@ -43,6 +44,7 @@ export class DrHomeComponent implements OnInit {
   consultationId!: number;
   consultationForm!: FormGroup;
   isShowForm: boolean = false;
+  isShareReort: boolean = false;
   consultationPayload!: ADD_PATIENT;
   patientPayload!: any;
   selectedIndex!: number | null;
@@ -94,9 +96,9 @@ export class DrHomeComponent implements OnInit {
   }
   @ViewChild('picker') picker!: MatDateRangePicker<Date>;
 
-  openDatePicker(){
+  openDatePicker() {
     this.clearFilters();
-    this.selectedFilter = 'custom'; 
+    this.selectedFilter = 'custom';
   }
   // @HostListener('document:click', ['$event'])
   onClick(event: any) {
@@ -126,15 +128,31 @@ export class DrHomeComponent implements OnInit {
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
   }
 
-  filterPatient(event:any){
+  downloadReport(patientId: string) {
+    this.conversationService.fetchSessionReport(patientId).subscribe({
+      next: (response: Blob) => {
+        if (response) {
+          const blob = new Blob([response], { type: 'application/pdf' }); // or correct type
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `patient-history-${new Date().toString().split('GMT')[0].trim().split(' ').join('_')}`; // or any file name
+          a.click();
+          window.URL.revokeObjectURL(url);
+        }
+      }
+    })
+  }
+
+  filterPatient(event: any) {
     const searchValue = (event.target.value as string);
-    setTimeout(()=>{
-      if(searchValue){
+    setTimeout(() => {
+      if (searchValue) {
         this.getPatientList(searchValue);
-      }else{
+      } else {
         this.getPatientList('');
       }
-    },1500)
+    }, 1500)
   }
 
   formatDate(date: Date): string {
@@ -327,6 +345,11 @@ export class DrHomeComponent implements OnInit {
             }, 'info-light')
           }
           this.chnageDetc.detectChanges();
+        }else{
+          this.toasterService.showToaster({
+            message: res?.message
+          }, 'info-light')
+          this.addPatient();
         }
       },
       error: (err: HttpErrorResponse) => {

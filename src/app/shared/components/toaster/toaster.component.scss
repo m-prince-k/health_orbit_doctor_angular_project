@@ -50,7 +50,7 @@
         }
     }
 
-    &.error-light{
+    &.error-light {
         background-color: $Error_100;
 
         .contentWrapper {
@@ -66,8 +66,9 @@
         }
     }
 
-    &.info-light{
+    &.info-light {
         background-color: $Warning_100;
+
         .contentWrapper {
             .toastTitle {
                 color: $Warning_900;
@@ -81,8 +82,9 @@
         }
     }
 
-    &.processing-light{
+    &.processing-light {
         background-color: $primary_blue_700;
+
         .contentWrapper {
             .toastTitle {
                 color: #fff;

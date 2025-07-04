@@ -17,7 +17,7 @@ Sentry.init({
   // for finer control
   tracesSampleRate: 1.0,
   debug: false,
-  environment: 'Production',
+  environment: 'UAT',
 
   // Set tracePropagationTargets to control for which URLs distributed tracing should be enabled
   tracePropagationTargets: [environment.url],
