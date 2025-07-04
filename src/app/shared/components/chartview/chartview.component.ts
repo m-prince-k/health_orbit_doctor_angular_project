@@ -30,9 +30,9 @@ export class ChartviewComponent implements OnInit {
   monthNames: string[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
 
   ngOnInit(): void {
-    this.getTotalCount();
-    this.createChart();
-    this.getChartData();
+    // this.getTotalCount();
+    // this.createChart();
+    // this.getChartData();
   }
 
   getTotalCount() {
