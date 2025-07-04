@@ -746,12 +746,6 @@ export class DrSettingsComponent {
     }
 
     onPatientMetaToggle(event: any) {
-        if (this.isPatientMetaToggleLoading) {
-            return;
-        }
-
-        this.isPatientMetaToggleLoading = true;
-        
         const newState = event.checked;
         
         const payload = {
@@ -767,7 +761,6 @@ export class DrSettingsComponent {
                     message: 'Patient meta data updated successfully'
                 }, 'success-light');
                 
-                this.isPatientMetaToggleLoading = false;
             },
             error: (err) => {
                 console.error('Error updating meta data:', err);
@@ -776,7 +769,6 @@ export class DrSettingsComponent {
                     message: err?.error?.message || err.error || 'Failed to update patient meta data'
                 }, 'error-light');
                 
-                this.isPatientMetaToggleLoading = false;
             }
         });
     }
