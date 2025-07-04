@@ -101,7 +101,7 @@ export class DrNewConversationComponent implements OnInit {
   selectedTemplateList: any[] = [];
   selectedTemplateId: string = '';
   errors: any[] = [];
-  summaryDataList: string[] = ['Summary', 'ICD-10 Code', 'CPT Code', 'SNOMED CT Code'];
+  summaryDataList: string[] = ['Summary', 'ICD-10 Code'];
   CPTCodes: [] = [];
   ICDCodes: [] = [];
   snowMedCode: [] = [];
@@ -526,7 +526,7 @@ export class DrNewConversationComponent implements OnInit {
               };
             }
             );
-            if(isSave){
+            if (isSave) {
               let parsedOptimizeTranscript = this.commonService.parseOptimizeTranscriptForSave(this.optimized_transcrip_value);
               this.saveOptimizeTranscript(parsedOptimizeTranscript);
             }
@@ -871,7 +871,6 @@ export class DrNewConversationComponent implements OnInit {
 
   handleOptimizeTranscript() {
     if (+this.selectedSession?.id && this.transcripttion_id) {
-      // this.generateCodes();
       this.optimizeTranscriptFailed = false;
       this.retryCount++;
       this.toasterService.showToaster({
@@ -884,7 +883,6 @@ export class DrNewConversationComponent implements OnInit {
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
             if (response?.data?.optimized_transcript) {
-              this.postPatientHistory();
               this.toasterService.showToaster({
                 title: "Success",
                 message: 'Optimized Transcript generated successfully',
@@ -1387,6 +1385,7 @@ export class DrNewConversationComponent implements OnInit {
 
           const patientId = response?.data?.id;
           this.conversationService.socketModalUsed$.update((prevValue) => prevValue = response?.data?.s2t_model);
+          this.conversationService.selectedLangugae.update((prevValue)=>prevValue = response?.data?.language)
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
@@ -2621,31 +2620,7 @@ export class DrNewConversationComponent implements OnInit {
       this.templateList = this.templateListBackup;
     }
   }
-  // postPatientHistory() {  
-  //   this.conversationService.isMetaDataEnable().subscribe({
-  //   next: (response) => {
-  //     console.log('Meta data enable response:', response);
-  //   },
-  //   error: (err) => {
-  //     console.error('Error checking meta data enable:', err);
-  //   }
-  // });
-      
-  //     const consultation_id = this.encryptionService.getDecryptedData(
-  //       'last_consultation_id'
-  //     );
-  //     if (consultation_id) {
-  //       const payload = {
-  //         id: consultation_id
-  //       };
-  //       this.patientService.postMedicalHistory(payload).subscribe({
-  //         next: (response: any) => {
-  //           if (response && response?.status === 200) {
-  //           }
-  //         }
-  //       })
-  //     }
-  //   }
+
   postPatientHistory() {
     // Check admin setting before posting patient history
     this.conversationService.isMetaDataEnable().subscribe({
@@ -2674,7 +2649,7 @@ export class DrNewConversationComponent implements OnInit {
     });
   }
 
-  
+
   editNotes() {
     this.is_addNote = true;
     this.originalNotesValue = this.notesValue;
