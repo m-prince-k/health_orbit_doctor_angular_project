@@ -37,7 +37,7 @@ export class SignupComponent {
   createDoctorForm!: FormGroup;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
-  countryList: { name: string; code: string, timezone: string, flag: string }[] = [];
+  countryList: { name: string; code: string, timezone: string, flag?: string, flag_image?: string }[] = [];
 
   specializationData: any[] = [];
   currentRoute: string = '';
@@ -95,6 +95,10 @@ export class SignupComponent {
         this.countryList = [];
       }
     })
+  }
+
+  getCountryFlag(country: any): string {
+    return country?.flag || country?.flag_image || '';
   }
 
   sortCountryList() {

@@ -85,9 +85,12 @@
                             <mat-label class="control-label">Country</mat-label>
                             <mat-form-field appearance="outline" class="form-field">
                                 <mat-select formControlName="country" placeholder="Select country">
-                                    @for (country of countryList; track $index) {
-                                    <mat-option [value]="country?.name">{{country?.name}}</mat-option>
-                                    }
+                                    <mat-option *ngFor="let country of countryList" [value]="country?.name">
+                                        <div class="d-flex align-items-center">
+                                            <img *ngIf="getCountryFlag(country)" [src]="getCountryFlag(country)" width="30" height="20" />
+                                            <span class="ms-2">{{ country?.name }}</span>
+                                        </div>
+                                    </mat-option>
                                 </mat-select>
                             </mat-form-field>
                             @if(createDoctorForm.get('country')?.hasError('required') &&

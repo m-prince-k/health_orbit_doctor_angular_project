@@ -38,7 +38,6 @@ export class CreateDoctorComponent implements OnInit {
   doctorService = inject(DoctorService);
   toasterService = inject(ToasterService);
   modalService = inject(MatDialog);
-  authService = inject(AuthService);
   private dialogRef = inject(MatDialogRef<CreateDoctorComponent>, {
     optional: true,
   });
@@ -67,7 +66,7 @@ export class CreateDoctorComponent implements OnInit {
    * Contains country data with name, code, timezone, and flag information
    * Used for doctor creation and editing forms
    */
-  countryList: { name: string; code: string, timezone: string, flag: string }[] = [];
+  countryList: { name: string; code: string, timezone: string, flag?: string, flag_image?: string }[] = [];
   featuresListing: any[] = [];
   featuresAcces: Array<{ feature_id: number; enable: any }> = [];
   checked = true;
@@ -112,18 +111,15 @@ export class CreateDoctorComponent implements OnInit {
           this.countryList = response?.data;
         }
       },
-      error: (error) => {
-        console.error(' Failed to fetch country list:', error);
-        // Fallback to empty array if API fails
-        this.countryList = [];
-      }
+      error: () => { this.countryList = []; }
     });
   }
 
   constructor(
     @Optional()
     @Inject(MAT_DIALOG_DATA)
-    private data: { isEdit: boolean; doctorId: string; organisationId: string }
+    private data: { isEdit: boolean; doctorId: string; organisationId: string },
+    private authService: AuthService
   ) {
     if (this.data) {
       this.idEditForm = this.data.isEdit;
@@ -379,5 +375,9 @@ export class CreateDoctorComponent implements OnInit {
         }
       },
     });
+  }
+
+  getCountryFlag(country: any): string {
+    return country?.flag || country?.flag_image || '';
   }
 }

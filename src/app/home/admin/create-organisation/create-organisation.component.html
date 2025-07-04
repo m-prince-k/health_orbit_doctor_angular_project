@@ -106,7 +106,14 @@
                                 <mat-form-field appearance="outline" class="form-field">
                                     <mat-select formControlName="country" placeholder="Select country">
                                         @for (country of countryList; track $index) {
-                                        <mat-option [value]="country?.name">{{country?.name}}</mat-option>
+                                        <mat-option [value]="country?.name">
+                                            <div class="d-flex align-items-center">
+                                                @if(getCountryFlag(country)){
+                                                    <img [src]="getCountryFlag(country)" width="30px" height="20px" />
+                                                }
+                                                <p class="body mb-0 ms-2">{{country?.name}}</p>
+                                            </div>
+                                        </mat-option>
                                         }
                                     </mat-select>
                                 </mat-form-field>
