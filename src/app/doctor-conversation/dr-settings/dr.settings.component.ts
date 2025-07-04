@@ -146,6 +146,7 @@ export class DrSettingsComponent {
     countryName: string = '';
     organisationName: string = '';
     patientMetaToggleChecked = false;
+    isPatientMetaToggleLoading = false;
     ngOnInit() {
         this.activeIndex = 0;
         this.initForm();
@@ -656,36 +657,37 @@ export class DrSettingsComponent {
     }
 
     onPatientMetaToggle(event: any) {
-        console.log('Toggle event:', event);
-    
-        const checked = event.checked;
+        if (this.isPatientMetaToggleLoading) {
+            return;
+        }
+
+        this.isPatientMetaToggleLoading = true;
+        
+        const newState = event.checked;
+        
         const payload = {
-            value: checked ? "yes" : "no",
+            value: newState ? "yes" : "no",
             key: "create_medical_history"
         };
+        
         this.doctorService.retrievePatientMetaData(payload).subscribe({
-            next: (response) => {
-                console.log('Meta data updated:', response);
-                // Add success message
+            next: (response) => {                
+                this.patientMetaToggleChecked = newState;
                 this.toasterService.showToaster({
                     title: 'Success',
-                    message:  'Patient meta data updated successfully'
+                    message: 'Patient meta data updated successfully'
                 }, 'success-light');
                 
-                // Update the toggle state based on the response
-                if ((response as any)?.data?.value === 'yes') {
-                    this.patientMetaToggleChecked = true;
-                } else {
-                    this.patientMetaToggleChecked = false;
-                }
+                this.isPatientMetaToggleLoading = false;
             },
             error: (err) => {
                 console.error('Error updating meta data:', err);
-                // Add error message
                 this.toasterService.showToaster({
                     title: 'Error',
                     message: err?.error?.message || err.error || 'Failed to update patient meta data'
                 }, 'error-light');
+                
+                this.isPatientMetaToggleLoading = false;
             }
         });
     }

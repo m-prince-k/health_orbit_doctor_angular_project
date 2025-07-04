@@ -148,14 +148,21 @@
                                   <mat-panel-title>Patient Meta Data Settings</mat-panel-title>
                                 </mat-expansion-panel-header>
                           
-                                <div class="expension-panel-body">
-                                  <mat-slide-toggle [(ngModel)]="patientMetaToggleChecked" (change)="onPatientMetaToggle($event)">
-                                    Enable Patient Meta Data
+                                <div class="expension-panel-body toggle-row">
+                                  <span>Enable Patient Meta Data</span>
+                                  <mat-slide-toggle 
+                                    [checked]="patientMetaToggleChecked" 
+                                    [disabled]="isPatientMetaToggleLoading"
+                                    (change)="onPatientMetaToggle($event)">
                                   </mat-slide-toggle>
+                                  @if(isPatientMetaToggleLoading){
+                                    <mat-spinner diameter="16" class="ms-2"></mat-spinner>
+                                  }
                                 </div>
                               </mat-expansion-panel>
                             </div>
-                          </ng-container>                         
+                          </ng-container>
+                                                  
                     }
                 </div>
                 }@else if (authService.loginRole === roles.ROLE_D || authService.loginRole === roles.ROLE_N) {
