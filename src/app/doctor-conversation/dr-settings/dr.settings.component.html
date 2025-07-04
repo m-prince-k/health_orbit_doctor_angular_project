@@ -554,6 +554,20 @@
                                                 </button>
                                             </mat-menu>
                                         </div>
+                                        <div class="profileDetails">
+                                            <p class="headline-bold mb-0">{{settingDetails.userDetails.name}}</p>
+                                            <p class="subtitle mb-0">{{settingDetails.userDetails.role}}</p>
+                                            <p class="subtitle mb-0">{{organisationName}}</p>
+                                            @if(settingDetails.userDetails.profileSpecialization){
+                                            <p class="patientSymptoms m-0"
+                                                [matTooltip]="settingDetails.userDetails.profileSpecialization.join(',')">
+                                                @for (item of settingDetails.userDetails.profileSpecialization; track
+                                                $index;let last = $last) {
+                                                <span class="subtitle m-0">{{item}}{{last?'':','}} </span>
+                                                }
+                                            </p>
+                                            }
+                                        </div>
                                     </div>
                                     <form class="profileForm" [formGroup]="organisationForm">
                                         <div class="form-control-group">

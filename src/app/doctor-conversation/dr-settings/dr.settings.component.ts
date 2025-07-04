@@ -193,7 +193,7 @@ export class DrSettingsComponent {
                 description: 'Petainet Meta Data'
             }]
         } else {
-            this.fetchSpecialization();
+            // this.fetchSpecialization();
             this.fetchSettingDetails();
             this.fetchShareReportSetting();
         }
@@ -406,12 +406,13 @@ export class DrSettingsComponent {
                 this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language || 'en';
                 this.settingDetails.languageDetails.output_language = languagesetting.output_language || 'en';
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
-                if (this.languageList.length) {
+                if (this.languageList && this.languageList.length) {
                     let defaultLanguage = this.languageList.filter((language) => language?.code === data?.data?.language)[0]?.name;
                     this.defaultLanguageControl.setValue(defaultLanguage);
                 }
             }
         }).catch((error: HttpErrorResponse) => {
+            console.log(error)
             this.toasterService.showToaster({
                 title: 'Error',
                 message: error?.error?.message || error.error
@@ -674,7 +675,6 @@ export class DrSettingsComponent {
                             title: 'Error',
                             message: error?.error?.message || error.error
                         }, 'error-light')
-                        throw error;
                     }
                 }).finally(() => this.fetchSettingDetails());
             } catch (error: any) {
