@@ -147,7 +147,6 @@ export class DoctorService {
         // this.doctorService.getPatientMetaData().subscribe(...);
       },
       error: (err) => {
-        console.error('Error updating meta data:', err);
       }
     });
   }

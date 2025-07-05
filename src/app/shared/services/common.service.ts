@@ -472,7 +472,6 @@ export class CommonService {
     }
 
     // Step 4: Fallback
-    console.error("Unable to parse AI response:", aiResponse);
     return { error: "Invalid JSON structure", rawResponse: aiResponse };
   }
 

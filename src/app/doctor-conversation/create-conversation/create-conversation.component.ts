@@ -148,7 +148,6 @@ export class CreateConversationComponent implements OnInit {
         this.templateService.requestTemplate(requestTemplatePayload).subscribe({
           next: (response: any) => {
             if (response && response?.status === 200) {
-              console.log(response);
               this.toasterService.showToaster({
                 title: "Success",
                 message: response?.message

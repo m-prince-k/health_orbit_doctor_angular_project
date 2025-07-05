@@ -120,7 +120,6 @@ export class AskAiComponent {
 
     effect(() => {
       const featureChoice = this.askAIservice.userChoice$();
-      console.log(featureChoice);
       if (featureChoice === ASKAIFEATURES.REFERRALLETTER) {
         this.showUserResponse('Generate Referral Letter');
         this.showAIResponse(
@@ -186,7 +185,6 @@ resetUserChoice() {
   }
 
   startThread() {
-    console.log(this.conversationService.userChoice$());
   }
 
   toggleAskAI() {
@@ -205,7 +203,6 @@ resetUserChoice() {
     try {
       this.messagesContainer.nativeElement.scrollTop = this.messagesContainer.nativeElement.scrollHeight;
     } catch (err) {
-      console.error('Failed to scroll:', err);
     }
   }
 
@@ -545,7 +542,6 @@ resetUserChoice() {
 
   loadMoreThreads(event: any) {
     if (event.target.scrollHeight - event.target.scrollTop === event.target.clientHeight) {
-      console.log(this.threadPagination.page * this.threadPagination.page_size < this.threadPagination.totelItems)
       if (this.threadPagination.page * this.threadPagination.page_size < this.threadPagination.totelItems) {
         this.isHistoryLoading = true;
         this.threadPagination.page++;
@@ -630,14 +626,12 @@ resetUserChoice() {
           this.threadId = response.thread_id;
           this.threadName = response.threadName;
           const featureChoice = this.askAIservice.userChoice$();
-          console.log(featureChoice)
           if (isReturn) {
             return;
           }
           this.sendMessageAfterThreadCreate(messageText);
         },
         (error) => {
-          console.error('Error creating thread:', error);
         }
       );
     } else {
@@ -687,7 +681,6 @@ resetUserChoice() {
   provideInnerHtmlFromResponse(response: any) { 
     const domParser = new DOMParser();
     let parsedHTML = domParser.parseFromString(response, 'text/html');
-    console.log(parsedHTML.body.innerHTML, "provideInnerHtmlFromResponse")
     return parsedHTML.body.innerHTML;
   }
 
@@ -759,7 +752,6 @@ resetUserChoice() {
         const aiData = response?.response
           .replace(/^```html\n/, '')
           .replace(/\n```$/, '');
-        console.log(this.provideInnerHtmlFromResponse(aiData));
         if (aiData) {
           this.chatMessage.pop();
           this.showAIResponse(this.provideInnerHtmlFromResponse(aiData));
@@ -792,7 +784,6 @@ resetUserChoice() {
     if (this.threadId) {
       formData.append('thread_id', this.threadId);
     } else {
-      console.error('No thread ID available. Please create a thread first.');
       return;
     }
 
@@ -824,7 +815,6 @@ resetUserChoice() {
       },
       complete:()=>{
         this.loadMessagesForThread();
-        console.log(this.chatMessage, "Chat Message")
       }
     });
   }
@@ -877,7 +867,6 @@ resetUserChoice() {
             this.scrollToBottom();
           },
           error: (error: HttpErrorResponse) => {
-            // console.error('Error uploading files or sending message:', error);
             if (error.status === 404) {
               this.chatMessage.pop();
               this.showAIError('No Record Found');
@@ -1044,7 +1033,7 @@ close(){
 }
   saveThreadMessage() {
     if (this.chatMessage.length) {
-      this.chatMessage.forEach((message: any) => console.log(message));
+      this.chatMessage.forEach((message: any) => message);
       // this.askAIservice.saveThread(this.threadId, )
     }
   }

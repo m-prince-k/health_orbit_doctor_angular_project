@@ -416,7 +416,6 @@ export class DrNewConversationComponent implements OnInit {
       const icd = JSON.parse(codes)?.icd?.value;
       const cpt = JSON.parse(codes)?.cpt?.value;
       const snomed = JSON.parse(codes)?.snomed?.value;
-      console.log(icd, cpt, snomed)
       icd ? this.ICDCodes = icd : [];
       cpt ? this.CPTCodes = cpt : [];
       snomed ? this.snowMedCode = snomed : [];
@@ -1814,7 +1813,6 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Start_New_Session() {
-    console.log(this.selectedSession, "start new session")
     this.isFeedBackShow = false;
     this.isCitationOff = false;
     this.isTranscriptGenerated = false;
@@ -2644,7 +2642,6 @@ export class DrNewConversationComponent implements OnInit {
         }
       },
       error: (err) => {
-        console.error('Error checking meta data enable:', err);
       }
     });
   }

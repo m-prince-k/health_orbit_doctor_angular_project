@@ -243,8 +243,8 @@ export class DrSettingsComponent {
 
     fetchShareReportSetting() {
         this.commonService.fetchCommonSetting().subscribe({
+
             next: (response: any) => {
-                console.log(response)
                 if (response) {
                     this.organisationForm.get("share_patient_history")?.patchValue(response.share_patient_history)
                 }
@@ -412,7 +412,6 @@ export class DrSettingsComponent {
                 }
             }
         }).catch((error: HttpErrorResponse) => {
-            console.log(error)
             this.toasterService.showToaster({
                 title: 'Error',
                 message: error?.error?.message || error.error
@@ -768,7 +767,6 @@ export class DrSettingsComponent {
 
             },
             error: (err) => {
-                console.error('Error updating meta data:', err);
                 this.toasterService.showToaster({
                     title: 'Error',
                     message: err?.error?.message || err.error || 'Failed to update patient meta data'
@@ -781,7 +779,6 @@ export class DrSettingsComponent {
     getPatientMetaData() {
         this.doctorService.getPatientMetaData().subscribe({
             next: (response) => {
-                console.log('Fetched admin setting:', response);
                 // Add success message
                 this.toasterService.showToaster({
                     title: 'Success',
@@ -796,7 +793,6 @@ export class DrSettingsComponent {
                 }
             },
             error: (err) => {
-                console.error('Error fetching admin setting:', err);
                 // Add error message
                 this.toasterService.showToaster({
                     title: 'Error',
