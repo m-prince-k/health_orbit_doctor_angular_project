@@ -142,9 +142,6 @@ export class DoctorService {
     };
     this.retrievePatientMetaData(payload).subscribe({
       next: (response) => {
-        console.log('Meta data updated:', response);
-        // Optionally, fetch the value again to confirm
-        // this.doctorService.getPatientMetaData().subscribe(...);
       },
       error: (err) => {
       }

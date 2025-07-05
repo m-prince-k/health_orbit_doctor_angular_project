@@ -242,7 +242,6 @@ export class DrPatientProfileComponent implements OnInit {
         window.URL.revokeObjectURL(url);
       })
       .catch((error) => {
-        console.error('Error downloading the file:', error);
       });
   }
 

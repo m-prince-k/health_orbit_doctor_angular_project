@@ -92,7 +92,6 @@ export class CreateOrganisationComponent {
         }
       },
       error: (error) => {
-        console.error('Failed to fetch country list:', error);
         this.countryList = [];
       }
     });
