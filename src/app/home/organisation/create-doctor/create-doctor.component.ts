@@ -75,6 +75,7 @@ export class CreateDoctorComponent {
   ngOnInit() {
     this.initForm();
     this.retrieveSpecialization();
+    this.fetchCountryList();
     // this.loadFeaturesList();
     this.loadOrganization(this.pagination);
     if (this.idEditForm) {

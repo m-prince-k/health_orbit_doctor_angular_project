@@ -20,6 +20,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../shared/services/auth.service';
 
 @Component({
     selector: 'app-create-organisation',
@@ -32,6 +33,7 @@ export class CreateOrganisationComponent {
   commonService = inject(DoctorService);
   toasterService = inject(ToasterService);
   modalService = inject(MatDialog);
+  authService = inject(AuthService);
   idEditForm: boolean = false;
   orgId!: string;
   patchValueOnEdit: any;
@@ -61,6 +63,7 @@ export class CreateOrganisationComponent {
 
   ngOnInit() {
     this.initForm();
+    this.fetchCountryList();
     if (this.idEditForm) {
       this.patchValue();
       this.createOrgainsationForm
