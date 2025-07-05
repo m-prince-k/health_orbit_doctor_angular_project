@@ -62,15 +62,6 @@
                 </div>
                 <div class="doc-name">{{demoData?.pdf_name}}</div>
             </div>
-            <!-- }@else {
-            <div class="co-list co-active">
-                <div class="co-date">
-                    <span class="date">Date</span>
-                </div>
-                <div class="co-name">Consultation</div>
-            </div>
-            } -->
-
         </div>
     </div>
     }
@@ -81,8 +72,6 @@
                 <button class="cancel" (click)="cancel()"><img src="../../../assets/icons/close.svg"></button>
 
             </div>
-            <!-- <iframe *ngIf="selectedDocument" [src]="selectedDocument" width="100%" height="100%" class="custom-scroll pdfViewer"
-                style="border: none;"></iframe> -->
             <embed [src]="selectedDocument" type="application/pdf" width="100%" height="100%"
                 class="custom-scroll pdfViewer">
             <div class="footer">
@@ -230,65 +219,4 @@
             }
         </div>
     </div>
-    <!-- @if(policyEnrolledData){
-    <div class="policy-enrolled">
-        <div class="heading">
-            <div class="en-title">Policy Enrolled</div>
-        </div>
-        <div class="policy-enrolled-data">
-            <div class="pic"><img [src]="policyEnrolledData?.pic" [alt]="policyEnrolledData?.name"></div>
-            <div class="detail-data">
-                <div class="name"><span>{{policyEnrolledData?.name}}</span></div>
-                <div class="type">{{policyEnrolledData?.type}}</div>
-                <div class="validity">Validity: {{policyEnrolledData?.validity}}</div>
-            </div>
-            <div class="price">{{policyEnrolledData?.price}}</div>
-        </div>
-    </div>
-    } -->
 </div>
-<!-- <ng-template #showAllDocument let-message>
-    <div class="create-summary-model custom-scroll">
-        <div class="header">
-            <div class="name">All Docuemnts List</div>
-            <button class="cancel" (click)="cancelShowAllDocument()"><img
-                    src="../../../assets/icons/close.svg"></button>
-        </div>
-        <div class="AllDocuemnt p-4 custom-scroll">
-            <div class="title mb-3">Consultations ({{demoData.length}} Items)</div>
-            <div class="allDocuments">
-                @if (demoData.length) {
-                @for (consultation of demoData; track consultation; let i = $index;) {
-                <div class="allList d-flex justify-content-between align-items-center"
-                    [ngClass]="{'selected': selectedIndex === i}" (click)="selectedDocumentBox(i)">
-                    <div>
-                        <div class="document-date">
-                            <span class="date">{{consultation?.created_at || ''}}</span>
-                        </div>
-                        <div class="document-name">{{consultation?.title}}</div>
-                    </div>
-                    <div class="d-flex justify-content-center gap-2">
-                        <button class="btn p-0 showdocument" (click)="viewDocument(consultation.file)">
-                            <img style="height: 27px; width: 27px" [ngClass]="{'svg-selected': selectedIndex === i}"
-                                src="../../../assets/icons/infoDocument.svg" alt="Show Document"
-                                matTooltip="Review Document" />
-                        </button>
-                        <button class="btn p-0" (click)="downloadDocument(consultation.file, consultation.title)">
-                            <img style="height: 27px; width: 27px" [ngClass]="{'svg-selected': selectedIndex === i}"
-                                src="../../../assets/icons/downloadDocument.svg" alt="Download Document"
-                                matTooltip="Download Document" />
-                        </button>
-                    </div>
-                </div>
-                }
-                }@else {
-                <div class="d-flex justify-content-center mt-4"><mat-spinner [diameter]="40"></mat-spinner></div>
-                }
-
-            </div>
-            <div class="footer">
-
-            </div>
-        </div>
-    </div>
-</ng-template> -->

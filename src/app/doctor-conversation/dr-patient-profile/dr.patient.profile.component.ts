@@ -27,54 +27,54 @@ import { RecodingService } from '../../shared/services/recoding.service';
 import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
-    selector: 'dr-patient-profile',
-    imports: [SharedModule, InitialsPipe],
-    templateUrl: './dr.patient.profile.component.html',
-    styleUrl: './dr.patient.profile.component.scss'
+  selector: 'dr-patient-profile',
+  imports: [SharedModule, InitialsPipe],
+  templateUrl: './dr.patient.profile.component.html',
+  styleUrl: './dr.patient.profile.component.scss'
 })
 export class DrPatientProfileComponent implements OnInit {
 
-    patientImageCode!: string
-    policyEnrolledData: any = {
-        pic: "assets/image/profile/drprofile.jpg",
-        name: "One Medical - Primary healthcare",
-        type: "Cedars Sinai",
-        validity: "06 Aug, 2024",
-        price: "$10.4"
-    };
-    conversationService = inject(ConversationService);
-    encryptionService = inject(EncryptionService);
-    modalService = inject(MatDialog);
-    commonService = inject(CommonService);
-    dateService = inject(DateService);
-    askAIService = inject(AskAiService);
-    recordingService = inject(RecodingService);
-    router = inject(Router)
-    activeConsultation!: number;
-    sessionType!: number;
-    selectedDocument!:any;
-    dialogRef!: MatDialogRef<TemplateRef<any>>;
-    @ViewChild('previewDocument', { static: true })
-    previewDocument!: TemplateRef<any>;
-    @ViewChild('showAllDocument', { static: true })
-    showAllDocument!: TemplateRef<any>;
-    dialogRefViewDocument!: MatDialogRef<TemplateRef<any>>;
-    selectedFile: string | null = null;
-    sanitizer = inject(DomSanitizer);
-    demoData: any;
-    dummaryDate = new Date();
+  patientImageCode!: string
+  policyEnrolledData: any = {
+    pic: "assets/image/profile/drprofile.jpg",
+    name: "One Medical - Primary healthcare",
+    type: "Cedars Sinai",
+    validity: "06 Aug, 2024",
+    price: "$10.4"
+  };
+  conversationService = inject(ConversationService);
+  encryptionService = inject(EncryptionService);
+  modalService = inject(MatDialog);
+  commonService = inject(CommonService);
+  dateService = inject(DateService);
+  askAIService = inject(AskAiService);
+  recordingService = inject(RecodingService);
+  router = inject(Router)
+  activeConsultation!: number;
+  sessionType!: number;
+  selectedDocument!: any;
+  dialogRef!: MatDialogRef<TemplateRef<any>>;
+  @ViewChild('previewDocument', { static: true })
+  previewDocument!: TemplateRef<any>;
+  @ViewChild('showAllDocument', { static: true })
+  showAllDocument!: TemplateRef<any>;
+  dialogRefViewDocument!: MatDialogRef<TemplateRef<any>>;
+  selectedFile: string | null = null;
+  sanitizer = inject(DomSanitizer);
+  demoData: any;
+  dummaryDate = new Date();
 
 
 
 
-    private destroy$: Subject<void> = new Subject<void>();
+  private destroy$: Subject<void> = new Subject<void>();
 
-    dateOptions = {
-        weekday: 'short',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    }
+  dateOptions = {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }
 
   @Input() medicalHistory!: any;
   @Input() patientData!: any;
@@ -86,119 +86,115 @@ export class DrPatientProfileComponent implements OnInit {
   @Output() showEditPatientForm: EventEmitter<boolean> = new EventEmitter(false);
   selectedIndex: number = 0;
 
-    ngOnChanges(changes: SimpleChanges) {
-        this.activeConsultation = this.consultationData[0]?.id;
-        if(this.medicalHistory){
-            this.medicalHistory = this.medicalHistory;
-        }
-        this.consultationData = this.consultationData.map((consultation:any)=>{
-            return {
-                ...consultation, created_at:this.dateService.formatToShortMonthDateYear(consultation?.created_at)
-            }
-        })
+  ngOnChanges(changes: SimpleChanges) {
+    this.activeConsultation = this.consultationData[0]?.id;
+    if (this.medicalHistory) {
+      this.medicalHistory = this.medicalHistory;
     }
-    ngOnInit(): void {
-        this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
-      // if(this.uuid){
-      //   this.getAllDocuments(this.uuid);
-      // }
-        
-    }
+    this.consultationData = this.consultationData.map((consultation: any) => {
+      return {
+        ...consultation, created_at: this.dateService.formatToShortMonthDateYear(consultation?.created_at)
+      }
+    })
+  }
+  ngOnInit(): void {
+    this.activeConsultation = +this.encryptionService.getDecryptedData('last_consultation_id');
+  }
 
-    
 
 
-    getConsultation(data: any, index: number, modalType: string) {
-        const showConsultationData = () => {
-            const last_consultation_id = this.encryptionService.encrypt(data?.id);
-            localStorage.setItem('last_consultation_id', last_consultation_id);
-            this.activeConsultation = data.id;
-            this.askAIService.patientDetails$.update((pravValue) => pravValue = {
-                id: data?.id, name: this.patientData?.name, age: this.patientData?.age,
-                gender: this.patientData?.gender, activeConsultation: data?.title, activeConsultationId: null, activeRecording: null, activeRecordingId: null
-            });
-            this.conversationService.getAllConsultationDetail(data.id).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-                if (res && res.status === 200) {
-                    this.showDetail.emit(res?.data);
-                    const encryptedSessionModalId = this.encryptionService.encrypt(res?.data?.sessions[0]?.id);
-                    localStorage.setItem('last_session_modal_id', encryptedSessionModalId);
-                }
-            });
+
+  getConsultation(data: any, index: number, modalType: string) {
+    const showConsultationData = () => {
+      const last_consultation_id = this.encryptionService.encrypt(data?.id);
+      localStorage.setItem('last_consultation_id', last_consultation_id);
+      this.activeConsultation = data.id;
+      this.askAIService.patientDetails$.update((pravValue) => pravValue = {
+        id: data?.id, name: this.patientData?.name, age: this.patientData?.age,
+        gender: this.patientData?.gender, activeConsultation: data?.title, activeConsultationId: null, activeRecording: null, activeRecordingId: null
+      });
+      this.conversationService.getAllConsultationDetail(data.id).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+        if (res && res.status === 200) {
+          this.showDetail.emit(res?.data);
+          const encryptedSessionModalId = this.encryptionService.encrypt(res?.data?.sessions[0]?.id);
+          localStorage.setItem('last_session_modal_id', encryptedSessionModalId);
         }
-        if (this.recordingService.audioBlob$()) {
-            this.modalService.open(ConfirmComponent, {
-                width: '550px',
-                disableClose: true,
-                data: {
-                    title: 'Leave This Page?',
-                    message: "You’re in a consultation. Leaving now will erase your work. Continue?",
-                    primaryBtnText: 'Stay Here',
-                    secondaryBtnText: 'Leave Anyway'
-                }
-            }).afterClosed().subscribe({
-                next: (isLeave: boolean) => {
-                    if (isLeave) {
-                        showConsultationData();
-                    } else {
-                        return;
-                    }
-                }
-            });
-        } else {
+      });
+    }
+    if (this.recordingService.audioBlob$()) {
+      this.modalService.open(ConfirmComponent, {
+        width: '550px',
+        disableClose: true,
+        data: {
+          title: 'Leave This Page?',
+          message: "You’re in a consultation. Leaving now will erase your work. Continue?",
+          primaryBtnText: 'Stay Here',
+          secondaryBtnText: 'Leave Anyway'
+        }
+      }).afterClosed().subscribe({
+        next: (isLeave: boolean) => {
+          if (isLeave) {
             showConsultationData();
+          } else {
+            return;
+          }
         }
-
-
-
-
+      });
+    } else {
+      showConsultationData();
     }
-    showConsultationModel(data: any, modalType: string) {
-        if (this.recordingService.audioBlob$()) {
-            this.modalService.open(ConfirmComponent, {
-                width: '550px',
-                disableClose: true,
-                data: {
-                    title: 'Leave This Page?',
-                    message: "You’re in a consultation. Leaving now will erase your work. Continue?",
-                    primaryBtnText: 'Stay Here',
-                    secondaryBtnText: 'Leave Anyway'
-                }
-            }).afterClosed().subscribe({
-                next: (isLeave: boolean) => {
-                    if (isLeave) {
-                        const dialogRef = this.modalService.open(DrConsultationComponent, {
-                            width: '80vw',
-                            height: '80vh',
-                            disableClose: true,
-                            data: { modalType: modalType, data: data }
-                        });
-                        dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-                            if (res) {
-                                this.activeConsultation = res?.data?.id;
-                                this.showDetail.emit(res?.data);
-                            }
-                        });
-                    } else {
-                        return;
-                    }
-                }
-            });
-        } else {
+
+
+
+
+  }
+  showConsultationModel(data: any, modalType: string) {
+    if (this.recordingService.audioBlob$()) {
+      this.modalService.open(ConfirmComponent, {
+        width: '550px',
+        disableClose: true,
+        data: {
+          title: 'Leave This Page?',
+          message: "You’re in a consultation. Leaving now will erase your work. Continue?",
+          primaryBtnText: 'Stay Here',
+          secondaryBtnText: 'Leave Anyway'
+        }
+      }).afterClosed().subscribe({
+        next: (isLeave: boolean) => {
+          if (isLeave) {
             const dialogRef = this.modalService.open(DrConsultationComponent, {
-                width: '80vw',
-                height: '80vh',
-                disableClose: true,
-                data: { modalType: modalType, data: data }
+              width: '80vw',
+              height: '80vh',
+              disableClose: true,
+              data: { modalType: modalType, data: data }
             });
             dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
-                if (res) {
-                    this.activeConsultation = res?.data?.id;
-                    this.showDetail.emit(res?.data);
-                }
+              if (res) {
+                this.activeConsultation = res?.data?.id;
+                this.showDetail.emit(res?.data);
+              }
             });
+          } else {
+            return;
+          }
         }
-
+      });
+    } else {
+      const dialogRef = this.modalService.open(DrConsultationComponent, {
+        width: '80vw',
+        height: '80vh',
+        disableClose: true,
+        data: { modalType: modalType, data: data }
+      });
+      dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+        if (res) {
+          this.activeConsultation = res?.data?.id;
+          this.showDetail.emit(res?.data);
+        }
+      });
     }
+
+  }
   showEditForm() {
     this.showEditPatientForm.emit(true);
   }
@@ -209,7 +205,7 @@ export class DrPatientProfileComponent implements OnInit {
     this.selectedDocument = this.sanitizer.bypassSecurityTrustResourceUrl(file);
     this.dialogRefViewDocument = this.modalService.open(this.previewDocument, {
       width: '700px',
-      height:'calc(100dvh - 50px)',
+      height: 'calc(100dvh - 50px)',
       disableClose: true,
     });
   }

@@ -1929,12 +1929,6 @@ export class DrNewConversationComponent implements OnInit {
     this.hideNotesForm = true;
     this.is_addNote = true;
     this.hideNotesButton = false;
-    // this.currentNote = noteValue || '';
-    // this.dialogRef = this.modalService.open(this.openAddNote, {
-    //   width: '550px',
-    //   disableClose: true,
-    // });
-
     const scroll_top_for_note: HTMLElement | any = document.getElementById(
       'scroll_top_for_note'
     );

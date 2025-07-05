@@ -507,8 +507,6 @@ export class DrSettingsComponent {
             audioModal: new FormControl('', [Validators.required]),
             chatCompletionModel: new FormControl('', [Validators.required]),
             codeGenerationModal: new FormControl('', [Validators.required]),
-            // optimizeTranscriptModel: new FormControl('', [Validators.required])
-
         });
         this.appSetting = new FormGroup({
             maintainance_mode: new FormControl('', [Validators.required]),
@@ -580,7 +578,6 @@ export class DrSettingsComponent {
         firstValueFrom(this.conversationService.updateDetails(payload)).then((data: any) => {
             if (data && data?.status === 200) {
                 this.fetchSettingDetails();
-                // this.toasterService.success(data?.message);
                 this.toasterService.showToaster({
                     title: 'Success',
                     message: data?.message
@@ -591,7 +588,6 @@ export class DrSettingsComponent {
         }).catch((error: HttpErrorResponse) => {
             if (error) {
                 this.modalRef.close();
-                // this.toasterService.error(error?.error?.message || error.error);
                 this.toasterService.showToaster({
                     title: 'Error',
                     message: error?.error?.message || error.error
@@ -619,7 +615,6 @@ export class DrSettingsComponent {
                             'success-light'
                         );
                         this.router.navigateByUrl('/login')
-                        // this.modalRef.close();
                     } else {
 
                         this.toasterService.showToaster(
