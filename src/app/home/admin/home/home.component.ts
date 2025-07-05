@@ -58,7 +58,6 @@ export class HomeComponent {
         }
       }
     });
-    this.getTotalCount()
   }
 
   getTotalCount() {

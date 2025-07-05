@@ -132,7 +132,6 @@ export class TemplateListComponent {
             title: 'Success',
             message: response?.message
           }, 'success-light');
-          console.log(response);
           this.fetchtemplateList();
         }
       },
@@ -189,7 +188,6 @@ export class TemplateListComponent {
     const organizationDoctorsControl = this.createTemplateForm.get('organizationDoctors');
 
     if (!organizationDoctorsControl) {
-      console.error('Form control organizationDoctors is not defined.');
       return;
     }
 
@@ -209,7 +207,6 @@ export class TemplateListComponent {
     const specializationControl = this.createTemplateForm.get('specialityDoctors');
 
     if (!specializationControl) {
-      console.error('Form control specialityDoctors is not defined.');
       return;
     }
 
@@ -266,7 +263,6 @@ export class TemplateListComponent {
     });
   }
   toggleStatus(element: any) {
-    console.log(element)
     let payload = { template_id: element.id, is_active: !element.is_active };
     this.templateService.setTemplateStatus(payload).subscribe({
       next: (response: any) => {
