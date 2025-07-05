@@ -69,6 +69,7 @@ export class SignupComponent {
 
   ngOnInit() {
     this.initForm();
+    this.fetchCountryList();
     if (this.currentRoute === 'register-doctor') {
       this.specializationList();
     }

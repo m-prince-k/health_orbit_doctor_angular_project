@@ -16,7 +16,7 @@
                     <div class="form-control-group">
                         <mat-label class="custom-label body-medium">Template Name<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                        <mat-form-field class="custom-form-field mt-3">
                             <input type="text" name="name" id="name" matInput class="custom-form-control body"
                                 formControlName="name" placeholder="Template Name">
                         </mat-form-field>
@@ -26,7 +26,7 @@
                     <div class="form-control-group mt-4">
                         <mat-label class="custom-label body-medium">Template Description<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                        <mat-form-field class="custom-form-field mt-3">
                             <input type="text" name="description" id="description" matInput
                                 class="custom-form-control body" formControlName="description"
                                 placeholder="Template Description">
@@ -37,7 +37,7 @@
                     <div class="form-control-group  mt-4">
                         <mat-label class="custom-label body-medium">Template Content<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                        <mat-form-field class="custom-form-field mt-3">
                             <textarea name="content" id="content" class="custom-form-control body" matInput
                                 formControlName="content" placeholder="Template Content" rows="10"></textarea>
                         </mat-form-field>
@@ -62,7 +62,7 @@
                         <div class="templateStatusDropdown mt-4">
                             <div class="form-control-group">
                                 <mat-label class="custom-label body-medium">Select Status</mat-label>
-                                <mat-form-field appearance="outline" class="custom-form-field">
+                                <mat-form-field class="custom-form-field">
                                     <mat-select class="custom-form-control" formControlName="status" (selectionChange)="switchStatus($event)">
                                         <mat-option value="in_progress">In Progress</mat-option>
                                         <mat-option value="ready_to_qa">Ready to QA</mat-option>

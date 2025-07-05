@@ -193,7 +193,7 @@ export class DrSettingsComponent {
                 description: 'Petainet Meta Data'
             }]
         } else {
-            // this.fetchSpecialization();
+            this.fetchSpecialization();
             this.fetchSettingDetails();
             this.fetchShareReportSetting();
         }
