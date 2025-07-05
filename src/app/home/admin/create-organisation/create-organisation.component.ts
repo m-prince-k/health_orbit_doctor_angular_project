@@ -45,7 +45,7 @@ export class CreateOrganisationComponent implements OnInit {
    * Contains country data with name, code, timezone, and flag information
    * Used for organization creation and editing forms
    */
-  countryList: { name: string; code: string, timezone: string, flag: string }[] = [];
+  countryList: { name: string; code: string, timezone: string, flag?: string, flag_image?: string }[] = [];
   private dialogRef = inject(MatDialogRef<CreateOrganisationComponent>, {
     optional: true,
   });
@@ -92,7 +92,7 @@ export class CreateOrganisationComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error(' Failed to fetch country list:', error);
+        console.error('Failed to fetch country list:', error);
         this.countryList = [];
       }
     });
@@ -259,4 +259,6 @@ export class CreateOrganisationComponent implements OnInit {
   closeModel(value: boolean) {
     this.dialogRef?.close(value);
   }
+
+
 }
