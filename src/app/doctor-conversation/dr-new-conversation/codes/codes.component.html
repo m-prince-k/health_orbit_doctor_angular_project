@@ -1,11 +1,7 @@
 <ng-container>
     <div class="tableWrapper m-3 p-3">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-            <h5>{{codeType}} Codes</h5>
-        </div>
-
         @if(codeValue && codeValue.length){
-        <table mat-table [dataSource]="codeValue" matSort>
+        <table mat-table [dataSource]="codeValue" matSort class="codeTable">
 
             <!-- Position Column -->
             <ng-container matColumnDef="Code">

@@ -20,6 +20,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../shared/services/auth.service';
 
 @Component({
     selector: 'app-create-organisation',
@@ -32,21 +33,19 @@ export class CreateOrganisationComponent {
   commonService = inject(DoctorService);
   toasterService = inject(ToasterService);
   modalService = inject(MatDialog);
+  authService = inject(AuthService);
   idEditForm: boolean = false;
   orgId!: string;
   patchValueOnEdit: any;
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
   router = inject(Router);
-  countryList: { name: string; code: string }[] = [
-    { name: 'United States of America', code: '+1' },
-    { name: 'United Arab Emirates', code: '+971' },
-    { name: 'United Kingdom', code: '+44' },
-    { name: 'India', code: '+91' },
-    { name: 'Singapore', code: '+65' },
-    { name: 'Indonesia', code: '+62' },
-    { name: 'European Union', code: '' },
-  ];
+  /**
+   * Dynamic country list populated from API
+   * Contains country data with name, code, timezone, and flag information
+   * Used for organization creation and editing forms
+   */
+  countryList: { name: string; code: string, timezone: string, flag?: string, flag_image?: string }[] = [];
   private dialogRef = inject(MatDialogRef<CreateOrganisationComponent>, {
     optional: true,
   });
@@ -64,6 +63,7 @@ export class CreateOrganisationComponent {
 
   ngOnInit() {
     this.initForm();
+    this.fetchCountryList();
     if (this.idEditForm) {
       this.patchValue();
       this.createOrgainsationForm
@@ -73,6 +73,29 @@ export class CreateOrganisationComponent {
         .get('cPassword')
         ?.removeValidators([Validators.required]);
     }
+  }
+
+  /**
+   * Fetches and populates the country list for organization creation/editing
+   * 
+   * This method is called during component initialization to load the dynamic
+   * country list from the API. This replaces the previous hardcoded country
+   * array and provides several advantages:
+   * 
+ 
+   */
+  fetchCountryList() {
+    this.authService.fetchCountryList().subscribe({
+      next: (response: any) => {
+        if (response?.status === 200) {
+          this.countryList = response?.data;
+        }
+      },
+      error: (error) => {
+        console.error('Failed to fetch country list:', error);
+        this.countryList = [];
+      }
+    });
   }
 
   patchValue() {
@@ -236,4 +259,6 @@ export class CreateOrganisationComponent {
   closeModel(value: boolean) {
     this.dialogRef?.close(value);
   }
+
+
 }

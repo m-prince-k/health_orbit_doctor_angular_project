@@ -3,11 +3,6 @@
         <ng-container>
             <div class="welcomeScreen">
                 @if(!isThreadStart){
-                <!-- <div class="d-flex justify-content-center align-items-center flex-column p-2">
-                    <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span
-                            class="doctorName">{{authService.userData$().full_name}}</span></h1>
-                    <p class="welcomeDescription font35-500 m-0">How can I help you, today?</p>
-                </div> -->
                 <div class="responsive-container d-flex justify-content-center align-items-center flex-column p-2">
                     <h1 class="welcomeMsg font72-700 m-0 pb-1 pt-4">Hi <span
                             class="doctorName">{{authService.userData$().full_name}}</span></h1>
@@ -30,22 +25,6 @@
                     </button>
                     }
                 </div>
-
-                <!-- <div class="optionsWrapper">
-                    @for (option of userOption; track $index) {
-                    <button class="optionBtn" [class.highlight]="isHighlightOption.includes($index)"
-                        (click)="startSession($index, option.label)" [class.active]="activeIndex === $index">
-                        <p class="body-medium optionTitle">
-                            {{option.label}}
-                            @if(option.isComingSoon){
-                            <span class="comingSoon subtitle-medium">Coming Soon</span>
-                            }
-                        </p>
-                        <p class="subtitle m-0">{{option.description}}</p>
-                    </button>
-                    }
-                </div> -->
-
                 }@else {
                 <app-conversation-thread style="width: 100%;">
                     <app-conversation-message [messages]="dummyMessages"></app-conversation-message>
@@ -108,11 +87,77 @@
             </div>
         </ng-container>
     </div>
-    <!-- <div class="actions">
-        <img src="assets/icons/sidebar/toggale.svg" alt="toggale" (click)="isHistory=!isHistory">
-        <img src="assets/icons/sidebar/add-square.svg" alt="add">
-    </div> -->
     @if(isHistory){
     <div class="history"><app-dr-history></app-dr-history></div>
     }
 </div>
+
+<!-- ng-template Request template form -->
+<ng-template #requestTemplateForm>
+    <div class="templateRequestModal">
+        <div class="header">
+            <h1 class="headline-medium">Request Template</h1>
+            <button class="btn" mat-dialog-close="true">
+                <img src="../../../assets/icons/close.svg" />
+            </button>
+        </div>
+        <div class="body">
+            <form [formGroup]="templateRequestForm" class="editForm">
+                <div class="form-control-group">
+                    <mat-label class="custom-label body-medium">Template Name <span
+                            class="text-danger">*</span></mat-label>
+                    <mat-form-field appearance="outline" class="custom-form-field">
+                        <input type="text" placeholder="Enter template name" formControlName="name" matInput
+                            class="custom-form-control" />
+                    </mat-form-field>
+                    @if(templateRequestForm.get('name')?.hasError('required') && templateRequestForm.touched){
+                    <mat-error class="body text-danger p-0">Template Name is required</mat-error>
+                    }
+                </div>
+                <div class="form-control-group">
+                    <p class="body-medium">Select Template <span class="text-danger">*</span></p>
+                    <div class="uploadFile">
+                        <mat-label class="custom-label">Upload file here</mat-label>
+                        <input type="file" formControlName="file_name" class="fileUpload"
+                            accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                            (change)="uploadFile($event)" />
+                        </div>
+                        @if(templateRequestForm.get('file_name')?.hasError('required') && templateRequestForm.touched){
+                            <mat-error class="body text-danger p-0">Template Document is required</mat-error>
+                        }
+                        <mat-hint class="subtitle uploadHint">Kindly upload a PDF or DOCX file that contains text content.
+                            Make sure the file is not scanned or image-based, as we require selectable text for processing.</mat-hint>
+                </div>
+                <div class="form-control-group">
+                    <mat-label class="custom-label body-medium">Instructions</mat-label>
+                    <mat-form-field appearance="outline" class="custom-form-field">
+                        <textarea placeholder="Enter template instructions" formControlName="description" matInput
+                            class="custom-form-control"></textarea>
+                    </mat-form-field>
+                </div>
+
+                @if(reqTemplateFile){
+                <div class="uploadedFileWrapper">
+                    <div class="file d-flex align-items-center justify-content-between">
+                        <p class="body mb-0">{{reqTemplateFile.name}}</p>
+                        <button class="btn" (click)="reqTemplateFile = null;">
+                            <img src="assets/icons/close.svg" />
+                        </button>
+                    </div>
+                </div>
+                }
+            </form>
+        </div>
+        <div class="footer">
+            <div class="ctaActions">
+                <button class="btn" mat-dialog-close="true">
+                    <p class="body-medium mb-0">Cancel</p>
+                </button>
+                <button class="hoPrimaryButton" (click)="requestTemplate()">
+                    <p class="body-medium mb-0">Submit</p>
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<!-- ng template Request template form end -->
