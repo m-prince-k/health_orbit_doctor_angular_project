@@ -47,7 +47,9 @@ export class SignupComponent {
   resendOtp: boolean = false;
   otpForm!: FormGroup;
   otpBox: string[] = new Array(6).fill('');
+
   otpControlArray: Array<AbstractControl> = [];
+
   captchaService = inject(ReCaptchaV3Service);
 
 
@@ -67,7 +69,6 @@ export class SignupComponent {
 
   ngOnInit() {
     this.initForm();
-    this.fetchCountryList();
     if (this.currentRoute === 'register-doctor') {
       this.specializationList();
     }
@@ -219,7 +220,7 @@ export class SignupComponent {
       password: this.createOrgainsationForm.get('password')?.value,
       country_code: country_code,
       role_id: RoleCode.ROLE_O,
-      timezone: this.filterTimeZone()
+      timezone: this.filterTimeZone(),
     };
     if (this.org_terms_condition) {
       this.captchaService.execute('signupOrg').subscribe({

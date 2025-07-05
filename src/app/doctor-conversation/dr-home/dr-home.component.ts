@@ -23,6 +23,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule, MatDateRangePicker } from '@angular/material/datepicker';
 import { AuthService } from '../../shared/services/auth.service';
+import { CommonService } from '../../shared/services/common.service';
 
 
 @Component({
@@ -77,6 +78,7 @@ export class DrHomeComponent implements OnInit {
   recordingService = inject(RecodingService);
   dateService = inject(DateService);
   authService = inject(AuthService);
+  commonService = inject(CommonService);
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
@@ -108,6 +110,16 @@ export class DrHomeComponent implements OnInit {
     this.selectedIndex = null
   }
 
+  fetchSessionReportSetting() {
+    this.commonService.fetchCommonSetting().subscribe({
+      next: (response: any) => {
+        if (response) {
+          this.isShareReort = response?.share_patient_history;
+        }
+      }
+    })
+  }
+
   onPageChange(event: any) {
     this.page = event.pageIndex + 1;
     this.pageSize = event.pageSize;
@@ -115,6 +127,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.fetchSessionReportSetting();
     this.newConsultationForm();
     this.searchForm = new FormGroup({
       search: new FormControl('')

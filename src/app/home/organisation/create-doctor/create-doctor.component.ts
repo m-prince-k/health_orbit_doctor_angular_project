@@ -1,4 +1,4 @@
-import { Component, Inject, Optional, inject, OnInit } from '@angular/core';
+import { Component, Inject, Optional, inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import {
@@ -33,7 +33,7 @@ import { AuthService } from '../../../shared/services/auth.service';
     templateUrl: './create-doctor.component.html',
     styleUrl: './create-doctor.component.scss'
 })
-export class CreateDoctorComponent implements OnInit {
+export class CreateDoctorComponent {
   createDoctorForm!: FormGroup;
   doctorService = inject(DoctorService);
   toasterService = inject(ToasterService);

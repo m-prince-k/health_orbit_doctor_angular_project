@@ -1,4 +1,4 @@
-import { Component, Inject, Optional, inject, OnInit } from '@angular/core';
+import { Component, Inject, Optional, inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import {
@@ -9,7 +9,6 @@ import {
   spaceNotAllowed,
 } from '../../../shared/Validators/Validators';
 import { DoctorService } from '../../../shared/services/doctor.service';
-import { AuthService } from '../../../shared/services/auth.service';
 import { GenericResponse } from '../../../shared/modal/payload.modal';
 import { catchError, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -21,6 +20,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../shared/services/auth.service';
 
 @Component({
     selector: 'app-create-organisation',
@@ -28,7 +28,7 @@ import { Router } from '@angular/router';
     templateUrl: './create-organisation.component.html',
     styleUrl: './create-organisation.component.scss'
 })
-export class CreateOrganisationComponent implements OnInit {
+export class CreateOrganisationComponent {
   createOrgainsationForm!: FormGroup;
   commonService = inject(DoctorService);
   toasterService = inject(ToasterService);

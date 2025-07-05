@@ -15,7 +15,7 @@ import { DateService } from '../../../shared/services/date.service';
 
 @Component({
     selector: 'app-home',
-    imports: [SharedModule, ChartviewComponent],
+    imports: [SharedModule],
     templateUrl: './home.component.html',
     styleUrl: './home.component.scss'
 })
