@@ -34,10 +34,9 @@ export class FeedbackAndRatingComponent {
     this.feedbackData = data?.feedbackData;
   }
   ngOnChanges() {
-
+    this.session_id = this.feedbackData;
   }
   ngOnInit() {
-    this.session_id = this.feedbackData;
   }
   cancel(): void {
     this.closeFeedbackForm.emit(null);

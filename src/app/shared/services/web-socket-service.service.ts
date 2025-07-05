@@ -13,7 +13,9 @@ export class WebSocketService {
   constructor() { }
 
   initializeWebSocketConnection(): void {
-    this.socket = io(environment.socket, {});
+    this.socket = io(environment.socket, {
+      transports: ['websocket'],
+    });
 
     this.socket.on('connect', () => { });
 
@@ -28,12 +30,12 @@ export class WebSocketService {
   onConnectError(callBack: (data: any) => void): void {
     this.socket.on('connect_error', callBack);
   }
-  sendPayload(event: string, payload: string, modalType: number): void {
-    this.socket.emit(event, payload, modalType);
+  sendPayload(event: string, payload: string, isRetry: boolean): void {
+    this.socket.emit(event, payload, isRetry);
   }
 
-  startTask(taskId: string, modalType: number): void {
-    this.sendPayload('start-task', taskId, modalType);
+  startTask(taskId: string, isRetry: boolean): void {
+    this.sendPayload('start-task', taskId, isRetry);
   }
 
   onTaskStatus(callback: (data: any) => void): void {
