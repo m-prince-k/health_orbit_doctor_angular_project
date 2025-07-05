@@ -5,7 +5,7 @@ import { PatientHistoryComponent } from '../patient-history/patient-history.comp
 
 @Component({
     selector: 'app-home',
-    imports: [SharedModule, ChartviewComponent, PatientHistoryComponent],
+    imports: [SharedModule, PatientHistoryComponent],
     templateUrl: './home.component.html',
     styleUrl: './home.component.scss'
 })
