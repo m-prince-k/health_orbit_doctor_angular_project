@@ -38,7 +38,6 @@ export class CreateDoctorComponent {
   doctorService = inject(DoctorService);
   toasterService = inject(ToasterService);
   modalService = inject(MatDialog);
-  authService = inject(AuthService);
   private dialogRef = inject(MatDialogRef<CreateDoctorComponent>, {
     optional: true,
   });
@@ -62,15 +61,12 @@ export class CreateDoctorComponent {
   isPasswordVisible: boolean = false;
   isConfirmPasswordVisible: boolean = false;
   organizationData: any[] = [];
-  countryList: { name: string; code: string }[] = [
-    { name: 'United States of America', code: '+1' },
-    { name: 'United Arab Emirates', code: '+971' },
-    { name: 'United Kingdom', code: '+44' },
-    { name: 'India', code: '+91' },
-    { name: 'Singapore', code: '+65' },
-    { name: 'Indonesia', code: '+62' },
-    { name: 'European Union', code: '' },
-  ];
+  /**
+   * Dynamic country list populated from API
+   * Contains country data with name, code, timezone, and flag information
+   * Used for doctor creation and editing forms
+   */
+  countryList: { name: string; code: string, timezone: string, flag?: string, flag_image?: string }[] = [];
   featuresListing: any[] = [];
   featuresAcces: Array<{ feature_id: number; enable: any }> = [];
   checked = true;
@@ -79,6 +75,7 @@ export class CreateDoctorComponent {
   ngOnInit() {
     this.initForm();
     this.retrieveSpecialization();
+    this.fetchCountryList();
     // this.loadFeaturesList();
     this.loadOrganization(this.pagination);
     if (this.idEditForm) {
@@ -92,10 +89,37 @@ export class CreateDoctorComponent {
     }
   }
 
+  /**
+   * Fetches and populates the country list for doctor creation/editing
+   * 
+   * This method is called during component initialization to load the dynamic
+   * country list from the API. This replaces the previous hardcoded country
+   * array and provides several advantages:
+   * 
+   * 1. **Centralized Management**: All country data comes from a single API source
+   * 2. **Real-time Updates**: New countries can be added without code deployment
+   * 3. **Data Consistency**: Ensures all components use the same country data
+   * 4. **Reduced Maintenance**: No need to update hardcoded arrays in multiple files
+   * 5. **Enhanced UX**: Users get the most current country information
+   * 
+
+   */
+  fetchCountryList() {
+    this.authService.fetchCountryList().subscribe({
+      next: (response: any) => {
+        if (response?.status === 200) {
+          this.countryList = response?.data;
+        }
+      },
+      error: () => { this.countryList = []; }
+    });
+  }
+
   constructor(
     @Optional()
     @Inject(MAT_DIALOG_DATA)
-    private data: { isEdit: boolean; doctorId: string; organisationId: string }
+    private data: { isEdit: boolean; doctorId: string; organisationId: string },
+    private authService: AuthService
   ) {
     if (this.data) {
       this.idEditForm = this.data.isEdit;
@@ -352,4 +376,6 @@ export class CreateDoctorComponent {
       },
     });
   }
+
+
 }

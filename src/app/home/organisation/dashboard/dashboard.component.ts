@@ -5,7 +5,7 @@ import { DoctorListComponent } from '../doctor-list/doctor-list.component';
 
 @Component({
     selector: 'app-dashboard',
-    imports: [SharedModule, ChartviewComponent, DoctorListComponent],
+    imports: [SharedModule, DoctorListComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.scss'
 })

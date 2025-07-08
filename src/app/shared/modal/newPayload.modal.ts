@@ -95,6 +95,7 @@ export interface PatientDetail {
     city: string[]
     country: string[],
     s2t_model:number| any,
+    language:string
 
 }
 

@@ -17,19 +17,21 @@ import { PatientService } from '../../shared/services/patient.service';
 import { PatientFormService } from '../../shared/components/patient-form/patient-form.service';
 import { RecodingService } from '../../shared/services/recoding.service';
 import { DateService } from '../../shared/services/date.service';
+import { AskAiService } from '../../shared/components/ask-ai/ask-ai.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule, MatDateRangePicker } from '@angular/material/datepicker';
 import { AuthService } from '../../shared/services/auth.service';
+import { CommonService } from '../../shared/services/common.service';
 
 
 @Component({
-    selector: 'dr-home',
-    imports: [SharedModule, InitialsPipe, PatientFormComponent],
-    templateUrl: './dr-home.component.html',
-    styleUrls: ['./dr-home.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'dr-home',
+  imports: [SharedModule, InitialsPipe, PatientFormComponent],
+  templateUrl: './dr-home.component.html',
+  styleUrls: ['./dr-home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrHomeComponent implements OnInit {
   readonly range = new FormGroup({
@@ -43,6 +45,7 @@ export class DrHomeComponent implements OnInit {
   consultationId!: number;
   consultationForm!: FormGroup;
   isShowForm: boolean = false;
+  isShareReort: boolean = false;
   consultationPayload!: ADD_PATIENT;
   patientPayload!: any;
   selectedIndex!: number | null;
@@ -75,6 +78,7 @@ export class DrHomeComponent implements OnInit {
   recordingService = inject(RecodingService);
   dateService = inject(DateService);
   authService = inject(AuthService);
+  commonService = inject(CommonService);
 
   @ViewChild('deletePatientConfirmation', { static: true }) deletePatientConfirmation!: TemplateRef<unknown>;
 
@@ -94,9 +98,9 @@ export class DrHomeComponent implements OnInit {
   }
   @ViewChild('picker') picker!: MatDateRangePicker<Date>;
 
-  openDatePicker(){
+  openDatePicker() {
     this.clearFilters();
-    this.selectedFilter = 'custom'; 
+    this.selectedFilter = 'custom';
   }
   // @HostListener('document:click', ['$event'])
   onClick(event: any) {
@@ -106,6 +110,16 @@ export class DrHomeComponent implements OnInit {
     this.selectedIndex = null
   }
 
+  fetchSessionReportSetting() {
+    this.commonService.fetchCommonSetting().subscribe({
+      next: (response: any) => {
+        if (response) {
+          this.isShareReort = response?.share_patient_history;
+        }
+      }
+    })
+  }
+
   onPageChange(event: any) {
     this.page = event.pageIndex + 1;
     this.pageSize = event.pageSize;
@@ -113,6 +127,7 @@ export class DrHomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.fetchSessionReportSetting();
     this.newConsultationForm();
     this.searchForm = new FormGroup({
       search: new FormControl('')
@@ -126,15 +141,31 @@ export class DrHomeComponent implements OnInit {
     this.conversationService.startNewSession$.update((prevValue) => prevValue = '0');
   }
 
-  filterPatient(event:any){
+  downloadReport(patientId: string) {
+    this.conversationService.fetchSessionReport(patientId).subscribe({
+      next: (response: Blob) => {
+        if (response) {
+          const blob = new Blob([response], { type: 'application/pdf' }); // or correct type
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `patient-history-${new Date().toString().split('GMT')[0].trim().split(' ').join('_')}`; // or any file name
+          a.click();
+          window.URL.revokeObjectURL(url);
+        }
+      }
+    })
+  }
+
+  filterPatient(event: any) {
     const searchValue = (event.target.value as string);
-    setTimeout(()=>{
-      if(searchValue){
+    setTimeout(() => {
+      if (searchValue) {
         this.getPatientList(searchValue);
-      }else{
+      } else {
         this.getPatientList('');
       }
-    },1500)
+    }, 1500)
   }
 
   formatDate(date: Date): string {
@@ -327,6 +358,11 @@ export class DrHomeComponent implements OnInit {
             }, 'info-light')
           }
           this.chnageDetc.detectChanges();
+        }else{
+          this.toasterService.showToaster({
+            message: res?.message
+          }, 'info-light')
+          this.addPatient();
         }
       },
       error: (err: HttpErrorResponse) => {
