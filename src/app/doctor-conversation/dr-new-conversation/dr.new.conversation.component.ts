@@ -256,7 +256,7 @@ export class DrNewConversationComponent implements OnInit {
         this.summaryToggaled = true;
         this.transcriptToggaled = true;
       } else {
-        this.Generate_Summary();
+        this.Generate_Summary(this.isAudioRecordedBackup, false, false, true);
       }
     } else if (currentStep === 'Transcript' && this.transcript_value) {
       this.isTranscriptGenerated = true;
@@ -645,7 +645,12 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light');
       return;
     }
-    this.isAudioRecordedBackup = isAudioRecorded;
+
+    this.Generate_Summary(isAudioRecorded, isRetry, isFallBack, false);
+  }
+
+  directGenerateTranscriptToSummary(isAudioRecorded: File, isRetry: boolean, isFallBack: boolean) {
+    // this.isAudioRecordedBackup = isAudioRecorded;
     this.prepareTranscriptPayload(isAudioRecorded, isRetry);
 
     const formData = this.buildFormData(isAudioRecorded, isRetry, isFallBack);
@@ -895,6 +900,7 @@ export class DrNewConversationComponent implements OnInit {
               );
               this.optimizeTranscriptFailed = false;
               this.generateCodes();
+              this.Create();
             } else {
               this.optimizeTranscriptFailed = true;
             }
@@ -982,7 +988,7 @@ export class DrNewConversationComponent implements OnInit {
     if (!this.isProseSelected) {
       const selectedTemplateId = this.selectedPromptId;
       const lastSessionId = this.selectedSessionList.length;
-      return !!selectedTemplateId && !!lastSessionId;
+      return !!selectedTemplateId;
     } else {
       const lastSessionId = this.selectedSessionList.length;
       return !!lastSessionId;
@@ -1000,17 +1006,17 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
-    if (!this.disabled_create() && !this.isProseSelected) {
-      this.toasterService.showToaster({
-        message: "Please select template and recording to generate the summary."
-      }, "info-light");
-      return;
-    } else if (!this.disabled_create() && this.isProseSelected) {
-      this.toasterService.showToaster({
-        message: "Please select recording to generate the summary."
-      }, "info-light");
-      return;
-    }
+    // if (!this.disabled_create() && !this.isProseSelected) {
+    //   this.toasterService.showToaster({
+    //     message: "Please select template and recording to generate the summary."
+    //   }, "info-light");
+    //   return;
+    // } else if (!this.disabled_create() && this.isProseSelected) {
+    //   this.toasterService.showToaster({
+    //     message: "Please select recording to generate the summary."
+    //   }, "info-light");
+    //   return;
+    // }
     if (this.selectedSessionList.length >= 5) {
       this.isCitationOff = false;
       this.toasterService.showToaster({
@@ -1350,14 +1356,10 @@ export class DrNewConversationComponent implements OnInit {
 
   seletedData() {
     if (this.sessionList?.length) {
-      this.selectedSessionList = this.sessionList.filter(
-        (el: any) => el.selected
-      );
+      this.selectedSessionList = this.sessionList.filter((el: any) => el.selected);
     }
     if (this.templateList?.length) {
-      this.selectedTemplateList = this.templateList.filter(
-        (el: any) => el.selected
-      );
+      this.selectedTemplateList = this.templateList.filter((el: any) => el.selected);
     }
   }
   //============================= add or create summary model end ========================================
@@ -1384,7 +1386,7 @@ export class DrNewConversationComponent implements OnInit {
 
           const patientId = response?.data?.id;
           this.conversationService.socketModalUsed$.update((prevValue) => prevValue = response?.data?.s2t_model);
-          this.conversationService.selectedLangugae.update((prevValue)=>prevValue = response?.data?.language)
+          this.conversationService.selectedLangugae.update((prevValue) => prevValue = response?.data?.language)
           this.setPatientData(response?.data);
           this.setDoctorData(response?.data);
           this.handleLocalStorage(response?.data);
@@ -1785,7 +1787,7 @@ export class DrNewConversationComponent implements OnInit {
   Re_Generate_Summary() {
     this.fetchTemplate();
     this.isCitationOff = false;
-    this.Generate_Summary();
+    this.Generate_Summary(this.isAudioRecordedBackup, false, false, true);
   }
 
   Show_Summary() {
@@ -1793,7 +1795,7 @@ export class DrNewConversationComponent implements OnInit {
     this.toggaleSummary();
   }
 
-  Generate_Summary() {
+  Generate_Summary(isAudioRecorded: File, isRetry: boolean, isFallBack: boolean, isRegenerate: boolean = false) {
     this.fetchTemplate();
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
     if (lastSelectedId) {
@@ -1810,6 +1812,21 @@ export class DrNewConversationComponent implements OnInit {
       width: '650px',
       disableClose: true,
     });
+    this.dialogRef.afterClosed().subscribe({
+      next: (isClose: boolean) => {
+        if (isClose) {
+          console.log(isClose, "isClose");
+          if (!isRegenerate) {
+            console.log(isClose, "isClose");
+            this.directGenerateTranscriptToSummary(isAudioRecorded, isRetry, isFallBack);
+          } else {
+            this.Create();
+          }
+        }
+      }
+    })
+
+
   }
 
   Start_New_Session() {
