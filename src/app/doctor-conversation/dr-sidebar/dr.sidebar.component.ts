@@ -87,6 +87,12 @@ export class DrSidebarComponent implements OnInit {
             url: '/home/organisation/specialization-list'
         },
         {
+            label: 'Audit',
+            icon: '../../../assets/icons/feedback.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/audit-tracking'
+        },
+        {
             label: 'Template',
             icon: 'assets/icons/task-square.svg',
             activeRouteClass: ['active-route'],

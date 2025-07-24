@@ -39,7 +39,7 @@ export const AuthTokenInterceptor: HttpInterceptorFn = (req, next) => {
     let cloneReq;
     if (req.url !== "https://translation.googleapis.com/language/translate/v2") {
       cloneReq = req.clone({
-        headers: req.headers.append('Authorization', `Bearer ${authToken}`)
+        headers: req.headers.append('Authorization', `Bearer ${authToken}`).append('X-Source-Type','web')
       })
       return next(cloneReq);
     }

@@ -1,15 +1,16 @@
-<div class="dr-sidebar">
-    <!-- <div class="logo">
-        <img src="assets/icons/sidebar/logo.svg" alt="logo">
-    </div> -->
+<div class="dr-sidebar" [class.admin]="authService.loginRole === 'Admin' || authService.loginRole === 'Organization'">
+    @if(authService.loginRole === 'Admin' || authService.loginRole === 'Organization'){
+    <div class="logo">
+        <img src="assets/icons/logo.svg" alt="logo">
+    </div>
+    }
     <div class="linkes">
-
         @if(authService.loginRole === 'Doctor' || authService.loginRole === 'Consultant Nurse'){
         <ul>
             @for (item of doctorRoutes; track $index) {
             <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
                 <img [src]="item.icon" alt="logo">
-                <p>{{item.label}}</p>
+                <p class="mb-0 body">{{item.label}}</p>
             </li>
             }
         </ul>
@@ -18,7 +19,7 @@
             @for (item of adminRoutes ; track $index) {
             <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
                 <img [src]="item.icon" alt="logo">
-                <p>{{item.label}}</p>
+                <p class="mb-0 body">{{item.label}}</p>
             </li>
             }
         </ul>
@@ -27,7 +28,7 @@
             @for (item of organizationRoutes ; track $index) {
             <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass" (click)="createNew()">
                 <img [src]="item.icon" alt="logo">
-                <p>{{item.label}}</p>
+                <p class="mb-0 body">{{item.label}}</p>
             </li>
             }
         </ul>
@@ -36,7 +37,7 @@
             @for (item of salesRole; track $index) {
             <li [routerLink]="item.url" [routerLinkActive]="item.activeRouteClass">
                 <img [src]="item.icon" alt="logo">
-                <p>{{item.label}}</p>
+                <p class="mb-0 body">{{item.label}}</p>
             </li>
             }
         </ul>
@@ -48,6 +49,6 @@
     </div>
     <div class="actions">
         <img src="assets/icons/sidebar/logout.svg" alt="logout" (click)="logout()">
-        <p (click)="logout()">Logout</p>
+        <p (click)="logout()" class="mb-0 body">Logout</p>
     </div>
 </div>

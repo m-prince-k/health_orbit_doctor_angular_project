@@ -10,7 +10,7 @@
 
     </div>
     <div class="tableLayout custom-scroll">
-        <table mat-table [dataSource]="dataSource" matSort class="feedbackTable"
+        <table mat-table [dataSource]="dataSource" matSort class="customTable"
             *ngIf="dataSource?.length > 0; else noDataTemplate">
             <ng-container matColumnDef="Name">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Name</th>

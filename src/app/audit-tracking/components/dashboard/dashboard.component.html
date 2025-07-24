@@ -1,0 +1,56 @@
+<div class="auditDashBoardWrapper">
+    <h1 class="font24-700">Dashboard</h1>
+    <p class="body mb-0">Welcome to audit trail</p>
+
+    @if(activityLogData){
+        <div class="eventsCardWrapper">
+            <div class="row">
+                <div class="col-4">
+                    <div class="eventCard">
+                        <p class="body-medium">Login Count</p>
+                        <p class="font24-700">{{activityLogData.login_count}}</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="eventCard">
+                        <p class="body-medium">Summary Generated</p>
+                        <p class="font24-700">{{activityLogData.summary_generated}}</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="eventCard">
+                        <p class="body-medium">Transcription Generated</p>
+                        <p class="font24-700">{{activityLogData.transcription_generated}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if(acitvitiyChartData){
+        <div class="mainActivityWrapper">
+            <div class="row">
+                <div class="col-6">
+                    <div class="loginActivity eventCard">
+                        <p class="font24-500 mb-0">Login Activity</p>
+                        <p class="body">User login events over the past week</p>
+                        <app-chartview [chartData]="mockJsonData.loginActivity.data" [chartId]="'loginChart'"  [chartType]="'line'"></app-chartview>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="eventAcitivity eventCard">
+                        <p class="font24-500 mb-0">Event Distribution</p>
+                        <p class="body">Breakdown of event types in the last 24 hours</p>
+                        <app-chartview [chartData]="acitvitiyChartData" [chartId]="'loginChart'"  [chartType]="'bar'"></app-chartview>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="recentActivityWrapper">
+        <div class="recentAcitivity eventCard">
+            <app-audit-log></app-audit-log>
+        </div>
+    </div>
+</div>
