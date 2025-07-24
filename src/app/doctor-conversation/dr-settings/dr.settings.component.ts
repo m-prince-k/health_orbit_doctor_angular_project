@@ -397,6 +397,7 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
                 this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
                 this.profileForm.patchValue(this.settingDetails.userDetails);
+                this.profileImageUrl = data?.data?.file_url;
                 this.organisationForm.patchValue(this.settingDetails.userDetails);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
