@@ -38,6 +38,7 @@ import {MatExpansionModule} from '@angular/material/expansion';
 import { PatientFormComponent } from './components/patient-form/patient-form.component';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { CodesComponent } from '../doctor-conversation/dr-new-conversation/codes/codes.component';
 @NgModule({
   declarations: [
 
@@ -89,7 +90,8 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     MatChipsModule,
     OverlayModule,
     FormsModule,
-    MatStepperModule
+    MatStepperModule,
+    CodesComponent
   ],
   exports: [
     CommonModule,
@@ -136,7 +138,8 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     ReactiveFormsModule,
     OverlayModule,
     FormsModule,
-    MatStepperModule
+    MatStepperModule,
+    CodesComponent
 
   ]
 })

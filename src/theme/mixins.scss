@@ -26,3 +26,115 @@
 .hoPrimaryButton{
     @include hoButton($primary_blue_700, #fff, 8px);
 }
+
+@mixin customModal {
+
+    .header {
+        padding: 10px 12px;
+        border-bottom: 1px solid $Neutral_400;
+        display: flex;
+        align-items: center;
+        justify-content: space-between
+    }
+
+
+    .footer {
+        border-top: 1px solid $Neutral_400;
+        padding: 15px 12px;
+    }
+
+    .ctaActions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+}
+
+
+// Common Form Control SCSS Classes
+
+.form-control-group {
+    margin-bottom: 18px;
+}
+
+.custom-label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.custom-form-field {
+    width: 100%;
+
+    .mat-mdc-text-field-wrapper {
+        width: 100%;
+
+        &.mdc-text-field {
+            width: 100%;
+        }
+
+        &.mdc-text-field--focused {
+            &.mdc-text-field {
+                border: none !important;
+            }
+        }
+
+        &:hover {}
+
+        .mat-mdc-form-field-focus-overlay {}
+
+        .mat-mdc-form-field-flex {
+            position: relative !important;
+            .mat-mdc-form-field-infix {
+                padding: 0 !important;
+
+                input {
+                    width: 100%;
+                }
+
+                .mat-mdc-select {
+                    width: 100%;
+                    border: 1px solid $Neutral_500 !important;
+                    outline: none;
+                    border-radius: 8px;
+                    background: $Neutral_50;
+                    padding: 10px 12px;
+                }
+
+                .mdc-floating-label.mat-mdc-floating-label {
+                    color: $Neutral_900;
+                    font-family: "Poppins", sans-serif;
+                }
+
+                .mat-mdc-input-element {
+                    &::placeholder {
+                        color: $Neutral_800;
+                        font-family: "Poppins", sans-serif;
+                    }
+                }
+            }
+            .mat-mdc-form-field-icon-suffix {
+                position: absolute !important;
+                right: 0 !important;
+                top: 45%;
+                transform: translateY(-45%);
+            }
+        }
+    }
+
+    .custom-form-control {
+        width: 100%;
+        border: 1px solid $Neutral_500 !important;
+        outline: none;
+        border-radius: 8px;
+        background: $Neutral_50;
+        padding: 10px 12px;
+        font-size: 1.4rem !important;
+        font-weight: 400 !important;
+        color: #000 !important;
+    }
+}
+
+
+
+// End 

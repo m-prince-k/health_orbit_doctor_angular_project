@@ -5,8 +5,8 @@
 @use "./theme/typography.scss" as *;
 @use "./theme/font.scss" as *;
 @use "./theme/media.scss" as *;
-@use "./theme/table.scss" as *;
 @use "./theme/mixins.scss" as *;
+@use "./theme/table.scss" as *;
 
 
 html {
@@ -56,7 +56,7 @@ body {
 
 }
 
-.grecaptcha-badge{
+.grecaptcha-badge {
     display: none !important;
 }
 
@@ -65,7 +65,7 @@ body {
 
 }
 
-.grecaptcha-badge{
+.grecaptcha-badge {
     display: none !important;
 }
 
@@ -100,160 +100,72 @@ body {
     display: none;
 }
 
-// .mat-mdc-table {
-//     &:is(.cptCodeTable),
-//     &:is(.icdCodeTable) {
-//         thead {
-//             tr {
-//                 background-color: #fff;
-//                 border: 1px solid $Neutral_300;
-//                 border-radius: 8px;
+.mat-mdc-table {
 
-//                 th {
-//                     .mat-sort-header-arrow {
-//                         color: #9E9E9E;
+    &:is(.cptCodeTable),
+    &:is(.icdCodeTable) {
+        thead {
+            tr {
+                background-color: #fff;
+                border: 1px solid $Neutral_300;
+                border-radius: 8px;
 
-//                     }
-//                 }
-//             }
-//         }
+            }
 
-//         tbody {
-//             tr {
-//                 padding: 14px;
+            &:is(.success) {
+                background-color: rgb(110, 253, 110);
+            }
+        }
+    }
+}
 
-//                 td {
-//                     &:is(.mat-column-Prompt-Text) {
-//                         width: 600px;
-//                     }
+.mat-mdc-table {
+    thead {
+        tr {
+            th {
 
-//                     &:is(.mat-column-Specialities) {
-//                         width: 500px;
-//                     }
+                &:is(.mat-column-Actions),
+                &:is(.mat-column-Edit),
+                &:is(.mat-column-View),
+                &:is(.mat-column-Status),
+                &:is(.mat-column-Report),
+                &:is(.mat-column-View-Details),
+                &:is(.mat-column-Audio) {
+                    text-align: center;
+                }
+            }
+        }
+    }
 
-//                     &:is(.mat-column-Action),
-//                     &:is(.mat-column-Review) {
-//                         width: 300px;
-//                         text-align: center;
-//                     }
-//                 }
+    tbody {
+        tr {
 
-//                 &:nth-child(odd) {
-//                     background-color: $primary_blue_50;
-//                 }
+            td {
 
-//                 &:is(.success) {
-//                     background-color: rgb(110, 253, 110);
-//                 }
-//             }
-//         }
-//     }
+                &:is(.mat-column-Actions),
+                &:is(.mat-column-Edit),
+                &:is(.mat-column-View),
+                &:is(.mat-column-Report),
+                &:is(.mat-column-View-Details),
+                &:is(.mat-column-Audio),
+                &:is(.mat-column-Status) {
+                    text-align: center;
+                }
 
-//     thead {
-//         tr {
-//             background-color: #442BC6;
-//             color: #fff;
-
-//             th {
-//                 .mat-sort-header-arrow {
-//                     color: #9E9E9E;
-//                 }
-//             }
-//         }
-//     }
-
-//     tbody {
-//         tr {
-//             padding: 14px;
-
-//             td {
-//                 &:is(.mat-column-Prompt-Text) {
-//                     width: 600px;
-//                 }
-
-//                 &:is(.mat-column-Specialities) {
-//                     width: 500px;
-//                 }
-//             }
-
-//             &:nth-child(odd) {
-//                 background-color: $primary_blue_50;
-//             }
-
-//             &:is(.success) {
-//                 background-color: rgb(110, 253, 110);
-//             }
-//         }
-//     }
-// }
+            }
+        }
+    }
+}
 
 
-// .mat-mdc-table {
-//     &:is(.patientLisiting,.feedbackTable) {
-//         background-color: transparent !important;
-//         border-collapse: separate;
+.mat-mdc-table {
+    &:is(.patientLisiting, .feedbackTable, .codeTable) {
+        background-color: transparent !important;
+        border-collapse: separate;
+    }
+}
 
-//         thead {
-//             tr {
-//                 background-color: #fff;
-//                 color: #000;
-//                 border-radius: 8px;
-//                 margin-bottom: 2px;
-//                 border: 1px solid $Neutral_300;
 
-//                 th {
-//                     padding: 20px 16px;
-//                     border: 0;
-//                     font-family: 'Poppins', sans-serif !important;
-//                     color: $Neutral_600;
-
-//                     &:first-child {
-//                         border-top-left-radius: 8px;
-//                         border-bottom-left-radius: 8px;
-//                     }
-
-//                     &:last-child {
-//                         border-top-right-radius: 8px;
-//                         border-bottom-right-radius: 8px;
-//                     }
-
-//                     .mat-sort-header-arrow {
-//                         color: #9E9E9E;
-//                     }
-//                 }
-//             }
-//         }
-
-//         tbody {
-//             tr {
-//                 td {
-//                     padding: 20px 16px;
-//                     border: 0;
-//                     color: $Neutral_800;
-//                     font-family: 'Poppins', sans-serif !important;
-
-//                     &:first-child {
-//                         border-top-left-radius: 8px;
-//                         border-bottom-left-radius: 8px;
-//                     }
-
-//                     &:last-child {
-//                         border-top-right-radius: 8px;
-//                         border-bottom-right-radius: 8px;
-//                     }
-//                 }
-
-//                 &:nth-child(odd) {
-//                     background-color: $primary_blue_50;
-//                 }
-
-//                 &:nth-child(even) {
-//                     background-color: #fff;
-//                 }
-//             }
-//         }
-//     }
-// }
 
 .mat-mdc-paginator-container {
     background-color: rgb(220 218 231 / 10%);
@@ -885,13 +797,13 @@ input[type=number] {
 // cdk overlay permission dropdown customization
 
 
-.customSearchDropdown{
+.customSearchDropdown {
     background-color: #fff;
     border-radius: 8px;
     margin-top: 8px;
-    box-shadow: 0px 10px 15px -3px rgba(0,0,0,0.1);
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
     height: 350px;
-    
+
     .dropdownContent {
         width: 100%;
         padding: 10px;
@@ -899,10 +811,11 @@ input[type=number] {
         border-radius: 8px;
         height: 100%;
 
-        .dropdownTitle{
+        .dropdownTitle {
             color: $Neutral_700;
         }
-        .dropDownSearch{
+
+        .dropDownSearch {
             border: 1px solid $Neutral_400;
             border-radius: 8px;
             padding: 8px 16px;
@@ -910,7 +823,7 @@ input[type=number] {
             gap: 10px;
             align-items: center;
 
-            input[type='text']{
+            input[type='text'] {
                 border: none;
                 outline: none;
                 width: 100%;
@@ -918,12 +831,13 @@ input[type=number] {
             }
         }
 
-       
-        .dropdownOptionWrapper{
+
+        .dropdownOptionWrapper {
             margin-top: 10px;
             height: calc(100% - 80px);
             overflow: auto;
-            .dropdownOptionItem{
+
+            .dropdownOptionItem {
                 background-color: transparent;
                 border: none;
                 display: flex;
@@ -932,8 +846,8 @@ input[type=number] {
                 width: 100%;
                 padding: 12px 16px;
 
-                &#selectAll{
-                    .optionLabel{
+                &#selectAll {
+                    .optionLabel {
                         color: $primary_blue_700;
                     }
                 }
@@ -943,9 +857,10 @@ input[type=number] {
 }
 
 
-.customDatePicker{
-    .mat-mdc-text-field-wrapper{
+.customDatePicker {
+    .mat-mdc-text-field-wrapper {
         padding: 0;
+
         .mat-mdc-form-field-flex {
             background-color: #fff;
             padding: 0 12px;

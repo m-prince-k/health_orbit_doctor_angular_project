@@ -53,7 +53,6 @@ export class RecodingService {
       this.mediaRecorder.start();
       this.startTimer();
     } catch (error: any) {
-      console.error('Recording Error:', error);
       this.showErrorToaster('Recording Error', error.message || 'An error occurred during recording.');
     }
   }

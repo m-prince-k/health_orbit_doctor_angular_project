@@ -22,20 +22,11 @@ export class DrHeaderComponent implements OnInit {
 
     authService = inject(AuthService);
     askAIService = inject(AskAiService);
-    constructor(
-        private encryptionService: EncryptionService,
-        private translationService: TranslationService
-    ) { 
-
-        effect(()=>{
-            this.isTranslate = this.conversationService.isTranslate();
-            this.selectedLanguage = this.conversationService.selectedLangugae();
-        })
-    }
+    
     userData: any = '';
     languageModel: boolean = false;
     isgettingLeng: boolean = false;
-    languageLiast: any[] = [];
+    languageList: any[] = [];
     selectedLanguage: string = 'en';
     languageFor: any[] = [
         { checked: false, name: "Original transcript" },
@@ -43,11 +34,23 @@ export class DrHeaderComponent implements OnInit {
         { checked: false, name: "Summary" },
     ];
     headerTitle: string = '';
-    isTranslate!:boolean;
+    isTranslate!: boolean;
     conversationService = inject(ConversationService);
     router = inject(Router);
 
-    private destroy$:Subject<void> = new Subject<void>();
+    private destroy$: Subject<void> = new Subject<void>();
+
+    constructor(
+        private encryptionService: EncryptionService,
+        private translationService: TranslationService
+    ) {
+
+        effect(() => {
+            this.isTranslate = this.conversationService.isTranslate();
+            this.selectedLanguage = this.conversationService.selectedLangugae();
+            this.languageList = this.translationService.languageList$();
+        })
+    }
 
 
 
@@ -58,7 +61,7 @@ export class DrHeaderComponent implements OnInit {
     }
 
     getSelectedLang(event: MatSelectChange) {
-        
+
         if (event.value) {
             this.conversationService.selectedLangugae.update((prevValue) => prevValue = event.value);
             this.languageModel = false;
@@ -71,16 +74,8 @@ export class DrHeaderComponent implements OnInit {
 
     ShowLanguageSideBar() {
         this.languageModel = !this.languageModel;
-        if ((this.languageModel) && (this.languageLiast?.length <= 0)) {
+        if ((this.languageModel) && (this.languageList?.length <= 0)) {
             this.isgettingLeng = true;
-            this.translationService.getSupportedLangugae().pipe(takeUntil(this.destroy$)).subscribe({
-                next: (response: any) => {
-                    if (response) {
-                        this.languageLiast = response?.data;
-                        this.isgettingLeng = false;
-                    }
-                }
-            });
         }
     }
 
@@ -94,7 +89,8 @@ export class DrHeaderComponent implements OnInit {
 
         this.headerTitle = routeTitles[lastSegment];
     }
-    ngOnDestroy() { 
+
+    ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
     }

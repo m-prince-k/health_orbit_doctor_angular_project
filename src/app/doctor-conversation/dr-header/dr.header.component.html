@@ -29,43 +29,18 @@
         }
     </div>
     <div class="info">
-        <!-- <button class="askAiBtn d-flex align-items-center btn" id="askAi" (click)="askAIService.toggleAskAi()">
-            <img src="assets/icons/christmas-stars.svg" />
-            <p class="mb-0 subtitle">Ask AI</p>
-        </button> -->
         @if(conversationService.isTranslate() && authService.loginRole === 'Doctor'){
         <div class="translate">
             <img [src]="languageModel ? '../../../assets/icons/tranlate_active.svg': '../../../assets/icons/translateIcon.svg'"
                 alt="translate" (click)="ShowLanguageSideBar()">
         </div>
         }
-        <!-- <div class="note">
-            <img src="assets/icons/header/notification.svg" alt="notification">
-            <span class="badges">3</span>
-        </div> -->
         <div class="profile">
             <span class="body-medium">{{userData?.full_name | initials}}</span>
         </div>
         <div class="name">
             <h2>{{authService.userData$().full_name}}</h2>
             <span>{{userData?.role}}</span>
-        </div>
-        <div class="menu">
-            <!-- <img src="assets/icons/header/arrow-down.svg" alt="arrow-down" [matMenuTriggerFor]="menu"> -->
-            <mat-menu #menu="matMenu">
-                <!-- <button mat-menu-item>
-                    <mat-icon>dialpad</mat-icon>
-                    <span>Redial</span>
-                </button>
-                <button mat-menu-item disabled>
-                    <mat-icon>voicemail</mat-icon>
-                    <span>Check voice mail</span>
-                </button>
-                <button mat-menu-item>
-                    <mat-icon>notifications_off</mat-icon>
-                    <span>Disable alerts</span>
-                </button> -->
-            </mat-menu>
         </div>
     </div>
 </div>
@@ -80,7 +55,7 @@
             <div class="d-flex justify-content-center"><mat-spinner [diameter]="25"></mat-spinner></div>
             }@else {
             <mat-select (selectionChange)="getSelectedLang($event)" [value]="selectedLanguage">
-                @for (language of languageLiast; track $index) {
+                @for (language of languageList; track $index) {
                 <mat-option [value]="language.code">{{language.name}}</mat-option>
                 }
             </mat-select>
@@ -88,15 +63,6 @@
         </div>
     </div>
     <p class="title-1 mt-4">Set this as default language for:</p>
-    <!-- <div class="language-for">
-        @for (item of languageFor; track item;let i = $index) {
-        <div class="items">
-            <div class="name">{{item.name}}</div>
-            <mat-checkbox color="primary" [checked]="item.checked"
-                (change)="updateData($event.checked, i)"></mat-checkbox>
-        </div>
-        }
-    </div> -->
     <div class="smart-transcript mt-2">
         <div class="items">
             <div class="name">Smart transcript</div>

@@ -53,6 +53,7 @@ export class CommonService {
 
   private VERSION_STORE_URL = 'store/web/version';
   private VERSION_GET_URL = 'get/web/version';
+  private commonSetting = "user/common-setting";
 
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
@@ -471,7 +472,6 @@ export class CommonService {
     }
 
     // Step 4: Fallback
-    console.error("Unable to parse AI response:", aiResponse);
     return { error: "Invalid JSON structure", rawResponse: aiResponse };
   }
 
@@ -492,6 +492,10 @@ export class CommonService {
       return payload;
     }
     return undefined;
+  }
+
+  fetchCommonSetting() {
+    return this.http.get(`${environment.url}${this.commonSetting}`);
   }
 
 
