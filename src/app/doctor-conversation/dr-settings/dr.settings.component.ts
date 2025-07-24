@@ -566,7 +566,9 @@ export class DrSettingsComponent {
             const formData = new FormData();
             formData.append('name', this.organisationForm.value.name)
             formData.append('address', this.organisationForm.value.address || null)
-            formData.append('profile_file', this.orgProfile! || null);
+            if(this.orgProfile){
+                formData.append('profile_file', this.orgProfile!);
+            }
             formData.append('email', this.organisationForm.value.email);
             formData.append('current_password', confirmatonPassword);
             formData.append('share_patient_history', this.organisationForm.value.share_patient_history);
