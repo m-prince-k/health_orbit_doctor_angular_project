@@ -28,7 +28,7 @@
                 <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false, false)"
                     [downloadBackupURL]="downloadableFileUrl"
                     (isFileUploadedAndRecorded)="isFileUploadedOrRecorded($event)"
-                    [progressComponent]="progressComponent"></dr-patient-session>
+                    [progressComponent]="progressComponent" (isStartRecording)="Generate_Summary(isAudioRecordedBackup, false, false, false, $event)" #patientSession></dr-patient-session>
                 }@else {
                 <div class="patient-session-summary" [class.isProgressBarShow]="!summaryDataValue">
                     @if (summaryToggaled) {

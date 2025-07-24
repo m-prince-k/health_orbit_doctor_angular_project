@@ -179,7 +179,7 @@ export class CommonService {
     this.isLoading.set(this.ongoingRequests.size > 0);
   }
 
-  
+
 
   get AudioFile() {
     return this.audioURL;
@@ -299,13 +299,13 @@ export class CommonService {
   processCitations(timeString: string) {
     let formatedTime;
     const [hours, minute, seconds] = timeString.split(':').map(Number);
-    if(hours || minute || seconds){
-      if(hours > 0){
-        formatedTime =   `${hours}h ${minute}m ${seconds}s`;
-      }else{
+    if (hours || minute || seconds) {
+      if (hours > 0) {
+        formatedTime = `${hours}h ${minute}m ${seconds}s`;
+      } else {
         formatedTime = `${minute}m ${seconds}s`;
       }
-    }else{
+    } else {
       formatedTime = timeString;
     }
     return formatedTime;
@@ -407,9 +407,21 @@ export class CommonService {
       }
     }
 
-    // Helper function: Sanitize common issues
-    function sanitizeJSON(jsonString: string) {
-      let sanitized = jsonString;
+    function sanitizeJSON(jsonString: string): string {
+      let sanitized = jsonString.trim();
+
+      // Remove ```json and ``` if present
+      if (sanitized.startsWith('```json')) {
+        sanitized = sanitized.slice(7); // remove ```json
+      } else if (sanitized.startsWith('```')) {
+        sanitized = sanitized.slice(3); // remove ```
+      }
+
+      if (sanitized.endsWith('```')) {
+        sanitized = sanitized.slice(0, -3); // remove trailing ```
+      }
+
+      sanitized = sanitized.trim();
 
       // Remove comments
       sanitized = sanitized.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
@@ -417,7 +429,7 @@ export class CommonService {
       // Replace single quotes with double quotes
       sanitized = sanitized.replace(/'([^']*?)'/g, '"$1"');
 
-      // Quote keys if not quoted
+      // Quote unquoted keys
       sanitized = sanitized.replace(/([{,]\s*)([a-zA-Z0-9_]+)(\s*:)/g, '$1"$2"$3');
 
       // Remove trailing commas
@@ -425,6 +437,7 @@ export class CommonService {
 
       return sanitized;
     }
+
 
     // Helper function: Fix structural issues
     function fixMissingBracesOrBrackets(jsonString: string) {
@@ -472,7 +485,7 @@ export class CommonService {
     }
 
     // Step 4: Fallback
-    return { error: "Invalid JSON structure", rawResponse: aiResponse };
+    return { error: { primary_key: "Error", value: aiResponse } };
   }
 
 
@@ -484,9 +497,9 @@ export class CommonService {
         return {
           start: item.start,
           text: item.text.changingThisBreaksApplicationSecurity
-          ?.replaceAll(/<span[^>]*?>/g, '') // Remove opening <span>
-          .replaceAll(/<\/span>/g, '') // Remove closing </span>
-          .trim()
+            ?.replaceAll(/<span[^>]*?>/g, '') // Remove opening <span>
+            .replaceAll(/<\/span>/g, '') // Remove closing </span>
+            .trim()
         }
       });
       return payload;

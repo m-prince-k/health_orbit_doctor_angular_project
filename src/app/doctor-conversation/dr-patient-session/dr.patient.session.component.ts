@@ -35,6 +35,7 @@ export class DrPatientSessionComponent implements OnInit {
     conversationService = inject(ConversationService)
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false);
     @Output() isFileUploadedAndRecorded = new EventEmitter<boolean>(false);
+    @Output() isStartRecording = new EventEmitter<boolean>(false);
     @Input() downloadBackupURL: any;
     @Input() progressComponent!:ProgressComponent;
     isPatientInConversation: boolean = false;
@@ -101,8 +102,9 @@ export class DrPatientSessionComponent implements OnInit {
             });
             this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: boolean) => {
                 if (res) {
-                    this.startRecord = false;
-                    this.recordingService.startRecording();
+                    this.isStartRecording.emit(true);
+                    // this.startRecord = false;
+                    // this.recordingService.startRecording();
                     // this.progressComponent.setStepStatus(0,{title:'Recording', active:true, completed:false, error:false});
                 }
             });
@@ -169,6 +171,7 @@ export class DrPatientSessionComponent implements OnInit {
     stopRec() {
         this.startRecord = true;
         this.recordingService.stopRecording();
+        this.recordingService.stopRecording$.set(true);
     }
 
 
