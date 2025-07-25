@@ -511,6 +511,25 @@ export class CommonService {
     return this.http.get(`${environment.url}${this.commonSetting}`);
   }
 
+  detectBrowser(userAgent: string): { name: string; version: string } {
+    const browsers = [
+      { name: 'Edge', regex: /Edg\/([\d.]+)/ },
+      { name: 'Chrome', regex: /Chrome\/([\d.]+)/ },
+      { name: 'Firefox', regex: /Firefox\/([\d.]+)/ },
+      { name: 'Safari', regex: /Version\/([\d.]+).*Safari/ },
+      { name: 'Opera', regex: /OPR\/([\d.]+)/ },
+    ];
+  
+    for (const browser of browsers) {
+      const match = userAgent.match(browser.regex);
+      if (match) {
+        return { name: browser.name, version: match[1] };
+      }
+    }
+  
+    return { name: 'Unknown', version: '0.0.0' };
+  }
+
 
 
 

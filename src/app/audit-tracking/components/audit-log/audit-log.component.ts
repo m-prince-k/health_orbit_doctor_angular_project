@@ -142,7 +142,17 @@ export class AuditLogComponent {
     })
   }
 
+
+  detectBrowser(userAgent:string):{name:string, version:string}{
+    if(userAgent){
+      return this.commonService.detectBrowser(userAgent)
+    }else{
+      return {name:'Unknown', version:'0.0.0'}
+    }
+  }
+
   showDetails(detailedData: LOGDATA) {
+    console.log(detailedData)
     this.selectedLog = detailedData;
     this.showModal = true;
   }

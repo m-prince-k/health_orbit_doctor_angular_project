@@ -141,6 +141,10 @@
         </div>
         <div class="modal-body">
             <div class="detail-item">
+                <p class="body-bold mb-1">Platform</p>
+                <p class="body-medium">{{selectedLog.source_type || '--'}}</p>
+            </div>
+            <div class="detail-item">
                 <p class="body-bold mb-1">User</p>
                 <p class="body-medium">{{selectedLog.user.full_name}} ({{selectedLog.user.email}})</p>
             </div>
@@ -155,6 +159,10 @@
             <div class="detail-item">
                 <p class="body-bold mb-1">Created At</p>
                 <p class="body-medium">{{selectedLog.created_at | date:'medium'}}</p>
+            </div>
+            <div class="detail-item">
+                <p class="body-bold mb-1">Auditable Type</p>
+                <p class="body-medium">{{selectedLog.auditable_type ||  'NA'}}</p>
             </div>
             @if(selectedLog.before) {
             <div class="detail-item">
@@ -174,7 +182,8 @@
                 <div class="meta-details">
                     <p class="body-medium mb-1">IP: {{selectedLog.ip}}</p>
                     <p class="body-medium mb-1">URL: {{selectedLog.url}}</p>
-                    <p class="body-medium mb-1">Device: {{selectedLog.device}}</p>
+                    <p class="body-medium mb-1">Browser: {{detectBrowser(selectedLog.user_agent).name}}</p>
+                    <p class="body-medium mb-1">Version: {{detectBrowser(selectedLog.user_agent).version}}</p>
                     <p class="body-medium mb-1">Message: {{selectedLog.message}}</p>
                 </div>
             </div>
