@@ -27,6 +27,8 @@ export class RecodingService {
   // audioBlob$:BehaviorSubject<Blob | null> = new BehaviorSubject<Blob | null>(null);
   audioBlob$: WritableSignal<File | undefined> = signal(undefined);
   isLogoutUser: WritableSignal<boolean> = signal(false);
+  startRecording$:WritableSignal<boolean> = signal(false);
+  stopRecording$:WritableSignal<boolean> = signal(false);
 
   toasterService = inject(ToasterService);
 

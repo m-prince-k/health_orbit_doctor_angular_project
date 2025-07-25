@@ -28,7 +28,7 @@
                 <dr-patient-session (isTranscriptGenerated)="checkAudioRecorded($event, false, false)"
                     [downloadBackupURL]="downloadableFileUrl"
                     (isFileUploadedAndRecorded)="isFileUploadedOrRecorded($event)"
-                    [progressComponent]="progressComponent"></dr-patient-session>
+                    [progressComponent]="progressComponent" (isStartRecording)="Generate_Summary(isAudioRecordedBackup, false, false, false, $event)" #patientSession></dr-patient-session>
                 }@else {
                 <div class="patient-session-summary" [class.isProgressBarShow]="!summaryDataValue">
                     @if (summaryToggaled) {
@@ -430,7 +430,7 @@
                                     <button class="optioncta" (click)="Show_Summary()">Show Summary</button>
                                     }
                                     }@else {
-                                    <button class="optioncta" (click)="Generate_Summary()"
+                                    <button class="optioncta" (click)="Generate_Summary(isAudioRecordedBackup, false, false, true)"
                                         [disabled]="!optimized_transcrip_value">Generate Summary</button>
                                     }
 
@@ -471,7 +471,7 @@
     <div class="create-summary-model">
         <div class="header">
             <div class="headline-medium">{{is_summary_available ? 'Regenerate Summary': 'Create summary'}}</div>
-            <button class="cancel" (click)="cancelSummary()"><img src="../../../assets/icons/close.svg"></button>
+            <button class="cancel"[mat-dialog-close]="false"><img src="../../../assets/icons/close.svg"></button>
         </div>
         <div class="modalBody">
             <p class="body-medium">
@@ -492,8 +492,7 @@
                     @for(template of quickTemplateSelection; track $index){
                     <button class="quickTemplatePill" (click)="selectQuickTemplate(template.id)"
                         [class.selected]="selectedPromptId === template.id">
-                        <p class="templateName subtitle-medium mb-0">{{((template.name || template.key) === 'Prose
-                            Template') ? 'Descriptive' : (template.name || template.key)}}</p>
+                        <p class="templateName subtitle-medium mb-0">{{((template.name || template.key) === 'Prose Template') ? 'Descriptive' : (template.name || template.key)}}</p>
                     </button>
                     }
                     }
@@ -516,41 +515,44 @@
                     </mat-select>
                 </mat-form-field>
             </div>
-            <div class="recordingSelectionWrapper">
-                <p class="title body-medium">Select Recording <span class="text-danger">*</span></p>
-                <div class="selectedRecording">
-                    @for (item of sessionList; track $index) {
-                    @if(item?.selected){
-                    <div class="item">
-                        <p class="body mb-0">{{item?.session_id.split('_')[0]}}</p><img src="assets/icons/closeblue.svg"
-                            (click)="remove(item, 'session')">
-                    </div>
-                    }
-                    }
-                    <button class="addRecordingBtn" [matMenuTriggerFor]="sessionMenu">+</button>
-                </div>
-                <mat-menu #sessionMenu="matMenu" class="session-menu" xPosition="before">
-                    <div class="header" (click)="$event.stopPropagation()">
-                        <span>Select All</span>
-                        <mat-checkbox color="primary" [disableRipple]="true" [indeterminate]="isIndeterminate()"
-                            [checked]="isAllChecked()" (change)="toggleAll($event)"></mat-checkbox>
-                    </div>
-                    <div style="max-height: 200px;overflow-y: auto;">
-                        @for (session of sessionList; track session; let index = $index) {
-                        <button mat-menu-item (click)="$event.stopPropagation()">
-                            <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
-                                color="primary">
-                                <p class="body m-0">{{ session.session_id }}</p>
-                            </mat-checkbox>
-                        </button>
+
+            @if(sessionList.length > 0){
+                <div class="recordingSelectionWrapper">
+                    <p class="title body-medium">Select Recording <span class="text-danger">*</span></p>
+                    <div class="selectedRecording">
+                        @for (item of sessionList; track $index) {
+                        @if(item?.selected){
+                        <div class="item">
+                            <p class="body mb-0">{{item?.session_id.split('_')[0]}}</p><img src="assets/icons/closeblue.svg"
+                                (click)="remove(item, 'session')">
+                        </div>
                         }
+                        }
+                        <button class="addRecordingBtn" [matMenuTriggerFor]="sessionMenu">+</button>
                     </div>
-                </mat-menu>
-            </div>
+                    <mat-menu #sessionMenu="matMenu" class="session-menu" xPosition="before">
+                        <div class="header" (click)="$event.stopPropagation()">
+                            <span>Select All</span>
+                            <mat-checkbox color="primary" [disableRipple]="true" [indeterminate]="isIndeterminate()"
+                                [checked]="isAllChecked()" (change)="toggleAll($event)"></mat-checkbox>
+                        </div>
+                        <div style="max-height: 200px;overflow-y: auto;">
+                            @for (session of sessionList; track session; let index = $index) {
+                            <button mat-menu-item (click)="$event.stopPropagation()">
+                                <mat-checkbox [checked]="session?.selected" (change)="getSelectedSess($event, index)"
+                                    color="primary">
+                                    <p class="body m-0">{{ session.session_id }}</p>
+                                </mat-checkbox>
+                            </button>
+                            }
+                        </div>
+                    </mat-menu>
+                </div>
+            }
         </div>
         <div class="footer">
             <button class="cancel body" type="button" (click)="clearAll()">Clear All</button>
-            <button class="create d-flex align-items-center" type="button" (click)="Create()">
+            <button class="create d-flex align-items-center" type="button" [mat-dialog-close]="true">
                 <img src="../../../assets/icons/generatebtnstar.svg" alt="">Go</button>
         </div>
     </div>

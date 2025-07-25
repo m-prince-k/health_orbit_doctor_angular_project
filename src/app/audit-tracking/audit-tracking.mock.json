@@ -1,0 +1,57 @@
+{
+    "eventCard": [
+        {
+            "label": "Total Events Today",
+            "count": 450
+        },
+        {
+            "label": "Active Users",
+            "count": 49
+        },
+        {
+            "label": "Clinical Notes",
+            "count": 89
+        },
+        {
+            "label": "Security Alerts",
+            "count": 3
+        }
+    ],
+    "loginActivity": {
+        "data": {
+            "labels": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "Q4"
+            ],
+            "datasets": [
+                {
+                    "label": "",
+                    "data": [
+                        150,
+                        200,
+                        180,
+                        220
+                    ],
+                    "backgroundColor": [
+                        "#9973F0",
+                        "#9973F0",
+                        "#9973F0"
+                    ],
+                    "borderColor": "#BCA1F4",
+                    "fill": false,
+                    "tension": 0.4
+                }
+            ]
+        },
+        "options": {
+            "responsive": true,
+            "plugins": {
+                "legend": {
+                    "display": false
+                }
+            }
+        }
+    }
+}

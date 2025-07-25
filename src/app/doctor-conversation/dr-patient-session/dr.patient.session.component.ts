@@ -10,6 +10,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Subject, takeUntil } from 'rxjs';
 import { ProgressComponent } from '../../shared/components/progress/progress.component';
 import { ConfirmComponent } from '../../shared/components/confirm/confirm.component';
+import { AuditTrackingService } from '../../audit-tracking/service/audit-tracking.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
     selector: 'dr-patient-session',
@@ -26,6 +28,8 @@ export class DrPatientSessionComponent implements OnInit {
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
     changeDetection = inject(ChangeDetectorRef);
+    logService = inject(AuditTrackingService);
+    route = inject(ActivatedRoute);
     isConversationSelected = false;
     uploadedFile: File | any;
     uploadProgress: number = 0;
@@ -35,6 +39,7 @@ export class DrPatientSessionComponent implements OnInit {
     conversationService = inject(ConversationService)
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false);
     @Output() isFileUploadedAndRecorded = new EventEmitter<boolean>(false);
+    @Output() isStartRecording = new EventEmitter<boolean>(false);
     @Input() downloadBackupURL: any;
     @Input() progressComponent!:ProgressComponent;
     isPatientInConversation: boolean = false;
@@ -101,8 +106,9 @@ export class DrPatientSessionComponent implements OnInit {
             });
             this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: boolean) => {
                 if (res) {
-                    this.startRecord = false;
-                    this.recordingService.startRecording();
+                    this.isStartRecording.emit(true);
+                    // this.startRecord = false;
+                    // this.recordingService.startRecording();
                     // this.progressComponent.setStepStatus(0,{title:'Recording', active:true, completed:false, error:false});
                 }
             });
@@ -167,8 +173,11 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     stopRec() {
+        console.log(this.recordingService.displayTime)
+        this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.recordingService.displayTime}).pipe(takeUntil(this.destroy$)).subscribe()
         this.startRecord = true;
         this.recordingService.stopRecording();
+        this.recordingService.stopRecording$.set(true);
     }
 
 

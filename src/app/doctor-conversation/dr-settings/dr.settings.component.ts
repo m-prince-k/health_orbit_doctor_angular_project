@@ -397,6 +397,7 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
                 this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
                 this.profileForm.patchValue(this.settingDetails.userDetails);
+                this.profileImageUrl = data?.data?.file_url;
                 this.organisationForm.patchValue(this.settingDetails.userDetails);
                 const languagesetting = (data?.data?.settings as Array<any>).reduce((obj, item) => Object.assign(obj, { [item.name]: item.value }), {});
                 this.settingDetails.languageDetails.default_template = languagesetting.default_template || 'SOAP';
@@ -565,7 +566,9 @@ export class DrSettingsComponent {
             const formData = new FormData();
             formData.append('name', this.organisationForm.value.name)
             formData.append('address', this.organisationForm.value.address || null)
-            formData.append('profile_file', this.orgProfile! || null);
+            if(this.orgProfile){
+                formData.append('profile_file', this.orgProfile!);
+            }
             formData.append('email', this.organisationForm.value.email);
             formData.append('current_password', confirmatonPassword);
             formData.append('share_patient_history', this.organisationForm.value.share_patient_history);
