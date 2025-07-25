@@ -664,8 +664,11 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light');
       return;
     }
-
-      this.Generate_Summary(isAudioRecorded, isRetry, isFallBack, false);
+      if(isRetry && isFallBack){
+        this.directGenerateTranscriptToSummary(isAudioRecorded, isRetry , isFallBack);
+      }else{
+        this.Generate_Summary(isAudioRecorded, isRetry, isFallBack, false);
+      }
   }
 
   directGenerateTranscriptToSummary(isAudioRecorded: File, isRetry: boolean, isFallBack: boolean) {
@@ -1027,17 +1030,17 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   Create() {
-    // if (!this.disabled_create() && !this.isProseSelected) {
-    //   this.toasterService.showToaster({
-    //     message: "Please select template and recording to generate the summary."
-    //   }, "info-light");
-    //   return;
-    // } else if (!this.disabled_create() && this.isProseSelected) {
-    //   this.toasterService.showToaster({
-    //     message: "Please select recording to generate the summary."
-    //   }, "info-light");
-    //   return;
-    // }
+    if (!this.disabled_create() && !this.isProseSelected) {
+      this.toasterService.showToaster({
+        message: "Please select template and recording to generate the summary."
+      }, "info-light");
+      return;
+    } else if (!this.disabled_create() && this.isProseSelected) {
+      this.toasterService.showToaster({
+        message: "Please select recording to generate the summary."
+      }, "info-light");
+      return;
+    }
     if (this.selectedSessionList.length >= 5) {
       this.isCitationOff = false;
       this.toasterService.showToaster({
