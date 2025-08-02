@@ -1871,6 +1871,8 @@ export class DrNewConversationComponent implements OnInit {
     this.conversationService.isTranslate.update((prevValue) => (prevValue = true));
     this.progressComponent.resetStepStatus();
     this.recordingService.stopRecording$.set(false);
+    this.sessionList = [];
+    this.selectedSession = null;
   }
 
   getNotesvalue(event: Event) {
