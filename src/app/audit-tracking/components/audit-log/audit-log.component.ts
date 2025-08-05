@@ -81,7 +81,6 @@ export class AuditLogComponent {
   }
 
   onPageChange(event: PageEvent) {
-    console.log(event);
     const filters = this.searchForm.value;
     this.fetchLogAcitivity(
       filters.search || '',
@@ -130,7 +129,6 @@ export class AuditLogComponent {
     this.logService.getAuditLog(searchKey, page, perPage, status, fromDate, toDate, userId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: LOGRESPONSE) => {
         if (response) {
-          console.log(response);
           this.toasterService.showToaster({
             title: 'Success',
             message: response?.message
@@ -152,7 +150,6 @@ export class AuditLogComponent {
   }
 
   showDetails(detailedData: LOGDATA) {
-    console.log(detailedData)
     this.selectedLog = detailedData;
     this.showModal = true;
   }

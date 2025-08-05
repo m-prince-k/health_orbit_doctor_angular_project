@@ -12,7 +12,7 @@ export const sharedInterceptor: HttpInterceptorFn = (req, next) => {
     'get-language', 'generate-transcript', 'optimize-transcript', 'generate-codes',
     'fetch-patient-session', 'get-prompt-data', 'fetch-patient', 'process-highlight',
     'threads', 'continue-chat', 'discharge-summary',
-    'referral-summary', 'upload_and_query', 'doctor-query','medical-history','generate-summary','getFileDataUsingTaskId'];
+    'referral-summary', 'upload_and_query', 'doctor-query','medical-history','generate-summary','getFileDataUsingTaskId','process-audio' , 'status', 'upload-file-direct'];
 
   const shouldHideLoader = hideLoaderUrl.some(url => req.url.includes(url));
   const requestId = `req-${Math.floor(Math.random() * 10)}-${Date.now()}`;
@@ -37,7 +37,8 @@ export const AuthTokenInterceptor: HttpInterceptorFn = (req, next) => {
   const authToken = inject(AuthService).getAuthToken;
   if (authToken) {
     let cloneReq;
-    if (req.url !== "https://translation.googleapis.com/language/translate/v2") {
+    let notAllowedUrl = ["https://translation.googleapis.com/language/translate/v2","https://aitsc.healthorbit.ai/api/healthorbit/v1/process-audio"]
+    if (!notAllowedUrl.some(url => req.url.includes(url))) {
       cloneReq = req.clone({
         headers: req.headers.append('Authorization', `Bearer ${authToken}`).append('X-Source-Type','web')
       })
@@ -68,6 +69,3 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
     })
   );
 };
-
-
-

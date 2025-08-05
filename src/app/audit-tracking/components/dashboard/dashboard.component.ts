@@ -31,7 +31,6 @@ export class DashboardComponent {
   fetchAuditAcitivityLog() {
     this.auditService.getActivityCount().subscribe({
       next: (response: ACTIVITYLOGCOUNT) => {
-        console.log(response);
         if (response.status === 200) {
           this.toasterService.showToaster({
             title: 'Success',
@@ -53,7 +52,6 @@ export class DashboardComponent {
               }
             ]
           }
-          console.log(this.acitvitiyChartData);
         }
       }
     })

@@ -204,6 +204,7 @@ export class DrNewConversationComponent implements OnInit {
   medicalHistory: any;
   hideNotesButton: boolean = true;
   private taskId = 'example-task-id';
+  private documentId = '';
   private isTaskCompleted = false;
   isAudioRecordedBackup!: File;
   hideNotesForm: boolean = false;
@@ -237,7 +238,7 @@ export class DrNewConversationComponent implements OnInit {
       if (stopRecording && audioBlob) {
         this.isAudioRecordedBackup = audioBlob;
         this.patientSession.startRecord = true;
-        this.directGenerateTranscriptToSummary(audioBlob, false, false);
+        this.checkHyper4Upload(audioBlob, this.encryptionService.getDecryptedData('userData').id, audioBlob.name, false, false);
         if (this.progressComponent) {
           this.progressComponent.setStepStatus(0, { title: 'Audio', active: false, completed: true, error: false });
         }
@@ -405,7 +406,6 @@ export class DrNewConversationComponent implements OnInit {
       const originalSummary = data?.summary;
       try {
         const parsedSummary = this.commonService.handleAIResponse(originalSummary);
-        console.log(parsedSummary, "parsedSummary");
         if (parsedSummary) {
           this.summaryDataValue = parsedSummary;
           this.removeHighlightAfterSummary();
@@ -415,7 +415,6 @@ export class DrNewConversationComponent implements OnInit {
           this.changeDetectionRef.detectChanges();
         }
       } catch (error) {
-        console.log(error, "error");
         showUnexpectedError();
         this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
       }
@@ -636,7 +635,7 @@ export class DrNewConversationComponent implements OnInit {
             this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
             this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
             this.progressComponent.setStepStatus(3, { active: false, completed: false, error: false });
-            this.directGenerateTranscriptToSummary(this.isAudioRecordedBackup, true, false);
+            this.checkHyper4Upload(this.isAudioRecordedBackup, this.encryptionService.getDecryptedData('userData').id, this.isAudioRecordedBackup.name, false, false);
           }
         }
       }
@@ -665,7 +664,7 @@ export class DrNewConversationComponent implements OnInit {
       return;
     }
       if(isRetry && isFallBack){
-        this.directGenerateTranscriptToSummary(isAudioRecorded, isRetry , isFallBack);
+        this.checkHyper4Upload(isAudioRecorded, this.encryptionService.getDecryptedData('userData').id, isAudioRecorded.name, false, false);
       }else{
         this.Generate_Summary(isAudioRecorded, isRetry, isFallBack, false);
       }
@@ -701,7 +700,13 @@ export class DrNewConversationComponent implements OnInit {
           this.taskId = response?.task_id;
           const modalType = response?.model_type;
           if (this.taskId) {
-            this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry, isFallBack);
+            this.conversationService.uploadFileAfterTranscript({ audio_file: isAudioRecorded, task_id: this.taskId, document_id: this.documentId }).subscribe({
+              next: (response: any) => {
+                if (response) {
+                }
+              }
+            });
+            // this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry, isFallBack);
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -1278,7 +1283,7 @@ export class DrNewConversationComponent implements OnInit {
   private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack: boolean): void {
     // Call an API to fetch task details or handle further processing
     const payload = {
-      task_id: this.taskId,
+      task_id: this.documentId,
       fallback: isFallBack
     }
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
@@ -1821,6 +1826,41 @@ export class DrNewConversationComponent implements OnInit {
     this.toggaleSummary();
   }
 
+  checkHyper4Upload(isAudioRecorded: File, userId: string, fileName: string, isRetry: boolean = false, isFallBack: boolean = false) {
+    const formData = new FormData();
+    formData.append('file', isAudioRecorded);
+    formData.append('user_id', userId);
+    formData.append('name', fileName);
+    this.notificationBannerService.showNotification({
+      title: 'In Progress',
+      message: 'Transcript is being generated.',
+    });
+    this.isAudioRecordedBackup = isAudioRecorded;
+    this.isTranscriptGenerated = true;
+    this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
+    this.conversationService.isTranslate.update((prevValue) => prevValue = false);
+    this.retryCount = 2;
+    this.transcript_value = '';
+    this.optimized_transcrip_value = '';
+    this.transcriptOption = 'original';
+    this.summaryDataValue = null;
+    this.summaryToggaled = false;
+    this.transcriptToggaled = false;
+    this.sessionList = [];
+    this.is_summary_available = false;
+    this.conversationService.hyper4Upload(formData).subscribe({
+      next: (response: any) => {
+        if (response?.document_id) {
+          this.documentId = response?.document_id;
+          this.directGenerateTranscriptToSummary(isAudioRecorded, isRetry, isFallBack);
+          this.startWebSocketTask(response?.document_id, isAudioRecorded, false, false);
+        }
+
+
+      }
+    })
+  }
+
   Generate_Summary(isAudioRecorded: File, isRetry: boolean, isFallBack: boolean, isRegenerate: boolean = false, isStartRecording: boolean = false) {
     this.fetchTemplate();
     const lastSelectedId = localStorage.getItem('lastselectedPrompt')!;
@@ -1845,10 +1885,8 @@ export class DrNewConversationComponent implements OnInit {
             this.patientSession.startRecord = false;
             this.recordingService.startRecording();
           } else {
-            console.log(isClose, "isClose");
             if (!isRegenerate) {
-              console.log(isClose, "isClose");
-              this.directGenerateTranscriptToSummary(isAudioRecorded, isRetry, isFallBack);
+              this.checkHyper4Upload(isAudioRecorded, this.encryptionService.getDecryptedData('userData').id, isAudioRecorded.name, isRetry, isFallBack);
             } else {
               this.Create();
             }

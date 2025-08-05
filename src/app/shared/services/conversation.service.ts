@@ -59,7 +59,10 @@ export class ConversationService {
   private ADD_Patient_URL = 'add-patient-detail';
   private Fetch_Patient = 'fetch-patient';
   private Fetch_Conversation = 'fetch-conversation';
-  private Generate_Transcript = 'generate-transcript';
+  // private Generate_Transcript = 'generate-transcript';
+  private Generate_TranscriptV2 = 'generate-transcript-direct';
+  private upload_file_after_transcript = 'upload-file-direct';
+
   private OPTIMISE_TRANSCRIPT = 'optimize-transcript';
   private Generate_Summary = 'generate-summary';
   private patient_session = 'fetch-patient-session';
@@ -86,7 +89,6 @@ export class ConversationService {
   private SESSION_REPORT = "fetch/patient-history";
   private get_adminFedback_list = 'feedback-report'
   private PATIENT_TRANSCRIPT_CHECK_META_DATA_TOGGLE = 'application-settings';
-
   constructor() {}
 
   addPatient(payload: ADD_PATIENT) {
@@ -114,7 +116,7 @@ export class ConversationService {
 
   generateTranscript(payload: any): Observable<Generate_transcript_Response> {
     return this.httpClient.post<Generate_transcript_Response>(
-      `${environment.url}${this.Generate_Transcript}`,
+      `${environment.url}${this.Generate_TranscriptV2}`,
       payload
     );
   }
@@ -285,6 +287,19 @@ export class ConversationService {
     return this.httpClient.get(
       `${environment.url}${this.PATIENT_TRANSCRIPT_CHECK_META_DATA_TOGGLE}/create_medical_history`
     );
+  }
+
+  hyper4Upload(payload: FormData) {
+    return this.httpClient.post(`${environment.hyper4URL}`, payload, {
+    });
+  }
+
+  uploadFileAfterTranscript(payload: { audio_file: File, task_id: string, document_id: string }) {
+    const formData = new FormData();
+    formData.append('audio_file', payload.audio_file);
+    formData.append('task_id', payload.task_id);
+    formData.append('document_id', payload.document_id);
+    return this.httpClient.post(`${environment.url}${this.upload_file_after_transcript}`, formData);
   }
 }
 

@@ -4,6 +4,7 @@ export const environment = {
     type: 'Staging',
     url: 'https://stage-api.healthorbit.ai/api/v1/',
     socket:"https://stage-api.healthorbit.ai:3000/",
+    hyper4URL:"https://aitsc.healthorbit.ai/api/healthorbit/v1/process-audio",
     GOOGLE_TRANSLATE_API_KEY: "AIzaSyCeIna09LVvVOoEv_WICiXelz-2LWFMs10",
     CRYPTO_SECRET_KEY: "YOUR_CRYPTO_SECRET_KEY",
     reCaptcha:{
