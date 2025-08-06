@@ -1918,6 +1918,7 @@ export class DrNewConversationComponent implements OnInit {
     this.recordingService.stopRecording$.set(false);
     this.sessionList = [];
     this.selectedSession = null;
+    this.selectedSessionList = [];
     this.conversationService.isGenerateTranscriptResponse$.update(() => false);
     this.conversationService.isSocketTranscriptResponse$.update(() => false);
   }
