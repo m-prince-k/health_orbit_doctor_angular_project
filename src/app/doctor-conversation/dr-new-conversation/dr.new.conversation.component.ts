@@ -243,6 +243,14 @@ export class DrNewConversationComponent implements OnInit {
           this.progressComponent.setStepStatus(0, { title: 'Audio', active: false, completed: true, error: false });
         }
       }
+    });
+
+    effect(() => {
+      const isGenerateTranscriptResponse = this.conversationService.isGenerateTranscriptResponse$();
+      const isSocketTranscriptResponse = this.conversationService.isSocketTranscriptResponse$();
+      if (isGenerateTranscriptResponse && isSocketTranscriptResponse) {
+        this.fetchTaskDetails("Success", this.isAudioRecordedBackup, false);
+      }
     })
   }
 
@@ -699,13 +707,9 @@ export class DrNewConversationComponent implements OnInit {
 
           this.taskId = response?.task_id;
           const modalType = response?.model_type;
+          this.conversationService.isGenerateTranscriptResponse$.update(() => true);
           if (this.taskId) {
-            this.conversationService.uploadFileAfterTranscript({ audio_file: isAudioRecorded, task_id: this.taskId, document_id: this.documentId }).subscribe({
-              next: (response: any) => {
-                if (response) {
-                }
-              }
-            });
+            
             // this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry, isFallBack);
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
@@ -751,6 +755,7 @@ export class DrNewConversationComponent implements OnInit {
     formData.append('uuid', this.route.snapshot.params['id']);
     formData.append('language', this.conversationService.selectedLangugae());
     formData.append('language_codes', this.conversationService.inputLanguage$());
+    formData.append('task_id', this.documentId)
     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
 
     if (this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation) {
@@ -1270,7 +1275,7 @@ export class DrNewConversationComponent implements OnInit {
         this.socketRetryCount = 0;
         this.socketErrorCount = 0;
         this.isTaskCompleted = true;
-        this.fetchTaskDetails(data, isAudioRecorded, isFallBack);
+        this.conversationService.isSocketTranscriptResponse$.update(() => true);
         break;
       case "failed":
         this.wsService.closeWebSocket();
@@ -1294,7 +1299,7 @@ export class DrNewConversationComponent implements OnInit {
           }
           this.toasterService.showToaster(
             {
-              title: data?.status,
+              title: data?.status || "Success",
               message: "Transcript generated successfully",
             },
             'success-light'
@@ -1317,6 +1322,8 @@ export class DrNewConversationComponent implements OnInit {
         }
       },
       complete: () => {
+        this.conversationService.isGenerateTranscriptResponse$.update(() => false);
+        this.conversationService.isSocketTranscriptResponse$.update(() => false);
         // this.commonService.hideLoader();
       }
     })
@@ -1911,6 +1918,8 @@ export class DrNewConversationComponent implements OnInit {
     this.recordingService.stopRecording$.set(false);
     this.sessionList = [];
     this.selectedSession = null;
+    this.conversationService.isGenerateTranscriptResponse$.update(() => false);
+    this.conversationService.isSocketTranscriptResponse$.update(() => false);
   }
 
   getNotesvalue(event: Event) {

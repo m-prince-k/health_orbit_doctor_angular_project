@@ -52,6 +52,9 @@ export class ConversationService {
   startNewSession$: WritableSignal<string> = signal('0');
   inputLanguage$: WritableSignal<string> = signal('en-US');
   socketModalUsed$: WritableSignal<number> = signal(0);
+  isGenerateTranscriptResponse$: WritableSignal<boolean> = signal(false);
+  isSocketTranscriptResponse$: WritableSignal<boolean> = signal(false);
+
 
   httpClient = inject(HttpClient);
 
@@ -291,6 +294,9 @@ export class ConversationService {
 
   hyper4Upload(payload: FormData) {
     return this.httpClient.post(`${environment.hyper4URL}`, payload, {
+      headers: {
+        'Authorization': `${environment.hyper4Token}`
+      }
     });
   }
 
