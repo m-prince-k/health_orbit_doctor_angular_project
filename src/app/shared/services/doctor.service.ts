@@ -32,6 +32,7 @@ export class DoctorService {
   private GET_SAVE_MODAL = 'model';
   private PATIENT_META_DATA = 'admin-settings';
   private PATIENT_GET_META_DATA = 'admin-settings';
+  private CODE_GET_CODE_GENERATION = 'application-settings/{key}';
 
  
 
@@ -146,6 +147,29 @@ export class DoctorService {
       error: (err) => {
       }
     });
+  }
+
+  /**
+   * Gets patient metadata for medical history creation - Replaces template functionality
+   * @returns Observable with patient metadata for medical history
+   *
+   * ADMIN UPDATE USE CASE: This method is used to fetch admin code generation permission settings (such as which doctors, organizations, or global access is enabled) for the admin update and configuration of code generation permissions.
+   */
+  getCodeGenPermission() {
+    return this.httpClient.get(`${environment.url}${this.PATIENT_GET_META_DATA}/is_use_medical_codes`);
+  }
+
+  /**
+   * Gets application settings for a specific key (doctor use case)
+   * @param key The application setting key to fetch
+   * @returns Observable with the application setting for the given key
+   *
+   * DOCTOR USE CASE: This method is used by doctors to fetch specific application settings (such as feature flags or configuration) by key.
+   */
+  getApplicationSettingByKey(key: string) {
+    // Use admin-settings endpoint for doctors, not application-settings
+    const url = `${environment.url}${this.CODE_GET_CODE_GENERATION.replace('{key}', key)}`;
+    return this.httpClient.get(url);
   }
 
 }

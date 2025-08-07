@@ -67,6 +67,11 @@ export const routes: Routes = [
         title: 'Template List'
     },
     {
+        path: 'chnagelogs',
+        loadComponent: () => import('./changelog-list/changelog-list.component').then(m =>m.ChangelogListComponent),
+        title: "Chnage Log"
+    },
+    {
         path: 'settings',
         loadComponent: () => import('../../doctor-conversation/dr-settings/dr.settings.component').then(m => m.DrSettingsComponent),
         title: "Settings"

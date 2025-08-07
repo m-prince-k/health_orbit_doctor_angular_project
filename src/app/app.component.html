@@ -10,6 +10,16 @@
     }
     <!-- Taoster Componenet -->
     <app-toaster></app-toaster>
+    @if(appVersionText){
+        @if(!router.url.includes('/changelog') && !router.url.includes('/chnagelogs')){
+            <ng-container>
+                <a class="applicationVersion body" href="/changelog" target="_blank"
+                    [ngStyle]="{'color': router.url.includes('login') ? '#fff' : '#000'}">
+                    Version: {{ appVersionText || '...' }}
+                </a>
+            </ng-container>
+        }
+        }
 </div>
 
 <div class="createSummaryModalOverlay" #mobileAppModal>
