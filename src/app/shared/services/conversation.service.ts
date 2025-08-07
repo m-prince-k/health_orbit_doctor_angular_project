@@ -300,11 +300,10 @@ export class ConversationService {
     });
   }
 
-  uploadFileAfterTranscript(payload: { audio_file: File, task_id: string, document_id: string }) {
+  uploadFileAfterTranscript(payload: { audio_file: File, task_id: string }) {
     const formData = new FormData();
     formData.append('audio_file', payload.audio_file);
     formData.append('task_id', payload.task_id);
-    formData.append('document_id', payload.document_id);
     return this.httpClient.post(`${environment.url}${this.upload_file_after_transcript}`, formData);
   }
 }

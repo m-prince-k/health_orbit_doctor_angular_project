@@ -709,8 +709,8 @@ export class DrNewConversationComponent implements OnInit {
           const modalType = response?.model_type;
           this.conversationService.isGenerateTranscriptResponse$.update(() => true);
           if (this.taskId) {
+            this.conversationService.uploadFileAfterTranscript({audio_file:isAudioRecorded, task_id:this.documentId}).subscribe();
             
-            // this.startWebSocketTask(this.taskId, isAudioRecorded, isRetry, isFallBack);
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -750,13 +750,13 @@ export class DrNewConversationComponent implements OnInit {
     if (this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation) {
       formData.append('session_model_id', this.getDecryptedData('last_session_modal_id'));
     }
-    formData.append('audio_file', isAudioRecorded);
     formData.append('type_id', '1');
     formData.append('uuid', this.route.snapshot.params['id']);
     formData.append('language', this.conversationService.selectedLangugae());
     formData.append('language_codes', this.conversationService.inputLanguage$());
     formData.append('task_id', this.documentId)
     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
+    formData.append('task_id', this.documentId);
 
     if (this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation) {
       const lastConsultationId = this.getDecryptedData('last_consultation_id');
@@ -813,6 +813,10 @@ export class DrNewConversationComponent implements OnInit {
   private handleSuccessfulTranscript(response: Generate_transcript_Response): void {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
+
+    let sessionModalId = response?.data?.consultations?.sessions[response?.data?.consultations?.sessions.length - 1]?.id;
+    const encryptedSessionModalId = this.encryptionService.encrypt(sessionModalId);
+    localStorage.setItem('last_session_modal_id', encryptedSessionModalId);
     // this.commonService.hideLoader();
     this.toasterService.showToaster({
       title: 'Success',
