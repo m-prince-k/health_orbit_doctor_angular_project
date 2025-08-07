@@ -815,7 +815,7 @@ export class DrNewConversationComponent implements OnInit {
   private handleSuccessfulTranscript(response: Generate_transcript_Response): void {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-
+    this.recordingService.audioBlob$.update((prev)=>prev = undefined);
     let sessionModalId = response?.data?.consultations?.sessions[response?.data?.consultations?.sessions.length - 1]?.id;
     const encryptedSessionModalId = this.encryptionService.encrypt(sessionModalId);
     localStorage.setItem('last_session_modal_id', encryptedSessionModalId);
