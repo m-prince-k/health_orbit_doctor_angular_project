@@ -99,20 +99,7 @@ export class DrPatientSessionComponent implements OnInit {
 
     startRecording() {
         this.isRecording = true;
-        if (this.isRecording) {
-            this.dialogRef = this.modalService.open(this.PatientConsentModel, {
-                width: '550px',
-                disableClose: true
-            });
-            this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: boolean) => {
-                if (res) {
-                    this.isStartRecording.emit(true);
-                    // this.startRecord = false;
-                    // this.recordingService.startRecording();
-                    // this.progressComponent.setStepStatus(0,{title:'Recording', active:true, completed:false, error:false});
-                }
-            });
-        }
+        this.isStartRecording.emit(true);
     }
 
     selectConversation(event: any) {
@@ -173,7 +160,6 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     stopRec() {
-        console.log(this.recordingService.displayTime)
         this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.recordingService.displayTime}).pipe(takeUntil(this.destroy$)).subscribe()
         this.startRecord = true;
         this.recordingService.stopRecording();

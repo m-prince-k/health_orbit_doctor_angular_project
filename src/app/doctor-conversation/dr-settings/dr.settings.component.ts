@@ -19,10 +19,11 @@ import { CommonService } from '../../shared/services/common.service';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { Router } from '@angular/router';
+import { PermissionDropdownComponent } from '../../shared/components/permission-dropdown/permission-dropdown.component';
 
 @Component({
     selector: 'app-dr-settings',
-    imports: [SharedModule, InitialsPipe],
+    imports: [SharedModule, InitialsPipe, PermissionDropdownComponent],
     templateUrl: './dr.settings.component.html',
     styleUrl: './dr.settings.component.scss'
 })
@@ -43,7 +44,9 @@ export class DrSettingsComponent {
             email: null,
             role: null,
             specialization: [],
-            profileSpecialization: []
+            profileSpecialization: [],
+            organisationName:null,
+            country:null
         },
         languageDetails: {
             default_template: "SOAP",
@@ -98,12 +101,20 @@ export class DrSettingsComponent {
     modalForm!: FormGroup;
     organisationForm!: FormGroup;
     appSetting!: FormGroup;
+    codeGenPermissionForm!: FormGroup;
+    codeGenSelectionForm!: FormGroup;
     defaultLanguageControl = new FormControl('');
     selectedSpecialization: string[] = [];
+    doctorList!: Array<{ id: number, full_name: string }>;
+    organizationList!: Array<{ id: number, full_name: string, doctors: [] }>;
+    orgSelectedDoctors: any[] = [];
+    patchOraginationDropdown: any;
+    patchTemplatePermission: any;
+    patchDoctorDropdown: any;
+    showEditPermissions: boolean = false;
     pagination: any = { search_key: '', search_column: '', page: 1, per_page: 999, };
-    templates = [
-        "SOAP", "CHAP"
-    ];
+    templates = ["SOAP", "CHAP"];
+    codeGenPermissions: any[] = ['Global', 'Organisation', 'Doctor'];
 
     isDefaultChecked: boolean = false;
 
@@ -130,6 +141,8 @@ export class DrSettingsComponent {
         { name: 'True', value: '1' },
         { name: 'False', value: '0' },
     ];
+
+    
 
 
     roles = Role;
@@ -181,6 +194,8 @@ export class DrSettingsComponent {
             this.fetchAIModal();
             this.fetchSavedModal();
             this.fetchAdminSetting();
+            this.fetchDoctorList();
+            this.fetchOrganizationList();
             this.settingOptions = [{
                 label: "AI Modal's Details",
                 description: "Configure AI modal's according to your preference"
@@ -191,7 +206,12 @@ export class DrSettingsComponent {
             {
                 label: 'Web Settings',
                 description: 'Petainet Meta Data'
-            }]
+            },
+            {
+                label: 'Code Generation',
+                description: 'Configure code generation permission'
+            }
+        ]
         } else {
             this.fetchSpecialization();
             this.fetchSettingDetails();
@@ -396,6 +416,8 @@ export class DrSettingsComponent {
                 this.settingDetails.userDetails.role = data?.data?.role;
                 this.settingDetails.userDetails.specialization = data?.data?.specialities.map((item: any) => item?.specialization_id);
                 this.settingDetails.userDetails.profileSpecialization = data?.data?.specialities.map((item: any) => item?.name);
+                this.settingDetails.userDetails.organisationName = data?.data?.organization?.name;
+                this.settingDetails.userDetails.country = data?.data?.country;
                 this.profileForm.patchValue(this.settingDetails.userDetails);
                 this.profileImageUrl = data?.data?.file_url;
                 this.organisationForm.patchValue(this.settingDetails.userDetails);
@@ -430,6 +452,10 @@ export class DrSettingsComponent {
         // Add this condition for Web Settings tab (index 2)
         if (this.activeIndex === 2) {
             this.getPatientMetaData();
+        }
+
+        if(this.activeIndex === 3 && this.authService.loginRole === Role.ROLE_A){
+            this.loadSavedCodeGenPermissions();
         }
     }
 
@@ -517,6 +543,15 @@ export class DrSettingsComponent {
             android_version: new FormControl('', [Validators.required]),
             ios_version: new FormControl('', [Validators.required]),
             description: new FormControl('', [Validators.required]),
+        });
+        this.codeGenSelectionForm = new FormGroup({
+            organization: new FormControl(null),
+            doctor: new FormControl([])
+        });
+        this.codeGenPermissionForm = new FormGroup({
+            template_type: new FormControl('Global'),
+            organisations: new FormControl(),
+            visibility_to: new FormControl(),
         });
     }
 
@@ -800,4 +835,231 @@ export class DrSettingsComponent {
         });
     }
 
+    // ============================================
+    // CODE GENERATION PERMISSION MANAGEMENT
+    // ============================================
+    // All functions below handle the Code Generation tab permission management
+    // Uses same API calls and logic as template-create-form component
+
+    /**
+     * Handle permission type change in Code Generation tab
+     * Resets form state and updates validators based on selected permission type
+     * @param event - MatRadioChange event containing the selected permission type
+     */
+    onCodeGenPermissionChange(event: any) {
+        // Reset form state when permission type changes
+        this.codeGenPermissionForm.patchValue({
+            template_type: event.value,
+            organisations: null,
+            visibility_to: []
+        });
+    }
+
+    /**
+     * Handle organization selection - cascades to show doctors from selected organizations
+     * Same logic as template-create-form for organization → doctor relationship
+     * @param event - Selected organizations array
+     */
+    onCodeGenOrganisationSelected(event: any) {
+        let allDoctors: any[] = [];
+        event.forEach((org: any) => {
+            if (org.doctors && org.doctors.length > 0) {
+                allDoctors.push(...org.doctors);
+            }
+        });
+        this.orgSelectedDoctors = allDoctors;
+    }
+
+    /**
+     * Handle organization removal - updates available doctors list
+     * Filters doctors based on remaining selected organizations
+     * @param selectedOrg - Remaining selected organizations array
+     */
+    onCodeGenOrganisationRemoved(selectedOrg: any) {
+        if (!selectedOrg || selectedOrg.length === 0) {
+            this.orgSelectedDoctors = [];
+            return;
+        }
+        let remainingDoctors: any[] = [];
+        selectedOrg.forEach((org: any) => {
+            if (org.doctors && org.doctors.length > 0) {
+                remainingDoctors.push(...org.doctors);
+            }
+        });
+        this.orgSelectedDoctors = remainingDoctors;
+    }
+
+    /**
+     * Save code generation permissions
+     * Uses patient metadata service for create/update operations
+     * Validates form before making API call and shows success/error toasts
+     */
+    /**
+     * Save code generation permissions
+     * Uses patient metadata service for create/update operations
+     * Validates form before making API call and shows success/error toasts
+     */
+    onSaveCodeGenPermission() {
+        if (this.codeGenPermissionForm.valid) {
+            const selectedPermissions = this.codeGenPermissionForm.value;
+            // Use the dedicated patient metadata update method
+            this.updatePatientMetadata(selectedPermissions);
+        }
+    }
+
+    /**
+     * Cancel code generation permissions - resets form to default state
+     * Clears all selections and resets to Global permission type
+     */
+    onCancelCodeGenPermission() {
+        this.codeGenPermissionForm.reset({
+            template_type: 'Global',
+            organisations: null,
+            visibility_to: []
+        });
+        this.orgSelectedDoctors = [];
+    }
+
+    /**
+     * Load saved code generation permissions from patient metadata
+     * This method restores previously selected doctors and organizations
+     */
+    loadSavedCodeGenPermissions() {
+        this.doctorService.getCodeGenPermission().subscribe({
+            next: (response: any) => {
+                if (response && response.status === 200 && response.data) {
+                    const savedData = response.data;
+                    // --- CHANGED: Parse meta_data if it's a string ---
+                    let metaData = savedData.meta_data;
+                    if (typeof metaData === 'string') {
+                        metaData = JSON.parse(metaData);
+                    }
+                    // --- CHANGED: Patch form with correct objects for dropdowns ---
+                    this.codeGenPermissionForm.patchValue({
+                        template_type: metaData.is_global ? 'Global' : (metaData.organization_ids && metaData.organization_ids.length ? 'Organisation' : 'Doctor'),
+                        organisations: this.organizationList?.filter(org => metaData.organization_ids?.includes(org.id)) || [],
+                        visibility_to: this.doctorList?.filter(doc => metaData.doctor_ids?.includes(doc.id)) || []
+                    });
+                    console.log('this.codeGenPermissionForm', this.codeGenPermissionForm.value);
+                    // --- END CHANGES ---
+                    console.log('Saved permissions loaded:', metaData);
+                }
+            },
+            error: (error: HttpErrorResponse) => {
+                console.error('Error loading saved permissions:', error);
+            }
+        });
+    }
+
+    /**
+     * Fetch doctor list from API using same endpoint as template-create-form
+     * Filters for doctors (role_id: 2) and populates doctorList
+     * Uses doctorService.retrieveDoctorHistory() with role filtering
+     */
+    fetchDoctorList() {
+        const payload = {
+            search_key: "",
+            search_column: "",
+            page: 1,
+            per_page: 9999,
+            // role_id: 2 // Role ID for doctors
+        };
+
+        this.doctorService.retrieveDoctorHistory(payload).subscribe({
+            next: (response: any) => {
+                if (response && response?.status === 200) {
+                    // Filter for doctors only (same logic as template-create-form)
+                    this.doctorList = response.data.filter((doctorList: any) => doctorList.role === Role.ROLE_D);
+                    console.log('this.doctorList', this.doctorList);
+                }
+            },
+            error: (error: HttpErrorResponse) => {
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: error?.error?.message || error.error
+                }, 'error-light')
+            }
+        })
+    }
+
+    /**
+     * Fetch organization list from API using same endpoint as template-create-form
+     * Filters for organizations (role_id: 1) and populates organizationList
+     * Uses doctorService.retrieveDoctorHistory() with role filtering
+     */
+    fetchOrganizationList() {
+        const payload = {
+            search_key: "",
+            search_column: "",
+            page: 1,
+            per_page: 9999,
+            // role_id: 1 // Role ID for organizations
+        };
+
+        this.doctorService.retrieveDoctorHistory(payload).subscribe({
+            next: (response: any) => {
+                if (response && response?.status === 200) {
+                    // Filter for organizations only (same logic as template-create-form)
+                    this.organizationList = response.data.filter((doctorList: any) => doctorList.role === Role.ROLE_O);
+                }
+            },
+            error: (error: HttpErrorResponse) => {
+                this.toasterService.showToaster({
+                    title: 'Error',
+                    message: error?.error?.message || error.error
+                }, 'error-light')
+            }
+        })
+    }
+
+    updatePatientMetadata(selectedPermissions: any) {
+        const metaDataPayload = {
+            key: "is_use_medical_codes",
+            value: "yes",
+            meta_data: {
+                is_global: selectedPermissions.template_type === 'Global',
+                organization_ids: selectedPermissions.organisations?.map((org: any) => org.id) || [],
+                doctor_ids: selectedPermissions.visibility_to?.map((doctor: any) => doctor.id) || []
+            }
+        };
+
+        this.doctorService.retrievePatientMetaData(metaDataPayload).subscribe({
+            next: (response: any) => {
+                if (response && response.status === 200) {
+                    this.toasterService.showToaster({
+                        title: 'Success',
+                        message: 'Code Generation Permission updated successfully',
+                    }, 'success-light');
+
+                    // Refresh metadata after update
+                    this.doctorService.getCodeGenPermission().subscribe({
+                        next: (getResponse: any) => {
+                            if (getResponse && getResponse.status === 200) {
+                                console.log('Code Generation Permission refreshed:', getResponse.data);
+                            }
+                        },
+                        error: (getError: HttpErrorResponse) => {
+                            console.error('Error refreshing code generation permission:', getError);
+                        }
+                    });
+                }
+            },
+            error: (error: HttpErrorResponse) => {
+                this.toasterService.showToaster({
+                    title: "Error",
+                    message: error.error.message || error.error,
+                }, 'error-light');
+            }
+        });
+    }
+
+    savePermissions() {
+        if (this.codeGenPermissionForm.valid) {
+            this.patchTemplatePermission = this.codeGenPermissionForm.value.template_type;
+            this.patchOraginationDropdown = this.codeGenPermissionForm.value.organisations;
+            this.patchDoctorDropdown = this.codeGenPermissionForm.value.visibility_to;
+            this.showEditPermissions = false;
+            this.modalService.closeAll();
+        }
+    }
 }

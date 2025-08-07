@@ -1,0 +1,190 @@
+<div class="changeLogContainer">
+  <!-- Header Section -->
+  <div class="header d-flex justify-content-between align-items-center">
+    <div class="textWrapper">
+      <h1 class="headline-medium m-0">Changelog</h1>
+      <p class="body m-0">Manage and track application version updates</p>
+    </div>
+    <button (click)="ShowAddModal()" class="btn hoPrimaryButton">
+      <img src="../../../../assets/icons/add.svg" alt="add" class="me-2">
+      <p class="body m-0">Create Changelog</p>
+    </button>
+  </div>
+  <!-- Changelog List -->
+
+  @if(!loading && dataSource?.length > 0){
+  <div class="changelogListWrapper">
+    <div *ngFor="let changelog of dataSource; trackBy: trackByVersion" class="changelog-item">
+      <mat-expansion-panel class="changelog-panel">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <div class="panelHeader">
+              <p class="headline-medium mb-0">v{{ changelog.version }} <span class="subtitle tag">{{ changelog.platform
+                  | titlecase}}</span></p>
+            </div>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="expansionPanelBody">
+          <div class="change-log-entries">
+            @if(changelog.change_log.length > 0){
+            @for(entry of changelog.change_log; track entry.id){
+            <h4 class="headline-medium">{{ entry.title }}</h4>
+            <p class="body">{{ entry.data }}</p>
+            }
+            }
+          </div>
+
+          @if(changelog.notify_message){
+          <p class="body">{{ changelog.notify_message }}</p>
+          }
+        </div>
+      </mat-expansion-panel>
+    </div>
+  </div>
+  }@else {
+  <div class="emptyChangelogContainer">
+    <h3 class="font24-500">No Changelog Entries</h3>
+    <p class="body">No changelog entries found. Create your first entry to get started.</p>
+  </div>
+  }
+
+  <!-- Pagination -->
+  @if(dataSource?.length > 0){
+  <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true" [pageSize]="pagination.per_page"
+    [length]="totalCount" (page)="handlePagination($event)" class="pagination-controls">
+  </mat-paginator>
+  }
+</div>
+
+<!-- Add/Edit Modal Template -->
+<ng-template #addEditForm>
+  <div class="customModal">
+    <div class="header">
+      <h1 class="headline-medium">Create Changelog</h1>
+      <button class="btn" mat-dialog-close>
+        <img src="../../../../assets/icons/close.svg" alt="close" />
+      </button>
+    </div>
+
+    <div class="modalBody">
+      <form [formGroup]="changelogForm" class="changelog-form">
+        <div class="form-control-group">
+          <mat-label class="custom-label body-medium">Version <span class="text-danger">*</span></mat-label>
+          <mat-form-field class="custom-form-field">
+            <input matInput formControlName="version" placeholder="e.g. 2.1.0"
+              (keypress)="allowOnlyVersionFormat($event)" class="custom-form-control body" />
+          </mat-form-field>
+          @if(changelogForm.get('version')?.hasError('pattern') && changelogForm.get('version')?.touched){
+          <mat-error>
+            Only numbers and dots are allowed (e.g. 1.0.0)
+          </mat-error>
+          }
+          @if(changelogForm.get('version')?.hasError('required') && changelogForm.get('version')?.touched){
+          <mat-error>
+            Version is required
+          </mat-error>
+          }
+        </div>
+
+        <div class="form-control-group">
+          <mat-label class="custom-label body-medium">Platform <span class="text-danger">*</span></mat-label>
+          <mat-form-field class="custom-form-field">
+            <mat-select formControlName="platform" class="custom-form-control body">
+              <mat-option value="web">Web</mat-option>
+              <mat-option value="mobile">Mobile</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <!-- Change Log Entries -->
+        <div class="change-log-section">
+          <div class="section-header d-flex justify-content-between align-items-center">
+            <h4 class="headline-medium mb-0">Change Log Entries <span class="text-danger">*</span></h4>
+            <button type="button" (click)="addChangeLogEntry()" class="btn hoPrimaryButton"
+              [disabled]="!isFirstEntryValid">
+              <img src="../../../../assets/icons/add.svg" alt="add">
+            </button>
+          </div>
+
+          <div formArrayName="change_log" class="change-log-entries">
+            @for(entry of changeLogArray.controls; track entry; let i = $index){
+
+            <div class="changeLogEntryCard" [formGroupName]="i">
+              <div class="changeLogEntryCardHeader d-flex justify-content-between align-items-center">
+                <p class="body m-0">Entry {{ i + 1 }}</p>
+                <button type="button" (click)="removeChangeLogEntry(i)" [disabled]="changeLogArray.length === 1"
+                  matTooltip="Remove entry" class="btn removeButton">
+                  <img src="../../../../assets/icons/trash.svg  " alt="delete">
+                </button>
+              </div>
+              <div class="changeLogEntryCardBody">
+                <div class="form-control-group">
+                  <mat-label class="custom-label body-medium">Title <span class="text-danger">*</span></mat-label>
+                  <mat-form-field class="custom-form-field">
+                    <input matInput formControlName="title" placeholder="e.g. Bug Fixes, New Features, etc."
+                      class="custom-form-control body" />
+                  </mat-form-field>
+                  @if(entry.get('title')?.hasError('required') && entry.get('title')?.touched){
+                  <mat-error>
+                    Title is required
+                  </mat-error>
+                  }
+                </div>
+
+                <div class="form-control-group">
+                  <mat-label class="custom-label body-medium">Description <span class="text-danger">*</span></mat-label>
+                  <mat-form-field class="custom-form-field">
+                    <textarea matInput rows="4" formControlName="data" placeholder="Describe the changes..."
+                      class="custom-form-control body"></textarea>
+                  </mat-form-field>
+                  @if(entry.get('data')?.hasError('required') && entry.get('data')?.touched){
+                  <mat-error>
+                    Description is required
+                  </mat-error>
+                  }
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="notification-section">
+          <div class="notification-fields">
+            <div class="form-control-group">
+              <mat-label class="custom-label body-medium">Notify Message</mat-label>
+              <mat-form-field class="custom-form-field">
+                <input matInput formControlName="notify_message" placeholder="Optional message to users"
+                  class="custom-form-control body" />
+              </mat-form-field>
+            </div>
+
+            <div class="form-control-group">
+              <mat-label class="custom-label body-medium">Notify Duration (Days)</mat-label>
+              <mat-form-field class="custom-form-field">
+                <input matInput type="number" min="1" formControlName="notify_duration_days"
+                  class="custom-form-control body" />
+              </mat-form-field>
+            </div>
+
+            <mat-checkbox formControlName="notify_users" class="notify-checkbox">
+              Notify Users
+            </mat-checkbox>
+
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="footer">
+      <div class="ctaActions">
+        <button class="btn" mat-dialog-close>
+          <p class="body m-0">Cancel</p>
+        </button>
+        <button class="btn hoPrimaryButton" (click)="saveChangelog()" [disabled]="changelogForm.invalid">
+          <p class="body m-0">Save</p>
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>

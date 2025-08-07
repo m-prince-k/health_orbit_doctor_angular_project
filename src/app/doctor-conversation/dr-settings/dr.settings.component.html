@@ -20,7 +20,6 @@
                 </div>
             </div>
             <div class="col-12 col-sm-12 col-md-9 col-lg-9 col-xl-9">
-
                 @if(authService.loginRole === roles.ROLE_A){
                 <div class="settingPanelWrapper">
                     @if(activeIndex === 0){
@@ -184,6 +183,79 @@
                           </ng-container>
                                                   
                     }
+                    @if(activeIndex === 3){
+                        <ng-container>
+                            <div class="profileInfoWrapper">
+                                <mat-expansion-panel [expanded]="true">
+                                    <mat-expansion-panel-header>
+                                        <mat-panel-title>Code Generation Permissions</mat-panel-title>
+                                    </mat-expansion-panel-header>
+                                    <div class="expension-panel-body">
+                                        <form class="profileForm" [formGroup]="codeGenPermissionForm">
+                                            <div class="form-group">
+                                                <mat-label class="body-medium form-label">Permission Type<span
+                                                        class="text-danger">*</span></mat-label>
+                                                <mat-radio-group formControlName="template_type" color="primary"
+                                                    (change)="onCodeGenPermissionChange($event)">
+                                                    <mat-radio-button *ngFor="let permission of codeGenPermissions"
+                                                        class="example-radio-button pr-2" [value]="permission">
+                                                        {{ permission }}
+                                                    </mat-radio-button>
+                                                </mat-radio-group>
+                                            </div>
+                                            <ng-container [ngSwitch]="codeGenPermissionForm.value.template_type">
+                                                <div *ngSwitchCase="'Global'" class="form-group">
+                                                    <p class="body-bold globalNote">Note : <span class="subtitle">Code
+                                                            generation can be accessed by everyone.</span></p>
+                                                </div>
+                                                <div *ngSwitchCase="'Doctor'" class="form-group">
+                                                    <app-permission-dropdown [formGroup]="codeGenPermissionForm"
+                                                        [formControlName]="'visibility_to'"
+                                                        [controlLabel]="'Select Doctor'" [dropdownOption]="doctorList"
+                                                        [searchByLabel]="'search by doctor name'"
+                                                        [isRequired]="true"></app-permission-dropdown>
+                                                    <p class="body-bold globalNote">Note : <span class="subtitle">By
+                                                            default, all doctors under this
+                                                            category will have access. To limit access, manually select
+                                                            specific doctors
+                                                            below.</span></p>
+                                                </div>
+                                                <div *ngSwitchCase="'Organisation'" class="form-group">
+                                                    <app-permission-dropdown [formGroup]="codeGenPermissionForm"
+                                                        [formControlName]="'organisations'"
+                                                        [controlLabel]="'Select Organizations'"
+                                                        [dropdownOption]="organizationList"
+                                                        [searchByLabel]="'search by organization name'"
+                                                        (isValueSelected)="onCodeGenOrganisationSelected($event)"
+                                                        [isRequired]="true"
+                                                        (onRemoveFromSelection)="onCodeGenOrganisationRemoved($event)">
+                                                    </app-permission-dropdown>
+                                                    <ng-container
+                                                        *ngIf="orgSelectedDoctors && orgSelectedDoctors.length > 0">
+                                                        <app-permission-dropdown [formGroup]="codeGenPermissionForm"
+                                                            [formControlName]="'visibility_to'"
+                                                            [controlLabel]="'Select Doctor'"
+                                                            [dropdownOption]="orgSelectedDoctors"
+                                                            [searchByLabel]="'search by doctor name'">
+                                                        </app-permission-dropdown>
+                                                    </ng-container>
+                                                    <p class="body-bold globalNote">Note : <span class="subtitle">By
+                                                            default, all doctors under this
+                                                            category will have access. To limit access, manually select
+                                                            specific doctors.</span></p>
+                                                </div>
+                                            </ng-container>
+                                            <button type="button" class="action-btn" (click)="onSaveCodeGenPermission()"
+                                                [disabled]="codeGenPermissionForm.invalid" style="margin-top: 24px;">
+                                                <p class="body-medium mb-0">Save</p>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </mat-expansion-panel>
+                            </div>
+                        </ng-container>
+
+                    }
                 </div>
                 }@else if (authService.loginRole === roles.ROLE_D || authService.loginRole === roles.ROLE_N) {
                 <div class="settingPanelWrapper">
@@ -268,6 +340,7 @@
                                                     class="w-100 custom-form-control" readonly>
                                             </mat-form-field>
                                         </div>
+
                                         <button type="button" class="action-btn" (click)="openConfrmationDialog()"
                                             [disabled]="profileForm.invalid">
                                             <p class="body-medium mb-0">Update</p>
