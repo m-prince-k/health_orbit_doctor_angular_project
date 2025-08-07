@@ -1799,15 +1799,15 @@ export class DrNewConversationComponent implements OnInit {
     }).afterClosed().subscribe({
       next: (isRetry: boolean) => {
         if (isRetry) {
-          this.commonService.showLoader();
-           /**
-               * PURPOSE: Fetch admin code generation permission settings for the doctor.
-               * WHY: This GET API call retrieves the current admin settings for code generation permissions (such as which doctors, organizations, or global access is enabled) from the backend.
-               * The response is used to determine and filter access or features in this component based on admin configuration.
-               */
-           this.doctorService.getApplicationSettingByKey('is_use_medical_codes').subscribe({
-            next: (response: any) => {
-              if (response?.data?.is_use_medical_codes === true) {
+          /**
+           * PURPOSE: Fetch admin code generation permission settings for the doctor.
+           * WHY: This GET API call retrieves the current admin settings for code generation permissions (such as which doctors, organizations, or global access is enabled) from the backend.
+           * The response is used to determine and filter access or features in this component based on admin configuration.
+          */
+         this.doctorService.getApplicationSettingByKey('is_use_medical_codes').subscribe({
+           next: (response: any) => {
+             if (response?.data?.is_use_medical_codes === true) {
+                this.commonService.showLoader();
                 this.generateCodes();
               }
             },
