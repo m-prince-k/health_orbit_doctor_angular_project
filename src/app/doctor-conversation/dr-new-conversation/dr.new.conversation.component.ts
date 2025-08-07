@@ -60,6 +60,7 @@ import { MatRadioChange } from '@angular/material/radio';
 import { SummaryComponent } from './summary/summary.component';
 import { NotificationBannerComponent } from '../../shared/components/notification-banner/notification-banner.component';
 import { NotificationBannerService } from '../../shared/services/notification-banner.service';
+import { DoctorService } from '../../shared/services/doctor.service';
 
 export interface uppendValue {
   summary: string;
@@ -184,6 +185,7 @@ export class DrNewConversationComponent implements OnInit {
   askAiService = inject(AskAiService);
   templeteService = inject(TemplateService);
   notificationBannerService = inject(NotificationBannerService);
+  doctorService = inject(DoctorService);
 
 
   collapse_btn: boolean = false;
@@ -935,7 +937,21 @@ export class DrNewConversationComponent implements OnInit {
                 true
               );
               this.optimizeTranscriptFailed = false;
-              this.generateCodes();
+               /**
+               * PURPOSE: Fetch admin code generation permission settings for the doctor.
+               * WHY: This GET API call retrieves the current admin settings for code generation permissions (such as which doctors, organizations, or global access is enabled) from the backend.
+               * The response is used to determine and filter access or features in this component based on admin configuration.
+               */
+               this.doctorService.getApplicationSettingByKey('is_use_medical_codes').subscribe({
+                next: (response: any) => {
+                  if (response?.data?.is_use_medical_codes === true) {
+                    this.generateCodes();
+                  }
+                },
+                error: (err: any) => {
+                  console.error('Failed to fetch admin setting', err);
+                }
+              });
               if(!isRetry){
                 this.Create();
               }
@@ -1784,7 +1800,21 @@ export class DrNewConversationComponent implements OnInit {
       next: (isRetry: boolean) => {
         if (isRetry) {
           this.commonService.showLoader();
-          this.generateCodes();
+           /**
+               * PURPOSE: Fetch admin code generation permission settings for the doctor.
+               * WHY: This GET API call retrieves the current admin settings for code generation permissions (such as which doctors, organizations, or global access is enabled) from the backend.
+               * The response is used to determine and filter access or features in this component based on admin configuration.
+               */
+           this.doctorService.getApplicationSettingByKey('is_use_medical_codes').subscribe({
+            next: (response: any) => {
+              if (response?.data?.is_use_medical_codes === true) {
+                this.generateCodes();
+              }
+            },
+            error: (err: any) => {
+              console.error('Failed to fetch admin setting', err);
+            }
+          });
         }
       }
     })
