@@ -21,7 +21,7 @@ export class ChangelogService {
  * Fetch changelog for platform like 'web' or 'mobile'
  */
   getPublicChangelog(platform: string = 'web'): Observable<ChangelogResponse> {
-    return this.httpClient.get<ChangelogResponse>('https://dev-api.healthorbit.ai/api/v1/versions', {
+    return this.httpClient.get<ChangelogResponse>(environment.url + 'versions', {
       params: { platform },
       headers: {},
       withCredentials: false
@@ -51,7 +51,7 @@ export class ChangelogService {
    */
 
   listAllVersions(params: any = {}): Observable<ChangelogResponse> {
-    return this.httpClient.get<ChangelogResponse>('https://dev-api.healthorbit.ai/api/v1/admin/versions', { params });
+    return this.httpClient.get<ChangelogResponse>( environment.url + 'admin/versions', { params });
   }
 
 
@@ -65,7 +65,7 @@ export class ChangelogService {
    * ============================================================
    */
   updateVersion(id: number, payload: Partial<ChangelogRawEntry>): Observable<any> {
-    return this.httpClient.post(`https://dev-api.healthorbit.ai/api/v1/admin/versions/${id}`, payload);
+    return this.httpClient.post(environment.url + 'admin/versions/' + id, payload);
   }
 
   /**
@@ -77,7 +77,7 @@ export class ChangelogService {
    * ============================================================
    */
   createVersion(payload: Partial<ChangelogRawEntry>): Observable<any> {
-    return this.httpClient.post('https://dev-api.healthorbit.ai/api/v1/admin/versions', payload);
+    return this.httpClient.post( environment.url + 'admin/versions', payload);
   }
 
   /**
@@ -89,6 +89,6 @@ export class ChangelogService {
    * ============================================================
    */
   deleteVersion(id: number): Observable<any> {
-    return this.httpClient.post(`https://dev-api.healthorbit.ai/api/v1/admin/versions/${id}/delete`, {});
+    return this.httpClient.post(environment.url + 'admin/versions/' + id + '/delete', {});
   }
 }
