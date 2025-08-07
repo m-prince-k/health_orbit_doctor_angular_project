@@ -108,7 +108,7 @@ export class DrSidebarComponent implements OnInit {
             label: 'Change Log',
             icon: '../../../assets/icons/changelog.svg',
             activeRouteClass: ['active-route'],
-            url: '/home/organisation/chnagelogs'
+            url: '/home/organisation/changelogs'
         },
         {
             label: 'Settings',
