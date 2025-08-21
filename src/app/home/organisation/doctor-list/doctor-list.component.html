@@ -73,7 +73,7 @@
     <ng-container matColumnDef="OTP Status">
       <th mat-header-cell *matHeaderCellDef mat-sort-header="otp_status">OTP Status</th>
       <td mat-cell *matCellDef="let element">
-        <mat-slide-toggle [checked]="element.isOtpEnabled" (change)="changeOTPStatus(element.id, $event)" color="primary"></mat-slide-toggle>
+        <mat-slide-toggle [checked]="element.isOtpEnabled === 1 ? true : false" (change)="changeOTPStatus(element.id, $event)" color="primary"></mat-slide-toggle>
       </td>
     </ng-container>
     <ng-container matColumnDef="Suspended">
