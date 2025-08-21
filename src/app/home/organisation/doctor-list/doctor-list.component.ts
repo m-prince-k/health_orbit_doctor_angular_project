@@ -14,6 +14,7 @@ import { FeaturesFlagComponent } from '../../../shared/components/features-flag/
 import { CommonService } from '../../../shared/services/common.service';
 import { AuthService } from '../../../shared/services/auth.service';
 import { DateService } from '../../../shared/services/date.service';
+import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 
 @Component({
     selector: 'app-doctor-list',
@@ -24,7 +25,7 @@ import { DateService } from '../../../shared/services/date.service';
 export class DoctorListComponent {
 
   @Input() isDashboard:boolean = false;
-  displayedColumns: string[] = ['Sr no', 'Doctor Name', 'Email', 'Role', 'Specialities', 'Country', 'Organization Name', 'Created Date', 'Actions'];
+  displayedColumns: string[] = ['Sr no', 'Doctor Name', 'Email', 'Role', 'Specialities', 'Country', 'Organization Name', 'Created Date', 'OTP Status', 'Suspended', 'Actions'];
   dataSource = <any>([]);
   pagination: HistoryPayload = {
     search_key: '',
@@ -176,6 +177,13 @@ export class DoctorListComponent {
     });
   }
 
+  changeOTPStatus(doctorId: string, event: MatSlideToggleChange) {
+    console.log(doctorId, event);
+  }
+
+  suspendDoctor(doctorId: string, event: MatSlideToggleChange) {
+    console.log(doctorId, event);
+  }
 
   exportToCSV(){
     this.doctorService.downloadDoctorReport().subscribe({
