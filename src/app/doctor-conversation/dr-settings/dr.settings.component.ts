@@ -940,13 +940,10 @@ export class DrSettingsComponent {
                         organisations: this.organizationList?.filter(org => metaData.organization_ids?.includes(org.id)) || [],
                         visibility_to: this.doctorList?.filter(doc => metaData.doctor_ids?.includes(doc.id)) || []
                     });
-                    console.log('this.codeGenPermissionForm', this.codeGenPermissionForm.value);
                     // --- END CHANGES ---
-                    console.log('Saved permissions loaded:', metaData);
                 }
             },
             error: (error: HttpErrorResponse) => {
-                console.error('Error loading saved permissions:', error);
             }
         });
     }
@@ -970,7 +967,6 @@ export class DrSettingsComponent {
                 if (response && response?.status === 200) {
                     // Filter for doctors only (same logic as template-create-form)
                     this.doctorList = response.data.filter((doctorList: any) => doctorList.role === Role.ROLE_D);
-                    console.log('this.doctorList', this.doctorList);
                 }
             },
             error: (error: HttpErrorResponse) => {
@@ -1035,11 +1031,9 @@ export class DrSettingsComponent {
                     this.doctorService.getCodeGenPermission().subscribe({
                         next: (getResponse: any) => {
                             if (getResponse && getResponse.status === 200) {
-                                console.log('Code Generation Permission refreshed:', getResponse.data);
                             }
                         },
                         error: (getError: HttpErrorResponse) => {
-                            console.error('Error refreshing code generation permission:', getError);
                         }
                     });
                 }

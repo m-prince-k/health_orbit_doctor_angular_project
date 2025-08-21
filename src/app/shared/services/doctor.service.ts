@@ -33,6 +33,8 @@ export class DoctorService {
   private PATIENT_META_DATA = 'admin-settings';
   private PATIENT_GET_META_DATA = 'admin-settings';
   private CODE_GET_CODE_GENERATION = 'application-settings/{key}';
+  private ENABLE_OTP_FOR_DOCTOR = 'user/login-with-otp';
+  private SUSPEND_DOCTOR = 'user/suspension';
 
  
 
@@ -171,5 +173,18 @@ export class DoctorService {
     const url = `${environment.url}${this.CODE_GET_CODE_GENERATION.replace('{key}', key)}`;
     return this.httpClient.get(url);
   }
+
+
+  // enable otp for doctor from admin
+  enableOtpForDoctor(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.ENABLE_OTP_FOR_DOCTOR}`, payload);
+  }
+
+  // suspend doctor from admin
+  suspendDoctor(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.SUSPEND_DOCTOR}`, payload);
+  }
+
+
 
 }

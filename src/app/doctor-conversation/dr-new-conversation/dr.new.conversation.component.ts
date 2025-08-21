@@ -949,7 +949,6 @@ export class DrNewConversationComponent implements OnInit {
                   }
                 },
                 error: (err: any) => {
-                  console.error('Failed to fetch admin setting', err);
                 }
               });
               if(!isRetry){
@@ -1812,7 +1811,6 @@ export class DrNewConversationComponent implements OnInit {
               }
             },
             error: (err: any) => {
-              console.error('Failed to fetch admin setting', err);
             }
           });
         }

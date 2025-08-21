@@ -15,6 +15,8 @@ import { CommonService } from '../../../shared/services/common.service';
 import { AuthService } from '../../../shared/services/auth.service';
 import { DateService } from '../../../shared/services/date.service';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import { ToasterService } from '../../../shared/services/toaster.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
     selector: 'app-doctor-list',
@@ -44,7 +46,7 @@ export class DoctorListComponent {
   commonService = inject(CommonService);
   authService = inject(AuthService);
   dateService = inject(DateService);
-
+  toasterService = inject(ToasterService);
   ngOnInit() {
     this.searchForm = new FormGroup({
       search: new FormControl('')
@@ -89,6 +91,8 @@ export class DoctorListComponent {
                 country:doctorList.country_name,
                 createdDate: doctorList.created_at && this.dateService.formatToDDMMYYYY(doctorList.created_at),
                 orgName: doctorList.created_by ? doctorList.created_by : 'Individual' ,
+                isOtpEnabled: doctorList.requires_otp,
+                isSuspended: doctorList.is_suspended,
                 actions: '' }
             });
           } else {
@@ -178,11 +182,49 @@ export class DoctorListComponent {
   }
 
   changeOTPStatus(doctorId: string, event: MatSlideToggleChange) {
-    console.log(doctorId, event);
+    const payload = {
+      user_id: doctorId,
+    };
+    this.doctorService.enableOtpForDoctor(payload).subscribe({
+      next:(response:any)=>{
+        if(response?.status === 200){
+          this.toasterService.showToaster({
+            title: 'Success',
+            message: response?.message
+          }, 'success-light');
+          this.searchFunction(this.searchForm.get('search')?.value || '');
+        }
+      },
+      error:(error:HttpErrorResponse)=>{
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: error?.error?.message || error?.error
+        }, 'error-light')
+      }
+    })
   }
 
   suspendDoctor(doctorId: string, event: MatSlideToggleChange) {
-    console.log(doctorId, event);
+    const payload = {
+      user_id: doctorId,
+    };
+    this.doctorService.suspendDoctor(payload).subscribe({
+      next:(response:any)=>{
+        if(response?.status === 200){
+          this.toasterService.showToaster({
+            title: 'Success',
+            message: response?.message
+          }, 'success-light')
+          this.searchFunction(this.searchForm.get('search')?.value || '')
+        }
+      },
+      error:(error:HttpErrorResponse)=>{
+        this.toasterService.showToaster({
+          title: 'Error',
+          message: error?.error?.message || error?.error
+        }, 'error-light')
+      }
+    })
   }
 
   exportToCSV(){

@@ -80,7 +80,6 @@ export class LoginComponent implements AfterViewChecked {
 
     this.forgotPassForm = new FormGroup({
       email: new FormControl('', [Validators.required, emailValidator]),
-      
       new_password: new FormControl('', [Validators.required, passStrenValidator, Validators.minLength(12), Validators.maxLength(20), spaceNotAllowed]),
       c_new_assword: new FormControl('', [Validators.required])
     }, {
@@ -105,6 +104,7 @@ export class LoginComponent implements AfterViewChecked {
         email: this.loginForm.get('email')?.value,
         password: this.loginForm.get('password')?.value,
         remember: this.remember_Me,
+        bypass_encryption: true
       }
       this.captchaService.execute('login').subscribe({
         next: (response: string) => {
@@ -170,11 +170,27 @@ export class LoginComponent implements AfterViewChecked {
         }
         this.pendoService.sendMetaData(res?.data)
       },
-      error: (err) => {
-        this.toasterService.showToaster({
-          title: 'Error',
-          message: err?.error?.message
-        }, 'error-light')
+      error: (err:HttpErrorResponse) => {
+        if (Object.hasOwn(err?.error, 'verified') && !err?.error?.verified && err?.error?.status === 401) {
+          this.loginOTP = true;
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'success-light');
+          return;
+        }else if(err?.status === 403){
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light')
+          return;
+        }else{
+          this.toasterService.showToaster({
+            title: 'Error',
+            message: err?.error?.message
+          }, 'error-light');
+          return;
+        }
       }
     });
   }
@@ -198,20 +214,22 @@ export class LoginComponent implements AfterViewChecked {
               title: 'Success',
               message: res?.message
             }, 'success-light')
-            this.login();
-            const encryptedToken = this.encryptionService.encrypt(res.data.token);
+            const encryptedToken = this.encryptionService.encrypt(res.data?.user?.token);
             localStorage.setItem('token', encryptedToken);
-            localStorage.setItem('role', res.data.role);
-            localStorage.setItem('roleId', res.data.role_id.toString());
-            const encryptedData = this.encryptionService.encrypt(res.data);
+            localStorage.setItem('role', res.data.user?.role);
+            localStorage.setItem('roleId', res.data.user?.role_id.toString());
+            const encryptedData = this.encryptionService.encrypt(res.data.user);
             localStorage.setItem('userData', encryptedData);
-            if (res?.data?.role_id === RoleCode.ROLE_A) {
+            this.authService.userData$.update((prevValue) => prevValue = { ...res.data.user });
+            if (res?.data?.user?.role_id === RoleCode.ROLE_A) {
               this.routerService.navigateByUrl('/home/organisation/dashboard');
-            } else if (res?.data?.role_id === RoleCode.ROLE_O) {
+            } else if (res?.data?.user?.role_id === RoleCode.ROLE_O) {
               this.routerService.navigateByUrl('/home/doctor/dashboard');
-            } else if (res?.data?.role_id === RoleCode.ROLE_D) {
-              localStorage.setItem('doctorId', res.data.id.toString());
+            } else if (res?.data?.user?.role_id === RoleCode.ROLE_D) {
+              localStorage.setItem('doctorId', res.data.user.id.toString());
               this.routerService.navigateByUrl('/doctor/home');
+            } else if (res?.data?.user?.role_id === RoleCode.ROLE_S) {
+              this.routerService.navigateByUrl('/home/sales/user-list');
             }
             this.toasterService.showToaster({
               title: 'Success',
@@ -402,7 +420,6 @@ export class LoginComponent implements AfterViewChecked {
   ngAfterViewChecked() {
   }
 
- 
 
   rememberMe(event: MatCheckboxChange) {
     this.remember_Me = event.checked;

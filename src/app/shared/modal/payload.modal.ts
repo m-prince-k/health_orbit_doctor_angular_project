@@ -195,7 +195,9 @@ export interface DoctorDetails {
   created_at: string
   created_by: string
   updated_at: string
-  deleted_at: string
+  deleted_at: string,
+  requires_otp: boolean,
+  is_suspended: boolean | number
 
 }
 

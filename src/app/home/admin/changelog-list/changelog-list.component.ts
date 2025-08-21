@@ -60,12 +60,10 @@ export class ChangelogListComponent implements AfterViewChecked {
       ...payload
     };
 
-    console.log('Loading changelogs with params:', queryParams);
     this.loading = true;
 
     this.changelogService.listAllVersions(queryParams).subscribe({
       next: (response: any) => {
-        console.log('API Response:', response);
         this.loading = false;
         if (response && response.data) {
           this.dataSource = response.data.map((item: any) => {
@@ -94,17 +92,14 @@ export class ChangelogListComponent implements AfterViewChecked {
             };
           });
 
-          console.log('Processed dataSource:', this.dataSource);
           this.totalCount = response.meta?.total || response.data.length;
           this.pagination.page = response.meta?.current_page || 1;
           this.pagination.per_page = response.meta?.per_page || 10;
         } else {
-          console.log('No data in response or response is null');
           this.dataSource = [];
         }
       },
       error: (err) => {
-        console.error('Error loading changelogs:', err);
         this.loading = false;
         this.dataSource = [];
       }
@@ -381,7 +376,6 @@ setupSearchHandler() {
    */
   performSearch() {
     const searchValue = this.searchForm.get('search')?.value;
-    console.log('Manual search triggered:', searchValue);
     this.pagination.search_key = searchValue;
     this.pagination.page = 1;
     this.loadChangelogs();
