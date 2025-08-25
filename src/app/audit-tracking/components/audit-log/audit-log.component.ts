@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewChild } from '@angular/core';
 import { AuditTrackingService } from '../../service/audit-tracking.service';
 import { Subject, takeUntil } from 'rxjs';
 import { SharedModule } from '../../../shared/shared.module';
@@ -37,6 +37,9 @@ export class AuditLogComponent {
   commonService = inject(CommonService);
   dialog = inject(MatDialog);
 
+  @ViewChild("matPaginator") paginator!: MatPaginator;
+
+
   paginationConfig = {
     page: 1,
     per_page: 10,
@@ -51,6 +54,10 @@ export class AuditLogComponent {
   ngOnInit() {
     this.fetchLogAcitivity();
     this.initForm();
+  }
+
+  getIndex(index: number): number {
+    return index + 1 + this.paginator.pageIndex * this.paginator.pageSize;
   }
 
   filterLog(event: any) {

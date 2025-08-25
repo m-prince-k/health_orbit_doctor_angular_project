@@ -255,3 +255,14 @@ mat-form-field.form-field {
 .formLogo:hover{
     cursor: pointer;
 }
+
+
+.accountSuspendedWrapper{
+    .title{
+        color : $Error_500;
+        text-align: center;
+    }
+    img{
+        text-align: center;
+    }
+}
