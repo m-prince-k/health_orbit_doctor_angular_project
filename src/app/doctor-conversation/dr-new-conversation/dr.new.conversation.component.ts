@@ -458,7 +458,16 @@ export class DrNewConversationComponent implements OnInit {
       this.progressComponent.setStepStatus(1, { active: false, completed: true, error: false });
       this.recordingService.audioBlob$.set(undefined);
       this.notificationBannerService.hideNotification();
-    } else {
+    } else if(!transcript){
+      this.transcript_value = 'The audio file appears to be either corrupted or contains complete silence, which is why no transcript was generated.';
+      this.isTranscriptGenerated = true;
+      this.transcriptToggaled = false;
+      this.collapse_btn = true;
+      this.progressComponent.setStepStatus(1, { active: false, completed: true, error: false });
+      this.recordingService.audioBlob$.set(undefined);
+      this.notificationBannerService.hideNotification();
+    } 
+    else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
       this.collapse_btn = false;
