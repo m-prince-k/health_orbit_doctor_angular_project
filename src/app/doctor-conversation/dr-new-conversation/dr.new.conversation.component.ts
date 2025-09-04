@@ -459,7 +459,7 @@ export class DrNewConversationComponent implements OnInit {
       this.recordingService.audioBlob$.set(undefined);
       this.notificationBannerService.hideNotification();
     } else if(!transcript){
-      this.transcript_value = 'Transcript is empty';
+      this.transcript_value = 'The audio file appears to be either corrupted or contains complete silence, which is why no transcript was generated.';
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
