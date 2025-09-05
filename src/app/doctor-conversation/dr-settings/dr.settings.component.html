@@ -131,7 +131,8 @@
                                                 <textarea matInput class="custom-form-control custom-scroll"
                                                     placeholder="Enter android version...."
                                                     formControlName="android_version">   </textarea>
-                                                <mat-checkbox class="example-margin" formControlName="force_update_android" color="primary">Force
+                                                <mat-checkbox class="example-margin"
+                                                    formControlName="force_update_android" color="primary">Force
                                                     Update</mat-checkbox>
                                             </mat-form-field>
                                         </div>
@@ -141,8 +142,8 @@
                                                 <textarea matInput class="custom-form-control custom-scroll"
                                                     placeholder="Enter IOS version...."
                                                     formControlName="ios_version"></textarea>
-                                                <mat-checkbox class="example-margin"
-                                                    formControlName="force_update_ios" color="primary">Force
+                                                <mat-checkbox class="example-margin" formControlName="force_update_ios"
+                                                    color="primary">Force
                                                     Update</mat-checkbox>
                                             </mat-form-field>
                                         </div>
@@ -165,95 +166,129 @@
                     </ng-container>
                     }
                     @if(activeIndex === 2){
-                        <ng-container>
-                            <div class="profileInfoWrapper">
-                              <mat-expansion-panel [expanded]="true">
+                    <ng-container>
+                        <div class="profileInfoWrapper">
+                            <mat-expansion-panel [expanded]="true">
                                 <mat-expansion-panel-header>
-                                  <mat-panel-title>Patient Meta Data Settings</mat-panel-title>
+                                    <mat-panel-title>Patient Meta Data Settings</mat-panel-title>
                                 </mat-expansion-panel-header>
-                          
+
                                 <div class="expension-panel-body toggle-row">
-                                  <mat-label class="body-medium custom-label">Enable Patient Meta Data</mat-label>
-                                  <mat-slide-toggle 
-                                    [checked]="patientMetaToggleChecked" color="primary"  (change)="onPatientMetaToggle($event)">
-                                  </mat-slide-toggle>
+                                    <mat-label class="body-medium custom-label">Enable Patient Meta Data</mat-label>
+                                    <mat-slide-toggle [checked]="patientMetaToggleChecked" color="primary"
+                                        (change)="onPatientMetaToggle($event)">
+                                    </mat-slide-toggle>
                                 </div>
-                              </mat-expansion-panel>
-                            </div>
-                          </ng-container>
-                                                  
+                            </mat-expansion-panel>
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Transcription Limit</mat-panel-title>
+                                </mat-expansion-panel-header>
+
+                                <div class="expension-panel-body">
+                                    <form [formGroup]="transcriptionLimitForm">
+                                        <div class="form-group">
+                                            <mat-label class="body-medium custom-label">Limit <span
+                                                    class="text-danger">*</span></mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <input type="number" matInput class="custom-form-control"
+                                                    formControlName="limit">
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="form-group">
+                                            <app-permission-dropdown [formGroup]="transcriptionLimitForm"
+                                                [formControlName]="'user_ids'" [controlLabel]="'Select Doctor'"
+                                                [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
+                                                [isRequired]="true"></app-permission-dropdown>
+                                        </div>
+                                       <div class="toggle-row py-4">
+                                        <mat-label class="body-medium custom-label">Set Global Limit</mat-label>
+                                        <mat-slide-toggle [checked]="transcriptionLimitToggleChecked" color="primary"
+                                            (change)="onTranscriptionLimitToggle($event)">
+                                        </mat-slide-toggle>
+                                       </div>
+                                    </form>
+                                    <button type="button" class="action-btn" (click)="onSaveTranscriptionLimit()"
+                                        [disabled]="transcriptionLimitForm.invalid" style="margin-top: 24px;">
+                                        <p class="body-medium mb-0">Save</p>
+                                    </button>
+                                </div>
+                            </mat-expansion-panel>
+                        </div>
+                    </ng-container>
+
                     }
                     @if(activeIndex === 3){
-                        <ng-container>
-                            <div class="profileInfoWrapper">
-                                <mat-expansion-panel [expanded]="true">
-                                    <mat-expansion-panel-header>
-                                        <mat-panel-title>Code Generation Permissions</mat-panel-title>
-                                    </mat-expansion-panel-header>
-                                    <div class="expension-panel-body">
-                                        <form class="profileForm" [formGroup]="codeGenPermissionForm">
-                                            <div class="form-group">
-                                                <mat-label class="body-medium form-label">Permission Type<span
-                                                        class="text-danger">*</span></mat-label>
-                                                <mat-radio-group formControlName="template_type" color="primary"
-                                                    (change)="onCodeGenPermissionChange($event)">
-                                                    <mat-radio-button *ngFor="let permission of codeGenPermissions"
-                                                        class="example-radio-button pr-2" [value]="permission">
-                                                        {{ permission }}
-                                                    </mat-radio-button>
-                                                </mat-radio-group>
+                    <ng-container>
+                        <div class="profileInfoWrapper">
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Code Generation Permissions</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <form class="profileForm" [formGroup]="codeGenPermissionForm">
+                                        <div class="form-group">
+                                            <mat-label class="body-medium form-label">Permission Type<span
+                                                    class="text-danger">*</span></mat-label>
+                                            <mat-radio-group formControlName="template_type" color="primary"
+                                                (change)="onCodeGenPermissionChange($event)">
+                                                <mat-radio-button *ngFor="let permission of codeGenPermissions"
+                                                    class="example-radio-button pr-2" [value]="permission">
+                                                    {{ permission }}
+                                                </mat-radio-button>
+                                            </mat-radio-group>
+                                        </div>
+                                        <ng-container [ngSwitch]="codeGenPermissionForm.value.template_type">
+                                            <div *ngSwitchCase="'Global'" class="form-group">
+                                                <p class="body-bold globalNote">Note : <span class="subtitle">Code
+                                                        generation can be accessed by everyone.</span></p>
                                             </div>
-                                            <ng-container [ngSwitch]="codeGenPermissionForm.value.template_type">
-                                                <div *ngSwitchCase="'Global'" class="form-group">
-                                                    <p class="body-bold globalNote">Note : <span class="subtitle">Code
-                                                            generation can be accessed by everyone.</span></p>
-                                                </div>
-                                                <div *ngSwitchCase="'Doctor'" class="form-group">
+                                            <div *ngSwitchCase="'Doctor'" class="form-group">
+                                                <app-permission-dropdown [formGroup]="codeGenPermissionForm"
+                                                    [formControlName]="'visibility_to'" [controlLabel]="'Select Doctor'"
+                                                    [dropdownOption]="doctorList"
+                                                    [searchByLabel]="'search by doctor name'"
+                                                    [isRequired]="true"></app-permission-dropdown>
+                                                <p class="body-bold globalNote">Note : <span class="subtitle">By
+                                                        default, all doctors under this
+                                                        category will have access. To limit access, manually select
+                                                        specific doctors
+                                                        below.</span></p>
+                                            </div>
+                                            <div *ngSwitchCase="'Organisation'" class="form-group">
+                                                <app-permission-dropdown [formGroup]="codeGenPermissionForm"
+                                                    [formControlName]="'organisations'"
+                                                    [controlLabel]="'Select Organizations'"
+                                                    [dropdownOption]="organizationList"
+                                                    [searchByLabel]="'search by organization name'"
+                                                    (isValueSelected)="onCodeGenOrganisationSelected($event)"
+                                                    [isRequired]="true"
+                                                    (onRemoveFromSelection)="onCodeGenOrganisationRemoved($event)">
+                                                </app-permission-dropdown>
+                                                <ng-container
+                                                    *ngIf="orgSelectedDoctors && orgSelectedDoctors.length > 0">
                                                     <app-permission-dropdown [formGroup]="codeGenPermissionForm"
                                                         [formControlName]="'visibility_to'"
-                                                        [controlLabel]="'Select Doctor'" [dropdownOption]="doctorList"
-                                                        [searchByLabel]="'search by doctor name'"
-                                                        [isRequired]="true"></app-permission-dropdown>
-                                                    <p class="body-bold globalNote">Note : <span class="subtitle">By
-                                                            default, all doctors under this
-                                                            category will have access. To limit access, manually select
-                                                            specific doctors
-                                                            below.</span></p>
-                                                </div>
-                                                <div *ngSwitchCase="'Organisation'" class="form-group">
-                                                    <app-permission-dropdown [formGroup]="codeGenPermissionForm"
-                                                        [formControlName]="'organisations'"
-                                                        [controlLabel]="'Select Organizations'"
-                                                        [dropdownOption]="organizationList"
-                                                        [searchByLabel]="'search by organization name'"
-                                                        (isValueSelected)="onCodeGenOrganisationSelected($event)"
-                                                        [isRequired]="true"
-                                                        (onRemoveFromSelection)="onCodeGenOrganisationRemoved($event)">
+                                                        [controlLabel]="'Select Doctor'"
+                                                        [dropdownOption]="orgSelectedDoctors"
+                                                        [searchByLabel]="'search by doctor name'">
                                                     </app-permission-dropdown>
-                                                    <ng-container
-                                                        *ngIf="orgSelectedDoctors && orgSelectedDoctors.length > 0">
-                                                        <app-permission-dropdown [formGroup]="codeGenPermissionForm"
-                                                            [formControlName]="'visibility_to'"
-                                                            [controlLabel]="'Select Doctor'"
-                                                            [dropdownOption]="orgSelectedDoctors"
-                                                            [searchByLabel]="'search by doctor name'">
-                                                        </app-permission-dropdown>
-                                                    </ng-container>
-                                                    <p class="body-bold globalNote">Note : <span class="subtitle">By
-                                                            default, all doctors under this
-                                                            category will have access. To limit access, manually select
-                                                            specific doctors.</span></p>
-                                                </div>
-                                            </ng-container>
-                                            <button type="button" class="action-btn" (click)="onSaveCodeGenPermission()"
-                                                [disabled]="codeGenPermissionForm.invalid" style="margin-top: 24px;">
-                                                <p class="body-medium mb-0">Save</p>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </mat-expansion-panel>
-                            </div>
-                        </ng-container>
+                                                </ng-container>
+                                                <p class="body-bold globalNote">Note : <span class="subtitle">By
+                                                        default, all doctors under this
+                                                        category will have access. To limit access, manually select
+                                                        specific doctors.</span></p>
+                                            </div>
+                                        </ng-container>
+                                        <button type="button" class="action-btn" (click)="onSaveCodeGenPermission()"
+                                            [disabled]="codeGenPermissionForm.invalid" style="margin-top: 24px;">
+                                            <p class="body-medium mb-0">Save</p>
+                                        </button>
+                                    </form>
+                                </div>
+                            </mat-expansion-panel>
+                        </div>
+                    </ng-container>
 
                     }
                 </div>
@@ -646,7 +681,8 @@
                                         <div class="form-control-group">
                                             <mat-label class="body-medium custom-form-label">Name</mat-label>
                                             <mat-form-field class="w-100 custom-form-field">
-                                                <input type="text" matInput class="w-100 custom-form-control" formControlName="name" placeholder="Enter organisation name">
+                                                <input type="text" matInput class="w-100 custom-form-control"
+                                                    formControlName="name" placeholder="Enter organisation name">
                                             </mat-form-field>
                                         </div>
                                         <div class="form-control-group">
@@ -689,7 +725,8 @@
 
                                         <div class="form-group d-flex align-items-center justify-content-between">
                                             <mat-label>Share multi session report</mat-label>
-                                            <mat-slide-toggle formControlName="share_patient_history" color="primary"></mat-slide-toggle>
+                                            <mat-slide-toggle formControlName="share_patient_history"
+                                                color="primary"></mat-slide-toggle>
                                         </div>
 
                                         <button type="button" class="action-btn" (click)="openConfrmationDialog()"
@@ -706,11 +743,13 @@
                                 <div class="expension-panel-body">
                                     <form class="changePasswordForm" [formGroup]="changePasswordForm">
                                         <div class="form-control-group">
-                                            <mat-label class="body-medium custom-form-label">Current Password</mat-label>
+                                            <mat-label class="body-medium custom-form-label">Current
+                                                Password</mat-label>
                                             <mat-form-field class="custom-form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isPasswordVisible ? 'password' : 'text'"
-                                                    class="input-control custom-form-control" formControlName="current_password">
+                                                    class="input-control custom-form-control"
+                                                    formControlName="current_password">
                                                 <mat-icon matSuffix
                                                     (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
                                                     'visibility':'visibility_off'}} </mat-icon>
@@ -722,7 +761,8 @@
                                             <mat-form-field class="custom-form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isNPasswordVisible ? 'password' : 'text'"
-                                                    class="input-control custom-form-control" formControlName="new_password"
+                                                    class="input-control custom-form-control"
+                                                    formControlName="new_password"
                                                     (input)="checkPasswordValidation($event)">
                                                 <mat-icon matSuffix
                                                     (click)="isNPasswordVisible = !isNPasswordVisible">{{isNPasswordVisible?
@@ -741,11 +781,13 @@
                                             </ul>
                                         </div>
                                         <div class="form-control-group">
-                                            <mat-label class="body-medium custom-form-label">Confirm Password</mat-label>
+                                            <mat-label class="body-medium custom-form-label">Confirm
+                                                Password</mat-label>
                                             <mat-form-field class="custom-form-field">
                                                 <input matInput placeholder="Enter password"
                                                     [type]="!isCPasswordVisible ? 'password' : 'text'"
-                                                    class="input-control custom-form-control" formControlName="confirm_password">
+                                                    class="input-control custom-form-control"
+                                                    formControlName="confirm_password">
                                                 <mat-icon matSuffix
                                                     (click)="isCPasswordVisible = !isCPasswordVisible">{{isCPasswordVisible?
                                                     'visibility':'visibility_off'}} </mat-icon>
