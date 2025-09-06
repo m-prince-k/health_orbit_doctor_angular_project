@@ -361,7 +361,6 @@ export class DrSettingsComponent {
             firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
                     this.modalRef.close();
-
                 }
             }).catch((error: HttpErrorResponse) => {
                 if (error) {
@@ -558,8 +557,8 @@ export class DrSettingsComponent {
         });
         this.transcriptionLimitForm = new FormGroup({
             limit: new FormControl(null, [Validators.required]),
-            user_ids: new FormControl(null, [Validators.required]),
-            is_global:new FormControl(false,[Validators.required]),
+            user_ids: new FormControl(null),
+            is_global:new FormControl(false),
             user_limits:new FormControl(),
         });
     }
