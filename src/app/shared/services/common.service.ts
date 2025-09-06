@@ -9,6 +9,7 @@ import { ToasterService } from './toaster.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { SessionOutComponent } from '../components/session-out/session-out.component';
+import { TranscriptionLimitResponse, TranscriptionPayload } from '../modal/transcription-limit.modal';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -54,6 +55,8 @@ export class CommonService {
   private VERSION_STORE_URL = 'store/web/version';
   private VERSION_GET_URL = 'get/web/version';
   private commonSetting = "user/common-setting";
+  private setTranscriptionLimitURL = "admin/daily-transcript-limit";
+  private checkTranscriptionRestrictionURL = "check-transcription-restriction";
 
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
@@ -528,6 +531,15 @@ export class CommonService {
     }
   
     return { name: 'Unknown', version: '0.0.0' };
+  }
+
+
+  setTranscriptionLimit(payload: TranscriptionPayload){
+    return this.http.post<TranscriptionLimitResponse>(`${environment.url}${this.setTranscriptionLimitURL}`, payload)
+  }
+
+  checkTranscriptionRestriction(){
+    return this.http.get<TranscriptionLimitResponse>(`${environment.url}${this.checkTranscriptionRestrictionURL}`)
   }
 
 

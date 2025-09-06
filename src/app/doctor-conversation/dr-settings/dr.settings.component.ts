@@ -20,6 +20,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { Router } from '@angular/router';
 import { PermissionDropdownComponent } from '../../shared/components/permission-dropdown/permission-dropdown.component';
+import { TranscriptionLimitResponse } from '../../shared/modal/transcription-limit.modal';
 
 @Component({
     selector: 'app-dr-settings',
@@ -103,6 +104,7 @@ export class DrSettingsComponent {
     appSetting!: FormGroup;
     codeGenPermissionForm!: FormGroup;
     codeGenSelectionForm!: FormGroup;
+    transcriptionLimitForm!: FormGroup;
     defaultLanguageControl = new FormControl('');
     selectedSpecialization: string[] = [];
     doctorList!: Array<{ id: number, full_name: string }>;
@@ -169,6 +171,7 @@ export class DrSettingsComponent {
     organisationName: string = '';
     patientMetaToggleChecked = false;
     isPatientMetaToggleLoading = false;
+    transcriptionLimitToggleChecked = false;
 
 
     constructor() {
@@ -358,7 +361,6 @@ export class DrSettingsComponent {
             firstValueFrom(this.conversationService.updateLanguageSetting(payload)).then((data: any) => {
                 if (data && data?.status === 200) {
                     this.modalRef.close();
-
                 }
             }).catch((error: HttpErrorResponse) => {
                 if (error) {
@@ -542,7 +544,7 @@ export class DrSettingsComponent {
             force_update_ios: new FormControl('0'),
             android_version: new FormControl('', [Validators.required]),
             ios_version: new FormControl('', [Validators.required]),
-            description: new FormControl('', [Validators.required]),
+            description: new FormControl('', [Validators.required]),    
         });
         this.codeGenSelectionForm = new FormGroup({
             organization: new FormControl(null),
@@ -552,6 +554,12 @@ export class DrSettingsComponent {
             template_type: new FormControl('Global'),
             organisations: new FormControl(),
             visibility_to: new FormControl(),
+        });
+        this.transcriptionLimitForm = new FormGroup({
+            limit: new FormControl(null, [Validators.required]),
+            user_ids: new FormControl(null),
+            is_global:new FormControl(false),
+            user_limits:new FormControl(),
         });
     }
 
@@ -809,6 +817,10 @@ export class DrSettingsComponent {
         });
     }
 
+    onTranscriptionLimitToggle(event: any) {
+        this.transcriptionLimitToggleChecked = event.checked;
+    }
+
     getPatientMetaData() {
         this.doctorService.getPatientMetaData().subscribe({
             next: (response) => {
@@ -967,6 +979,7 @@ export class DrSettingsComponent {
                 if (response && response?.status === 200) {
                     // Filter for doctors only (same logic as template-create-form)
                     this.doctorList = response.data.filter((doctorList: any) => doctorList.role === Role.ROLE_D);
+            this.fetchTranscriptionLimitSettings();
                 }
             },
             error: (error: HttpErrorResponse) => {
@@ -1045,6 +1058,63 @@ export class DrSettingsComponent {
                 }, 'error-light');
             }
         });
+    }
+
+
+    fetchTranscriptionLimitSettings(){
+        this.doctorService.getApplicationSettingByKey("daily_transcript_limit").subscribe({
+            next:(response: TranscriptionLimitResponse)=>{
+                if(response && response.status === 200){
+                    this.toasterService.showToaster({
+                        title: "Success",
+                        message: "Transcription limit settings fetched successfully",
+                    }, 'success-light');
+                    const parsedResponse = JSON.parse((response.data.meta_data as string));
+                    this.transcriptionLimitForm.patchValue({
+                        limit:response.data.value,
+                        user_ids:this.doctorList.filter((doctor)=>parsedResponse.user_ids.includes(doctor.id)),
+                        is_global:parsedResponse.is_global,
+                    });
+                    console.log(this.transcriptionLimitForm.value)
+                    this.transcriptionLimitForm.updateValueAndValidity();
+
+                }
+            },
+            error:(error:HttpErrorResponse)=>{
+                this.toasterService.showToaster({
+                    title: "Error",
+                    message: error.error.message || error.error,
+                }, 'error-light');
+            }
+        })
+    }   
+
+    onSaveTranscriptionLimit(){
+        if (this.transcriptionLimitForm.valid) {
+            const { limit , user_ids, is_global } = this.transcriptionLimitForm.value;
+            const payload = {
+                limit:limit, 
+                user_ids:user_ids.map((user:any)=>user.id),
+                is_global:is_global,
+            }
+            this.commonService.setTranscriptionLimit(payload).subscribe({
+                next:(response: TranscriptionLimitResponse)=>{
+                    if(response){
+                        this.toasterService.showToaster({
+                            title: "Success",
+                            message:response.message,
+                        },'success-light')
+                    }
+                },
+                error:(error:HttpErrorResponse)=>{
+                    this.toasterService.showToaster({
+                        title: "Error",
+                        message: error.error.message || error.error,
+                    }, 'error-light');
+                }
+            })
+        }
+        console.log(this.transcriptionLimitForm.value);
     }
 
     savePermissions() {

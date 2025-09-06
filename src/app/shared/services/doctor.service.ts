@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { CreateDoctorPayload, CreatePromptPayload, GenericResponse, HistoryPayload, UpdatePromptPayload } from '../modal/payload.modal';
 import { Observable } from 'rxjs';
+import { TranscriptionLimitResponse } from '../modal/transcription-limit.modal';
 
 @Injectable({
   providedIn: 'root'
@@ -171,7 +172,7 @@ export class DoctorService {
   getApplicationSettingByKey(key: string) {
     // Use admin-settings endpoint for doctors, not application-settings
     const url = `${environment.url}${this.CODE_GET_CODE_GENERATION.replace('{key}', key)}`;
-    return this.httpClient.get(url);
+    return this.httpClient.get<TranscriptionLimitResponse>(url);
   }
 
 

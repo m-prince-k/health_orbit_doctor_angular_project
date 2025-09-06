@@ -61,6 +61,7 @@ import { SummaryComponent } from './summary/summary.component';
 import { NotificationBannerComponent } from '../../shared/components/notification-banner/notification-banner.component';
 import { NotificationBannerService } from '../../shared/services/notification-banner.service';
 import { DoctorService } from '../../shared/services/doctor.service';
+import { TranscriptionLimitResponse } from '../../shared/modal/transcription-limit.modal';
 
 export interface uppendValue {
   summary: string;
@@ -169,6 +170,7 @@ export class DrNewConversationComponent implements OnInit {
   @ViewChild('editoptimizeTranscript', { static: true }) editoptimizeTranscript!: TemplateRef<any>;
   @ViewChild('progressstepper') progressComponent!: ProgressComponent;
   @ViewChild('patientSession') patientSession!: DrPatientSessionComponent;
+  @ViewChild('transcriptLimitModal', { static: true }) transcriptLimitModal!: TemplateRef<any>;
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
@@ -240,7 +242,7 @@ export class DrNewConversationComponent implements OnInit {
       if (stopRecording && audioBlob) {
         this.isAudioRecordedBackup = audioBlob;
         this.patientSession.startRecord = true;
-        this.checkHyper4Upload(audioBlob, this.encryptionService.getDecryptedData('userData').id, audioBlob.name, false, false);
+        this.checkTranscriptionRestriction(audioBlob);
         if (this.progressComponent) {
           this.progressComponent.setStepStatus(0, { title: 'Audio', active: false, completed: true, error: false });
         }
@@ -252,6 +254,26 @@ export class DrNewConversationComponent implements OnInit {
       const isSocketTranscriptResponse = this.conversationService.isSocketTranscriptResponse$();
       if (isGenerateTranscriptResponse && isSocketTranscriptResponse) {
         this.fetchTaskDetails("Success", this.isAudioRecordedBackup, false);
+      }
+    })
+  }
+
+  checkTranscriptionRestriction(audioBlob: File){
+    this.commonService.checkTranscriptionRestriction().subscribe({
+      next:(response:TranscriptionLimitResponse)=>{
+        console.log(response);
+        if(response?.status === 200){
+          this.checkHyper4Upload(audioBlob, this.encryptionService.getDecryptedData('userData').id, audioBlob.name, false, false);
+        }
+      },
+      error:(error:HttpErrorResponse)=>{
+        if(error?.status === 429){
+          this.modalService.open(this.transcriptLimitModal, {
+            disableClose: true,
+            width: '550px',
+            panelClass: 'custom-modal'
+          });
+        }
       }
     })
   }
@@ -654,7 +676,7 @@ export class DrNewConversationComponent implements OnInit {
             this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
             this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
             this.progressComponent.setStepStatus(3, { active: false, completed: false, error: false });
-            this.checkHyper4Upload(this.isAudioRecordedBackup, this.encryptionService.getDecryptedData('userData').id, this.isAudioRecordedBackup.name, false, false);
+            this.checkTranscriptionRestriction(this.isAudioRecordedBackup);
           }
         }
       }
@@ -683,7 +705,8 @@ export class DrNewConversationComponent implements OnInit {
       return;
     }
       if(isRetry && isFallBack){
-        this.checkHyper4Upload(isAudioRecorded, this.encryptionService.getDecryptedData('userData').id, isAudioRecorded.name, false, false);
+        this.checkTranscriptionRestriction(isAudioRecorded);
+        // this.checkHyper4Upload(isAudioRecorded, this.encryptionService.getDecryptedData('userData').id, isAudioRecorded.name, false, false);
       }else{
         this.Generate_Summary(isAudioRecorded, isRetry, isFallBack, false);
       }
@@ -1934,7 +1957,8 @@ export class DrNewConversationComponent implements OnInit {
             this.recordingService.startRecording();
           } else {
             if (!isRegenerate) {
-              this.checkHyper4Upload(isAudioRecorded, this.encryptionService.getDecryptedData('userData').id, isAudioRecorded.name, isRetry, isFallBack);
+              this.checkTranscriptionRestriction(isAudioRecorded);
+              // this.checkHyper4Upload(isAudioRecorded, this.encryptionService.getDecryptedData('userData').id, isAudioRecorded.name, isRetry, isFallBack);
             } else {
               this.Create();
             }
