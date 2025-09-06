@@ -387,6 +387,11 @@
                                         </li>
                                         }
                                     </ul>
+                                    }@else {
+                                    <div class="transcriptWrapper">
+                                        <p class="body transcript Originaltranscript custom-scroll">{{transcript_value}}
+                                        </p>
+                                    </div>
                                     }
                                     }@else {
                                     @if(transcript_value){
@@ -413,17 +418,22 @@
                                         [disabled]="!optimized_transcrip_value || !file_url">Regenerate
                                         Transcript</button>
                                 </li>
-                                }
-                                @if(optimizeTranscriptFailed){
-                                }
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="retryOptimizeTranscript()"
                                         [disabled]="retryCount > 1">Regenerate Optimize Transcript</button>
                                 </li>
+                                }
+                                @if(optimizeTranscriptFailed){
+                                    <li class="optionlistItem">
+                                        <button class="optioncta" (click)="retryOptimizeTranscript()"
+                                            [disabled]="retryCount > 1">Regenerate Optimize Transcript</button>
+                                    </li>
+                                }
+                                
                                 <li class="optionlistItem">
                                     @if (is_summary_available) {
                                     @if (summaryToggaled) {
-                                    <button class="optioncta" (click)="Re_Generate_Summary()">Regenerate
+                                    <button class="optioncta" (click)="Re_Generate_Summary()" [disabled]="!optimized_transcrip_value">Regenerate
                                         Summary</button>
                                     }@else {
                                     <button class="optioncta" (click)="Show_Summary()">Show Summary</button>

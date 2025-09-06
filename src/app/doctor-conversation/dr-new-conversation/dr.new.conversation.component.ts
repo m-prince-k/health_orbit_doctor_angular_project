@@ -480,15 +480,16 @@ export class DrNewConversationComponent implements OnInit {
       this.progressComponent.setStepStatus(1, { active: false, completed: true, error: false });
       this.recordingService.audioBlob$.set(undefined);
       this.notificationBannerService.hideNotification();
-    } else if(!transcript){
+    } else if (!transcript) {
       this.transcript_value = 'The audio file appears to be either corrupted or contains complete silence, which is why no transcript was generated.';
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
       this.collapse_btn = true;
+      this.optimized_transcrip_value = '';
       this.progressComponent.setStepStatus(1, { active: false, completed: true, error: false });
       this.recordingService.audioBlob$.set(undefined);
       this.notificationBannerService.hideNotification();
-    } 
+    }
     else {
       this.transcript_value = '';
       this.transcriptToggaled = false;
@@ -704,12 +705,12 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light');
       return;
     }
-      if(isRetry && isFallBack){
-        this.checkTranscriptionRestriction(isAudioRecorded);
-        // this.checkHyper4Upload(isAudioRecorded, this.encryptionService.getDecryptedData('userData').id, isAudioRecorded.name, false, false);
-      }else{
-        this.Generate_Summary(isAudioRecorded, isRetry, isFallBack, false);
-      }
+    if(isRetry && isFallBack){
+      this.checkTranscriptionRestriction(isAudioRecorded);
+      
+    }else{
+      this.Generate_Summary(isAudioRecorded, isRetry, isFallBack, false);
+    }
   }
 
   directGenerateTranscriptToSummary(isAudioRecorded: File, isRetry: boolean, isFallBack: boolean) {
@@ -744,7 +745,6 @@ export class DrNewConversationComponent implements OnInit {
           this.conversationService.isGenerateTranscriptResponse$.update(() => true);
           if (this.taskId) {
             this.conversationService.uploadFileAfterTranscript({audio_file:isAudioRecorded, task_id:this.documentId}).subscribe();
-            
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -847,7 +847,7 @@ export class DrNewConversationComponent implements OnInit {
   private handleSuccessfulTranscript(response: Generate_transcript_Response): void {
     const encryptSession = this.encryptionService.encrypt(conversationOptions.Start_New_Conversation);
     localStorage.setItem('session_type', encryptSession);
-    this.recordingService.audioBlob$.update((prev)=>prev = undefined);
+    this.recordingService.audioBlob$.update((prev) => prev = undefined);
     let sessionModalId = response?.data?.consultations?.sessions[response?.data?.consultations?.sessions.length - 1]?.id;
     const encryptedSessionModalId = this.encryptionService.encrypt(sessionModalId);
     localStorage.setItem('last_session_modal_id', encryptedSessionModalId);
@@ -862,6 +862,9 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   private updateTranscriptData(response: Generate_transcript_Response): void {
+    if (response?.data?.transcript) {
+      this.progressComponent.setStepStatus(1, { active: false, completed: true, error: false });
+    }
     this.update_transcript(response?.data?.transcript, response?.data?.file_url);
     this.update_file_url(response?.data?.file_url);
     this.transcripttion_id = response?.data?.id;
