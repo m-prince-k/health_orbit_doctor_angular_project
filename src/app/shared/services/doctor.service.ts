@@ -31,6 +31,10 @@ export class DoctorService {
   private STORE_MODAL = 'store/model';
   private GET_SAVE_MODAL = 'model';
 
+  private ADMIN_RETENTION_SETTINGS = 'admin/transcription-retention-settings';
+  private GET_ADMIN_RETENTION_SETTINGS = 'admin/transcription-retention-settings'; 
+
+
  
 
   httpClient = inject(HttpClient)
@@ -122,6 +126,19 @@ export class DoctorService {
   storeModal(payload:Array<any>){
     return this.httpClient.post(`${environment.url}${this.STORE_MODAL}`,payload)
   }
+
+ retrieveTranscriptionSettings(payload: any) {
+  return this.httpClient.post(
+    `${environment.url}${this.ADMIN_RETENTION_SETTINGS}`,
+    payload
+  );
+}
+
+ getTranscriptionSettings() {
+  return this.httpClient.get(
+    `${environment.url}${this.GET_ADMIN_RETENTION_SETTINGS}`
+  );
+}
 
 
 }

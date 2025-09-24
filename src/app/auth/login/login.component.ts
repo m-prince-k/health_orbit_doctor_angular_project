@@ -105,6 +105,8 @@ export class LoginComponent implements AfterViewChecked {
         email: this.loginForm.get('email')?.value,
         password: this.loginForm.get('password')?.value,
         remember: this.remember_Me,
+        bypass_encryption: true,
+
       }
       this.captchaService.execute('login').subscribe({
         next: (response: string) => {

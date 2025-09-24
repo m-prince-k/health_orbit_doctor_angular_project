@@ -32,6 +32,8 @@ export class DrSettingsComponent {
     isCPasswordVisible: boolean = false;
     modalRef!: MatDialogRef<any>;
     specializations: any = [];
+    isPatientDataRetentionLoading: boolean = false;
+    patientDataRetentionForm!: FormGroup;
 
     settingDetails = {
         userDetails: {
@@ -155,13 +157,19 @@ export class DrSettingsComponent {
             this.fetchAIModal();
             this.fetchSavedModal();
             this.fetchAdminSetting();
+            this.fetchPatientDataRetentionSettings();
             this.settingOptions = [{
                 label: "AI Modal's Details",
                 description: "Configure AI modal's according to your preference"
             }, {
                 label: 'App Settings',
                 description: 'Configure app settings',
-            },]
+            },
+            {
+                label: 'Web Settings',
+                description: 'Patient Retention Data'
+            },
+        ]
         } else {
             this.fetchSpecialization();
             this.fetchSettingDetails();
@@ -333,6 +341,10 @@ export class DrSettingsComponent {
             this.isDefaultChecked = false;
             this.fetchTemplateList();
         }
+        // Fetch patient data retention settings when Web Settings tab is clicked
+        if (this.activeIndex === 2 && this.authService.loginRole === 'Admin') {
+            this.fetchPatientDataRetentionSettings();
+        }
     }
 
 
@@ -381,15 +393,15 @@ export class DrSettingsComponent {
             role: new FormControl('', [Validators.required]),
             specialization: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
-            organisationName:new FormControl(''),
-            country:new FormControl(''),
+            organisationName: new FormControl(''),
+            country: new FormControl(''),
         });
         this.organisationForm = new FormGroup({
             name: new FormControl('', [Validators.required]),
             email: new FormControl('', [Validators.required]),
             address: new FormControl('', [Validators.required]),
             number: new FormControl('')
-        })
+        });
         this.changePasswordForm = new FormGroup({
             current_password: new FormControl('', [Validators.required]),
             new_password: new FormControl('', [Validators.required, Validators.pattern(/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/)]),
@@ -413,6 +425,13 @@ export class DrSettingsComponent {
             android_version: new FormControl('', [Validators.required]),
             ios_version: new FormControl('', [Validators.required]),
             description: new FormControl('', [Validators.required]),
+        });
+
+        // Patient Data Retention Form
+        this.patientDataRetentionForm = new FormGroup({
+            patient_data_retention_enabled: new FormControl(false),
+            patient_data_retention_days: new FormControl(1, [Validators.required, Validators.min(1), Validators.max(3650)]),
+            cleanup_type: new FormControl('both', [Validators.required])
         });
     }
 
@@ -637,9 +656,69 @@ export class DrSettingsComponent {
             // Use FileReader to create a local preview URL
             const reader = new FileReader();
             reader.onload = (e: any) => {
-                this.profileImageUrl = e.target.result; // Set the preview URL
+                this.profileImageUrl = e.target.result;  
             };
             reader.readAsDataURL(file);
+        }
+    }
+
+
+    // new code adde dby niraj to udpaet retention code 
+    fetchPatientDataRetentionSettings() {
+        this.isPatientDataRetentionLoading = true;
+        this.doctorService.getTranscriptionSettings().subscribe({
+            next: (response: any) => {
+                console.log('Fetched retention settings:', response);
+                if (response && response.data) {
+                    this.patientDataRetentionForm.patchValue({
+                        patient_data_retention_enabled: response.data.retention_enabled || false,
+                        patient_data_retention_days: response.data.retention_period || 1,
+                        cleanup_type: response.data.cleanup_type || 'both'
+                    });
+                }
+                this.isPatientDataRetentionLoading = false;
+            },
+            error: (error) => {
+                console.log('Error fetching retention settings:', error);
+                this.isPatientDataRetentionLoading = false;
+             }
+        });
+    }
+
+    updatePatientDataRetentionSettings() {
+        if (this.patientDataRetentionForm.valid) {
+            this.isPatientDataRetentionLoading = true;
+            const payload = {
+                retention_period: this.patientDataRetentionForm.value.patient_data_retention_days,
+                retention_enabled: this.patientDataRetentionForm.value.patient_data_retention_enabled,
+                cleanup_type: this.patientDataRetentionForm.value.cleanup_type
+            }
+            console.log('Sending payload to retrieveTranscriptionSettings:', payload);
+            this.doctorService.retrieveTranscriptionSettings(payload).subscribe({
+                next: (response: any) => {
+                    console.log('Success response from retrieveTranscriptionSettings:', response);
+                    this.isPatientDataRetentionLoading = false;
+                    this.toasterService.showToaster({
+                        title: 'Success',
+                        message: response?.message || 'Transcription settings updated successfully'
+                    }, 'success-light');
+                },
+                error: (error) => {
+                    console.log('Error response from retrieveTranscriptionSettings:', error);
+                    this.isPatientDataRetentionLoading = false;
+                    this.toasterService.showToaster({
+                        title: 'Error',
+                        message: error?.error?.message || error.error || 'Failed to update transcription settings'
+                    }, 'error-light');
+                }
+            });
+        } else {
+            this.patientDataRetentionForm.markAllAsTouched();
+            this.patientDataRetentionForm.markAsDirty();
+            this.toasterService.showToaster({
+                title: 'Error',
+                message: 'Please fill out all required fields correctly.'
+            }, 'error-light');
         }
     }
 

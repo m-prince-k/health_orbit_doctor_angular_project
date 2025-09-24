@@ -94,7 +94,7 @@
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Maintenance Mode
                                                 Description</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100">
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <textarea matInput class="formControl  custom-scroll"
                                                     placeholder="Enter maintenance mode description ..."
                                                     formControlName="maintainance_mode_text"></textarea>
@@ -102,7 +102,7 @@
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Android Version</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100">
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <textarea matInput class="formControl  custom-scroll"
                                                     placeholder="Enter android version...."
                                                     formControlName="android_version">   </textarea>
@@ -113,7 +113,7 @@
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">IOS Version</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100">
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <textarea matInput class="formControl  custom-scroll"
                                                     placeholder="Enter IOS version...."
                                                     formControlName="ios_version"></textarea>
@@ -124,7 +124,7 @@
                                         </div>
                                         <div class="form-group">
                                             <mat-label class="body-medium form-label">Update Description</mat-label>
-                                            <mat-form-field appearance="outline" class="w-100">
+                                            <mat-form-field appearance="outline" class="w-100 form-field">
                                                 <textarea matInput class="formControl  custom-scroll"
                                                     placeholder="Enter Updated description...."
                                                     formControlName="description"> </textarea>
@@ -139,6 +139,84 @@
                             </mat-expansion-panel>
                         </div>
                     </ng-container>
+                    }
+                    @if(activeIndex === 2){
+                    <ng-container  >
+                        <div class="profileInfoWrapper">
+                            <mat-expansion-panel [expanded]="false">
+                            <mat-expansion-panel-header>
+                                <mat-panel-title>
+                                Patient Data Retention Settings
+                                </mat-panel-title>
+                            </mat-expansion-panel-header>
+
+                            <div class="expension-panel-body">
+                                <form class="profileForm" [formGroup]="patientDataRetentionForm">
+
+                                <!-- Enable Patient Data Retention -->
+                                <div class="form-group">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <mat-label class="body-medium form-label">
+                                            Enable Patient Data Retention
+                                        </mat-label>
+                                        <mat-slide-toggle 
+                                            formControlName="patient_data_retention_enabled" 
+                                            color="primary">
+                                        </mat-slide-toggle>
+                                    </div>
+                                </div>
+
+                                <!-- Retention Period -->
+                                <div class="form-group">
+                                    <mat-label class="body-medium form-label">
+                                        Data Retention Period (Days)
+                                    </mat-label>
+                                    <mat-form-field appearance="outline" class="w-100 form-field">
+                                    <input 
+                                        type="number" 
+                                        matInput 
+                                        class="w-100 custom-form-control"
+                                        formControlName="patient_data_retention_days"
+                                        placeholder="Enter retention period in days (1-365)"
+                                        min="1"
+                                        max="365">
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Grace Period -->
+                               <!-- Cleanup Type -->
+<div class="form-group">
+    <mat-label class="body-medium form-label">
+        Cleanup Type
+    </mat-label>
+    <mat-form-field appearance="outline" class="w-100 form-field">
+        <mat-select formControlName="cleanup_type" placeholder="Select cleanup type">
+            <mat-option value="audio_only">Audio Only</mat-option>
+            <mat-option value="transcript_only">Transcript Only</mat-option>
+            <mat-option value="both">Both (Audio + Transcript)</mat-option>
+        </mat-select>
+    </mat-form-field>
+</div>
+
+                                <!-- Submit Button -->
+                                <div class="form-group">
+                                    <button 
+                                    type="button" 
+                                    class="action-btn"
+                                    [disabled]="patientDataRetentionForm.invalid || isPatientDataRetentionLoading"
+                                    (click)="updatePatientDataRetentionSettings()">
+                                    <p class="body-medium mb-0">
+                                        {{ isPatientDataRetentionLoading ? 'Updating...' : 'Update' }}
+                                    </p>
+                                    </button>
+                                </div>
+
+                                </form>
+                            </div>
+                            </mat-expansion-panel>
+                        </div>
+                    </ng-container>
+
                     }
                 </div>
                 }@else if (authService.loginRole === roles.ROLE_D || authService.loginRole === roles.ROLE_N) {
