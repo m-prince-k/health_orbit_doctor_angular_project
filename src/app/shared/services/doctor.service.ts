@@ -31,9 +31,11 @@ export class DoctorService {
   private STORE_MODAL = 'store/model';
   private GET_SAVE_MODAL = 'model';
 
-  private ADMIN_RETENTION_SETTINGS = 'admin/transcription-retention-settings';
-  private GET_ADMIN_RETENTION_SETTINGS = 'admin/transcription-retention-settings'; 
+  private ADMIN_RETENTION_SETTINGS = 'admin-settings';
+  private GET_ADMIN_RETENTION_SETTINGS = 'admin-settings/transcription_retention_setting'; 
 
+  private DOCTOR_RETENTION_sETTING = 'transcription-settings'
+ 
 
  
 
@@ -133,12 +135,22 @@ export class DoctorService {
     payload
   );
 }
-
  getTranscriptionSettings() {
   return this.httpClient.get(
     `${environment.url}${this.GET_ADMIN_RETENTION_SETTINGS}`
   );
 }
+ updateDoctorRetentionSettings(payload: any) {
+  return this.httpClient.post(
+    `${environment.url}${this.DOCTOR_RETENTION_sETTING}`,
+    payload
+  );
+}
 
+  getDoctorRetentionSettings() {
+    return this.httpClient.get(
+      `${environment.url}${this.DOCTOR_RETENTION_sETTING}`
+    );
+  }
 
 }
