@@ -471,7 +471,7 @@
                     <!-- Doctor Data Retention Settings (for doctors only) -->
                         <mat-expansion-panel [expanded]="false" *ngIf="authService.loginRole !== 'Admin'">
                             <mat-expansion-panel-header>
-                                <mat-panel-title>Doctor Data Retention Settings</mat-panel-title>
+                                <mat-panel-title>Doctor Retention Settings</mat-panel-title>
                             </mat-expansion-panel-header>
                             <div class="expension-panel-body">
                                 <form class="profileForm" [formGroup]="doctorRetentionForm">
@@ -826,7 +826,7 @@
                             </mat-expansion-panel>
                             <mat-expansion-panel [expanded]="false" *ngIf="authService.loginRole !== 'Admin'">
                                 <mat-expansion-panel-header>
-                                    <mat-panel-title>Doctor Data Retention Settings</mat-panel-title>
+                                    <mat-panel-title>Organization Retention Settings</mat-panel-title>
                                 </mat-expansion-panel-header>
                                 <div class="expension-panel-body">
                                     <form class="profileForm" [formGroup]="doctorRetentionForm">

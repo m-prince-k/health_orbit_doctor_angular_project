@@ -680,236 +680,108 @@ this.doctorRetentionForm = new FormGroup({
 
     /**
      * ADMIN RETENTION SETTINGS METHODS
-     * Complex meta_data structure with nested JSON
      */
     
-    // 1. Fetch Admin Settings (Complex meta_data structure)
-// Fetch Admin Settings
-fetchPatientDataRetentionSettings() {
-    this.isPatientDataRetentionLoading = true;
-    this.doctorService.getTranscriptionSettings().subscribe({
-        next: (response: any) => {
-            if (response?.data) {
-                const metaData = JSON.parse(response.data.meta_data);
-                this.patientDataRetentionForm.patchValue({
-                    patient_data_retention_enabled: response.data.value === 'true',
-                    patient_data_retention_days: (metaData?.retention_period?.default || 30).toString(),
-                    cleanup_type: metaData?.cleanup_type?.default || 'both'
-                });
-            }
-            this.isPatientDataRetentionLoading = false;
-        },
-        error: () => this.isPatientDataRetentionLoading = false
-    });
-}
-
-// 2. Update Admin Settings (Complex payload with meta_data)
-// updatePatientDataRetentionSettings() {
-//     if (this.patientDataRetentionForm.valid) {
-//         this.isPatientDataRetentionLoading = true;
-        
-//         const formValue = this.patientDataRetentionForm.value;
-//         const payload = {
-//             key: "transcription_retention_setting",
-//             value: formValue.patient_data_retention_enabled ? "true" : "false",
-//             meta_data: {
-//                 description: "Transcription retention management settings",
-//                 type: "object",
-//                 retention_period: {
-//                     description: "Number of days to retain transcription data",
-//                     type: "integer",
-//                     unit: "days",
-//                     min_value: 1,
-//                     max_value: 3650,
-//                     default: parseInt(formValue.patient_data_retention_days) || 30,
-//                     options: {
-//                         "1": "1 Day", "7": "1 Week", "30": "1 Month", "90": "3 Months",
-//                         "180": "6 Months", "365": "1 Year", "730": "2 Years", 
-//                         "1095": "3 Years", "1825": "5 Years", "3650": "10 Years"
-//                     }
-//                 },
-//                 cleanup_type: {
-//                     description: "Type of cleanup to perform on old transcription data",
-//                     type: "select",
-//                     default: formValue.cleanup_type || "both",
-//                     options: {
-//                         "audio_only": "Audio Only - Delete only audio files, keep transcriptions",
-//                         "transcript_only": "Transcript Only - Delete only transcription data, keep audio files",
-//                         "both": "Both - Delete both audio files and transcription data"
-//                     }
-//                 }
-//             }
-//         };
-        
-//         this.doctorService.retrieveTranscriptionSettings(payload).subscribe({
-//             next: () => {
-//                 this.isPatientDataRetentionLoading = false;
-//                 this.toasterService.showToaster({
-//                     title: 'Success',
-//                     message: 'Settings updated successfully'
-//                 }, 'success-light');
-//             },
-//             error: () => {
-//                 this.isPatientDataRetentionLoading = false;
-//                 this.toasterService.showToaster({
-//                     title: 'Error',
-//                     message: 'Failed to update settings'
-//                 }, 'error-light');
-//             }
-//         });
-//     }
-// }
- // Update Admin Settings  
-updatePatientDataRetentionSettings() {
-    if (!this.patientDataRetentionForm.valid) return;
-    
-    this.isPatientDataRetentionLoading = true;
-    const formValue = this.patientDataRetentionForm.value;
-    
-    const payload = {
-        key: "transcription_retention_setting",
-        value: formValue.patient_data_retention_enabled ? "true" : "false",
-        meta_data: {
-            description: "Transcription retention management settings",
-            type: "object",
-            retention_period: {
-                description: "Number of days to retain transcription data",
-                type: "integer", unit: "days", min_value: 1, max_value: 3650,
-                default: parseInt(formValue.patient_data_retention_days) || 30,
-                options: { "1": "1 Day", "7": "1 Week", "30": "1 Month", "90": "3 Months", "180": "6 Months", "365": "1 Year", "730": "2 Years", "1095": "3 Years", "1825": "5 Years", "3650": "10 Years" }
-            },
-            cleanup_type: {
-                description: "Type of cleanup to perform on old transcription data",
-                type: "select", default: formValue.cleanup_type || "both",
-                options: { "audio_only": "Audio Only", "transcript_only": "Transcript Only", "both": "Both" }
-            }
+        // Fetch  Admin RETENTION Settings
+        fetchPatientDataRetentionSettings() {
+            this.isPatientDataRetentionLoading = true;
+            this.doctorService.getTranscriptionSettings().subscribe({
+                next: (response: any) => {
+                    if (response?.data) {
+                        const metaData = JSON.parse(response.data.meta_data);
+                        this.patientDataRetentionForm.patchValue({
+                            patient_data_retention_enabled: response.data.value === 'true',
+                            patient_data_retention_days: (metaData?.retention_period?.default || 30).toString(),
+                            cleanup_type: metaData?.cleanup_type?.default || 'both'
+                        });
+                    }
+                    this.isPatientDataRetentionLoading = false;
+                },
+                error: () => this.isPatientDataRetentionLoading = false
+            });
         }
-    };
-    
-    this.doctorService.retrieveTranscriptionSettings(payload).subscribe({
-        next: () => {
-            this.isPatientDataRetentionLoading = false;
-            this.toasterService.showToaster({ title: 'Success', message: 'Settings updated successfully' }, 'success-light');
-        },
-        error: () => {
-            this.isPatientDataRetentionLoading = false;
-            this.toasterService.showToaster({ title: 'Error', message: 'Failed to update settings' }, 'error-light');
+        // Update Admin RETENTION Settings  
+        updatePatientDataRetentionSettings() {
+            if (!this.patientDataRetentionForm.valid) return; 
+            this.isPatientDataRetentionLoading = true;
+            const formValue = this.patientDataRetentionForm.value;
+            const payload = {
+                key: "transcription_retention_setting",
+                value: formValue.patient_data_retention_enabled ? "true" : "false",
+                meta_data: {
+                    description: "Transcription retention management settings",
+                    type: "object",
+                    retention_period: {
+                        description: "Number of days to retain transcription data",
+                        type: "integer", unit: "days", min_value: 1, max_value: 3650,
+                        default: parseInt(formValue.patient_data_retention_days) || 30,
+                        options: { "1": "1 Day", "7": "1 Week", "30": "1 Month", "90": "3 Months", "180": "6 Months", "365": "1 Year", "730": "2 Years", "1095": "3 Years", "1825": "5 Years", "3650": "10 Years" }
+                    },
+                    cleanup_type: {
+                        description: "Type of cleanup to perform on old transcription data",
+                        type: "select", default: formValue.cleanup_type || "both",
+                        options: { "audio_only": "Audio Only", "transcript_only": "Transcript Only", "both": "Both" }
+                    }
+                }
+            };
+            
+            this.doctorService.retrieveTranscriptionSettings(payload).subscribe({
+                next: () => {
+                    this.isPatientDataRetentionLoading = false;
+                    this.toasterService.showToaster({ title: 'Success', message: 'Settings updated successfully' }, 'success-light');
+                },
+                error: () => {
+                    this.isPatientDataRetentionLoading = false;
+                    this.toasterService.showToaster({ title: 'Error', message: 'Failed to update settings' }, 'error-light');
+                }
+            });
         }
-    });
-}
-    /**
-     * DOCTOR & ORGANIZATION RETENTION SETTINGS METHODS
-     * Simple payload structure for doctors and organizations
-     * Uses same form and API endpoints for both user types
-     */
-    
-    // 3. Fetch Doctor & Organization Settings (Simple structure)
-// fetchDoctorRetentionSettings() {
-//     this.isDoctorRetentionLoading = true;
-//     this.doctorService.getDoctorRetentionSettings().subscribe({
-//         next: (response: any) => {
-//             if (response && response.data) {
-//                 const isEnabled = response.data.transcription_retention_enabled === 1 || response.data.transcription_retention_enabled === true;
-//                 this.doctorRetentionForm.patchValue({
-//                     transcription_retention_enabled: isEnabled,
-//                     transcription_retention_days: String(response.data.transcription_retention_days || 30),
-//                     transcription_cleanup_type: response.data.transcription_cleanup_type || 'both'
-//                 });
-//             }
-//             this.isDoctorRetentionLoading = false;
-//         },
-//         error: (error) => {
-//             this.isDoctorRetentionLoading = false;
-//             this.toasterService.showToaster({
-//                 title: 'Error',
-//                 message: 'Failed to fetch doctor retention settings'
-//             }, 'error-light');
-//         }
-//     });
-// }
-// Fetch Doctor & Organization Settings
-fetchDoctorRetentionSettings() {
-    this.isDoctorRetentionLoading = true;
-    this.doctorService.getDoctorRetentionSettings().subscribe({
-        next: (response: any) => {
-            if (response?.data) {
-                const isEnabled = response.data.transcription_retention_enabled === 1;
-                this.doctorRetentionForm.patchValue({
-                    transcription_retention_enabled: isEnabled,
-                    transcription_retention_days: String(response.data.transcription_retention_days || 30),
-                    transcription_cleanup_type: response.data.transcription_cleanup_type || 'both'
-                });
-            }
-            this.isDoctorRetentionLoading = false;
-        },
-        error: () => {
-            this.isDoctorRetentionLoading = false;
-            this.toasterService.showToaster({ title: 'Error', message: 'Failed to fetch settings' }, 'error-light');
+            
+        // Fetch Doctor & Organization RETENTION Settings
+        fetchDoctorRetentionSettings() {
+            this.isDoctorRetentionLoading = true;
+            this.doctorService.getDoctorRetentionSettings().subscribe({
+                next: (response: any) => {
+                    if (response?.data) {
+                        const isEnabled = response.data.transcription_retention_enabled === 1;
+                        this.doctorRetentionForm.patchValue({
+                            transcription_retention_enabled: isEnabled,
+                            transcription_retention_days: String(response.data.transcription_retention_days || 30),
+                            transcription_cleanup_type: response.data.transcription_cleanup_type || 'both'
+                        });
+                    }
+                    this.isDoctorRetentionLoading = false;
+                },
+                error: () => {
+                    this.isDoctorRetentionLoading = false;
+                    this.toasterService.showToaster({ title: 'Error', message: 'Failed to fetch settings' }, 'error-light');
+                }
+            });
         }
-    });
-}
-// 4. Update Doctor & Organization Settings (Simple payload)
-// updateDoctorRetentionSettings() {
-//     if (this.doctorRetentionForm.valid) {
-//         this.isDoctorRetentionLoading = true;
         
-//         const formValue = this.doctorRetentionForm.value;
-//         const payload = {
-//             transcription_retention_enabled: formValue.transcription_retention_enabled ? 1 : 0,
-//             transcription_retention_days: parseInt(formValue.transcription_retention_days) || 30,
-//             transcription_cleanup_type: formValue.transcription_cleanup_type || 'both'
-//         };
-        
-//         this.doctorService.updateDoctorRetentionSettings(payload).subscribe({
-//             next: (response) => {
-//                 this.isDoctorRetentionLoading = false;
-//                 this.toasterService.showToaster({
-//                     title: 'Success',
-//                     message: 'Doctor retention settings updated successfully'
-//                 }, 'success-light');
-//             },
-//             error: (error) => {
-//                 this.isDoctorRetentionLoading = false;
-//                 this.toasterService.showToaster({
-//                     title: 'Error',
-//                     message: error?.error?.message || 'Failed to update doctor retention settings'
-//                 }, 'error-light');
-//             }
-//         });
-//     } else {
-//         this.doctorRetentionForm.markAllAsTouched();
-//         this.toasterService.showToaster({
-//             title: 'Error',
-//             message: 'Please fill out all required fields correctly.'
-//         }, 'error-light');
-//     }
-// }
-// Update Doctor & Organization Settings
-updateDoctorRetentionSettings() {
-    if (!this.doctorRetentionForm.valid) {
-        this.doctorRetentionForm.markAllAsTouched();
-        this.toasterService.showToaster({ title: 'Error', message: 'Please fill required fields' }, 'error-light');
-        return;
-    }
-    
-    this.isDoctorRetentionLoading = true;
-    const formValue = this.doctorRetentionForm.value;
-    
-    const payload = {
-        transcription_retention_enabled: formValue.transcription_retention_enabled ? 1 : 0,
-        transcription_retention_days: parseInt(formValue.transcription_retention_days) || 30,
-        transcription_cleanup_type: formValue.transcription_cleanup_type || 'both'
-    };
-    
-    this.doctorService.updateDoctorRetentionSettings(payload).subscribe({
-        next: () => {
-            this.isDoctorRetentionLoading = false;
-            this.toasterService.showToaster({ title: 'Success', message: 'Settings updated successfully' }, 'success-light');
-        },
-        error: (error) => {
-            this.isDoctorRetentionLoading = false;
-            this.toasterService.showToaster({ title: 'Error', message: error?.error?.message || 'Update failed' }, 'error-light');
+        // Update Doctor & Organization RETENTION Settings
+        updateDoctorRetentionSettings() {
+            if (!this.doctorRetentionForm.valid) {
+                this.doctorRetentionForm.markAllAsTouched();
+                this.toasterService.showToaster({ title: 'Error', message: 'Please fill required fields' }, 'error-light');
+                return;
+            }     
+            this.isDoctorRetentionLoading = true;
+            const formValue = this.doctorRetentionForm.value;   
+            const payload = {
+                transcription_retention_enabled: formValue.transcription_retention_enabled ? 1 : 0,
+                transcription_retention_days: parseInt(formValue.transcription_retention_days) || 30,
+                transcription_cleanup_type: formValue.transcription_cleanup_type || 'both'
+            };  
+            this.doctorService.updateDoctorRetentionSettings(payload).subscribe({
+                next: () => {
+                    this.isDoctorRetentionLoading = false;
+                    this.toasterService.showToaster({ title: 'Success', message: 'Settings updated successfully' }, 'success-light');
+                },
+                error: (error) => {
+                    this.isDoctorRetentionLoading = false;
+                    this.toasterService.showToaster({ title: 'Error', message: error?.error?.message || 'Update failed' }, 'error-light');
+                }
+            });
         }
-    });
-}
-}
+        }
