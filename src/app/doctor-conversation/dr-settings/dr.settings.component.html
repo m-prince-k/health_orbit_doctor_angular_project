@@ -469,7 +469,8 @@
                             </mat-expansion-panel>
 
                     <!-- Doctor Data Retention Settings (for doctors only) -->
-                        <mat-expansion-panel [expanded]="false" *ngIf="authService.loginRole !== 'Admin'">
+                        <!-- <mat-expansion-panel [expanded]="false" *ngIf="authService.loginRole !== 'Admin '"> -->
+                            <mat-expansion-panel [expanded]="false" *ngIf="authService.loginRole !== 'Admin' && showDoctorRetentionSettings"> 
                             <mat-expansion-panel-header>
                                 <mat-panel-title>Doctor Retention Settings</mat-panel-title>
                             </mat-expansion-panel-header>

@@ -38,6 +38,8 @@ export class DrSettingsComponent {
     // Add these properties after patientDataRetentionForm
 isDoctorRetentionLoading: boolean = false;
 doctorRetentionForm!: FormGroup;
+showDoctorRetentionSettings: boolean = false;
+
 
     settingDetails = {
         userDetails: {
@@ -179,6 +181,7 @@ doctorRetentionForm!: FormGroup;
             this.fetchSettingDetails();
             this.getSupportedLanguages();
             this.fetchDoctorRetentionSettings();
+
         }
     }
 
@@ -330,6 +333,8 @@ doctorRetentionForm!: FormGroup;
                 this.settingDetails.languageDetails.secondary_language = languagesetting.secondary_language || 'en';
                 this.settingDetails.languageDetails.output_language = languagesetting.output_language || 'en';
                 this.langugageForm.patchValue(this.settingDetails.languageDetails);
+                //  Conditionally show Doctor Retention Settings
+                this.showDoctorRetentionSettings = !data?.data?.organization?.id;  
             }
         }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
