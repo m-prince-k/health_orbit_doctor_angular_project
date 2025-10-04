@@ -62,6 +62,7 @@ import { NotificationBannerComponent } from '../../shared/components/notificatio
 import { NotificationBannerService } from '../../shared/services/notification-banner.service';
 import { DoctorService } from '../../shared/services/doctor.service';
 import { TranscriptionLimitResponse } from '../../shared/modal/transcription-limit.modal';
+import { TranslationService } from '../../shared/services/translation.service';
 
 export interface uppendValue {
   summary: string;
@@ -188,6 +189,7 @@ export class DrNewConversationComponent implements OnInit {
   templeteService = inject(TemplateService);
   notificationBannerService = inject(NotificationBannerService);
   doctorService = inject(DoctorService);
+  translationService = inject(TranslationService);
 
 
   collapse_btn: boolean = false;
@@ -776,7 +778,7 @@ export class DrNewConversationComponent implements OnInit {
   private buildFormData(isAudioRecorded: File, isRetry: boolean, isFallBack: boolean): FormData {
     const formData = new FormData();
 
-    if (isFallBack) {
+  if (isFallBack) {
       formData.append('fallback', '1');
     }
 
@@ -787,7 +789,7 @@ export class DrNewConversationComponent implements OnInit {
     formData.append('type_id', '1');
     formData.append('uuid', this.route.snapshot.params['id']);
     formData.append('language', this.conversationService.selectedLangugae());
-    formData.append('language_codes', this.conversationService.inputLanguage$());
+    formData.append('language_codes', this.conversationService.selectedLangugae());
     formData.append('task_id', this.documentId)
     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
     formData.append('task_id', this.documentId);
@@ -1905,6 +1907,16 @@ export class DrNewConversationComponent implements OnInit {
     formData.append('file', isAudioRecorded);
     formData.append('user_id', userId);
     formData.append('name', fileName);
+    let selectedLanguageCode = this.conversationService.selectedLangugae();
+    if(selectedLanguageCode){
+      let languageName = this.translationService.languageList$().find((language: any) => language.code === selectedLanguageCode);
+      if(languageName){
+        formData.append('output_language', languageName.name);
+      }
+    }else{
+
+      formData.append('output_language', 'English');
+    }
     this.notificationBannerService.showNotification({
       title: 'In Progress',
       message: 'Transcript is being generated.',
