@@ -424,16 +424,16 @@
                                 </li> -->
                                 }
                                 @if(optimizeTranscriptFailed){
-                                    <li class="optionlistItem">
+                                    <!-- <li class="optionlistItem">
                                         <button class="optioncta" (click)="retryOptimizeTranscript()"
                                             [disabled]="retryCount > 1">Regenerate Optimize Transcript</button>
-                                    </li>
+                                    </li> -->
                                 }
                                 
                                 <li class="optionlistItem">
                                     @if (is_summary_available) {
                                     @if (summaryToggaled) {
-                                    <button class="optioncta" (click)="Re_Generate_Summary()" [disabled]="!optimized_transcrip_value">Regenerate
+                                    <button class="optioncta" (click)="Re_Generate_Summary()" [disabled]="!is_summary_available">Regenerate
                                         Summary</button>
                                     }@else {
                                     <button class="optioncta" (click)="Show_Summary()">Show Summary</button>
