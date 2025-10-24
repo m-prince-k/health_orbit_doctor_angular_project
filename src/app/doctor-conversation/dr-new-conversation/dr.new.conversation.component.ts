@@ -1147,6 +1147,7 @@ export class DrNewConversationComponent implements OnInit {
         title: "In Progress",
         message: 'Summary is Generating',
       }, 'info-light');
+      this.progressComponent.setStepStatus(2, { active: false, completed: true, error: false });
       this.progressComponent.setStepStatus(3, { active: true, completed: false, error: false });
       if(this.dialogRef){
         this.dialogRef.close(true);
