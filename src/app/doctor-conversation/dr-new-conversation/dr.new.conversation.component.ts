@@ -860,7 +860,8 @@ export class DrNewConversationComponent implements OnInit {
     }, 'success-light');
     this.isHasError = response?.data?.has_error;
     this.updateTranscriptData(response);
-    this.handleOptimizeTranscript();
+    // this.handleOptimizeTranscript();
+    this.Create();
   }
 
   private updateTranscriptData(response: Generate_transcript_Response): void {
@@ -1418,12 +1419,14 @@ export class DrNewConversationComponent implements OnInit {
   removeHighlightAfterSummary() {
     if (this.summaryDataValue) {
       setTimeout(() => {
-        this.optimized_transcrip_value.forEach((citaitonText: any) => {
-          if (citaitonText) {
-            const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity.trim().replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-            citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText);
-          }
-        });
+        if(this.optimized_transcrip_value){
+          this.optimized_transcrip_value.forEach((citaitonText: any) => {
+            if (citaitonText) {
+              const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity.trim().replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+              citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(innerText);
+            }
+          });
+        }
       }, 0);
     }
   }
@@ -2521,36 +2524,38 @@ export class DrNewConversationComponent implements OnInit {
 
           if (matchingTexts) {
             matchingTexts.forEach((text: string) => {
-              this.optimized_transcrip_value.forEach((citaitonText: any) => {
-                if (citaitonText) {
-                  const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
-                    .trim()
-                    .toLowerCase()
-                    .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-
-                  // Find if this transcript is similar enough to the matching summary
-                  if (this.getCosineSimilarity(innerText, text.trim().toLowerCase()) > 0.5) { // Threshold = 0.7
-                    const textAfterReplace = this.wrapWithSpan(
-                      innerText,
-                      'highlight'
-                    );
-
-                    citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(
-                      textAfterReplace
-                    );
-                    target.innerHTML = `<span class="highlight">${target.textContent}</span>`;
-
-
-                    const elementToScrollTo = document.querySelector('.doctorPatientConversation .highlight');
-                    if (elementToScrollTo) {
-                      elementToScrollTo.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start', // Aligns the element at the top of the scrollable area
-                      });
+              if(this.optimized_transcrip_value){
+                this.optimized_transcrip_value.forEach((citaitonText: any) => {
+                  if (citaitonText) {
+                    const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
+                      .trim()
+                      .toLowerCase()
+                      .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
+  
+                    // Find if this transcript is similar enough to the matching summary
+                    if (this.getCosineSimilarity(innerText, text.trim().toLowerCase()) > 0.5) { // Threshold = 0.7
+                      const textAfterReplace = this.wrapWithSpan(
+                        innerText,
+                        'highlight'
+                      );
+  
+                      citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(
+                        textAfterReplace
+                      );
+                      target.innerHTML = `<span class="highlight">${target.textContent}</span>`;
+  
+  
+                      const elementToScrollTo = document.querySelector('.doctorPatientConversation .highlight');
+                      if (elementToScrollTo) {
+                        elementToScrollTo.scrollIntoView({
+                          behavior: 'smooth',
+                          block: 'start', // Aligns the element at the top of the scrollable area
+                        });
+                      }
                     }
                   }
-                }
-              });
+                });
+              }
             });
           }
         }
@@ -2615,32 +2620,36 @@ export class DrNewConversationComponent implements OnInit {
 
   removeExistingHighlights() {
     // Remove highlights from transcript
-    this.optimized_transcrip_value.forEach((citaitonText: any) => {
-      if (citaitonText?.text) {
-        const innerText: string =
-          citaitonText.text.changingThisBreaksApplicationSecurity.replace(
-            /<span[^>]*>(.*?)<\/span>/g,
-            '$1'
-          ); // Remove highlight tags
-        citaitonText.text =
-          this.domSanitizer.bypassSecurityTrustHtml(innerText); // Restore original content
-      }
-    });
+    if(this.optimized_transcrip_value){
+      this.optimized_transcrip_value.forEach((citaitonText: any) => {
+        if (citaitonText?.text) {
+          const innerText: string =
+            citaitonText.text.changingThisBreaksApplicationSecurity.replace(
+              /<span[^>]*>(.*?)<\/span>/g,
+              '$1'
+            ); // Remove highlight tags
+          citaitonText.text =
+            this.domSanitizer.bypassSecurityTrustHtml(innerText); // Restore original content
+        }
+      });
+    }
   }
 
   removeHighlighedSummary() {
-    this.optimized_transcrip_value.forEach((data: any, index: number) => {
-      if (data && data?.text?.changingThisBreaksApplicationSecurity) {
-        const text = data?.text
-          ?.changingThisBreaksApplicationSecurity as string;
-        const textAfterReplace = text.replace(
-          /<span class="highlight">|<\/span>/g,
-          ''
-        );
-        this.optimized_transcrip_value[index].text =
-          this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
-      }
-    });
+    if(this.optimized_transcrip_value){
+      this.optimized_transcrip_value.forEach((data: any, index: number) => {
+        if (data && data?.text?.changingThisBreaksApplicationSecurity) {
+          const text = data?.text
+            ?.changingThisBreaksApplicationSecurity as string;
+          const textAfterReplace = text.replace(
+            /<span class="highlight">|<\/span>/g,
+            ''
+          );
+          this.optimized_transcrip_value[index].text =
+            this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
+        }
+      });
+    }
     const highlightedArray = Array.from(
       document.querySelectorAll('.highlight')
     )!;
