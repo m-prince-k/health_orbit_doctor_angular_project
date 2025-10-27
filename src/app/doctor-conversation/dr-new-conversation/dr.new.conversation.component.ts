@@ -608,14 +608,14 @@ export class DrNewConversationComponent implements OnInit {
             return { ...template };
           });
         }
-        this.progressComponent.setStepStatus(2, { active: false, completed: true, error: false });
+        // this.progressComponent.setStepStatus(2, { active: false, completed: true, error: false });
       } catch (error) {
         this.toasterService.showToaster({
           title: 'Error',
           message: 'Unexpected error occurs while generating optimize transcript.'
         }, 'error-light')
         this.optimized_transcrip_value = '';
-        this.progressComponent.setStepStatus(2, { active: false, completed: false, error: true });
+        // this.progressComponent.setStepStatus(2, { active: false, completed: false, error: true });
 
       }
     } else {
@@ -677,7 +677,7 @@ export class DrNewConversationComponent implements OnInit {
             this.is_summary_available = false;
             this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
             this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
-            this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
+            // this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
             this.progressComponent.setStepStatus(3, { active: false, completed: false, error: false });
             this.checkTranscriptionRestriction(this.isAudioRecordedBackup);
           }
@@ -958,7 +958,7 @@ export class DrNewConversationComponent implements OnInit {
         message: 'Optimize Transcript is Generating',
       }, 'processing-light');
       this.isUserClicked = false;
-      this.progressComponent.setStepStatus(2, { active: true, completed: false, error: false });
+      // this.progressComponent.setStepStatus(2, { active: true, completed: false, error: false });
       this.conversationService.optimiseTranscript({ session_model_id: +this.selectedSession?.id, transcription_id: this.transcripttion_id, }).subscribe({
         next: (response: Optimize_Transcript_Response) => {
           if (response && response?.status === 200) {
@@ -1007,7 +1007,7 @@ export class DrNewConversationComponent implements OnInit {
             title: 'Error',
             message: error?.error?.message
           }, 'error-light');
-          this.progressComponent.setStepStatus(2, { active: false, completed: false, error: true });
+          // this.progressComponent.setStepStatus(2, { active: false, completed: false, error: true });
         },
         complete: () => {
           this.transcriptOption = 'optimised';
@@ -1147,7 +1147,7 @@ export class DrNewConversationComponent implements OnInit {
         title: "In Progress",
         message: 'Summary is Generating',
       }, 'info-light');
-      this.progressComponent.setStepStatus(2, { active: false, completed: true, error: false });
+      // this.progressComponent.setStepStatus(2, { active: false, completed: true, error: false });
       this.progressComponent.setStepStatus(3, { active: true, completed: false, error: false });
       if(this.dialogRef){
         this.dialogRef.close(true);

@@ -78,7 +78,7 @@
                 <p class="body mb-0 d-flex align-items-center"> <img src="assets/icons/add.svg" alt="addPatient"> Add
                     New Patient</p>
             </button>
-            <div class="layoutWrapper">
+            <div class="layoutWrapper d-flex">
                 <button class="btn active" (click)="toggleLayout('card')" [class.active]="selectedLayout === 'card'">
                     <img
                         [src]="selectedLayout === 'card' ? '../../../assets/icons/cardActive.svg' : '../../../assets/icons/card-active.svg'" />
@@ -205,7 +205,7 @@
     <ng-container>
         <!-- tableView -->
         <div class="tableLayout custom-scroll">
-            <table mat-table [dataSource]="dataSource" matSort class="patientLisiting"
+            <table mat-table [dataSource]="dataSource" matSort class="patientLisiting customTable"
                 *ngIf="dataSource?.length > 0; else noDataTemplate">
                 <ng-container matColumnDef="PatientName">
                     <th mat-header-cell *matHeaderCellDef class="body-bold"> Patient Name </th>
