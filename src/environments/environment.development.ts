@@ -2,7 +2,7 @@ export const environment = {
     appVersion : require('../../package.json').version + '-dev',
     production: false, 
     type:'Development',
-    url:'http://localhost/api/v1/',
+    url:'https://dev-api.healthorbit.ai/api/v1/',
     socket:"https://dev-api.healthorbit.ai:3000",
     // WebSocket URL for audio transcription service (chunked streaming)
     audioWebSocketUrl:"wss://newdev-scribe.healthorbit.ai",
