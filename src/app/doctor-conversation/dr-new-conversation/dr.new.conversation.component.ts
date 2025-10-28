@@ -433,7 +433,7 @@ export class DrNewConversationComponent implements OnInit {
         }
       } catch (error) {
         showUnexpectedError();
-        this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
+        this.progressComponent.setStepStatus(2, { active: false, completed: false, error: true });
       }
 
     } else if (data?.summary) {
@@ -450,7 +450,7 @@ export class DrNewConversationComponent implements OnInit {
         }
       } catch (error) {
         showUnexpectedError();
-        this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
+        this.progressComponent.setStepStatus(2, { active: false, completed: false, error: true });
       }
     } else {
       this.is_summary_available = false;
@@ -678,7 +678,7 @@ export class DrNewConversationComponent implements OnInit {
             this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
             this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
             // this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
-            this.progressComponent.setStepStatus(3, { active: false, completed: false, error: false });
+            this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
             this.checkTranscriptionRestriction(this.isAudioRecordedBackup);
           }
         }
@@ -932,7 +932,7 @@ export class DrNewConversationComponent implements OnInit {
           this.summaryDataValue = null;
           this.is_summary_available = false;
           this.handleOptimizeTranscript(true);
-          this.progressComponent.setStepStatus(3, { active: false, completed: false, error: false });
+          this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
         }
       }
     });
@@ -1148,7 +1148,7 @@ export class DrNewConversationComponent implements OnInit {
         message: 'Summary is Generating',
       }, 'info-light');
       // this.progressComponent.setStepStatus(2, { active: false, completed: true, error: false });
-      this.progressComponent.setStepStatus(3, { active: true, completed: false, error: false });
+      this.progressComponent.setStepStatus(2, { active: true, completed: false, error: false });
       if(this.dialogRef){
         this.dialogRef.close(true);
       }
@@ -1185,7 +1185,7 @@ export class DrNewConversationComponent implements OnInit {
           this.is_summary_available = false;
           this.summaryToggaled = false;
           this.transcriptToggaled = false;
-          this.progressComponent.setStepStatus(3, { active: false, completed: false, error: true });
+          this.progressComponent.setStepStatus(2, { active: false, completed: false, error: true });
         },
         complete: () => {
           this.hideSuggestionBox();
