@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 export interface WSMessage {
   type: 'connection_established' | 'chunk_received' | 'status_update' | 'recording_stopped_ack' | 'final_transcript' | 'error' | 'pong';
   message?: string;
+  session_id:string;
   chunk_id?: number;
   filename?: string;
   size_kb?: number;

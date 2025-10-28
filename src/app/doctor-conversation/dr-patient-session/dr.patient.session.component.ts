@@ -110,8 +110,14 @@ export class DrPatientSessionComponent implements OnInit {
         effect(() => {
             const statusUpdate = this.audioWebSocketService.transcriptionStatus$();
             if (statusUpdate) {
+            
                 this.showTranscription = true;
                 this.transcriptionStatus = statusUpdate.status || 'in_queue';
+                if(this.transcriptionStatus === 'completed'){
+                    console.log(statusUpdate, "statusUpdate")
+                    this.chunkedRecordingService.singalToRunAPI.update(()=>true);
+                    this.chunkedRecordingService.sessionId.update(()=>statusUpdate?.session_id);
+                }
                 this.transcriptionProgress = statusUpdate.progress_percent || 0;
                 console.log('[DrPatientSession] Transcription status:', this.transcriptionStatus, this.transcriptionProgress + '%');
             }
@@ -196,6 +202,7 @@ export class DrPatientSessionComponent implements OnInit {
 
     startRecording() {
         this.isRecording = true;
+        this.chunkedRecordingService.combineChunkArray.update(()=>[]);
         this.isStartRecording.emit(true);
     }
 

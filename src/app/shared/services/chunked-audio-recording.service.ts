@@ -19,7 +19,7 @@ import { AudioWebSocketService } from './audio-websocket.service';
 })
 export class ChunkedAudioRecordingService {
   // Recording constants
-  private readonly CHUNK_DURATION_MS = 30000; // 30 seconds
+  private readonly CHUNK_DURATION_MS = 10000; // 30 seconds
 
   // Recording state
   private audioStream: MediaStream | null = null;
@@ -35,6 +35,10 @@ export class ChunkedAudioRecordingService {
   public recordingTime$: WritableSignal<string> = signal('00:00');
   public isRecordingActive$: WritableSignal<boolean> = signal(false);
   public recordingError$: WritableSignal<string | null> = signal(null);
+
+  public singalToRunAPI :WritableSignal<boolean> = signal(false);
+  public combineChunkArray:WritableSignal<Array<any>> = signal([]);
+  public sessionId:WritableSignal<string> = signal('');
 
   constructor(private audioWebSocketService: AudioWebSocketService) { }
 
@@ -211,6 +215,7 @@ export class ChunkedAudioRecordingService {
         recorder.ondataavailable = (event) => {
           if (event.data && event.data.size > 0) {
             chunks.push(event.data);
+            this.combineChunkArray().push(event.data);
             console.log(`[ChunkedRecording] Data chunk received: ${event.data.size} bytes`);
           } else {
             console.warn('[ChunkedRecording] Data event fired but no data or zero size');

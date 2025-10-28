@@ -63,6 +63,7 @@ import { NotificationBannerService } from '../../shared/services/notification-ba
 import { DoctorService } from '../../shared/services/doctor.service';
 import { TranscriptionLimitResponse } from '../../shared/modal/transcription-limit.modal';
 import { TranslationService } from '../../shared/services/translation.service';
+import { ChunkedAudioRecordingService } from '../../shared/services/chunked-audio-recording.service';
 
 export interface uppendValue {
   summary: string;
@@ -190,6 +191,7 @@ export class DrNewConversationComponent implements OnInit {
   notificationBannerService = inject(NotificationBannerService);
   doctorService = inject(DoctorService);
   translationService = inject(TranslationService);
+  chunkRecordingService = inject(ChunkedAudioRecordingService);
 
 
   collapse_btn: boolean = false;
@@ -241,14 +243,34 @@ export class DrNewConversationComponent implements OnInit {
     effect(() => {
       const stopRecording = this.recordingService.stopRecording$();
       const audioBlob = this.recordingService.audioBlob$();
-      if (stopRecording && audioBlob) {
-        this.isAudioRecordedBackup = audioBlob;
-        this.patientSession.startRecord = true;
-        this.checkTranscriptionRestriction(audioBlob);
-        if (this.progressComponent) {
-          this.progressComponent.setStepStatus(0, { title: 'Audio', active: false, completed: true, error: false });
+
+      const isTranscriptCompleted = this.chunkRecordingService.singalToRunAPI();
+      const isChunkRecordingEnable = this.recordingService.useChunkedRecording$();
+      if (isChunkRecordingEnable) {
+        console.log(isTranscriptCompleted, '[Chunk Recording Service] call other API');
+        if (isTranscriptCompleted) {
+          const combineChunkArray = this.chunkRecordingService.combineChunkArray();
+          const session_id = this.chunkRecordingService.sessionId();
+          console.log('[chunked Array blob]', combineChunkArray);
+          console.log('[session id]', session_id);
+          console.log("Create file for API call");
+          const audioFile = new File(combineChunkArray, 'chunkAudioFile' + '.mp3', { type: 'audio/mpeg' });
+          console.log(audioFile);
+          this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false })
+          this.checkTranscriptionRestriction(audioFile,isTranscriptCompleted);
+        }
+
+      } else {
+        if (stopRecording && audioBlob) {
+          this.isAudioRecordedBackup = audioBlob;
+          this.patientSession.startRecord = true;
+          this.checkTranscriptionRestriction(audioBlob);
+          if (this.progressComponent) {
+            this.progressComponent.setStepStatus(0, { title: 'Audio', active: false, completed: true, error: false });
+          }
         }
       }
+
     });
 
     effect(() => {
@@ -260,16 +282,39 @@ export class DrNewConversationComponent implements OnInit {
     })
   }
 
-  checkTranscriptionRestriction(audioBlob: File){
+  checkTranscriptionRestriction(audioBlob: File, isRecordingMethod: boolean = false,) {
     this.commonService.checkTranscriptionRestriction().subscribe({
-      next:(response:TranscriptionLimitResponse)=>{
+      next: (response: TranscriptionLimitResponse) => {
         console.log(response);
-        if(response?.status === 200){
-          this.checkHyper4Upload(audioBlob, this.encryptionService.getDecryptedData('userData').id, audioBlob.name, false, false);
+        if (response?.status === 200) {
+          if (isRecordingMethod) {
+            this.notificationBannerService.showNotification({
+              title: 'In Progress',
+              message: 'Transcript is being generated.',
+            });
+            this.transcriptOption = 'original';
+            this.commonService.hideLoader();
+            this.conversationService.isTranslate.update((prevValue) => prevValue = false);
+            this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
+            this.isTranscriptGenerated = true;
+            this.retryCount = 2;
+            this.transcript_value = '';
+            this.optimized_transcrip_value = '';
+            this.summaryDataValue = null;
+            this.summaryToggaled = false;
+            this.transcriptToggaled = false;
+            this.sessionList = [];
+            this.is_summary_available = false;
+
+            console.log('[Time to call direct transcript and further API]');
+            this.directGenerateTranscriptToSummary(audioBlob, false, false);
+          } else {
+            this.checkHyper4Upload(audioBlob, this.encryptionService.getDecryptedData('userData').id, audioBlob.name, false, false);
+          }
         }
       },
-      error:(error:HttpErrorResponse)=>{
-        if(error?.status === 429){
+      error: (error: HttpErrorResponse) => {
+        if (error?.status === 429) {
           this.modalService.open(this.transcriptLimitModal, {
             disableClose: true,
             width: '550px',
@@ -707,10 +752,10 @@ export class DrNewConversationComponent implements OnInit {
       }, 'error-light');
       return;
     }
-    if(isRetry && isFallBack){
+    if (isRetry && isFallBack) {
       this.checkTranscriptionRestriction(isAudioRecorded);
-      
-    }else{
+
+    } else {
       this.Generate_Summary(isAudioRecorded, isRetry, isFallBack, false);
     }
   }
@@ -746,7 +791,13 @@ export class DrNewConversationComponent implements OnInit {
           const modalType = response?.model_type;
           this.conversationService.isGenerateTranscriptResponse$.update(() => true);
           if (this.taskId) {
-            this.conversationService.uploadFileAfterTranscript({audio_file:isAudioRecorded, task_id:this.documentId}).subscribe();
+            this.conversationService.uploadFileAfterTranscript({ audio_file: isAudioRecorded, task_id: this.recordingService.useChunkedRecording$() ? this.chunkRecordingService.sessionId() : this.documentId }).subscribe((response:any)=>{
+              if(response?.status === 200){
+                if(this.recordingService.useChunkedRecording$()){
+                  this.conversationService.isSocketTranscriptResponse$.update(()=>true);
+                }
+              }
+            });
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -778,7 +829,7 @@ export class DrNewConversationComponent implements OnInit {
   private buildFormData(isAudioRecorded: File, isRetry: boolean, isFallBack: boolean): FormData {
     const formData = new FormData();
 
-  if (isFallBack) {
+    if (isFallBack) {
       formData.append('fallback', '1');
     }
 
@@ -790,9 +841,13 @@ export class DrNewConversationComponent implements OnInit {
     formData.append('uuid', this.route.snapshot.params['id']);
     formData.append('language', this.conversationService.selectedLangugae());
     formData.append('language_codes', this.conversationService.selectedLangugae());
-    formData.append('task_id', this.documentId)
+    if(this.recordingService.useChunkedRecording$()){
+      formData.append('task_id', this.chunkRecordingService.sessionId());
+    }else{
+      formData.append('task_id', this.documentId)
+
+    }
     formData.append('is_starting_new_transcription_session', this.conversationService.startNewSession$());
-    formData.append('task_id', this.documentId);
 
     if (this.getDecryptedData('session_type') !== conversationOptions.Start_New_Conversation) {
       const lastConsultationId = this.getDecryptedData('last_consultation_id');
@@ -860,7 +915,8 @@ export class DrNewConversationComponent implements OnInit {
     }, 'success-light');
     this.isHasError = response?.data?.has_error;
     this.updateTranscriptData(response);
-    this.handleOptimizeTranscript();
+    // this.handleOptimizeTranscript();
+    this.Create();
   }
 
   private updateTranscriptData(response: Generate_transcript_Response): void {
@@ -974,12 +1030,12 @@ export class DrNewConversationComponent implements OnInit {
                 true
               );
               this.optimizeTranscriptFailed = false;
-               /**
-               * PURPOSE: Fetch admin code generation permission settings for the doctor.
-               * WHY: This GET API call retrieves the current admin settings for code generation permissions (such as which doctors, organizations, or global access is enabled) from the backend.
-               * The response is used to determine and filter access or features in this component based on admin configuration.
-               */
-               this.doctorService.getApplicationSettingByKey('is_use_medical_codes').subscribe({
+              /**
+              * PURPOSE: Fetch admin code generation permission settings for the doctor.
+              * WHY: This GET API call retrieves the current admin settings for code generation permissions (such as which doctors, organizations, or global access is enabled) from the backend.
+              * The response is used to determine and filter access or features in this component based on admin configuration.
+              */
+              this.doctorService.getApplicationSettingByKey('is_use_medical_codes').subscribe({
                 next: (response: any) => {
                   if (response?.data?.is_use_medical_codes === true) {
                     this.generateCodes();
@@ -988,7 +1044,7 @@ export class DrNewConversationComponent implements OnInit {
                 error: (err: any) => {
                 }
               });
-              if(!isRetry){
+              if (!isRetry) {
                 this.Create();
               }
             } else {
@@ -1146,8 +1202,9 @@ export class DrNewConversationComponent implements OnInit {
         title: "In Progress",
         message: 'Summary is Generating',
       }, 'info-light');
+      this.progressComponent.setStepStatus(2, { active: false, completed: true, error: false });
       this.progressComponent.setStepStatus(3, { active: true, completed: false, error: false });
-      if(this.dialogRef){
+      if (this.dialogRef) {
         this.dialogRef.close(true);
       }
       this.summaryDataValue = null;
@@ -1344,7 +1401,7 @@ export class DrNewConversationComponent implements OnInit {
   private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack: boolean): void {
     // Call an API to fetch task details or handle further processing
     const payload = {
-      task_id: this.documentId,
+      task_id: this.recordingService.useChunkedRecording$() ? this.chunkRecordingService.sessionId() :this.documentId,
       fallback: isFallBack
     }
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
@@ -1840,9 +1897,9 @@ export class DrNewConversationComponent implements OnInit {
            * WHY: This GET API call retrieves the current admin settings for code generation permissions (such as which doctors, organizations, or global access is enabled) from the backend.
            * The response is used to determine and filter access or features in this component based on admin configuration.
           */
-         this.doctorService.getApplicationSettingByKey('is_use_medical_codes').subscribe({
-           next: (response: any) => {
-             if (response?.data?.is_use_medical_codes === true) {
+          this.doctorService.getApplicationSettingByKey('is_use_medical_codes').subscribe({
+            next: (response: any) => {
+              if (response?.data?.is_use_medical_codes === true) {
                 this.commonService.showLoader();
                 this.generateCodes();
               }
@@ -1908,12 +1965,12 @@ export class DrNewConversationComponent implements OnInit {
     formData.append('user_id', userId);
     formData.append('name', fileName);
     let selectedLanguageCode = this.conversationService.selectedLangugae();
-    if(selectedLanguageCode){
+    if (selectedLanguageCode) {
       let languageName = this.translationService.languageList$().find((language: any) => language.code === selectedLanguageCode);
-      if(languageName){
+      if (languageName) {
         formData.append('output_language', languageName.name);
       }
-    }else{
+    } else {
 
       formData.append('output_language', 'English');
     }
