@@ -64,6 +64,7 @@ import { DoctorService } from '../../shared/services/doctor.service';
 import { TranscriptionLimitResponse } from '../../shared/modal/transcription-limit.modal';
 import { TranslationService } from '../../shared/services/translation.service';
 import { ChunkedAudioRecordingService } from '../../shared/services/chunked-audio-recording.service';
+import { AudioWebSocketService } from '../../shared/services/audio-websocket.service';
 
 export interface uppendValue {
   summary: string;
@@ -192,6 +193,7 @@ export class DrNewConversationComponent implements OnInit {
   doctorService = inject(DoctorService);
   translationService = inject(TranslationService);
   chunkRecordingService = inject(ChunkedAudioRecordingService);
+  audioWebSocketService = inject(AudioWebSocketService)
 
 
   collapse_btn: boolean = false;
@@ -331,6 +333,11 @@ export class DrNewConversationComponent implements OnInit {
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = true);
     this.askAiService.isOnlyQueryEnable.update((prevValue) => prevValue = false);
     this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
+    this.chunkRecordingService.combineChunkArray.update(()=>[]);
+    this.chunkRecordingService.singalToRunAPI.update(()=>false);
+    this.audioWebSocketService.transcriptionStatus$.update(()=>null);
+    this.chunkRecordingService.sessionId.update(()=>'');
+    this.recordingService.useChunkedRecording$.update(()=>true);
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
@@ -1960,6 +1967,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   checkHyper4Upload(isAudioRecorded: File, userId: string, fileName: string, isRetry: boolean = false, isFallBack: boolean = false) {
+    this.recordingService.useChunkedRecording$.update(()=>false);
     const formData = new FormData();
     formData.append('file', isAudioRecorded);
     formData.append('user_id', userId);
@@ -2058,6 +2066,12 @@ export class DrNewConversationComponent implements OnInit {
     this.selectedSessionList = [];
     this.conversationService.isGenerateTranscriptResponse$.update(() => false);
     this.conversationService.isSocketTranscriptResponse$.update(() => false);
+    this.chunkRecordingService.combineChunkArray.update(()=>[]);
+    this.chunkRecordingService.singalToRunAPI.update(()=>false);
+    this.audioWebSocketService.transcriptionStatus$.update(()=>null);
+    this.chunkRecordingService.sessionId.update(()=>'');
+    this.recordingService.useChunkedRecording$.update(()=>true);
+
   }
 
   getNotesvalue(event: Event) {
@@ -2672,32 +2686,36 @@ export class DrNewConversationComponent implements OnInit {
 
   removeExistingHighlights() {
     // Remove highlights from transcript
-    this.optimized_transcrip_value.forEach((citaitonText: any) => {
-      if (citaitonText?.text) {
-        const innerText: string =
-          citaitonText.text.changingThisBreaksApplicationSecurity.replace(
-            /<span[^>]*>(.*?)<\/span>/g,
-            '$1'
-          ); // Remove highlight tags
-        citaitonText.text =
-          this.domSanitizer.bypassSecurityTrustHtml(innerText); // Restore original content
-      }
-    });
+    if(this.optimized_transcrip_value){
+      this.optimized_transcrip_value.forEach((citaitonText: any) => {
+        if (citaitonText?.text) {
+          const innerText: string =
+            citaitonText.text.changingThisBreaksApplicationSecurity.replace(
+              /<span[^>]*>(.*?)<\/span>/g,
+              '$1'
+            ); // Remove highlight tags
+          citaitonText.text =
+            this.domSanitizer.bypassSecurityTrustHtml(innerText); // Restore original content
+        }
+      });
+    }
   }
 
   removeHighlighedSummary() {
-    this.optimized_transcrip_value.forEach((data: any, index: number) => {
-      if (data && data?.text?.changingThisBreaksApplicationSecurity) {
-        const text = data?.text
-          ?.changingThisBreaksApplicationSecurity as string;
-        const textAfterReplace = text.replace(
-          /<span class="highlight">|<\/span>/g,
-          ''
-        );
-        this.optimized_transcrip_value[index].text =
-          this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
-      }
-    });
+    if(this.optimized_transcrip_value){
+      this.optimized_transcrip_value.forEach((data: any, index: number) => {
+        if (data && data?.text?.changingThisBreaksApplicationSecurity) {
+          const text = data?.text
+            ?.changingThisBreaksApplicationSecurity as string;
+          const textAfterReplace = text.replace(
+            /<span class="highlight">|<\/span>/g,
+            ''
+          );
+          this.optimized_transcrip_value[index].text =
+            this.domSanitizer.bypassSecurityTrustHtml(textAfterReplace);
+        }
+      });
+    }
     const highlightedArray = Array.from(
       document.querySelectorAll('.highlight')
     )!;
@@ -2912,6 +2930,11 @@ export class DrNewConversationComponent implements OnInit {
     this.conversationService.isTranslate.update((prevValue) => prevValue = false);
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = false);
+    this.chunkRecordingService.combineChunkArray.update(()=>[]);
+    this.chunkRecordingService.singalToRunAPI.update(()=>false);
+    this.audioWebSocketService.transcriptionStatus$.update(()=>null);
+    this.chunkRecordingService.sessionId.update(()=>'');
+    this.recordingService.useChunkedRecording$.update(()=>true);
 
     this.destroy$.next();
     this.destroy$.complete();

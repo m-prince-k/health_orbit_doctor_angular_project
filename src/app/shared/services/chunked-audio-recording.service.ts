@@ -19,7 +19,7 @@ import { AudioWebSocketService } from './audio-websocket.service';
 })
 export class ChunkedAudioRecordingService {
   // Recording constants
-  private readonly CHUNK_DURATION_MS = 10000; // 30 seconds
+  private readonly CHUNK_DURATION_MS = 30000; // 30 seconds
 
   // Recording state
   private audioStream: MediaStream | null = null;
