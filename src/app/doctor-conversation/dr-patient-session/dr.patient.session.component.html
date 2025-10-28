@@ -72,21 +72,87 @@
 
 @if(!startRecord){
 <div class="record-started-page">
-    <div class="frame">
-        <img src="assets/icons/dr-home/patient-session/audio_wave.png" alt="audio_wave">
-        <img src="assets/icons/dr-home/patient-session/wave.png" alt="wave">
-    </div>
-    <div class="timing-status">
-        <div class="timing">{{recordingService.displayTime || '00:00'}}</div>
-        <div class="status">Recording session</div>
-    </div>
-    <div class="action-btn">
-        <div class="pause"><img (click)="recordingService.isPaused ? resumeRec(): pauseRec()"
-                [src]=" recordingService.isPaused ? 'assets/icons/dr-home/patient-session/play.svg':'assets/icons/dr-home/patient-session/pause.svg'"
-                alt="pause">
+    <div class="recording-header">
+        <div class="frame">
+            <img src="assets/icons/dr-home/patient-session/audio_wave.png" alt="audio_wave">
+            <img src="assets/icons/dr-home/patient-session/wave.png" alt="wave">
         </div>
-        <div class="stop"><img (click)="stopRec()" src="assets/icons/dr-home/patient-session/stop.svg" alt="stop"></div>
+        
+        <div class="timing-status">
+            <!-- Display chunked recording time if available, otherwise legacy display time -->
+            <div class="timing">{{recordingService.useChunkedRecording$() ? recordingTime : (recordingService.displayTime || '00:00')}}</div>
+            <div class="status">{{chunkedRecordingService.isActivelyRecording() ? 'Recording session' : 'Processing transcription...'}}</div>
+            
+            <!-- NEW: Display recording statistics for chunked mode -->
+            @if(recordingService.useChunkedRecording$() && isWebSocketConnected) {
+            <div class="recording-stats">
+                <span class="stat-item status-connected">
+                    <span class="stat-icon">●</span>
+                    <span>Live</span>
+                </span>
+            </div>
+            }
+        </div>
+        
+        <div class="action-btn">
+            @if(!recordingService.useChunkedRecording$()) {
+            <button class="control-btn pause-btn" (click)="recordingService.isPaused ? resumeRec(): pauseRec()">
+                <img [src]="recordingService.isPaused ? 'assets/icons/dr-home/patient-session/play.svg':'assets/icons/dr-home/patient-session/pause.svg'" alt="pause">
+                <span>{{recordingService.isPaused ? 'Resume' : 'Pause'}}</span>
+            </button>
+            }
+            @if(chunkedRecordingService.isActivelyRecording()) {
+            <button class="control-btn stop-btn" (click)="stopRec()">
+                <img src="assets/icons/dr-home/patient-session/stop.svg" alt="stop">
+                <span>Stop Recording</span>
+            </button>
+            }
+        </div>
     </div>
+    
+    <!-- NEW: Always show transcription progress for chunked recording -->
+    @if(recordingService.useChunkedRecording$()) {
+    <div class="transcription-container" [class.visible]="chunksSent > 0">
+        <div class="transcription-header">
+            <div class="header-left">
+                <span class="transcription-title">📝 Transcription</span>
+                <span class="transcription-status" [ngClass]="getStatusClass()">
+                    {{transcriptionStatus.replace('_', ' ') | titlecase}}
+                </span>
+            </div>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div class="progress-bar" [style.width.%]="transcriptionProgress"></div>
+        </div>
+        
+        <div class="transcription-content">
+            @if(transcriptionData && transcriptionData.length > 0) {
+                @for(chunk of transcriptionData; track chunk.start_time) {
+                <div class="transcript-chunk">
+                    <div class="chunk-time">⏱️ {{formatSeconds(chunk.start_time)}}</div>
+                    @if(chunk.data && chunk.data.length > 0) {
+                        @for(line of chunk.data; track $index) {
+                        <div class="transcript-line">
+                            <span class="speaker">{{line.speaker}}:</span>
+                            <span class="transcript-text">{{line.text}}</span>
+                            <span class="transcript-timestamp">{{line.start_time}} - {{line.end_time}}</span>
+                        </div>
+                        }
+                    } @else {
+                        <p class="no-speech">No speech detected in this chunk.</p>
+                    }
+                </div>
+                }
+            } @else {
+                <div class="waiting-state">
+                    <div class="spinner"></div>
+                    <p class="waiting-text">Waiting for transcription data...</p>
+                </div>
+            }
+        </div>
+    </div>
+    }
 </div>
 }
 

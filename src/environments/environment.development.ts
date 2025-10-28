@@ -2,8 +2,10 @@ export const environment = {
     appVersion : require('../../package.json').version + '-dev',
     production: false, 
     type:'Development',
-    url:'https://dev-api.healthorbit.ai/api/v1/',
+    url:'http://localhost/api/v1/',
     socket:"https://dev-api.healthorbit.ai:3000",
+    // WebSocket URL for audio transcription service (chunked streaming)
+    audioWebSocketUrl:"wss://newdev-scribe.healthorbit.ai",
     // hyper4URL:"https://stage_aitsc.healthorbit.ai/api/healthorbit/v1/process-audio",
     hyper4URL:"https://ho_regional.healthorbit.ai/api/healthorbit/v1/process-audio",
     hyper4Token:"U2FsdGVkX18pL9ZQOSoNS9xomj45Tv7msBHEp6XH3/U=",

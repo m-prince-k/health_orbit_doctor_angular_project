@@ -4,6 +4,8 @@ export const environment = {
     type: 'Staging',
     url: 'https://stage-api.healthorbit.ai/api/v1/',
     socket:"https://stage-api.healthorbit.ai:3000/",
+    // WebSocket URL for audio transcription service (chunked streaming)
+    audioWebSocketUrl:"wss://newdev-scribe.healthorbit.ai",
     hyper4URL:"https://stage_aitsc.healthorbit.ai/api/healthorbit/v1/process-audio",
     hyper4Token:"U2FsdGVkX18pL9ZQOSoNS9xomj45Tv7msBHEp6XH3/U=",
     GOOGLE_TRANSLATE_API_KEY: "AIzaSyCeIna09LVvVOoEv_WICiXelz-2LWFMs10",

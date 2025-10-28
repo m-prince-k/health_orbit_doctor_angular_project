@@ -1,0 +1,469 @@
+import { Injectable, signal, WritableSignal } from '@angular/core';
+import { AudioWebSocketService } from './audio-websocket.service';
+
+/**
+ * ChunkedAudioRecordingService
+ * 
+ * Handles audio recording in 30-second chunks and streams them
+ * to the backend via WebSocket for real-time transcription.
+ * 
+ * Key Features:
+ * - Records audio in 30-second chunks
+ * - Automatically sends chunks via WebSocket
+ * - Detects best codec for browser compatibility (Safari, Chrome, Firefox)
+ * - Validates audio blobs before sending
+ * - Handles recording state management
+ */
+@Injectable({
+  providedIn: 'root'
+})
+export class ChunkedAudioRecordingService {
+  // Recording constants
+  private readonly CHUNK_DURATION_MS = 30000; // 30 seconds
+
+  // Recording state
+  private audioStream: MediaStream | null = null;
+  private isRecording = false;
+  private isLastChunk = false;
+  private currentChunkId = 0;
+  private currentChunkStartTime = 0;
+  private recordingStartTime = 0;
+  private timerInterval: any = null;
+  private selectedMimeType: string | null = null;
+
+  // Signals for reactive state
+  public recordingTime$: WritableSignal<string> = signal('00:00');
+  public isRecordingActive$: WritableSignal<boolean> = signal(false);
+  public recordingError$: WritableSignal<string | null> = signal(null);
+
+  constructor(private audioWebSocketService: AudioWebSocketService) { }
+
+  /**
+   * Start chunked audio recording
+   * @param sessionId Unique session identifier for WebSocket connection
+   */
+  async startRecording(sessionId: string): Promise<void> {
+    try {
+      console.log('[ChunkedRecording] Starting recording with session:', sessionId);
+
+      // Reset state
+      this.resetState();
+
+      // Connect to WebSocket first
+      await this.audioWebSocketService.connectWebSocket(sessionId);
+
+      // Request microphone access with optimal settings
+      this.audioStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 2,          // Stereo for better quality
+          sampleRate: 44100,        // Standard CD-quality sample rate
+          echoCancellation: true,   // Reduce echo and feedback
+          noiseSuppression: true,   // Reduce background noise
+          autoGainControl: true     // Normalize volume levels
+        }
+      });
+
+      console.log('[ChunkedRecording] Microphone access granted');
+
+      // Validate audio tracks
+      const audioTracks = this.audioStream.getAudioTracks();
+      if (audioTracks.length === 0) {
+        throw new Error('No audio tracks found in media stream');
+      }
+
+      console.log('[ChunkedRecording] Audio tracks:', audioTracks.length);
+      audioTracks.forEach((track, index) => {
+        console.log(`  Track ${index}: ${track.label}, enabled: ${track.enabled}, state: ${track.readyState}`);
+      });
+
+      // Select best MIME type for this browser
+      this.selectedMimeType = this.getBestMimeType();
+      console.log('[ChunkedRecording] Selected codec:', this.selectedMimeType);
+
+      // Initialize recording state
+      this.recordingStartTime = Date.now();
+      this.currentChunkId = 0;
+      this.isRecording = true;
+      this.isLastChunk = false;
+      this.isRecordingActive$.set(true);
+      this.recordingError$.set(null);
+
+      // Start timer
+      this.startTimer();
+
+      // Start the recording loop
+      this.recordingLoop().catch(error => {
+        console.error('[ChunkedRecording] Recording loop error:', error);
+        this.recordingError$.set(error.message);
+        this.stopRecording();
+      });
+
+    } catch (error: any) {
+      console.error('[ChunkedRecording] Error starting recording:', error);
+      this.recordingError$.set(error.message || 'Failed to start recording');
+      this.cleanup();
+      throw error;
+    }
+  }
+
+  /**
+   * Stop recording
+   */
+  stopRecording(): void {
+    console.log('[ChunkedRecording] Stopping recording...');
+    this.isRecording = false;
+    this.isLastChunk = true;
+    
+    // Send recording stopped signal to backend
+    this.audioWebSocketService.sendRecordingStopped();
+    
+    // Cleanup will be called by the recording loop
+  }
+
+  /**
+   * Main recording loop - records and sends 30-second chunks
+   */
+  private async recordingLoop(): Promise<void> {
+    while (this.isRecording) {
+      try {
+        this.currentChunkStartTime = Date.now();
+
+        console.log(`[ChunkedRecording] Recording chunk #${this.currentChunkId}...`);
+
+        // Record a single 30-second chunk
+        const { audioBlob, chunkMetadata } = await this.recordSingleChunk();
+
+        console.log(`[ChunkedRecording] Chunk #${this.currentChunkId} recorded: ${chunkMetadata.duration}s, ${(audioBlob.size / 1024).toFixed(2)} KB`);
+
+        // Validate audio blob
+        try {
+          await this.validateAudioBlob(audioBlob);
+        } catch (validationError: any) {
+          console.warn('[ChunkedRecording] Audio validation warning:', validationError.message);
+          // Continue anyway - backend has robust error handling
+        }
+
+        // Check if this should be marked as the last chunk
+        const shouldMarkAsLast = this.isLastChunk || !this.isRecording;
+
+        // Send chunk to backend via WebSocket
+        try {
+          await this.audioWebSocketService.sendAudioChunk(audioBlob, chunkMetadata, shouldMarkAsLast);
+          this.currentChunkId++;
+        } catch (sendError: any) {
+          console.error(`[ChunkedRecording] Failed to send chunk #${this.currentChunkId}:`, sendError);
+          // Continue anyway
+        }
+
+      } catch (error: any) {
+        console.error('[ChunkedRecording] Error in recording loop:', error);
+
+        if (this.isRecording) {
+          // Wait before retrying
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        } else {
+          // Exit loop if not recording
+          break;
+        }
+      }
+    }
+
+    console.log('[ChunkedRecording] Recording loop ended');
+    this.cleanup();
+  }
+
+  /**
+   * Record a single 30-second chunk
+   */
+  private recordSingleChunk(): Promise<{
+    audioBlob: Blob;
+    chunkMetadata: {
+      chunk_id: number;
+      start_time: string;
+      end_time: string;
+      duration: number;
+    };
+  }> {
+    return new Promise((resolve, reject) => {
+      try {
+        if (!this.audioStream || !this.selectedMimeType) {
+          reject(new Error('Audio stream or MIME type not initialized'));
+          return;
+        }
+
+        const chunks: Blob[] = [];
+
+        // Create a new MediaRecorder for this chunk
+        const recorderOptions = {
+          mimeType: this.selectedMimeType,
+          audioBitsPerSecond: 192000  // 192kbps for high-quality audio
+        };
+
+        const recorder = new MediaRecorder(this.audioStream, recorderOptions);
+
+        console.log(`[ChunkedRecording] Starting chunk with:`, {
+          mimeType: recorder.mimeType,
+          audioBitsPerSecond: recorderOptions.audioBitsPerSecond,
+          state: recorder.state
+        });
+
+        // Collect data chunks
+        recorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            chunks.push(event.data);
+            console.log(`[ChunkedRecording] Data chunk received: ${event.data.size} bytes`);
+          } else {
+            console.warn('[ChunkedRecording] Data event fired but no data or zero size');
+          }
+        };
+
+        // When recording stops
+        recorder.onstop = () => {
+          const chunkEndTime = Date.now();
+          const chunkDurationMs = chunkEndTime - this.currentChunkStartTime;
+          const chunkDurationSec = (chunkDurationMs / 1000).toFixed(3);
+
+          console.log(`[ChunkedRecording] Recorder stopped. Collected ${chunks.length} data chunks`);
+
+          // Combine chunks into single blob
+          const audioBlob = new Blob(chunks, { type: this.selectedMimeType! });
+
+          console.log(`[ChunkedRecording] Created blob: ${audioBlob.size} bytes, type: ${audioBlob.type}`);
+
+          if (audioBlob.size === 0) {
+            console.error('[ChunkedRecording] ERROR: Created blob has zero size!');
+            reject(new Error('Recorded audio blob is empty (0 bytes)'));
+            return;
+          }
+
+          // Prepare metadata
+          const chunkMetadata = {
+            chunk_id: this.currentChunkId,
+            start_time: new Date(this.currentChunkStartTime).toISOString(),
+            end_time: new Date(chunkEndTime).toISOString(),
+            duration: parseFloat(chunkDurationSec)
+          };
+
+          resolve({ audioBlob, chunkMetadata });
+        };
+
+        recorder.onerror = (event: any) => {
+          console.error('[ChunkedRecording] MediaRecorder error:', event);
+          reject(event.error || new Error('MediaRecorder error occurred'));
+        };
+
+        // Start recording
+        recorder.start();
+        console.log(`[ChunkedRecording] Recorder started, will record for ${this.CHUNK_DURATION_MS}ms`);
+
+        // Stop recording after CHUNK_DURATION_MS
+        setTimeout(() => {
+          if (recorder.state !== 'inactive') {
+            console.log('[ChunkedRecording] Stopping recorder after timeout');
+            recorder.stop();
+          } else {
+            console.warn('[ChunkedRecording] Recorder already inactive at timeout');
+          }
+        }, this.CHUNK_DURATION_MS);
+
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  /**
+   * Detect browser type for codec optimization
+   */
+  private detectBrowser(): string {
+    const userAgent = navigator.userAgent.toLowerCase();
+
+    if (userAgent.indexOf('safari') !== -1 && userAgent.indexOf('chrome') === -1) {
+      return 'safari';
+    } else if (userAgent.indexOf('chrome') !== -1 || userAgent.indexOf('chromium') !== -1) {
+      return 'chrome';
+    } else if (userAgent.indexOf('firefox') !== -1) {
+      return 'firefox';
+    } else if (userAgent.indexOf('edg') !== -1) {
+      return 'edge';
+    }
+
+    return 'unknown';
+  }
+
+  /**
+   * Get the best supported MIME type for recording based on browser
+   */
+  private getBestMimeType(): string {
+    const browser = this.detectBrowser();
+
+    let mimeTypePriorities: string[] = [];
+
+    if (browser === 'safari') {
+      // Safari prefers MP4/AAC
+      mimeTypePriorities = [
+        'audio/mp4',
+        'audio/mp4;codecs=mp4a.40.2',
+        'audio/webm;codecs=opus',
+        'audio/webm'
+      ];
+      console.log('[ChunkedRecording] Safari detected: Prioritizing MP4/AAC codec');
+    } else if (browser === 'firefox') {
+      // Firefox prefers WebM/Opus
+      mimeTypePriorities = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+        'audio/mp4'
+      ];
+      console.log('[ChunkedRecording] Firefox detected: Prioritizing WebM/Opus codec');
+    } else {
+      // Chrome, Edge, and others
+      mimeTypePriorities = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+        'audio/ogg;codecs=opus'
+      ];
+      console.log(`[ChunkedRecording] ${browser} detected: Prioritizing WebM/Opus codec`);
+    }
+
+    // Test each MIME type and return the first supported one
+    for (const mimeType of mimeTypePriorities) {
+      if (MediaRecorder.isTypeSupported(mimeType)) {
+        console.log(`[ChunkedRecording] Selected codec: ${mimeType}`);
+        return mimeType;
+      }
+    }
+
+    // Fallback
+    const fallbackTypes = ['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mpeg'];
+    for (const mimeType of fallbackTypes) {
+      if (MediaRecorder.isTypeSupported(mimeType)) {
+        console.warn(`[ChunkedRecording] Fallback codec selected: ${mimeType}`);
+        return mimeType;
+      }
+    }
+
+    throw new Error('No supported audio MIME type found in this browser');
+  }
+
+  /**
+   * Validate that audio blob has actual audio data
+   */
+  private async validateAudioBlob(blob: Blob): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!blob || blob.size === 0) {
+        reject(new Error('Audio blob is empty'));
+        return;
+      }
+
+      // Minimum reasonable size for 1 second of audio
+      const minSize = 1000; // 1KB
+      if (blob.size < minSize) {
+        console.warn(`[ChunkedRecording] Warning: Audio blob is very small (${blob.size} bytes)`);
+      }
+
+      // Create temporary audio element to validate playability
+      const audio = new Audio();
+      const objectUrl = URL.createObjectURL(blob);
+
+      audio.onloadedmetadata = () => {
+        if (audio.duration && audio.duration > 0) {
+          console.log(`[ChunkedRecording] Audio validated: ${audio.duration.toFixed(2)}s duration`);
+          URL.revokeObjectURL(objectUrl);
+          resolve();
+        } else {
+          console.warn('[ChunkedRecording] Warning: Audio duration is 0 or undefined');
+          URL.revokeObjectURL(objectUrl);
+          resolve(); // Still proceed
+        }
+      };
+
+      audio.onerror = (error) => {
+        console.warn('[ChunkedRecording] Audio validation warning:', error);
+        URL.revokeObjectURL(objectUrl);
+        resolve(); // Still proceed
+      };
+
+      audio.src = objectUrl;
+
+      // Timeout after 2 seconds
+      setTimeout(() => {
+        URL.revokeObjectURL(objectUrl);
+        resolve();
+      }, 2000);
+    });
+  }
+
+  /**
+   * Start the recording timer
+   */
+  private startTimer(): void {
+    this.timerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - this.recordingStartTime) / 1000);
+      this.recordingTime$.set(this.formatTime(elapsed));
+    }, 1000);
+  }
+
+  /**
+   * Format seconds into MM:SS
+   */
+  private formatTime(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  /**
+   * Cleanup recording resources
+   */
+  private cleanup(): void {
+    console.log('[ChunkedRecording] Cleaning up...');
+
+    // Stop audio tracks
+    if (this.audioStream) {
+      this.audioStream.getTracks().forEach(track => track.stop());
+      this.audioStream = null;
+    }
+
+    // Clear timer
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+
+    // Reset state
+    this.isRecording = false;
+    this.isLastChunk = false;
+    this.selectedMimeType = null;
+    this.isRecordingActive$.set(false);
+
+    console.log('[ChunkedRecording] Cleanup complete');
+  }
+
+  /**
+   * Reset all state
+   */
+  private resetState(): void {
+    this.currentChunkId = 0;
+    this.recordingTime$.set('00:00');
+    this.recordingError$.set(null);
+    this.audioWebSocketService.resetState();
+  }
+
+  /**
+   * Check if currently recording
+   */
+  isActivelyRecording(): boolean {
+    return this.isRecording;
+  }
+
+  /**
+   * Generate a unique session ID
+   */
+  static generateSessionId(): string {
+    return crypto.randomUUID();
+  }
+}
+

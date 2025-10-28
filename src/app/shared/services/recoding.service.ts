@@ -4,6 +4,8 @@
 import { Injectable, ChangeDetectorRef, WritableSignal, signal, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ToasterService } from './toaster.service';
+import { ChunkedAudioRecordingService } from './chunked-audio-recording.service';
+import { AudioWebSocketService } from './audio-websocket.service';
 
 @Injectable({
   providedIn: 'root'
@@ -30,7 +32,15 @@ export class RecodingService {
   startRecording$:WritableSignal<boolean> = signal(false);
   stopRecording$:WritableSignal<boolean> = signal(false);
 
+  // NEW: Chunked recording mode flag
+  // When true, uses 30-second chunks with WebSocket streaming
+  // When false, uses legacy single-file recording
+  useChunkedRecording$: WritableSignal<boolean> = signal(true);
+  currentSessionId$: WritableSignal<string | null> = signal(null);
+
   toasterService = inject(ToasterService);
+  chunkedRecordingService = inject(ChunkedAudioRecordingService);
+  audioWebSocketService = inject(AudioWebSocketService);
 
   constructor() { }
 
@@ -38,6 +48,34 @@ export class RecodingService {
     this.reset();
   
     try {
+      // NEW: Check if chunked recording mode is enabled
+      if (this.useChunkedRecording$()) {
+        // Generate new session ID for chunked recording
+        const sessionId = ChunkedAudioRecordingService.generateSessionId();
+        this.currentSessionId$.set(sessionId);
+        
+        console.log('[RecodingService] Starting CHUNKED recording mode with session:', sessionId);
+        
+        // Start chunked recording with WebSocket streaming
+        await this.chunkedRecordingService.startRecording(sessionId);
+        
+        this.isRecording = true;
+        this.startRecording$.set(true);
+        
+        this.toasterService.showToaster(
+          {
+            title: 'Recording Started',
+            message: 'Recording in 30-second chunks with real-time transcription.',
+          },
+          'success-light'
+        );
+        
+        return;
+      }
+
+      // LEGACY: Original single-file recording logic
+      console.log('[RecodingService] Starting LEGACY recording mode');
+      
       // Step 1: Request and validate microphone access
       await this.ensureMicrophoneAccess();
   
@@ -61,6 +99,30 @@ export class RecodingService {
   
   stopRecording() {
     if (this.isRecording) {
+      // NEW: Check if using chunked recording mode
+      if (this.useChunkedRecording$() && this.chunkedRecordingService.isActivelyRecording()) {
+        console.log('[RecodingService] Stopping CHUNKED recording mode');
+        
+        // Stop chunked recording
+        this.chunkedRecordingService.stopRecording();
+        
+        this.isRecording = false;
+        this.stopRecording$.set(true);
+        
+        this.toasterService.showToaster(
+          {
+            title: 'Recording Stopped',
+            message: 'Processing transcription... Please wait.',
+          },
+          'info-light'
+        );
+        
+        return;
+      }
+
+      // LEGACY: Original single-file recording logic
+      console.log('[RecodingService] Stopping LEGACY recording mode');
+      
       this.isRecording = false;
       if (this.mediaRecorder.state !== 'inactive') {
         this.mediaRecorder.stop();
@@ -256,6 +318,9 @@ export class RecodingService {
     this.audioURL = '';
     this.displayTime = '00:00';
     this.stopRecording();
+    
+    // Reset chunked recording state
+    this.currentSessionId$.set(null);
   }
 
   private convertAudioToMp3(audioBlob: Blob) {
