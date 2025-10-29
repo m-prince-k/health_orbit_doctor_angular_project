@@ -36,7 +36,7 @@
     "zone.js": "^0.15.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^19.2.15",
+    "@angular-devkit/build-angular": "^20.3.7",
     "@angular/cli": "^19.2.7",
     "@angular/compiler-cli": "^19.2.6",
     "@types/crypto-js": "^4.2.2",
@@ -49,7 +49,7 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "^5.5.4",
-    "vite": "^6.3.6",
+    "vite": "^6.4.1",
     "webpack": "^5.94.0"
   }
 }
