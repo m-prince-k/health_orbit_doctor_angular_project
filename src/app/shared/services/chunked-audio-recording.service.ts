@@ -30,6 +30,8 @@ export class ChunkedAudioRecordingService {
   private recordingStartTime = 0;
   private timerInterval: any = null;
   private selectedMimeType: string | null = null;
+  private currentRecorder: MediaRecorder | null = null; // Track current recorder instance
+  private chunkTimeout: any = null; // Track the 30-second timeout
 
   // Signals for reactive state
   public recordingTime$: WritableSignal<string> = signal('00:00');
@@ -111,12 +113,25 @@ export class ChunkedAudioRecordingService {
   }
 
   /**
-   * Stop recording
+   * Stop recording and immediately send the final chunk
    */
   stopRecording(): void {
     console.log('[ChunkedRecording] Stopping recording...');
     this.isRecording = false;
     this.isLastChunk = true;
+    
+    // Clear the 30-second timeout if it exists
+    if (this.chunkTimeout) {
+      clearTimeout(this.chunkTimeout);
+      this.chunkTimeout = null;
+      console.log('[ChunkedRecording] Cleared chunk timeout');
+    }
+    
+    // Immediately stop the current MediaRecorder to flush remaining audio
+    if (this.currentRecorder && this.currentRecorder.state !== 'inactive') {
+      console.log('[ChunkedRecording] Immediately stopping current recorder to send final chunk');
+      this.currentRecorder.stop();
+    }
     
     // Send recording stopped signal to backend
     this.audioWebSocketService.sendRecordingStopped();
@@ -204,6 +219,9 @@ export class ChunkedAudioRecordingService {
         };
 
         const recorder = new MediaRecorder(this.audioStream, recorderOptions);
+        
+        // Store reference to current recorder so stopRecording() can stop it immediately
+        this.currentRecorder = recorder;
 
         console.log(`[ChunkedRecording] Starting chunk with:`, {
           mimeType: recorder.mimeType,
@@ -230,6 +248,15 @@ export class ChunkedAudioRecordingService {
 
           console.log(`[ChunkedRecording] Recorder stopped. Collected ${chunks.length} data chunks`);
 
+          // Clear timeout reference
+          if (this.chunkTimeout) {
+            clearTimeout(this.chunkTimeout);
+            this.chunkTimeout = null;
+          }
+          
+          // Clear recorder reference
+          this.currentRecorder = null;
+
           // Combine chunks into single blob
           const audioBlob = new Blob(chunks, { type: this.selectedMimeType! });
 
@@ -254,6 +281,12 @@ export class ChunkedAudioRecordingService {
 
         recorder.onerror = (event: any) => {
           console.error('[ChunkedRecording] MediaRecorder error:', event);
+          // Clear references on error
+          this.currentRecorder = null;
+          if (this.chunkTimeout) {
+            clearTimeout(this.chunkTimeout);
+            this.chunkTimeout = null;
+          }
           reject(event.error || new Error('MediaRecorder error occurred'));
         };
 
@@ -262,9 +295,9 @@ export class ChunkedAudioRecordingService {
         console.log(`[ChunkedRecording] Recorder started, will record for ${this.CHUNK_DURATION_MS}ms`);
 
         // Stop recording after CHUNK_DURATION_MS
-        setTimeout(() => {
+        this.chunkTimeout = setTimeout(() => {
           if (recorder.state !== 'inactive') {
-            console.log('[ChunkedRecording] Stopping recorder after timeout');
+            console.log('[ChunkedRecording] Stopping recorder after 30-second timeout');
             recorder.stop();
           } else {
             console.warn('[ChunkedRecording] Recorder already inactive at timeout');
@@ -425,6 +458,15 @@ export class ChunkedAudioRecordingService {
    */
   private cleanup(): void {
     console.log('[ChunkedRecording] Cleaning up...');
+
+    // Clear chunk timeout
+    if (this.chunkTimeout) {
+      clearTimeout(this.chunkTimeout);
+      this.chunkTimeout = null;
+    }
+
+    // Clear recorder reference
+    this.currentRecorder = null;
 
     // Stop audio tracks
     if (this.audioStream) {
