@@ -16,7 +16,6 @@ export class ProgressComponent {
   steps = [
     { title: 'Audio Upload', active: false, completed: false, error: false },
     { title: 'Transcript', active: false, completed: false, error: false },
-    // { title: 'Optimize Transcript', active: false, completed: false, error: false },
     { title: 'Summary', active: false, completed: false, error: false },
   ];
 

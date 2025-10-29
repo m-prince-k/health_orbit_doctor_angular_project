@@ -1075,7 +1075,6 @@ export class DrSettingsComponent {
                         user_ids:this.doctorList.filter((doctor)=>parsedResponse.user_ids.includes(doctor.id)),
                         is_global:parsedResponse.is_global,
                     });
-                    console.log(this.transcriptionLimitForm.value)
                     this.transcriptionLimitForm.updateValueAndValidity();
 
                 }
@@ -1114,7 +1113,6 @@ export class DrSettingsComponent {
                 }
             })
         }
-        console.log(this.transcriptionLimitForm.value);
     }
 
     savePermissions() {
