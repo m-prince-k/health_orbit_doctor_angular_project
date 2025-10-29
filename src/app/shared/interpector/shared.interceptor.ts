@@ -37,7 +37,7 @@ export const AuthTokenInterceptor: HttpInterceptorFn = (req, next) => {
   const authToken = inject(AuthService).getAuthToken;
   if (authToken) {
     let cloneReq;
-    let notAllowedUrl = ["https://translation.googleapis.com/language/translate/v2","https://aitsc.healthorbit.ai/api/healthorbit/v1/process-audio" , "https://stage_aitsc.healthorbit.ai/api/healthorbit/v1/process-audio","https://ho_regional.healthorbit.ai/api/healthorbit/v1/process-audio"]
+    let notAllowedUrl = ["https://translation.googleapis.com/language/translate/v2","https://aitsc.healthorbit.ai/api/healthorbit/v1/process-audio" , "https://stage_aitsc.healthorbit.ai/api/healthorbit/v1/process-audio","https://ho_regional.healthorbit.ai/api/healthorbit/v1/process-audio","https://prod-ai.healthorbit.ai/api/healthorbit/v1/process-audio"]
     if (!notAllowedUrl.some(url => req.url.includes(url))) {
       cloneReq = req.clone({
         headers: req.headers.append('Authorization', `Bearer ${authToken}`).append('X-Source-Type','web')

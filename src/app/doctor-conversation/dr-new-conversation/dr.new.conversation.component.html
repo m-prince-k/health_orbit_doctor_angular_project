@@ -356,8 +356,8 @@
                                     }
                                     @if (transcriptOption==='optimised') {
                                     <div class="d-flex align-items-center justify-content-between">
-                                        <p class="subtitle-medium title">Optimised Transcript</p>
-                                        <div class="d-flex align-items-center">
+                                        <p class="subtitle-medium title"> {{optimized_transcrip_value  ? 'Optimised Transcript':'Transcript'}}  </p>
+                                        <!-- <div class="d-flex align-items-center">
                                             <ng-container>
                                                 <button class="action-btn editSummary bg-transparent btn"
                                                     matTooltip="Edit Optimize Transcript"
@@ -371,7 +371,7 @@
                                                 <mat-slide-toggle color="primary" (change)="hideCitation($event)"
                                                     [checked]="isCitationOff"></mat-slide-toggle>
                                             </ng-container>
-                                        </div>
+                                        </div> -->
                                     </div>
                                     @if (optimized_transcrip_value) {
                                     <ul class="doctorPatientConversation p-0 custom-scroll">
@@ -412,28 +412,28 @@
                         </main>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
-                                @if(optimized_transcrip_value){
+                                @if(transcript_value){
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="retryTranscript()"
-                                        [disabled]="!optimized_transcrip_value || !file_url">Regenerate
+                                        [disabled]="!transcript_value || !file_url">Regenerate
                                         Transcript</button>
                                 </li>
-                                <li class="optionlistItem">
+                                <!-- <li class="optionlistItem">
                                     <button class="optioncta" (click)="retryOptimizeTranscript()"
                                         [disabled]="retryCount > 1">Regenerate Optimize Transcript</button>
-                                </li>
+                                </li> -->
                                 }
                                 @if(optimizeTranscriptFailed){
-                                    <li class="optionlistItem">
+                                    <!-- <li class="optionlistItem">
                                         <button class="optioncta" (click)="retryOptimizeTranscript()"
                                             [disabled]="retryCount > 1">Regenerate Optimize Transcript</button>
-                                    </li>
+                                    </li> -->
                                 }
                                 
                                 <li class="optionlistItem">
                                     @if (is_summary_available) {
                                     @if (summaryToggaled) {
-                                    <button class="optioncta" (click)="Re_Generate_Summary()" [disabled]="!optimized_transcrip_value">Regenerate
+                                    <button class="optioncta" (click)="Re_Generate_Summary()" [disabled]="!is_summary_available">Regenerate
                                         Summary</button>
                                     }@else {
                                     <button class="optioncta" (click)="Show_Summary()">Show Summary</button>
