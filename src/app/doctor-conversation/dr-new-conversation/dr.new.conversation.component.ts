@@ -526,7 +526,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   update_transcript(transcript: string, fileURL?: string) {
-    if (transcript && fileURL) {
+    if ((transcript && fileURL ) || (transcript  && !fileURL)) {
       this.transcript_value = transcript;
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
@@ -798,13 +798,11 @@ export class DrNewConversationComponent implements OnInit {
           const modalType = response?.model_type;
           this.conversationService.isGenerateTranscriptResponse$.update(() => true);
           if (this.taskId) {
-            this.conversationService.uploadFileAfterTranscript({ audio_file: isAudioRecorded, task_id: this.recordingService.useChunkedRecording$() ? this.chunkRecordingService.sessionId() : this.documentId }).subscribe((response:any)=>{
-              if(response?.status === 200){
-                if(this.recordingService.useChunkedRecording$()){
-                  this.conversationService.isSocketTranscriptResponse$.update(()=>true);
-                }
-              }
-            });
+            if(this.recordingService.useChunkedRecording$()){
+              this.conversationService.isSocketTranscriptResponse$.update(()=>true);
+            }else{
+              this.conversationService.uploadFileAfterTranscript({ audio_file: isAudioRecorded, task_id: this.recordingService.useChunkedRecording$() ? this.chunkRecordingService.sessionId() : this.documentId }).subscribe();
+            }
           } else {
             this.handleTranscriptResponse(response, isAudioRecorded);
           }
@@ -1409,7 +1407,8 @@ export class DrNewConversationComponent implements OnInit {
     // Call an API to fetch task details or handle further processing
     const payload = {
       task_id: this.recordingService.useChunkedRecording$() ? this.chunkRecordingService.sessionId() :this.documentId,
-      fallback: isFallBack
+      fallback: isFallBack,
+      type: this.recordingService.useChunkedRecording$() ? 'record' : 'upload'
     }
     this.conversationService.getResultBasedOnTaskId(payload).subscribe({
       next: (response: any) => {

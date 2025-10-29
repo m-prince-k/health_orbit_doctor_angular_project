@@ -412,10 +412,10 @@
                         </main>
                         <footer class="mt-auto p-2">
                             <ul class="optionList p-0">
-                                @if(optimized_transcrip_value){
+                                @if(transcript_value){
                                 <li class="optionlistItem">
                                     <button class="optioncta" (click)="retryTranscript()"
-                                        [disabled]="!optimized_transcrip_value || !file_url">Regenerate
+                                        [disabled]="!transcript_value || !file_url">Regenerate
                                         Transcript</button>
                                 </li>
                                 <!-- <li class="optionlistItem">
