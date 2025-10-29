@@ -674,7 +674,6 @@ export class DrNewConversationComponent implements OnInit {
             this.is_summary_available = false;
             this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
             this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
-            // this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
             this.progressComponent.setStepStatus(2, { active: false, completed: false, error: false });
             this.checkTranscriptionRestriction(this.isAudioRecordedBackup);
           }
