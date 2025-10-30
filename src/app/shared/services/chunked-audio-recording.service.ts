@@ -1,6 +1,7 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
 import { AudioWebSocketService } from './audio-websocket.service';
 import { AudioOfflineStorageService } from './audio-offline-storage.service';
+import { AudioConverterService } from './audio-converter.service';
 
 /**
  * ChunkedAudioRecordingService
@@ -43,10 +44,16 @@ export class ChunkedAudioRecordingService {
   public singalToRunAPI :WritableSignal<boolean> = signal(false);
   public combineChunkArray:WritableSignal<Array<any>> = signal([]);
   public sessionId:WritableSignal<string> = signal('');
+  
+  // WAV file generation signals
+  public localWavFile$: WritableSignal<Blob | null> = signal(null);
+  public localWavUrl$: WritableSignal<string | null> = signal(null);
+  public isGeneratingWav$: WritableSignal<boolean> = signal(false);
 
   constructor(
     private audioWebSocketService: AudioWebSocketService,
-    private offlineStorage: AudioOfflineStorageService
+    private offlineStorage: AudioOfflineStorageService,
+    private audioConverter: AudioConverterService
   ) { }
 
   /**
@@ -149,6 +156,9 @@ export class ChunkedAudioRecordingService {
     
     // Send recording stopped signal to backend
     this.audioWebSocketService.sendRecordingStopped();
+    
+    // Generate local WAV file from all collected chunks
+    this.generateLocalWavFile();
     
     // Cleanup will be called by the recording loop
   }
@@ -504,6 +514,51 @@ export class ChunkedAudioRecordingService {
   }
 
   /**
+   * Generate local WAV file from all recorded chunks
+   * This runs automatically when recording stops
+   */
+  private async generateLocalWavFile(): Promise<void> {
+    const chunks = this.combineChunkArray();
+    
+    if (!chunks || chunks.length === 0) {
+      console.warn('[ChunkedRecording] No chunks available for WAV generation');
+      return;
+    }
+
+    try {
+      console.log(`[ChunkedRecording] Starting local WAV generation from ${chunks.length} chunks...`);
+      this.isGeneratingWav$.set(true);
+
+      // Convert all chunks to a single WAV file
+      const wavBlob = await this.audioConverter.convertBlobsToWav(chunks);
+      
+      // Revoke previous URL if exists
+      const previousUrl = this.localWavUrl$();
+      if (previousUrl) {
+        URL.revokeObjectURL(previousUrl);
+      }
+
+      // Create download URL
+      const wavUrl = URL.createObjectURL(wavBlob);
+      
+      // Update signals
+      this.localWavFile$.set(wavBlob);
+      this.localWavUrl$.set(wavUrl);
+      this.isGeneratingWav$.set(false);
+
+      console.log('[ChunkedRecording] ✓ Local WAV file generated successfully:', {
+        size: (wavBlob.size / 1024 / 1024).toFixed(2) + ' MB',
+        url: wavUrl
+      });
+
+    } catch (error) {
+      console.error('[ChunkedRecording] Failed to generate local WAV file:', error);
+      this.isGeneratingWav$.set(false);
+      this.recordingError$.set('Failed to generate downloadable audio file');
+    }
+  }
+
+  /**
    * Reset all state
    */
   private resetState(): void {
@@ -511,6 +566,15 @@ export class ChunkedAudioRecordingService {
     this.recordingTime$.set('00:00');
     this.recordingError$.set(null);
     this.audioWebSocketService.resetState();
+    
+    // Clear previous WAV file
+    const previousUrl = this.localWavUrl$();
+    if (previousUrl) {
+      URL.revokeObjectURL(previousUrl);
+    }
+    this.localWavFile$.set(null);
+    this.localWavUrl$.set(null);
+    this.isGeneratingWav$.set(false);
   }
 
   /**

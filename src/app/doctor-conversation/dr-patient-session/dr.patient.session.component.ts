@@ -35,6 +35,11 @@ export class DrPatientSessionComponent implements OnInit {
     isWebSocketConnected: boolean = false;
     finalTranscriptText: string = '';
     isProcessingFinalTranscript: boolean = false;
+    
+    // Local WAV file download state
+    localWavUrl: string | null = null;
+    isGeneratingWav: boolean = false;
+    
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>;
     @ViewChild('audioControl') audioControl!: ElementRef<any>;
     @ViewChild('recordingConsent') recordingConsent!: ElementRef<HTMLInputElement>;
@@ -136,6 +141,33 @@ export class DrPatientSessionComponent implements OnInit {
         effect(() => {
             const time = this.chunkedRecordingService.recordingTime$();
             this.recordingTime = time;
+        });
+
+        // NEW: Monitor local WAV file generation
+        effect(() => {
+            const wavUrl = this.chunkedRecordingService.localWavUrl$();
+            this.localWavUrl = wavUrl;
+            
+            if (wavUrl) {
+                console.log('[DrPatientSession] Local WAV file ready for download:', wavUrl);
+                this.toasterService.showToaster(
+                    {
+                        title: 'Recording Ready',
+                        message: 'Your recording is ready to download!',
+                    },
+                    'success-light'
+                );
+            }
+        });
+
+        // NEW: Monitor WAV generation status
+        effect(() => {
+            const isGenerating = this.chunkedRecordingService.isGeneratingWav$();
+            this.isGeneratingWav = isGenerating;
+            
+            if (isGenerating) {
+                console.log('[DrPatientSession] Generating local WAV file...');
+            }
         });
 
         // NEW: Monitor final transcript

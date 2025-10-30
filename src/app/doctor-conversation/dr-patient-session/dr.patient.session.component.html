@@ -107,6 +107,21 @@
                 <span>Stop Recording</span>
             </button>
             }
+            
+            <!-- NEW: Local WAV download button -->
+            @if(recordingService.useChunkedRecording$() && !chunkedRecordingService.isActivelyRecording()) {
+                @if(isGeneratingWav) {
+                <button class="control-btn download-btn generating" disabled>
+                    <div class="spinner-small"></div>
+                    <span>Generating WAV...</span>
+                </button>
+                } @else if(localWavUrl) {
+                <a [href]="localWavUrl" download="recording_{{recordingTime}}.wav" class="control-btn download-btn">
+                    <img src="assets/icons/Audio-download.svg" alt="download">
+                    <span>Download Recording</span>
+                </a>
+                }
+            }
         </div>
     </div>
     
