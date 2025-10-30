@@ -65,7 +65,7 @@ export class RecodingService {
         this.toasterService.showToaster(
           {
             title: 'Recording Started',
-            message: 'Recording in 30-second chunks with real-time transcription.',
+            message: 'Recording is in progress.....',
           },
           'success-light'
         );

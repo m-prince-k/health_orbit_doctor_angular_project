@@ -1,5 +1,6 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
 import { AudioWebSocketService } from './audio-websocket.service';
+import { AudioOfflineStorageService } from './audio-offline-storage.service';
 
 /**
  * ChunkedAudioRecordingService
@@ -13,6 +14,7 @@ import { AudioWebSocketService } from './audio-websocket.service';
  * - Detects best codec for browser compatibility (Safari, Chrome, Firefox)
  * - Validates audio blobs before sending
  * - Handles recording state management
+ * - Clears previous session's offline chunks on start
  */
 @Injectable({
   providedIn: 'root'
@@ -42,7 +44,10 @@ export class ChunkedAudioRecordingService {
   public combineChunkArray:WritableSignal<Array<any>> = signal([]);
   public sessionId:WritableSignal<string> = signal('');
 
-  constructor(private audioWebSocketService: AudioWebSocketService) { }
+  constructor(
+    private audioWebSocketService: AudioWebSocketService,
+    private offlineStorage: AudioOfflineStorageService
+  ) { }
 
   /**
    * Start chunked audio recording
@@ -54,6 +59,15 @@ export class ChunkedAudioRecordingService {
 
       // Reset state
       this.resetState();
+
+      // Clear previous session's offline chunks to prevent mixing
+      try {
+        await this.offlineStorage.clearSession(sessionId);
+        console.log('[ChunkedRecording] ✓ Cleared previous offline chunks for session');
+      } catch (error) {
+        console.warn('[ChunkedRecording] Warning: Failed to clear previous chunks:', error);
+        // Continue anyway - not critical
+      }
 
       // Connect to WebSocket first
       await this.audioWebSocketService.connectWebSocket(sessionId);

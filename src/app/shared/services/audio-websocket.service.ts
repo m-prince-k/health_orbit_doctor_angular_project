@@ -1,5 +1,7 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { NetworkConnectivityService } from './network-connectivity.service';
+import { AudioOfflineStorageService } from './audio-offline-storage.service';
 
 /**
  * Message types for WebSocket communication with transcription backend
@@ -40,6 +42,12 @@ export interface TranscriptionLine {
  * 
  * This is separate from the existing socket.io-based WebSocketService
  * to avoid conflicts and maintain clean separation of concerns.
+ * 
+ * Enhanced with offline support:
+ * - Detects network connectivity status
+ * - Stores chunks locally in IndexedDB when offline
+ * - Automatically uploads queued chunks when connection is restored
+ * - Maintains sequential chunk order during upload
  */
 @Injectable({
   providedIn: 'root'
@@ -49,6 +57,7 @@ export class AudioWebSocketService {
   private reconnectAttempts = 0;
   private readonly maxReconnectAttempts = 5;
   private sessionId: string | null = null;
+  private isProcessingQueue = false;
 
   // Signals for reactive state management
   public isConnected$: WritableSignal<boolean> = signal(false);
@@ -57,8 +66,17 @@ export class AudioWebSocketService {
   public transcriptionStatus$: WritableSignal<WSMessage | null> = signal(null);
   public transcriptionData$: WritableSignal<TranscriptionChunk[]> = signal([]);
   public finalTranscript$: WritableSignal<string | null> = signal(null);
+  public queuedChunksCount$: WritableSignal<number> = signal(0);
 
-  constructor() { }
+  constructor(
+    private networkService: NetworkConnectivityService,
+    private offlineStorage: AudioOfflineStorageService
+  ) {
+    // Listen for network changes
+    this.networkService.onConnectionChange((isOnline) => {
+      this.handleNetworkChange(isOnline);
+    });
+  }
 
   /**
    * Connect to WebSocket server
@@ -191,6 +209,7 @@ export class AudioWebSocketService {
 
   /**
    * Send audio chunk to backend via WebSocket
+   * Enhanced with offline support - stores locally if no connection
    * @param audioBlob The recorded audio blob
    * @param chunkMetadata Metadata about the chunk
    * @param isLastChunk Whether this is the final chunk
@@ -205,10 +224,69 @@ export class AudioWebSocketService {
     },
     isLastChunk: boolean = false
   ): Promise<void> {
-    if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
-      throw new Error('WebSocket is not connected');
+    // Check network connectivity
+    if (!this.networkService.isOnline()) {
+      console.log(`[AudioWebSocket] Offline - storing chunk #${chunkMetadata.chunk_id} locally`);
+      
+      if (!this.sessionId) {
+        throw new Error('Session ID is not set');
+      }
+      
+      // Store chunk locally
+      await this.offlineStorage.storeChunk(
+        this.sessionId,
+        audioBlob,
+        chunkMetadata,
+        isLastChunk
+      );
+      
+      // Update queued chunks count
+      const count = await this.offlineStorage.getChunkCount(this.sessionId);
+      this.queuedChunksCount$.set(count);
+      
+      return;
     }
 
+    // Check WebSocket connection
+    if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
+      console.log(`[AudioWebSocket] WebSocket not connected - storing chunk #${chunkMetadata.chunk_id} locally`);
+      
+      if (!this.sessionId) {
+        throw new Error('Session ID is not set');
+      }
+      
+      // Store chunk locally
+      await this.offlineStorage.storeChunk(
+        this.sessionId,
+        audioBlob,
+        chunkMetadata,
+        isLastChunk
+      );
+      
+      // Update queued chunks count
+      const count = await this.offlineStorage.getChunkCount(this.sessionId);
+      this.queuedChunksCount$.set(count);
+      
+      return;
+    }
+
+    // Online and connected - send immediately
+    await this.sendChunkViaWebSocket(audioBlob, chunkMetadata, isLastChunk);
+  }
+
+  /**
+   * Internal method to send chunk via WebSocket
+   */
+  private async sendChunkViaWebSocket(
+    audioBlob: Blob,
+    chunkMetadata: {
+      chunk_id: number;
+      start_time: string;
+      end_time: string;
+      duration: number;
+    },
+    isLastChunk: boolean = false
+  ): Promise<void> {
     console.log(`[AudioWebSocket] Sending chunk #${chunkMetadata.chunk_id} (${(audioBlob.size / 1024).toFixed(2)} KB)${isLastChunk ? ' [FINAL]' : ''}`);
 
     // Convert blob to base64
@@ -226,7 +304,7 @@ export class AudioWebSocketService {
     };
 
     // Send via WebSocket
-    this.websocket.send(JSON.stringify(message));
+    this.websocket!.send(JSON.stringify(message));
   }
 
   /**
@@ -257,6 +335,111 @@ export class AudioWebSocketService {
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     });
+  }
+
+  /**
+   * Handle network connectivity changes
+   * @param isOnline Whether the network is online
+   */
+  private async handleNetworkChange(isOnline: boolean): Promise<void> {
+    console.log(`[AudioWebSocket] Network changed: ${isOnline ? 'ONLINE' : 'OFFLINE'}`);
+    
+    if (isOnline && this.sessionId) {
+      // Network is back online - attempt to reconnect WebSocket if needed
+      if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
+        try {
+          console.log('[AudioWebSocket] Attempting to reconnect WebSocket...');
+          await this.connectWebSocket(this.sessionId);
+        } catch (error) {
+          console.error('[AudioWebSocket] Failed to reconnect:', error);
+          return;
+        }
+      }
+      
+      // Process any queued chunks
+      await this.processQueuedChunks();
+    }
+  }
+
+  /**
+   * Process all queued chunks from offline storage
+   * Sends them sequentially to maintain order
+   */
+  private async processQueuedChunks(): Promise<void> {
+    if (this.isProcessingQueue) {
+      console.log('[AudioWebSocket] Already processing queue, skipping...');
+      return;
+    }
+    
+    if (!this.sessionId) {
+      console.warn('[AudioWebSocket] No session ID set, cannot process queued chunks');
+      return;
+    }
+    
+    this.isProcessingQueue = true;
+    
+    try {
+      // Get all queued chunks for this session
+      const queuedChunks = await this.offlineStorage.getChunksForSession(this.sessionId);
+      
+      if (queuedChunks.length === 0) {
+        console.log('[AudioWebSocket] No queued chunks to process');
+        return;
+      }
+      
+      console.log(`[AudioWebSocket] Processing ${queuedChunks.length} queued chunks...`);
+      
+      // Send each chunk sequentially
+      for (let i = 0; i < queuedChunks.length; i++) {
+        const chunk = queuedChunks[i];
+        
+        try {
+          // Check if still online and connected
+          if (!this.networkService.isOnline() || 
+              !this.websocket || 
+              this.websocket.readyState !== WebSocket.OPEN) {
+            console.log('[AudioWebSocket] Connection lost while processing queue, stopping...');
+            break;
+          }
+          
+          console.log(`[AudioWebSocket] Sending queued chunk ${i + 1}/${queuedChunks.length} (ID: #${chunk.chunkId})`);
+          
+          // Send chunk via WebSocket
+          await this.sendChunkViaWebSocket(
+            chunk.blob,
+            chunk.metadata,
+            chunk.isLastChunk
+          );
+          
+          // Delete chunk from storage after successful send
+          const chunkKey = (chunk as any).id; // IndexedDB auto-generated key
+          if (chunkKey) {
+            await this.offlineStorage.deleteChunk(chunkKey);
+          }
+          
+          console.log(`[AudioWebSocket] ✓ Queued chunk sent successfully (ID: #${chunk.chunkId})`);
+          
+          // Update queued chunks count
+          const remainingCount = await this.offlineStorage.getChunkCount(this.sessionId);
+          this.queuedChunksCount$.set(remainingCount);
+          
+          // Small delay to prevent overwhelming the server
+          await new Promise(resolve => setTimeout(resolve, 100));
+          
+        } catch (error) {
+          console.error(`[AudioWebSocket] Failed to send queued chunk #${chunk.chunkId}:`, error);
+          // Continue with next chunk
+        }
+      }
+      
+      const finalCount = await this.offlineStorage.getChunkCount(this.sessionId);
+      console.log(`[AudioWebSocket] ✓ Queue processing complete. Remaining chunks: ${finalCount}`);
+      
+    } catch (error) {
+      console.error('[AudioWebSocket] Error processing queued chunks:', error);
+    } finally {
+      this.isProcessingQueue = false;
+    }
   }
 
   /**
