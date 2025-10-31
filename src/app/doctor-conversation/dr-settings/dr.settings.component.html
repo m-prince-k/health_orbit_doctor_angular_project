@@ -201,17 +201,98 @@
                                                 [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
                                                 [isRequired]="true"></app-permission-dropdown>
                                         </div>
-                                       <div class="toggle-row py-4">
-                                        <mat-label class="body-medium custom-label">Set Global Limit</mat-label>
-                                        <mat-slide-toggle [checked]="transcriptionLimitToggleChecked" color="primary"
-                                            (change)="onTranscriptionLimitToggle($event)">
-                                        </mat-slide-toggle>
-                                       </div>
+                                        <div class="toggle-row py-4">
+                                            <mat-label class="body-medium custom-label">Set Global Limit</mat-label>
+                                            <mat-slide-toggle [checked]="transcriptionLimitToggleChecked"
+                                                color="primary" (change)="onTranscriptionLimitToggle($event)">
+                                            </mat-slide-toggle>
+                                        </div>
                                     </form>
                                     <button type="button" class="action-btn" (click)="onSaveTranscriptionLimit()"
                                         [disabled]="transcriptionLimitForm.invalid" style="margin-top: 24px;">
                                         <p class="body-medium mb-0">Save</p>
                                     </button>
+                                </div>
+                            </mat-expansion-panel>
+                            <mat-expansion-panel [expanded]="false">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>
+                                        Data Retention Settings
+                                    </mat-panel-title>
+                                </mat-expansion-panel-header>
+
+                                <div class="expension-panel-body">
+                                    <form class="profileForm" [formGroup]="patientDataRetentionForm">
+
+                                        <!-- Enable Patient Data Retention -->
+                                        <div class="custom-form-group">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <mat-label class="body-medium custom-form-label">
+                                                    Enable Data Retention
+                                                </mat-label>
+                                                <mat-slide-toggle formControlName="patient_data_retention_enabled"
+                                                    color="primary">
+                                                </mat-slide-toggle>
+                                            </div>
+                                        </div>
+
+                                        <!-- Retention Period -->
+                                        @if(patientDataRetentionForm.get('patient_data_retention_enabled')?.value){
+                                        <div class="form-control-group mb-2">
+                                            <mat-label class="body-medium form-label">
+                                                Data Retention Period
+                                                <span
+                                                    style="color: #666; font-size: 0.9em; font-weight: normal; font-style: italic;">
+                                                    (Only the most recent data within the selected period is kept; older
+                                                    data will be deleted)
+                                                </span>
+                                            </mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <mat-select formControlName="patient_data_retention_days"
+                                                    placeholder="Select retention period" class="custom-form-control">
+                                                    <mat-option value="1">1 Day</mat-option>
+                                                    <mat-option value="7">1 Week</mat-option>
+                                                    <mat-option value="30">1 Month</mat-option>
+                                                    <mat-option value="90">3 Months</mat-option>
+                                                    <mat-option value="180">6 Months</mat-option>
+                                                    <mat-option value="365">1 Year</mat-option>
+                                                    <mat-option value="730">2 Years</mat-option>
+                                                    <mat-option value="1095">3 Years</mat-option>
+                                                    <mat-option value="1825">5 Years</mat-option>
+                                                    <mat-option value="3650">10 Years</mat-option>
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+
+                                        <!-- Cleanup Type -->
+                                        <div class="form-control-group">
+                                            <mat-label class="body-medium form-label">
+                                                Cleanup Type
+                                            </mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <mat-select formControlName="cleanup_type"
+                                                    placeholder="Select cleanup type" class="custom-form-control">
+                                                    <mat-option value="audio_only">Audio Only</mat-option>
+                                                    <!-- <mat-option value="transcript_only">Transcript Only</mat-option> -->
+                                                    <mat-option value="both">ALL (Audio + Transcript +
+                                                        Summary)</mat-option>
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+
+
+                                        <!-- Submit Button -->
+                                        <div class="form-group">
+                                            <button type="button" class="action-btn"
+                                                [disabled]="patientDataRetentionForm.invalid || isPatientDataRetentionLoading"
+                                                (click)="updatePatientDataRetentionSettings()">
+                                                <p class="body-medium mb-0">
+                                                    {{ isPatientDataRetentionLoading ? 'Updating...' : 'Update' }}
+                                                </p>
+                                            </button>
+                                        </div>
+                                        }
+                                    </form>
                                 </div>
                             </mat-expansion-panel>
                         </div>
@@ -456,6 +537,74 @@
                                     </form>
                                 </div>
                             </mat-expansion-panel>
+                            <!-- Doctor Data Retention Settings (for doctors only) -->
+                            @if(authService.loginRole !== 'Admin' && showDoctorRetentionSettings){
+                            <mat-expansion-panel [expanded]="true">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>Doctor Retention Settings</mat-panel-title>
+                                </mat-expansion-panel-header>
+                                <div class="expension-panel-body">
+                                    <form class="profileForm" [formGroup]="doctorRetentionForm">
+                                        <div class="custom-form-group">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <mat-label class="body-medium custom-form-label">
+                                                    Enable Transcription Data Retention
+                                                </mat-label>
+                                                <mat-slide-toggle formControlName="transcription_retention_enabled"
+                                                    color="primary">
+                                                </mat-slide-toggle>
+                                            </div>
+                                        </div>
+
+                                        @if(doctorRetentionForm.get('transcription_retention_enabled')?.value){
+                                        <div class="form-control-group mb-2">
+                                            <mat-label class="body-medium custom-form-label">
+                                                Data Retention Period
+                                            </mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <mat-select formControlName="transcription_retention_days"
+                                                    placeholder="Select retention period" class="custom-form-control">
+                                                    <mat-option value="1">1 Day</mat-option>
+                                                    <mat-option value="7">1 Week</mat-option>
+                                                    <mat-option value="30">1 Month</mat-option>
+                                                    <mat-option value="90">3 Months</mat-option>
+                                                    <mat-option value="180">6 Months</mat-option>
+                                                    <mat-option value="365">1 Year</mat-option>
+                                                    <mat-option value="730">2 Years</mat-option>
+                                                    <mat-option value="1095">3 Years</mat-option>
+                                                    <mat-option value="1825">5 Years</mat-option>
+                                                    <mat-option value="3650">10 Years</mat-option>
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+
+                                        <div class="form-control-group mb-2">
+                                            <mat-label class="body-medium custom-form-label">
+                                                Cleanup Type
+                                            </mat-label>
+                                            <mat-form-field class="w-100 custom-form-field">
+                                                <mat-select formControlName="transcription_cleanup_type"
+                                                    placeholder="Select cleanup type" class="custom-form-control">
+                                                    <mat-option value="audio_only">Audio Only</mat-option>
+                                                    <!-- <mat-option value="transcript_only">Transcript Only</mat-option> -->
+                                                    <mat-option value="both">Both (Audio + Transcript +
+                                                        Summary)</mat-option>
+                                                </mat-select>
+                                            </mat-form-field>
+                                        </div>
+                                        <button type="button" class="action-btn"
+                                            [disabled]="doctorRetentionForm.invalid || isDoctorRetentionLoading"
+                                            (click)="updateDoctorRetentionSettings()">
+                                            <p class="body-medium mb-0">
+                                                {{ isDoctorRetentionLoading ? 'Updating...' : 'Update' }}
+                                            </p>
+                                        </button>
+                                        }
+                                    </form>
+                                </div>
+                            </mat-expansion-panel>
+                            }
+
                             <mat-expansion-panel [expanded]="true">
                                 <mat-expansion-panel-header>
                                     <mat-panel-title>Language Selection</mat-panel-title>
@@ -647,7 +796,8 @@
                                             @if(profileImageUrl){
                                             <img [src]="profileImageUrl" alt="profileImage" class="preview">
                                             }
-                                            <input type="file" class="uploadProfile" (change)="uploadProfile($event)" #fileUpload />
+                                            <input type="file" class="uploadProfile" (change)="uploadProfile($event)"
+                                                #fileUpload />
                                             <button class="editProfile btn" [matMenuTriggerFor]="profileOption">
                                                 <img src="assets/icons/editprofile.svg" alt="changeProfile" />
                                             </button>
@@ -655,7 +805,8 @@
                                                 <button mat-menu-item (click)="fileUpload.click()">
                                                     <p class="subtitle">Change Profile Picture</p>
                                                 </button>
-                                                <button mat-menu-item (click)="profileImageUrl = ''; this.orgProfile = null;">
+                                                <button mat-menu-item
+                                                    (click)="profileImageUrl = ''; this.orgProfile = null;">
                                                     <p class="subtitle">Remove</p>
                                                 </button>
                                             </mat-menu>
@@ -762,7 +913,8 @@
                                                     class="input-control custom-form-control"
                                                     formControlName="new_password"
                                                     (input)="checkPasswordValidation($event)">
-                                                <mat-icon matSuffix (click)="isNPasswordVisible = !isNPasswordVisible">{{isNPasswordVisible?
+                                                <mat-icon matSuffix
+                                                    (click)="isNPasswordVisible = !isNPasswordVisible">{{isNPasswordVisible?
                                                     'visibility':'visibility_off'}} </mat-icon>
                                             </mat-form-field>
                                         </div>
@@ -808,22 +960,25 @@
                                     </form>
                                 </div>
                             </mat-expansion-panel>
-                            <mat-expansion-panel [expanded]="false" *ngIf="authService.loginRole !== 'Admin'">
+                            @if(authService.loginRole === roles.ROLE_O){
+                            <mat-expansion-panel [expanded]="false">
                                 <mat-expansion-panel-header>
                                     <mat-panel-title>Organization Retention Settings</mat-panel-title>
                                 </mat-expansion-panel-header>
                                 <div class="expension-panel-body">
                                     <form class="profileForm" [formGroup]="doctorRetentionForm">
-                                         <div class="form-group">
+                                        <div class="form-control-group">
                                             <div class="d-flex justify-content-between align-items-center mb-3">
                                                 <mat-label class="body-medium form-label">
                                                     Enable Data Retention
                                                 </mat-label>
-                                                <mat-slide-toggle formControlName="transcription_retention_enabled" color="primary">
+                                                <mat-slide-toggle formControlName="transcription_retention_enabled"
+                                                    color="primary">
                                                 </mat-slide-toggle>
                                             </div>
                                         </div>
-                         
+
+                                        @if(doctorRetentionForm.get('transcription_retention_enabled')?.value){
                                         <div class="form-control-group">
                                             <mat-label class="body-medium custom-form-label">
                                                 Data Retention Period
@@ -844,32 +999,34 @@
                                                 </mat-select>
                                             </mat-form-field>
                                         </div>
-                        
-                                         <div class="form-control-group">
+
+                                        <div class="form-control-group">
                                             <mat-label class="body-medium custom-form-label">
                                                 Cleanup Type
                                             </mat-label>
                                             <mat-form-field class="w-100 custom-form-field">
-                                                <mat-select formControlName="transcription_cleanup_type" placeholder="Select cleanup type" class="custom-form-control">
+                                                <mat-select formControlName="transcription_cleanup_type"
+                                                    placeholder="Select cleanup type" class="custom-form-control">
                                                     <mat-option value="audio_only">Audio Only</mat-option>
                                                     <!-- <mat-option value="transcript_only">Transcript Only</mat-option> -->
-                                                    <mat-option value="both">Both (Audio + Transcript + Summary)</mat-option>
+                                                    <mat-option value="both">Both (Audio + Transcript +
+                                                        Summary)</mat-option>
                                                 </mat-select>
                                             </mat-form-field>
                                         </div>
-                        
-                                         <div class="form-group">
-                                            <button type="button" class="action-btn"
-                                                [disabled]="doctorRetentionForm.invalid || isDoctorRetentionLoading"
-                                                (click)="updateDoctorRetentionSettings()">
-                                                <p class="body-medium mb-0">
-                                                    {{ isDoctorRetentionLoading ? 'Updating...' : 'Update' }}
-                                                </p>
-                                            </button>
-                                        </div>
+                                        <button type="button" class="action-btn"
+                                            [disabled]="doctorRetentionForm.invalid || isDoctorRetentionLoading"
+                                            (click)="updateDoctorRetentionSettings()">
+                                            <p class="body-medium mb-0">
+                                                {{ isDoctorRetentionLoading ? 'Updating...' : 'Update' }}
+                                            </p>
+                                        </button>
+                                        }
                                     </form>
                                 </div>
                             </mat-expansion-panel>
+                            }
+
                         </div>
                     </ng-container>
                     }@else if(activeIndex === 1){
