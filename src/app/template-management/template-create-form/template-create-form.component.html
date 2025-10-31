@@ -16,7 +16,7 @@
                     <div class="form-control-group">
                         <mat-label class="custom-label body-medium">Template Name<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                        <mat-form-field class="custom-form-field mt-3">
                             <input type="text" name="name" id="name" matInput class="custom-form-control body"
                                 formControlName="name" placeholder="Template Name">
                         </mat-form-field>
@@ -26,7 +26,7 @@
                     <div class="form-control-group mt-4">
                         <mat-label class="custom-label body-medium">Template Description<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                        <mat-form-field class="custom-form-field mt-3">
                             <input type="text" name="description" id="description" matInput
                                 class="custom-form-control body" formControlName="description"
                                 placeholder="Template Description">
@@ -37,7 +37,7 @@
                     <div class="form-control-group  mt-4">
                         <mat-label class="custom-label body-medium">Template Content<span
                                 class="text-danger">*</span></mat-label>
-                        <mat-form-field appearance="outline" class="custom-form-field mt-3">
+                        <mat-form-field class="custom-form-field mt-3">
                             <textarea name="content" id="content" class="custom-form-control body" matInput
                                 formControlName="content" placeholder="Template Content" rows="10"></textarea>
                         </mat-form-field>
@@ -57,7 +57,24 @@
                         </mat-radio-group>
                     </div>
                 </div>
+                <div class="col-12">
+                    @if(templateStatus && !isActiveTemplate){
+                        <div class="templateStatusDropdown mt-4">
+                            <div class="form-control-group">
+                                <mat-label class="custom-label body-medium">Select Status</mat-label>
+                                <mat-form-field class="custom-form-field">
+                                    <mat-select class="custom-form-control" formControlName="status" (selectionChange)="switchStatus($event)">
+                                        <mat-option value="in_progress">In Progress</mat-option>
+                                        <mat-option value="ready_to_qa">Ready to QA</mat-option>
+                                        <mat-option value="ready_to_publish">Publish</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    }
+                </div>
             </div>
+            
             @if (!showEditPermissions) {
             <div class="ctaWrapper">
                 <button class="managePermission" (click)="setPermission()" [disabled]="createTemplateForm.invalid">
@@ -71,12 +88,13 @@
             @if (showEditPermissions) {
             <div class="permission">
                 <div class="editTemplateWrapper mt-4">
-                    <!-- <p class="managePermission"> -->
                     <div class="d-flex align-items-center justify-content-between">
                         <p class="mb-0 headline-medium">Manage Permissions & Access</p>
-                        <button class="edit btn" (click)="editPermission()">
-                            <img src="../../../assets/icons/edit.svg" alt="edit">
-                        </button>
+                        @if(!templateStatus){
+                            <button class="edit btn" (click)="editPermission()">
+                                <img src="../../../assets/icons/edit.svg" alt="edit">
+                            </button>
+                        }
                     </div>
                     <div class="row mt-2">
                         @if(patchTemplatePermission){
@@ -135,9 +153,11 @@
                     <button class="cancelBtn" (click)="saveAsDraft()">
                         <p class=" mb-0 body">Save as draft</p>
                     </button>
-                    <button class="save" (click)="createTemplatePayload()">
-                        <p class=" mb-0 body">Publish</p>
-                    </button>
+                    @if(templateStatus === 'ready_to_publish' || !templateStatus || templateStatus === 'published'){
+                        <button class="save" (click)="createTemplatePayload()">
+                            <p class=" mb-0 body">Publish</p>
+                        </button>
+                    }
                 </div>
             </div>
             }
@@ -183,8 +203,8 @@
                     <div class="col-12">
                         <app-permission-dropdown [formGroup]="templatePermissionForm"
                             [formControlName]="'visibility_to'" [controlLabel]="'Select Doctor'"
-                            [dropdownOption]="doctorList" [searchByLabel]="'search by doctor name'"
-                         [isRequired]="true"></app-permission-dropdown>
+                            [dropdownOption]="doctorList" [searchByLabel]="'Search by doctor name'"
+                            [preSelectedValues]="patchDoctorDropdown" [isRequired]="true"></app-permission-dropdown>
 
                         <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
                                 category will have access. To limit access, manually select specific doctors
@@ -194,7 +214,7 @@
                     @case ('Organisation') {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'organisations'"
                         [controlLabel]="'Select Organizations'" [dropdownOption]="organizationList"
-                        [searchByLabel]="'search by organization name'"
+                        [searchByLabel]="'Search by organization name'"
                         (isValueSelected)="onOrganisationSelected($event)"
                         [isRequired]="true" (onRemoveFromSelection)="onOrganisationRemoved($event)">
                     </app-permission-dropdown>
@@ -202,11 +222,11 @@
                     @if (orgSelectedSpecialities && orgSelectedSpecialities.length > 0) {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="orgSelectedSpecialities"
-                        [searchByLabel]="'search by specialty name'" (isValueSelected)="onSpecialitySelected($event)" (onRemoveFromSelection)="onSpecialityRemovedSelected($event)">
+                        [searchByLabel]="'Search by speciality name'" (isValueSelected)="onSpecialitySelected($event)" (onRemoveFromSelection)="onSpecialityRemovedSelected($event)">
                     </app-permission-dropdown>
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'">
+                        [searchByLabel]="'Search by doctor name'">
                     </app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
@@ -216,12 +236,12 @@
                     @case ('Speciality') {
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'specialities'"
                         [controlLabel]="'Select Speciality'" [dropdownOption]="specialityList"
-                        [searchByLabel]="'search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
+                        [searchByLabel]="'Search by Speciality name'" (isValueSelected)="onSpecialityChanged($event)"
                         [isRequired]="true" (onRemoveFromSelection)="onSpecialityRemoved($event)"></app-permission-dropdown>
                     @if(orgSelectedDoctors && orgSelectedDoctors.length > 0){
                     <app-permission-dropdown [formGroup]="templatePermissionForm" [formControlName]="'visibility_to'"
                         [controlLabel]="'Select Doctor'" [dropdownOption]="orgSelectedDoctors"
-                        [searchByLabel]="'search by doctor name'"></app-permission-dropdown>
+                        [searchByLabel]="'Search by doctor name'"></app-permission-dropdown>
                     }
                     <p class="body-bold globalNote">Note : <span class="subtitle">By default, all doctors under this
                             category will have access. To limit access, manually select specific doctors below.</span>

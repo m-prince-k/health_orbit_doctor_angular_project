@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostBinding, HostListener, inject, Renderer2, TemplateRef, ViewChild } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { SharedModule } from './shared/shared.module';
 import { CookieComponent } from './shared/components/cookie/cookie.component';
 import { PendoService } from './shared/services/pendo.service';
@@ -10,6 +10,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ToasterService } from './shared/services/toaster.service';
 import { ToasterComponent } from "./shared/components/toaster/toaster.component";
 import {RecaptchaV3Module} from 'ng-recaptcha';
+import { ChangelogService } from './changelog/service/changelog.service';
 
 @Component({
     selector: 'app-root',
@@ -26,7 +27,10 @@ export class AppComponent {
   commonService = inject(CommonService);
   toasterService = inject(ToasterService);
   domRendere = inject(Renderer2);
+  changelogService = inject(ChangelogService);  
+  router = inject(Router);  
   isShowCookies = false;
+  appVersionText = '';
 
   @HostBinding('attr.app-version') appVersion = environment.appVersion;
 
@@ -46,9 +50,22 @@ export class AppComponent {
   ngOnInit() {
     this.pendoService.initializePendo();
     this.showCookies();
+    this.fetchAppVersion();
     this.commonService.logoutOnIdle();
   }
 
+
+  fetchAppVersion() {
+    this.changelogService.getPublicChangelog('web').subscribe({
+      next: (res) => {
+        this.appVersionText = res?.data?.[0]?.version ?? '';
+        this.appVersion = this.appVersionText;
+      },
+      error: () => {
+        this.appVersionText = '';
+      }
+    });
+  }
 
 
   showCookies() {

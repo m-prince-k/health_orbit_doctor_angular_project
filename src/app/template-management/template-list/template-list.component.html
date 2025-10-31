@@ -30,7 +30,7 @@
         </div>
     </div>
     <div class="tableLayout custom-scroll">
-        <table mat-table [dataSource]="dataSource" matSort class="patientLisiting"
+        <table mat-table [dataSource]="dataSource" matSort class="customTable"
             *ngIf="dataSource?.length > 0; else noDataTemplate">
             <ng-container matColumnDef="sr.no">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Sr.No</th>
@@ -69,7 +69,7 @@
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Specialty</th>
                 <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
                     @for (data of element.template_access_records?.[0]?.specialities; track $index) {
-                        <span [matTooltip]="data.name">{{data.name +', '}}</span>
+                    <span [matTooltip]="data.name">{{data.name +', '}}</span>
                     }
                 </td>
             </ng-container>
@@ -78,24 +78,35 @@
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Organization</th>
                 <td mat-cell *matCellDef="let element" class="body-medium ellipsis">
                     @for (data of element.template_access_records?.[0]?.organisations; track $index) {
-                        <span [matTooltip]="data.name + ', '">{{data.name +', '}}</span>
+                    <span [matTooltip]="data.name + ', '">{{data.name +', '}}</span>
                     }
                 </td>
             </ng-container>
-
             <ng-container matColumnDef="Status">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Status</th>
+                <td mat-cell *matCellDef="let element" class="body-medium">
+                    @if(element.status){
+                        {{ element.status === 'todo' ? 'Requested':element.status === 'in_progress' ? 'In Progress' : element.status ==='ready_to_qa' ? 'Ready to QA': element?.status === 'ready_to_publish' && element.is_draft ? 'Draft':'Live'}}
+                    }@else {
+                        {{element.is_active ? 'Live' : element?.is_draft ? 'Draft':'--'}}
+                    }
+                    
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Active">
+                <th mat-header-cell *matHeaderCellDef class="body-bold">Active</th>
                 <td mat-cell *matCellDef="let element" class="body-medium"
                     [ngStyle]="{'color': element.status === 'draft' ? '#554864' : (element.is_active ? 'green' : 'red')}">
                     {{ element.status === 'draft' ? 'Draft' : (element.is_active ? 'Active' : 'In-active') }}
                 </td>
             </ng-container>
+
             <ng-container matColumnDef="Visibility">
                 <th mat-header-cell *matHeaderCellDef class="body-bold">Visibility</th>
                 <td mat-cell *matCellDef="let element" class="body-medium">
                     <section class="example-section">
                         <mat-slide-toggle color="primary" class="example-margin custom-slide-toggle"
-                            [checked]="element.is_active" [disabled]="element.status === 'draft'"
+                            [checked]="element.is_active" [disabled]="element.is_draft"
                             (change)="toggleStatus(element)">
                         </mat-slide-toggle>
                     </section>
@@ -109,6 +120,12 @@
                         <img src="assets/icons/Union.svg" alt="more" />
                     </button>
                     <mat-menu #showDetailMenu="matMenu" yPosition="below" xPosition="after" class="showMoreMenu">
+                        @if(element.file_url){
+                            <button mat-menu-item id="editPatientDetails" class="editPatientDetails"
+                            (click)="previewTemplate(element.file_url)">
+                            <span>Preview Template</span>
+                        </button>
+                        }
                         <button mat-menu-item id="editPatientDetails" class="editPatientDetails"
                             (click)="editTemplate(element.id)">
                             <span>Edit</span>
@@ -134,8 +151,7 @@
 
     <!-- Pagination -->
     <div>
-        <mat-paginator [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true"
-            [length]="totalItem" (page)="onPageChange($event)" showFirstLastButtons="true" [length]="totalItem"
-            (page)="onPageChange($event)"></mat-paginator>
+        <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons="true"
+            [length]="totalItem" (page)="onPageChange($event)" showFirstLastButtons="true" [length]="totalItem"></mat-paginator>
     </div>
 </div>

@@ -76,6 +76,10 @@ export const routes: Routes = [
         canActivate: [authGuard]
     },
     {
+        path: 'changelog',
+        loadComponent: () => import('./changelog/changelog.component').then(m => m.ChangelogComponent),
+    },
+    {
         path:'template',
         loadChildren:()=>import('./template-management/template-management.routes').then(m=>m.routes),
         title:'Template',

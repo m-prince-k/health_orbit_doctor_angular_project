@@ -87,6 +87,12 @@ export class DrSidebarComponent implements OnInit {
             url: '/home/organisation/specialization-list'
         },
         {
+            label: 'Audit',
+            icon: '../../../assets/icons/feedback.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/audit-tracking'
+        },
+        {
             label: 'Template',
             icon: 'assets/icons/task-square.svg',
             activeRouteClass: ['active-route'],
@@ -97,6 +103,12 @@ export class DrSidebarComponent implements OnInit {
             icon: '../../../assets/icons/feedback.svg',
             activeRouteClass: ['active-route'],
             url: '/home/organisation/feedback'
+        },
+        {
+            label: 'Change Log',
+            icon: '../../../assets/icons/changelog.svg',
+            activeRouteClass: ['active-route'],
+            url: '/home/organisation/changelogs'
         },
         {
             label: 'Settings',

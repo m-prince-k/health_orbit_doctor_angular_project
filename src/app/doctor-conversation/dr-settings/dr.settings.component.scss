@@ -1,9 +1,6 @@
 @import "../../../theme/color.scss";
 @import "../../../theme/typography.scss";
 
-@import "../../../theme/color.scss";
-@import "../../../theme/typography.scss";
-
 .dr-settings {
 
     height: 100%;
@@ -93,7 +90,7 @@
             }
 
             .profileImage {
-                min-width: 75px;
+                width: 75px;
                 height: 75px;
                 background: linear-gradient(135.63deg, #271465 28.7%, #BCA1F4 119.11%);
                 border: 2px solid var(--Neutral-50, #FCFCFD);
@@ -331,15 +328,10 @@
     padding-top: 15px !important;
 }
     }
-    .form-control-group {
-        margin-bottom: 16px;
-      }.action-btn {
-        background: #4C1D95;  
-        border-radius: 12px;
-        padding: 10px 24px;
-        color: white;
-        font-weight: 500;
+    .toggle-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
       }
-
-      
       

@@ -57,7 +57,6 @@
                         in</button>
                     <p class="mb-0 do-not-have body-medium mt-4">Don't have an account? <a routerLink="/register"
                             class="body-medium">Sign up</a></p>
-
                     }
                     @if(loginOTP){
                     <form [formGroup]="otpForm" class="formWrapper">
@@ -150,36 +149,36 @@
                                         (click)="isPasswordVisible = !isPasswordVisible">{{isPasswordVisible?
                                         'visibility':'visibility_off'}} </mat-icon>
                                 </mat-form-field>
-                                    @if(forgotPassForm.get('new_password')?.hasError('required') &&
-                                    forgotPassForm.get('new_password')?.touched){
-                                    <mat-error class="error-msg">Password is required</mat-error>
-                                    }
-                                    @if(forgotPassForm.get('new_password')?.hasError('upp') &&
-                                    forgotPassForm.get('new_password')?.touched){
-                                    <mat-error class="error-msg">Must contain at least one uppercase letter</mat-error>
-                                    }
-                                    @if(forgotPassForm.get('new_password')?.hasError('lowe') &&
-                                    forgotPassForm.get('new_password')?.touched){
-                                    <mat-error class="error-msg">Must contain at least one lowercase letter</mat-error>
-                                    }
-                                    @if(forgotPassForm.get('new_password')?.hasError('numb') &&
-                                    forgotPassForm.get('new_password')?.touched){
-                                    <mat-error class="error-msg">Must contain at least one number</mat-error>
-                                    }
-                                    @if(forgotPassForm.get('new_password')?.hasError('speci') &&
-                                    forgotPassForm.get('new_password')?.touched){
-                                    <mat-error class="error-msg">Must contain at least one special character</mat-error>
-                                    }
-                                    @if(forgotPassForm.get('new_password')?.hasError('minlength')){
-                                    <mat-error class="error-msg">Password should be greater than 12 characters</mat-error>
-                                    }
-                                    @if(forgotPassForm.get('new_password')?.hasError('maxlength')){
-                                    <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
-                                    }
-                                    @if(forgotPassForm.get('new_password')?.hasError('space') &&
-                                    forgotPassForm.get('new_password')?.touched){
-                                    <mat-error class="error-msg">Space not allowed</mat-error>
-                                    }
+                                @if(forgotPassForm.get('new_password')?.hasError('required') &&
+                                forgotPassForm.get('new_password')?.touched){
+                                <mat-error class="error-msg">Password is required</mat-error>
+                                }
+                                @if(forgotPassForm.get('new_password')?.hasError('upp') &&
+                                forgotPassForm.get('new_password')?.touched){
+                                <mat-error class="error-msg">Must contain at least one uppercase letter</mat-error>
+                                }
+                                @if(forgotPassForm.get('new_password')?.hasError('lowe') &&
+                                forgotPassForm.get('new_password')?.touched){
+                                <mat-error class="error-msg">Must contain at least one lowercase letter</mat-error>
+                                }
+                                @if(forgotPassForm.get('new_password')?.hasError('numb') &&
+                                forgotPassForm.get('new_password')?.touched){
+                                <mat-error class="error-msg">Must contain at least one number</mat-error>
+                                }
+                                @if(forgotPassForm.get('new_password')?.hasError('speci') &&
+                                forgotPassForm.get('new_password')?.touched){
+                                <mat-error class="error-msg">Must contain at least one special character</mat-error>
+                                }
+                                @if(forgotPassForm.get('new_password')?.hasError('minlength')){
+                                <mat-error class="error-msg">Password should be greater than 12 characters</mat-error>
+                                }
+                                @if(forgotPassForm.get('new_password')?.hasError('maxlength')){
+                                <mat-error class="error-msg">Password can not exceed 20 characters</mat-error>
+                                }
+                                @if(forgotPassForm.get('new_password')?.hasError('space') &&
+                                forgotPassForm.get('new_password')?.touched){
+                                <mat-error class="error-msg">Space not allowed</mat-error>
+                                }
                             </div>
                         </div>
                         <div class="col-12 col-sm-12 col-md-12 col-lg-12 my-2">
@@ -249,3 +248,25 @@
         <source src="../../../assets/video/loginFormBackground.mp4">
     </video> -->
 </div>
+
+
+
+<ng-template #accountSuspended>
+    <div class="accountSuspendedWrapper customModal">
+        <div class="header">
+           
+            <p class="title headline-bold d-flex align-items-center gap-4 mb-0"><img src="../../../assets/icons/suspend.svg" alt="suspend">Account Suspended</p>
+            <button class="close-button btn" mat-dialog-close="true">
+                <img src="../../../assets/icons/close.svg" alt="close">
+            </button>
+        </div>
+        <div class="modalBody">
+            <p class="body-medium mb-2">Your account has been temporarily suspended due to detection of suspicious or
+                potentially malicious activity.</p>
+            <p class="body-medium  mb-2">If you believe this is a mistake or would like to resolve the issue, please
+                contact our support team at <a class="body-medium" href="mailto:info@healthorbit.ai">info&#64;healthorbit.ai</a>.</p>
+            <p class="body-medium  mb-2">Our team will review your case and assist you in restoring access.</p>
+            <p class="body-medium  mb-2">Thank you for your cooperation and understanding.</p>
+        </div>
+    </div>
+</ng-template>

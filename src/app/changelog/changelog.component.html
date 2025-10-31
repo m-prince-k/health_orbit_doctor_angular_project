@@ -1,0 +1,69 @@
+<div class="changelog-container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <div class="hero-content">
+        <h1 class="hero-title">What's New in Health Orbit AI</h1>
+        <p class="hero-subtitle">
+          Discover the latest features, improvements, and enhancements we've been working on to make your experience better.
+        </p>
+      </div>
+    </div>
+  
+   <div class="changelog-content">
+    <ng-container *ngIf="changelogData.length > 0; else emptyState">
+      <div *ngFor="let changelog of changelogData; let isFirst = first; trackBy: trackByVersion" 
+           class="version-card" 
+           [class.latest]="isFirst">
+  
+        <div class="version-header" (click)="toggleVersion(changelog.version)">
+          <div class="version-info">
+            <div class="version-icon">
+              <img src="assets/icons/version.svg" alt="version" />
+            </div>
+            <div class="version-details">
+              <h3 class="version-number">v{{ changelog.version }}</h3>
+              <p class="version-date">{{ formatDate(changelog.date) }}</p>
+            </div>
+          </div>
+          <div class="version-actions">
+            <span *ngIf="isFirst" class="latest-chip">Latest</span>
+            <mat-icon class="expand-icon" [class.expanded]="isExpanded(changelog.version)">
+              expand_more
+            </mat-icon>
+          </div>
+        </div>
+  
+        <div class="version-content" [@slideAnimation]="isExpanded(changelog.version) ? 'expanded' : 'collapsed'">
+          <div class="changes-grid">
+            <ng-container *ngFor="let change of changelog.changes; ">
+              <div class="change-item" [class.new]="change.isNew">
+                <div class="change-header">
+                  <!-- Removed change-type-badge block -->
+                  <span *ngIf="change.isNew" class="new-chip">New</span>
+                </div>
+                <h4 class="change-title">{{ change.title }}</h4>
+                <p class="change-description">{{ change.description }}</p>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <mat-icon class="empty-icon">update</mat-icon>
+        <h3>No Updates Available</h3>
+        <p>Check back soon for the latest updates and improvements!</p>
+      </div>
+    </ng-template>
+  </div>
+  
+  
+    <div class="changelog-footer">
+      <p class="footer-text">
+        Want to stay updated?
+        <a href="#" class="subscribe-link">Subscribe to our newsletter</a>
+      </p>
+    </div>
+  </div>

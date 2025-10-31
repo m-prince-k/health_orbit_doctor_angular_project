@@ -10,6 +10,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Subject, takeUntil } from 'rxjs';
 import { ProgressComponent } from '../../shared/components/progress/progress.component';
 import { ConfirmComponent } from '../../shared/components/confirm/confirm.component';
+import { AuditTrackingService } from '../../audit-tracking/service/audit-tracking.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
     selector: 'dr-patient-session',
@@ -26,6 +28,8 @@ export class DrPatientSessionComponent implements OnInit {
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
     changeDetection = inject(ChangeDetectorRef);
+    logService = inject(AuditTrackingService);
+    route = inject(ActivatedRoute);
     isConversationSelected = false;
     uploadedFile: File | any;
     uploadProgress: number = 0;
@@ -35,6 +39,7 @@ export class DrPatientSessionComponent implements OnInit {
     conversationService = inject(ConversationService)
     @Output() isTranscriptGenerated = new EventEmitter<boolean>(false);
     @Output() isFileUploadedAndRecorded = new EventEmitter<boolean>(false);
+    @Output() isStartRecording = new EventEmitter<boolean>(false);
     @Input() downloadBackupURL: any;
     @Input() progressComponent!:ProgressComponent;
     isPatientInConversation: boolean = false;
@@ -71,9 +76,21 @@ export class DrPatientSessionComponent implements OnInit {
     ngOnChanges(changes: SimpleChange) {
         this.downloadBackupURL = this.downloadBackupURL;
         if (this.downloadBackupURL) {
-            this.uploadedFile = this.downloadBackupURL;
-            this.processRecordedORUploadAudio(this.uploadedFile);
-            this.downloadBackupURL = URL.createObjectURL(this.downloadBackupURL);
+            if (this.downloadBackupURL instanceof File) {
+                this.uploadedFile = this.downloadBackupURL;
+                this.processRecordedORUploadAudio(this.uploadedFile);
+                this.downloadBackupURL = URL.createObjectURL(this.downloadBackupURL);
+            }else{
+                async function urlToFile(url:string, filename:string, mimeType:string) {
+                    const response = await fetch(url);
+                    const blob = await response.blob();
+                    return new File([blob], filename, { type: mimeType || blob.type });
+                }
+                urlToFile(this.downloadBackupURL, 'audio.mp3', 'audio/mp3').then((file) => {
+                    this.uploadedFile = file;
+                    this.processRecordedORUploadAudio(this.uploadedFile);
+                })
+            }
         }
     }
     ngOnInit(): void {
@@ -82,19 +99,7 @@ export class DrPatientSessionComponent implements OnInit {
 
     startRecording() {
         this.isRecording = true;
-        if (this.isRecording) {
-            this.dialogRef = this.modalService.open(this.PatientConsentModel, {
-                width: '550px',
-                disableClose: true
-            });
-            this.dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((res: boolean) => {
-                if (res) {
-                    this.startRecord = false;
-                    this.recordingService.startRecording();
-                    // this.progressComponent.setStepStatus(0,{title:'Recording', active:true, completed:false, error:false});
-                }
-            });
-        }
+        this.isStartRecording.emit(true);
     }
 
     selectConversation(event: any) {
@@ -155,8 +160,10 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     stopRec() {
+        this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.recordingService.displayTime}).pipe(takeUntil(this.destroy$)).subscribe()
         this.startRecord = true;
         this.recordingService.stopRecording();
+        this.recordingService.stopRecording$.set(true);
     }
 
 

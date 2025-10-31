@@ -19,6 +19,7 @@ export class AuthService {
   private RESENDOTP = 'resend-otp';
   private FORGOT_PASSWORD = 'forgot-password';
   private RESET_PASSWORD = 'reset-password';
+  private COUNTRY_LIST = 'countries-list';
 
   routerService = inject(Router);
   http = inject(HttpClient);
@@ -85,6 +86,10 @@ export class AuthService {
 
   resetPass(payload: any): Observable<any> {
     return this.http.post(`${environment.url}${this.RESET_PASSWORD}`, payload);
+  }
+
+  fetchCountryList(){
+    return this.http.get(`${environment.url}${this.COUNTRY_LIST}`);
   }
 
 

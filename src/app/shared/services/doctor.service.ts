@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { CreateDoctorPayload, CreatePromptPayload, GenericResponse, HistoryPayload, UpdatePromptPayload } from '../modal/payload.modal';
 import { Observable } from 'rxjs';
+import { TranscriptionLimitResponse } from '../modal/transcription-limit.modal';
 
 @Injectable({
   providedIn: 'root'
@@ -30,11 +31,19 @@ export class DoctorService {
   private FETCH_MODAL = 'all-model';
   private STORE_MODAL = 'store/model';
   private GET_SAVE_MODAL = 'model';
+  private PATIENT_META_DATA = 'admin-settings';
+  private PATIENT_GET_META_DATA = 'admin-settings';
+  private CODE_GET_CODE_GENERATION = 'application-settings/{key}';
+  private ENABLE_OTP_FOR_DOCTOR = 'user/login-with-otp';
+  private SUSPEND_DOCTOR = 'user/suspension';
 
   private ADMIN_RETENTION_SETTINGS = 'admin-settings';
   private GET_ADMIN_RETENTION_SETTINGS = 'admin-settings/transcription_retention_setting'; 
 
   private DOCTOR_RETENTION_sETTING = 'transcription-settings'
+ 
+
+
  
 
  
@@ -79,6 +88,15 @@ export class DoctorService {
   retrieveSpecialization(payload: HistoryPayload, id?: number) {
     return this.httpClient.post(`${environment.url}${this.SPECIALIZATION_URL}${id ? id : ''}`, payload)
   }
+
+  retrievePatientMetaData(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.PATIENT_META_DATA}`, payload);
+  }
+
+  getPatientMetaData() {
+    return this.httpClient.get(`${environment.url}${this.PATIENT_GET_META_DATA}/create_medical_history`);
+  }
+
 
   createSpecialization(payload: any) {
     return this.httpClient.post(`${environment.url}${this.CREATESPECIALIZATION}`, payload)
@@ -152,5 +170,54 @@ export class DoctorService {
       `${environment.url}${this.DOCTOR_RETENTION_sETTING}`
     );
   }
+  onPatientMetaToggle(event: any) {
+    const checked = event.checked;
+    const payload = {
+      value: checked ? "yes" : "no",
+      key: "create_medical_history"
+    };
+    this.retrievePatientMetaData(payload).subscribe({
+      next: (response) => {
+      },
+      error: (err) => {
+      }
+    });
+  }
+
+  /**
+   * Gets patient metadata for medical history creation - Replaces template functionality
+   * @returns Observable with patient metadata for medical history
+   *
+   * ADMIN UPDATE USE CASE: This method is used to fetch admin code generation permission settings (such as which doctors, organizations, or global access is enabled) for the admin update and configuration of code generation permissions.
+   */
+  getCodeGenPermission() {
+    return this.httpClient.get(`${environment.url}${this.PATIENT_GET_META_DATA}/is_use_medical_codes`);
+  }
+
+  /**
+   * Gets application settings for a specific key (doctor use case)
+   * @param key The application setting key to fetch
+   * @returns Observable with the application setting for the given key
+   *
+   * DOCTOR USE CASE: This method is used by doctors to fetch specific application settings (such as feature flags or configuration) by key.
+   */
+  getApplicationSettingByKey(key: string) {
+    // Use admin-settings endpoint for doctors, not application-settings
+    const url = `${environment.url}${this.CODE_GET_CODE_GENERATION.replace('{key}', key)}`;
+    return this.httpClient.get<TranscriptionLimitResponse>(url);
+  }
+
+
+  // enable otp for doctor from admin
+  enableOtpForDoctor(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.ENABLE_OTP_FOR_DOCTOR}`, payload);
+  }
+
+  // suspend doctor from admin
+  suspendDoctor(payload: any) {
+    return this.httpClient.post(`${environment.url}${this.SUSPEND_DOCTOR}`, payload);
+  }
+
+
 
 }

@@ -27,6 +27,8 @@ export class RecodingService {
   // audioBlob$:BehaviorSubject<Blob | null> = new BehaviorSubject<Blob | null>(null);
   audioBlob$: WritableSignal<File | undefined> = signal(undefined);
   isLogoutUser: WritableSignal<boolean> = signal(false);
+  startRecording$:WritableSignal<boolean> = signal(false);
+  stopRecording$:WritableSignal<boolean> = signal(false);
 
   toasterService = inject(ToasterService);
 
@@ -53,7 +55,6 @@ export class RecodingService {
       this.mediaRecorder.start();
       this.startTimer();
     } catch (error: any) {
-      console.error('Recording Error:', error);
       this.showErrorToaster('Recording Error', error.message || 'An error occurred during recording.');
     }
   }

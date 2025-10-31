@@ -1,0 +1,84 @@
+@use "../../../../theme/mixins.scss" as *;
+@use "../../../../theme/color.scss" as *;
+
+
+.changeLogContainer {
+  padding: 24px;
+
+  .emptyChangelogContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background-color: $Neutral_100;
+    border-radius: 12px;
+    margin-top: 24px;
+    padding: 24px;
+  }
+
+  mat-expansion-panel {
+    margin-bottom: 12px;
+    box-shadow: none;
+    border: 1px solid #E3DFE7;
+    border-radius: 12px;
+    font-family: 'Poppins', sans-serif;
+
+    mat-expansion-panel-header {
+      border-bottom: 1px solid #E3DFE7;
+      border-bottom-right-radius: 0px;
+      border-bottom-left-radius: 0px;
+
+      mat-panel-title {
+        @extend .headline-medium;
+        color: $Secondary_500;
+        font-family: 'Poppins', sans-serif;
+
+        div {
+          width: 100%;
+        }
+      }
+    }
+
+
+    .mat-expansion-panel-content {
+      padding: 0 !important;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .expansionPanelBody {
+      padding: 12px;
+    }
+  }
+
+  .changelogListWrapper {
+    margin-top: 24px;
+  }
+
+  .tag {
+    background-color: $Neutral_100;
+    color: #000;
+    padding: 4px 8px;
+    border-radius: 50px;
+  }
+}
+
+
+.changeLogEntryCard {
+  background-color: $primary_blue_50;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 12px;
+
+  .removeButton {
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+    border: none;
+    outline: none;
+  }
+
+  &:hover {
+    .removeButton {
+      opacity: 1;
+    }
+  }
+}

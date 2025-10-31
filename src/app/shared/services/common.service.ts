@@ -9,6 +9,7 @@ import { ToasterService } from './toaster.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { SessionOutComponent } from '../components/session-out/session-out.component';
+import { TranscriptionLimitResponse, TranscriptionPayload } from '../modal/transcription-limit.modal';
 interface cnfModel {
   type: string
   confirmed: boolean
@@ -53,6 +54,9 @@ export class CommonService {
 
   private VERSION_STORE_URL = 'store/web/version';
   private VERSION_GET_URL = 'get/web/version';
+  private commonSetting = "user/common-setting";
+  private setTranscriptionLimitURL = "admin/daily-transcript-limit";
+  private checkTranscriptionRestrictionURL = "check-transcription-restriction";
 
   logoutOnIdle() {
     let time: ReturnType<typeof setTimeout> | null = null;
@@ -178,7 +182,7 @@ export class CommonService {
     this.isLoading.set(this.ongoingRequests.size > 0);
   }
 
-  
+
 
   get AudioFile() {
     return this.audioURL;
@@ -298,13 +302,13 @@ export class CommonService {
   processCitations(timeString: string) {
     let formatedTime;
     const [hours, minute, seconds] = timeString.split(':').map(Number);
-    if(hours || minute || seconds){
-      if(hours > 0){
-        formatedTime =   `${hours}h ${minute}m ${seconds}s`;
-      }else{
+    if (hours || minute || seconds) {
+      if (hours > 0) {
+        formatedTime = `${hours}h ${minute}m ${seconds}s`;
+      } else {
         formatedTime = `${minute}m ${seconds}s`;
       }
-    }else{
+    } else {
       formatedTime = timeString;
     }
     return formatedTime;
@@ -338,12 +342,12 @@ export class CommonService {
   }
 
   // Function to trigger CSV download
-  downloadCSV(csvData: string, fileName: string) {
+  downloadCSV(csvData: string, fileName?: string) {
     const blob = new Blob([csvData], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.setAttribute('href', url);
-    a.setAttribute('download', `${fileName}.csv`);
+    a.setAttribute('download', `${new Date().toISOString()}.csv`);
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);  // Cleanup
@@ -406,9 +410,21 @@ export class CommonService {
       }
     }
 
-    // Helper function: Sanitize common issues
-    function sanitizeJSON(jsonString: string) {
-      let sanitized = jsonString;
+    function sanitizeJSON(jsonString: string): string {
+      let sanitized = jsonString.trim();
+
+      // Remove ```json and ``` if present
+      if (sanitized.startsWith('```json')) {
+        sanitized = sanitized.slice(7); // remove ```json
+      } else if (sanitized.startsWith('```')) {
+        sanitized = sanitized.slice(3); // remove ```
+      }
+
+      if (sanitized.endsWith('```')) {
+        sanitized = sanitized.slice(0, -3); // remove trailing ```
+      }
+
+      sanitized = sanitized.trim();
 
       // Remove comments
       sanitized = sanitized.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
@@ -416,7 +432,7 @@ export class CommonService {
       // Replace single quotes with double quotes
       sanitized = sanitized.replace(/'([^']*?)'/g, '"$1"');
 
-      // Quote keys if not quoted
+      // Quote unquoted keys
       sanitized = sanitized.replace(/([{,]\s*)([a-zA-Z0-9_]+)(\s*:)/g, '$1"$2"$3');
 
       // Remove trailing commas
@@ -424,6 +440,7 @@ export class CommonService {
 
       return sanitized;
     }
+
 
     // Helper function: Fix structural issues
     function fixMissingBracesOrBrackets(jsonString: string) {
@@ -471,8 +488,7 @@ export class CommonService {
     }
 
     // Step 4: Fallback
-    console.error("Unable to parse AI response:", aiResponse);
-    return { error: "Invalid JSON structure", rawResponse: aiResponse };
+    return { error: { primary_key: "Error", value: aiResponse } };
   }
 
 
@@ -484,14 +500,46 @@ export class CommonService {
         return {
           start: item.start,
           text: item.text.changingThisBreaksApplicationSecurity
-          ?.replaceAll(/<span[^>]*?>/g, '') // Remove opening <span>
-          .replaceAll(/<\/span>/g, '') // Remove closing </span>
-          .trim()
+            ?.replaceAll(/<span[^>]*?>/g, '') // Remove opening <span>
+            .replaceAll(/<\/span>/g, '') // Remove closing </span>
+            .trim()
         }
       });
       return payload;
     }
     return undefined;
+  }
+
+  fetchCommonSetting() {
+    return this.http.get(`${environment.url}${this.commonSetting}`);
+  }
+
+  detectBrowser(userAgent: string): { name: string; version: string } {
+    const browsers = [
+      { name: 'Edge', regex: /Edg\/([\d.]+)/ },
+      { name: 'Chrome', regex: /Chrome\/([\d.]+)/ },
+      { name: 'Firefox', regex: /Firefox\/([\d.]+)/ },
+      { name: 'Safari', regex: /Version\/([\d.]+).*Safari/ },
+      { name: 'Opera', regex: /OPR\/([\d.]+)/ },
+    ];
+  
+    for (const browser of browsers) {
+      const match = userAgent.match(browser.regex);
+      if (match) {
+        return { name: browser.name, version: match[1] };
+      }
+    }
+  
+    return { name: 'Unknown', version: '0.0.0' };
+  }
+
+
+  setTranscriptionLimit(payload: TranscriptionPayload){
+    return this.http.post<TranscriptionLimitResponse>(`${environment.url}${this.setTranscriptionLimitURL}`, payload)
+  }
+
+  checkTranscriptionRestriction(){
+    return this.http.get<TranscriptionLimitResponse>(`${environment.url}${this.checkTranscriptionRestrictionURL}`)
   }
 
 
