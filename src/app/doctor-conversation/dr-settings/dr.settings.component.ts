@@ -21,6 +21,7 @@ import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { Router } from '@angular/router';
 import { PermissionDropdownComponent } from '../../shared/components/permission-dropdown/permission-dropdown.component';
 import { TranscriptionLimitResponse } from '../../shared/modal/transcription-limit.modal';
+import { ConfirmComponent } from '../../shared/components/confirm/confirm.component';
 
 @Component({
     selector: 'app-dr-settings',
@@ -38,6 +39,15 @@ export class DrSettingsComponent {
     isCPasswordVisible: boolean = false;
     modalRef!: MatDialogRef<any>;
     specializations: any = [];
+    isPatientDataRetentionLoading: boolean = false;
+    patientDataRetentionForm!: FormGroup;
+
+    // Add these properties after patientDataRetentionForm
+    isDoctorRetentionLoading: boolean = false;
+    doctorRetentionForm!: FormGroup;
+    showDoctorRetentionSettings: boolean = false;
+    showPatientDataRetentionUpdateButton: boolean = false;
+
 
     settingDetails = {
         userDetails: {
@@ -199,6 +209,7 @@ export class DrSettingsComponent {
             this.fetchAdminSetting();
             this.fetchDoctorList();
             this.fetchOrganizationList();
+            this.fetchPatientDataRetentionSettings();
             this.settingOptions = [{
                 label: "AI Modal's Details",
                 description: "Configure AI modal's according to your preference"
@@ -219,6 +230,7 @@ export class DrSettingsComponent {
             this.fetchSpecialization();
             this.fetchSettingDetails();
             this.fetchShareReportSetting();
+            this.fetchDoctorRetentionSettings();
         }
     }
 
@@ -435,6 +447,7 @@ export class DrSettingsComponent {
                     let defaultLanguage = this.languageList.filter((language) => language?.code === data?.data?.language)[0]?.name;
                     this.defaultLanguageControl.setValue(defaultLanguage);
                 }
+                this.showDoctorRetentionSettings = !data?.data?.organization?.id || (data?.data?.role_id === 1 && !data?.data?.organization?.id);
             }
         }).catch((error: HttpErrorResponse) => {
             this.toasterService.showToaster({
@@ -560,6 +573,17 @@ export class DrSettingsComponent {
             user_ids: new FormControl(null),
             is_global:new FormControl(false),
             user_limits:new FormControl(),
+        });
+        // Patient Data Retention Form
+        this.patientDataRetentionForm = new FormGroup({
+            patient_data_retention_enabled: new FormControl(false),
+            patient_data_retention_days: new FormControl(1, [Validators.required, Validators.min(1), Validators.max(3650)]),
+            cleanup_type: new FormControl('both', [Validators.required])
+        });
+        this.doctorRetentionForm = new FormGroup({
+            transcription_retention_enabled: new FormControl(false),
+            transcription_retention_days: new FormControl(30, [Validators.required, Validators.min(1), Validators.max(3650)]), // Default to 30 days
+            transcription_cleanup_type: new FormControl('both', [Validators.required])
         });
     }
 
@@ -784,7 +808,7 @@ export class DrSettingsComponent {
             // Use FileReader to create a local preview URL
             const reader = new FileReader();
             reader.onload = (e: any) => {
-                this.profileImageUrl = e.target.result; // Set the preview URL
+                this.profileImageUrl = e.target.result;  
             };
             reader.readAsDataURL(file);
         }
@@ -1123,5 +1147,219 @@ export class DrSettingsComponent {
             this.showEditPermissions = false;
             this.modalService.closeAll();
         }
+    }
+
+     /**
+     * ADMIN RETENTION SETTINGS METHODS
+     */
+     fetchPatientDataRetentionSettings() {
+        this.isPatientDataRetentionLoading = true;
+        this.doctorService.getTranscriptionSettings().subscribe({
+            next: (response: any) => {
+                if (response?.data) {
+                    const metaData = JSON.parse(response.data.meta_data);
+                    const isEnabled = response.data.value === 'true';
+                    this.patientDataRetentionForm.patchValue({
+                        patient_data_retention_enabled: isEnabled,
+                        patient_data_retention_days: (metaData?.retention_period?.default || 30).toString(),
+                        cleanup_type: metaData?.cleanup_type?.default || 'both'
+                    });
+                    // Show button only if enabled
+                    this.showPatientDataRetentionUpdateButton = isEnabled;
+                }
+                this.isPatientDataRetentionLoading = false;
+            },
+            error: () => this.isPatientDataRetentionLoading = false
+        });
+    }
+
+    // Handle Patient Data Retention toggle change
+    onPatientDataRetentionToggleChange(event: MatSlideToggleChange) {
+        const isEnabled = event.checked;
+        
+        // Show button only when enabled
+        this.showPatientDataRetentionUpdateButton = isEnabled;
+        
+        // If disabling, reset form fields
+        if (!isEnabled) {
+            this.patientDataRetentionForm.patchValue({
+                patient_data_retention_days: null,
+                cleanup_type: 'both'
+            });
+        }
+    }
+
+    // Update Admin Settings  
+    updatePatientDataRetentionSettings() {
+        if (!this.patientDataRetentionForm.valid) return;
+
+        const isEnabled = this.patientDataRetentionForm.get('patient_data_retention_enabled')?.value;
+        
+        // Only show warning popup when enabling, not when disabling
+        if (isEnabled) {
+            this.showPatientDataRetentionWarning();
+        } else {
+            // Directly update when disabling (no popup needed)
+            this.performPatientDataRetentionUpdate();
+        }
+    }
+
+    // Show warning popup for Patient Data Retention settings update
+    showPatientDataRetentionWarning() {
+        const warningMessage = 'Updating the Patient Data Retention Settings will permanently delete all existing patient data (Audio, Transcript, and Summary).\n\nThis action cannot be undone.\n\nOnly the most recent data within the chosen retention period will be preserved. All data older than the selected duration will be automatically deleted.\n\nAre you sure you want to proceed?';
+
+        const dialogRef = this.modalService.open(ConfirmComponent, {
+            width: '550px',
+            disableClose: true,
+            panelClass: 'hide-close-button',
+            data: {
+                title: 'Update Patient Data Retention Settings',
+                message: warningMessage,
+                primaryBtnText: 'Continue',
+                secondaryBtnText: 'Cancel'
+            }
+        });
+
+        dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+            if (confirmed) {
+                this.performPatientDataRetentionUpdate();
+            }
+        });
+    }
+
+    // Perform the actual update after confirmation
+    performPatientDataRetentionUpdate() {
+        this.isPatientDataRetentionLoading = true;
+        const formValue = this.patientDataRetentionForm.value;
+
+        const payload = {
+            key: "transcription_retention_setting",
+            value: formValue.patient_data_retention_enabled ? "true" : "false",
+            meta_data: {
+                description: "Transcription retention management settings",
+                type: "object",
+                retention_period: {
+                    description: "Number of days to retain transcription data",
+                    type: "integer", unit: "days", min_value: 1, max_value: 3650,
+                    default: parseInt(formValue.patient_data_retention_days) || 30,
+                    options: { "1": "1 Day", "7": "1 Week", "30": "1 Month", "90": "3 Months", "180": "6 Months", "365": "1 Year", "730": "2 Years", "1095": "3 Years", "1825": "5 Years", "3650": "10 Years" }
+                },
+                cleanup_type: {
+                    description: "Type of cleanup to perform on old transcription data",
+                    type: "select", default: formValue.cleanup_type || "both",
+                    options: { "audio_only": "Audio Only", "transcript_only": "Transcript Only", "both": "All (Audio + Transcript + Summary)" }
+                }
+            }
+        };
+
+        this.doctorService.retrieveTranscriptionSettings(payload).subscribe({
+            next: () => {
+                this.isPatientDataRetentionLoading = false;
+                this.toasterService.showToaster({ title: 'Success', message: 'Settings updated successfully' }, 'success-light');
+                // Update button visibility based on current state
+                const isEnabled = this.patientDataRetentionForm.get('patient_data_retention_enabled')?.value;
+                this.showPatientDataRetentionUpdateButton = isEnabled;
+            },
+            error: () => {
+                this.isPatientDataRetentionLoading = false;
+                this.toasterService.showToaster({ title: 'Error', message: 'Failed to update settings' }, 'error-light');
+            }
+        });
+    }
+
+    // Fetch Doctor & Organization Settings
+    fetchDoctorRetentionSettings() {
+        this.isDoctorRetentionLoading = true;
+        this.doctorService.getDoctorRetentionSettings().subscribe({
+            next: (response: any) => {
+                if (response?.data) {
+                    const isEnabled = response.data.transcription_retention_enabled === 1;
+                    this.doctorRetentionForm.patchValue({
+                        transcription_retention_enabled: isEnabled,
+                        transcription_retention_days: String(response.data.transcription_retention_days || 30),
+                        transcription_cleanup_type: response.data.transcription_cleanup_type || 'both'
+                    });
+                } else {
+                    this.doctorRetentionForm.patchValue({
+                        transcription_retention_enabled: false,
+                        transcription_retention_days: '30',
+                        transcription_cleanup_type: 'both'
+                    });
+                }
+                this.isDoctorRetentionLoading = false;
+            },
+            error: (error) => {
+                this.isDoctorRetentionLoading = false;
+                this.toasterService.showToaster({ title: 'Error', message: 'Failed to fetch settings' }, 'error-light');
+            }
+        });
+    }
+
+    // Update Doctor & Organization Settings
+    updateDoctorRetentionSettings() {
+        if (!this.doctorRetentionForm.valid) {
+            this.doctorRetentionForm.markAllAsTouched();
+            this.toasterService.showToaster({ title: 'Error', message: 'Please fill required fields' }, 'error-light');
+            return;
+        }
+
+        const formValue = this.doctorRetentionForm.value;
+        const isEnabled = formValue.transcription_retention_enabled;
+        
+        // Only show warning popup when enabling, not when disabling
+        if (isEnabled) {
+            this.showDoctorRetentionWarning();
+        } else {
+            // Directly update when disabling (no popup needed)
+            this.performDoctorRetentionUpdate();
+        }
+    }
+
+    // Show warning popup for Doctor Retention Settings update
+    showDoctorRetentionWarning() {
+        const warningMessage = 'Updating the Doctor Retention Settings will permanently delete all existing data for doctors.\n\nThis action cannot be undone.\n\nOnly the most recent data within the chosen retention period will be preserved. All data older than the selected duration will be automatically deleted.\n\nAre you sure you want to proceed?';
+
+        const dialogRef = this.modalService.open(ConfirmComponent, {
+            width: '550px',
+            disableClose: true,
+            panelClass: 'hide-close-button',
+            data: {
+                title: 'Update Doctor Retention Settings',
+                message: warningMessage,
+                primaryBtnText: 'Continue',
+                secondaryBtnText: 'Cancel'
+            }
+        });
+
+        dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+            if (confirmed) {
+                this.performDoctorRetentionUpdate();
+            }
+        });
+    }
+
+    // Perform the actual update after confirmation
+    performDoctorRetentionUpdate() {
+        this.isDoctorRetentionLoading = true;
+        const formValue = this.doctorRetentionForm.value;
+
+        const payload = {
+            transcription_retention_enabled: formValue.transcription_retention_enabled ? 1 : 0,
+            transcription_retention_days: parseInt(formValue.transcription_retention_days) || 30,
+            transcription_cleanup_type: formValue.transcription_cleanup_type || 'both'
+        };
+
+        this.doctorService.updateDoctorRetentionSettings(payload).subscribe({
+            next: () => {
+                this.isDoctorRetentionLoading = false;
+                this.toasterService.showToaster({ title: 'Success', message: 'Settings updated successfully' }, 'success-light');
+                // Refresh the form data to reflect the changes
+                this.fetchDoctorRetentionSettings();
+            },
+            error: (error) => {
+                this.isDoctorRetentionLoading = false;
+                this.toasterService.showToaster({ title: 'Error', message: error?.error?.message || 'Update failed' }, 'error-light');
+            }
+        });
     }
 }

@@ -5,15 +5,15 @@
                 (click)="closeModel(false)">
         </div>
     </div>
-    <div class="model-body text-center">
-        <img src="assets/icons/danger.svg" class="mb-3"/>
+    <div class="model-body">
+        <img src="assets/icons/danger.svg" class="mb-3 d-block mx-auto" height="40" width="40"/>
         <p class="body-medium mb-0">{{confirmData.message}}</p>
     </div>
     <div class="model-footer">
-        <button class="cancel" type="button" (click)="closeModel(true)">
+        <button class="cancel" type="button" (click)="closeModel(false)">
             <p class="body m-0">{{confirmData.secondaryBtnText}}</p>
         </button>
-        <button class="start" type="button" (click)="closeModel(false)">
+        <button class="start" type="button" (click)="closeModel(true)">
             <p class="body m-0">{{confirmData.primaryBtnText}}</p>
         </button>
     </div>
