@@ -209,6 +209,7 @@ export class DrSettingsComponent {
             this.fetchAdminSetting();
             this.fetchDoctorList();
             this.fetchOrganizationList();
+            this.fetchPatientDataRetentionSettings();
             this.settingOptions = [{
                 label: "AI Modal's Details",
                 description: "Configure AI modal's according to your preference"
@@ -229,6 +230,7 @@ export class DrSettingsComponent {
             this.fetchSpecialization();
             this.fetchSettingDetails();
             this.fetchShareReportSetting();
+            this.fetchDoctorRetentionSettings();
         }
     }
 
