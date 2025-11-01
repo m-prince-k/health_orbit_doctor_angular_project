@@ -141,7 +141,7 @@
             <div class="progress-bar" [style.width.%]="transcriptionProgress"></div>
         </div>
         
-        <div class="transcription-content">
+        <div class="transcription-content"  #transcriptionContent>
             @if(transcriptionData && transcriptionData.length > 0) {
                 @for(chunk of transcriptionData; track chunk.start_time) {
                 <div class="transcript-chunk">

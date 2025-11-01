@@ -43,6 +43,7 @@ export class DrPatientSessionComponent implements OnInit {
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>;
     @ViewChild('audioControl') audioControl!: ElementRef<any>;
     @ViewChild('recordingConsent') recordingConsent!: ElementRef<HTMLInputElement>;
+    @ViewChild('transcriptionContent') transcriptionContent!: ElementRef<any>;
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
     changeDetection = inject(ChangeDetectorRef);
@@ -133,6 +134,11 @@ export class DrPatientSessionComponent implements OnInit {
             const data = this.audioWebSocketService.transcriptionData$();
             if (data && data.length > 0) {
                 this.transcriptionData = data;
+                // Wait for DOM update before scrolling
+                setTimeout(() => {
+                    const el = this.transcriptionContent.nativeElement as HTMLDivElement;
+                    el.scrollTop = el.scrollHeight; // scroll to bottom
+                },0);
                 console.log('[DrPatientSession] Transcription data updated:', data.length, 'chunks');
             }
         });
