@@ -1332,7 +1332,7 @@ export class DrSettingsComponent {
         });
 
         dialogRef.afterClosed().subscribe((confirmed: boolean) => {
-            if (!confirmed) {
+            if (confirmed) {
                 this.performDoctorRetentionUpdate();
             }
         });
