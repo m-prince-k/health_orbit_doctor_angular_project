@@ -279,19 +279,17 @@
                                                 </mat-select>
                                             </mat-form-field>
                                         </div>
-
-
-                                        <!-- Submit Button -->
-                                        <div class="form-group">
-                                            <button type="button" class="action-btn"
-                                                [disabled]="patientDataRetentionForm.invalid || isPatientDataRetentionLoading"
-                                                (click)="updatePatientDataRetentionSettings()">
-                                                <p class="body-medium mb-0">
-                                                    {{ isPatientDataRetentionLoading ? 'Updating...' : 'Update' }}
-                                                </p>
-                                            </button>
-                                        </div>
-                                        }
+                                    }
+                                    <!-- Submit Button -->
+                                    <div class="form-group">
+                                        <button type="button" class="action-btn"
+                                            [disabled]="patientDataRetentionForm.invalid || isPatientDataRetentionLoading"
+                                            (click)="updatePatientDataRetentionSettings()">
+                                            <p class="body-medium mb-0">
+                                                {{ isPatientDataRetentionLoading ? 'Updating...' : 'Update' }}
+                                            </p>
+                                        </button>
+                                    </div>
                                     </form>
                                 </div>
                             </mat-expansion-panel>
@@ -592,14 +590,14 @@
                                                 </mat-select>
                                             </mat-form-field>
                                         </div>
-                                        <button type="button" class="action-btn"
-                                            [disabled]="doctorRetentionForm.invalid || isDoctorRetentionLoading"
-                                            (click)="updateDoctorRetentionSettings()">
-                                            <p class="body-medium mb-0">
-                                                {{ isDoctorRetentionLoading ? 'Updating...' : 'Update' }}
-                                            </p>
-                                        </button>
-                                        }
+                                    }
+                                    <button type="button" class="action-btn"
+                                        [disabled]="doctorRetentionForm.invalid || isDoctorRetentionLoading"
+                                        (click)="updateDoctorRetentionSettings()">
+                                        <p class="body-medium mb-0">
+                                            {{ isDoctorRetentionLoading ? 'Updating...' : 'Update' }}
+                                        </p>
+                                    </button>
                                     </form>
                                 </div>
                             </mat-expansion-panel>
@@ -1014,14 +1012,14 @@
                                                 </mat-select>
                                             </mat-form-field>
                                         </div>
-                                        <button type="button" class="action-btn"
-                                            [disabled]="doctorRetentionForm.invalid || isDoctorRetentionLoading"
-                                            (click)="updateDoctorRetentionSettings()">
-                                            <p class="body-medium mb-0">
-                                                {{ isDoctorRetentionLoading ? 'Updating...' : 'Update' }}
-                                            </p>
-                                        </button>
-                                        }
+                                    }
+                                    <button type="button" class="action-btn"
+                                        [disabled]="doctorRetentionForm.invalid || isDoctorRetentionLoading"
+                                        (click)="updateDoctorRetentionSettings()">
+                                        <p class="body-medium mb-0">
+                                            {{ isDoctorRetentionLoading ? 'Updating...' : 'Update' }}
+                                        </p>
+                                    </button>
                                     </form>
                                 </div>
                             </mat-expansion-panel>
