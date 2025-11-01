@@ -1206,7 +1206,7 @@ export class DrSettingsComponent {
 
     // Show warning popup for Patient Data Retention settings update
     showPatientDataRetentionWarning() {
-        const warningMessage = 'Updating the Patient Data Retention Settings will permanently delete all existing patient data (Audio, Transcript, and Summary).\n\nThis action cannot be undone.\n\nOnly the most recent data within the chosen retention period will be preserved. All data older than the selected duration will be automatically deleted.\n\nAre you sure you want to proceed?';
+        const warningMessage = 'Updating the Patient Data Retention Settings will permanently delete all existing patient data \n\nThis action cannot be undone.\n\nOnly the most recent data within the chosen retention period will be preserved. All data older than the selected duration will be automatically deleted.\n\nAre you sure you want to proceed?';
 
         const dialogRef = this.modalService.open(ConfirmComponent, {
             width: '550px',
@@ -1317,7 +1317,7 @@ export class DrSettingsComponent {
 
     // Show warning popup for Doctor Retention Settings update
     showDoctorRetentionWarning() {
-        const warningMessage = 'Updating the Doctor Retention Settings will permanently delete all existing transcription data (Audio, Transcript, and Summary) for doctors.\n\nThis action cannot be undone.\n\nOnly the most recent data within the chosen retention period will be preserved. All data older than the selected duration will be automatically deleted.\n\nAre you sure you want to proceed?';
+        const warningMessage = 'Updating the Doctor Retention Settings will permanently delete all existing  data  for doctors.\n\nThis action cannot be undone.\n\nOnly the most recent data within the chosen retention period will be preserved. All data older than the selected duration will be automatically deleted.\n\nAre you sure you want to proceed?';
 
         const dialogRef = this.modalService.open(ConfirmComponent, {
             width: '550px',
@@ -1332,7 +1332,7 @@ export class DrSettingsComponent {
         });
 
         dialogRef.afterClosed().subscribe((confirmed: boolean) => {
-            if (!confirmed) {
+            if (confirmed) {
                 this.performDoctorRetentionUpdate();
             }
         });
