@@ -37,6 +37,15 @@ export class DoctorService {
   private ENABLE_OTP_FOR_DOCTOR = 'user/login-with-otp';
   private SUSPEND_DOCTOR = 'user/suspension';
 
+  private ADMIN_RETENTION_SETTINGS = 'admin-settings';
+  private GET_ADMIN_RETENTION_SETTINGS = 'admin-settings/transcription_retention_setting'; 
+
+  private DOCTOR_RETENTION_sETTING = 'transcription-settings'
+ 
+
+
+ 
+
  
 
   httpClient = inject(HttpClient)
@@ -138,6 +147,29 @@ export class DoctorService {
     return this.httpClient.post(`${environment.url}${this.STORE_MODAL}`,payload)
   }
 
+ retrieveTranscriptionSettings(payload: any) {
+  return this.httpClient.post(
+    `${environment.url}${this.ADMIN_RETENTION_SETTINGS}`,
+    payload
+  );
+}
+ getTranscriptionSettings() {
+  return this.httpClient.get(
+    `${environment.url}${this.GET_ADMIN_RETENTION_SETTINGS}`
+  );
+}
+ updateDoctorRetentionSettings(payload: any) {
+  return this.httpClient.post(
+    `${environment.url}${this.DOCTOR_RETENTION_sETTING}`,
+    payload
+  );
+}
+
+  getDoctorRetentionSettings() {
+    return this.httpClient.get(
+      `${environment.url}${this.DOCTOR_RETENTION_sETTING}`
+    );
+  }
   onPatientMetaToggle(event: any) {
     const checked = event.checked;
     const payload = {
