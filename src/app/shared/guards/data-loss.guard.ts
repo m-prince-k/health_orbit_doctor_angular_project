@@ -49,8 +49,8 @@ function showConfirmationDialog(dialog: MatDialog): Promise<boolean> {
     data: {
       title: 'Leave This Page?',
       message: "You’re in a consultation. Leaving now will erase your work. Continue?",
-      primaryBtnText: 'Stay Here',
-      secondaryBtnText: 'Leave Anyway'
+      primaryBtnText: 'Leave Anyway',
+      secondaryBtnText: 'Stay Here'
     }
   });
   return lastValueFrom(dialogRef.afterClosed());
