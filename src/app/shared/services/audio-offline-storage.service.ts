@@ -15,6 +15,7 @@ export interface StoredAudioChunk {
   };
   isLastChunk: boolean;
   timestamp: number;
+  output_language: string;
 }
 
 /**
@@ -117,7 +118,8 @@ export class AudioOfflineStorageService {
       end_time: string;
       duration: number;
     },
-    isLastChunk: boolean = false
+    isLastChunk: boolean = false,
+    output_language:string
   ): Promise<void> {
     const db = await this.ensureDatabase();
     
@@ -131,7 +133,8 @@ export class AudioOfflineStorageService {
         blob: audioBlob,
         metadata: chunkMetadata,
         isLastChunk,
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        output_language: output_language
       };
       
       const request = store.add(chunk);

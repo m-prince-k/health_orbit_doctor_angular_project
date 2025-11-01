@@ -1,7 +1,9 @@
-import { Injectable, signal, WritableSignal } from '@angular/core';
+import { inject, Injectable, signal, WritableSignal } from '@angular/core';
 import { AudioWebSocketService } from './audio-websocket.service';
 import { AudioOfflineStorageService } from './audio-offline-storage.service';
 import { AudioConverterService } from './audio-converter.service';
+import { TranslationService } from './translation.service';
+import { ConversationService } from './conversation.service';
 
 /**
  * ChunkedAudioRecordingService
@@ -41,19 +43,22 @@ export class ChunkedAudioRecordingService {
   public isRecordingActive$: WritableSignal<boolean> = signal(false);
   public recordingError$: WritableSignal<string | null> = signal(null);
 
-  public singalToRunAPI :WritableSignal<boolean> = signal(false);
-  public combineChunkArray:WritableSignal<Array<any>> = signal([]);
-  public sessionId:WritableSignal<string> = signal('');
-  
+  public singalToRunAPI: WritableSignal<boolean> = signal(false);
+  public combineChunkArray: WritableSignal<Array<any>> = signal([]);
+  public sessionId: WritableSignal<string> = signal('');
+
   // WAV file generation signals
   public localWavFile$: WritableSignal<Blob | null> = signal(null);
   public localWavUrl$: WritableSignal<string | null> = signal(null);
   public isGeneratingWav$: WritableSignal<boolean> = signal(false);
 
+  conversationService = inject(ConversationService);
+  translationService = inject(TranslationService);
+
   constructor(
     private audioWebSocketService: AudioWebSocketService,
     private offlineStorage: AudioOfflineStorageService,
-    private audioConverter: AudioConverterService
+    private audioConverter: AudioConverterService,
   ) { }
 
   /**
@@ -140,26 +145,26 @@ export class ChunkedAudioRecordingService {
     console.log('[ChunkedRecording] Stopping recording...');
     this.isRecording = false;
     this.isLastChunk = true;
-    
+
     // Clear the 30-second timeout if it exists
     if (this.chunkTimeout) {
       clearTimeout(this.chunkTimeout);
       this.chunkTimeout = null;
       console.log('[ChunkedRecording] Cleared chunk timeout');
     }
-    
+
     // Immediately stop the current MediaRecorder to flush remaining audio
     if (this.currentRecorder && this.currentRecorder.state !== 'inactive') {
       console.log('[ChunkedRecording] Immediately stopping current recorder to send final chunk');
       this.currentRecorder.stop();
     }
-    
+
     // Send recording stopped signal to backend
     this.audioWebSocketService.sendRecordingStopped();
-    
+
     // Generate local WAV file from all collected chunks
     this.generateLocalWavFile();
-    
+
     // Cleanup will be called by the recording loop
   }
 
@@ -191,7 +196,15 @@ export class ChunkedAudioRecordingService {
 
         // Send chunk to backend via WebSocket
         try {
-          await this.audioWebSocketService.sendAudioChunk(audioBlob, chunkMetadata, shouldMarkAsLast);
+          // send output language also 
+          let output_language;
+          let selectedLanguageCode = this.conversationService.selectedLangugae();
+          if (selectedLanguageCode) {
+            output_language = this.translationService.languageList$().find((language: any) => language.code === selectedLanguageCode);
+          } else {
+            output_language = 'English';
+          }
+            await this.audioWebSocketService.sendAudioChunk(audioBlob, chunkMetadata, shouldMarkAsLast,output_language.name || 'English');
           this.currentChunkId++;
         } catch (sendError: any) {
           console.error(`[ChunkedRecording] Failed to send chunk #${this.currentChunkId}:`, sendError);
@@ -243,7 +256,7 @@ export class ChunkedAudioRecordingService {
         };
 
         const recorder = new MediaRecorder(this.audioStream, recorderOptions);
-        
+
         // Store reference to current recorder so stopRecording() can stop it immediately
         this.currentRecorder = recorder;
 
@@ -277,7 +290,7 @@ export class ChunkedAudioRecordingService {
             clearTimeout(this.chunkTimeout);
             this.chunkTimeout = null;
           }
-          
+
           // Clear recorder reference
           this.currentRecorder = null;
 
@@ -519,7 +532,7 @@ export class ChunkedAudioRecordingService {
    */
   private async generateLocalWavFile(): Promise<void> {
     const chunks = this.combineChunkArray();
-    
+
     if (!chunks || chunks.length === 0) {
       console.warn('[ChunkedRecording] No chunks available for WAV generation');
       return;
@@ -531,7 +544,7 @@ export class ChunkedAudioRecordingService {
 
       // Convert all chunks to a single WAV file
       const wavBlob = await this.audioConverter.convertBlobsToWav(chunks);
-      
+
       // Revoke previous URL if exists
       const previousUrl = this.localWavUrl$();
       if (previousUrl) {
@@ -540,7 +553,7 @@ export class ChunkedAudioRecordingService {
 
       // Create download URL
       const wavUrl = URL.createObjectURL(wavBlob);
-      
+
       // Update signals
       this.localWavFile$.set(wavBlob);
       this.localWavUrl$.set(wavUrl);
@@ -566,7 +579,7 @@ export class ChunkedAudioRecordingService {
     this.recordingTime$.set('00:00');
     this.recordingError$.set(null);
     this.audioWebSocketService.resetState();
-    
+
     // Clear previous WAV file
     const previousUrl = this.localWavUrl$();
     if (previousUrl) {

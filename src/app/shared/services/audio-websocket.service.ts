@@ -222,7 +222,8 @@ export class AudioWebSocketService {
       end_time: string;
       duration: number;
     },
-    isLastChunk: boolean = false
+    isLastChunk: boolean = false,
+    output_language:string = 'English'
   ): Promise<void> {
     // Check network connectivity
     if (!this.networkService.isOnline()) {
@@ -237,7 +238,8 @@ export class AudioWebSocketService {
         this.sessionId,
         audioBlob,
         chunkMetadata,
-        isLastChunk
+        isLastChunk,
+        output_language
       );
       
       // Update queued chunks count
@@ -260,7 +262,8 @@ export class AudioWebSocketService {
         this.sessionId,
         audioBlob,
         chunkMetadata,
-        isLastChunk
+        isLastChunk,
+        output_language
       );
       
       // Update queued chunks count
@@ -271,7 +274,7 @@ export class AudioWebSocketService {
     }
 
     // Online and connected - send immediately
-    await this.sendChunkViaWebSocket(audioBlob, chunkMetadata, isLastChunk);
+    await this.sendChunkViaWebSocket(audioBlob, chunkMetadata, isLastChunk,output_language);
   }
 
   /**
@@ -285,7 +288,8 @@ export class AudioWebSocketService {
       end_time: string;
       duration: number;
     },
-    isLastChunk: boolean = false
+    isLastChunk: boolean = false,
+    output_language:string = 'English'
   ): Promise<void> {
     console.log(`[AudioWebSocket] Sending chunk #${chunkMetadata.chunk_id} (${(audioBlob.size / 1024).toFixed(2)} KB)${isLastChunk ? ' [FINAL]' : ''}`);
 
@@ -300,7 +304,8 @@ export class AudioWebSocketService {
       end_time: chunkMetadata.end_time,
       duration: chunkMetadata.duration,
       is_last_chunk: isLastChunk,
-      audio_data: base64Audio
+      audio_data: base64Audio,
+      output_language: output_language
     };
 
     // Send via WebSocket
