@@ -242,15 +242,49 @@ export class DrNewConversationComponent implements OnInit {
     private route: ActivatedRoute
   ) {
 
+    // NEW: Monitor transcription status updates
+    effect(() => {
+      const statusUpdate = this.audioWebSocketService.transcriptionStatus$();
+      if (statusUpdate) {
+        if (statusUpdate.status === 'completed') {
+          console.log(statusUpdate, "statusUpdate from dr new conversation");
+          this.chunkRecordingService.singalToRunAPI.update(() => true);
+          this.chunkRecordingService.isProcessingStart.update(()=>false);
+
+        }
+      }
+    });
+
     effect(() => {
       const stopRecording = this.recordingService.stopRecording$();
       const audioBlob = this.recordingService.audioBlob$();
 
       const isTranscriptCompleted = this.chunkRecordingService.singalToRunAPI();
       const isChunkRecordingEnable = this.recordingService.useChunkedRecording$();
+      const isProcessingStart = this.chunkRecordingService.isProcessingStart();
       if (isChunkRecordingEnable) {
-        console.log(isTranscriptCompleted, '[Chunk Recording Service] call other API');
-        if (isTranscriptCompleted) {
+        if (isProcessingStart) {
+          console.log(isTranscriptCompleted, '[Chunk Recording Service] calling loader service of processsing');
+          this.notificationBannerService.showNotification({
+            title: 'In Progress',
+            message: 'Transcript is being generated.',
+          });
+          this.transcriptOption = 'original';
+          this.commonService.hideLoader();
+          this.conversationService.isTranslate.update((prevValue) => prevValue = false);
+          this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
+          this.isTranscriptGenerated = true;
+          this.retryCount = 2;
+          this.transcript_value = '';
+          this.optimized_transcrip_value = '';
+          this.summaryDataValue = null;
+          this.summaryToggaled = false;
+          this.transcriptToggaled = false;
+          this.sessionList = [];
+          this.is_summary_available = false;
+          this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false })
+        } else if (isTranscriptCompleted) {
+          console.log(isTranscriptCompleted, '[Chunk Recording Service] call other API');
           const combineChunkArray = this.chunkRecordingService.combineChunkArray();
           const session_id = this.chunkRecordingService.sessionId();
           console.log('[chunked Array blob]', combineChunkArray);
@@ -259,7 +293,7 @@ export class DrNewConversationComponent implements OnInit {
           const audioFile = new File(combineChunkArray, 'chunkAudioFile' + '.mp3', { type: 'audio/mpeg' });
           console.log(audioFile);
           this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false })
-          this.checkTranscriptionRestriction(audioFile,isTranscriptCompleted);
+          this.checkTranscriptionRestriction(audioFile, isTranscriptCompleted);
         }
 
       } else {
@@ -333,11 +367,11 @@ export class DrNewConversationComponent implements OnInit {
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = true);
     this.askAiService.isOnlyQueryEnable.update((prevValue) => prevValue = false);
     this.recordingService.audioBlob$.update((preValue) => preValue = undefined);
-    this.chunkRecordingService.combineChunkArray.update(()=>[]);
-    this.chunkRecordingService.singalToRunAPI.update(()=>false);
-    this.audioWebSocketService.transcriptionStatus$.update(()=>null);
-    this.chunkRecordingService.sessionId.update(()=>'');
-    this.recordingService.useChunkedRecording$.update(()=>true);
+    this.chunkRecordingService.combineChunkArray.update(() => []);
+    this.chunkRecordingService.singalToRunAPI.update(() => false);
+    this.audioWebSocketService.transcriptionStatus$.update(() => null);
+    this.chunkRecordingService.sessionId.update(() => '');
+    this.recordingService.useChunkedRecording$.update(() => true);
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
@@ -528,7 +562,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   update_transcript(transcript: string, fileURL?: string) {
-    if ((transcript && fileURL ) || (transcript  && !fileURL)) {
+    if ((transcript && fileURL) || (transcript && !fileURL)) {
       this.transcript_value = transcript;
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
@@ -798,9 +832,9 @@ export class DrNewConversationComponent implements OnInit {
           const modalType = response?.model_type;
           this.conversationService.isGenerateTranscriptResponse$.update(() => true);
           if (this.taskId) {
-            if(this.recordingService.useChunkedRecording$()){
-              this.conversationService.isSocketTranscriptResponse$.update(()=>true);
-            }else{
+            if (this.recordingService.useChunkedRecording$()) {
+              this.conversationService.isSocketTranscriptResponse$.update(() => true);
+            } else {
               this.conversationService.uploadFileAfterTranscript({ audio_file: isAudioRecorded, task_id: this.recordingService.useChunkedRecording$() ? this.chunkRecordingService.sessionId() : this.documentId }).subscribe();
             }
           } else {
@@ -846,9 +880,9 @@ export class DrNewConversationComponent implements OnInit {
     formData.append('uuid', this.route.snapshot.params['id']);
     formData.append('language', this.conversationService.selectedLangugae());
     formData.append('language_codes', this.conversationService.selectedLangugae());
-    if(this.recordingService.useChunkedRecording$()){
+    if (this.recordingService.useChunkedRecording$()) {
       formData.append('task_id', this.chunkRecordingService.sessionId());
-    }else{
+    } else {
       formData.append('task_id', this.documentId)
 
     }
@@ -1203,7 +1237,7 @@ export class DrNewConversationComponent implements OnInit {
         message: 'Summary is Generating',
       }, 'info-light');
       this.progressComponent.setStepStatus(2, { active: true, completed: false, error: false });
-      if(this.dialogRef){
+      if (this.dialogRef) {
         this.dialogRef.close(true);
       }
       this.summaryDataValue = null;
@@ -1400,7 +1434,7 @@ export class DrNewConversationComponent implements OnInit {
   private fetchTaskDetails(data: any, isAudioRecorded: File, isFallBack: boolean): void {
     // Call an API to fetch task details or handle further processing
     const payload = {
-      task_id: this.recordingService.useChunkedRecording$() ? this.chunkRecordingService.sessionId() :this.documentId,
+      task_id: this.recordingService.useChunkedRecording$() ? this.chunkRecordingService.sessionId() : this.documentId,
       fallback: isFallBack,
       type: this.recordingService.useChunkedRecording$() ? 'record' : 'upload'
     }
@@ -1473,7 +1507,7 @@ export class DrNewConversationComponent implements OnInit {
   removeHighlightAfterSummary() {
     if (this.summaryDataValue) {
       setTimeout(() => {
-        if(this.optimized_transcrip_value){
+        if (this.optimized_transcrip_value) {
           this.optimized_transcrip_value.forEach((citaitonText: any) => {
             if (citaitonText) {
               const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity.trim().replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
@@ -1960,7 +1994,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   checkHyper4Upload(isAudioRecorded: File, userId: string, fileName: string, isRetry: boolean = false, isFallBack: boolean = false) {
-    this.recordingService.useChunkedRecording$.update(()=>false);
+    this.recordingService.useChunkedRecording$.update(() => false);
     const formData = new FormData();
     formData.append('file', isAudioRecorded);
     formData.append('user_id', userId);
@@ -2058,11 +2092,11 @@ export class DrNewConversationComponent implements OnInit {
     this.selectedSessionList = [];
     this.conversationService.isGenerateTranscriptResponse$.update(() => false);
     this.conversationService.isSocketTranscriptResponse$.update(() => false);
-    this.chunkRecordingService.combineChunkArray.update(()=>[]);
-    this.chunkRecordingService.singalToRunAPI.update(()=>false);
-    this.audioWebSocketService.transcriptionStatus$.update(()=>null);
-    this.chunkRecordingService.sessionId.update(()=>'');
-    this.recordingService.useChunkedRecording$.update(()=>true);
+    this.chunkRecordingService.combineChunkArray.update(() => []);
+    this.chunkRecordingService.singalToRunAPI.update(() => false);
+    this.audioWebSocketService.transcriptionStatus$.update(() => null);
+    this.chunkRecordingService.sessionId.update(() => '');
+    this.recordingService.useChunkedRecording$.update(() => true);
 
   }
 
@@ -2583,27 +2617,27 @@ export class DrNewConversationComponent implements OnInit {
 
           if (matchingTexts) {
             matchingTexts.forEach((text: string) => {
-              if(this.optimized_transcrip_value){
+              if (this.optimized_transcrip_value) {
                 this.optimized_transcrip_value.forEach((citaitonText: any) => {
                   if (citaitonText) {
                     const innerText: string = citaitonText?.text?.changingThisBreaksApplicationSecurity
                       .trim()
                       .toLowerCase()
                       .replace(/<span[^>]*>(.*?)<\/span>/g, '$1');
-  
+
                     // Find if this transcript is similar enough to the matching summary
                     if (this.getCosineSimilarity(innerText, text.trim().toLowerCase()) > 0.5) { // Threshold = 0.7
                       const textAfterReplace = this.wrapWithSpan(
                         innerText,
                         'highlight'
                       );
-  
+
                       citaitonText.text = this.domSanitizer.bypassSecurityTrustHtml(
                         textAfterReplace
                       );
                       target.innerHTML = `<span class="highlight">${target.textContent}</span>`;
-  
-  
+
+
                       const elementToScrollTo = document.querySelector('.doctorPatientConversation .highlight');
                       if (elementToScrollTo) {
                         elementToScrollTo.scrollIntoView({
@@ -2679,7 +2713,7 @@ export class DrNewConversationComponent implements OnInit {
 
   removeExistingHighlights() {
     // Remove highlights from transcript
-    if(this.optimized_transcrip_value){
+    if (this.optimized_transcrip_value) {
       this.optimized_transcrip_value.forEach((citaitonText: any) => {
         if (citaitonText?.text) {
           const innerText: string =
@@ -2695,7 +2729,7 @@ export class DrNewConversationComponent implements OnInit {
   }
 
   removeHighlighedSummary() {
-    if(this.optimized_transcrip_value){
+    if (this.optimized_transcrip_value) {
       this.optimized_transcrip_value.forEach((data: any, index: number) => {
         if (data && data?.text?.changingThisBreaksApplicationSecurity) {
           const text = data?.text
@@ -2923,11 +2957,11 @@ export class DrNewConversationComponent implements OnInit {
     this.conversationService.isTranslate.update((prevValue) => prevValue = false);
     this.askAiService.askAIContext$.update((prevValue) => prevValue = this.askAiService.context.globalContext);
     this.askAiService.isTabEnable$.update((prevValue) => prevValue = false);
-    this.chunkRecordingService.combineChunkArray.update(()=>[]);
-    this.chunkRecordingService.singalToRunAPI.update(()=>false);
-    this.audioWebSocketService.transcriptionStatus$.update(()=>null);
-    this.chunkRecordingService.sessionId.update(()=>'');
-    this.recordingService.useChunkedRecording$.update(()=>true);
+    this.chunkRecordingService.combineChunkArray.update(() => []);
+    this.chunkRecordingService.singalToRunAPI.update(() => false);
+    this.audioWebSocketService.transcriptionStatus$.update(() => null);
+    this.chunkRecordingService.sessionId.update(() => '');
+    this.recordingService.useChunkedRecording$.update(() => true);
 
     this.destroy$.next();
     this.destroy$.complete();

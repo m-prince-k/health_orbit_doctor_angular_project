@@ -46,6 +46,7 @@ export class ChunkedAudioRecordingService {
   public singalToRunAPI: WritableSignal<boolean> = signal(false);
   public combineChunkArray: WritableSignal<Array<any>> = signal([]);
   public sessionId: WritableSignal<string> = signal('');
+  public isProcessingStart:WritableSignal<boolean> = signal(false);
 
   // WAV file generation signals
   public localWavFile$: WritableSignal<Blob | null> = signal(null);
@@ -68,6 +69,7 @@ export class ChunkedAudioRecordingService {
   async startRecording(sessionId: string): Promise<void> {
     try {
       console.log('[ChunkedRecording] Starting recording with session:', sessionId);
+      this.sessionId.update(()=>sessionId);
 
       // Reset state
       this.resetState();

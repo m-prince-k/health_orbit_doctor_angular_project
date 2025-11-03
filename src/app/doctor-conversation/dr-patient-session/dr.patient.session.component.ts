@@ -116,11 +116,10 @@ export class DrPatientSessionComponent implements OnInit {
         effect(() => {
             const statusUpdate = this.audioWebSocketService.transcriptionStatus$();
             if (statusUpdate) {
-            
                 this.showTranscription = true;
                 this.transcriptionStatus = statusUpdate.status || 'in_queue';
                 if(this.transcriptionStatus === 'completed'){
-                    console.log(statusUpdate, "statusUpdate")
+                    console.log(statusUpdate, "statusUpdate");
                     this.chunkedRecordingService.singalToRunAPI.update(()=>true);
                     this.chunkedRecordingService.sessionId.update(()=>statusUpdate?.session_id);
                 }
@@ -303,7 +302,6 @@ export class DrPatientSessionComponent implements OnInit {
 
     stopRec() {
         this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.recordingService.displayTime}).pipe(takeUntil(this.destroy$)).subscribe()
-        
         // NEW: For chunked recording, keep the recording view visible to show transcription progress
         if (!this.recordingService.useChunkedRecording$()) {
             this.startRecord = true;
@@ -324,6 +322,7 @@ export class DrPatientSessionComponent implements OnInit {
                 },
                 'info-light'
             );
+            this.chunkedRecordingService.isProcessingStart.update(()=>true);
         }
     }
 
@@ -453,7 +452,7 @@ export class DrPatientSessionComponent implements OnInit {
         this.destroy$.complete();
         
         // NEW: Cleanup WebSocket connection
-        this.audioWebSocketService.disconnectWebSocket();
+        // this.audioWebSocketService.disconnectWebSocket();
     }
 
 }
