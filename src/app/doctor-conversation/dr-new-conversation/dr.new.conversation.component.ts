@@ -281,7 +281,7 @@ export class DrNewConversationComponent implements OnInit {
       if (isGenerateTranscriptResponse && isSocketTranscriptResponse) {
         this.fetchTaskDetails("Success", this.isAudioRecordedBackup, false);
       }
-    })
+    });
   }
 
   checkTranscriptionRestriction(audioBlob: File, isRecordingMethod: boolean = false,) {
@@ -455,8 +455,10 @@ export class DrNewConversationComponent implements OnInit {
     const showSummary = () => {
       this.is_summary_available = true;
       this.summaryToggaled = true;
-      this.collapse_btn = true;
+      // this.collapse_btn = true;
+      this.collapse_btn = false;
       this.transcriptToggaled = true;
+      this.ShowTranscript();
     }
 
     const hideSummary = () => {
@@ -530,7 +532,9 @@ export class DrNewConversationComponent implements OnInit {
       this.transcript_value = transcript;
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
-      this.collapse_btn = true;
+      // this.collapse_btn = true;
+      this.collapse_btn = false;
+
       this.progressComponent.setStepStatus(1, { active: false, completed: true, error: false });
       this.recordingService.audioBlob$.set(undefined);
       this.notificationBannerService.hideNotification();
@@ -538,7 +542,8 @@ export class DrNewConversationComponent implements OnInit {
       this.transcript_value = 'The audio file appears to be either corrupted or contains complete silence, which is why no transcript was generated.';
       this.isTranscriptGenerated = true;
       this.transcriptToggaled = false;
-      this.collapse_btn = true;
+      // this.collapse_btn = true;
+      this.collapse_btn = false;
       this.optimized_transcrip_value = '';
       this.progressComponent.setStepStatus(1, { active: false, completed: true, error: false });
       this.recordingService.audioBlob$.set(undefined);

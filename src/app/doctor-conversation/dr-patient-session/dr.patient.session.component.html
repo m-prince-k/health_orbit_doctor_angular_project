@@ -127,7 +127,7 @@
     
     <!-- NEW: Always show transcription progress for chunked recording -->
     @if(recordingService.useChunkedRecording$()) {
-    <div class="transcription-container" [class.visible]="chunksSent > 0">
+    <div class="transcription-container" [class.visible]="chunksSent > 0" hidden>
         <div class="transcription-header">
             <div class="header-left">
                 <span class="transcription-title">📝 Transcription</span>
