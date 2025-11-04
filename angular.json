@@ -52,6 +52,7 @@
               "extractLicenses": false,
               "namedChunks": false,
               "aot": true,
+              "baseHref": "/",
               "budgets": [
                 {
                   "type": "initial",
@@ -71,6 +72,7 @@
               "extractLicenses": false,
               "outputHashing": "bundles",
               "sourceMap": false,
+              "baseHref": "/",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -81,6 +83,7 @@
             "staging":{
               "sourceMap": false,
               "optimization": true,
+              "baseHref": "/",
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "outputHashing": "all",
               "fileReplacements": [
@@ -97,6 +100,7 @@
               "outputHashing": "bundles",
               "namedChunks": false,
               "aot": true,
+              "baseHref": "/",
               "allowedCommonJsDependencies": ["compute-cosine-similarity","crypto-js"],
               "fileReplacements": [
                 {
