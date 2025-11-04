@@ -216,12 +216,12 @@ export class RecodingService {
   }
   
   // Check for audio activity in the stream
-  private checkAudioActivity(analyser: AnalyserNode, data: Uint8Array): Promise<boolean> {
+  private checkAudioActivity(analyser: AnalyserNode, data: any): Promise<boolean> {
     return new Promise((resolve) => {
       let attempts = 0;
       const interval = setInterval(() => {
         analyser.getByteFrequencyData(data);
-        if (data.some((v) => v > 5)) { // Adjust the threshold as needed
+        if (data.some((v:any) => v > 5)) { // Adjust the threshold as needed
           clearInterval(interval);
           resolve(true);
         }
