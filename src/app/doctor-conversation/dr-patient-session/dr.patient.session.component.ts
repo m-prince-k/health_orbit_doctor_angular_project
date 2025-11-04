@@ -301,9 +301,9 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
     stopRec() {
-        this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.recordingService.displayTime}).pipe(takeUntil(this.destroy$)).subscribe()
         // NEW: For chunked recording, keep the recording view visible to show transcription progress
         if (!this.recordingService.useChunkedRecording$()) {
+            this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.recordingService.displayTime}).pipe(takeUntil(this.destroy$)).subscribe()
             this.startRecord = true;
         } else {
             // Set flag to show we're processing the final transcript
@@ -315,13 +315,13 @@ export class DrPatientSessionComponent implements OnInit {
         
         // NEW: Show message that transcription is being processed
         if (this.recordingService.useChunkedRecording$()) {
-            this.toasterService.showToaster(
-                {
-                    title: 'Processing',
-                    message: 'Finalizing transcription... Please wait for complete results.',
-                },
-                'info-light'
-            );
+            // this.toasterService.showToaster(
+            //     {
+            //         title: 'Processing',
+            //         message: 'Finalizing transcription... Please wait for complete results.',
+            //     },
+            //     'info-light'
+            // );
             this.chunkedRecordingService.isProcessingStart.update(()=>true);
         }
     }

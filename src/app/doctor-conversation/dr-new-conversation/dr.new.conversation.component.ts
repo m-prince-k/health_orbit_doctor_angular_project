@@ -65,6 +65,7 @@ import { TranscriptionLimitResponse } from '../../shared/modal/transcription-lim
 import { TranslationService } from '../../shared/services/translation.service';
 import { ChunkedAudioRecordingService } from '../../shared/services/chunked-audio-recording.service';
 import { AudioWebSocketService } from '../../shared/services/audio-websocket.service';
+import { AuditTrackingService } from '../../audit-tracking/service/audit-tracking.service';
 
 export interface uppendValue {
   summary: string;
@@ -193,7 +194,8 @@ export class DrNewConversationComponent implements OnInit {
   doctorService = inject(DoctorService);
   translationService = inject(TranslationService);
   chunkRecordingService = inject(ChunkedAudioRecordingService);
-  audioWebSocketService = inject(AudioWebSocketService)
+  audioWebSocketService = inject(AudioWebSocketService);
+  logService  = inject(AuditTrackingService)
 
 
   collapse_btn: boolean = false;
@@ -264,10 +266,11 @@ export class DrNewConversationComponent implements OnInit {
       const isProcessingStart = this.chunkRecordingService.isProcessingStart();
       if (isChunkRecordingEnable) {
         if (isProcessingStart) {
+          this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.chunkRecordingService.recordingTime$()}).pipe(takeUntil(this.destroy$)).subscribe()
           console.log(isTranscriptCompleted, '[Chunk Recording Service] calling loader service of processsing');
           this.notificationBannerService.showNotification({
             title: 'In Progress',
-            message: 'Transcript is being generated.',
+            message: 'Finalizing transcription... Please wait for complete results.',
           });
           this.transcriptOption = 'original';
           this.commonService.hideLoader();
@@ -356,6 +359,7 @@ export class DrNewConversationComponent implements OnInit {
             width: '550px',
             panelClass: 'custom-modal'
           });
+          this.showDownloadAudio(audioBlob);
         }
       }
     })
