@@ -216,7 +216,7 @@ export class RecodingService {
   }
   
   // Check for audio activity in the stream
-  private checkAudioActivity(analyser: AnalyserNode, data: Uint8Array): Promise<boolean> {
+  private checkAudioActivity(analyser: AnalyserNode, data: Uint8Array<ArrayBuffer>): Promise<boolean> {
     return new Promise((resolve) => {
       let attempts = 0;
       const interval = setInterval(() => {

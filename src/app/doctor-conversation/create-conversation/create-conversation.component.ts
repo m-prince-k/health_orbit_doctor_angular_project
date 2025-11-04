@@ -19,7 +19,7 @@ import { ToasterService } from '../../shared/services/toaster.service';
 import { AddPaitent, ProcessStatus } from '../../shared/enum/addPatient';
 import { AuthService } from '../../shared/services/auth.service';
 import { TemplateService } from '../../template-management/template.service';
-import { HttpErrorResponse } from '@angular/common/module.d-CnjH8Dlt';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-create-conversation',
