@@ -300,6 +300,20 @@ export class DrPatientSessionComponent implements OnInit {
         this.recordingService.resumeRecording();
     }
 
+    /**
+     * Pause chunked recording
+     */
+    pauseChunkedRec() {
+        this.chunkedRecordingService.pauseRecording();
+    }
+
+    /**
+     * Resume chunked recording
+     */
+    resumeChunkedRec() {
+        this.chunkedRecordingService.resumeRecording();
+    }
+
     stopRec() {
         // NEW: For chunked recording, keep the recording view visible to show transcription progress
         if (!this.recordingService.useChunkedRecording$()) {

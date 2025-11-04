@@ -37,11 +37,15 @@ export class ChunkedAudioRecordingService {
   private selectedMimeType: string | null = null;
   private currentRecorder: MediaRecorder | null = null; // Track current recorder instance
   private chunkTimeout: any = null; // Track the 30-second timeout
+  private isPaused = false; // Track pause state
+  private pausedTime = 0; // Track how long we've been paused (to adjust timer)
+  private pauseStartTime: number | null = null; // Track when pause started
 
   // Signals for reactive state
   public recordingTime$: WritableSignal<string> = signal('00:00');
   public isRecordingActive$: WritableSignal<boolean> = signal(false);
   public recordingError$: WritableSignal<string | null> = signal(null);
+  public isPaused$: WritableSignal<boolean> = signal(false);
 
   public singalToRunAPI: WritableSignal<boolean> = signal(false);
   public combineChunkArray: WritableSignal<Array<any>> = signal([]);
@@ -121,6 +125,11 @@ export class ChunkedAudioRecordingService {
       this.isLastChunk = false;
       this.isRecordingActive$.set(true);
       this.recordingError$.set(null);
+      // Reset pause state
+      this.isPaused = false;
+      this.pausedTime = 0;
+      this.pauseStartTime = null;
+      this.isPaused$.set(false);
 
       // Start timer
       this.startTimer();
@@ -141,10 +150,68 @@ export class ChunkedAudioRecordingService {
   }
 
   /**
+   * Pause recording
+   */
+  pauseRecording(): void {
+    if (!this.isRecording || this.isPaused) {
+      return;
+    }
+
+    console.log('[ChunkedRecording] Pausing recording...');
+    this.isPaused = true;
+    this.pauseStartTime = Date.now();
+    this.isPaused$.set(true);
+    console.log('[ChunkedRecording] Recording paused');
+  }
+
+  /**
+   * Resume recording
+   */
+  resumeRecording(): void {
+    if (!this.isRecording || !this.isPaused) {
+      return;
+    }
+
+    console.log('[ChunkedRecording] Resuming recording...');
+    
+    // Calculate pause duration and add to total paused time
+    if (this.pauseStartTime) {
+      const pauseDuration = Date.now() - this.pauseStartTime;
+      this.pausedTime += pauseDuration;
+      this.pauseStartTime = null;
+    }
+
+    this.isPaused = false;
+    this.isPaused$.set(false);
+    console.log('[ChunkedRecording] Recording resumed');
+  }
+
+  /**
+   * Toggle pause/resume state
+   */
+  togglePause(): void {
+    if (this.isPaused) {
+      this.resumeRecording();
+    } else {
+      this.pauseRecording();
+    }
+  }
+
+  /**
    * Stop recording and immediately send the final chunk
    */
   stopRecording(): void {
     console.log('[ChunkedRecording] Stopping recording...');
+    
+    // If paused, resume first to calculate correct paused time
+    if (this.isPaused && this.pauseStartTime) {
+      const pauseDuration = Date.now() - this.pauseStartTime;
+      this.pausedTime += pauseDuration;
+      this.pauseStartTime = null;
+      this.isPaused = false;
+      this.isPaused$.set(false);
+    }
+
     this.isRecording = false;
     this.isLastChunk = true;
 
@@ -162,7 +229,7 @@ export class ChunkedAudioRecordingService {
     }
 
     // Send recording stopped signal to backend
-    this.audioWebSocketService.sendRecordingStopped();
+    // this.audioWebSocketService.sendRecordingStopped();
 
     // Generate local WAV file from all collected chunks
     this.generateLocalWavFile();
@@ -176,6 +243,16 @@ export class ChunkedAudioRecordingService {
   private async recordingLoop(): Promise<void> {
     while (this.isRecording) {
       try {
+        // Wait if paused
+        while (this.isPaused && this.isRecording) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        // Check if recording was stopped while paused
+        if (!this.isRecording) {
+          break;
+        }
+
         this.currentChunkStartTime = Date.now();
 
         console.log(`[ChunkedRecording] Recording chunk #${this.currentChunkId}...`);
@@ -184,6 +261,13 @@ export class ChunkedAudioRecordingService {
         const { audioBlob, chunkMetadata } = await this.recordSingleChunk();
 
         console.log(`[ChunkedRecording] Chunk #${this.currentChunkId} recorded: ${chunkMetadata.duration}s, ${(audioBlob.size / 1024).toFixed(2)} KB`);
+
+        // If paused after recording, skip sending this chunk
+        if (this.isPaused && !this.isLastChunk) {
+          console.log(`[ChunkedRecording] Chunk #${this.currentChunkId} skipped (recording was paused)`);
+          this.currentChunkId++;
+          continue;
+        }
 
         // Validate audio blob
         try {
@@ -216,10 +300,10 @@ export class ChunkedAudioRecordingService {
       } catch (error: any) {
         console.error('[ChunkedRecording] Error in recording loop:', error);
 
-        if (this.isRecording) {
-          // Wait before retrying
+        if (this.isRecording && !this.isPaused) {
+          // Wait before retrying (only if not paused)
           await new Promise(resolve => setTimeout(resolve, 1000));
-        } else {
+        } else if (!this.isRecording) {
           // Exit loop if not recording
           break;
         }
@@ -478,8 +562,15 @@ export class ChunkedAudioRecordingService {
    */
   private startTimer(): void {
     this.timerInterval = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - this.recordingStartTime) / 1000);
-      this.recordingTime$.set(this.formatTime(elapsed));
+      if (this.recordingStartTime && !this.isPaused) {
+        // Calculate elapsed time minus paused time
+        const elapsed = Math.floor((Date.now() - this.recordingStartTime - this.pausedTime) / 1000);
+        this.recordingTime$.set(this.formatTime(elapsed));
+      } else if (this.isPaused && this.pauseStartTime) {
+        // Show elapsed time (frozen during pause)
+        const elapsed = Math.floor((this.pauseStartTime - this.recordingStartTime - this.pausedTime) / 1000);
+        this.recordingTime$.set(this.formatTime(elapsed));
+      }
     }, 1000);
   }
 
@@ -524,6 +615,12 @@ export class ChunkedAudioRecordingService {
     this.isLastChunk = false;
     this.selectedMimeType = null;
     this.isRecordingActive$.set(false);
+    
+    // Reset pause state
+    this.isPaused = false;
+    this.pausedTime = 0;
+    this.pauseStartTime = null;
+    this.isPaused$.set(false);
 
     console.log('[ChunkedRecording] Cleanup complete');
   }
@@ -582,6 +679,12 @@ export class ChunkedAudioRecordingService {
     this.recordingError$.set(null);
     this.audioWebSocketService.resetState();
 
+    // Reset pause state
+    this.isPaused = false;
+    this.pausedTime = 0;
+    this.pauseStartTime = null;
+    this.isPaused$.set(false);
+
     // Clear previous WAV file
     const previousUrl = this.localWavUrl$();
     if (previousUrl) {
@@ -597,6 +700,13 @@ export class ChunkedAudioRecordingService {
    */
   isActivelyRecording(): boolean {
     return this.isRecording;
+  }
+
+  /**
+   * Check if currently paused
+   */
+  isPausedRecording(): boolean {
+    return this.isPaused;
   }
 
   /**

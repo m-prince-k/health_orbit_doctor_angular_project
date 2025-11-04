@@ -195,7 +195,7 @@ export class DrNewConversationComponent implements OnInit {
   translationService = inject(TranslationService);
   chunkRecordingService = inject(ChunkedAudioRecordingService);
   audioWebSocketService = inject(AudioWebSocketService);
-  logService  = inject(AuditTrackingService)
+  logService = inject(AuditTrackingService)
 
 
   collapse_btn: boolean = false;
@@ -251,7 +251,7 @@ export class DrNewConversationComponent implements OnInit {
         if (statusUpdate.status === 'completed') {
           console.log(statusUpdate, "statusUpdate from dr new conversation");
           this.chunkRecordingService.singalToRunAPI.update(() => true);
-          this.chunkRecordingService.isProcessingStart.update(()=>false);
+          this.chunkRecordingService.isProcessingStart.update(() => false);
 
         }
       }
@@ -266,7 +266,22 @@ export class DrNewConversationComponent implements OnInit {
       const isProcessingStart = this.chunkRecordingService.isProcessingStart();
       if (isChunkRecordingEnable) {
         if (isProcessingStart) {
-          this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.chunkRecordingService.recordingTime$()}).pipe(takeUntil(this.destroy$)).subscribe()
+          this.logService.recordingStop({ session_id: this.route.snapshot.params['id'], stop_time: this.chunkRecordingService.recordingTime$() }).pipe(takeUntil(this.destroy$)).subscribe(
+            {
+              error: (error: HttpErrorResponse) => {
+                if (error?.status === 0) {
+                  const combineChunkArray = this.chunkRecordingService.combineChunkArray();
+                  const session_id = this.chunkRecordingService.sessionId();
+                  console.log('[chunked Array blob]', combineChunkArray);
+                  console.log('[session id]', session_id);
+                  console.log("Create file for API call");
+                  const audioFile = new File(combineChunkArray, 'chunkAudioFile' + '.mp3', { type: 'audio/mpeg' });
+                  console.log(audioFile);
+                  this.showDownloadAudio(audioFile)
+                }
+              }
+            }
+          )
           console.log(isTranscriptCompleted, '[Chunk Recording Service] calling loader service of processsing');
           this.notificationBannerService.showNotification({
             title: 'In Progress',
@@ -2037,8 +2052,6 @@ export class DrNewConversationComponent implements OnInit {
           this.directGenerateTranscriptToSummary(isAudioRecorded, isRetry, isFallBack);
           this.startWebSocketTask(response?.document_id, isAudioRecorded, false, false);
         }
-
-
       }
     })
   }
