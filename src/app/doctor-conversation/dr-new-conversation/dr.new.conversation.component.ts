@@ -275,7 +275,6 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptOption = 'original';
           this.commonService.hideLoader();
           this.conversationService.isTranslate.update((prevValue) => prevValue = false);
-          this.progressComponent.setStepStatus(1, { active: true, completed: false, error: false });
           this.isTranscriptGenerated = true;
           this.retryCount = 2;
           this.transcript_value = '';
@@ -286,6 +285,7 @@ export class DrNewConversationComponent implements OnInit {
           this.sessionList = [];
           this.is_summary_available = false;
           this.progressComponent.setStepStatus(0, { active: true, completed: false, error: false })
+          this.progressComponent.setStepStatus(1, { active: false, completed: false, error: false });
         } else if (isTranscriptCompleted) {
           console.log(isTranscriptCompleted, '[Chunk Recording Service] call other API');
           const combineChunkArray = this.chunkRecordingService.combineChunkArray();
