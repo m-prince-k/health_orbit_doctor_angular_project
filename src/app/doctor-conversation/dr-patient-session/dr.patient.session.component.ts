@@ -135,7 +135,7 @@ export class DrPatientSessionComponent implements OnInit {
                 this.transcriptionData = data;
                 // Wait for DOM update before scrolling
                 setTimeout(() => {
-                    const el = this.transcriptionContent.nativeElement as HTMLDivElement;
+                    const el = this.transcriptionContent!.nativeElement as HTMLDivElement;
                     el.scrollTop = el.scrollHeight; // scroll to bottom
                 },0);
                 console.log('[DrPatientSession] Transcription data updated:', data.length, 'chunks');
@@ -234,7 +234,7 @@ export class DrPatientSessionComponent implements OnInit {
         }
     }
     ngOnInit(): void {
-
+        this.chunkedRecordingService.localWavUrl$.update(()=>null);
     }
 
     startRecording() {

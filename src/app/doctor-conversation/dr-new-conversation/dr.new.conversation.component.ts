@@ -270,7 +270,7 @@ export class DrNewConversationComponent implements OnInit {
           console.log(isTranscriptCompleted, '[Chunk Recording Service] calling loader service of processsing');
           this.notificationBannerService.showNotification({
             title: 'In Progress',
-            message: 'Finalizing transcription... Please wait for complete results.',
+            message: 'Your audio is processing, Please wait.',
           });
           this.transcriptOption = 'original';
           this.commonService.hideLoader();
@@ -285,7 +285,7 @@ export class DrNewConversationComponent implements OnInit {
           this.transcriptToggaled = false;
           this.sessionList = [];
           this.is_summary_available = false;
-          this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false })
+          this.progressComponent.setStepStatus(0, { active: true, completed: false, error: false })
         } else if (isTranscriptCompleted) {
           console.log(isTranscriptCompleted, '[Chunk Recording Service] call other API');
           const combineChunkArray = this.chunkRecordingService.combineChunkArray();
