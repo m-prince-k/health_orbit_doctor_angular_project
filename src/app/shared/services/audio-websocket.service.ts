@@ -35,6 +35,18 @@ export interface TranscriptionLine {
 }
 
 /**
+ * Socket error information for comprehensive error monitoring
+ */
+export interface SocketError {
+  type: 'connection_error' | 'server_error' | 'parse_error' | 'timeout' | 'reconnection_failed' | 'unexpected_close' | 'send_failed' | 'unknown';
+  message: string;
+  code?: number;
+  reason?: string;
+  timestamp: number;
+  originalError?: any;
+}
+
+/**
  * AudioWebSocketService
  * 
  * Handles native WebSocket communication for audio chunk streaming
@@ -67,6 +79,9 @@ export class AudioWebSocketService {
   public transcriptionData$: WritableSignal<TranscriptionChunk[]> = signal([]);
   public finalTranscript$: WritableSignal<string | null> = signal(null);
   public queuedChunksCount$: WritableSignal<number> = signal(0);
+  
+  // Unified socket error monitoring - use this for fallback logic
+  public socketError$: WritableSignal<SocketError | null> = signal(null);
 
   constructor(
     private networkService: NetworkConnectivityService,
@@ -76,6 +91,43 @@ export class AudioWebSocketService {
     this.networkService.onConnectionChange((isOnline) => {
       this.handleNetworkChange(isOnline);
     });
+  }
+
+  /**
+   * Set socket error - unified error monitoring
+   * @param type Error type
+   * @param message Error message
+   * @param code Optional error code
+   * @param reason Optional reason
+   * @param originalError Optional original error object
+   */
+  private setSocketError(
+    type: SocketError['type'],
+    message: string,
+    code?: number,
+    reason?: string,
+    originalError?: any
+  ): void {
+    const error: SocketError = {
+      type,
+      message,
+      code,
+      reason,
+      timestamp: Date.now(),
+      originalError
+    };
+    this.socketError$.set(error);
+    // Also update connectionError$ for backward compatibility
+    this.connectionError$.set(message);
+    console.error(`[AudioWebSocket] Socket Error [${type}]:`, message, code ? `Code: ${code}` : '', reason ? `Reason: ${reason}` : '');
+  }
+
+  /**
+   * Clear socket error
+   */
+   clearSocketError(): void {
+    this.socketError$.set(null);
+    this.connectionError$.set(null);
   }
 
   /**
@@ -104,7 +156,7 @@ export class AudioWebSocketService {
         this.websocket.onopen = () => {
           console.log('[AudioWebSocket] Connected successfully');
           this.isConnected$.set(true);
-          this.connectionError$.set(null);
+          this.clearSocketError();
           this.reconnectAttempts = 0;
           resolve();
         };
@@ -115,20 +167,28 @@ export class AudioWebSocketService {
             const message: WSMessage = JSON.parse(event.data);
             this.handleMessage(message);
           } catch (error) {
-            console.error('[AudioWebSocket] Error parsing message:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Failed to parse WebSocket message';
+            this.setSocketError('parse_error', errorMessage, undefined, undefined, error);
           }
         };
 
         // Connection error
         this.websocket.onerror = (error) => {
-          console.error('[AudioWebSocket] Error:', error);
-          this.connectionError$.set('WebSocket connection error');
+          const errorMessage = 'WebSocket connection error';
+          this.setSocketError('connection_error', errorMessage, undefined, undefined, error);
+          reject(new Error(errorMessage));
         };
 
         // Connection closed
         this.websocket.onclose = (event) => {
           console.log('[AudioWebSocket] Disconnected:', event.code, event.reason);
           this.isConnected$.set(false);
+
+          // Check if this was an unexpected closure (error codes 1000-1015 indicate errors)
+          if (event.code !== 1000 && event.code !== 1001) {
+            const errorMessage = `WebSocket connection closed unexpectedly: Code ${event.code}`;
+            this.setSocketError('unexpected_close', errorMessage, event.code, event.reason);
+          }
 
           // Attempt reconnection if needed
           if (this.reconnectAttempts < this.maxReconnectAttempts) {
@@ -137,21 +197,29 @@ export class AudioWebSocketService {
             setTimeout(() => {
               if (this.sessionId) {
                 this.connectWebSocket(this.sessionId).catch(err => {
-                  console.error('[AudioWebSocket] Reconnection failed:', err);
+                  const errorMessage = err instanceof Error ? err.message : 'Reconnection failed';
+                  this.setSocketError('reconnection_failed', errorMessage, undefined, undefined, err);
                 });
               }
             }, 2000);
+          } else {
+            // Max reconnection attempts reached
+            this.setSocketError('reconnection_failed', 'Maximum reconnection attempts reached', undefined, `Failed after ${this.maxReconnectAttempts} attempts`);
           }
         };
 
         // Connection timeout (10 seconds)
         setTimeout(() => {
           if (this.websocket?.readyState !== WebSocket.OPEN) {
-            reject(new Error('WebSocket connection timeout'));
+            const errorMessage = 'WebSocket connection timeout';
+            this.setSocketError('timeout', errorMessage);
+            reject(new Error(errorMessage));
           }
         }, 10000);
 
       } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Failed to create WebSocket connection';
+        this.setSocketError('connection_error', errorMessage, undefined, undefined, error);
         reject(error);
       }
     });
@@ -194,8 +262,8 @@ export class AudioWebSocketService {
         break;
 
       case 'error':
-        console.error('[AudioWebSocket] Server error:', message.error);
-        this.connectionError$.set(message.error || 'Unknown server error');
+        const serverErrorMessage = message.error || 'Unknown server error';
+        this.setSocketError('server_error', serverErrorMessage);
         break;
 
       case 'pong':
@@ -293,23 +361,33 @@ export class AudioWebSocketService {
   ): Promise<void> {
     console.log(`[AudioWebSocket] Sending chunk #${chunkMetadata.chunk_id} (${(audioBlob.size / 1024).toFixed(2)} KB)${isLastChunk ? ' [FINAL]' : ''}`);
 
-    // Convert blob to base64
-    const base64Audio = await this.blobToBase64(audioBlob);
+    try {
+      // Convert blob to base64
+      const base64Audio = await this.blobToBase64(audioBlob);
 
-    // Prepare message
-    const message = {
-      type: 'audio_chunk',
-      chunk_id: chunkMetadata.chunk_id,
-      start_time: chunkMetadata.start_time,
-      end_time: chunkMetadata.end_time,
-      duration: chunkMetadata.duration,
-      is_last_chunk: isLastChunk,
-      audio_data: base64Audio,
-      output_language: output_language
-    };
+      // Prepare message
+      const message = {
+        type: 'audio_chunk',
+        chunk_id: chunkMetadata.chunk_id,
+        start_time: chunkMetadata.start_time,
+        end_time: chunkMetadata.end_time,
+        duration: chunkMetadata.duration,
+        is_last_chunk: isLastChunk,
+        audio_data: base64Audio,
+        output_language: output_language
+      };
 
-    // Send via WebSocket
-    this.websocket!.send(JSON.stringify(message));
+      // Send via WebSocket
+      if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
+        throw new Error('WebSocket is not connected');
+      }
+      
+      this.websocket.send(JSON.stringify(message));
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to send audio chunk';
+      this.setSocketError('send_failed', errorMessage, undefined, `Chunk ID: ${chunkMetadata.chunk_id}`, error);
+      throw error;
+    }
   }
 
   /**
@@ -317,12 +395,19 @@ export class AudioWebSocketService {
    */
   sendRecordingStopped(): void {
     if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
-      console.warn('[AudioWebSocket] Cannot send recording_stopped - not connected');
+      const errorMessage = 'Cannot send recording_stopped - WebSocket not connected';
+      this.setSocketError('send_failed', errorMessage);
+      console.warn('[AudioWebSocket]', errorMessage);
       return;
     }
 
-    console.log('[AudioWebSocket] Sending recording_stopped signal');
-    this.websocket.send(JSON.stringify({ type: 'recording_stopped' }));
+    try {
+      console.log('[AudioWebSocket] Sending recording_stopped signal');
+      this.websocket.send(JSON.stringify({ type: 'recording_stopped' }));
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to send recording_stopped signal';
+      this.setSocketError('send_failed', errorMessage, undefined, undefined, error);
+    }
   }
 
   /**
@@ -356,7 +441,8 @@ export class AudioWebSocketService {
           console.log('[AudioWebSocket] Attempting to reconnect WebSocket...');
           await this.connectWebSocket(this.sessionId);
         } catch (error) {
-          console.error('[AudioWebSocket] Failed to reconnect:', error);
+          const errorMessage = error instanceof Error ? error.message : 'Failed to reconnect WebSocket after network restoration';
+          this.setSocketError('reconnection_failed', errorMessage, undefined, undefined, error);
           return;
         }
       }
@@ -469,7 +555,7 @@ export class AudioWebSocketService {
     this.transcriptionStatus$.set(null);
     this.transcriptionData$.set([]);
     this.finalTranscript$.set(null);
-    this.connectionError$.set(null);
+    this.clearSocketError();
   }
 
   /**
@@ -477,6 +563,22 @@ export class AudioWebSocketService {
    */
   isConnected(): boolean {
     return this.websocket?.readyState === WebSocket.OPEN;
+  }
+
+  /**
+   * Check if there's a socket error
+   * @returns true if there's an error, false otherwise
+   */
+  hasError(): boolean {
+    return this.socketError$() !== null;
+  }
+
+  /**
+   * Get the current socket error
+   * @returns Current socket error or null if no error
+   */
+  getError(): SocketError | null {
+    return this.socketError$();
   }
 }
 

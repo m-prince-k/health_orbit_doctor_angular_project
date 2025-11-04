@@ -246,92 +246,165 @@ export class DrNewConversationComponent implements OnInit {
 
     // NEW: Monitor transcription status updates
     effect(() => {
-      const statusUpdate = this.audioWebSocketService.transcriptionStatus$();
-      if (statusUpdate) {
-        if (statusUpdate.status === 'completed') {
+      try {
+        const statusUpdate = this.audioWebSocketService.transcriptionStatus$();
+        if (statusUpdate?.status === 'completed') {
           console.log(statusUpdate, "statusUpdate from dr new conversation");
           this.chunkRecordingService.singalToRunAPI.update(() => true);
           this.chunkRecordingService.isProcessingStart.update(() => false);
-
         }
+      } catch (error) {
+        console.error('[NewConversation] Error in transcription status effect:', error);
       }
     });
 
     effect(() => {
-      const stopRecording = this.recordingService.stopRecording$();
-      const audioBlob = this.recordingService.audioBlob$();
-
-      const isTranscriptCompleted = this.chunkRecordingService.singalToRunAPI();
-      const isChunkRecordingEnable = this.recordingService.useChunkedRecording$();
-      const isProcessingStart = this.chunkRecordingService.isProcessingStart();
-      if (isChunkRecordingEnable) {
-        if (isProcessingStart) {
-          this.logService.recordingStop({ session_id: this.route.snapshot.params['id'], stop_time: this.chunkRecordingService.recordingTime$() }).pipe(takeUntil(this.destroy$)).subscribe(
-            {
-              error: (error: HttpErrorResponse) => {
-                if (error?.status === 0) {
-                  const combineChunkArray = this.chunkRecordingService.combineChunkArray();
-                  const session_id = this.chunkRecordingService.sessionId();
-                  console.log('[chunked Array blob]', combineChunkArray);
-                  console.log('[session id]', session_id);
-                  console.log("Create file for API call");
-                  const audioFile = new File(combineChunkArray, 'chunkAudioFile' + '.mp3', { type: 'audio/mpeg' });
-                  console.log(audioFile);
-                  this.showDownloadAudio(audioFile)
-                }
-              }
+      try {
+        const stopRecording = this.recordingService.stopRecording$();
+        const audioBlob = this.recordingService.audioBlob$();
+        const isTranscriptCompleted = this.chunkRecordingService.singalToRunAPI();
+        const isChunkRecordingEnable = this.recordingService.useChunkedRecording$();
+        const isProcessingStart = this.chunkRecordingService.isProcessingStart();
+        const audioWebSocketError = this.audioWebSocketService.socketError$();
+  
+        if (isChunkRecordingEnable) {
+          if (audioWebSocketError) {
+            console.log('[NewConversation Component ] Audio Web Socket Error', audioWebSocketError);
+            const combineChunkArray = this.chunkRecordingService.combineChunkArray();
+            const session_id = this.chunkRecordingService.sessionId();
+            
+            if (!combineChunkArray || combineChunkArray.length === 0) {
+              console.warn('[NewConversation] No chunk data available for fallback');
+              return;
             }
-          )
-          console.log(isTranscriptCompleted, '[Chunk Recording Service] calling loader service of processsing');
-          this.notificationBannerService.showNotification({
-            title: 'In Progress',
-            message: 'Your audio is processing, Please wait.',
-          });
-          this.transcriptOption = 'original';
-          this.commonService.hideLoader();
-          this.conversationService.isTranslate.update((prevValue) => prevValue = false);
-          this.isTranscriptGenerated = true;
-          this.retryCount = 2;
-          this.transcript_value = '';
-          this.optimized_transcrip_value = '';
-          this.summaryDataValue = null;
-          this.summaryToggaled = false;
-          this.transcriptToggaled = false;
-          this.sessionList = [];
-          this.is_summary_available = false;
-          this.progressComponent.setStepStatus(0, { active: true, completed: false, error: false })
-          this.progressComponent.setStepStatus(1, { active: false, completed: false, error: false });
-        } else if (isTranscriptCompleted) {
-          console.log(isTranscriptCompleted, '[Chunk Recording Service] call other API');
-          const combineChunkArray = this.chunkRecordingService.combineChunkArray();
-          const session_id = this.chunkRecordingService.sessionId();
-          console.log('[chunked Array blob]', combineChunkArray);
-          console.log('[session id]', session_id);
-          console.log("Create file for API call");
-          const audioFile = new File(combineChunkArray, 'chunkAudioFile' + '.mp3', { type: 'audio/mpeg' });
-          console.log(audioFile);
-          this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false })
-          this.checkTranscriptionRestriction(audioFile, isTranscriptCompleted);
-        }
-
-      } else {
-        if (stopRecording && audioBlob) {
-          this.isAudioRecordedBackup = audioBlob;
-          this.patientSession.startRecord = true;
-          this.checkTranscriptionRestriction(audioBlob);
-          if (this.progressComponent) {
-            this.progressComponent.setStepStatus(0, { title: 'Audio', active: false, completed: true, error: false });
+  
+            console.log('[chunked Array blob]', combineChunkArray);
+            console.log('[session id]', session_id);
+            console.log("Create file for API call");
+            
+            const audioFile = new File(combineChunkArray, 'chunkAudioFile_' + session_id + '.mp3', { type: 'audio/mpeg' });
+            console.log(audioFile);
+            
+            // Safe access to ViewChild
+            if (this.progressComponent) {
+              this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
+            }
+            
+            this.checkTranscriptionRestriction(audioFile, false);
+          } else {
+            if (isProcessingStart) {
+              // Unsubscribe previous subscription if exists to prevent memory leaks
+              const sessionId = this.route.snapshot.params['id'];
+              if (!sessionId) {
+                console.warn('[NewConversation] No session ID available for recording stop');
+                return;
+              }
+  
+              this.logService.recordingStop({
+                session_id: sessionId,
+                stop_time: this.chunkRecordingService.recordingTime$()
+              }).pipe(takeUntil(this.destroy$)).subscribe({
+                error: (error: HttpErrorResponse) => {
+                  if (error?.status === 0) {
+                    const combineChunkArray = this.chunkRecordingService.combineChunkArray();
+                    const session_id = this.chunkRecordingService.sessionId();
+                    
+                    if (!combineChunkArray || combineChunkArray.length === 0) {
+                      console.warn('[NewConversation] No chunk data available for fallback');
+                      return;
+                    }
+  
+                    console.log('[chunked Array blob]', combineChunkArray);
+                    console.log('[session id]', session_id);
+                    console.log("Create file for API call");
+                    
+                    const audioFile = new File(combineChunkArray, 'chunkAudioFile' + '.mp3', { type: 'audio/mpeg' });
+                    console.log(audioFile);
+                    this.showDownloadAudio(audioFile);
+                  }
+                }
+              });
+  
+              console.log(isTranscriptCompleted, '[Chunk Recording Service] calling loader service of processsing');
+              this.notificationBannerService.showNotification({
+                title: 'In Progress',
+                message: 'Your audio is processing, Please wait.',
+              });
+              
+              this.transcriptOption = 'original';
+              this.commonService.hideLoader();
+              this.conversationService.isTranslate.update((prevValue) => prevValue = false);
+              this.isTranscriptGenerated = true;
+              this.retryCount = 2;
+              this.transcript_value = '';
+              this.optimized_transcrip_value = '';
+              this.summaryDataValue = null;
+              this.summaryToggaled = false;
+              this.transcriptToggaled = false;
+              this.sessionList = [];
+              this.is_summary_available = false;
+              
+              // Safe access to ViewChild
+              if (this.progressComponent) {
+                this.progressComponent.setStepStatus(0, { active: true, completed: false, error: false });
+                this.progressComponent.setStepStatus(1, { active: false, completed: false, error: false });
+              }
+            } else if (isTranscriptCompleted) {
+              console.log(isTranscriptCompleted, '[Chunk Recording Service] call other API');
+              const combineChunkArray = this.chunkRecordingService.combineChunkArray();
+              const session_id = this.chunkRecordingService.sessionId();
+              
+              if (!combineChunkArray || combineChunkArray.length === 0) {
+                console.warn('[NewConversation] No chunk data available for transcript completion');
+                return;
+              }
+  
+              console.log('[chunked Array blob]', combineChunkArray);
+              console.log('[session id]', session_id);
+              console.log("Create file for API call");
+              
+              const audioFile = new File(combineChunkArray, 'chunkAudioFile_' + session_id + '.mp3', { type: 'audio/mpeg' });
+              console.log(audioFile);
+              
+              // Safe access to ViewChild
+              if (this.progressComponent) {
+                this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
+              }
+              
+              this.checkTranscriptionRestriction(audioFile, isTranscriptCompleted);
+            }
+          }
+        } else {
+          if (stopRecording && audioBlob) {
+            this.isAudioRecordedBackup = audioBlob;
+            
+            // Safe access to ViewChild - moved to ngAfterViewInit would be better
+            // but keeping here for now with null check
+            if (this.patientSession) {
+              this.patientSession.startRecord = true;
+            }
+            
+            this.checkTranscriptionRestriction(audioBlob);
+            
+            if (this.progressComponent) {
+              this.progressComponent.setStepStatus(0, { title: 'Audio', active: false, completed: true, error: false });
+            }
           }
         }
+      } catch (error) {
+        console.error('[NewConversation] Error in main recording effect:', error);
       }
-
     });
 
     effect(() => {
-      const isGenerateTranscriptResponse = this.conversationService.isGenerateTranscriptResponse$();
-      const isSocketTranscriptResponse = this.conversationService.isSocketTranscriptResponse$();
-      if (isGenerateTranscriptResponse && isSocketTranscriptResponse) {
-        this.fetchTaskDetails("Success", this.isAudioRecordedBackup, false);
+      try {
+        const isGenerateTranscriptResponse = this.conversationService.isGenerateTranscriptResponse$();
+        const isSocketTranscriptResponse = this.conversationService.isSocketTranscriptResponse$();
+        if (isGenerateTranscriptResponse && isSocketTranscriptResponse) {
+          this.fetchTaskDetails("Success", this.isAudioRecordedBackup, false);
+        }
+      } catch (error) {
+        console.error('[NewConversation] Error in transcript response effect:', error);
       }
     });
   }
@@ -391,6 +464,7 @@ export class DrNewConversationComponent implements OnInit {
     this.audioWebSocketService.transcriptionStatus$.update(() => null);
     this.chunkRecordingService.sessionId.update(() => '');
     this.recordingService.useChunkedRecording$.update(() => true);
+    this.audioWebSocketService.clearSocketError();
     this.callOnInit();
     window.addEventListener('offline', () => {
       this.toasterService.showToaster({
@@ -2114,6 +2188,7 @@ export class DrNewConversationComponent implements OnInit {
     this.audioWebSocketService.transcriptionStatus$.update(() => null);
     this.chunkRecordingService.sessionId.update(() => '');
     this.recordingService.useChunkedRecording$.update(() => true);
+    this.audioWebSocketService.clearSocketError();
 
   }
 
@@ -2986,6 +3061,7 @@ export class DrNewConversationComponent implements OnInit {
     if (this.wsService.socket && this.wsService.socket.connected) {
       this.wsService.closeWebSocket();
     }
+    this.audioWebSocketService.clearSocketError();
   }
 
 }
