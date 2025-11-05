@@ -102,10 +102,10 @@
             </button>
             }
             @if(recordingService.useChunkedRecording$() && chunkedRecordingService.isActivelyRecording()) {
-            <!-- <button class="btn pause" (click)="chunkedRecordingService.isPaused$() ? resumeChunkedRec() : pauseChunkedRec()"  [title]="chunkedRecordingService.isPaused$() ? 'Resume Recording' : 'Pause Recording'">
+            <button class="btn pause" (click)="chunkedRecordingService.isPaused$() ? resumeChunkedRec() : pauseChunkedRec()"  [title]="chunkedRecordingService.isPaused$() ? 'Resume Recording' : 'Pause Recording'">
                 <img [src]="chunkedRecordingService.isPaused$() ? 'assets/icons/dr-home/patient-session/play.svg':'assets/icons/dr-home/patient-session/pause.svg'" alt="pause">
                 <span>{{chunkedRecordingService.isPaused$() ? 'Resume' : 'Pause'}}</span>
-            </button> -->
+            </button>
             }
             @if(chunkedRecordingService.isActivelyRecording()) {
             <button class="stop btn" (click)="stopRec()" title="Stop Recording">
