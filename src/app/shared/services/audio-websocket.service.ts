@@ -158,6 +158,13 @@ export class AudioWebSocketService {
           this.isConnected$.set(true);
           this.clearSocketError();
           this.reconnectAttempts = 0;
+          
+          // Process any queued chunks when connection is established
+          // This handles the case where recording started before WebSocket connected
+          this.processQueuedChunks().catch(error => {
+            console.warn('[AudioWebSocket] Failed to process queued chunks after connection:', error);
+          });
+          
           resolve();
         };
 
@@ -455,8 +462,9 @@ export class AudioWebSocketService {
   /**
    * Process all queued chunks from offline storage
    * Sends them sequentially to maintain order
+   * Can be called when WebSocket connects to send previously queued chunks
    */
-  private async processQueuedChunks(): Promise<void> {
+  async processQueuedChunks(): Promise<void> {
     if (this.isProcessingQueue) {
       console.log('[AudioWebSocket] Already processing queue, skipping...');
       return;
@@ -495,11 +503,12 @@ export class AudioWebSocketService {
           
           console.log(`[AudioWebSocket] Sending queued chunk ${i + 1}/${queuedChunks.length} (ID: #${chunk.chunkId})`);
           
-          // Send chunk via WebSocket
+          // Send chunk via WebSocket (include output_language from stored chunk)
           await this.sendChunkViaWebSocket(
             chunk.blob,
             chunk.metadata,
-            chunk.isLastChunk
+            chunk.isLastChunk,
+            chunk.output_language || 'English'
           );
           
           // Delete chunk from storage after successful send

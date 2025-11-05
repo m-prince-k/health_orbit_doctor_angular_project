@@ -90,8 +90,13 @@ export class ChunkedAudioRecordingService {
         // Continue anyway - not critical
       }
 
-      // Connect to WebSocket first
-      await this.audioWebSocketService.connectWebSocket(sessionId);
+      // Attempt to connect to WebSocket (non-blocking)
+      // Recording will start even if WebSocket connection fails
+      // Chunks will be stored locally and sent when connection is established
+      this.audioWebSocketService.connectWebSocket(sessionId).catch(error => {
+        console.warn('[ChunkedRecording] WebSocket connection failed, but recording will continue:', error);
+        console.log('[ChunkedRecording] Chunks will be stored locally and sent when connection is established');
+      });
 
       // Request microphone access with optimal settings
       this.audioStream = await navigator.mediaDevices.getUserMedia({
