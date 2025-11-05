@@ -156,7 +156,6 @@ export class OfflineStatusIndicatorComponent {
     effect(() => {
       const online = this.isOnline();
       const queued = this.queuedCount();
-      console.log(`[OfflineIndicator] Status: ${online ? 'Online' : 'Offline'}, Queued: ${queued}`);
     });
   }
 }

@@ -249,7 +249,6 @@ export class DrNewConversationComponent implements OnInit {
       try {
         const statusUpdate = this.audioWebSocketService.transcriptionStatus$();
         if (statusUpdate?.status === 'completed') {
-          console.log(statusUpdate, "statusUpdate from dr new conversation");
           this.chunkRecordingService.singalToRunAPI.update(() => true);
           this.chunkRecordingService.isProcessingStart.update(() => false);
         }
@@ -269,7 +268,6 @@ export class DrNewConversationComponent implements OnInit {
   
         if (isChunkRecordingEnable) {
           if (audioWebSocketError) {
-            console.log('[NewConversation Component ] Audio Web Socket Error', audioWebSocketError);
             const combineChunkArray = this.chunkRecordingService.combineChunkArray();
             const session_id = this.chunkRecordingService.sessionId();
             
@@ -278,13 +276,8 @@ export class DrNewConversationComponent implements OnInit {
               return;
             }
   
-            console.log('[chunked Array blob]', combineChunkArray);
-            console.log('[session id]', session_id);
-            console.log("Create file for API call");
             
-            const audioFile = new File(combineChunkArray, 'chunkAudioFile_' + session_id + '.mp3', { type: 'audio/mpeg' });
-            console.log(audioFile);
-            
+            const audioFile = new File(combineChunkArray, 'chunkAudioFile_' + session_id + '.mp3', { type: 'audio/mpeg' });            
             // Safe access to ViewChild
             if (this.progressComponent) {
               this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
@@ -312,20 +305,13 @@ export class DrNewConversationComponent implements OnInit {
                     if (!combineChunkArray || combineChunkArray.length === 0) {
                       console.warn('[NewConversation] No chunk data available for fallback');
                       return;
-                    }
-  
-                    console.log('[chunked Array blob]', combineChunkArray);
-                    console.log('[session id]', session_id);
-                    console.log("Create file for API call");
-                    
+                    }                    
                     const audioFile = new File(combineChunkArray, 'chunkAudioFile' + '.mp3', { type: 'audio/mpeg' });
-                    console.log(audioFile);
                     this.showDownloadAudio(audioFile);
                   }
                 }
               });
   
-              console.log(isTranscriptCompleted, '[Chunk Recording Service] calling loader service of processsing');
               this.notificationBannerService.showNotification({
                 title: 'In Progress',
                 message: 'Your audio is processing, Please wait.',
@@ -350,7 +336,6 @@ export class DrNewConversationComponent implements OnInit {
                 this.progressComponent.setStepStatus(1, { active: false, completed: false, error: false });
               }
             } else if (isTranscriptCompleted) {
-              console.log(isTranscriptCompleted, '[Chunk Recording Service] call other API');
               const combineChunkArray = this.chunkRecordingService.combineChunkArray();
               const session_id = this.chunkRecordingService.sessionId();
               
@@ -359,12 +344,8 @@ export class DrNewConversationComponent implements OnInit {
                 return;
               }
   
-              console.log('[chunked Array blob]', combineChunkArray);
-              console.log('[session id]', session_id);
-              console.log("Create file for API call");
               
               const audioFile = new File(combineChunkArray, 'chunkAudioFile_' + session_id + '.mp3', { type: 'audio/mpeg' });
-              console.log(audioFile);
               
               // Safe access to ViewChild
               if (this.progressComponent) {
@@ -412,7 +393,6 @@ export class DrNewConversationComponent implements OnInit {
   checkTranscriptionRestriction(audioBlob: File, isRecordingMethod: boolean = false,) {
     this.commonService.checkTranscriptionRestriction().subscribe({
       next: (response: TranscriptionLimitResponse) => {
-        console.log(response);
         if (response?.status === 200) {
           if (isRecordingMethod) {
             this.notificationBannerService.showNotification({
@@ -433,7 +413,6 @@ export class DrNewConversationComponent implements OnInit {
             this.sessionList = [];
             this.is_summary_available = false;
 
-            console.log('[Time to call direct transcript and further API]');
             this.directGenerateTranscriptToSummary(audioBlob, false, false);
           } else {
             this.checkHyper4Upload(audioBlob, this.encryptionService.getDecryptedData('userData').id, audioBlob.name, false, false);

@@ -64,7 +64,6 @@ export class AudioOfflineStorageService {
 
       request.onsuccess = () => {
         this.db = request.result;
-        console.log('[OfflineStorage] Database initialized successfully');
         resolve();
       };
 
@@ -83,7 +82,6 @@ export class AudioOfflineStorageService {
           objectStore.createIndex('chunkId', 'chunkId', { unique: false });
           objectStore.createIndex('timestamp', 'timestamp', { unique: false });
           
-          console.log('[OfflineStorage] Object store created with indexes');
         }
       };
     });
@@ -140,7 +138,6 @@ export class AudioOfflineStorageService {
       const request = store.add(chunk);
       
       request.onsuccess = () => {
-        console.log(`[OfflineStorage] ✓ Chunk #${chunkMetadata.chunk_id} stored locally (${(audioBlob.size / 1024).toFixed(2)} KB)`);
         resolve();
       };
       
@@ -172,7 +169,6 @@ export class AudioOfflineStorageService {
         // Sort by chunkId to maintain sequential order
         chunks.sort((a, b) => a.chunkId - b.chunkId);
         
-        console.log(`[OfflineStorage] Retrieved ${chunks.length} chunks for session ${sessionId}`);
         resolve(chunks);
       };
       
@@ -237,7 +233,6 @@ export class AudioOfflineStorageService {
           cursor.delete();
           cursor.continue();
         } else {
-          console.log(`[OfflineStorage] ✓ Cleared all chunks for session ${sessionId}`);
           resolve();
         }
       };
@@ -262,7 +257,6 @@ export class AudioOfflineStorageService {
       const request = store.clear();
       
       request.onsuccess = () => {
-        console.log('[OfflineStorage] ✓ Cleared all stored chunks');
         resolve();
       };
       

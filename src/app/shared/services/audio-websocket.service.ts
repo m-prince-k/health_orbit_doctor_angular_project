@@ -147,14 +147,12 @@ export class AudioWebSocketService {
       // Build WebSocket URL (wss:// for secure connection)
       const wsUrl = `${environment.audioWebSocketUrl}/ws/${sessionId}`;
       
-      console.log('[AudioWebSocket] Connecting to:', wsUrl);
 
       try {
         this.websocket = new WebSocket(wsUrl);
 
         // Connection opened
         this.websocket.onopen = () => {
-          console.log('[AudioWebSocket] Connected successfully');
           this.isConnected$.set(true);
           this.clearSocketError();
           this.reconnectAttempts = 0;
@@ -188,7 +186,6 @@ export class AudioWebSocketService {
 
         // Connection closed
         this.websocket.onclose = (event) => {
-          console.log('[AudioWebSocket] Disconnected:', event.code, event.reason);
           this.isConnected$.set(false);
 
           // Check if this was an unexpected closure (error codes 1000-1015 indicate errors)
@@ -200,7 +197,6 @@ export class AudioWebSocketService {
           // Attempt reconnection if needed
           if (this.reconnectAttempts < this.maxReconnectAttempts) {
             this.reconnectAttempts++;
-            console.log(`[AudioWebSocket] Reconnecting... (${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
             setTimeout(() => {
               if (this.sessionId) {
                 this.connectWebSocket(this.sessionId).catch(err => {
@@ -236,17 +232,14 @@ export class AudioWebSocketService {
    * Handle incoming WebSocket messages
    */
   private handleMessage(message: WSMessage): void {
-    console.log('[AudioWebSocket] Message received:', message.type);
 
     switch (message.type) {
       case 'connection_established':
-        console.log('[AudioWebSocket]', message.message);
         break;
 
       case 'chunk_received':
         // Increment chunks sent counter
         this.chunksSent$.update(count => count + 1);
-        console.log(`[AudioWebSocket] Chunk #${message.chunk_id} received: ${message.filename} (${message.size_kb} KB)`);
         break;
 
       case 'status_update':
@@ -255,17 +248,14 @@ export class AudioWebSocketService {
         if (message.transcription) {
           this.transcriptionData$.set(message.transcription);
         }
-        console.log(`[AudioWebSocket] Status: ${message.status} | Progress: ${message.progress_percent}%`);
         break;
 
       case 'recording_stopped_ack':
-        console.log('[AudioWebSocket] Recording stopped acknowledged by server');
         break;
 
       case 'final_transcript':
         // Final transcript received after recording stopped
         this.finalTranscript$.set(message.final_transcript || null);
-        console.log('[AudioWebSocket] Final transcript received');
         break;
 
       case 'error':
@@ -302,7 +292,6 @@ export class AudioWebSocketService {
   ): Promise<void> {
     // Check network connectivity
     if (!this.networkService.isOnline()) {
-      console.log(`[AudioWebSocket] Offline - storing chunk #${chunkMetadata.chunk_id} locally`);
       
       if (!this.sessionId) {
         throw new Error('Session ID is not set');
@@ -326,7 +315,6 @@ export class AudioWebSocketService {
 
     // Check WebSocket connection
     if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
-      console.log(`[AudioWebSocket] WebSocket not connected - storing chunk #${chunkMetadata.chunk_id} locally`);
       
       if (!this.sessionId) {
         throw new Error('Session ID is not set');
@@ -366,7 +354,6 @@ export class AudioWebSocketService {
     isLastChunk: boolean = false,
     output_language:string = 'English'
   ): Promise<void> {
-    console.log(`[AudioWebSocket] Sending chunk #${chunkMetadata.chunk_id} (${(audioBlob.size / 1024).toFixed(2)} KB)${isLastChunk ? ' [FINAL]' : ''}`);
 
     try {
       // Convert blob to base64
@@ -409,7 +396,6 @@ export class AudioWebSocketService {
     }
 
     try {
-      console.log('[AudioWebSocket] Sending recording_stopped signal');
       this.websocket.send(JSON.stringify({ type: 'recording_stopped' }));
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to send recording_stopped signal';
@@ -439,13 +425,11 @@ export class AudioWebSocketService {
    * @param isOnline Whether the network is online
    */
   private async handleNetworkChange(isOnline: boolean): Promise<void> {
-    console.log(`[AudioWebSocket] Network changed: ${isOnline ? 'ONLINE' : 'OFFLINE'}`);
     
     if (isOnline && this.sessionId) {
       // Network is back online - attempt to reconnect WebSocket if needed
       if (!this.websocket || this.websocket.readyState !== WebSocket.OPEN) {
         try {
-          console.log('[AudioWebSocket] Attempting to reconnect WebSocket...');
           await this.connectWebSocket(this.sessionId);
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : 'Failed to reconnect WebSocket after network restoration';
@@ -466,7 +450,6 @@ export class AudioWebSocketService {
    */
   async processQueuedChunks(): Promise<void> {
     if (this.isProcessingQueue) {
-      console.log('[AudioWebSocket] Already processing queue, skipping...');
       return;
     }
     
@@ -482,11 +465,9 @@ export class AudioWebSocketService {
       const queuedChunks = await this.offlineStorage.getChunksForSession(this.sessionId);
       
       if (queuedChunks.length === 0) {
-        console.log('[AudioWebSocket] No queued chunks to process');
         return;
       }
       
-      console.log(`[AudioWebSocket] Processing ${queuedChunks.length} queued chunks...`);
       
       // Send each chunk sequentially
       for (let i = 0; i < queuedChunks.length; i++) {
@@ -497,11 +478,9 @@ export class AudioWebSocketService {
           if (!this.networkService.isOnline() || 
               !this.websocket || 
               this.websocket.readyState !== WebSocket.OPEN) {
-            console.log('[AudioWebSocket] Connection lost while processing queue, stopping...');
             break;
           }
           
-          console.log(`[AudioWebSocket] Sending queued chunk ${i + 1}/${queuedChunks.length} (ID: #${chunk.chunkId})`);
           
           // Send chunk via WebSocket (include output_language from stored chunk)
           await this.sendChunkViaWebSocket(
@@ -517,7 +496,6 @@ export class AudioWebSocketService {
             await this.offlineStorage.deleteChunk(chunkKey);
           }
           
-          console.log(`[AudioWebSocket] ✓ Queued chunk sent successfully (ID: #${chunk.chunkId})`);
           
           // Update queued chunks count
           const remainingCount = await this.offlineStorage.getChunkCount(this.sessionId);
@@ -533,7 +511,6 @@ export class AudioWebSocketService {
       }
       
       const finalCount = await this.offlineStorage.getChunkCount(this.sessionId);
-      console.log(`[AudioWebSocket] ✓ Queue processing complete. Remaining chunks: ${finalCount}`);
       
     } catch (error) {
       console.error('[AudioWebSocket] Error processing queued chunks:', error);
@@ -547,7 +524,6 @@ export class AudioWebSocketService {
    */
   disconnectWebSocket(): void {
     if (this.websocket) {
-      console.log('[AudioWebSocket] Disconnecting...');
       this.websocket.close();
       this.websocket = null;
       this.sessionId = null;

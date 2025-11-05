@@ -52,10 +52,7 @@ export class RecodingService {
       if (this.useChunkedRecording$()) {
         // Generate new session ID for chunked recording
         const sessionId = ChunkedAudioRecordingService.generateSessionId();
-        this.currentSessionId$.set(sessionId);
-        
-        console.log('[RecodingService] Starting CHUNKED recording mode with session:', sessionId);
-        
+        this.currentSessionId$.set(sessionId);        
         // Start chunked recording with WebSocket streaming
         await this.chunkedRecordingService.startRecording(sessionId);
         
@@ -73,9 +70,7 @@ export class RecodingService {
         return;
       }
 
-      // LEGACY: Original single-file recording logic
-      console.log('[RecodingService] Starting LEGACY recording mode');
-      
+      // LEGACY: Original single-file recording logic      
       // Step 1: Request and validate microphone access
       await this.ensureMicrophoneAccess();
   
@@ -100,9 +95,7 @@ export class RecodingService {
   stopRecording() {
     if (this.isRecording) {
       // NEW: Check if using chunked recording mode
-      if (this.useChunkedRecording$() && this.chunkedRecordingService.isActivelyRecording()) {
-        console.log('[RecodingService] Stopping CHUNKED recording mode');
-        
+      if (this.useChunkedRecording$() && this.chunkedRecordingService.isActivelyRecording()) {        
         // Stop chunked recording
         this.chunkedRecordingService.stopRecording();
         
@@ -120,9 +113,7 @@ export class RecodingService {
         return;
       }
 
-      // LEGACY: Original single-file recording logic
-      console.log('[RecodingService] Stopping LEGACY recording mode');
-      
+      // LEGACY: Original single-file recording logic      
       this.isRecording = false;
       if (this.mediaRecorder.state !== 'inactive') {
         this.mediaRecorder.stop();

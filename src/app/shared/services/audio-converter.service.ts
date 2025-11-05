@@ -31,10 +31,6 @@ export class AudioConverterService {
   private getAudioContext(): AudioContext {
     if (!this.audioContext) {
       this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      console.log('[AudioConverter] AudioContext created:', {
-        sampleRate: this.audioContext.sampleRate,
-        state: this.audioContext.state
-      });
     }
     return this.audioContext;
   }
@@ -50,12 +46,6 @@ export class AudioConverterService {
     
     try {
       const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
-      console.log('[AudioConverter] Decoded audio:', {
-        duration: audioBuffer.duration.toFixed(2) + 's',
-        channels: audioBuffer.numberOfChannels,
-        sampleRate: audioBuffer.sampleRate,
-        samples: audioBuffer.length
-      });
       return audioBuffer;
     } catch (error) {
       console.error('[AudioConverter] Failed to decode audio:', error);
@@ -85,14 +75,6 @@ export class AudioConverterService {
     // Calculate total length
     const totalLength = buffers.reduce((sum, buffer) => sum + buffer.length, 0);
     const totalDuration = buffers.reduce((sum, buffer) => sum + buffer.duration, 0);
-    
-    console.log('[AudioConverter] Concatenating buffers:', {
-      count: buffers.length,
-      totalSamples: totalLength,
-      totalDuration: totalDuration.toFixed(1) + 's',
-      channels: numberOfChannels,
-      sampleRate: sampleRate
-    });
 
     // Create new buffer with combined length
     const audioContext = this.getAudioContext();
@@ -111,11 +93,6 @@ export class AudioConverterService {
       }
       offset += buffer.length;
     }
-
-    console.log('[AudioConverter] ✓ Concatenation complete:', {
-      finalDuration: concatenated.duration.toFixed(1) + 's',
-      finalSamples: concatenated.length
-    });
 
     return concatenated;
   }
@@ -143,14 +120,6 @@ export class AudioConverterService {
     );
 
     const blob = new Blob([wavData], { type: 'audio/wav' });
-    
-    console.log('[AudioConverter] WAV file created:', {
-      channels: numberOfChannels,
-      sampleRate: sampleRate + 'Hz',
-      duration: audioBuffer.duration.toFixed(1) + 's',
-      size: (blob.size / 1024 / 1024).toFixed(2) + ' MB',
-      bitsPerSample: bitsPerSample
-    });
 
     return blob;
   }
@@ -255,8 +224,6 @@ export class AudioConverterService {
    * @returns Promise resolving to WAV Blob
    */
   async convertBlobsToWav(blobs: Blob[]): Promise<Blob> {
-    console.log('[AudioConverter] ===== WAV CONVERSION START =====');
-    console.log('[AudioConverter] Converting', blobs.length, 'chunks to WAV format');
 
     if (blobs.length === 0) {
       throw new Error('No audio blobs provided');
@@ -265,10 +232,8 @@ export class AudioConverterService {
     try {
       // Single blob - no need to concatenate, just convert
       if (blobs.length === 1) {
-        console.log('[AudioConverter] Single chunk - converting directly to WAV');
         const audioBuffer = await this.convertToAudioBuffer(blobs[0]);
         const wavBlob = this.audioBufferToWav(audioBuffer);
-        console.log('[AudioConverter] ===== WAV CONVERSION COMPLETE =====');
         return wavBlob;
       }
 
@@ -276,24 +241,15 @@ export class AudioConverterService {
       const audioBuffers: AudioBuffer[] = [];
       
       for (let i = 0; i < blobs.length; i++) {
-        console.log(`[AudioConverter] Decoding chunk ${i + 1}/${blobs.length}...`);
         const audioBuffer = await this.convertToAudioBuffer(blobs[i]);
         audioBuffers.push(audioBuffer);
       }
 
       // Concatenate all buffers
-      console.log('[AudioConverter] Concatenating', audioBuffers.length, 'buffers...');
       const concatenatedBuffer = this.concatenateAudioBuffers(audioBuffers);
 
       // Convert to WAV
-      console.log('[AudioConverter] Converting concatenated audio to WAV...');
       const wavBlob = this.audioBufferToWav(concatenatedBuffer);
-
-      console.log('[AudioConverter] ===== WAV CONVERSION COMPLETE =====');
-      console.log('[AudioConverter] ✓ Final WAV file:', {
-        duration: concatenatedBuffer.duration.toFixed(1) + 's',
-        size: (wavBlob.size / 1024 / 1024).toFixed(2) + ' MB'
-      });
 
       return wavBlob;
     } catch (error) {
@@ -309,7 +265,6 @@ export class AudioConverterService {
     if (this.audioContext && this.audioContext.state !== 'closed') {
       this.audioContext.close();
       this.audioContext = null;
-      console.log('[AudioConverter] AudioContext closed');
     }
   }
 }

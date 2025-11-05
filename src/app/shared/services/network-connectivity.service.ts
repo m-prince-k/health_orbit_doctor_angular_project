@@ -39,14 +39,11 @@ export class NetworkConnectivityService {
     
     // Subscribe to changes and update signal
     this.isOnline$.subscribe(isOnline => {
-      console.log(`[NetworkConnectivity] Network status changed: ${isOnline ? 'ONLINE' : 'OFFLINE'}`);
       this.isOnlineSignal$.set(isOnline);
       
       // Notify all registered callbacks
       this.connectionChangeCallbacks.forEach(callback => callback(isOnline));
-    });
-    
-    console.log(`[NetworkConnectivity] Service initialized. Current status: ${navigator.onLine ? 'ONLINE' : 'OFFLINE'}`);
+    });  
   }
 
   /**

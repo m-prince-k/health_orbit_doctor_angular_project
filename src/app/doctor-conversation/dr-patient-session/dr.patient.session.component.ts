@@ -96,7 +96,6 @@ export class DrPatientSessionComponent implements OnInit {
         effect(() => {
             const isConnected = this.audioWebSocketService.isConnected$();
             this.isWebSocketConnected = isConnected;
-            console.log('[DrPatientSession] WebSocket connected:', isConnected);
         });
 
         // NEW: Monitor chunks sent count
@@ -109,7 +108,6 @@ export class DrPatientSessionComponent implements OnInit {
                 this.showTranscription = true;
             }
             
-            console.log('[DrPatientSession] Chunks sent:', chunks);
         });
 
         // NEW: Monitor transcription status updates
@@ -119,12 +117,10 @@ export class DrPatientSessionComponent implements OnInit {
                 this.showTranscription = true;
                 this.transcriptionStatus = statusUpdate.status || 'in_queue';
                 if(this.transcriptionStatus === 'completed'){
-                    console.log(statusUpdate, "statusUpdate");
                     this.chunkedRecordingService.singalToRunAPI.update(()=>true);
                     this.chunkedRecordingService.sessionId.update(()=>statusUpdate?.session_id);
                 }
                 this.transcriptionProgress = statusUpdate.progress_percent || 0;
-                console.log('[DrPatientSession] Transcription status:', this.transcriptionStatus, this.transcriptionProgress + '%');
             }
         });
 
@@ -138,7 +134,6 @@ export class DrPatientSessionComponent implements OnInit {
                     const el = this.transcriptionContent!.nativeElement as HTMLDivElement;
                     el.scrollTop = el.scrollHeight; // scroll to bottom
                 },0);
-                console.log('[DrPatientSession] Transcription data updated:', data.length, 'chunks');
             }
         });
 
@@ -154,7 +149,6 @@ export class DrPatientSessionComponent implements OnInit {
             this.localWavUrl = wavUrl;
             
             if (wavUrl) {
-                console.log('[DrPatientSession] Local WAV file ready for download:', wavUrl);
                 this.toasterService.showToaster(
                     {
                         title: 'Recording Ready',
@@ -171,16 +165,13 @@ export class DrPatientSessionComponent implements OnInit {
             this.isGeneratingWav = isGenerating;
             
             if (isGenerating) {
-                console.log('[DrPatientSession] Generating local WAV file...');
             }
         });
 
         // NEW: Monitor final transcript
         effect(() => {
             const finalTranscript = this.audioWebSocketService.finalTranscript$();
-            if (finalTranscript) {
-                console.log('[DrPatientSession] Final transcript received:', finalTranscript);
-                
+            if (finalTranscript) {                
                 this.finalTranscriptText = finalTranscript;
                 this.isProcessingFinalTranscript = false;
                 this.transcriptionStatus = 'completed';
