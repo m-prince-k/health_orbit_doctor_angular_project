@@ -1,4 +1,4 @@
-@import '../../../theme/color.scss';
+@use '../../../theme/color' as *;
 
 .loginFormWrapper {
     height: 100%;

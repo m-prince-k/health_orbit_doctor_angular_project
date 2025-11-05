@@ -1,4 +1,4 @@
-@import "../../../../theme/typography.scss";
+@use "../../../../theme/typography" as *;
 
 .template_listing {
   background-color: #F2F0F4;

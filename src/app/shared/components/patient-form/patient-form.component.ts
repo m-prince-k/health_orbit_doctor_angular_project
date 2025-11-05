@@ -363,7 +363,7 @@ export class PatientFormComponent {
                 this.responseMessage = response?.message;
                 return;
               } else {
-                this.router.navigateByUrl('/doctor/patient-list')
+                this.router.navigateByUrl('/doctor/new-consultation/' + response?.data?.uuid);
               }
             }
           },

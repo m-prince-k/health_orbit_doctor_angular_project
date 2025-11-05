@@ -12,6 +12,8 @@ import { ProgressComponent } from '../../shared/components/progress/progress.com
 import { ConfirmComponent } from '../../shared/components/confirm/confirm.component';
 import { AuditTrackingService } from '../../audit-tracking/service/audit-tracking.service';
 import { ActivatedRoute } from '@angular/router';
+import { AudioWebSocketService, TranscriptionChunk } from '../../shared/services/audio-websocket.service';
+import { ChunkedAudioRecordingService } from '../../shared/services/chunked-audio-recording.service';
 
 @Component({
     selector: 'dr-patient-session',
@@ -22,14 +24,33 @@ import { ActivatedRoute } from '@angular/router';
 export class DrPatientSessionComponent implements OnInit {
 
     startRecord: boolean = true;
+    
+    // NEW: Real-time transcription display state
+    showTranscription: boolean = false;
+    transcriptionStatus: string = 'in_queue';
+    transcriptionProgress: number = 0;
+    transcriptionData: TranscriptionChunk[] = [];
+    chunksSent: number = 0;
+    recordingTime: string = '00:00';
+    isWebSocketConnected: boolean = false;
+    finalTranscriptText: string = '';
+    isProcessingFinalTranscript: boolean = false;
+    
+    // Local WAV file download state
+    localWavUrl: string | null = null;
+    isGeneratingWav: boolean = false;
+    
     @ViewChild('PatientConsentModel', { static: true }) PatientConsentModel!: TemplateRef<any>;
     @ViewChild('audioControl') audioControl!: ElementRef<any>;
     @ViewChild('recordingConsent') recordingConsent!: ElementRef<HTMLInputElement>;
+    @ViewChild('transcriptionContent') transcriptionContent!: ElementRef<any>;
     dialogRef!: MatDialogRef<TemplateRef<any>>;
     recordingService = inject(RecodingService);
     changeDetection = inject(ChangeDetectorRef);
     logService = inject(AuditTrackingService);
     route = inject(ActivatedRoute);
+    audioWebSocketService = inject(AudioWebSocketService);
+    chunkedRecordingService = inject(ChunkedAudioRecordingService);
     isConversationSelected = false;
     uploadedFile: File | any;
     uploadProgress: number = 0;
@@ -63,12 +84,122 @@ export class DrPatientSessionComponent implements OnInit {
         private toasterService: ToasterService
     ) {
 
+        // LEGACY: Handle recorded audio from single-file recording
         effect(() => {
             const recordedAudio = this.recordingService.audioBlob$();
             if (recordedAudio) {
                 this.processRecordedORUploadAudio(recordedAudio);
             }
-        })
+        });
+
+        // NEW: Monitor WebSocket connection status
+        effect(() => {
+            const isConnected = this.audioWebSocketService.isConnected$();
+            this.isWebSocketConnected = isConnected;
+        });
+
+        // NEW: Monitor chunks sent count
+        effect(() => {
+            const chunks = this.audioWebSocketService.chunksSent$();
+            this.chunksSent = chunks;
+            
+            // Show transcription container as soon as first chunk is sent
+            if (chunks > 0) {
+                this.showTranscription = true;
+            }
+            
+        });
+
+        // NEW: Monitor transcription status updates
+        effect(() => {
+            const statusUpdate = this.audioWebSocketService.transcriptionStatus$();
+            if (statusUpdate) {
+                this.showTranscription = true;
+                this.transcriptionStatus = statusUpdate.status || 'in_queue';
+                if(this.transcriptionStatus === 'completed'){
+                    this.chunkedRecordingService.singalToRunAPI.update(()=>true);
+                    this.chunkedRecordingService.sessionId.update(()=>statusUpdate?.session_id);
+                }
+                this.transcriptionProgress = statusUpdate.progress_percent || 0;
+            }
+        });
+
+        // NEW: Monitor transcription data
+        effect(() => {
+            const data = this.audioWebSocketService.transcriptionData$();
+            if (data && data.length > 0) {
+                this.transcriptionData = data;
+                // Wait for DOM update before scrolling
+                setTimeout(() => {
+                    const el = this.transcriptionContent!.nativeElement as HTMLDivElement;
+                    el.scrollTop = el.scrollHeight; // scroll to bottom
+                },0);
+            }
+        });
+
+        // NEW: Monitor recording time from chunked recording service
+        effect(() => {
+            const time = this.chunkedRecordingService.recordingTime$();
+            this.recordingTime = time;
+        });
+
+        // NEW: Monitor local WAV file generation
+        effect(() => {
+            const wavUrl = this.chunkedRecordingService.localWavUrl$();
+            this.localWavUrl = wavUrl;
+            
+            if (wavUrl) {
+                this.toasterService.showToaster(
+                    {
+                        title: 'Recording Ready',
+                        message: 'Your recording is ready to download!',
+                    },
+                    'success-light'
+                );
+            }
+        });
+
+        // NEW: Monitor WAV generation status
+        effect(() => {
+            const isGenerating = this.chunkedRecordingService.isGeneratingWav$();
+            this.isGeneratingWav = isGenerating;
+            
+            if (isGenerating) {
+            }
+        });
+
+        // NEW: Monitor final transcript
+        effect(() => {
+            const finalTranscript = this.audioWebSocketService.finalTranscript$();
+            if (finalTranscript) {                
+                this.finalTranscriptText = finalTranscript;
+                this.isProcessingFinalTranscript = false;
+                this.transcriptionStatus = 'completed';
+                this.transcriptionProgress = 100;
+                
+                this.toasterService.showToaster(
+                    {
+                        title: 'Transcription Complete',
+                        message: 'Your recording has been fully transcribed.',
+                    },
+                    'success-light'
+                );
+                
+                // You can emit the final transcript or process it further here
+                // For example: this.isFileUploadedAndRecorded.emit(true);
+                
+                // Reset to initial state after a delay to allow user to view final transcript
+                setTimeout(() => {
+                    this.startRecord = true;
+                    this.showTranscription = false;
+                    this.transcriptionData = [];
+                    this.chunksSent = 0;
+                    this.transcriptionProgress = 0;
+                    this.finalTranscriptText = '';
+                    this.isProcessingFinalTranscript = false;
+                }, 5000); // Wait 5 seconds before resetting UI
+            }
+        });
     }
 
 
@@ -94,11 +225,12 @@ export class DrPatientSessionComponent implements OnInit {
         }
     }
     ngOnInit(): void {
-
+        this.chunkedRecordingService.localWavUrl$.update(()=>null);
     }
 
     startRecording() {
         this.isRecording = true;
+        this.chunkedRecordingService.combineChunkArray.update(()=>[]);
         this.isStartRecording.emit(true);
     }
 
@@ -159,11 +291,44 @@ export class DrPatientSessionComponent implements OnInit {
         this.recordingService.resumeRecording();
     }
 
+    /**
+     * Pause chunked recording
+     */
+    pauseChunkedRec() {
+        this.chunkedRecordingService.pauseRecording();
+    }
+
+    /**
+     * Resume chunked recording
+     */
+    resumeChunkedRec() {
+        this.chunkedRecordingService.resumeRecording();
+    }
+
     stopRec() {
-        this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.recordingService.displayTime}).pipe(takeUntil(this.destroy$)).subscribe()
-        this.startRecord = true;
+        // NEW: For chunked recording, keep the recording view visible to show transcription progress
+        if (!this.recordingService.useChunkedRecording$()) {
+            this.logService.recordingStop({session_id: this.route.snapshot.params['id'],stop_time:this.recordingService.displayTime}).pipe(takeUntil(this.destroy$)).subscribe()
+            this.startRecord = true;
+        } else {
+            // Set flag to show we're processing the final transcript
+            this.isProcessingFinalTranscript = true;
+        }
+        
         this.recordingService.stopRecording();
         this.recordingService.stopRecording$.set(true);
+        
+        // NEW: Show message that transcription is being processed
+        if (this.recordingService.useChunkedRecording$()) {
+            // this.toasterService.showToaster(
+            //     {
+            //         title: 'Processing',
+            //         message: 'Finalizing transcription... Please wait for complete results.',
+            //     },
+            //     'info-light'
+            // );
+            this.chunkedRecordingService.isProcessingStart.update(()=>true);
+        }
     }
 
 
@@ -257,9 +422,42 @@ export class DrPatientSessionComponent implements OnInit {
     }
 
 
+    /**
+     * NEW: Format seconds into MM:SS for transcript timestamps
+     */
+    formatSeconds(seconds: number): string {
+        const hours = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60);
+
+        if (hours > 0) {
+            return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    /**
+     * NEW: Get status badge class for transcription status
+     */
+    getStatusClass(): string {
+        switch (this.transcriptionStatus) {
+            case 'in_queue':
+                return 'status-in-queue';
+            case 'processing':
+                return 'status-processing';
+            case 'completed':
+                return 'status-completed';
+            default:
+                return 'status-in-queue';
+        }
+    }
+
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
+        
+        // NEW: Cleanup WebSocket connection
+        // this.audioWebSocketService.disconnectWebSocket();
     }
 
 }

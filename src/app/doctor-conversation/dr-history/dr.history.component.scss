@@ -1,5 +1,5 @@
-@import "../../../theme/color.scss";
-@import "../../../theme/typography.scss";
+@use "../../../theme/color" as *;
+@use "../../../theme/typography" as *;
 
 .dr-history {
     .header {
