@@ -165,6 +165,10 @@ export class DrNewConversationComponent implements OnInit {
   };
   socketRetryCount: number = 0;
   maxSocketRetryCount: number = 3;
+  audioTImeOut!: any;
+  audioFetchRetryCount: number = 0;
+  maxAudioFetchRetryCount: number = 5;
+
   @ViewChild('CreateSummaryToolbarModel', { static: true }) CreateSummaryToolbarModel!: TemplateRef<any>;
   @ViewChild('highlightboxWrapper') highlightboxWrapper!: ElementRef;
   @ViewChild('audioPlayer') audioPlayer!: ElementRef;
@@ -175,6 +179,7 @@ export class DrNewConversationComponent implements OnInit {
   @ViewChild('progressstepper') progressComponent!: ProgressComponent;
   @ViewChild('patientSession') patientSession!: DrPatientSessionComponent;
   @ViewChild('transcriptLimitModal', { static: true }) transcriptLimitModal!: TemplateRef<any>;
+
   private $destroy = new Subject<void>();
   dialogRef!: MatDialogRef<TemplateRef<any>>;
   optimized_transcrip_value: SafeHtml | any;
@@ -265,24 +270,24 @@ export class DrNewConversationComponent implements OnInit {
         const isChunkRecordingEnable = this.recordingService.useChunkedRecording$();
         const isProcessingStart = this.chunkRecordingService.isProcessingStart();
         const audioWebSocketError = this.audioWebSocketService.socketError$();
-  
+
         if (isChunkRecordingEnable) {
           if (audioWebSocketError) {
             const combineChunkArray = this.chunkRecordingService.combineChunkArray();
             const session_id = this.chunkRecordingService.sessionId();
-            
+
             if (!combineChunkArray || combineChunkArray.length === 0) {
               console.warn('[NewConversation] No chunk data available for fallback');
               return;
             }
-  
-            
-            const audioFile = new File(combineChunkArray, 'chunkAudioFile_' + session_id + '.mp3', { type: 'audio/mpeg' });            
+
+
+            const audioFile = new File(combineChunkArray, 'chunkAudioFile_' + session_id + '.mp3', { type: 'audio/mpeg' });
             // Safe access to ViewChild
             if (this.progressComponent) {
               this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
             }
-            
+
             this.checkTranscriptionRestriction(audioFile, false);
           } else {
             if (isProcessingStart) {
@@ -292,7 +297,7 @@ export class DrNewConversationComponent implements OnInit {
                 console.warn('[NewConversation] No session ID available for recording stop');
                 return;
               }
-  
+
               this.logService.recordingStop({
                 session_id: sessionId,
                 stop_time: this.chunkRecordingService.recordingTime$()
@@ -301,22 +306,22 @@ export class DrNewConversationComponent implements OnInit {
                   if (error?.status === 0) {
                     const combineChunkArray = this.chunkRecordingService.combineChunkArray();
                     const session_id = this.chunkRecordingService.sessionId();
-                    
+
                     if (!combineChunkArray || combineChunkArray.length === 0) {
                       console.warn('[NewConversation] No chunk data available for fallback');
                       return;
-                    }                    
+                    }
                     const audioFile = new File(combineChunkArray, 'chunkAudioFile' + '.mp3', { type: 'audio/mpeg' });
                     this.showDownloadAudio(audioFile);
                   }
                 }
               });
-  
+
               this.notificationBannerService.showNotification({
                 title: 'In Progress',
                 message: 'Your audio is processing, Please wait.',
               });
-              
+
               this.transcriptOption = 'original';
               this.commonService.hideLoader();
               this.conversationService.isTranslate.update((prevValue) => prevValue = false);
@@ -329,7 +334,7 @@ export class DrNewConversationComponent implements OnInit {
               this.transcriptToggaled = false;
               this.sessionList = [];
               this.is_summary_available = false;
-              
+
               // Safe access to ViewChild
               if (this.progressComponent) {
                 this.progressComponent.setStepStatus(0, { active: true, completed: false, error: false });
@@ -338,35 +343,35 @@ export class DrNewConversationComponent implements OnInit {
             } else if (isTranscriptCompleted) {
               const combineChunkArray = this.chunkRecordingService.combineChunkArray();
               const session_id = this.chunkRecordingService.sessionId();
-              
+
               if (!combineChunkArray || combineChunkArray.length === 0) {
                 console.warn('[NewConversation] No chunk data available for transcript completion');
                 return;
               }
-  
-              
+
+
               const audioFile = new File(combineChunkArray, 'chunkAudioFile_' + session_id + '.mp3', { type: 'audio/mpeg' });
-              
+
               // Safe access to ViewChild
               if (this.progressComponent) {
                 this.progressComponent.setStepStatus(0, { active: false, completed: true, error: false });
               }
-              
+
               this.checkTranscriptionRestriction(audioFile, isTranscriptCompleted);
             }
           }
         } else {
           if (stopRecording && audioBlob) {
             this.isAudioRecordedBackup = audioBlob;
-            
+
             // Safe access to ViewChild - moved to ngAfterViewInit would be better
             // but keeping here for now with null check
             if (this.patientSession) {
               this.patientSession.startRecord = true;
             }
-            
+
             this.checkTranscriptionRestriction(audioBlob);
-            
+
             if (this.progressComponent) {
               this.progressComponent.setStepStatus(0, { title: 'Audio', active: false, completed: true, error: false });
             }
@@ -795,6 +800,7 @@ export class DrNewConversationComponent implements OnInit {
   update_file_url(file_url: string) {
     this.file_url = '';
     if (file_url) {
+      clearTimeout(this.audioTImeOut);
       this.file_url = file_url;
       this.isAudioAdded = true;
       setTimeout(() => {
@@ -812,8 +818,12 @@ export class DrNewConversationComponent implements OnInit {
       });
       this.changeDetectionRef.detectChanges();
     } else {
-      this.file_url = '';
-      this.changeDetectionRef.detectChanges();
+      this.audioTImeOut = setTimeout(() => {
+        this.audioFetchRetryCount++;
+        if(this.audioFetchRetryCount < this.maxAudioFetchRetryCount){
+          this.fetchAudioUrl();
+        }
+      }, 5000)
     }
   }
 
@@ -1797,6 +1807,7 @@ export class DrNewConversationComponent implements OnInit {
             }
           }
 
+          this.taskId = latestSession?.task_id;
           this.isHasError = sessionData[0]?.has_error;
           // Handling missing optimized transcript
           this.optimizeTranscriptFailed = !latestSession?.optimized_transcript;
@@ -3020,6 +3031,42 @@ export class DrNewConversationComponent implements OnInit {
 
   closeFeedbackForm(): void {
     this.dialogRef.close();
+  }
+
+
+  // fetch audio url if getting null response from backend 
+  fetchAudioUrl() {
+    const payload = {
+      task_id: this.taskId,
+      fallback: false,
+      type: this.recordingService.useChunkedRecording$() ? 'record' : 'upload'
+    }
+    this.conversationService.getResultBasedOnTaskId(payload).subscribe({
+      next: (response: any) => {
+        if (response) {
+          if (this.wsService.socket) {
+            this.wsService.closeWebSocket();
+          }
+          this.update_file_url(response?.data?.file_url);
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 302) {
+          this.toasterService.showToaster({
+            title: "In Progress",
+            message: error.error.message
+          }, 'processing-light')
+        } else {
+          if (this.wsService.socket) {
+            this.wsService.closeWebSocket();
+          }
+        }
+      },
+      complete: () => {
+        this.conversationService.isGenerateTranscriptResponse$.update(() => false);
+        this.conversationService.isSocketTranscriptResponse$.update(() => false);
+      }
+    })
   }
   ngOnDestroy() {
     if (this.typingTimeout) {
