@@ -7,7 +7,7 @@ export const environment = {
     // WebSocket URL for audio transcription service (chunked streaming)
     audioWebSocketUrl:"wss://newdev-scribe.healthorbit.ai",
     hyper4URL:"https://aitsc.healthorbit.ai/api/healthorbit/v1/process-audio",
-    hyper4Token:"U2FsdGVkX18pL9ZQOSoNS9xomj45Tv7msBHEp6XH3/U=",
+    hyper4Token:"8f3c2a7e1b9f6d3a4c2e8b0d9a7e6f3b5c2a1e9d7b6f8c1e3a9b2c4d5f6e7a8",
     GOOGLE_TRANSLATE_API_KEY: "AIzaSyCeIna09LVvVOoEv_WICiXelz-2LWFMs10",
     CRYPTO_SECRET_KEY:"YOUR_CRYPTO_SECRET_KEY",
     reCaptcha:{
