@@ -131,71 +131,76 @@ export class LoginComponent implements AfterViewChecked {
 
 
   loginUser(payload: any) {
-    this.authService.loginUser(payload).subscribe({
-      next: (res: Login_Response) => {
-        if (res.message === 'Login successfully' && res.status === 200 && res) {
-          if (res && res.status === 200) {
-            localStorage.clear();
-            this.toasterService.showToaster({
-              title: 'Success',
-              message: res?.message
-            }, 'success-light')
-            const encryptedToken = this.encryptionService.encrypt(res.data.token);
-            localStorage.setItem('token', encryptedToken);
-            localStorage.setItem('role', res.data.role);
-            localStorage.setItem('roleId', res.data.role_id.toString());
-            const encryptedData = this.encryptionService.encrypt(res.data);
-            localStorage.setItem('userData', encryptedData);
-            this.authService.userData$.update((prevValue) => prevValue = { ...res.data });
-            if (res?.data?.role_id === RoleCode.ROLE_A) {
-              this.routerService.navigateByUrl('/home/organisation/dashboard');
-            } else if (res?.data?.role_id === RoleCode.ROLE_O) {
-              this.routerService.navigateByUrl('/home/doctor/dashboard');
-            } else if (res?.data?.role_id === RoleCode.ROLE_D) {
-              localStorage.setItem('doctorId', res.data.id.toString());
-              this.routerService.navigateByUrl('/doctor/home');
-            } else if (res?.data?.role_id === RoleCode.ROLE_S) {
-              this.routerService.navigateByUrl('/home/sales/user-list');
+    try {
+      this.authService.loginUser(payload).subscribe({
+        next: (res: Login_Response) => {
+          if (res.message === 'Login successfully' && res.status === 200 && res) {
+            if (res && res.status === 200) {
+              localStorage.clear();
+              this.toasterService.showToaster({
+                title: 'Success',
+                message: res?.message
+              }, 'success-light')
+              const encryptedToken = this.encryptionService.encrypt(res.data.token);
+              localStorage.setItem('token', encryptedToken);
+              localStorage.setItem('role', res.data.role);
+              localStorage.setItem('roleId', res.data.role_id.toString());
+              const encryptedData = this.encryptionService.encrypt(res.data);
+              localStorage.setItem('userData', encryptedData);
+              this.authService.userData$.update((prevValue) => prevValue = { ...res.data });
+              if (res?.data?.role_id === RoleCode.ROLE_A) {
+                this.routerService.navigateByUrl('/home/organisation/dashboard');
+              } else if (res?.data?.role_id === RoleCode.ROLE_O) {
+                this.routerService.navigateByUrl('/home/doctor/dashboard');
+              } else if (res?.data?.role_id === RoleCode.ROLE_D) {
+                localStorage.setItem('doctorId', res.data.id.toString());
+                this.routerService.navigateByUrl('/doctor/home');
+              } else if (res?.data?.role_id === RoleCode.ROLE_S) {
+                this.routerService.navigateByUrl('/home/sales/user-list');
+              }
+            } else {
+              this.toasterService.showToaster({
+                title: 'Error',
+                message: res.message
+              }, 'error-light')
             }
-          } else {
+          } else if (res && res?.status === 401 && !res?.verified) {
+            this.loginOTP = true;
             this.toasterService.showToaster({
               title: 'Error',
-              message: res.message
+              message: res?.message
             }, 'error-light')
           }
-        } else if (res && res?.status === 401 && !res?.verified) {
-          this.loginOTP = true;
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: res?.message
-          }, 'error-light')
+          this.pendoService.sendMetaData(res?.data)
+        },
+        error: (err:HttpErrorResponse) => {
+          if (Object.hasOwn(err?.error, 'verified') && !err?.error?.verified && err?.error?.status === 401) {
+            this.loginOTP = true;
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: err?.error?.message
+            }, 'success-light');
+            return;
+          }else if(err?.status === 403){
+            this.modelService.open(this.accountSuspended, {
+              width: '550px',
+              height: 'auto',
+              panelClass: 'customModal'
+            })
+            return;
+          }else{
+            this.toasterService.showToaster({
+              title: 'Error',
+              message: err?.error?.message
+            }, 'error-light');
+            return;
+          }
         }
-        this.pendoService.sendMetaData(res?.data)
-      },
-      error: (err:HttpErrorResponse) => {
-        if (Object.hasOwn(err?.error, 'verified') && !err?.error?.verified && err?.error?.status === 401) {
-          this.loginOTP = true;
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: err?.error?.message
-          }, 'success-light');
-          return;
-        }else if(err?.status === 403){
-          this.modelService.open(this.accountSuspended, {
-            width: '550px',
-            height: 'auto',
-            panelClass: 'customModal'
-          })
-          return;
-        }else{
-          this.toasterService.showToaster({
-            title: 'Error',
-            message: err?.error?.message
-          }, 'error-light');
-          return;
-        }
-      }
-    });
+      });
+    } catch (error) {
+      console.log(error,"error in loginUser");
+    }
+  
   }
 
   loginValidateOTP() {

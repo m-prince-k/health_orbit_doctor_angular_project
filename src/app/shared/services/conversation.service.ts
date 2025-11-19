@@ -178,6 +178,8 @@ export class ConversationService {
     );
   }
 
+
+
   getAllPatient(payload: any): Observable<any> {
     return this.httpClient.post<any>(
       `${environment.url}${this.fetch_all_patient}`,
